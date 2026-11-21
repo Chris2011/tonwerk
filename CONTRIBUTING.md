@@ -44,6 +44,7 @@ src/
 ├─ plugin-host/    plugin manager, host, context, plugin storage, plugins page
 ├─ toast/          toast messages
 ├─ glossary/       glossary registry and GlossaryTerm
+├─ audio/          one AudioContext (created on first use), master bus, transport, metronome click (service `audio`)
 ├─ theory/         music theory as pure functions: notes, frequencies, cents, tunings (service `theory`)
 ├─ shared/         generic code only: errors, events, contributions, i18n/, storage/db.ts, ui/ (Tw* library)
 ├─ plugin-api.ts   the public plugin API – the only app module plugins import

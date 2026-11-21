@@ -744,7 +744,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 
 ### P1 Audio core + tuner (first Riffwerk plugin)
 - [x] Manifest field `package`; the plugins page (`/plugins`) groups plugins by package; switch a package as a whole
-- [ ] `audio/`: context lifecycle (resume after a gesture), transport, master, metronome click
+- [x] `audio/`: context lifecycle (resume after a gesture), transport, master, metronome click
 - [ ] `input/`: devices, permissions, raw signal without filters, level meter
 - [ ] `analysis/`: pitch worklet (YIN/MPM) + smoothing
 - [x] `theory/`: notes, frequencies, tunings
@@ -756,6 +756,10 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-21 – **audio/**: service `audio` with `AudioEngine` (one context, created on first use, resume on
+  the first gesture and in click handlers, master gain with fade), `Transport` (tempo 20–400 BPM, start/stop,
+  position, beats scheduled 100 ms ahead on the audio clock) and `Metronome` (accented click). Commands and a
+  metronome panel come with `metronome-ui` (P2).
 - 2026-11-21 – **theory/**: `src/theory/notes.ts` (MIDI ↔ frequency with concert pitch, cents, names,
   parsing, nearest note) and `src/theory/tunings.ts` (guitar standard/drop D/half step down/DADGAD/open G/D/E,
   bass 4/5, ukulele; nearest string). Pure functions. Services register themselves (ADR-003):

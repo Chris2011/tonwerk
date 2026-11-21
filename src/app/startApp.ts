@@ -1,6 +1,7 @@
 import { createPinia } from 'pinia';
 import { createApp, ref, type Component } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
+import { startAudio } from '@/audio/startAudio';
 import { createCommandRunner } from '@/commands/commandRunner';
 import { installKeybindings } from '@/commands/keybindings';
 import { CommandRegistry } from '@/commands/registry';
@@ -37,6 +38,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const db = new TonwerkDb();
 
   startTheory();
+  startAudio();
   const settings = await startSettings(db);
   const { project, history } = startProject();
   const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
