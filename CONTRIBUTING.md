@@ -45,6 +45,7 @@ src/
 ├─ toast/          toast messages
 ├─ glossary/       glossary registry and GlossaryTerm
 ├─ audio/          one AudioContext (created on first use), master bus, transport, metronome click (service `audio`)
+├─ analysis/       pitch detection (YIN with FFT) in an audio worklet, smoothing (service `analysis`)
 ├─ input/          microphone/line-in: devices, permission, one shared raw stream, level meter (service `input`)
 ├─ theory/         music theory as pure functions: notes, frequencies, cents, tunings (service `theory`)
 ├─ shared/         generic code only: errors, events, contributions, i18n/, storage/db.ts, ui/ (Tw* library)
@@ -52,6 +53,7 @@ src/
 ├─ plugins/<id>/   built-in plugins, one folder each (glossary, languages, planned, example)
 └─ main.ts
 test/unit/         Vitest
+test/fixtures/     generated test signals (sine, plucked string, noise)
 .storybook/        Storybook config; stories live next to their component (`src/shared/ui/*.stories.ts`)
 test/e2e/          Playwright
 docs/adr/          architecture decisions

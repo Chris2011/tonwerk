@@ -746,16 +746,22 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] Manifest field `package`; the plugins page (`/plugins`) groups plugins by package; switch a package as a whole
 - [x] `audio/`: context lifecycle (resume after a gesture), transport, master, metronome click
 - [x] `input/`: devices, permissions, raw signal without filters, level meter
-- [ ] `analysis/`: pitch worklet (YIN/MPM) + smoothing
+- [x] `analysis/`: pitch worklet (YIN/MPM) + smoothing
 - [x] `theory/`: notes, frequencies, tunings
 - [ ] Plugin `tuner` (replaces its placeholder in `src/plugins/planned/`): auto/manual, tunings, concert pitch, needle, reference tone
-- [ ] Fixture tests (sine + guitar recordings)
+- [~] Fixture tests (sine + guitar recordings): generated sines and plucked strings ±1 cent ✅; real guitar recordings still open
 - [ ] Test in iPad Safari
 
 ### P2 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-21 – **analysis/**: service `analysis`. YIN pitch detection in an audio worklet (window 3072, hop
+  2048 ≈ 23 estimates/s, 50–2000 Hz, a bass low E with `minFrequency: 30`); the difference function runs
+  through an FFT (0.48 ms instead of 8.2 ms per estimate – a render quantum has 2.7 ms). `PitchTracker` smooths:
+  median of 5, noise gate, clarity filter, octave correction that accepts a persistent octave change.
+  Generated fixtures: max 0.59 cent (sine) and 0.75 cent (plucked string, weak fundamental); in Chrome's real
+  worklet an oscillator at 82.41/110/329.63 Hz came out within 0.03 cent. Listeners of one source share a worklet.
 - 2026-11-21 – **input/**: service `input` with `AudioInput` (device list, permission state, one shared raw
   stream with filters off, users counted – the microphone closes with the last one; a stable bus node, so a
   device switch keeps everyone connected; browser errors become `input.*` error codes) and a level meter

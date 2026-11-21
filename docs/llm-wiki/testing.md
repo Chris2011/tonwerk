@@ -1,7 +1,7 @@
 ---
 title: Testing
-sources: [.claude/skills/vue-testing-best-practices/SKILL.md, vitest.config.ts, playwright.config.ts, test/e2e/shell.spec.ts]
-updated: 2026-11-19
+sources: [.claude/skills/vue-testing-best-practices/SKILL.md, vitest.config.ts, playwright.config.ts, test/e2e/shell.spec.ts, test/fixtures/signals.ts]
+updated: 2026-11-21
 ---
 
 # Testing
@@ -27,5 +27,6 @@ updated: 2026-11-19
 
 ## Audio (from P1)
 
-- Pitch and chord detection are tested with recorded fixtures in `test/fixtures/` (own recordings or generated signals only) and a tolerance, e.g. ±1 cent for the tuner.
+- Pitch and chord detection are tested with fixtures in `test/fixtures/` (own recordings or generated signals only) and a tolerance, e.g. ±1 cent for the tuner. `test/fixtures/signals.ts` generates sines, plucked strings with a weak fundamental and seeded noise; test notes slightly detuned, not only exactly on pitch (`test/unit/pitch.test.ts`).
+- Classes that use Web Audio take the context or node factory as a constructor argument, so unit tests pass a small fake (`test/unit/audio.test.ts`). A real check runs in the browser: an `OscillatorNode` as source needs no microphone.
 - Browser tests can feed a WAV as microphone with Chrome's `--use-file-for-fake-audio-capture`.

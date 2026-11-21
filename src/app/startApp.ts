@@ -1,6 +1,7 @@
 import { createPinia } from 'pinia';
 import { createApp, ref, type Component } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
+import { startAnalysis } from '@/analysis/startAnalysis';
 import { startAudio } from '@/audio/startAudio';
 import { startInput } from '@/input/startInput';
 import { createCommandRunner } from '@/commands/commandRunner';
@@ -41,6 +42,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   startTheory();
   const audio = startAudio();
   startInput(audio.engine);
+  startAnalysis(audio.engine);
   const settings = await startSettings(db);
   const { project, history } = startProject();
   const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
