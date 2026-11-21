@@ -1,6 +1,6 @@
 ---
 title: Plugins and commands
-sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, src/plugins/example/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md, docs/adr/003-service-registry.md, src/plugin-host/serviceRegistry.ts, src/audio/startAudio.ts]
+sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, src/plugins/example/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md, docs/adr/003-service-registry.md, src/plugin-host/serviceRegistry.ts, src/audio/startAudio.ts, src/input/startInput.ts]
 updated: 2026-11-21
 ---
 
@@ -49,6 +49,7 @@ ctx.commands.register({
 - Use the one context of the app: `const audio = ctx.services.get('audio')`, `audio.engine.context`. Never create your own `AudioContext`.
 - Call `await audio.engine.resume()` inside the click handler that starts sound or the microphone: iPad Safari only starts audio from a user gesture (the app also resumes once on the first gesture).
 - Connect everything audible to `audio.engine.master`, never straight to `destination`.
+- Microphone: `const { input } = ctx.services.get('input')`, then in the click handler `await audio.engine.resume()` and `const mic = await input.acquire()`; connect `mic.source` to analysers only (never to `master`) and call `mic.dispose()` when done – the microphone closes when the last user releases it. Errors arrive as `AppError` with `input.denied`, `input.noDevice`, `input.busy`, `input.unsupported`; show them with the error text. Declare `permissions: ['audio-input']` in the manifest.
 - Schedule musical events on the audio clock with `audio.transport.beat.on(({ time }) => …)`, not with timers: the transport announces every beat ahead with its exact time (`src/audio/transport.ts`).
 
 ## Extending the plugin API

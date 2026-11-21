@@ -745,7 +745,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 ### P1 Audio core + tuner (first Riffwerk plugin)
 - [x] Manifest field `package`; the plugins page (`/plugins`) groups plugins by package; switch a package as a whole
 - [x] `audio/`: context lifecycle (resume after a gesture), transport, master, metronome click
-- [ ] `input/`: devices, permissions, raw signal without filters, level meter
+- [x] `input/`: devices, permissions, raw signal without filters, level meter
 - [ ] `analysis/`: pitch worklet (YIN/MPM) + smoothing
 - [x] `theory/`: notes, frequencies, tunings
 - [ ] Plugin `tuner` (replaces its placeholder in `src/plugins/planned/`): auto/manual, tunings, concert pitch, needle, reference tone
@@ -756,6 +756,10 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-21 – **input/**: service `input` with `AudioInput` (device list, permission state, one shared raw
+  stream with filters off, users counted – the microphone closes with the last one; a stable bus node, so a
+  device switch keeps everyone connected; browser errors become `input.*` error codes) and a level meter
+  (RMS, peak, dBFS, clipping). Open: enforce the manifest permission `audio-input`, react to plugged devices.
 - 2026-11-21 – **audio/**: service `audio` with `AudioEngine` (one context, created on first use, resume on
   the first gesture and in click handlers, master gain with fade), `Transport` (tempo 20–400 BPM, start/stop,
   position, beats scheduled 100 ms ahead on the audio clock) and `Metronome` (accented click). Commands and a

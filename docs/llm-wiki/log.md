@@ -8,6 +8,8 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-21: Plugins and commands: microphone through the `input` service – acquire in the click handler, analysers only, dispose when done, `input.*` error codes.
+
 - 2026-11-21: Plugins and commands: section Audio – one context from the service, resume in the click handler, connect to master, schedule on the transport's audio clock.
 
 - 2026-11-21: Plugins and commands: services register themselves (`ctx.services`, `ServiceMap` by declaration merging, ADR-003); the plugin API knows no service – the user wants the API core to change rarely.

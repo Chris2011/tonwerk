@@ -117,6 +117,13 @@
     "service": {
       "missing": "The service “{id}” is not available. Is the plugin that provides it turned on?",
       "duplicate": "The service “{id}” is provided twice."
+    },
+    "input": {
+      "denied": "Tonwerk may not use the microphone. Allow it in the browser’s site settings and try again.",
+      "noDevice": "No microphone found. Plug one in or choose another input.",
+      "busy": "The microphone is used by another app. Close it and try again.",
+      "unsupported": "This browser gives no microphone access here. Open Tonwerk over https in a current browser.",
+      "failed": "The microphone could not be opened ({detail})."
     }
   },
   "plugins": {
