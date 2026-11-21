@@ -11,6 +11,7 @@ import { registerSettingsSection, type SettingsSection } from '@/settings/settin
 import { toast, type Toast } from '@/toast/toasts';
 import { i18n, tr } from '@/shared/i18n/i18n';
 import type { PluginManifest } from './host';
+import { getService, provideService, type ServiceId, type ServiceMap } from './serviceRegistry';
 
 /** Plugin API version. Raise it on breaking changes to PluginContext. */
 export const API_VERSION = 1;
@@ -57,6 +58,16 @@ export interface PluginContext {
   };
   project: {
     get(): DeepReadonly<Project>;
+  };
+  /**
+   * Services from core features and other plugins (`theory`, later `audio`, `input` …). Each provider
+   * declares its entry in `ServiceMap` itself, so new services never change this API.
+   */
+  services: {
+    /** Throws `service.missing` when nobody provides it; list the provider plugin in `dependsOn`. */
+    get<K extends ServiceId>(id: K): ServiceMap[K];
+    /** Offers a service to other plugins; withdrawn when this plugin is switched off. */
+    provide<K extends ServiceId>(id: K, service: ServiceMap[K]): Disposable;
   };
   storage: PluginStorage;
   log: Pick<Console, 'info' | 'warn' | 'error'>;
@@ -116,6 +127,10 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
     },
     project: {
       get: () => deps.getProject() as DeepReadonly<Project>,
+    },
+    services: {
+      get: getService,
+      provide: (id, service) => track(provideService(id, service)),
     },
     storage: deps.storageFor(manifest.id),
     log: {

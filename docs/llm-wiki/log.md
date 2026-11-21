@@ -8,6 +8,8 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-21: Plugins and commands: services register themselves (`ctx.services`, `ServiceMap` by declaration merging, ADR-003); the plugin API knows no service – the user wants the API core to change rarely.
+
 - 2026-11-21: Plugins and commands: manifest field `package` and package switch – first P1 task.
 
 - 2026-11-21: UI and styling: the logo is one generated file, `src/shell/logo.svg` (favicon + inlined header logo with theme variables) – the user wanted the logo in an SVG file.

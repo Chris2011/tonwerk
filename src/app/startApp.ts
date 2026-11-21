@@ -14,6 +14,7 @@ import { startProject } from '@/project/projectStore';
 import { registerSettingsCommands } from '@/settings/settingsCommands';
 import { startSettings } from '@/settings/startSettings';
 import { i18n } from '@/shared/i18n/i18n';
+import { startTheory } from '@/theory/startTheory';
 import { TonwerkDb } from '@/shared/storage/db';
 import { setServices, type Services } from './services';
 
@@ -35,6 +36,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes: options.routes });
   const db = new TonwerkDb();
 
+  startTheory();
   const settings = await startSettings(db);
   const { project, history } = startProject();
   const commands = new CommandRegistry((label, fn) => history.transact(label, fn));

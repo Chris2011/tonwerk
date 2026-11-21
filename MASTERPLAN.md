@@ -251,7 +251,7 @@ export interface PluginContext {
   project: ProjectApi;        // read the current project (changes only through commands)
   storage: PluginStorage;     // own key space
   log: Logger;
-  // planned: audio, input, analysis, theory, formats, library, tours, sources
+  services: ServiceRegistry;  // get/provide by id: theory, audio, input, analysis, formats, library … (ADR-003)
 }
 
 export interface Plugin {
@@ -719,7 +719,8 @@ something visible and useful early.
    in the chat, so the reasoning can be checked before code exists.
 4. Implement and test (see the checks in `CLAUDE.md`), check UI in the browser.
 5. Work in small steps: every status task (or a smaller part of it) ends with a **commit proposal** –
-   message (Conventional Commits) and files – and waits for approval. Commit only after the go-ahead.
+   message (Conventional Commits, one short line, no trailers) and files. The maintainer commits; the agent
+   never runs `git commit` itself.
 6. Tick the status, add date + short note to the log; new decisions as an ADR in `docs/adr/`.
 7. Update this document when the plan changes – the plan is alive.
 
@@ -746,7 +747,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [ ] `audio/`: context lifecycle (resume after a gesture), transport, master, metronome click
 - [ ] `input/`: devices, permissions, raw signal without filters, level meter
 - [ ] `analysis/`: pitch worklet (YIN/MPM) + smoothing
-- [ ] `theory/`: notes, frequencies, tunings
+- [x] `theory/`: notes, frequencies, tunings
 - [ ] Plugin `tuner` (replaces its placeholder in `src/plugins/planned/`): auto/manual, tunings, concert pitch, needle, reference tone
 - [ ] Fixture tests (sine + guitar recordings)
 - [ ] Test in iPad Safari
@@ -755,6 +756,10 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-21 – **theory/**: `src/theory/notes.ts` (MIDI ↔ frequency with concert pitch, cents, names,
+  parsing, nearest note) and `src/theory/tunings.ts` (guitar standard/drop D/half step down/DADGAD/open G/D/E,
+  bass 4/5, ukulele; nearest string). Pure functions. Services register themselves (ADR-003):
+  `ctx.services.get('theory')`; the plugin API knows no service, providers extend `ServiceMap` by declaration merging.
 - 2026-11-21 – **P1 started: packages.** Manifest field `package` (`src/plugin-host/packages.ts`: riffwerk,
   taktwerk, tastenwerk, notenwerk, codewerk, studiowerk, stimmwerk); the plugins page groups by package
   ("For everyone" first) and switches a package as a whole (command `plugins.setPackageEnabled`, which

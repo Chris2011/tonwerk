@@ -1,6 +1,6 @@
 ---
 title: Plugins and commands
-sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, src/plugins/example/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md]
+sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, src/plugins/example/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md, docs/adr/003-service-registry.md, src/plugin-host/serviceRegistry.ts]
 updated: 2026-11-21
 ---
 
@@ -46,4 +46,8 @@ ctx.commands.register({
 
 ## Extending the plugin API
 
-`PluginContext` grows additively: new core services (audio, input, analysis …) become new groups. A type a plugin needs is exported from `src/plugin-api.ts`; nothing else is public. A breaking change raises `API_VERSION`, and the host refuses plugins built for a newer version (`src/plugin-host/host.ts`).
+The plugin API knows no service ([ADR-003](../adr/003-service-registry.md)). Services (theory, audio, input, analysis …) register themselves, so a new service never changes `src/plugin-api.ts`:
+- Use: `const theory = ctx.services.get('theory')`; a service from another plugin needs that plugin in `dependsOn`.
+- Offer from a core feature: a `start<Feature>()` that calls `provideService(id, impl)` (`src/theory/startTheory.ts`), wired in `src/app/startApp.ts`. Offer from a plugin: `ctx.services.provide(id, impl)` – withdrawn when the plugin is switched off.
+- Types: the provider adds `declare module '@/plugin-api' { interface ServiceMap { <id>: <Type> } }` next to its code. Plugins reach types through the map (`ServiceMap['theory']`), never by importing the feature.
+- New groups in `PluginContext` only for new kinds of extension points of the app shell (like `ui`), not for services. A type a plugin needs for such an extension point is exported from `src/plugin-api.ts`; nothing else is public. A breaking change raises `API_VERSION`, and the host refuses plugins built for a newer version (`src/plugin-host/host.ts`).

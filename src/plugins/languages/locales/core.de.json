@@ -113,6 +113,10 @@
     "app": {
       "invalidMode": "Unbekannter Modus: {mode}",
       "invalidTheme": "Unbekanntes Aussehen: {theme}"
+    },
+    "service": {
+      "missing": "Der Dienst „{id}“ ist nicht verfügbar. Ist das Plugin eingeschaltet, das ihn anbietet?",
+      "duplicate": "Der Dienst „{id}“ wird doppelt angeboten."
     }
   },
   "plugins": {

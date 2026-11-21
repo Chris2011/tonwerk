@@ -113,6 +113,10 @@
     "app": {
       "invalidMode": "Unknown mode: {mode}",
       "invalidTheme": "Unknown appearance: {theme}"
+    },
+    "service": {
+      "missing": "The service “{id}” is not available. Is the plugin that provides it turned on?",
+      "duplicate": "The service “{id}” is provided twice."
     }
   },
   "plugins": {

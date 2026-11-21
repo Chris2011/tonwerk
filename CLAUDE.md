@@ -8,7 +8,7 @@ Code rules (clean code, KISS, DRY, YAGNI, SOLID, Vue, UI, accessibility, testing
 ## Each session
 1. Take the first open task of the current phase in the "Status" section of the master plan.
    Think it through first and say it in a few lines: goal, options, decision, why.
-2. Implement it in small steps; after each step propose a commit (message + files) and commit only after approval. These must be green: `npm run lint`, `npm run format:check`, `npm run build`, `npm run test`, `npm run test:e2e`, `npm run wiki:lint`. Check the UI in the browser (desktop + 375 px).
+2. Implement it in small steps; after each step propose a commit (one-line Conventional Commits message, no trailers, plus files). Never commit yourself – the maintainer commits. These must be green: `npm run lint`, `npm run format:check`, `npm run build`, `npm run test`, `npm run test:e2e`, `npm run wiki:lint`. Check the UI in the browser (desktop + 375 px).
 3. Tick the status and add a log line (date, what, notes). Learned a new rule → wiki page + `docs/llm-wiki/log.md`.
 
 ## Fixed rules
