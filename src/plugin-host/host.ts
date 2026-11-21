@@ -1,5 +1,6 @@
 import { AppError, toAppError } from '@/shared/errors';
 import { Emitter, type Disposable } from '@/shared/events';
+import type { PackageId } from './packages';
 
 export type PluginPermission = 'audio-input' | 'midi' | 'network' | 'storage' | 'clipboard';
 
@@ -15,6 +16,8 @@ export interface PluginManifest {
   permissions?: PluginPermission[];
   dependsOn?: string[];
   builtin?: boolean;
+  /** Instrument package the plugin belongs to (e.g. `riffwerk`); none = for everyone. */
+  package?: PackageId;
 }
 
 export interface Plugin<C> {
@@ -172,6 +175,15 @@ export class PluginHost<C> {
       await this.deactivate(id);
       record.state = 'disabled';
       this.changed.emit();
+    }
+  }
+
+  /** Switches every plugin of a package on or off. */
+  async setPackageEnabled(pkg: PackageId, enabled: boolean): Promise<void> {
+    for (const [id, record] of this.records) {
+      if (record.plugin.manifest.package === pkg) {
+        await this.setEnabled(id, enabled);
+      }
     }
   }
 

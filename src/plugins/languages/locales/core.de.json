@@ -63,7 +63,8 @@
     "setMode": "Modus setzen",
     "setTheme": "Aussehen setzen",
     "openPlugins": "Plugins öffnen",
-    "pluginsSetEnabled": "Plugin ein- oder ausschalten"
+    "pluginsSetEnabled": "Plugin ein- oder ausschalten",
+    "pluginsSetPackageEnabled": "Paket ein- oder ausschalten"
   },
   "categories": {
     "app": "App",
@@ -96,7 +97,8 @@
       "dependency": "„{id}“ braucht die Erweiterung „{dependency}“.",
       "cycle": "Erweiterungen hängen im Kreis voneinander ab: {chain}",
       "activateFailed": "Start fehlgeschlagen: {detail}",
-      "notFound": "Es gibt kein Plugin „{id}“."
+      "notFound": "Es gibt kein Plugin „{id}“.",
+      "packageNotFound": "Es gibt kein Paket „{package}“."
     },
     "project": {
       "invalid": "Die Projektdatei ist beschädigt oder unbekannt.",
@@ -127,6 +129,42 @@
       "disabled": "Ausgeschaltet",
       "error": "Fehler"
     },
-    "empty": "Keine Plugins installiert."
+    "empty": "Keine Plugins installiert.",
+    "packageEnable": "Alle einschalten",
+    "packageDisable": "Alle ausschalten",
+    "packages": {
+      "shared": {
+        "name": "Für alle",
+        "text": "Für jedes Instrument: Glossar, Sprachen, Lern- und Mitspiel-Grundlagen."
+      },
+      "riffwerk": {
+        "name": "Riffwerk",
+        "text": "Gitarre, Bass und Ukulele: Stimmgerät, Tabs, Akkorde, Griffbrett."
+      },
+      "taktwerk": {
+        "name": "Taktwerk",
+        "text": "Schlagzeug, Percussion und Rhythmus."
+      },
+      "tastenwerk": {
+        "name": "Tastenwerk",
+        "text": "Klavier, Keyboard und Synthesizer."
+      },
+      "notenwerk": {
+        "name": "Notenwerk",
+        "text": "Noten lesen und schreiben."
+      },
+      "codewerk": {
+        "name": "Codewerk",
+        "text": "Musik mit Code machen."
+      },
+      "studiowerk": {
+        "name": "Studiowerk",
+        "text": "Aufnehmen, Mischen und Produzieren."
+      },
+      "stimmwerk": {
+        "name": "Stimmwerk",
+        "text": "Stimme: Tonhöhen-Training und Karaoke."
+      }
+    }
   }
 }

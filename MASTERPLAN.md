@@ -715,9 +715,13 @@ something visible and useful early.
 
 1. Read `MASTERPLAN.md`, `CLAUDE.md` and the relevant pages of `docs/llm-wiki/`.
 2. Take the first open task of the current phase in [Status](#status).
-3. Implement and test (see the checks in `CLAUDE.md`), check UI in the browser.
-4. Tick the status, add date + short note to the log; new decisions as an ADR in `docs/adr/`.
-5. Update this document when the plan changes – the plan is alive.
+3. Before coding, think it through out loud (chain of thought): goal, options, decision and why – short,
+   in the chat, so the reasoning can be checked before code exists.
+4. Implement and test (see the checks in `CLAUDE.md`), check UI in the browser.
+5. Work in small steps: every status task (or a smaller part of it) ends with a **commit proposal** –
+   message (Conventional Commits) and files – and waits for approval. Commit only after the go-ahead.
+6. Tick the status, add date + short note to the log; new decisions as an ADR in `docs/adr/`.
+7. Update this document when the plan changes – the plan is alive.
 
 ---
 
@@ -738,7 +742,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] Core plugins `glossary`, `languages` (DE/EN) and placeholder plugins for planned features, `example` (reference, dev only); unit and E2E tests
 
 ### P1 Audio core + tuner (first Riffwerk plugin)
-- [ ] Manifest field `package`; the plugins page (`/plugins`) groups plugins by package; switch a package as a whole
+- [x] Manifest field `package`; the plugins page (`/plugins`) groups plugins by package; switch a package as a whole
 - [ ] `audio/`: context lifecycle (resume after a gesture), transport, master, metronome click
 - [ ] `input/`: devices, permissions, raw signal without filters, level meter
 - [ ] `analysis/`: pitch worklet (YIN/MPM) + smoothing
@@ -751,6 +755,11 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-21 – **P1 started: packages.** Manifest field `package` (`src/plugin-host/packages.ts`: riffwerk,
+  taktwerk, tastenwerk, notenwerk, codewerk, studiowerk, stimmwerk); the plugins page groups by package
+  ("For everyone" first) and switches a package as a whole (command `plugins.setPackageEnabled`, which
+  switches each plugin, so the saved list of switched-off plugins stays the only state). New way of
+  working (chapter 11): reasoning first, small steps, a commit proposal after each step.
 - 2026-11-21 – **Logo in one SVG file:** `scripts/build-logo.mjs` writes only `src/shell/logo.svg`; it is the
   favicon and the header logo (inlined, theme colours via CSS variables with the amber tile as fallback).
   `src/shell/logoShape.ts` and `public/icon.svg` are gone.

@@ -63,7 +63,8 @@
     "setMode": "Set mode",
     "setTheme": "Set appearance",
     "openPlugins": "Open plugins",
-    "pluginsSetEnabled": "Turn plugin on or off"
+    "pluginsSetEnabled": "Turn plugin on or off",
+    "pluginsSetPackageEnabled": "Turn package on or off"
   },
   "categories": {
     "app": "App",
@@ -96,7 +97,8 @@
       "dependency": "“{id}” needs the extension “{dependency}”.",
       "cycle": "Extensions depend on each other in a circle: {chain}",
       "activateFailed": "Start failed: {detail}",
-      "notFound": "There is no plugin “{id}”."
+      "notFound": "There is no plugin “{id}”.",
+      "packageNotFound": "There is no package “{package}”."
     },
     "project": {
       "invalid": "The project file is damaged or unknown.",
@@ -127,6 +129,42 @@
       "error": "Error"
     },
     "empty": "No plugins installed.",
-    "community": "Community plugin"
+    "community": "Community plugin",
+    "packageEnable": "Turn all on",
+    "packageDisable": "Turn all off",
+    "packages": {
+      "shared": {
+        "name": "For everyone",
+        "text": "Used by every instrument: glossary, languages, learning and play-along frameworks."
+      },
+      "riffwerk": {
+        "name": "Riffwerk",
+        "text": "Guitar, bass and ukulele: tuner, tabs, chords, fretboard."
+      },
+      "taktwerk": {
+        "name": "Taktwerk",
+        "text": "Drums, percussion and rhythm."
+      },
+      "tastenwerk": {
+        "name": "Tastenwerk",
+        "text": "Piano, keyboard and synths."
+      },
+      "notenwerk": {
+        "name": "Notenwerk",
+        "text": "Reading and writing notation."
+      },
+      "codewerk": {
+        "name": "Codewerk",
+        "text": "Making music with code."
+      },
+      "studiowerk": {
+        "name": "Studiowerk",
+        "text": "Recording, mixing and producing."
+      },
+      "stimmwerk": {
+        "name": "Stimmwerk",
+        "text": "Voice: pitch trainer and karaoke."
+      }
+    }
   }
 }

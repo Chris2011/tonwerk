@@ -39,6 +39,22 @@ test('plugins have their own page, and switching persists', async ({ page }) => 
   await expect(page.getByTestId('tile-tuner.open')).toHaveCount(0);
 });
 
+test('the plugins page groups plugins by package, and a package switches as a whole', async ({ page }) => {
+  await page.goto('/plugins');
+  const riffwerk = page.getByTestId('package-riffwerk');
+  await expect(riffwerk.getByRole('heading', { level: 2 })).toHaveText('Riffwerk');
+  await expect(riffwerk.getByTestId('plugin-tuner')).toBeVisible();
+  await expect(page.getByTestId('package-shared').getByTestId('plugin-glossary')).toBeVisible();
+
+  await riffwerk.getByRole('button', { name: 'Turn all off' }).click();
+  await expect(riffwerk.getByTestId('plugin-tuner')).toContainText('Turned off');
+  await expect(riffwerk.getByTestId('plugin-tab-player')).toContainText('Turned off');
+  await expect(page.getByTestId('plugin-glossary')).toContainText('Active');
+
+  await riffwerk.getByRole('button', { name: 'Turn all on' }).click();
+  await expect(riffwerk.getByTestId('plugin-tuner')).toContainText('Active');
+});
+
 test('settings change mode and theme', async ({ page }) => {
   await page.goto('/settings');
   await page.getByTestId('theme-dark').click();

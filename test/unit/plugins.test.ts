@@ -117,4 +117,22 @@ describe('PluginHost', () => {
     s.host.register(plugin('twice'));
     expect(() => s.host.register(plugin('twice'))).toThrow(/already/);
   });
+
+  it('switches a package as a whole and leaves other plugins alone', async () => {
+    const s = setup();
+    s.host.register(plugin('tuner', { package: 'riffwerk' }));
+    s.host.register(plugin('tabs', { package: 'riffwerk' }));
+    s.host.register(plugin('glossary'));
+    await s.host.activateAll();
+
+    await s.host.setPackageEnabled('riffwerk', false);
+    expect(s.host.list().map((p) => [p.manifest.id, p.state])).toEqual([
+      ['tuner', 'disabled'],
+      ['tabs', 'disabled'],
+      ['glossary', 'active'],
+    ]);
+    await s.host.setPackageEnabled('riffwerk', true);
+    expect(s.host.get('tuner')?.state).toBe('active');
+    expect(s.host.get('tabs')?.state).toBe('active');
+  });
 });

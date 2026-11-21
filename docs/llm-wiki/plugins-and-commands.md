@@ -1,7 +1,7 @@
 ---
 title: Plugins and commands
 sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, src/plugins/example/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md]
-updated: 2026-11-19
+updated: 2026-11-21
 ---
 
 # Plugins and commands
@@ -23,7 +23,7 @@ updated: 2026-11-19
 - A header control: `ctx.ui.registerHeaderItem({ id, component, props, order })`, same shape and the same `defineAsyncComponent` rule. Keep it compact (`size: 'sm'`). It shows only from `lg` up, because the header has no room below; so every header control also needs a settings section for phones and tablets (the language picker has both).
 - Every home tile comes from a plugin. A planned feature is a placeholder core plugin with the final id and a `comingSoon` tile (`src/plugins/planned/index.ts`). When the real plugin ships, delete its entry there and add the plugin folder with the same id.
 - Core plugins set `builtin: true` (badge "Core plugin"); plugins from others are community plugins.
-- Instrument packages (Riffwerk, Taktwerk …) are groups of plugins. The manifest field `package` arrives in P1.
+- Instrument packages (Riffwerk, Taktwerk …) are groups of plugins: set `package: 'riffwerk'` in the manifest (ids in `src/plugin-host/packages.ts`, names under `plugins.packages.<id>` in `en.json`). No package = for everyone. The plugins page groups by package; `plugins.setPackageEnabled` switches every plugin of a package, so the list of switched-off plugins in the settings stays the only state.
 
 ## Commands
 

@@ -11,6 +11,7 @@ import type { PluginContext } from '@/plugin-host/context';
 export { API_VERSION } from '@/plugin-host/context';
 export type { PluginContext, PluginRoute } from '@/plugin-host/context';
 export type { PluginManifest, PluginPermission } from '@/plugin-host/host';
+export type { PackageId } from '@/plugin-host/packages';
 export type { CommandSpec } from '@/commands/registry';
 export type { Disposable } from '@/shared/events';
 export { AppError } from '@/shared/errors';

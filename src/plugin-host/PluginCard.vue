@@ -24,7 +24,7 @@ const active = computed(() => plugin.state === 'active');
     <div class="flex flex-wrap items-center gap-3">
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
-          <h2 class="font-medium">{{ tr(plugin.manifest.name) }}</h2>
+          <h3 class="font-medium">{{ tr(plugin.manifest.name) }}</h3>
           <TwBadge :tone="STATE_TONE[plugin.state]">{{ t(`plugins.state.${plugin.state}`) }}</TwBadge>
           <TwBadge :tone="plugin.manifest.builtin ? 'primary' : 'neutral'">{{
             t(plugin.manifest.builtin ? 'plugins.builtin' : 'plugins.community')

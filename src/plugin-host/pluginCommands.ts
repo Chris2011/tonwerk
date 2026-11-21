@@ -3,6 +3,7 @@ import type { CommandRegistry } from '@/commands/registry';
 import { AppError } from '@/shared/errors';
 import type { PluginContext } from './context';
 import type { PluginHost } from './host';
+import { PACKAGES, type PackageId } from './packages';
 
 /** Opens the plugins page and switches plugins on and off. */
 export function registerPluginCommands(commands: CommandRegistry, router: Router, plugins: PluginHost<PluginContext>): void {
@@ -16,6 +17,17 @@ export function registerPluginCommands(commands: CommandRegistry, router: Router
         throw new AppError('plugin.notFound', 'Plugin not found', { id: String(p?.id) });
       }
       await plugins.setEnabled(p.id, !!p.enabled);
+    },
+  });
+  commands.register({
+    id: 'plugins.setPackageEnabled',
+    title: 'commands.pluginsSetPackageEnabled',
+    palette: false,
+    run: async (p: { package: PackageId; enabled: boolean }) => {
+      if (!PACKAGES.includes(p?.package)) {
+        throw new AppError('plugin.packageNotFound', 'Package not found', { package: String(p?.package) });
+      }
+      await plugins.setPackageEnabled(p.package, !!p.enabled);
     },
   });
 }

@@ -1,4 +1,4 @@
-import { API_VERSION, type Plugin } from '@/plugin-api';
+import { API_VERSION, type PackageId, type Plugin } from '@/plugin-api';
 import en from './i18n/en.json';
 
 /**
@@ -12,15 +12,16 @@ interface PlannedFeature {
   color: string;
   phase: string;
   order: number;
+  package?: PackageId;
 }
 
 const PLANNED: PlannedFeature[] = [
-  { id: 'tuner', icon: '🎚️', color: '#30a46c', phase: '1', order: 10 },
+  { id: 'tuner', icon: '🎚️', color: '#30a46c', phase: '1', order: 10, package: 'riffwerk' },
   { id: 'learn-path', icon: '🎓', color: '#0090ff', phase: '2', order: 20 },
-  { id: 'tab-player', icon: '📖', color: '#f5a524', phase: '3', order: 30 },
-  { id: 'chord-sheets', icon: '🎼', color: '#d6409f', phase: '4', order: 40 },
+  { id: 'tab-player', icon: '📖', color: '#f5a524', phase: '3', order: 30, package: 'riffwerk' },
+  { id: 'chord-sheets', icon: '🎼', color: '#d6409f', phase: '4', order: 40, package: 'riffwerk' },
   { id: 'play-along', icon: '🎮', color: '#e5484d', phase: '5', order: 50 },
-  { id: 'studio', icon: '🎛️', color: '#8e4ec6', phase: '6', order: 60 },
+  { id: 'studio', icon: '🎛️', color: '#8e4ec6', phase: '6', order: 60, package: 'studiowerk' },
 ];
 
 function plannedPlugin(feature: PlannedFeature): Plugin {
@@ -33,6 +34,7 @@ function plannedPlugin(feature: PlannedFeature): Plugin {
       version: '0.0.0',
       apiVersion: API_VERSION,
       builtin: true,
+      package: feature.package,
     },
     activate(ctx) {
       ctx.i18n.registerMessages('en', en);

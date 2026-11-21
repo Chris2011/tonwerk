@@ -8,6 +8,8 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-21: Plugins and commands: manifest field `package` and package switch – first P1 task.
+
 - 2026-11-21: UI and styling: the logo is one generated file, `src/shell/logo.svg` (favicon + inlined header logo with theme variables) – the user wanted the logo in an SVG file.
 
 - 2026-11-20: UI and styling: Storybook for the `Tw*` library (stories next to the components, theme toolbar, guard test); `TwRadio` builds on `TwInput` with `type="radio"`, raw `<input>` only in `TwInput` – request from the user.
