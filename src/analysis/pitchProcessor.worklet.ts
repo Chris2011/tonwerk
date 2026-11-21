@@ -27,7 +27,7 @@ class PitchProcessor extends AudioWorkletProcessor {
 
   constructor(options: { processorOptions?: unknown }) {
     super(options);
-    const { windowSize = 3072, hopSize = 2048, ...pitch } = (options.processorOptions ?? {}) as PitchProcessorOptions;
+    const { windowSize = 4096, hopSize = 2048, ...pitch } = (options.processorOptions ?? {}) as PitchProcessorOptions;
     this.window = new Float32Array(windowSize);
     this.hop = hopSize;
     this.detect = createPitchDetector(windowSize, sampleRate, pitch);

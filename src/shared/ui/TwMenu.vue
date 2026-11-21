@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /** List of TwMenuItem entries, vertical by default. */
-const { horizontal = false } = defineProps<{ horizontal?: boolean }>();
+const { direction = 'vertical' } = defineProps<{ direction?: 'vertical' | 'horizontal' }>();
+
+const DIRECTIONS = { vertical: 'w-full flex-nowrap', horizontal: 'menu-horizontal gap-1 p-0' } as const;
 </script>
 
 <template>
-  <ul class="menu" :class="horizontal ? 'menu-horizontal gap-1 p-0' : 'w-full flex-nowrap'">
+  <ul class="menu" :class="DIRECTIONS[direction]">
     <slot />
   </ul>
 </template>

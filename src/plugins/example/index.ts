@@ -1,4 +1,5 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
+import de from './i18n/de.json';
 import en from './i18n/en.json';
 
 /**
@@ -16,6 +17,7 @@ export const examplePlugin: Plugin = {
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
+    ctx.i18n.registerMessages('de', de);
 
     ctx.commands.register({
       id: 'example.greet',

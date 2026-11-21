@@ -1,0 +1,97 @@
+{
+  "tuner": {
+    "name": "Tuner",
+    "description": "Tune 14 string instruments with the microphone: guitars, bass, ukulele, violin, cello, banjo and more.",
+    "tile": {
+      "title": "Tune your instrument",
+      "text": "Play a string – the app tells you whether to tune up or down."
+    },
+    "open": "Open tuner",
+    "page": {
+      "title": "Tuner",
+      "subtitle": "Play one string at a time. Turn the peg until the needle is green."
+    },
+    "start": "Start listening",
+    "stop": "Stop",
+    "starting": "Starting…",
+    "micHint": "Tonwerk asks for the microphone. The sound stays on your device.",
+    "play": "Play a string",
+    "inTune": "In tune!",
+    "tuneUp": "Tune up",
+    "tuneDown": "Tune down",
+    "mode": {
+      "label": "Mode",
+      "auto": "Auto",
+      "manual": "Choose string",
+      "autoHint": "Finds the string you play.",
+      "manualHint": "Tap a string to hear its note and tune to it."
+    },
+    "tuning": "Tuning",
+    "tunings": {
+      "guitar-standard": "Standard (E A D G B E)",
+      "guitar-drop-d": "Drop D",
+      "guitar-half-step-down": "Half step down",
+      "guitar-dadgad": "DADGAD",
+      "guitar-open-g": "Open G",
+      "guitar-open-d": "Open D",
+      "guitar-open-e": "Open E",
+      "guitar-7-standard": "Standard (B E A D G B E)",
+      "guitar-12-standard": "Standard",
+      "ukulele-standard": "Standard (G C E A)",
+      "bass-4": "Standard (E A D G)",
+      "bass-5": "Standard (B E A D G)",
+      "violin-standard": "Standard (G D A E)",
+      "viola-standard": "Standard (C G D A)",
+      "cello-standard": "Standard (C G D A)",
+      "cavaquinho-standard": "Standard (D G B D)",
+      "mandolin-standard": "Standard (G D A E)",
+      "balalaika-standard": "Prima (E E A)",
+      "banjo-4-standard": "Tenor (C G D A)",
+      "banjo-5-standard": "Open G (G D G B D)"
+    },
+    "a4": {
+      "label": "Concert pitch",
+      "lower": "Lower concert pitch",
+      "raise": "Raise concert pitch",
+      "value": "A4 = {hz} Hz"
+    },
+    "strings": "Strings",
+    "playString": "Play {note}",
+    "terms": {
+      "cent": {
+        "title": "Cent",
+        "text": "A hundredth of a semitone. Within ±3 cents a string sounds in tune."
+      },
+      "concertPitch": {
+        "title": "Concert pitch",
+        "text": "The pitch of the note A above middle C, usually 440 Hz. Bands sometimes agree on 442 Hz."
+      }
+    },
+    "error": "The tuner could not start: {detail}",
+    "scale": {
+      "low": "too low",
+      "high": "too high",
+      "show": "Show scale"
+    },
+    "instruments": {
+      "guitar-6": "Guitar (6 strings)",
+      "guitar-7": "Guitar (7 strings)",
+      "guitar-12": "Guitar (12 strings)",
+      "ukulele": "Ukulele",
+      "bass-4": "Bass (4 strings)",
+      "bass-5": "Bass (5 strings)",
+      "violin": "Violin / fiddle",
+      "viola": "Viola",
+      "cello": "Cello",
+      "cavaquinho": "Cavaquinho",
+      "mandolin": "Mandolin",
+      "balalaika": "Balalaika",
+      "banjo-4": "Banjo (4 strings)",
+      "banjo-5": "Banjo (5 strings)"
+    },
+    "instrument": "Instrument",
+    "trace": {
+      "show": "Show running line"
+    }
+  }
+}

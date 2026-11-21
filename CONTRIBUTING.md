@@ -50,7 +50,7 @@ src/
 ├─ theory/         music theory as pure functions: notes, frequencies, cents, tunings (service `theory`)
 ├─ shared/         generic code only: errors, events, contributions, i18n/, storage/db.ts, ui/ (Tw* library)
 ├─ plugin-api.ts   the public plugin API – the only app module plugins import
-├─ plugins/<id>/   built-in plugins, one folder each (glossary, languages, planned, example)
+├─ plugins/<id>/   built-in plugins, one folder each (tuner, glossary, languages, planned, example)
 └─ main.ts
 test/unit/         Vitest
 test/fixtures/     generated test signals (sine, plucked string, noise)

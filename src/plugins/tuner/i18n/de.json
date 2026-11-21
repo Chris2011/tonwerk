@@ -1,0 +1,97 @@
+{
+  "tuner": {
+    "name": "Stimmgerät",
+    "description": "14 Saiteninstrumente mit dem Mikrofon stimmen: Gitarren, Bass, Ukulele, Geige, Cello, Banjo und mehr.",
+    "tile": {
+      "title": "Instrument stimmen",
+      "text": "Spiel eine Saite – die App sagt dir, ob du höher oder tiefer stimmen musst."
+    },
+    "open": "Stimmgerät öffnen",
+    "page": {
+      "title": "Stimmgerät",
+      "subtitle": "Spiel eine Saite nach der anderen. Dreh am Wirbel, bis die Nadel grün ist."
+    },
+    "start": "Zuhören starten",
+    "stop": "Stopp",
+    "starting": "Startet…",
+    "micHint": "Tonwerk fragt nach dem Mikrofon. Der Ton bleibt auf deinem Gerät.",
+    "play": "Spiel eine Saite",
+    "inTune": "Gestimmt!",
+    "tuneUp": "Höher stimmen",
+    "tuneDown": "Tiefer stimmen",
+    "mode": {
+      "label": "Modus",
+      "auto": "Automatisch",
+      "manual": "Saite wählen",
+      "autoHint": "Erkennt die Saite, die du spielst.",
+      "manualHint": "Tipp eine Saite an, hör ihren Ton und stimm darauf."
+    },
+    "tuning": "Stimmung",
+    "tunings": {
+      "guitar-standard": "Standard (E A D G H E)",
+      "guitar-drop-d": "Drop D",
+      "guitar-half-step-down": "Einen Halbton tiefer",
+      "guitar-dadgad": "DADGAD",
+      "guitar-open-g": "Open G",
+      "guitar-open-d": "Open D",
+      "guitar-open-e": "Open E",
+      "guitar-7-standard": "Standard (H E A D G H E)",
+      "guitar-12-standard": "Standard",
+      "ukulele-standard": "Standard (G C E A)",
+      "bass-4": "Standard (E A D G)",
+      "bass-5": "Standard (B E A D G)",
+      "violin-standard": "Standard (G D A E)",
+      "viola-standard": "Standard (C G D A)",
+      "cello-standard": "Standard (C G D A)",
+      "cavaquinho-standard": "Standard (D G H D)",
+      "mandolin-standard": "Standard (G D A E)",
+      "balalaika-standard": "Prima (E E A)",
+      "banjo-4-standard": "Tenor (C G D A)",
+      "banjo-5-standard": "Open G (G D G H D)"
+    },
+    "a4": {
+      "label": "Kammerton",
+      "lower": "Kammerton senken",
+      "raise": "Kammerton erhöhen",
+      "value": "A4 = {hz} Hz"
+    },
+    "strings": "Saiten",
+    "playString": "{note} spielen",
+    "terms": {
+      "cent": {
+        "title": "Cent",
+        "text": "Ein Hundertstel Halbton. Innerhalb von ±3 Cent klingt eine Saite gestimmt."
+      },
+      "concertPitch": {
+        "title": "Kammerton",
+        "text": "Die Tonhöhe des A über dem mittleren C, meist 440 Hz. Bands einigen sich manchmal auf 442 Hz."
+      }
+    },
+    "error": "Das Stimmgerät konnte nicht starten: {detail}",
+    "scale": {
+      "low": "zu tief",
+      "high": "zu hoch",
+      "show": "Skala anzeigen"
+    },
+    "instruments": {
+      "guitar-6": "Gitarre (6 Saiten)",
+      "guitar-7": "Gitarre (7 Saiten)",
+      "guitar-12": "Gitarre (12 Saiten)",
+      "ukulele": "Ukulele",
+      "bass-4": "Bass (4 Saiten)",
+      "bass-5": "Bass (5 Saiten)",
+      "violin": "Geige / Fiedel",
+      "viola": "Bratsche",
+      "cello": "Cello",
+      "cavaquinho": "Cavaquinho",
+      "mandolin": "Mandoline",
+      "balalaika": "Balalaika",
+      "banjo-4": "Banjo (4 Saiten)",
+      "banjo-5": "Banjo (5 Saiten)"
+    },
+    "instrument": "Instrument",
+    "trace": {
+      "show": "Lauflinie anzeigen"
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { examplePlugin } from './example';
 import { glossaryPlugin } from './glossary';
 import { languagesPlugin } from './languages';
 import { plannedPlugins } from './planned';
+import { tunerPlugin } from './tuner';
 
 /**
  * Core plugins shipped with Tonwerk, in activation order. Every home tile comes from one of them.
@@ -11,6 +12,7 @@ import { plannedPlugins } from './planned';
  */
 export const builtinPlugins: Plugin[] = [
   languagesPlugin,
+  tunerPlugin,
   ...plannedPlugins,
   glossaryPlugin,
   ...(import.meta.env.DEV ? [examplePlugin] : []),

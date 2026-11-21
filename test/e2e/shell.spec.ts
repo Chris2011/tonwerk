@@ -5,8 +5,8 @@ test('home shows the planned areas and explains them', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would you like to do today?');
   await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(7);
-  await page.getByTestId('tile-tuner.open').click();
-  await expect(page.getByTestId('toast').first()).toContainText('phase 1');
+  await page.getByTestId('tile-learn-path.open').click();
+  await expect(page.getByTestId('toast').first()).toContainText('phase 2');
 });
 
 test('pro mode shows the command palette, which runs plugin commands', async ({ page }) => {
@@ -78,7 +78,8 @@ test('the glossary is a plugin with a tile, a page and a search', async ({ page 
   await page.goto('/');
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
-  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(8);
+  // 8 basic terms from the glossary plugin + 2 from the tuner (cent, concert pitch).
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(10);
   await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
   await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
   await expect(page.getByTestId('glossary-list')).toContainText('Capo');

@@ -1,15 +1,20 @@
 import { createI18n } from 'vue-i18n';
+import de from './de.json';
 import en from './en.json';
 import type { AppError } from '@/shared/errors';
 
-/** English is the source language. Other languages come from the `languages` plugin (planned). */
+/**
+ * English is the source language. Every part brings its own translations next to its `en.json` – the core
+ * here, each plugin through `ctx.i18n.registerMessages` – and vue-i18n merges them per locale. Which locale
+ * is active is the `languages` plugin's choice; without it Tonwerk stays English.
+ */
 export type Messages = typeof en;
 
 export const i18n = createI18n({
   legacy: false,
   locale: 'en',
   fallbackLocale: 'en',
-  messages: { en },
+  messages: { en, de },
   missingWarn: false,
   fallbackWarn: false,
 });

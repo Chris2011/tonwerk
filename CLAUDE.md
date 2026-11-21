@@ -16,7 +16,7 @@ Code rules (clean code, KISS, DRY, YAGNI, SOLID, Vue, UI, accessibility, testing
 - Package by feature, not by layer (ADR-002): everything of a feature (view, components, composables, store, commands, repository) in one folder in `src/`. Generic code without a feature in `src/shared/`, which imports no feature. No `components/`, `composables/`, `views/`, `utils/` or `core/` folders (test `test/unit/boundaries.test.ts`).
 - Separation of concerns, always: one concern per file/function/component, and code lives with the concern it serves. `src/app/startApp.ts` only wires; each feature sets itself up (`startSettings`, `startProject`, `startPlugins`) and registers its own commands. See `docs/llm-wiki/principles.md`.
 - Change the project only through commands (undo).
-- English first: all UI texts through vue-i18n, maintain only `en.json`. More languages come with the `languages` plugin (drafts in `src/plugins/languages/locales/`).
+- English first: all UI texts through vue-i18n; `en.json` is the source. Translations (`de.json`) sit next to each `en.json` and every part registers its own – the core in `src/shared/i18n/`, each plugin with `ctx.i18n.registerMessages`. The `languages` plugin only chooses the language; nothing keeps a list of plugins.
 - All Markdown files in the repository are English. `README.md` is for users (what Tonwerk does, how to use it); everything for developers (setup, structure, rules) goes into `CONTRIBUTING.md`.
 - Simple mode is the default: no jargon without a glossary entry.
 - No scraping of Songsterr, Ultimate Guitar or similar; no logos, names or lyrics of others.

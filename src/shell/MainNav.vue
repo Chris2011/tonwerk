@@ -8,7 +8,7 @@ const { t } = useI18n();
 
 <template>
   <nav class="hidden sm:block" :aria-label="t('nav.mainNav')">
-    <TwMenu horizontal>
+    <TwMenu direction="horizontal">
       <TwMenuItem v-for="item in NAV_ITEMS" :key="item.to" :to="item.to" :data-testid="item.testId">
         {{ t(item.label) }}
       </TwMenuItem>

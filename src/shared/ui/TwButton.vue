@@ -24,13 +24,11 @@ const {
   href?: string;
 }>();
 
-// Full class names so Tailwind finds them when scanning.
-const VARIANTS = { default: '', primary: 'btn-primary', ghost: 'btn-ghost', outline: 'btn-outline' } as const;
+// Full class names per variant and size, so Tailwind finds them; "bare" has no button look at all.
+const VARIANTS = { default: 'btn', primary: 'btn btn-primary', ghost: 'btn btn-ghost', outline: 'btn btn-outline', bare: '' } as const;
 const SIZES = { xs: 'btn-xs', sm: 'btn-sm', md: '', lg: 'btn-lg' } as const;
 
-const classes = computed(() =>
-  variant === 'bare' ? [] : ['btn', VARIANTS[variant], SIZES[size], block && 'btn-block', square && 'btn-square'],
-);
+const classes = computed(() => [VARIANTS[variant], SIZES[size], { 'btn-block': block, 'btn-square': square }]);
 </script>
 
 <template>

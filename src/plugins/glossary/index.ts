@@ -1,4 +1,5 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
+import de from './i18n/de.json';
 import en from './i18n/en.json';
 
 const TERMS = ['plugin', 'tab', 'chord', 'tuning', 'track', 'tempo', 'capo', 'latency'] as const;
@@ -18,6 +19,7 @@ export const glossaryPlugin: Plugin = {
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
+    ctx.i18n.registerMessages('de', de);
     for (const term of TERMS) {
       ctx.glossary.registerTerm({ id: term, title: `glossary.terms.${term}.title`, text: `glossary.terms.${term}.text` });
     }

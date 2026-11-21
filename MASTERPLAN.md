@@ -164,7 +164,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | Plugin id | Content | Phase |
 |---|---|---|
 | `glossary` | Basic music terms, glossary page with search, home tile; other plugins add terms | P0 ✅ |
-| `tuner` | Tuner | P1 |
+| `tuner` | Tuner | P1 ✅ |
 | `onboarding` | First-run wizard + tour content | P2 |
 | `metronome-ui` | Metronome panel (the click itself is core) | P2 |
 | `tab-player` | alphaTab view, track list, solo/mute/hide, tempo, loop | P3 |
@@ -190,7 +190,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `progress` | Practice coach (7.5c): daily workout, goals, weekly challenges, progress overview per instrument and skill, practice history | P2 (daily goal, overview), P5 (workouts, challenges) |
 | `arrangements` | Generates easier versions of a song in levels 1–5 (root notes → simple chords → full part) for practice and play-along (7.5c) | P5 |
 | `format-karaoke` | LRC, MIDI karaoke `.kar`, UltraStar `.txt` | P5 |
-| `languages` | Further languages (German so far, `src/plugins/languages/locales/`), language picker in the settings, follows the browser language on first start | P0 ✅ (pulled forward) |
+| `languages` | Language choice (English, German): picker in header and settings, follows the browser language on first start. Translations live with each plugin (`i18n/de.json`) | P0 ✅ (pulled forward) |
 | `studio` | DAW: arrange view, tracks, clips, recording | P6 |
 | `mixer` | Mixer view | P6 |
 | `fx-basic` | EQ, compressor, gate, reverb, delay, chorus, phaser, distortion, amp sim | P6 |
@@ -224,7 +224,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `source-*` | Source plugins for freely licensed song libraries | P8+ |
 
 Until a feature ships, `src/plugins/planned/` registers a placeholder core plugin with the same id
-(currently `tuner`, `learn-path`, `tab-player`, `chord-sheets`, `play-along`, `studio`).
+(currently `learn-path`, `tab-player`, `chord-sheets`, `play-along`, `studio`).
 
 ### 5.3 Plugin API
 
@@ -391,9 +391,13 @@ and a round-trip test where export exists.
 ### 7.1 Tuner (`tuner`) – P1
 - Auto mode: detects which string is played and shows the target string and the deviation in cents.
 - Manual mode: tap a string, play a reference tone.
-- Tunings: standard, drop D, DADGAD, open G/D/E, half step down, custom; bass 4/5, ukulele.
+- Instruments (like Yousician): guitar 6/7/12 strings, ukulele, bass 4/5, violin/fiddle, viola, cello,
+  cavaquinho, mandolin, balalaika, banjo 4/5. Guitar tunings: standard, drop D, DADGAD, open G/D/E, half
+  step down, custom (open).
 - Adjustable concert pitch (default 440 Hz).
-- Display: large needle + colour (green within ±3 cents), numbers for pros, optional strobe view.
+- Display: note with its frequency in Hz, labelled needle (−50 … +50 cents, too low/too high) + colour
+  (green within ±3 cents), running line of the last seconds, "tune up/down" with an arrow; needle and
+  running line can be switched off; cents for pros; optional strobe view (open).
 - Algorithm: YIN/MPM in an AudioWorklet, window ~2048–4096 samples at 48 kHz (low E ≈ 82 Hz, drop
   tunings down to ~60 Hz), median smoothing, noise gate, octave error correction.
 - Acceptance: sine and real guitar test recordings accurate to ±1 cent (unit test with fixtures).
@@ -748,16 +752,40 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] `input/`: devices, permissions, raw signal without filters, level meter
 - [x] `analysis/`: pitch worklet (YIN/MPM) + smoothing
 - [x] `theory/`: notes, frequencies, tunings
-- [ ] Plugin `tuner` (replaces its placeholder in `src/plugins/planned/`): auto/manual, tunings, concert pitch, needle, reference tone
-- [~] Fixture tests (sine + guitar recordings): generated sines and plucked strings ±1 cent ✅; real guitar recordings still open
-- [ ] Test in iPad Safari
+- [x] Plugin `tuner` (replaces its placeholder in `src/plugins/planned/`): auto/manual, tunings, concert pitch, needle, reference tone
+- [x] Tuner round 2: 14 instruments, Hz under the note, labelled scale (labels switchable), running line, arrow with "tune up/down"
+- [~] Fixture tests (sine + guitar recordings): generated sines and plucked strings ±1 cent ✅; real recordings still open
+- [ ] Real recordings as fixtures: a few seconds per open string, slightly out of tune, phone and audio interface
+  (guitar, bass, ukulele first; WAV, own recordings only) → `test/fixtures/`, tested to ±1 cent
+- [ ] Test in iPad Safari: needs https for the microphone (local certificate or tunnel); check gesture start,
+  interruption by a call, headset/USB interface, layout in portrait and landscape
+- [ ] `input/`: enforce the manifest permission `audio-input` (only plugins that declare it get the microphone)
+- [ ] `input/`: react to plugged/unplugged devices (`devicechange`), device choice in the tuner (pro mode)
+- [ ] Tuner: custom tunings (own notes per string, saved in plugin storage)
+- [ ] Tuner: strobe view (optional, pro mode)
+- [ ] Metronome and transport are not reachable from the UI yet → `metronome-ui` in P2 (commands + panel)
 
 ### P2 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-21 – **Class maps + scale labels:** the `Tw*` components pick classes from maps per prop instead of
+  ternaries (`TwMenu` now has `direction`); the tuner's "Show scale" switch hides only the labels, the gauge
+  stays. Open P1 items listed in the status.
+- 2026-11-21 – **Tuner, round 2 + translations:** 14 instruments (theory `INSTRUMENTS`, `tuningsOf`;
+  instrument first, tuning only where there is a choice), Hz under the note, labelled needle, arrow with
+  "tune up/down", running line (last ~2.7 s, like Yousician), needle and line switchable (`TwToggle`, new in the
+  UI library). The detector now reaches 30 Hz (window 4096; bass B0 and E1 work, before they did not).
+  Translations live next to each `en.json` and each part registers its own; the `languages` plugin only picks
+  the language, nothing lists the plugins; the translations test finds the files by pattern.
+- 2026-11-21 – **Plugin `tuner`** (Riffwerk, replaces its placeholder): auto mode (nearest string, plain note when
+  far from every string), "Choose string" with a reference tone, 10 tunings, concert pitch 415–466 Hz (pro mode),
+  needle green within ±3 cents, words in simple mode ("Tune up"), cents and Hz in pro mode; choices in the
+  plugin storage, microphone closes when the page is left. The `settings` service gives plugins the UI mode
+  (ADR-003, no API change). E2E: Chrome plays a generated 110 Hz WAV as the microphone → "A2 – In tune!".
+  Not done: strobe view (optional), custom tunings.
 - 2026-11-21 – **analysis/**: service `analysis`. YIN pitch detection in an audio worklet (window 3072, hop
-  2048 ≈ 23 estimates/s, 50–2000 Hz, a bass low E with `minFrequency: 30`); the difference function runs
+  2048 ≈ 23 estimates/s, 50–2000 Hz; since round 2 of the tuner window 4096 and 30–2000 Hz); the difference function runs
   through an FFT (0.48 ms instead of 8.2 ms per estimate – a render quantum has 2.7 ms). `PitchTracker` smooths:
   median of 5, noise gate, clarity filter, octave correction that accepts a persistent octave change.
   Generated fixtures: max 0.59 cent (sine) and 0.75 cent (plucked string, weak fundamental); in Chrome's real

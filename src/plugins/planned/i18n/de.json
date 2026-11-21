@@ -2,10 +2,6 @@
   "planned": {
     "comingSoon": "Kommt bald – in Phase {phase}.",
     "plugins": {
-      "tuner": {
-        "name": "Instrument stimmen",
-        "text": "Spiel einen Ton – die App sagt dir, ob er stimmt."
-      },
       "learn-path": {
         "name": "Instrument lernen",
         "text": "Gitarre, Keyboard, Schlagzeug, Gesang und mehr – kurze, spielerische Lektionen, dann selbst ein echtes Lied spielen."

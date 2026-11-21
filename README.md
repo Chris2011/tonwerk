@@ -15,27 +15,33 @@ Tonwerk is made for people who have never played an instrument, and it grows wit
 mode** with big buttons and no jargon, and a **pro mode** with every detail. It runs in the browser
 and keeps your data on your own device.
 
-> **Status:** early development. The foundation is done; the first music features (starting with the
-> tuner) are being built now. Tiles marked "Coming soon" show what is on the way.
+> **Status:** early development. The foundation and the tuner are done; the next music features are
+> being built now. Tiles marked "Coming soon" show what is on the way.
 
 ## What you can do
 
 **Available today**
 
+- **Tuner** for 14 string instruments – guitar with 6, 7 or 12 strings, bass with 4 or 5, ukulele,
+  violin/fiddle, viola, cello, cavaquinho, mandolin, balalaika and banjo with 4 or 5 strings. Play a string:
+  you see the note and its frequency in Hz, a labelled needle and a running line of the last seconds, and
+  it says "tune up" or "tune down". Auto mode finds the string; "Choose string" plays the note to tune to.
+  Guitar tunings: standard, drop D, DADGAD, open G/D/E, half step down; concert pitch adjustable in pro
+  mode; needle and running line can be switched off. The microphone sound stays on your device.
 - **Start page with tiles** for everything Tonwerk will do, so you always know where to go.
 - **Simple and pro mode** – switch at the top right at any time.
 - **Glossary** – every music word explained in plain language. Tap a word with a dotted underline
   anywhere in Tonwerk, or open the glossary tile.
 - **Languages** – English and German; pick yours at the top right (desktop) or in the settings.
 - **Light and dark** appearance, or follow your device.
-- **Plugins** – almost everything in Tonwerk is a plugin you can switch on and off on the Plugins page.
+- **Plugins** – almost everything in Tonwerk is a plugin you can switch on and off on the Plugins page,
+  one by one or a whole instrument package (Riffwerk for guitar, bass and ukulele …) at once.
 - **Command list** – press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want to do.
 
 **Coming next**
 
 | | Feature |
 |---|---|
-| 🎚️ | **Tune your instrument** – play a note, Tonwerk tells you whether it is in tune |
 | 🎓 | **Learn an instrument** – short, playful lessons for guitar, keyboard, drums and voice, then play a real song yourself |
 | 📖 | **Play a song** – open tabs and sheet music, hide tracks, practise slower, loop the hard parts |
 | 🎼 | **Chords & lyrics** – chord sheets with autoscroll, transposing and chord diagrams |

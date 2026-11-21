@@ -8,6 +8,12 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-21: UI and styling: classes per prop come from maps (`TYPES`, `VARIANTS`, `SIZES` …), looked up instead of picked with ternaries; few-look props are string unions (`TwMenu` `direction`) – the user wants as few ifs and elses as possible.
+
+- 2026-11-21: Project conventions: translations next to each `en.json`, every part registers its own, the `languages` plugin only picks the language; UI and styling: `TwToggle` (TwInput checkbox) – user asked that the core not know the plugins and for a switchable tuner scale.
+
+- 2026-11-21: Plugins and commands + Testing: app state for plugins as a service (`settings`); a generated WAV as fake microphone in browser tests – first visible P1 feature, the tuner.
+
 - 2026-11-21: Plugins and commands + Testing: pitch through the `analysis` service; audio-thread code allocates nothing and is measured against the render quantum (YIN needed an FFT); generated signal fixtures and fake audio contexts in tests.
 
 - 2026-11-21: Plugins and commands: microphone through the `input` service – acquire in the click handler, analysers only, dispose when done, `input.*` error codes.

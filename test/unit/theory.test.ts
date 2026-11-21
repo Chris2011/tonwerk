@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { centsBetween, frequencyToMidi, midiToFrequency, nearestNote, noteName, parseNote } from '@/theory/notes';
-import { findTuning, nearestString, TUNINGS } from '@/theory/tunings';
+import { findTuning, INSTRUMENTS, nearestString, TUNINGS, tuningsOf } from '@/theory/tunings';
 
 describe('notes', () => {
   it('converts MIDI numbers and frequencies', () => {
@@ -42,12 +42,27 @@ describe('notes', () => {
 });
 
 describe('tunings', () => {
-  it('has unique ids and the right number of strings', () => {
+  it('has unique ids and a standard tuning for each of the 14 instruments', () => {
     expect(new Set(TUNINGS.map((t) => t.id)).size).toBe(TUNINGS.length);
-    const counts = { guitar: 6, bass: [4, 5], ukulele: 4 };
-    for (const t of TUNINGS) {
-      expect([counts[t.instrument]].flat()).toContain(t.strings.length);
+    expect(INSTRUMENTS).toHaveLength(14);
+    for (const instrument of INSTRUMENTS) {
+      expect(tuningsOf(instrument).length, instrument).toBeGreaterThan(0);
     }
+    expect(tuningsOf('guitar-6').map((t) => t.id)[0]).toBe('guitar-standard');
+  });
+
+  it('spells the standard tuning of every instrument', () => {
+    const names = (instrument: (typeof INSTRUMENTS)[number]) => tuningsOf(instrument)[0]!.strings.map(noteName).join(' ');
+    expect(names('guitar-7')).toBe('B1 E2 A2 D3 G3 B3 E4');
+    expect(names('guitar-12')).toBe('E3 E2 A3 A2 D4 D3 G4 G3 B3 B3 E4 E4');
+    expect(names('violin')).toBe('G3 D4 A4 E5');
+    expect(names('viola')).toBe('C3 G3 D4 A4');
+    expect(names('cello')).toBe('C2 G2 D3 A3');
+    expect(names('cavaquinho')).toBe('D4 G4 B4 D5');
+    expect(names('mandolin')).toBe('G3 D4 A4 E5');
+    expect(names('balalaika')).toBe('E4 E4 A4');
+    expect(names('banjo-4')).toBe('C3 G3 D4 A4');
+    expect(names('banjo-5')).toBe('G4 D3 G3 B3 D4');
   });
 
   it('spells the standard tunings correctly', () => {

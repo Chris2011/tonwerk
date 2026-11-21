@@ -1,4 +1,5 @@
 import { API_VERSION, type PackageId, type Plugin } from '@/plugin-api';
+import de from './i18n/de.json';
 import en from './i18n/en.json';
 
 /**
@@ -16,7 +17,6 @@ interface PlannedFeature {
 }
 
 const PLANNED: PlannedFeature[] = [
-  { id: 'tuner', icon: '🎚️', color: '#30a46c', phase: '1', order: 10, package: 'riffwerk' },
   { id: 'learn-path', icon: '🎓', color: '#0090ff', phase: '2', order: 20 },
   { id: 'tab-player', icon: '📖', color: '#f5a524', phase: '3', order: 30, package: 'riffwerk' },
   { id: 'chord-sheets', icon: '🎼', color: '#d6409f', phase: '4', order: 40, package: 'riffwerk' },
@@ -38,6 +38,7 @@ function plannedPlugin(feature: PlannedFeature): Plugin {
     },
     activate(ctx) {
       ctx.i18n.registerMessages('en', en);
+      ctx.i18n.registerMessages('de', de);
       ctx.ui.registerHomeTile({
         id: 'open',
         icon: feature.icon,

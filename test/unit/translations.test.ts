@@ -1,32 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import coreEn from '@/shared/i18n/en.json';
-import exampleEn from '@/plugins/example/i18n/en.json';
-import glossaryEn from '@/plugins/glossary/i18n/en.json';
-import languagesEn from '@/plugins/languages/i18n/en.json';
-import plannedEn from '@/plugins/planned/i18n/en.json';
-import coreDe from '@/plugins/languages/locales/core.de.json';
-import exampleDe from '@/plugins/languages/locales/example.de.json';
-import glossaryDe from '@/plugins/languages/locales/glossary.de.json';
-import languagesDe from '@/plugins/languages/locales/languages.de.json';
-import plannedDe from '@/plugins/languages/locales/planned.de.json';
 
-/** Every English source text has a German translation, and no German key is left over. */
+/**
+ * Every English source text has a German translation next to it, and no German key is left over.
+ * Finds the files by pattern, so the test knows no plugin: `<dir>/en.json` pairs with `<dir>/de.json`.
+ */
+const files = import.meta.glob<Record<string, unknown>>(['/src/shared/i18n/*.json', '/src/plugins/*/i18n/*.json'], {
+  eager: true,
+  import: 'default',
+});
+
 const keys = (obj: object, prefix = ''): string[] =>
   Object.entries(obj).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]));
 
-const PAIRS = {
-  core: [coreEn, coreDe],
-  glossary: [glossaryEn, glossaryDe],
-  planned: [plannedEn, plannedDe],
-  example: [exampleEn, exampleDe],
-  languages: [languagesEn, languagesDe],
-} as const;
+const sources = Object.keys(files).filter((path) => path.endsWith('/en.json'));
 
 describe('German translations', () => {
-  for (const [name, [en, de]] of Object.entries(PAIRS)) {
-    it(`${name}: same keys as English`, () => {
-      const enKeys = new Set(keys(en));
-      const deKeys = new Set(keys(de));
+  it('finds the core and the plugins', () => {
+    expect(sources).toContain('/src/shared/i18n/en.json');
+    expect(sources.length).toBeGreaterThan(1);
+  });
+
+  for (const en of sources) {
+    it(`${en}: same keys in de.json`, () => {
+      const de = files[en.replace(/en\.json$/, 'de.json')];
+      expect(de, `missing ${en.replace(/en\.json$/, 'de.json')}`).toBeDefined();
+      const enKeys = new Set(keys(files[en]!));
+      const deKeys = new Set(keys(de!));
       expect({ missing: [...enKeys].filter((k) => !deKeys.has(k)), extra: [...deKeys].filter((k) => !enKeys.has(k)) }).toEqual({
         missing: [],
         extra: [],

@@ -27,7 +27,7 @@ export interface Pitch {
  * `sampleRate / minFrequency` samples; the rest of the window is the integration length.
  */
 export function createPitchDetector(windowSize: number, sampleRate: number, options: PitchOptions = {}) {
-  const { minFrequency = 50, maxFrequency = 2000, threshold = 0.15 } = options;
+  const { minFrequency = 30, maxFrequency = 2000, threshold = 0.15 } = options;
   const tauMin = Math.max(2, Math.floor(sampleRate / maxFrequency));
   const tauMax = Math.min(Math.ceil(sampleRate / minFrequency), Math.floor(windowSize / 2));
   const integration = windowSize - tauMax;

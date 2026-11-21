@@ -40,6 +40,7 @@ describe('UI library usage', () => {
       { cls: 'input', element: null, file: 'TwInput.vue' },
       { cls: 'select', element: 'select', file: 'TwSelect.vue' },
       { cls: 'kbd', element: 'kbd', file: 'TwShortcut.vue' },
+      { cls: 'toggle', element: null, file: 'TwToggle.vue' },
     ];
     const INPUT_FILES = ['TwInput.vue']; // the only place with a raw <input>
     const BUTTON_FILES = ['TwButton.vue', 'TwDialog.vue']; // TwDialog: native submit button of its backdrop form

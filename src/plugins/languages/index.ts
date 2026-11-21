@@ -1,11 +1,7 @@
 import { defineAsyncComponent } from 'vue';
 import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
+import de from './i18n/de.json';
 import en from './i18n/en.json';
-import coreDe from './locales/core.de.json';
-import exampleDe from './locales/example.de.json';
-import glossaryDe from './locales/glossary.de.json';
-import languagesDe from './locales/languages.de.json';
-import plannedDe from './locales/planned.de.json';
 
 export interface Language {
   code: string;
@@ -18,10 +14,6 @@ export const LANGUAGES: Language[] = [
   { code: 'de', label: 'Deutsch' },
 ];
 
-const TRANSLATIONS: Record<string, Record<string, unknown>[]> = {
-  de: [coreDe, glossaryDe, plannedDe, exampleDe, languagesDe],
-};
-
 let resetLocale: (() => void) | undefined;
 
 /** First start: the browser's language if we have it, else English. */
@@ -31,8 +23,9 @@ function browserLanguage(): string {
 }
 
 /**
- * Further UI languages. English is the source language of the core and every plugin; this plugin
- * adds the translations and the language picker in the settings. Switched off, Tonwerk is English.
+ * The language choice. The core and every plugin bring their own translations; this plugin only offers the
+ * languages, picks one (stored, or the browser's on first start) and shows the picker. Switched off,
+ * Tonwerk is English.
  */
 export const languagesPlugin: Plugin = {
   manifest: {
@@ -45,11 +38,7 @@ export const languagesPlugin: Plugin = {
   },
   async activate(ctx) {
     ctx.i18n.registerMessages('en', en);
-    for (const [locale, bundles] of Object.entries(TRANSLATIONS)) {
-      for (const messages of bundles) {
-        ctx.i18n.registerMessages(locale, messages);
-      }
-    }
+    ctx.i18n.registerMessages('de', de);
 
     const apply = async (locale: string) => {
       if (!LANGUAGES.some((l) => l.code === locale)) {

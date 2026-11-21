@@ -55,7 +55,7 @@ Rules:
 ## Texts
 
 - English first. Every visible text is an i18n key in `src/shared/i18n/en.json` or `src/plugins/<id>/i18n/en.json`.
-- Other languages come from the core plugin `languages` (`src/plugins/languages/index.ts`, translations in `src/plugins/languages/locales/`). Do not add a second locale to the core. When an English text is added or renamed, update the German file too: `test/unit/translations.test.ts` fails on missing or extra keys.
+- Translations sit next to their English source and each part registers its own: the core's `src/shared/i18n/de.json` (loaded in `src/shared/i18n/i18n.ts`), each plugin's `src/plugins/<id>/i18n/de.json` via `ctx.i18n.registerMessages('de', de)`. vue-i18n merges them; no file lists the plugins. The core plugin `languages` only offers and picks the language (`src/plugins/languages/index.ts`). When an English text is added or renamed, update the `de.json` next to it: `test/unit/translations.test.ts` finds every `i18n/en.json` by pattern and fails on missing or extra keys.
 - Errors: throw `AppError` with a code; the message lives under `errors.<code>`.
 
 ## Before you finish

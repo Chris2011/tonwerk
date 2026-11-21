@@ -1,0 +1,37 @@
+import { API_VERSION, type Plugin } from '@/plugin-api';
+import de from './i18n/de.json';
+import en from './i18n/en.json';
+
+/**
+ * Tuner for guitar, bass and ukulele (Riffwerk): auto mode finds the string, manual mode plays a reference
+ * note. Uses the services `theory`, `audio`, `input`, `analysis` and `settings`.
+ */
+export const tunerPlugin: Plugin = {
+  manifest: {
+    id: 'tuner',
+    name: 'tuner.name',
+    description: 'tuner.description',
+    version: '0.1.0',
+    apiVersion: API_VERSION,
+    builtin: true,
+    package: 'riffwerk',
+    permissions: ['audio-input'],
+  },
+  activate(ctx) {
+    ctx.i18n.registerMessages('en', en);
+    ctx.i18n.registerMessages('de', de);
+    ctx.glossary.registerTerm({ id: 'cent', title: 'tuner.terms.cent.title', text: 'tuner.terms.cent.text' });
+    ctx.glossary.registerTerm({ id: 'concert-pitch', title: 'tuner.terms.concertPitch.title', text: 'tuner.terms.concertPitch.text' });
+    ctx.ui.registerRoute({ path: '/tuner', component: () => import('./TunerView.vue'), props: { ctx } });
+    ctx.commands.register({ id: 'tuner.open', title: 'tuner.open', category: 'app', run: () => ctx.ui.navigate('/tuner') });
+    ctx.ui.registerHomeTile({
+      id: 'open',
+      icon: '🎚️',
+      color: '#30a46c',
+      order: 10,
+      title: 'tuner.tile.title',
+      description: 'tuner.tile.text',
+      to: '/tuner',
+    });
+  },
+};

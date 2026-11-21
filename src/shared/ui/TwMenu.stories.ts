@@ -6,7 +6,8 @@ const meta = {
   title: 'UI/TwMenu',
   component: TwMenu,
   subcomponents: { TwMenuItem },
-  args: { horizontal: false },
+  argTypes: { direction: { control: 'select', options: ['vertical', 'horizontal'] } },
+  args: { direction: 'vertical' },
   render: (args) => ({
     components: { TwMenu, TwMenuItem },
     setup: () => ({ args }),
@@ -22,4 +23,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Vertical: Story = {};
-export const Horizontal: Story = { args: { horizontal: true } };
+export const Horizontal: Story = { args: { direction: 'horizontal' } };

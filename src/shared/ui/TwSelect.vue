@@ -10,10 +10,12 @@ export interface SelectOption<V extends string> {
 
 const model = defineModel<T>({ required: true });
 const { options, label, size = 'md' } = defineProps<{ options: SelectOption<T>[]; label: string; size?: 'sm' | 'md' }>();
+
+const SIZES = { sm: 'select-sm', md: '' } as const;
 </script>
 
 <template>
-  <select v-model="model" class="select w-auto" :class="{ 'select-sm': size === 'sm' }" :aria-label="label">
+  <select v-model="model" class="select w-auto" :class="SIZES[size]" :aria-label="label">
     <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
   </select>
 </template>

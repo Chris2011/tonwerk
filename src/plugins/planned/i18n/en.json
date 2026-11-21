@@ -2,10 +2,6 @@
   "planned": {
     "comingSoon": "Coming soon – arrives in phase {phase}.",
     "plugins": {
-      "tuner": {
-        "name": "Tune your instrument",
-        "text": "Play a note – the app tells you whether it is in tune."
-      },
       "learn-path": {
         "name": "Learn an instrument",
         "text": "Guitar, keyboard, drums, voice and more – short, playful lessons, then play a real song yourself."

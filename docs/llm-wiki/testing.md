@@ -29,4 +29,4 @@ updated: 2026-11-21
 
 - Pitch and chord detection are tested with fixtures in `test/fixtures/` (own recordings or generated signals only) and a tolerance, e.g. ±1 cent for the tuner. `test/fixtures/signals.ts` generates sines, plucked strings with a weak fundamental and seeded noise; test notes slightly detuned, not only exactly on pitch (`test/unit/pitch.test.ts`).
 - Classes that use Web Audio take the context or node factory as a constructor argument, so unit tests pass a small fake (`test/unit/audio.test.ts`). A real check runs in the browser: an `OscillatorNode` as source needs no microphone.
-- Browser tests can feed a WAV as microphone with Chrome's `--use-file-for-fake-audio-capture`.
+- Browser tests feed a WAV as microphone: `test.use({ permissions: ['microphone'], launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=<wav>'] } })`; `test/e2e/tuner.spec.ts` writes the WAV itself before the browser starts.

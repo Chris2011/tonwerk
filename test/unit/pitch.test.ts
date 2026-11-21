@@ -7,17 +7,17 @@ import { AudioEngine } from '@/audio/audioEngine';
 import { centsBetween, midiToFrequency } from '@/theory/notes';
 import { pluckedString, SAMPLE_RATE, sine, whiteNoise } from '../fixtures/signals';
 
-const WINDOW = 3072;
+const WINDOW = 4096; // the worklet's window: room for a period of 30 Hz
 const detect = createPitchDetector(WINDOW, SAMPLE_RATE);
 
-/** Guitar range including drop tunings, a bass E, and high notes. */
-const NOTES = [28, 36, 38, 40, 45, 50, 55, 59, 64, 69, 76, 81, 88].map((m) => midiToFrequency(m));
+/** All 14 instruments: bass B0 and E1, cello C2, guitars, violin E5, and high notes. */
+const NOTES = [23, 28, 35, 36, 38, 40, 45, 50, 55, 59, 64, 69, 76, 81, 88].map((m) => midiToFrequency(m));
 /** Slightly out of tune, as a tuner sees it. */
 const DETUNE = [-23.4, -4.2, 0, 1.7, 37.9];
 
 describe('pitch detection (YIN)', () => {
   it('finds sines within ±1 cent', () => {
-    for (const note of NOTES.filter((f) => f > 50)) {
+    for (const note of NOTES) {
       for (const d of DETUNE) {
         const f = note * 2 ** (d / 1200);
         const pitch = detect(sine(f, WINDOW))!;
@@ -28,19 +28,13 @@ describe('pitch detection (YIN)', () => {
   });
 
   it('finds plucked strings with a weak fundamental within ±1 cent, without octave errors', () => {
-    for (const note of NOTES.filter((f) => f > 50)) {
+    for (const note of NOTES) {
       for (const d of DETUNE) {
         const f = note * 2 ** (d / 1200);
         const pitch = detect(pluckedString(f, WINDOW, { seed: Math.round(f) }))!;
         expect(Math.abs(centsBetween(pitch.frequency, f)), `${f.toFixed(2)} Hz`).toBeLessThan(1);
       }
     }
-  });
-
-  it('reaches down to a low bass E with a larger minimum', () => {
-    const lowE = midiToFrequency(28); // 41.2 Hz
-    const deep = createPitchDetector(4096, SAMPLE_RATE, { minFrequency: 30 });
-    expect(Math.abs(centsBetween(deep(pluckedString(lowE, 4096))!.frequency, lowE))).toBeLessThan(1);
   });
 
   it('names no pitch in noise or silence, and needs a full window', () => {
