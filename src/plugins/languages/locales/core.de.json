@@ -1,0 +1,132 @@
+{
+  "app": {
+    "name": "Tonwerk",
+    "tagline": "Musik machen und lernen – Gitarre, Schlagzeug, Klavier und mehr, direkt im Browser."
+  },
+  "nav": {
+    "home": "Start",
+    "settings": "Einstellungen",
+    "palette": "Befehle",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "mainNav": "Hauptnavigation",
+    "plugins": "Plugins",
+    "skipToContent": "Zum Inhalt springen",
+    "close": "Schließen"
+  },
+  "mode": {
+    "label": "Modus",
+    "simple": "Einfach",
+    "pro": "Profi",
+    "simpleHint": "Große Knöpfe, keine Fachbegriffe. Ideal zum Anfangen.",
+    "proHint": "Alle Funktionen, Tastenkürzel und Detail-Einstellungen.",
+    "nowSimple": "Einfacher Modus ist an.",
+    "nowPro": "Profi-Modus ist an."
+  },
+  "theme": {
+    "label": "Aussehen",
+    "system": "Wie das Gerät",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "toggle": "Hell/Dunkel umschalten"
+  },
+  "home": {
+    "greeting": "Was möchtest du heute machen?",
+    "subtitle": "Tippe auf eine Kachel. Du kannst nichts kaputt machen.",
+    "comingSoon": "Kommt bald",
+    "phase": "Phase {phase}",
+    "comingSoonToast": "„{title}“ ist in Arbeit und kommt in Phase {phase}."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "subtitle": "Wie Tonwerk aussieht und sich verhält."
+  },
+  "palette": {
+    "title": "Befehle",
+    "placeholder": "Befehl suchen …",
+    "empty": "Nichts gefunden.",
+    "hint": "Pfeiltasten wählen, Enter ausführen, Esc schließen"
+  },
+  "commands": {
+    "palette": "Befehlsliste öffnen",
+    "home": "Zur Startseite",
+    "settings": "Einstellungen öffnen",
+    "toggleMode": "Einfach/Profi umschalten",
+    "toggleTheme": "Hell/Dunkel umschalten",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "projectNew": "Neues Projekt",
+    "projectRename": "Projekt umbenennen",
+    "trackAdd": "Spur hinzufügen",
+    "trackRemove": "Spur entfernen",
+    "trackSet": "Spur ändern",
+    "setMode": "Modus setzen",
+    "setTheme": "Aussehen setzen",
+    "openPlugins": "Plugins öffnen",
+    "pluginsSetEnabled": "Plugin ein- oder ausschalten"
+  },
+  "categories": {
+    "app": "App",
+    "edit": "Bearbeiten",
+    "project": "Projekt"
+  },
+  "glossary": {
+    "whatIs": "Was ist das?",
+    "close": "Schließen"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "back": "Zur Startseite"
+  },
+  "toast": {
+    "close": "Meldung schließen"
+  },
+  "errors": {
+    "unknown": "Etwas ist schiefgegangen: {detail}",
+    "pluginFailed": "Die Erweiterung „{id}“ konnte nicht starten: {detail}",
+    "command": {
+      "unknown": "Diesen Befehl gibt es nicht: {id}",
+      "disabled": "Das geht gerade nicht.",
+      "failed": "Der Befehl hat nicht geklappt: {detail}",
+      "duplicate": "Befehl {id} gibt es schon.",
+      "invalidId": "Ungültige Befehls-ID: {id}"
+    },
+    "plugin": {
+      "apiVersion": "„{id}“ braucht eine neuere Tonwerk-Version.",
+      "dependency": "„{id}“ braucht die Erweiterung „{dependency}“.",
+      "cycle": "Erweiterungen hängen im Kreis voneinander ab: {chain}",
+      "activateFailed": "Start fehlgeschlagen: {detail}",
+      "notFound": "Es gibt kein Plugin „{id}“."
+    },
+    "project": {
+      "invalid": "Die Projektdatei ist beschädigt oder unbekannt.",
+      "tooNew": "Dieses Projekt wurde mit einer neueren Tonwerk-Version gespeichert.",
+      "notFound": "Projekt nicht gefunden.",
+      "emptyTitle": "Bitte gib einen Namen ein."
+    },
+    "track": {
+      "notFound": "Spur nicht gefunden.",
+      "invalidKind": "Unbekannte Spurart: {kind}"
+    },
+    "app": {
+      "invalidMode": "Unbekannter Modus: {mode}",
+      "invalidTheme": "Unbekanntes Aussehen: {theme}"
+    }
+  },
+  "plugins": {
+    "title": "Plugins",
+    "subtitle": "Fast alles in Tonwerk ist ein Plugin. Core-Plugins gehören zu Tonwerk, Community-Plugins kommen von anderen. Hier schaltest du sie ein und aus.",
+    "builtin": "Core-Plugin",
+    "community": "Community-Plugin",
+    "version": "Version {version}",
+    "enable": "Einschalten",
+    "disable": "Ausschalten",
+    "state": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "disabled": "Ausgeschaltet",
+      "error": "Fehler"
+    },
+    "empty": "Keine Plugins installiert."
+  }
+}

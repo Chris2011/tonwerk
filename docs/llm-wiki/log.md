@@ -1,0 +1,47 @@
+---
+title: Log
+sources: []
+updated: 2026-11-20
+---
+
+# Log
+
+Newest first. One line per change: date, what, why.
+
+- 2026-11-21: UI and styling: the logo is one generated file, `src/shell/logo.svg` (favicon + inlined header logo with theme variables) – the user wanted the logo in an SVG file.
+
+- 2026-11-20: UI and styling: Storybook for the `Tw*` library (stories next to the components, theme toolbar, guard test); `TwRadio` builds on `TwInput` with `type="radio"`, raw `<input>` only in `TwInput` – request from the user.
+
+- 2026-11-20: UI and styling: `TwButton` got `variant="bare"`; `TwCardButton`, `TwMenuItem` and the `TwInfoTip` trigger build on it, raw `<button>` only in `TwButton`/`TwDialog` (guard test); home tiles with a route are links – question from the user whether `TwCardButton` should use `TwButton`.
+
+- 2026-11-20: UI and styling: TwKbd renamed to TwShortcut, new base TwRadio (used by TwChoiceCard); the guard test now checks every base class (btn, input, radio, select, kbd) – user asked for clearer names and a radio base.
+
+- 2026-11-20: UI and styling: library components build on each other – every btn is a TwButton (TwIconButton, TwSegmentedControl), guarded by a test – user asked that UI components use each other.
+
+- 2026-11-20: CLAUDE.md/CONTRIBUTING: licences and credits – LICENSE, NOTICE, docs/wiki/credits-and-legal.md, hand-written THIRD-PARTY-NOTICES.md only for plugins that bundle libraries – user asked for a simple licence setup.
+
+- 2026-11-20: Project conventions: pre-commit hook (husky + lint-staged) activated and extended to scripts/ and root configs; warning not to run lint-staged before the first commit – it reset partially staged files while testing.
+
+- 2026-11-20: Principles: separation of concerns, always – bootstrap only wires; plugin manager, settings and project set themselves up; UI command runner in commands – user pointed out plugin loading in startApp.
+
+- 2026-11-20: UI and styling: logo with treble clef (Bravura, OFL) and note heads on the E line, all generated from one script into src/shell/logoShape.ts + favicon – user asked for clef and note heads.
+
+- 2026-11-19: Project conventions: package by feature instead of by layer (ADR-002) – folder table, shared rules, boundary test; all file references updated – user asked for package by feature.
+
+- 2026-11-19: UI and styling: `TwSelect` (native dropdown) for growing lists, `TwSegmentedControl` only for 2–4 fixed options. Plugins and commands: `registerHeaderItem`, header controls from `lg` up plus a settings section – user wanted the language picker in the main navigation as a dropdown.
+
+- 2026-11-19: UI and styling: pointer cursor rule, logo generated from Fredoka (`scripts/build-logo.mjs`; opentype.js gives NaN coordinates when paths are built with an offset, so the script translates instead). Plugins and commands: settings sections need `defineAsyncComponent`. Project conventions: `languages` plugin is live, translation keys checked by a test – user missed the language switch, the hand cursor and a nicer logo.
+
+- 2026-11-15: Project conventions: all Markdown files are English; plugins and commands: every home tile from a plugin (`glossary`, placeholders in `src/plugins/planned/`), core vs. community plugins – after the user asked for it.
+
+- 2026-11-15: UI and styling: `TwCardButton` takes icon, title, description, meta, accent and muted as props instead of a slot; domain text stays in the app component – user pointed out that a card button should not receive free content.
+
+- 2026-11-15: Project conventions: barrel files only at public boundaries (`src/shared/ui/index.ts`, `src/plugin-api.ts`); plugins import only `@/plugin-api` and `@/shared/ui`, views get `ctx` as a prop; import boundaries enforced by `test/unit/boundaries.test.ts` – after the user asked about barrel files.
+
+- 2026-11-15: Vue components: "VueUse first" with a table of helpers; listeners, timers, theme, hover and cleanup moved to VueUse – user asked to use VueUse wherever possible.
+
+- 2026-11-15: UI and styling: clickable cards use `TwCardButton`; `TwCard` lost `as="button"` and `interactive` – a `<div>` inside a `<button>` is invalid HTML and `as: string` was not type-safe (question from the user).
+
+- 2026-11-15: UI and styling: no raw controls or daisyUI classes outside `src/shared/ui/`, guarded by a test; library grew by TwAlert, TwChoiceCard, TwInput, TwMenu/TwMenuItem, TwDock, TwInfoTip, TwKbd – after the user found buttons that bypassed the library.
+
+- 2026-11-14: Wiki created: conventions, principles, plugins and commands, Vue components and reactivity, UI and styling (daisyUI 5 + `Tw*` library), accessibility, testing. Based on the official Vue docs, and the installed skills (`vue-best-practices`, `vue-pinia-best-practices`, `vue-testing-best-practices`, `accessibility`, `web-design-guidelines`), after splitting the shell into small components and moving plugins to their own page.

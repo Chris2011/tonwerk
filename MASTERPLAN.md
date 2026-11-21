@@ -1,0 +1,830 @@
+# Tonwerk – Master plan
+
+> **Name:** Tonwerk (checked 2026-11-14: no music app, company or GitHub organisation of that name found.
+> Before a release, run an official trademark search at DPMA/EUIPO and check the domain.)
+> **Goal:** One music program for everything, in the browser – guitar, bass, drums, rhythm,
+> piano/keyboard, MIDI, notation, recording and mixing. Simple enough that people without any
+> musical experience play their first chord or beat within five minutes, and deep enough that
+> advanced users record, mix and notate in it.
+>
+> **Status:** 2026-11-19 · Phase 0 done, next: P1 audio core + tuner · keep the [Status](#status) section up to date.
+
+---
+
+## 1. Vision in one sentence
+
+A web app (later also a desktop app via Tauri, and installable as a PWA on the iPad) that combines a
+**DAW** (SoundCraft/Cakewalk/BandLab/LMMS), a **tab and chord player** (Songsterr/Ultimate Guitar),
+**notation** (MuseScore/TuxGuitar), a **tuner** (GuitarTuna), **learning** (Tabs for iPad) and a
+**play-along mode with a real instrument** in one interface – with a small core and everything else
+as a plugin.
+
+### The -werk family (instrument packages)
+
+Tonwerk is the program. Every instrument gets a **package**: a group of plugins under its own name.
+A package can be switched on and off as a whole. Someone who only plays drums sees no guitar tiles.
+
+| Package | Instrument | Plugins (see 5.2) |
+|---|---|---|
+| **Riffwerk** | Guitar, bass, ukulele | `tuner`, `tab-player`, `fretboard`, `chord-sheets`, `chord-library`, `play-guitar`, `play-bass`, `chord-trainer`, guitar lessons, amp sim |
+| **Taktwerk** | Drums, percussion, rhythm | `beat-maker`, drum kits, rhythm trainer (clap/tap in time), e-drum play-along (`play-drums`), drum lessons, drum notation |
+| **Tastenwerk** | Piano, keyboard, synths | On-screen keyboard, play-along with falling notes (`play-keys`), note-learning game, chord/scale trainer for keys, piano lessons, `instruments-basic` |
+| **Notenwerk** | Reading and writing notation | `notation-editor` (visual), `notation-text` (notation as code: TonScript, ABC, alphaTex, LilyPond import), sight-reading trainer, ear training, print/PDF |
+| **Codewerk** | Programming music | Live coding with a pattern language, script API `tw`, generators, REPL, example library |
+| **Studiowerk** | Recording, mixing, producing | `studio`, `mixer`, `fx-basic`, `piano-roll`, `export-audio`, `loops`, `templates` |
+| **Stimmwerk** | Voice | Voice tuner, pitch trainer, karaoke (`play-vocals`) |
+
+Shared by all packages: `onboarding`, `metronome-ui`, `play-along`, `learn-path`, `lessons`
+(learning frameworks; the packages provide the content), formats, library and `glossary`.
+
+Technically, the plugin manifest gets a `package` field (e.g. `'riffwerk'`). The plugins page groups
+plugins by package. The wizard asks "Which instrument do you play?" and switches on the matching
+packages. Built in P1 together with the first Riffwerk plugin (`tuner`).
+
+### Core plugins and community plugins
+
+- **Core plugins** ship with Tonwerk (`builtin: true` in the manifest, badge "Core plugin").
+- **Community plugins** come from others (later through a plugin portal, badge "Community plugin").
+- **Every tile on the home page comes from a plugin.** Features that are planned but not built yet
+  are placeholder core plugins with the final plugin id (`src/plugins/planned/`), so they appear on
+  the plugins page and can be switched off. The glossary is its own core plugin with a page and a tile.
+
+## 2. Role models and what we take from them
+
+We rebuild **ideas and workflows**, **no code, no graphics, no names, no content** of other products.
+Exception: SoundCraft is MIT/Apache-2.0 – algorithms and architecture ideas may be reused (with
+attribution in `NOTICE` and `docs/wiki/credits-and-legal.md`).
+
+| Role model | What we take | Where in the plan |
+|---|---|---|
+| **SoundCraft** (storytold/soundcraft, Rust/egui) | Layering (model → mix → engine → UI, UI replaceable), **everything is a command with an id and JSON parameters** (menu, keyboard, CLI, MCP), undo for everything, edit/mix windows, plugins (EQ, compressor, reverb, delay, chorus, synth, drum synth, sampler), YIN pitch detection, audio to MIDI, bounce with LUFS, autosave with recovery, "errors are values, never a crash" | Core, P6, P10 |
+| **Cakewalk** | Pro DAW: tracks, clips, automation, buses, sends | P6 (pro mode) |
+| **Ardour** (open source, GPL-2 – ideas only) | Pro DAW depth: playlists/takes and comping, range editing, routing matrix with sidechain, VCAs and monitor section, snapshots, tempo ramps, time stretching and transient slicing, loudness-normalised export, deep MIDI, clip launcher (Cue page), plugin hosting | P6, P7, P8 (7.6) |
+| **BandLab** | Very simple multitrack recording, loop library, templates, "start a song in 30 s" | P6, P7 |
+| **LMMS** | Pattern/beat editor (step sequencer), piano roll, song editor, built-in synths | P7 |
+| **MuseScore Studio 4** | Engraving, score, playback, MusicXML | P9 |
+| **TuxGuitar** | Tab editor, multitrack tabs, GP import | P3, P9 |
+| **Songsterr** | Interactive tab player: show/hide tracks, solo/mute, tempo, loop, cursor follows | P3 |
+| **Ultimate Guitar** | Chord sheets, transposing, capo, autoscroll, chord diagrams, simplifying | P4 |
+| **Tabs for iPad** | Touch first, landscape, autoscroll, Bluetooth foot pedal, setlists, offline | P4, P12 |
+| **GuitarTuna** | Tuner with automatic string detection, alternate tunings, needle and large display | P1 |
+| **Guitar Hero-like** | Own game design: note highway, but with a **real instrument** (guitar, bass, drums, piano) | P5 |
+| **SingStar-like** | Karaoke: pitch line while singing, scrolling lyrics, duet | P5 |
+| **Duolingo-like** | Learning game: short units, streak, XP, play a real song yourself at the end | P2, P5 |
+| **Yousician-like** | Guided learning with the real instrument: a structured curriculum with skill paths, real-time feedback per note (right/wrong, early/late), song arrangements in several difficulty levels, daily workouts, weekly challenges, progress overview | P2, P5 (7.5c) |
+
+### Legal guard rails (binding)
+
+- **No scraping** of Songsterr, Ultimate Guitar or similar. Their content is protected by copyright
+  and their terms forbid automated access. Instead:
+  - Import of files the user owns (GP, MusicXML, MIDI, ChordPro, text tabs …).
+  - Pasting from the clipboard (text tabs/chord sheets) – the user is responsible for the source.
+  - **Source plugins** for freely licensed libraries (public domain, Creative Commons), e.g. Mutopia,
+    public-domain folk songs, an own community library.
+  - Practice songs that ship with the app are our own compositions or in the public domain.
+- Chord diagrams are **computed from music theory**, not copied from other databases.
+- No logos, names or UI graphics of other products. The README says "inspired by – not affiliated with".
+- No lyrics of copyrighted songs ship with the app.
+
+## 3. Tech stack
+
+A modern, light web stack the owner already knows well.
+
+| Area | Choice | Reason |
+|---|---|---|
+| Framework | **Vue 3.5** + `<script setup>` + **TypeScript 6** | small, fast, typed components |
+| Build | **Vite 8** | fast dev server and build |
+| Styling | **Tailwind CSS 4** (`@tailwindcss/vite`) | utility CSS, consistent design |
+| UI components | **daisyUI 5** (CSS only, since 2020, maintained) + own small `Tw*` components in `src/shared/ui/` | light; Tonwerk builds music controls (knobs, faders, fretboard, keyboard) itself anyway |
+| Rules for agents | **LLM wiki** `docs/llm-wiki/` + skill `llm-wiki`; installed skills `vue-best-practices`, `vue-pinia-best-practices`, `vue-router-best-practices`, `vue-testing-best-practices`, `accessibility`, `web-design-guidelines` | clean code, KISS, DRY, YAGNI, SOLID, small components |
+| State | **Pinia** | one store per domain |
+| Routing | **vue-router** | areas: home, plugins, settings, plus plugin routes |
+| Utilities | **@vueuse/core** – used wherever it fits | tested helpers instead of hand-written listeners and timers |
+| i18n | **vue-i18n**, **English first**: core and plugins ship English only | more languages through the `languages` plugin |
+| Lint/format | **oxlint** + **oxfmt**, **husky** + **lint-staged** | fast linting and formatting, checked before every commit |
+| Tests | **Vitest** (unit), **Playwright** (E2E, fake microphone via `--use-file-for-fake-audio-capture`) | |
+| Audio | **Web Audio API** + **AudioWorklet**, **Tone.js** for transport/scheduling/synths | low latency in the browser |
+| Tabs/notation | **alphaTab** (MPL-2.0) | renders tab + notation, reads GP3–7, GPX, MusicXML, CapXML, alphaTex, plays via SoundFont |
+| Waveform | **wavesurfer.js** or an own canvas renderer | clips in the studio |
+| Storage | **IndexedDB** (Dexie) for projects/library, **OPFS** for audio data | offline, large |
+| Audio decoding | `decodeAudioData`, WebCodecs; plugin **ffmpeg.wasm** for exotic formats | |
+| ML (later) | **onnxruntime-web** / TF.js: Basic Pitch (audio → notes, Apache-2.0), Demucs (stem separation) | |
+| PWA | **vite-plugin-pwa** | iPad installation, offline |
+| Desktop (later) | **Tauri 2** | small desktop app, better native audio latency |
+| Local AI (P11) | Ollama / LM Studio (local), optionally cloud | AI assistant: create songs, beats and notation, explanations |
+| Remote control (P10) | REST + **MCP server** through a bridge, as in SoundCraft | agents control the app |
+| Code editor (P9/P10) | **CodeMirror 6** (MIT) | notation as text, live coding, scripts |
+
+Node: `^20.19.0 || >=22.12.0`. Licence: Apache-2.0.
+
+## 4. Audience and UX principles
+
+1. **Two modes:** *Simple* (default) and *Pro*. Simple hides jargon, mixer details, automation etc.
+   Switch any time in the settings and at the top right.
+2. **Home page with large tiles**, all from plugins: *Tune* · *Learn* · *Play a song* · *Chords* ·
+   *Play along* · *Make music* · *Glossary* … The tiles come from the enabled packages, so a drummer
+   sees different tiles than a guitarist.
+3. **No jargon without an explanation:** a "What's this?" tooltip on every technical word (glossary).
+4. **Touch first:** at least 44 px tap targets, landscape layout for the iPad, gestures (pinch zoom,
+   swipe), Bluetooth page turners as keyboard events.
+5. **Immediate feedback:** green/red, sounds, progress bars. Friendly error messages, never a stack trace.
+6. **Command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) in pro mode.
+7. **Dark/light** and large text as options. Accessible (keyboard, ARIA, colour-blind palette).
+8. **Navigation:** Home · Plugins · Settings. Plugins have **their own menu entry** (`/plugins`), not
+   inside the settings. In the header from `sm` up, as a dock at the bottom on phones.
+
+## 5. Architecture: core vs. plugins
+
+Basic rule: **the core provides infrastructure, the data model and services. Every feature a user
+sees and could do without is a plugin.** Shipped plugins are *core plugins* and use exactly the same
+API as community plugins (`@/plugin-api`).
+
+### 5.1 What belongs in the core
+
+The core is organised **by feature, not by layer**: each core feature is one folder in `src/` with
+everything it needs (view, components, logic, store, commands, repository). Generic code without a
+feature of its own lives in `src/shared/` (errors, events, i18n, the database tables, the `Tw*` UI
+library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
+
+| Core feature (folder in `src/`) | Job |
+|---|---|
+| `project/` | Data model: project, song, tracks, clips, note/tab events, tempo and meter map, key, tuning, markers. Versioned JSON schema + migrations. |
+| `commands/` | Command registry (id, title, JSON parameters, `when` condition), execution, **undo/redo** (copy-on-write snapshots or patches), shortcuts. Everything the UI does goes through it. |
+| `audio/` | One `AudioContext`, transport (play/stop/loop/tempo/position), master bus, track channels (gain/pan/mute/solo), effect chain as a slot API, metronome click, latency measurement. |
+| `input/` | Audio input: device list, permission request, `getUserMedia` with `echoCancellation`/`noiseSuppression`/`autoGainControl` **switched off**, level meter, latency calibration. Web MIDI input where available. |
+| `analysis/` | Shared analysis worklets: pitch (YIN/MPM), onset, chroma (for chords). Several plugins (tuner, play-along, learning) share **one** analysis stream. |
+| `theory/` | Music theory: notes, intervals, scales, chords (names ↔ notes), fretboard maths, tunings, transposing, chord diagram generator. Pure functions, easy to test. |
+| `formats/` | **Format registry** (only the registry + detection by extension/magic bytes). The parsers are plugins. |
+| `shared/storage` + repositories in their features | IndexedDB/OPFS, library, autosave + recovery, export/import of the own format `.tonwerk` (ZIP: `project.json` + audio). |
+| `plugin-host/` | Plugin host: loading, manifest checks, permissions, enabling/disabling, error isolation. Public API in `src/plugin-api.ts`. |
+| `app/`, `shell/`, `home/`, `settings/`, `palette/`, `toast/`, `glossary/` | App shell, layout, home page, settings, command palette, toasts, dialogs, theme, i18n, simple/pro mode, glossary registry, **tour/wizard framework** (steps, coach marks). |
+
+### 5.2 What is a plugin (core plugins)
+
+| Plugin id | Content | Phase |
+|---|---|---|
+| `glossary` | Basic music terms, glossary page with search, home tile; other plugins add terms | P0 ✅ |
+| `tuner` | Tuner | P1 |
+| `onboarding` | First-run wizard + tour content | P2 |
+| `metronome-ui` | Metronome panel (the click itself is core) | P2 |
+| `tab-player` | alphaTab view, track list, solo/mute/hide, tempo, loop | P3 |
+| `format-guitarpro` | GP3/GP4/GP5/GPX/GP7-8 import (alphaTab), GP7 export | P3 |
+| `format-musicxml` | MusicXML `.musicxml`/`.xml`/`.mxl` import/export | P3 |
+| `format-midi` | Standard MIDI File `.mid`/`.midi` import/export | P3 |
+| `format-alphatex` | alphaTex text format | P3 |
+| `fretboard` | Fretboard view that follows playback | P3 |
+| `chord-sheets` | Chord sheets: display, transpose, capo, autoscroll, simplify | P4 |
+| `format-chordpro` | ChordPro `.cho`/`.chopro`/`.chordpro`/`.pro` | P4 |
+| `format-texttab` | ASCII tabs and "chords over lyrics" from the clipboard/`.txt` | P4 |
+| `chord-library` | Chord dictionary with generated diagrams | P4 |
+| `setlists` | Setlists, foot pedal control | P4 |
+| `play-along` | Play-along engine for all instruments: play/hear/mute per track, band mode, wait mode, highway/falling notes/score | P5 |
+| `play-guitar`, `play-bass` | Instrument adapters guitar/bass (Riffwerk) | P5 |
+| `play-drums` | Instrument adapter drums: e-drums via MIDI, microphone, pads (Taktwerk) | P5 |
+| `play-keys` | Instrument adapter piano: MIDI keyboard, on-screen keyboard, microphone (Tastenwerk) | P5 |
+| `play-vocals` | Karaoke: pitch line, scrolling lyrics, duet (Stimmwerk) | P5 |
+| `play-other` | Generic monophonic adapter (wind, strings …) | P5 |
+| `chord-trainer` | Chord change trainer, single chord test | P5 |
+| `lessons` | Learning path with lessons | P5 |
+| `learn-path` | Learning game for every instrument in small bites: learn notes, listen, rhythm, play the song yourself at the end; XP, streak, repetition; skill paths (7.5c) | P2 (keyboard + guitar), P5 (drums, voice, play-along engine) |
+| `progress` | Practice coach (7.5c): daily workout, goals, weekly challenges, progress overview per instrument and skill, practice history | P2 (daily goal, overview), P5 (workouts, challenges) |
+| `arrangements` | Generates easier versions of a song in levels 1–5 (root notes → simple chords → full part) for practice and play-along (7.5c) | P5 |
+| `format-karaoke` | LRC, MIDI karaoke `.kar`, UltraStar `.txt` | P5 |
+| `languages` | Further languages (German so far, `src/plugins/languages/locales/`), language picker in the settings, follows the browser language on first start | P0 ✅ (pulled forward) |
+| `studio` | DAW: arrange view, tracks, clips, recording | P6 |
+| `mixer` | Mixer view | P6 |
+| `fx-basic` | EQ, compressor, gate, reverb, delay, chorus, phaser, distortion, amp sim | P6 |
+| `piano-roll` | MIDI editor | P6 |
+| `instruments-basic` | Subtractive synth, drum synth, sampler, SoundFont player | P6 |
+| `export-audio` | Bounce WAV (16/24/32f), FLAC, MP3/OGG through an encoder plugin, EBU R128 loudness analysis and normalise to a target, export ranges and stems | P6 |
+| `takes` | Playlists per track, loop recording into takes, comping (7.6) | P6 |
+| `audio-tools` | Time stretch, pitch shift, transient slicing/audio quantise, strip silence, normalise (7.6) | P6 |
+| `routing` | Routing matrix, sidechain, VCAs, monitor section (7.6) | P6 |
+| `snapshots` | Named project versions and session archive (7.6) | P6 |
+| `beat-maker` | Pattern/step sequencer | P7 |
+| `loops` | Loop library (own, CC0) | P7 |
+| `templates` | Song templates "Rock song", "Podcast", "Beat"; track templates | P7 |
+| `clip-launcher` | Clip and scene grid for jamming and live performance, record into the arrangement (7.6) | P7 |
+| `format-lmms` | LMMS `.mmp`/`.mmpz` (note patterns, tempo, tracks) | P8 |
+| `format-musescore` | MuseScore `.mscz`/`.mscx` (partial import) | P8 |
+| `format-tuxguitar` | TuxGuitar `.tg` | P8 |
+| `format-powertab` | Power Tab `.ptb` | P8 |
+| `format-abc` | ABC notation `.abc` | P8 |
+| `format-soundcraft` | SoundCraft session (JSON schema `craft-scraft-format`) | P8 |
+| `format-ffmpeg` | More audio codecs through ffmpeg.wasm | P8 |
+| `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 |
+| `notation-editor` | Visual notation/tab editor | P9 |
+| `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
+| `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
+| `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
+| `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 |
+| `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
+| `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
+| `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 |
+| `source-*` | Source plugins for freely licensed song libraries | P8+ |
+
+Until a feature ships, `src/plugins/planned/` registers a placeholder core plugin with the same id
+(currently `tuner`, `learn-path`, `tab-player`, `chord-sheets`, `play-along`, `studio`).
+
+### 5.3 Plugin API
+
+Plugins import from the app only `@/plugin-api` (`src/plugin-api.ts`) and the UI library `@/shared/ui`.
+The context grows phase by phase; this is the target shape:
+
+```ts
+export interface PluginManifest {
+  id: string;                 // 'tuner', 'acme.my-plugin'
+  name: string;               // i18n key or text
+  version: string;            // semver
+  apiVersion: number;         // core API version the plugin was built against
+  description?: string;
+  permissions?: Array<'audio-input' | 'midi' | 'network' | 'storage' | 'clipboard'>;
+  dependsOn?: string[];       // other plugin ids
+  builtin?: boolean;          // core plugin
+}
+
+export interface PluginContext {
+  commands: CommandApi;       // register, execute
+  ui: UiApi;                  // registerRoute, registerHomeTile, navigate, toast (later: panels, settings, dialogs)
+  glossary: GlossaryApi;      // registerTerm, all
+  i18n: I18nApi;              // registerMessages, t
+  project: ProjectApi;        // read the current project (changes only through commands)
+  storage: PluginStorage;     // own key space
+  log: Logger;
+  // planned: audio, input, analysis, theory, formats, library, tours, sources
+}
+
+export interface Plugin {
+  manifest: PluginManifest;
+  activate(ctx: PluginContext): void | Promise<void>;
+  deactivate?(): void | Promise<void>;
+}
+
+export interface Importer {
+  id: string;
+  label: string;
+  extensions: string[];       // ['.gp', '.gp5']
+  mimeTypes?: string[];
+  sniff?(head: Uint8Array): boolean;           // magic bytes
+  import(file: File | ArrayBuffer, opts: ImportOptions): Promise<ImportResult>;
+}
+```
+
+Rules:
+- Plugins change the project **only through commands** (so undo works automatically).
+- A plugin error disables only that plugin and shows a toast – the app keeps running.
+- Core plugins live in `src/plugins/<id>/`; community plugins later as ES modules (URL/file) and
+  through a plugin portal (a community catalogue of plugins).
+- DSP effects as an AudioWorklet processor + a parameter description (name, range, unit, default);
+  the UI for the knobs is generated automatically.
+
+### 5.4 Data model (draft)
+
+```ts
+interface Project {
+  schema: 1;
+  id: string; title: string; artist?: string;
+  tempoMap: TempoEvent[];        // bpm from tick
+  meterMap: MeterEvent[];        // 4/4 from bar
+  keyMap: KeyEvent[];
+  ppq: 960;                      // ticks per quarter note
+  sampleRate: number;
+  tracks: Track[];
+  markers: Marker[];
+  sections?: Section[];          // intro, verse, chorus – for looping/practice
+  meta: { source?: SourceInfo; license?: string; createdAt: string; updatedAt: string };
+}
+
+type Track = AudioTrack | InstrumentTrack | TabTrack | ChordTrack;
+
+interface TrackBase {
+  id: string; name: string; color: string;
+  mute: boolean; solo: boolean; hidden: boolean;   // hidden = Songsterr-like hiding
+  volumeDb: number; pan: number;
+  inserts: EffectSlot[]; sends: Send[];
+}
+interface TabTrack extends TrackBase {
+  kind: 'tab';
+  instrument: 'guitar' | 'bass' | 'ukulele' | string;
+  tuning: number[];              // MIDI note per string, lowest first
+  capo: number;
+  measures: Measure[];           // beats → notes (string, fret, effects: bend, slide, hammer …)
+  sound: { program: number } | { instrumentId: string };
+}
+interface ChordTrack extends TrackBase {
+  kind: 'chords';
+  lines: ChordSheetLine[];       // text with chord anchors (from ChordPro/text tabs)
+}
+```
+
+The alphaTab model (`Score`) is translated into this model on import and back for display. Play-along,
+studio and learning therefore do not depend on alphaTab.
+
+### 5.5 Folder structure
+
+```
+tonwerk/
+├─ MASTERPLAN.md          ← this document
+├─ README.md              ← for users: what Tonwerk does, how to use it
+├─ CONTRIBUTING.md        ← for developers: setup, structure, rules
+├─ CLAUDE.md              ← working rules for AI sessions
+├─ LICENSE, NOTICE        ← Apache-2.0; bundled assets and runtime libraries
+├─ docs/
+│  ├─ adr/                ← architecture decisions (short, numbered)
+│  ├─ llm-wiki/           ← code rules for agents
+│  └─ formats.md          ← format matrix with test status (P8)
+├─ public/
+│  ├─ soundfonts/         ← free SoundFonts (e.g. sonivox, FluidR3 GM – check the licence)
+│  └─ songs/              ← own/public-domain practice songs
+├─ src/                  ← package by feature: one folder per feature, everything of it inside
+│  ├─ app/                ← bootstrap (startApp, services), App.vue, styles.css
+│  ├─ shell/              ← header, logo, navigation, dock, not-found page
+│  ├─ home/  palette/  settings/  toast/  glossary/
+│  ├─ commands/           ← command registry, undo history, shortcuts
+│  ├─ project/            ← project model, schema, store, commands, repository
+│  ├─ plugin-host/        ← plugin host, context, storage, plugins page
+│  ├─ audio/  input/  analysis/  theory/  formats/   (from P1)
+│  ├─ shared/             ← generic only: errors, events, contributions, i18n/, storage/db.ts, ui/ (Tw* library)
+│  ├─ plugin-api.ts       ← public plugin API
+│  ├─ plugins/<id>/       ← core plugins (index.ts, views, worklets/, i18n/)
+│  └─ main.ts
+├─ test/ (unit/, e2e/, fixtures/ with sample files per format)
+└─ package.json, vite.config.ts, tsconfig.json
+```
+
+## 6. Format support
+
+"All formats" realistically means: **every openly documented or reverse-engineered format directly**,
+**closed project formats through exchange formats**. An honest matrix:
+
+| Format | Extension | Import | Export | How |
+|---|---|---|---|---|
+| Guitar Pro 3–5 | `.gp3 .gp4 .gp5` | ✅ | – | alphaTab |
+| Guitar Pro 6 | `.gpx` | ✅ | – | alphaTab |
+| Guitar Pro 7/8 | `.gp` | ✅ | ✅ | alphaTab (exporter) |
+| MusicXML | `.musicxml .xml .mxl` | ✅ | ✅ | alphaTab / own writer |
+| MIDI | `.mid .midi` | ✅ | ✅ | own parser/writer |
+| alphaTex | `.atex`/text | ✅ | ✅ | alphaTab |
+| Capella | `.capx` | ✅ | – | alphaTab |
+| TuxGuitar | `.tg` | ✅ | ⏳ | own parser (plugin) |
+| Power Tab | `.ptb` | ✅ | – | own parser (plugin) |
+| MuseScore | `.mscz .mscx` | ⚠️ partial | – | ZIP + XML, notes/tracks/tempo; no layout |
+| ABC | `.abc` | ✅ | ✅ | abcjs parser → model |
+| ChordPro | `.cho .chopro .chordpro .pro` | ✅ | ✅ | own parser |
+| Karaoke | `.lrc .kar`, UltraStar `.txt` | ✅ | ✅ (LRC) | own parsers (`format-karaoke`) |
+| Text tab / chords over lyrics | `.txt`, clipboard | ✅ | ✅ | own heuristics |
+| LMMS | `.mmp .mmpz` | ⚠️ partial | ⏳ | XML (+ zlib), patterns/notes/tempo; LMMS synth sounds approximated |
+| SoundCraft | session JSON | ⚠️ partial | ⏳ | open schema `craft-scraft-format` |
+| Tonwerk | `.tonwerk` | ✅ | ✅ | own format (ZIP) |
+| Audio | `.wav .aif(f) .flac .mp3 .ogg .opus .m4a/.aac .webm` | ✅ | WAV, FLAC | browser decoder, fallback ffmpeg.wasm |
+| Audio (compressed export) | `.mp3 .ogg .opus` | – | ✅ | encoder plugin (WASM) |
+| PDF / print | `.pdf` | – | ✅ | print view (notation/tabs/chords) |
+| Cakewalk | `.cwp` | ❌ directly | – | proprietary → export MIDI/WAV stems from Cakewalk, instructions in the import dialog |
+| BandLab | (cloud) | ❌ directly | – | export stems/MIDI from BandLab, then import |
+| AAF/OMF | `.aaf .omf` | 🔬 | – | check later |
+
+Every format gets test files in `test/fixtures/<format>/` (only self-made or freely licensed files)
+and a round-trip test where export exists.
+
+## 7. Feature specifications
+
+### 7.1 Tuner (`tuner`) – P1
+- Auto mode: detects which string is played and shows the target string and the deviation in cents.
+- Manual mode: tap a string, play a reference tone.
+- Tunings: standard, drop D, DADGAD, open G/D/E, half step down, custom; bass 4/5, ukulele.
+- Adjustable concert pitch (default 440 Hz).
+- Display: large needle + colour (green within ±3 cents), numbers for pros, optional strobe view.
+- Algorithm: YIN/MPM in an AudioWorklet, window ~2048–4096 samples at 48 kHz (low E ≈ 82 Hz, drop
+  tunings down to ~60 Hz), median smoothing, noise gate, octave error correction.
+- Acceptance: sine and real guitar test recordings accurate to ±1 cent (unit test with fixtures).
+
+### 7.2 Wizard and onboarding (`onboarding`) – P2
+First-run assistant, available any time through "Help › Restart assistant":
+1. **Welcome** – "What would you like to do?" (multiple choice): learn an instrument · play songs ·
+   record music · build beats · just looking around.
+2. **Experience** – "Never played" / "A few chords" / "Advanced" → sets simple/pro mode and the first lesson.
+3. **Instrument** – guitar (acoustic/electric), bass, ukulele, drums/e-drums, piano/keyboard, voice,
+   none (multiple choice). Switches on the matching packages (Riffwerk, Taktwerk, Tastenwerk …).
+   For guitar: right- or left-handed.
+4. **Connect** – illustrated guide: built-in microphone, USB audio interface, iRig-like adapter on the
+   iPad. Permission request, level test ("Strum a string" → the bar moves).
+5. **Latency** – automatic click test (speaker → microphone) or "play along in time"; the result is saved.
+6. **Tune** – embedded tuner, "Next" when all strings are green.
+7. **First success** – E minor chord with a diagram, the app recognises it → confetti.
+8. **Done** – personalised home page.
+
+Also: coach marks the first time each area opens, glossary tooltips, the "?" key shows a help overlay.
+Content is data (JSON/Markdown), not hard-coded, so plugins can bring their own tours.
+
+### 7.3 Tab player like Songsterr (`tab-player`) – P3
+- Open/drop/share a file (Web Share Target on the iPad) → library.
+- Track list: name, instrument, **eye (hide)**, **mute**, **solo**, volume.
+- Display: tab, notation, tab + notation; page or endless layout; the cursor follows playback.
+- Tempo 25–150 % without changing pitch (MIDI playback: trivial; audio backing: time stretch).
+- Loop: select a range (bar selection by touch), count-in, "start slow, +5 % each time".
+- Fretboard view (`fretboard`) at the bottom shows the current notes.
+- Playback through a SoundFont (alphaTab synth) or optionally own backing audio in sync.
+- Acceptance: open GP5, GPX, GP7, MusicXML and MIDI test files, hide tracks, play a loop, all offline.
+
+### 7.4 Chord sheets like Ultimate Guitar / Tabs for iPad (`chord-sheets`) – P4
+- Import: ChordPro, text with chord lines, ASCII tabs (heuristics tell chord lines from lyrics and
+  detect `e|---3---|` blocks).
+- Transpose (♯/♭ spelling selectable), capo suggestion ("easiest shapes"), simplify (barre → simple
+  shape, seventh chords → triads).
+- Chord diagrams generated by `theory/` (several voicings), left-handed mirroring,
+  ukulele/bass/piano.
+- Autoscroll with a speed per song (estimated from tempo + length, adjustable).
+- Stage mode: large text, screen stays on (Wake Lock), the foot pedal turns pages/scrolls.
+- Setlists, favourites, tags, search (local, full text).
+- Own notes per song.
+
+### 7.5 Play-along for all instruments (`play-along` + instrument adapters) – P5
+Own game design, no copy of existing games (Guitar Hero, SingStar etc. are only genre role models).
+
+**Engine (`play-along`, shared by all packages):**
+- Plays a song (tab, notation, MIDI, chord sheet, karaoke file) and compares the target events with what
+  the player delivers: hit, early/late, wrong note, points, streaks, a rating per section.
+- **Switchable per track:** every track can be *played* (you play it), *heard* (backing) or *muted*.
+  So you can play guitar to a song while drums and vocals run.
+- **Band mode:** several players at once, e.g. guitar via microphone, piano via MIDI and drums via
+  e-drum MIDI. Everyone gets their own lane and their own points.
+- **Wait mode** for practice: the song pauses until the right note comes. Plus tempo 25–100 %, loops
+  for difficult passages and latency compensation from the calibration.
+- **Views:** note highway (lanes fly towards a hit line), falling notes (piano), score with cursor,
+  tab view. Each package picks its default view.
+- Instrument adapters are separate plugins. An adapter turns an input signal into events (note, chord,
+  hit, pitch curve) and can be switched on individually.
+
+| Adapter plugin | Package | Input | Detection |
+|---|---|---|---|
+| `play-guitar` | Riffwerk | microphone/interface | single notes (pitch + onset), chords (chroma) – details below |
+| `play-bass` | Riffwerk | microphone/interface | single notes in the low range (larger analysis window) |
+| `play-drums` | Taktwerk | e-drums via MIDI; microphone; keyboard/touch pads | MIDI notes by GM drum map; via microphone only hits + rough kick/snare/cymbal (onset + spectrum) |
+| `play-keys` | Tastenwerk | MIDI keyboard; on-screen keyboard; microphone | MIDI exact incl. chords; microphone monophonic or chord via chroma |
+| `play-vocals` | Stimmwerk | microphone | karaoke: live pitch curve against the target melody, scrolling lyrics, points for pitch and timing; octave does not matter |
+| `play-other` | – | microphone/MIDI | generic for wind instruments, violin etc.: monophonic pitch |
+
+**Karaoke (`play-vocals`):**
+- Formats: LRC (`.lrc`, time-stamped text), MIDI karaoke (`.kar`) and UltraStar's open text format
+  (`.txt` with notes and syllables). We write the parsers ourselves.
+- Only own or public-domain songs ship with the app. Users load copyrighted lyrics from their own files.
+- Duet mode for two microphones, if the device has two inputs.
+
+**Guitar in detail (`play-guitar`, `chord-trainer`):**
+- **Note highway:** strings as lanes, notes fly towards a hit line, fret number on the note.
+  Alternative view "tab scrolls from right to left".
+- **Detection:**
+  - Single notes: pitch (YIN/MPM) + onset → note + time; fret/string is ambiguous, so the **pitch**
+    counts (optionally tolerate the octave for beginners).
+  - Chords: chroma vector (12 pitch classes) against chord templates (cosine similarity), threshold
+    per difficulty. Later an ML model (Basic Pitch, polyphonic) as an upgrade.
+  - Latency compensation from the calibration; hit windows: easy ±200 ms, medium ±120, hard ±70.
+- **Modes:** single chord test ("Play a G"), chord change trainer (60-second challenge), riff
+  practice, whole song, free play with detection ("which chord was that?").
+- **Dynamic difficulty:** the song is simplified automatically (root notes only → power chords →
+  full chords → original).
+- **Points/statistics:** accuracy, streaks, practice time, progress per song/chord, streak calendar.
+- **Learning path (`lessons`):** holding the guitar → first strings → E minor → A minor → C → G → D →
+  changes → strumming patterns → first song. Each lesson: short text, animated chord shape,
+  play-along exercise with detection.
+- Acceptance: with recorded test files (Em, Am, C, G, D, clean and slightly sloppy) ≥ 90 % correct
+  chord detection; manually tested with a real guitar.
+
+### 7.5b Learning game: learn an instrument in small bites (`learn-path`) – P2, extended in P5
+Own game design. Duolingo and similar apps are only a genre role model: short lessons, daily streak,
+progress path. No name, mascot or graphics are copied. For every instrument: guitar, keyboard/piano,
+drums, voice and more.
+- **P2 (first version):** framework, first units for keyboard/piano (on-screen keyboard, MIDI keyboard,
+  microphone via the P1 pitch worklet) and guitar (microphone), exercise types "recognise", "play a
+  note", "listen", "rhythm", and a song at the end with its own simple wait mode (the song moves on
+  only when the right note comes). Drums and voice units follow when their detection exists (P5).
+- **P5 (extension):** the song at the end uses the play-along engine (views, backing tracks, wait
+  mode), units for drums (e-drums/pads) and voice, more units for all packages.
+- **Path of units:** each unit has 5–10 mini exercises of 2–5 minutes. At the end of each unit there
+  is a **real song** that you play note by note yourself.
+- **Exercise types:**
+  - Recognise a note: note head on the staff → tap the right key, string + fret or note name.
+  - Play a note: the app shows a note, you play it on the real instrument. Detected via MIDI
+    keyboard, microphone or on-screen keyboard.
+  - Listen: two notes, which is higher? Interval, major or minor chord, clap back a rhythm.
+  - Rhythm: tap note values in time (keyboard, touch, pad, e-drum).
+  - Song section: 2–4 bars of a song, then the whole song.
+- **Separate paths per instrument**, provided by the packages: piano (treble and bass clef), guitar
+  (tab and notation), drums (drum notation), voice (hitting the pitch). The framework (`learn-path`)
+  is shared, the content is data (JSON) from the packages.
+- **Motivation:** experience points, daily streak with a reminder (notification, only after consent),
+  levels, repetition of weak notes (spaced repetition), hearts/lives optional, off in simple mode.
+- **Input:** MIDI keyboard via Web MIDI. iOS Safari has no Web MIDI; the on-screen keyboard and the
+  microphone take over there. In the Tauri app MIDI also works natively.
+- Songs: own compositions and public-domain folk songs/classical pieces, as data in the package.
+- Acceptance: a user without prior knowledge learns the notes C–G in the treble clef in unit 1 and,
+  at the end, plays a simple public-domain song without mistakes on a MIDI keyboard and on the
+  on-screen keyboard.
+
+### 7.5c Guided learning like Yousician (`learn-path`, `play-along`, `progress`, `arrangements`) – P2, P5
+Yousician is the genre role model for learning with the real instrument: the app listens, the player
+gets feedback on every note, and a curriculum leads from the first note to whole songs. Own design –
+no names, characters, graphics, exercises or songs are taken; songs are own compositions or in the
+public domain. Most of it builds on 7.5 (play-along) and 7.5b (learning game); this section adds what
+is specific.
+
+- **Curriculum with skill paths** (in `learn-path`): per instrument several parallel paths, e.g. guitar
+  *melody*, *chords*, *rhythm/strumming*, *technique*, *theory*; piano *right hand*, *left hand*,
+  *chords*, *reading*. A path is a sequence of levels, each with exercises, a song and a check at the
+  end. The packages deliver the content as data (JSON).
+- **Real-time feedback per note** (in `play-along`): every target note shows hit, wrong pitch or
+  early/late (with the time difference), in the highway and on the staff/tab. After a run: accuracy,
+  timing chart and the bars with the most mistakes, with a button "practise these bars" (loop + slower).
+- **Practice tools** everywhere: tempo 25–100 %, loop a section, wait mode (song pauses until the right
+  note comes), count-in, metronome, backing tracks on/off.
+- **Song arrangements by difficulty** (`arrangements`): levels 1–5 generated from the song itself
+  (root notes → single notes of the melody → simple chords/power chords → full chords → original part);
+  the player picks a level or lets Tonwerk raise it after a good run.
+- **Daily workout and goals** (`progress`): a short daily session put together from the current path
+  (warm-up, new exercise, repetition of weak spots, one song), a daily practice goal in minutes, streak.
+  Reminders only after consent.
+- **Weekly challenges** (`progress`): a song or exercise of the week with a score to beat; local and
+  offline first, an optional shared leaderboard only later and only with consent.
+- **Progress overview** (`progress`): per instrument and path the level reached, accuracy over time,
+  practice minutes, strongest and weakest skills, songs played. Data stays on the device.
+- **Instrument views:** guitar/bass fretboard and tab, piano keyboard with falling notes and staff,
+  drums lanes, voice pitch line – chosen by the instrument adapter (7.5).
+- Acceptance (P5): a guitar beginner completes the first level of the chord path with real-time
+  feedback; after a run, "practise these bars" loops exactly the bars with the most mistakes; the same
+  song is playable in levels 1, 3 and 5.
+
+### 7.6 Studio / DAW (`studio`, `mixer`, `piano-roll`, `fx-basic`, `instruments-basic`) – P6
+Simple mode (BandLab-like):
+- "New recording" → one track, a big red button, count-in, metronome.
+- Add a track: guitar · voice · instrument (virtual) · drums · loop.
+- Effect presets instead of knobs ("Warm", "Rocky", "Reverb").
+
+Pro mode (Cakewalk/SoundCraft-like):
+- Arrange view: move/trim/split/duplicate clips, fades, grid/snap, zoom.
+- Mixer: fader, pan, mute/solo, 8 insert slots, sends, buses, master, meters with peak hold.
+- Automation (volume, pan, every effect parameter) as envelopes.
+- Piano roll with a velocity lane, quantise, transpose.
+- Recording with input monitoring through the effect chain (amp sim for electric guitar without an amp).
+- Bounce/export (mix, stems), LUFS/true peak display.
+- Autosave every 30 s to IndexedDB, recovery after a crash.
+
+Effects as AudioWorklets: EQ (biquad cascade), compressor, gate, reverb (convolution with own IRs or
+algorithmic), delay, chorus/flanger/phaser, distortion/overdrive, **amp sim + cab IR**, tuner insert.
+
+**Pro features modelled on Ardour** (pro mode; ideas only, Ardour is GPL-2, so no code is taken):
+
+- **Non-destructive editing with playlists and takes:** every track has playlists; loop recording
+  creates one take per pass; **comping** picks the best parts of several takes into one lane. Regions
+  can be layered, trimmed, split, faded and crossfaded without touching the source audio.
+- **Range and marker editing:** select a time range across tracks to cut, copy, move, insert or delete
+  time; markers, loop range and punch range; snap to grid, bars, markers or region edges.
+- **Flexible routing:** a routing matrix (any output to any input), buses, aux sends (pre/post),
+  sidechain inputs for compressors and gates, VCA faders, a monitor section (dim, mono, solo-in-place,
+  listen), plus phase invert and trim per strip.
+- **Session snapshots:** named versions of a project ("before mixing", "radio edit") to switch between,
+  plus a session archive (`.tonwerk` ZIP with all audio) for backup and sharing.
+- **Tempo map with ramps** and meter changes; audio regions follow the tempo through time stretching.
+- **Audio tools** (`audio-tools`): time stretching and pitch shifting without the other changing,
+  transient detection to slice drum loops and quantise audio (like Ardour's "Rhythm Ferret"), strip
+  silence, normalise, reverse, gain envelopes.
+- **Loudness analysis and export:** EBU R128 / ITU-R BS.1770 measurement (integrated LUFS, true peak,
+  loudness range), normalise on export to a target (e.g. −14 LUFS for streaming), export ranges, stems
+  and several formats in one go.
+- **MIDI in depth:** recording from MIDI controllers, step entry, quantise, transpose, velocity and
+  timing transforms, program/patch changes, controller lanes, MIDI through to the selected track.
+- **Clip launcher** (`clip-launcher`, like Ardour's Cue page): a grid of clips and scenes to start in
+  time for jamming and live performance, recorded into the arrangement on request.
+- **Third-party audio plugins:** desktop DAWs host LV2/VST; in the browser the open standard **Web Audio
+  Modules 2 (WAM)** takes that role (`wam-host`): load, automate and save state of WAM instruments and
+  effects, sandboxed like any plugin.
+- **Templates:** track templates (e.g. "Guitar with amp sim") and session templates, see `templates` (7.7).
+- **Keyboard-driven editing:** every edit is a command with a shortcut; shortcuts editable in the settings.
+- **Scripting:** the script API `tw` (7.9) covers what Ardour does with Lua scripts – batch edits,
+  generators, custom actions.
+- **Video timeline** (later, P12): a video track for scoring films and videos, synchronised to the timeline.
+
+### 7.7 Beats and loops (`beat-maker`, `loops`, `templates`) – P7
+- Step sequencer with 16/32 steps, drum kits (generated by the drum synth or CC0 samples).
+- Arrange patterns in the song editor (LMMS principle).
+- Loop library with tempo/key matching, preview, drag and drop into the studio.
+- Templates: "Acoustic song", "Rock band", "Hip-hop beat", "Podcast".
+
+### 7.8 Notation editor, visual and as text (`notation-editor`, `notation-text`) – P9, package Notenwerk
+Two views of **the same model**, side by side or switchable. A change in one view appears in the
+other at once.
+- **Visual:** place notes and tabs with mouse, touch, Apple Pencil or keyboard. Tab input by clicking
+  the fretboard or by keyboard (string ↑↓, type the fret number). Note input via on-screen keyboard
+  or MIDI keyboard. Note values, rests, bars, ties, dynamics, techniques (hammer-on, pull-off, slide,
+  bend, vibrato, palm mute), drum notation, lyrics under the notes.
+- **As text ("programming notation"):** a code editor with syntax highlighting, autocompletion and
+  error markers. Supported:
+  - an own, simple notation language (working name **TonScript**, e.g. `c4 d e f | g2 g`),
+  - **ABC** (`.abc`),
+  - **alphaTex** (tabs as text),
+  - import of a subset of **LilyPond** (`.ly`) with an own parser. LilyPond itself is GPL, so we
+    take no code from it.
+- Playback from the cursor; errors point to the line and explain it in plain words.
+- alphaTab renders the visual view. Both editors change only our model, through commands, so undo works.
+- Export: MusicXML, MIDI, GP7, ABC, TonScript, PDF/print.
+
+### 7.9 Programming music and live coding (package **Codewerk**) – P10
+- **Pattern language for live coding:** short text patterns create rhythms and melodies, for example
+  `drums("bd sd [bd bd] sd")` or `notes("c e g").slow(2)`. Changes sound at once, without stopping.
+  The concept is inspired by live-coding tools such as TidalCycles, Strudel and Sonic Pi. We take no
+  code: Strudel is AGPL, TidalCycles is GPL.
+- **Script API** (JavaScript/TypeScript, working name `tw`): `tw.track.add()`,
+  `tw.notes.insert()` and `tw.transport.play()` reach everything through the same commands. Runs in a
+  web worker with a time limit, so faulty code does not freeze the app.
+- Scripts as **generators**: "create 8 bars of bass line in A minor", arpeggiator, random melodies
+  with rules, generated exercises.
+- Code view with a REPL and an example library for beginners ("Your first beat in 3 lines").
+
+### 7.10 AI and remote control (REST + MCP) – P10/P11
+- **Everything is a command**, since P0. REST and MCP make these commands callable from outside:
+  list of all commands with a JSON schema of their parameters, execute, read the project, check the
+  result (like `session.inspect` in SoundCraft).
+- **Architecture:** the browser cannot run a server itself, so there is a small bridge: a Vite plugin
+  in dev mode, later Tauri or an own `tonwerk-bridge` Node package. The bridge offers REST
+  (`/api/commands`, `/api/project` …) and an MCP server and talks to the open app via WebSocket.
+  Access only from localhost, with a token and an approval dialog in the app.
+- **AI assistant (`ai-assistant`)**, local by default (Ollama / LM Studio), optionally a
+  cloud provider with the user's own key:
+  - "Make me a rock beat at 120 BPM" → writes TonScript or pattern code, shows it as a preview and
+    inserts it only after confirmation (one undo step).
+  - Suggest chord progressions, a melody for a text, a bass line for chords, simplify a song.
+  - Explains music theory and mistakes and creates practice plans.
+  - Uses the same commands internally as MCP agents from outside.
+- **External agents** (e.g. Claude Code) control Tonwerk via MCP. They can build, mix and export songs
+  and check screenshots, audio bounces and inspect results.
+- Can be pulled forward: REST + MCP are only a thin layer over the command registry and would be
+  useful right after P3.
+
+## 8. Phases and milestones
+
+Every phase ends with a running app, green tests and an updated [Status](#status). The order makes
+something visible and useful early.
+
+| Phase | Content | Result / acceptance |
+|---|---|---|
+| **P0 Foundation** | Project scaffold (Vite 8, Vue 3.5, TS 6, Tailwind 4, Pinia, router, vue-i18n, oxlint/oxfmt, husky, Vitest, Playwright), app shell with home page + tiles, dark/light theme, simple/pro switch, plugin host with manifest + activation, command registry + undo + palette, storage basics, glossary, `CLAUDE.md`, `LICENSE`/`NOTICE`, ADR-001 (core vs. plugin) | `npm run dev` shows the home page; a plugin registers a tile + command; unit tests for commands/undo/plugin host green |
+| **P1 Audio core + tuner** | `audio/` (context, transport, metronome click), `input/` (device choice, permissions, level), `analysis/` pitch worklet, `theory/` (notes, tunings), plugin `tuner` | Tuning a guitar works in desktop Chrome and iPad Safari; pitch tests with fixtures ±1 cent |
+| **P2 Wizard + learning game** | Tour/wizard framework, plugin `onboarding` (8 steps), latency calibration, `metronome-ui`, chroma worklet, single chord detection for the "first success" step, **`learn-path` first version** (framework, first units keyboard/piano + guitar, own wait mode, XP/streak, first skill paths), `progress` (daily goal, progress overview) | A new user gets from start to "E minor recognised" without help; acceptance from 7.5b (C–G in the treble clef, then a song on MIDI and on-screen keyboard) |
+| **P3 Tab player** | Library (IndexedDB), alphaTab integration, model converter, `format-guitarpro`/`musicxml`/`midi`/`alphatex`, hide/mute/solo tracks, tempo, loop, count-in, `fretboard`, PWA basics | Test files of all P3 formats open and play, offline |
+| **P4 Chord sheets** | `chord-sheets`, `format-chordpro`, `format-texttab`, `chord-library` (voicing generator), transpose/capo/simplify, autoscroll, stage mode, `setlists`, foot pedal | Text tab from the clipboard → transposed, autoscroll, the pedal turns pages |
+| **P5 Play-along + learning game** | `play-along` (engine, tracks on/off, wait/band mode), adapters `play-guitar`/`-bass`/`-drums`/`-keys`/`-vocals`/`-other`, `format-karaoke`, `chord-trainer`, `learn-path` extension (drums, voice, songs on the play-along engine, more skill paths), real-time feedback per note and "practise these bars", `arrangements` (levels 1–5), `progress` (daily workout, weekly challenges), `lessons`, statistics | Acceptance values from 7.5 and 7.5c; the same song playable with guitar, MIDI keyboard, e-drums and voice |
+| **P6 Studio** | `studio`, `mixer`, `fx-basic`, `instruments-basic`, `piano-roll`, recording, automation, `export-audio`, autosave/recovery; Ardour-like pro features: `takes` (playlists, comping), range editing, `routing`, `snapshots`, `audio-tools`, tempo ramps, MIDI controller recording | Record a 4-track song, comp a guitar part from 3 takes, mix with a sidechain, export normalised to −14 LUFS; undo for everything |
+| **P7 Beats + loops** | `beat-maker`, `loops`, `templates`, `clip-launcher` | Build a beat and combine it with a guitar recording; jam with clips and record the jam into the arrangement |
+| **P8 Format breadth** | `format-tuxguitar`, `-powertab`, `-musescore`, `-abc`, `-lmms`, `-soundcraft`, `-ffmpeg`, GP7/MusicXML export, MP3/OGG export, PDF/print, `source-*` for free libraries, `wam-host`, `docs/formats.md` | Format matrix from chapter 6 fulfilled, a fixture test per format |
+| **P9 Notation editor** | `notation-editor` (visual: tab first, then notation, drums), `notation-text` (TonScript, ABC, alphaTex, LilyPond import), both in sync | Write a song visually **or** as text, both stay in sync; export GP7, MusicXML, MIDI, ABC |
+| **P10 Codewerk + remote control** | `live-coding`, `scripting` (script API `tw`), `remote-api` (bridge, REST, MCP, approval dialog) | Change a beat live in pattern code; an external agent builds a song via MCP and exports it |
+| **P11 AI** | `ai-assistant` (local Ollama, optionally cloud), `stem-split` (Demucs/ONNX), `transcribe` (Basic Pitch) | "Make me a rock beat" → preview → insert; MP3 → isolate the guitar → tab draft |
+| **P12 Platform + polish** | Tauri desktop build, iPad polish (Split View, Pencil, gestures), plugin portal, more languages, performance budget, accessibility audit, user docs | Release 1.0 |
+
+## 9. Risks and countermeasures
+
+| Risk | Countermeasure |
+|---|---|
+| **Latency in the browser** (especially iPad Safari, Bluetooth headphones) | Calibration + compensation, hint "use wired headphones", Tauri build for low latency, `latencyHint: 'interactive'` |
+| **Polyphonic chord detection inaccurate** | Chroma templates + difficulty thresholds; only check *whether* the expected chord matches (easier than free detection); ML model later |
+| **Browser microphone filters distort the signal** | Force `echoCancellation/noiseSuppression/autoGainControl: false`, level test in the wizard |
+| **No Web MIDI in iOS Safari** | MIDI optional, never required; on-screen keyboard and microphone as a fallback; native MIDI in Tauri |
+| **Drums via microphone inaccurate** | Score only timing, rough drum distinction; recommend e-drums via MIDI |
+| **Karaoke lyrics are copyrighted** | Ship no lyrics, only import of own files, own/public-domain songs |
+| **iOS stops audio in the background / AudioContext locked until a tap** | Start the AudioContext only after a user gesture, resume logic, Wake Lock |
+| **Proprietary formats (Cakewalk, BandLab)** | Communicate honestly, exchange via MIDI/WAV/MusicXML with instructions |
+| **Copyright of song content** | Guard rails from chapter 2, no scrapers, only free source plugins |
+| **Scope explodes** | Strict phases, every phase runs; "simple mode first"; keep the core small |
+| **alphaTab licence (MPL-2.0)** | Use it as an unmodified dependency; changes to alphaTab files would have to be published |
+| **Storage (large audio files)** | OPFS instead of IndexedDB blobs, precomputed peaks, show the quota |
+| **Licences of libraries and assets** (e.g. Rubber Band is GPL/commercial) | Only licences compatible with Apache-2.0 (MIT, BSD, Apache, LGPL as a separate module) or own code; GPL/AGPL projects (Ardour, LMMS, MuseScore, LilyPond, Strudel …) as a source of ideas only. Planned: alphaTab (MPL-2.0, unmodified), Tone.js/CodeMirror/abcjs (MIT), Basic Pitch (Apache-2.0), Demucs (MIT – check the model weights), ffmpeg.wasm (use an LGPL build as a separate module), SoundFonts (check each). Each new one goes into `NOTICE` and the credits |
+
+## 10. Quality rules
+
+- TypeScript strict, no `any` in the core.
+- Core modules have unit tests; every format has fixture tests; every phase has at least one E2E test.
+- Errors are values (`Result` type or a thrown `AppError` with a user text) – never a white screen.
+- The audio thread (worklet) does not allocate per block.
+- Performance budget: home page < 1 s, first tone in the tuner < 300 ms after permission, 60 fps in
+  the tab player on an iPad (9th gen.).
+- All visible texts through i18n, source language English (`src/shared/i18n/en.json`, `src/plugins/<id>/i18n/en.json`).
+- Code rules (clean code, KISS, DRY, YAGNI, SOLID, Vue, UI, accessibility, testing) are in
+  `docs/llm-wiki/` and are enforced by tests where possible.
+- Commit style: Conventional Commits.
+
+## 11. How we continue (for later sessions)
+
+1. Read `MASTERPLAN.md`, `CLAUDE.md` and the relevant pages of `docs/llm-wiki/`.
+2. Take the first open task of the current phase in [Status](#status).
+3. Implement and test (see the checks in `CLAUDE.md`), check UI in the browser.
+4. Tick the status, add date + short note to the log; new decisions as an ADR in `docs/adr/`.
+5. Update this document when the plan changes – the plan is alive.
+
+---
+
+## Status
+
+Legend: `[ ]` open · `[~]` in progress · `[x]` done
+
+### P0 Foundation ✅ (2026-11-14)
+- [x] Scaffold: Vite 8 + Vue 3.5 + TS 6 + Tailwind 4 + Pinia 4 + vue-router 5 + vue-i18n 11
+- [x] oxlint/oxfmt + husky/lint-staged, Vitest 5, Playwright (uses the installed Chrome, `PW_CHANNEL=chromium` for the bundled browser)
+- [x] App shell: home page with tiles, navigation, dark/light, simple/pro
+- [x] `plugin-host/`: manifest, host, dependencies, API version, activation, error isolation, auto-dispose
+- [x] `commands/`: registry, execution (errors as values), snapshot undo/redo, shortcuts, palette (`Mod+K` / `Mod+Shift+P`)
+- [x] `project/`: types + schema v1 + migration scaffold + project/track commands
+- [x] `shared/storage` + repositories in their features: Dexie (settings, projects, pluginData), persisted settings
+- [x] Glossary registry + `GlossaryTerm` component
+- [x] `LICENSE`, `NOTICE`, `docs/wiki/credits-and-legal.md`, `docs/adr/001-core-vs-plugin.md`, `README.md` (users), `CONTRIBUTING.md` (developers)
+- [x] Core plugins `glossary`, `languages` (DE/EN) and placeholder plugins for planned features, `example` (reference, dev only); unit and E2E tests
+
+### P1 Audio core + tuner (first Riffwerk plugin)
+- [ ] Manifest field `package`; the plugins page (`/plugins`) groups plugins by package; switch a package as a whole
+- [ ] `audio/`: context lifecycle (resume after a gesture), transport, master, metronome click
+- [ ] `input/`: devices, permissions, raw signal without filters, level meter
+- [ ] `analysis/`: pitch worklet (YIN/MPM) + smoothing
+- [ ] `theory/`: notes, frequencies, tunings
+- [ ] Plugin `tuner` (replaces its placeholder in `src/plugins/planned/`): auto/manual, tunings, concert pitch, needle, reference tone
+- [ ] Fixture tests (sine + guitar recordings)
+- [ ] Test in iPad Safari
+
+### P2 – P12
+Tasks are broken down here from chapters 7 + 8 when each phase starts.
+
+### Log
+- 2026-11-21 – **Logo in one SVG file:** `scripts/build-logo.mjs` writes only `src/shell/logo.svg`; it is the
+  favicon and the header logo (inlined, theme colours via CSS variables with the amber tile as fallback).
+  `src/shell/logoShape.ts` and `public/icon.svg` are gone.
+- 2026-11-20 – **UI library + Storybook:** every clickable builds on `TwButton` (`variant="bare"` for card, menu row,
+  text link); home tiles with a route are real links; `TwRadio` builds on `TwInput`. Storybook 10
+  (`npm run storybook`) shows every `Tw*` component with its variants in both themes; a guard test
+  requires a story per component. Storybook is a dev dependency only, nothing of it ships.
+- 2026-11-20 – **Licences and credits:** `LICENSE` (Apache-2.0) and `NOTICE` (bundled fonts/outlines, runtime libraries), credits and legal notice in `docs/wiki/credits-and-legal.md` (all role models, open source and proprietary, with the trademark note). ATTRIBUTION.md and the generated THIRD-PARTY-NOTICES.md were dropped again; plugins that bundle libraries get a hand-written THIRD-PARTY-NOTICES.md.
+- 2026-11-20 – **Ardour as role model:** pro DAW features added to 7.6 (ideas only, Ardour is GPL-2):
+  playlists/takes and comping, range editing, routing matrix with sidechain, VCAs, monitor section,
+  snapshots, tempo ramps, audio tools (stretch, pitch, transient slicing), EBU R128 loudness export,
+  deep MIDI, clip launcher, WAM plugin hosting, editable shortcuts, video timeline later. New plugins
+  `takes`, `audio-tools`, `routing`, `snapshots` (P6), `clip-launcher` (P7), `wam-host` (P8).
+- 2026-11-20 – **Yousician as role model:** new section 7.5c (guided learning): skill paths in `learn-path`,
+  real-time feedback per note and "practise these bars" in `play-along`, new plugins `progress` (daily
+  workout, goals, weekly challenges, progress overview) and `arrangements` (song levels 1–5). P2 gets the
+  first skill paths, daily goal and overview; P5 the rest.
+- 2026-11-20 – **README and CONTRIBUTING:** the README is for users (logo, what Tonwerk does, how to use it, data, credits); setup, structure, rules, plugins, tests and the pre-commit hook moved to the new CONTRIBUTING.md.
+- 2026-11-20 – **Logo:** treble clef (Bravura glyph, OFL) in front of a smaller "Tw"; a note head at the lower end of the T sits on the bottom staff line (E); the w has none (2026-11-20). One script (scripts/build-logo.mjs) generates src/shell/logoShape.ts and public/icon.svg.
+- 2026-11-19 – **Package by feature:** `src/` is organised by feature instead of by layer. The layer
+  folders `core/`, `components/`, `composables/`, `views/`, `utils/`, `ui/` and `i18n/` are gone; each
+  feature (`app`, `shell`, `home`, `commands`, `palette`, `project`, `settings`, `plugin-host`, `toast`,
+  `glossary`) has its view, components, logic, store, commands and repository in one folder. The mixed
+  files were split by feature: `appCommands.ts` (→ commands of palette, home, settings, plugin host),
+  `ui/registry.ts` (→ home tiles, toasts, glossary, settings sections, header items), `storage/db.ts`
+  (→ table definitions in `shared/storage/db.ts`, repositories in their features), `app.ts` (→
+  `app/startApp.ts` + `app/services.ts`). Generic code is in `src/shared/`. `test/unit/boundaries.test.ts`
+  checks the new rules (shared imports no feature, no layer folders, no barrels in features).
+- 2026-11-19 – **Language dropdown in the header:** new extension point `ctx.ui.registerHeaderItem`
+  (shown from `lg` up) and `TwSelect` (native dropdown, scales to more languages). The language picker
+  sits in the header on desktop and in the settings on every width.
+- 2026-11-19 – **Learning game moved to P2:** `learn-path` first version (keyboard/piano + guitar, own wait
+  mode) is now part of P2; P5 extends it (drums, voice, play-along engine). Tile "Learn an instrument" names
+  the instruments and shows phase 2.
+- 2026-11-19 – **Languages, logo, cursor:** core plugin `languages` pulled forward from P12: German +
+  English, language picker in the settings (new `ctx.ui.registerSettingsSection`, `ctx.i18n.locale/setLocale`),
+  remembers the choice, follows the browser language on first start, English again when switched off;
+  `test/unit/translations.test.ts` checks the German keys. New logo: "Tw" in Fredoka as a vector path
+  in front of a five-line music staff on an amber tile, generated by `scripts/build-logo.mjs` (header +
+  favicon). Tile texts instrument-neutral ("Learn an instrument" / "Instrument lernen", "Instrument stimmen", "Mitspielen"). Every clickable element
+  shows the hand cursor (base rule in `src/app/styles.css`).
+- 2026-11-15 – **Plugins and docs:** the `welcome` plugin was split up. Every home tile is now its own
+  core plugin: `glossary` (terms, page `/glossary` with search, tile) and placeholder plugins in
+  `src/plugins/planned/` with the final ids (`tuner`, `learn-path`, `tab-player`, `chord-sheets`,
+  `play-along`, `studio`). The plugins page labels core and community plugins. New logo: a "T" whose
+  bar is a note beam and whose stem ends in a note head (header + `public/icon.svg`). All Markdown files
+  are now English. Before that on the same day: `TwCardButton` takes its content as props, VueUse
+  wherever it fits, `@/plugin-api` as the only app import for plugins, barrel files only at public
+  boundaries, guard tests for the UI library and import boundaries.
+- 2026-11-14 – **UI rework + rules:** the name stays **Tonwerk** (English candidates searched: Tonewright,
+  Tunelark, Chordloft, Tonefold taken; Notelark, Soundkiln, Clefhaus, Musiklark free; Tonwerk chosen
+  because of the -werk family). UI switched to **daisyUI 5** + own `Tw*` components (`src/shared/ui/`), shell
+  split into small components (`src/components/<area>/`, composables, utils). Plugins have their own
+  page `/plugins` and menu entry, phone navigation as a dock. New commands `app.setMode`, `app.setTheme`,
+  `app.plugins`, `plugins.setEnabled` (the UI changes state only through commands). Skip link, native
+  `<dialog>` for the palette. **LLM wiki** `docs/llm-wiki/` + skill `llm-wiki` + `npm run wiki:lint`.
+  Web dev skills installed and reviewed (vuejs-ai, vercel-labs, addyosmani).
+- 2026-11-14 – **English first:** the UI is English only. The German texts from P0 are drafts in
+  `src/plugins/languages/locales/` for the future `languages` plugin (not registered). Language picker
+  removed from the settings. Plan extended with play-along for all instruments incl. karaoke (7.5)
+  and the learning game `learn-path` (7.5b), both P5.
+- 2026-11-14 – **Plan extended:** notation editor visual + as text (TonScript, ABC, alphaTex, LilyPond
+  import) in P9, package Codewerk (live coding, script API `tw`) + REST/MCP bridge in P10, AI assistant
+  in P11, platform now P12.
+- 2026-11-14 – **Renamed:** the program is now called **Tonwerk** (music for all instruments).
+  "Riffwerk" is the guitar package; the -werk family is in chapter 1. Folder is now `tonwerk/`.
+- 2026-11-14 – **P0 done.** Core + shell + plugins. Notes for later:
+  - Placeholder tiles for planned areas come from `src/plugins/planned/`. When a feature plugin ships,
+    delete its entry there and add the plugin folder with the same id.
+  - New core services (audio, input, analysis …) become groups in `PluginContext`
+    (`src/plugin-host/context.ts`); types plugins need are exported from `src/plugin-api.ts`.
+  - Undo = snapshot of the project JSON (ADR-001). For large projects, switch to patches if needed.
+  - Header: on phones < 420 px only the icon instead of the word mark; theme button from `sm` up
+    (otherwise overflow in pro mode).
+  - Dev preview: `.claude/launch.json` in the parent folder (`npm --prefix tonwerk run dev`).
+- 2026-11-14 – Master plan created. Reference repository `storytold/soundcraft` analysed (Rust/egui,
+  MIT/Apache-2.0, command architecture, DSP plugins, YIN pitch detection).

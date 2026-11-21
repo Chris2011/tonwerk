@@ -1,0 +1,28 @@
+/**
+ * The public plugin API of Tonwerk – the only module plugins import from the app
+ * (besides the UI library `@/shared/ui`). Anything not exported here is internal and may change.
+ *
+ * This is a barrel on purpose: it is a public boundary. It only re-exports, it holds no code.
+ * Breaking changes to what it exports raise `API_VERSION`.
+ */
+import type { Plugin as HostPlugin } from '@/plugin-host/host';
+import type { PluginContext } from '@/plugin-host/context';
+
+export { API_VERSION } from '@/plugin-host/context';
+export type { PluginContext, PluginRoute } from '@/plugin-host/context';
+export type { PluginManifest, PluginPermission } from '@/plugin-host/host';
+export type { CommandSpec } from '@/commands/registry';
+export type { Disposable } from '@/shared/events';
+export { AppError } from '@/shared/errors';
+export type { Result } from '@/shared/errors';
+export type { GlossaryEntry } from '@/glossary/glossary';
+export type { HeaderItem } from '@/shell/headerItems';
+export type { HomeTile } from '@/home/homeTiles';
+export type { SettingsSection } from '@/settings/settingsSections';
+export type { Toast, ToastKind } from '@/toast/toasts';
+export type { UiMode } from '@/settings/settingsStore';
+export type { PluginStorage } from '@/plugin-host/pluginStorage';
+export type { Project, Track, TrackKind } from '@/project/types';
+
+/** A Tonwerk plugin: a manifest plus `activate(ctx)` and an optional `deactivate()`. */
+export type Plugin = HostPlugin<PluginContext>;

@@ -1,0 +1,49 @@
+---
+title: Plugins and commands
+sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, src/plugins/example/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md]
+updated: 2026-11-19
+---
+
+# Plugins and commands
+
+## Start a plugin
+
+1. Copy `src/plugins/example/` to `src/plugins/<id>/`.
+2. Import only from `@/plugin-api` (`Plugin`, `PluginContext`, `API_VERSION`, `AppError` …) and `@/shared/ui`. Set the manifest: `id`, `name` and `description` as i18n keys, `version` (semver), `apiVersion: API_VERSION`, `builtin: true` for shipped plugins.
+3. Register it in `src/plugins/index.ts`.
+
+## Rules
+
+- Register everything through `ctx`: commands, routes, home tiles, glossary terms, messages. The host disposes all of it when the plugin is switched off or fails, so never keep your own global listeners without a `Disposable`.
+- Routes start with `/<plugin-id>` (`ctx.ui.registerRoute` refuses others). Load the view lazily and hand it the context: `component: () => import('./MyView.vue'), props: { ctx }`.
+- Change the project only through commands with `undoable: true`. The snapshot transaction makes undo work without extra code.
+- Keep plugin state in `ctx.storage` (its own key space), not in `localStorage`.
+- Texts: `ctx.i18n.registerMessages('en', en)` with keys below the plugin id (`src/plugins/glossary/i18n/en.json`). Error texts of a plugin go below `errors.<plugin-id>`.
+- A settings section: `ctx.ui.registerSettingsSection({ id, component, props, order })`; the component renders its own `fieldset`/`legend`. Load it with `defineAsyncComponent(() => import(…))` – unlike a route, a bare `() => import()` is not loaded there (`src/plugins/languages/index.ts`).
+- A header control: `ctx.ui.registerHeaderItem({ id, component, props, order })`, same shape and the same `defineAsyncComponent` rule. Keep it compact (`size: 'sm'`). It shows only from `lg` up, because the header has no room below; so every header control also needs a settings section for phones and tablets (the language picker has both).
+- Every home tile comes from a plugin. A planned feature is a placeholder core plugin with the final id and a `comingSoon` tile (`src/plugins/planned/index.ts`). When the real plugin ships, delete its entry there and add the plugin folder with the same id.
+- Core plugins set `builtin: true` (badge "Core plugin"); plugins from others are community plugins.
+- Instrument packages (Riffwerk, Taktwerk …) are groups of plugins. The manifest field `package` arrives in P1.
+
+## Commands
+
+```ts
+ctx.commands.register({
+  id: 'tuner.open',            // area.verb, starts with the plugin id
+  title: 'tuner.open',         // i18n key, shown in the palette and the undo history
+  category: 'app',             // palette group
+  keybinding: 'Mod+T',         // optional; Mod = Cmd on macOS, Ctrl elsewhere
+  palette: true,               // false for commands that need parameters
+  undoable: false,             // true when it changes the project
+  when: () => true,            // availability
+  run: (params) => { … },
+});
+```
+
+- Validate parameters at the top of `run` and throw `AppError` with a code (`src/settings/settingsCommands.ts`).
+- Commands with required parameters set `palette: false`.
+- UI code runs commands through `useServices().run(id, params)`, which also shows the error toast.
+
+## Extending the plugin API
+
+`PluginContext` grows additively: new core services (audio, input, analysis …) become new groups. A type a plugin needs is exported from `src/plugin-api.ts`; nothing else is public. A breaking change raises `API_VERSION`, and the host refuses plugins built for a newer version (`src/plugin-host/host.ts`).

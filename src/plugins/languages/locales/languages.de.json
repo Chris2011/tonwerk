@@ -1,0 +1,14 @@
+{
+  "languages": {
+    "name": "Sprachen",
+    "description": "Tonwerk in anderen Sprachen nutzen. Mit Deutsch; noch nicht übersetzte Texte bleiben Englisch.",
+    "label": "Sprache",
+    "set": "Sprache ändern",
+    "changed": "Sprache geändert."
+  },
+  "errors": {
+    "languages": {
+      "invalid": "Unbekannte Sprache: {locale}"
+    }
+  }
+}

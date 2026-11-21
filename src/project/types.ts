@@ -1,0 +1,191 @@
+/**
+ * Tonwerk project model, schema version 1. Plain JSON (no classes) so it can be cloned for undo,
+ * stored in IndexedDB and exchanged. Audio data lives outside (OPFS) and is referenced by id.
+ * Times are in ticks (PPQ ticks per quarter note) unless the name says otherwise.
+ */
+
+export const PPQ = 960;
+
+export interface Project {
+  schema: 1;
+  id: string;
+  title: string;
+  artist?: string;
+  ppq: typeof PPQ;
+  sampleRate: number;
+  tempoMap: TempoEvent[];
+  meterMap: MeterEvent[];
+  keyMap: KeyEvent[];
+  tracks: Track[];
+  markers: Marker[];
+  sections: Section[];
+  meta: ProjectMeta;
+}
+
+export interface ProjectMeta {
+  createdAt: string;
+  updatedAt: string;
+  source?: SourceInfo;
+  license?: string;
+}
+
+export interface SourceInfo {
+  /** Importer or source plugin id, e.g. `format-guitarpro`. */
+  importer: string;
+  fileName?: string;
+  url?: string;
+}
+
+export interface TempoEvent {
+  tick: number;
+  bpm: number;
+}
+
+export interface MeterEvent {
+  /** Zero-based bar index. */
+  bar: number;
+  numerator: number;
+  denominator: number;
+}
+
+export interface KeyEvent {
+  tick: number;
+  /** Tonic as pitch class 0–11 (0 = C). */
+  tonic: number;
+  mode: 'major' | 'minor';
+}
+
+export interface Marker {
+  id: string;
+  tick: number;
+  name: string;
+}
+
+/** Intro, verse, chorus … used for looping and practice. */
+export interface Section {
+  id: string;
+  name: string;
+  startTick: number;
+  endTick: number;
+}
+
+export type TrackKind = Track['kind'];
+export type Track = AudioTrack | InstrumentTrack | TabTrack | ChordTrack;
+
+export interface TrackBase {
+  id: string;
+  name: string;
+  color: string;
+  mute: boolean;
+  solo: boolean;
+  /** Hidden in views (Songsterr-like) but still playing unless muted. */
+  hidden: boolean;
+  volumeDb: number;
+  /** -1 (left) … 1 (right). */
+  pan: number;
+  inserts: EffectSlot[];
+  sends: Send[];
+}
+
+export interface EffectSlot {
+  id: string;
+  /** Effect id registered by a plugin, e.g. `fx-basic.reverb`. */
+  effect: string;
+  bypass: boolean;
+  params: Record<string, number>;
+}
+
+export interface Send {
+  id: string;
+  /** Target track id (bus) */
+  target: string;
+  levelDb: number;
+  preFader: boolean;
+}
+
+export interface AudioTrack extends TrackBase {
+  kind: 'audio';
+  clips: AudioClip[];
+}
+
+export interface AudioClip {
+  id: string;
+  /** Reference into the audio store (OPFS). */
+  sourceId: string;
+  startTick: number;
+  /** Offset into the source and length, both in samples. */
+  offsetSamples: number;
+  lengthSamples: number;
+  gainDb: number;
+  fadeInSamples: number;
+  fadeOutSamples: number;
+}
+
+export interface InstrumentTrack extends TrackBase {
+  kind: 'instrument';
+  instrument: InstrumentRef;
+  clips: NoteClip[];
+}
+
+export type InstrumentRef = { gmProgram: number } | { instrumentId: string; params?: Record<string, number> };
+
+export interface NoteClip {
+  id: string;
+  startTick: number;
+  lengthTicks: number;
+  notes: Note[];
+}
+
+export interface Note {
+  tick: number;
+  durationTicks: number;
+  /** MIDI note number 0–127. */
+  pitch: number;
+  velocity: number;
+}
+
+export interface TabTrack extends TrackBase {
+  kind: 'tab';
+  instrument: 'guitar' | 'bass' | 'ukulele' | (string & {});
+  /** MIDI note per string, lowest string first. Standard guitar: [40, 45, 50, 55, 59, 64]. */
+  tuning: number[];
+  capo: number;
+  sound: InstrumentRef;
+  measures: TabMeasure[];
+}
+
+export interface TabMeasure {
+  beats: TabBeat[];
+}
+
+export interface TabBeat {
+  /** Duration as fraction of a whole note: 1, 2, 4, 8, 16, 32, 64. */
+  duration: number;
+  dots: number;
+  rest: boolean;
+  notes: TabNote[];
+  chord?: string;
+}
+
+export interface TabNote {
+  /** Zero-based string index, lowest string first. */
+  string: number;
+  fret: number;
+  techniques?: TabTechnique[];
+}
+
+export type TabTechnique =
+  | { type: 'hammer' | 'pull' | 'slide' | 'vibrato' | 'palmMute' | 'letRing' | 'dead' | 'harmonic' | 'tie' }
+  | { type: 'bend'; semitones: number };
+
+export interface ChordTrack extends TrackBase {
+  kind: 'chords';
+  lines: ChordSheetLine[];
+}
+
+export interface ChordSheetLine {
+  type: 'lyrics' | 'heading' | 'comment' | 'tab' | 'empty';
+  text: string;
+  /** Chords anchored at character positions of `text`. */
+  chords: { at: number; chord: string }[];
+}

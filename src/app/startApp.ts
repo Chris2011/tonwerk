@@ -1,0 +1,58 @@
+import { createPinia } from 'pinia';
+import { createApp, ref, type Component } from 'vue';
+import { createRouter, createWebHistory } from 'vue-router';
+import { createCommandRunner } from '@/commands/commandRunner';
+import { installKeybindings } from '@/commands/keybindings';
+import { CommandRegistry } from '@/commands/registry';
+import { registerHomeCommands } from '@/home/homeCommands';
+import { registerPaletteCommands } from '@/palette/paletteCommands';
+import type { PluginContext } from '@/plugin-host/context';
+import type { Plugin } from '@/plugin-host/host';
+import { startPlugins } from '@/plugin-host/pluginManager';
+import { registerProjectCommands } from '@/project/projectCommands';
+import { startProject } from '@/project/projectStore';
+import { registerSettingsCommands } from '@/settings/settingsCommands';
+import { startSettings } from '@/settings/startSettings';
+import { i18n } from '@/shared/i18n/i18n';
+import { TonwerkDb } from '@/shared/storage/db';
+import { setServices, type Services } from './services';
+
+export interface StartOptions {
+  root: Component;
+  routes: Parameters<typeof createRouter>[0]['routes'];
+  plugins: Plugin<PluginContext>[];
+  mount?: string | Element;
+}
+
+/**
+ * Only wires the features together and mounts the app. Each feature sets itself up (settings, project,
+ * plugins …); logic does not belong here.
+ */
+export async function startApp(options: StartOptions): Promise<Services> {
+  const app = createApp(options.root);
+  app.use(createPinia());
+  app.use(i18n);
+  const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes: options.routes });
+  const db = new TonwerkDb();
+
+  const settings = await startSettings(db);
+  const { project, history } = startProject();
+  const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
+  const paletteOpen = ref(false);
+
+  registerProjectCommands(commands, project, history);
+  registerPaletteCommands(commands, paletteOpen);
+  registerHomeCommands(commands, router);
+  registerSettingsCommands(commands, router, settings);
+
+  // Before app.use(router): plugins add routes that the first URL may need.
+  const plugins = await startPlugins({ plugins: options.plugins, commands, router, db, settings, getProject: () => project.project });
+
+  const services: Services = { app, router, commands, history, plugins, db, paletteOpen, run: createCommandRunner(commands) };
+  setServices(services);
+  app.use(router);
+  installKeybindings(commands);
+  await router.isReady();
+  app.mount(options.mount ?? '#app');
+  return services;
+}

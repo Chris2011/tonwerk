@@ -1,0 +1,127 @@
+import type { Router, RouteRecordRaw } from 'vue-router';
+import type { DeepReadonly } from 'vue';
+import type { CommandRegistry, CommandSpec } from '@/commands/registry';
+import { toDisposable, type Disposable } from '@/shared/events';
+import type { Project } from '@/project/types';
+import type { PluginStorage } from './pluginStorage';
+import { glossary, registerTerm, type GlossaryEntry } from '@/glossary/glossary';
+import { registerHeaderItem, type HeaderItem } from '@/shell/headerItems';
+import { registerHomeTile, type HomeTile } from '@/home/homeTiles';
+import { registerSettingsSection, type SettingsSection } from '@/settings/settingsSections';
+import { toast, type Toast } from '@/toast/toasts';
+import { i18n, tr } from '@/shared/i18n/i18n';
+import type { PluginManifest } from './host';
+
+/** Plugin API version. Raise it on breaking changes to PluginContext. */
+export const API_VERSION = 1;
+
+export interface PluginRoute {
+  /** Must start with `/<plugin-id>`. */
+  path: string;
+  component: RouteRecordRaw['component'];
+  /** Passed to the view as props, e.g. `{ ctx }` so the view can use the plugin context. */
+  props?: Record<string, unknown>;
+  meta?: Record<string, unknown>;
+}
+
+/** Everything a plugin may touch. Registrations are undone automatically on deactivation. */
+export interface PluginContext {
+  manifest: PluginManifest;
+  commands: {
+    register<P, R>(spec: CommandSpec<P, R>): Disposable;
+    execute: CommandRegistry['execute'];
+  };
+  ui: {
+    registerHomeTile(tile: Omit<HomeTile, 'pluginId'>): Disposable;
+    registerRoute(route: PluginRoute): Disposable;
+    /** Adds a section to the settings page; the component gets `props`. */
+    registerSettingsSection(section: Omit<SettingsSection, 'pluginId'>): Disposable;
+    /** Adds a compact control to the header (desktop width only, so also offer it in the settings). */
+    registerHeaderItem(item: Omit<HeaderItem, 'pluginId'>): Disposable;
+    navigate(path: string): Promise<void>;
+    toast(t: Omit<Toast, 'id'> & { timeoutMs?: number }): void;
+  };
+  glossary: {
+    registerTerm(term: GlossaryEntry): Disposable;
+    /** All terms from all plugins, reactive (use it inside `computed`). */
+    all(): GlossaryEntry[];
+  };
+  i18n: {
+    /** Merges messages for one locale; keys should live below the plugin id. */
+    registerMessages(locale: string, messages: Record<string, unknown>): void;
+    t(key: string, params?: Record<string, unknown>): string;
+    /** Current UI language, reactive. */
+    locale(): string;
+    /** Switches the UI language (also `lang` on <html>). Missing texts fall back to English. */
+    setLocale(locale: string): void;
+  };
+  project: {
+    get(): DeepReadonly<Project>;
+  };
+  storage: PluginStorage;
+  log: Pick<Console, 'info' | 'warn' | 'error'>;
+}
+
+export interface ContextDeps {
+  commands: CommandRegistry;
+  router: Router;
+  getProject(): Project;
+  storageFor(pluginId: string): PluginStorage;
+}
+
+export function createPluginContext(deps: ContextDeps, manifest: PluginManifest, track: <D extends Disposable>(d: D) => D): PluginContext {
+  const prefix = `[${manifest.id}]`;
+  return {
+    manifest,
+    commands: {
+      register: (spec) => track(deps.commands.register(spec)),
+      execute: (id, params) => deps.commands.execute(id, params),
+    },
+    ui: {
+      registerHomeTile: (tile) => track(registerHomeTile({ ...tile, id: `${manifest.id}.${tile.id}`, pluginId: manifest.id })),
+      registerRoute: (route) => {
+        if (route.path !== `/${manifest.id}` && !route.path.startsWith(`/${manifest.id}/`)) {
+          throw new Error(`Route "${route.path}" must start with /${manifest.id}`);
+        }
+        const remove = deps.router.addRoute({
+          path: route.path,
+          name: `${manifest.id}:${route.path}`,
+          component: route.component,
+          props: route.props ?? false,
+          meta: { ...route.meta, pluginId: manifest.id },
+        } as RouteRecordRaw);
+        return track(toDisposable(remove));
+      },
+      registerSettingsSection: (section) =>
+        track(registerSettingsSection({ ...section, id: `${manifest.id}.${section.id}`, pluginId: manifest.id })),
+      registerHeaderItem: (item) => track(registerHeaderItem({ ...item, id: `${manifest.id}.${item.id}`, pluginId: manifest.id })),
+      navigate: async (path) => {
+        await deps.router.push(path);
+      },
+      toast,
+    },
+    glossary: {
+      registerTerm: (term) => track(registerTerm(term)),
+      all: () => [...glossary.values()],
+    },
+    i18n: {
+      registerMessages: (locale, messages) => i18n.global.mergeLocaleMessage(locale, messages),
+      t: tr,
+      locale: () => i18n.global.locale.value,
+      setLocale: (locale) => {
+        // The message schema is typed for 'en'; other locales come from plugins at runtime.
+        (i18n.global.locale as unknown as { value: string }).value = locale;
+        document.documentElement.lang = locale;
+      },
+    },
+    project: {
+      get: () => deps.getProject() as DeepReadonly<Project>,
+    },
+    storage: deps.storageFor(manifest.id),
+    log: {
+      info: (...a: unknown[]) => console.info(prefix, ...a),
+      warn: (...a: unknown[]) => console.warn(prefix, ...a),
+      error: (...a: unknown[]) => console.error(prefix, ...a),
+    },
+  };
+}

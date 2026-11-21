@@ -1,0 +1,31 @@
+{
+  "planned": {
+    "comingSoon": "Coming soon – arrives in phase {phase}.",
+    "plugins": {
+      "tuner": {
+        "name": "Tune your instrument",
+        "text": "Play a note – the app tells you whether it is in tune."
+      },
+      "learn-path": {
+        "name": "Learn an instrument",
+        "text": "Guitar, keyboard, drums, voice and more – short, playful lessons, then play a real song yourself."
+      },
+      "tab-player": {
+        "name": "Play a song",
+        "text": "Open tabs, hide tracks, practise slower."
+      },
+      "chord-sheets": {
+        "name": "Chords & lyrics",
+        "text": "Chord sheets with autoscroll, transposing and chord diagrams."
+      },
+      "play-along": {
+        "name": "Play along",
+        "text": "Guitar, drums, piano or your voice – play along and score points."
+      },
+      "studio": {
+        "name": "Make music",
+        "text": "Record, build beats, mix and export."
+      }
+    }
+  }
+}

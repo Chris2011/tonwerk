@@ -1,0 +1,17 @@
+import type { Plugin } from '@/plugin-api';
+import { examplePlugin } from './example';
+import { glossaryPlugin } from './glossary';
+import { languagesPlugin } from './languages';
+import { plannedPlugins } from './planned';
+
+/**
+ * Core plugins shipped with Tonwerk, in activation order. Every home tile comes from one of them.
+ * `languages` comes first, so the UI language is set before the others show anything.
+ * The example plugin only ships in dev builds.
+ */
+export const builtinPlugins: Plugin[] = [
+  languagesPlugin,
+  ...plannedPlugins,
+  glossaryPlugin,
+  ...(import.meta.env.DEV ? [examplePlugin] : []),
+];

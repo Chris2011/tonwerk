@@ -1,0 +1,14 @@
+{
+  "languages": {
+    "name": "Languages",
+    "description": "Use Tonwerk in other languages. Comes with German; texts that are not translated yet stay English.",
+    "label": "Language",
+    "set": "Change language",
+    "changed": "Language changed."
+  },
+  "errors": {
+    "languages": {
+      "invalid": "Unknown language: {locale}"
+    }
+  }
+}

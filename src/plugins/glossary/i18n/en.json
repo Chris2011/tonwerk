@@ -1,0 +1,51 @@
+{
+  "glossary": {
+    "name": "Glossary",
+    "description": "Music words explained simply. Other plugins add their own terms.",
+    "open": "Open glossary",
+    "tile": {
+      "title": "Glossary",
+      "text": "Tab, chord, tempo, latency … every music word explained in plain language."
+    },
+    "page": {
+      "title": "Glossary",
+      "subtitle": "Music words explained simply. Tap a word with a dotted line anywhere in Tonwerk to see it.",
+      "search": "Search terms",
+      "empty": "No term matches your search."
+    },
+    "terms": {
+      "plugin": {
+        "title": "Extension (plugin)",
+        "text": "A building block that adds a feature to the app – the tuner, for example. You can switch extensions on and off."
+      },
+      "tab": {
+        "title": "Tab (tablature)",
+        "text": "A simple way to write guitar music: six lines are the strings, the numbers tell you which fret to press."
+      },
+      "chord": {
+        "title": "Chord",
+        "text": "Several notes that sound together. On guitar you hold down several strings at once."
+      },
+      "tuning": {
+        "title": "Tuning",
+        "text": "Every string or note of an instrument must sound exactly right. Otherwise even correctly played music sounds off."
+      },
+      "track": {
+        "title": "Track",
+        "text": "A single instrument in a song, such as guitar, bass or drums."
+      },
+      "tempo": {
+        "title": "Tempo (BPM)",
+        "text": "How fast a song is, in beats per minute. 60 BPM is one beat per second."
+      },
+      "capo": {
+        "title": "Capo",
+        "text": "A clamp that presses all strings down at one fret, so you play higher without changing your chord shapes."
+      },
+      "latency": {
+        "title": "Latency",
+        "text": "The small delay between your strum and the moment the app hears it. We measure it and correct for it."
+      }
+    }
+  }
+}

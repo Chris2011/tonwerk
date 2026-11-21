@@ -1,0 +1,57 @@
+---
+title: UI and styling
+sources: [https://daisyui.com/components/, src/app/styles.css, src/shared/ui/index.ts, .storybook/preview.ts]
+updated: 2026-11-20
+---
+
+# UI and styling
+
+Tailwind CSS 4 with **daisyUI 5** (CSS only, no JavaScript) and a small own library in `src/shared/ui/`. Chosen because daisyUI has existed since 2020, is maintained, is light and fits Tailwind; anything music-specific (knobs, faders, meters, fretboard, keyboard) we build ourselves anyway.
+
+## The `Tw*` library
+
+| Component | Use for |
+| --- | --- |
+| `TwButton` | the base button: `variant` default, primary, ghost, outline, bare (element only, no `btn` look); `size` xs, sm, md, lg; `square`; `to` renders a router link, `href` a plain link |
+| `TwIconButton` | icon-only buttons; `label` is required (name + tooltip); `size` xs, sm, md |
+| `TwSegmentedControl` | one choice of a few (2–4) options that all stay visible, `v-model`, radio semantics |
+| `TwSelect` | dropdown on the native `<select>` for longer or growing lists (languages, tunings …), `v-model`, `label` required |
+| `TwRadio` | the base radio button, `v-model`, `name`, `value` |
+| `TwChoiceCard` | large radio option with title and hint (mode picker), built on `TwRadio` |
+| `TwInput` | text fields, `v-model`; `variant="bare"` for a dialog search line |
+| `TwDialog` | modals on native `<dialog>`, `v-model:open` |
+| `TwMenu` / `TwMenuItem` | menus and lists of actions; `TwMenuItem` with `to` is a router link, otherwise a button (`@select`) |
+| `TwDock` | phone bottom navigation from a list of items |
+| `TwCard` | bordered surface for content; `as` is `div`, `li`, `section` or `article` |
+| `TwCardButton` | clickable card with a fixed layout from props: `title`, `icon`, `description`, `meta`, `accent`, `muted`; `to`/`href` make it a link; no slot |
+| `TwAlert` | message boxes with `tone`; used by the toasts |
+| `TwBadge` | small status labels with `tone` |
+| `TwInfoTip` | inline word with an explanation on tap/hover (the glossary uses it) |
+| `TwShortcut` | shows a keyboard shortcut as a key, e.g. "Ctrl+K" (base for `kbd`) |
+| `TwPageHeader` | the `h1` and subtitle of a page |
+
+- Import from `@/shared/ui` (`src/shared/ui/index.ts`). The library imports nothing from the app.
+- **Outside `src/shared/ui/` there are no raw `<button>`, `<input>`, `<kbd>`, `<select>` and no daisyUI component classes (`btn`, `card`, `menu`, `alert`, `dock` …).** `test/unit/uiLibrary.test.ts` fails if one appears. Missing a building block? Add a `Tw*` component instead of writing the classes.
+- Before writing a class string the third time, add a `Tw*` component. Music controls will join the library too.
+- Library components build on each other, too: each kind of control has one base component, and the others use it instead of repeating its markup and classes. Base components: `TwButton` (`btn`), `TwInput` (`input` and every raw `<input>`; `TwRadio` passes `type="radio"`), `TwRadio` (`radio`), `TwSelect` (`select`), `TwShortcut` (`kbd`). `src/shared/ui/TwIconButton.vue` and `src/shared/ui/TwSegmentedControl.vue` use `TwButton`, `src/shared/ui/TwRadio.vue` uses `TwInput`, `src/shared/ui/TwChoiceCard.vue` uses `TwRadio`; missing options go into the base component (e.g. `square`, size `xs`). `test/unit/uiLibrary.test.ts` allows each of these classes and raw `<input>`/`<select>`/`<kbd>` only in its base component. Clickables that only look different (menu row, text-link trigger of `TwInfoTip`, card button) use `<TwButton variant="bare">`, so button-or-link logic lives in one place; raw `<button>` is allowed only in `TwButton` and `TwDialog` (native submit button of its backdrop form). Anything that navigates is a link (`to`), not a button with a click handler: home tiles with a route render as `<a>`.
+- Library controls with a fixed layout take their content as props, not as a slot (`TwCardButton`): the component then guarantees valid markup and labels for screen readers. Domain texts ("Coming soon · Phase 1") are put together by the app component and passed in as a generic prop (`meta`), so the library knows nothing about Tonwerk. Add a slot only when a real caller needs free content.
+- One job per component: a surface (`TwCard`) and a control (`TwCardButton`) are separate components. No `as="button"` on a surface: a polymorphic `as` must stay limited to elements that are valid for the inner markup, and a `<button>` may only contain phrasing content (`<span>`, not `<div>`).
+- Variant classes are written out in full maps (`src/shared/ui/TwButton.vue`), never built as `btn-${variant}`: Tailwind only finds full class names.
+- Every library component has a Storybook story next to it (`src/shared/ui/TwButton.stories.ts`), with one story per variant or state; `npm run storybook` shows them in both themes (toolbar "Theme"). A new component or variant gets its story in the same change (test `test/unit/uiLibrary.test.ts`). Stories of generic components (`TwSelect`, `TwRadio` …) use plain `Meta`, because `Meta<typeof X>` cannot take a generic component.
+
+## Colours and themes
+
+- Two themes, `tonwerk-light` and `tonwerk-dark`, defined in `src/app/styles.css`. The active one is `data-theme` on `<html>`, set by `applyTheme` in `src/settings/settingsStore.ts`.
+- Use theme names only: `bg-base-100/200/300`, `text-base-content`, `btn-primary`, `text-error`, `badge-success` … Never hex values or Tailwind palette colours in components. Muted text is `opacity-70`.
+- Exception: a tile's accent colour comes from plugin data (`style` binding in `src/home/HomeTileCard.vue`).
+- `dark:` follows the Tonwerk theme, not only the OS.
+
+## Layout
+
+- Mobile first. Design at 375 px, then add `sm:` / `md:` / `lg:`. No horizontal scroll (there is a test for it).
+- Navigation: header menu from `sm`, bottom dock below (`src/shell/MobileDock.vue`). Keep the header within 375 px in both modes.
+- Touch targets at least 44 px (daisyUI `btn` default height meets it); leave space for the dock (`pb-24` on `main`).
+- Fonts: `font-display` (Fredoka) for headings, system UI for everything else.
+- Cursor: everything clickable shows the hand, disabled controls "not allowed". A base rule in `src/app/styles.css` covers buttons, links, radios, labels with inputs and ARIA roles, because Tailwind 4 resets buttons to the default cursor. New clickable elements use those elements or roles instead of setting `cursor-*` by hand.
+- Logo: a treble clef (Bravura, on the G line) and "Tw" (Fredoka, baseline on the bottom line E) on a five-line staff; the lower end of the T carries a note head on the E line. Everything comes from `scripts/build-logo.mjs`, which writes one file, `src/shell/logo.svg`: the favicon (`index.html`) and the header logo, which `src/shell/AppLogo.vue` inlines (`?raw` + `v-html`) so its colours `var(--color-primary, …)` / `var(--color-primary-content, …)` follow the theme; outside the page (favicon, README) the fallback amber tile shows. Change the script and run it again (`node scripts/build-logo.mjs`); never edit the generated files or hand-draw letter shapes.
+- Texts stay instrument-neutral ("Learn an instrument", not "Learn guitar"): Tonwerk is for every instrument; guitar-only wording belongs to Riffwerk plugins.

@@ -1,0 +1,118 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { CommandRegistry } from '@/commands/registry';
+import { createProject, createTrack, CURRENT_SCHEMA, migrateProject } from '@/project/schema';
+import { createProjectHistory, useProjectStore } from '@/project/projectStore';
+import { registerProjectCommands } from '@/project/projectCommands';
+import { createPluginStorage } from '@/plugin-host/pluginStorage';
+import { createProjectRepo } from '@/project/projectRepo';
+import { createSettingsRepo } from '@/settings/settingsRepo';
+import { TonwerkDb } from '@/shared/storage/db';
+
+let dbCounter = 0;
+const freshDb = () => new TonwerkDb(`test-${++dbCounter}`);
+
+describe('project schema', () => {
+  it('creates a valid empty project', () => {
+    const p = createProject('Test');
+    expect(p.schema).toBe(CURRENT_SCHEMA);
+    expect(p.tempoMap[0]?.bpm).toBe(120);
+    expect(migrateProject(p).ok).toBe(true);
+  });
+
+  it('creates tracks of every kind', () => {
+    expect(createTrack('tab', 'Gitarre')).toMatchObject({ kind: 'tab', tuning: [40, 45, 50, 55, 59, 64], hidden: false });
+    expect(createTrack('audio', 'Gesang')).toMatchObject({ kind: 'audio', clips: [] });
+    expect(createTrack('chords', 'Akkorde')).toMatchObject({ kind: 'chords', lines: [] });
+  });
+
+  it('rejects garbage and future versions without throwing', () => {
+    expect(migrateProject(null).ok).toBe(false);
+    expect(migrateProject({ schema: 1 }).ok).toBe(false);
+    const future = migrateProject({ ...createProject(), schema: 99 });
+    expect(future.ok || future.error.code).toBe('project.tooNew');
+  });
+
+  it('fills missing optional fields with defaults', () => {
+    const r = migrateProject({ schema: 1, id: 'x', title: 'Alt', tracks: [] });
+    expect(r.ok && r.value.meterMap[0]?.numerator).toBe(4);
+  });
+});
+
+describe('project commands', () => {
+  beforeEach(() => setActivePinia(createPinia()));
+
+  function setup() {
+    const store = useProjectStore();
+    const history = createProjectHistory(store);
+    const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
+    registerProjectCommands(commands, store, history);
+    return { store, history, commands };
+  }
+
+  it('adds, changes and removes tracks with undo', async () => {
+    const { store, commands } = setup();
+    const added = await commands.execute<string>('track.add', { kind: 'tab', name: 'Gitarre' });
+    expect(added.ok).toBe(true);
+    const id = added.ok ? added.value : '';
+    await commands.execute('track.set', { id, hidden: true, volumeDb: 50 });
+    expect(store.project.tracks[0]).toMatchObject({ hidden: true, volumeDb: 12 });
+    expect(store.canUndo).toBe(true);
+    await commands.execute('edit.undo');
+    expect(store.project.tracks[0]?.hidden).toBe(false);
+    await commands.execute('track.remove', { id });
+    expect(store.project.tracks).toHaveLength(0);
+    await commands.execute('edit.undo');
+    expect(store.project.tracks).toHaveLength(1);
+  });
+
+  it('validates parameters', async () => {
+    const { commands } = setup();
+    const bad = await commands.execute('track.add', { kind: 'kazoo' });
+    expect(bad.ok || bad.error.code).toBe('track.invalidKind');
+    const empty = await commands.execute('project.rename', { title: '  ' });
+    expect(empty.ok || empty.error.code).toBe('project.emptyTitle');
+  });
+
+  it('a new project clears the history', async () => {
+    const { store, commands } = setup();
+    await commands.execute('project.rename', { title: 'Song A' });
+    await commands.execute('project.new', { title: 'Song B' });
+    expect(store.project.title).toBe('Song B');
+    expect(store.canUndo).toBe(false);
+  });
+});
+
+describe('storage', () => {
+  it('stores settings', async () => {
+    const repo = createSettingsRepo(freshDb());
+    expect(await repo.get('theme', 'system')).toBe('system');
+    await repo.set('theme', 'dark');
+    expect(await repo.get('theme', 'system')).toBe('dark');
+    expect(await repo.all()).toEqual({ theme: 'dark' });
+  });
+
+  it('saves, lists and loads projects', async () => {
+    const repo = createProjectRepo(freshDb());
+    const p = createProject('Mein Song');
+    p.tracks.push(createTrack('tab', 'Gitarre'));
+    await repo.save(p);
+    expect((await repo.list()).map((x) => x.title)).toEqual(['Mein Song']);
+    const loaded = await repo.load(p.id);
+    expect(loaded.ok && loaded.value.tracks[0]?.name).toBe('Gitarre');
+    await repo.remove(p.id);
+    const gone = await repo.load(p.id);
+    expect(gone.ok || gone.error.code).toBe('project.notFound');
+  });
+
+  it('gives each plugin its own key space', async () => {
+    const db = freshDb();
+    const a = createPluginStorage(db, 'a');
+    const b = createPluginStorage(db, 'b');
+    await a.set('count', 1);
+    expect(await b.get('count', 0)).toBe(0);
+    expect(await a.keys()).toEqual(['count']);
+    await a.delete('count');
+    expect(await a.get('count', 0)).toBe(0);
+  });
+});

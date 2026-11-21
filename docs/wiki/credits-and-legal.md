@@ -1,0 +1,33 @@
+# Credits and legal notice
+
+## Credits
+
+- [Vue](https://vuejs.org) (MIT), [Vue Router](https://router.vuejs.org) (MIT), [Pinia](https://pinia.vuejs.org) (MIT), [vue-i18n](https://vue-i18n.intlify.dev) (MIT), [VueUse](https://vueuse.org) (MIT), [Vite](https://vitejs.dev) (MIT)
+- [Tailwind CSS](https://tailwindcss.com) (MIT) and [daisyUI](https://daisyui.com) (MIT) – styling and UI components
+- [Dexie](https://dexie.org) (Apache-2.0) – storage in the browser (IndexedDB)
+- [Fredoka](https://fonts.google.com/specimen/Fredoka) from [Fontsource](https://fontsource.org) (SIL Open Font License 1.1) – headings and the letters "Tw" of the logo
+- Treble clef of the logo from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg (SIL Open Font License 1.1), read with [opentype.js](https://github.com/opentypejs/opentype.js) (MIT) by `scripts/build-logo.mjs`
+- Architecture ideas from [SoundCraft](https://github.com/storytold/soundcraft) (MIT OR Apache-2.0): everything is a command with an id and JSON parameters, undo for everything, errors are values
+
+## Legal notice
+
+Tonwerk is an independent project, built from scratch. It is **inspired by the workflows of many music
+programs**:
+
+- open source: SoundCraft, Ardour, LMMS, MuseScore Studio, TuxGuitar, LilyPond, Strudel, TidalCycles,
+  Sonic Pi, UltraStar Deluxe;
+- proprietary: Songsterr, Ultimate Guitar, Tabs for iPad, GuitarTuna, Yousician, Duolingo, Guitar Hero,
+  SingStar, BandLab, Cakewalk, Guitar Pro.
+
+- Tonwerk is **not affiliated with, endorsed by, sponsored by or otherwise connected to** any of these
+  products or their makers. Their names are trademarks of their respective owners and are used here only
+  to describe the source of inspiration.
+- The project contains **no source code, binaries, icons, assets, songs, lyrics or documentation** of these
+  products. Ideas from GPL/AGPL projects (Ardour, LMMS, MuseScore, LilyPond, Strudel, TidalCycles,
+  UltraStar Deluxe) are implemented from scratch, so no copyleft code is included.
+- File formats are read with Tonwerk's own parsers or with open-source libraries under compatible
+  licences; content is never scraped from song websites. Users import only files they own.
+- Similarities in the general user interface (tile layout, note highway, tab view) reflect common
+  conventions of music software, not copied material.
+
+If you are a rights holder and see a problem, please open an issue and it will be addressed promptly.

@@ -1,0 +1,30 @@
+# Tonwerk – working rules
+
+Music program for all instruments in the browser (the guitar package is called Riffwerk).
+Stack: Vue 3.5, TS 6, Vite 8, Tailwind 4 + daisyUI 5, Pinia, VueUse.
+Plan, architecture and progress: **[MASTERPLAN.md](MASTERPLAN.md)** – read it before any work.
+Code rules (clean code, KISS, DRY, YAGNI, SOLID, Vue, UI, accessibility, testing): **[docs/llm-wiki/](docs/llm-wiki/README.md)** – read the relevant pages before writing code (skill `llm-wiki`).
+
+## Each session
+1. Take the first open task of the current phase in the "Status" section of the master plan.
+2. Implement it. These must be green: `npm run lint`, `npm run format:check`, `npm run build`, `npm run test`, `npm run test:e2e`, `npm run wiki:lint`. Check the UI in the browser (desktop + 375 px).
+3. Tick the status and add a log line (date, what, notes). Learned a new rule → wiki page + `docs/llm-wiki/log.md`.
+
+## Fixed rules
+- Keep the core small: visible features are plugins in `src/plugins/<id>/` (master plan 5.1/5.2). Every home tile comes from a plugin.
+- Package by feature, not by layer (ADR-002): everything of a feature (view, components, composables, store, commands, repository) in one folder in `src/`. Generic code without a feature in `src/shared/`, which imports no feature. No `components/`, `composables/`, `views/`, `utils/` or `core/` folders (test `test/unit/boundaries.test.ts`).
+- Separation of concerns, always: one concern per file/function/component, and code lives with the concern it serves. `src/app/startApp.ts` only wires; each feature sets itself up (`startSettings`, `startProject`, `startPlugins`) and registers its own commands. See `docs/llm-wiki/principles.md`.
+- Change the project only through commands (undo).
+- English first: all UI texts through vue-i18n, maintain only `en.json`. More languages come with the `languages` plugin (drafts in `src/plugins/languages/locales/`).
+- All Markdown files in the repository are English. `README.md` is for users (what Tonwerk does, how to use it); everything for developers (setup, structure, rules) goes into `CONTRIBUTING.md`.
+- Simple mode is the default: no jargon without a glossary entry.
+- No scraping of Songsterr, Ultimate Guitar or similar; no logos, names or lyrics of others.
+- Licences and credits: `LICENSE` (Apache-2.0) and `NOTICE` (bundled assets with their licence, runtime libraries), credits and legal notice in `docs/wiki/credits-and-legal.md`. A plugin that bundles a library gets its own hand-written `THIRD-PARTY-NOTICES.md`, copied into its build. New runtime library or bundled asset → update `NOTICE` and the credits. No code from GPL/AGPL projects.
+- Architecture decisions as short ADRs in `docs/adr/`.
+- Microphone always with `echoCancellation`, `noiseSuppression`, `autoGainControl` = `false`.
+- New plugins follow the template `src/plugins/example/` and are registered in `src/plugins/index.ts`.
+- Errors are values: commands throw `AppError` with a code; the user text lives under `errors.<code>` in `src/shared/i18n/en.json`.
+- UI only from `src/shared/ui/` (`Tw*`) and daisyUI theme colours, no hex colours in components. Outside `src/shared/ui/` no raw `<button>`/`<input>` and no daisyUI classes (test `test/unit/uiLibrary.test.ts`). Small components, one job per component.
+- The UI changes app state only through commands (`run(...)`), never directly in a store.
+- VueUse first: listeners, timers, media queries, observers, hover/click outside etc. through `@vueuse/core` instead of by hand (table in `docs/llm-wiki/vue-components.md`).
+- Plugins import from the app only `@/plugin-api` and `@/shared/ui`. Barrel files only at public boundaries (`src/shared/ui/index.ts`, `src/plugin-api.ts`), otherwise import the file directly (test `test/unit/boundaries.test.ts`).

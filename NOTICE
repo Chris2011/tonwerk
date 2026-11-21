@@ -1,0 +1,27 @@
+Tonwerk
+Copyright 2026 The Tonwerk Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Tonwerk is an independent project inspired by many music programs (see
+docs/wiki/credits-and-legal.md). It is not affiliated with, endorsed by or
+sponsored by any of their makers. All product names and trademarks mentioned
+belong to their respective owners.
+
+---------------------------------------------------------------------------
+Third-party content bundled with this product (under its own license):
+
+* Fredoka typeface (via @fontsource/fredoka) – SIL Open Font License 1.1,
+  see node_modules/@fontsource/fredoka/LICENSE. The letters "Tw" of the logo
+  (src/shell/logo.svg) are Fredoka outlines.
+
+* Treble clef of the logo – glyph U+E050 of the Bravura font by Steinberg
+  Media Technologies (via @vexflow-fonts/bravura) – SIL Open Font License 1.1,
+  see node_modules/@vexflow-fonts/bravura/LICENSE.txt.
+
+Third-party libraries used at runtime (installed via npm, not copied into
+this repository): Vue, Vue Router, Pinia, vue-i18n, VueUse, Tailwind CSS,
+daisyUI – all MIT licensed; Dexie – Apache License 2.0.
+
+Plugins that bundle further libraries list them in their own
+THIRD-PARTY-NOTICES.md.

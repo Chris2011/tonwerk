@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.local
+.DS_Store
+storybook-static/
+*storybook.log

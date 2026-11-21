@@ -1,0 +1,112 @@
+import { expect, test } from '@playwright/test';
+
+test('home shows the planned areas and explains them', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would you like to do today?');
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(7);
+  await page.getByTestId('tile-tuner.open').click();
+  await expect(page.getByTestId('toast').first()).toContainText('phase 1');
+});
+
+test('pro mode shows the command palette, which runs plugin commands', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('mode-pro').click();
+  await page.keyboard.press('Control+K');
+  const palette = page.getByTestId('palette');
+  await expect(palette).toBeVisible();
+  await palette.getByRole('combobox').fill('say hello');
+  await page.keyboard.press('Enter');
+  await expect(palette).toBeHidden();
+  await expect(page.getByTestId('toast').first()).toContainText('Hello from the example plugin');
+});
+
+test('plugins have their own page, and switching persists', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('nav-plugins').click();
+  await expect(page).toHaveURL(/\/plugins$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plugins');
+
+  const tuner = page.getByTestId('plugin-tuner');
+  await expect(tuner).toContainText('Core plugin');
+  await tuner.getByRole('button', { name: 'Turn off' }).click();
+  await expect(tuner).toContainText('Turned off');
+
+  await page.reload();
+  await expect(page.getByTestId('plugin-tuner')).toContainText('Turned off');
+  await page.goto('/');
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(6);
+  await expect(page.getByTestId('tile-tuner.open')).toHaveCount(0);
+});
+
+test('settings change mode and theme', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByTestId('theme-dark').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'tonwerk-dark');
+  await page.getByRole('radio', { name: /Pro/ }).first().check();
+  await page.reload();
+  await expect(page.getByTestId('mode-pro')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'tonwerk-dark');
+});
+
+test('phones navigate with the bottom dock', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByTestId('dock-nav-plugins').click();
+  await expect(page).toHaveURL(/\/plugins$/);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBe(0);
+});
+
+test('the glossary is a plugin with a tile, a page and a search', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('tile-glossary.open').click();
+  await expect(page).toHaveURL(/\/glossary$/);
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(8);
+  await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByTestId('glossary-list')).toContainText('Capo');
+});
+
+test('the language can be switched in the settings and is remembered', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByTestId('locale-settings').selectOption('de');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Einstellungen');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Einstellungen');
+
+  // Without the plugin, Tonwerk is English again.
+  await page.getByTestId('nav-plugins').click();
+  await page.getByTestId('plugin-languages').getByRole('button', { name: 'Ausschalten' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plugins');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByTestId('plugin-languages')).toContainText('Turned off');
+});
+
+test('desktop has a language dropdown in the header, phones use the settings', async ({ page }) => {
+  await page.goto('/');
+  const header = page.getByTestId('locale-header');
+  await expect(header).toHaveValue('en');
+  await header.selectOption('de');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Was möchtest du heute machen?');
+  await expect(page.getByTestId('locale-header')).toHaveValue('de');
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.getByTestId('locale-header')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+});
+
+test('first start follows the browser language', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'de-DE' });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Was möchtest du heute machen?');
+  await context.close();
+});
+
+test('unknown pages show a friendly fallback', async ({ page }) => {
+  await page.goto('/does-not-exist');
+  await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
+});

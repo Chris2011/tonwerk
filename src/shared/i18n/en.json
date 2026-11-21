@@ -1,0 +1,132 @@
+{
+  "app": {
+    "name": "Tonwerk",
+    "tagline": "Make and learn music – guitar, drums, piano and more, right in your browser."
+  },
+  "nav": {
+    "home": "Home",
+    "settings": "Settings",
+    "palette": "Commands",
+    "undo": "Undo",
+    "redo": "Redo",
+    "mainNav": "Main navigation",
+    "plugins": "Plugins",
+    "skipToContent": "Skip to content",
+    "close": "Close"
+  },
+  "mode": {
+    "label": "Mode",
+    "simple": "Simple",
+    "pro": "Pro",
+    "simpleHint": "Big buttons, no jargon. Perfect for getting started.",
+    "proHint": "All features, shortcuts and detailed settings.",
+    "nowSimple": "Simple mode is on.",
+    "nowPro": "Pro mode is on."
+  },
+  "theme": {
+    "label": "Appearance",
+    "system": "Match device",
+    "light": "Light",
+    "dark": "Dark",
+    "toggle": "Toggle light/dark"
+  },
+  "home": {
+    "greeting": "What would you like to do today?",
+    "subtitle": "Tap a tile. You can't break anything.",
+    "comingSoon": "Coming soon",
+    "phase": "Phase {phase}",
+    "comingSoonToast": "“{title}” is in the works and arrives in phase {phase}."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "How Tonwerk looks and behaves."
+  },
+  "palette": {
+    "title": "Commands",
+    "placeholder": "Search commands …",
+    "empty": "Nothing found.",
+    "hint": "Arrow keys select, Enter runs, Esc closes"
+  },
+  "commands": {
+    "palette": "Open command list",
+    "home": "Go to home",
+    "settings": "Open settings",
+    "toggleMode": "Toggle simple/pro",
+    "toggleTheme": "Toggle light/dark",
+    "undo": "Undo",
+    "redo": "Redo",
+    "projectNew": "New project",
+    "projectRename": "Rename project",
+    "trackAdd": "Add track",
+    "trackRemove": "Remove track",
+    "trackSet": "Change track",
+    "setMode": "Set mode",
+    "setTheme": "Set appearance",
+    "openPlugins": "Open plugins",
+    "pluginsSetEnabled": "Turn plugin on or off"
+  },
+  "categories": {
+    "app": "App",
+    "edit": "Edit",
+    "project": "Project"
+  },
+  "glossary": {
+    "whatIs": "What's this?",
+    "close": "Close"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
+  "toast": {
+    "close": "Close message"
+  },
+  "errors": {
+    "unknown": "Something went wrong: {detail}",
+    "pluginFailed": "The extension “{id}” could not start: {detail}",
+    "command": {
+      "unknown": "There is no such command: {id}",
+      "disabled": "That's not possible right now.",
+      "failed": "The command didn't work: {detail}",
+      "duplicate": "Command {id} already exists.",
+      "invalidId": "Invalid command id: {id}"
+    },
+    "plugin": {
+      "apiVersion": "“{id}” needs a newer version of Tonwerk.",
+      "dependency": "“{id}” needs the extension “{dependency}”.",
+      "cycle": "Extensions depend on each other in a circle: {chain}",
+      "activateFailed": "Start failed: {detail}",
+      "notFound": "There is no plugin “{id}”."
+    },
+    "project": {
+      "invalid": "The project file is damaged or unknown.",
+      "tooNew": "This project was saved by a newer version of Tonwerk.",
+      "notFound": "Project not found.",
+      "emptyTitle": "Please enter a name."
+    },
+    "track": {
+      "notFound": "Track not found.",
+      "invalidKind": "Unknown track kind: {kind}"
+    },
+    "app": {
+      "invalidMode": "Unknown mode: {mode}",
+      "invalidTheme": "Unknown appearance: {theme}"
+    }
+  },
+  "plugins": {
+    "title": "Plugins",
+    "subtitle": "Almost everything in Tonwerk is a plugin. Core plugins ship with Tonwerk, community plugins come from others. Switch them on and off here.",
+    "builtin": "Core plugin",
+    "version": "Version {version}",
+    "enable": "Turn on",
+    "disable": "Turn off",
+    "state": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "disabled": "Turned off",
+      "error": "Error"
+    },
+    "empty": "No plugins installed.",
+    "community": "Community plugin"
+  }
+}

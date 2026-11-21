@@ -1,0 +1,31 @@
+---
+title: Testing
+sources: [.claude/skills/vue-testing-best-practices/SKILL.md, vitest.config.ts, playwright.config.ts, test/e2e/shell.spec.ts]
+updated: 2026-11-19
+---
+
+# Testing
+
+## What runs where
+
+| Kind | Tool | Files | Covers |
+| --- | --- | --- | --- |
+| Unit | Vitest 5, happy-dom, fake-indexeddb | `test/unit/*.test.ts` | feature logic: commands, history, plugin host, project, settings, storage, toasts, helpers; boundary and UI-library guards |
+| Browser | Playwright with the installed Chrome | `test/e2e/*.spec.ts` | real flows through the UI, desktop and 375 px |
+
+`npm run test` and `npm run test:e2e` must both be green before a change is done. `PW_CHANNEL=chromium` uses Playwright's own browser after `npx playwright install chromium`.
+
+## Rules
+
+- Test behaviour through the public API: run commands and read the store, as in `test/unit/model-storage.test.ts`. Do not reach into private fields.
+- Every bug fix gets a test that fails without the fix.
+- Every `AppError` code a command can throw has a test that checks the code (`test/unit/appCommands.test.ts`).
+- Pure functions get table-style tests (`test/unit/fuzzyScore.test.ts`).
+- Storage tests use a fresh database name per test (`freshDb` in `test/unit/model-storage.test.ts`).
+- Browser tests find elements by role and visible text first, `data-testid` second. Never by CSS classes: daisyUI classes may change.
+- Each phase adds at least one browser test for its main flow.
+
+## Audio (from P1)
+
+- Pitch and chord detection are tested with recorded fixtures in `test/fixtures/` (own recordings or generated signals only) and a tolerance, e.g. ±1 cent for the tuner.
+- Browser tests can feed a WAV as microphone with Chrome's `--use-file-for-fake-audio-capture`.

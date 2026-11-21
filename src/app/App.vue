@@ -1,0 +1,25 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+import CommandPalette from '@/palette/CommandPalette.vue';
+import AppHeader from '@/shell/AppHeader.vue';
+import MobileDock from '@/shell/MobileDock.vue';
+import ToastHost from '@/toast/ToastHost.vue';
+import { TwButton } from '@/shared/ui';
+
+const { t } = useI18n();
+</script>
+
+<template>
+  <TwButton href="#main" variant="primary" class="fixed top-2 left-2 z-50 -translate-y-24 focus:translate-y-0">
+    {{ t('nav.skipToContent') }}
+  </TwButton>
+  <div class="flex min-h-dvh flex-col">
+    <AppHeader />
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 sm:pb-16">
+      <RouterView />
+    </main>
+    <MobileDock />
+    <CommandPalette />
+    <ToastHost />
+  </div>
+</template>

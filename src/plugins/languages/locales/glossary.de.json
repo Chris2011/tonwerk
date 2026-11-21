@@ -1,0 +1,51 @@
+{
+  "glossary": {
+    "name": "Glossar",
+    "description": "Musikbegriffe einfach erklärt. Andere Plugins ergänzen eigene Begriffe.",
+    "open": "Glossar öffnen",
+    "tile": {
+      "title": "Glossar",
+      "text": "Tab, Akkord, Tempo, Latenz … jedes Musikwort in einfachen Worten erklärt."
+    },
+    "page": {
+      "title": "Glossar",
+      "subtitle": "Musikbegriffe einfach erklärt. Tippe überall in Tonwerk auf ein gepunktet unterstrichenes Wort.",
+      "search": "Begriffe suchen",
+      "empty": "Kein Begriff passt zur Suche."
+    },
+    "terms": {
+      "plugin": {
+        "title": "Erweiterung (Plugin)",
+        "text": "Ein Baustein, der der App eine Funktion hinzufügt – zum Beispiel den Tuner. Du kannst Erweiterungen ein- und ausschalten."
+      },
+      "tab": {
+        "title": "Tab (Tabulatur)",
+        "text": "Eine einfache Schreibweise für Gitarre: Sechs Linien sind die Saiten, die Zahlen sagen dir, in welchem Bund du drückst."
+      },
+      "chord": {
+        "title": "Akkord",
+        "text": "Mehrere Töne, die zusammen klingen. Auf der Gitarre greifst du dafür mehrere Saiten gleichzeitig."
+      },
+      "tuning": {
+        "title": "Stimmen",
+        "text": "Jede Saite muss genau den richtigen Ton haben. Sonst klingt auch ein richtig gegriffener Akkord schief."
+      },
+      "track": {
+        "title": "Spur",
+        "text": "Eine Spur ist ein einzelnes Instrument in einem Song, z. B. Gitarre, Bass oder Schlagzeug."
+      },
+      "tempo": {
+        "title": "Tempo (BPM)",
+        "text": "Wie schnell ein Song ist, gemessen in Schlägen pro Minute. 60 BPM ist ein Schlag pro Sekunde."
+      },
+      "capo": {
+        "title": "Kapodaster",
+        "text": "Eine Klemme, die alle Saiten in einem Bund herunterdrückt. So spielst du höher, ohne die Griffe zu ändern."
+      },
+      "latency": {
+        "title": "Latenz",
+        "text": "Die kleine Verzögerung zwischen deinem Anschlag und dem Moment, in dem die App ihn hört. Wir messen sie und rechnen sie heraus."
+      }
+    }
+  }
+}

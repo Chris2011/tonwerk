@@ -1,0 +1,17 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { TwDock, type DockItem } from '@/shared/ui';
+import { NAV_ITEMS } from './navItems';
+
+/** Bottom navigation on phones; the header shows the same items from `sm` up. */
+const { t } = useI18n();
+
+const items = computed<DockItem[]>(() =>
+  NAV_ITEMS.map((item) => ({ to: item.to, icon: item.icon, label: t(item.label), testId: `dock-${item.testId}` })),
+);
+</script>
+
+<template>
+  <TwDock class="sm:hidden" :items="items" :label="t('nav.mainNav')" />
+</template>

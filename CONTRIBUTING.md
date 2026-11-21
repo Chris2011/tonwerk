@@ -1,0 +1,123 @@
+# Contributing to Tonwerk
+
+Thanks for helping! This page is for developers. What Tonwerk is and how to use it is in the
+[README](README.md); the plan and the progress are in [MASTERPLAN.md](MASTERPLAN.md).
+
+## Setup
+
+Requirements: Node.js 20.19+ or 22.12+, Git, a current Chrome (for the browser tests).
+
+```bash
+npm install
+npm run dev
+```
+
+Then open <http://localhost:5173>. `npm install` also activates the pre-commit hook (see below).
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Type check + production build in `dist/` |
+| `npm run typecheck` | Type check only (`vue-tsc`) |
+| `npm run test` | Unit tests (Vitest) |
+| `npm run test:e2e` | Browser tests (Playwright, uses the installed Google Chrome; `PW_CHANNEL=chromium` for Playwright's own browser) |
+| `npm run lint` / `npm run lint:fix` | oxlint |
+| `npm run format` / `npm run format:check` | oxfmt |
+| `npm run wiki:lint` | Checks the LLM wiki (links, files, index) |
+| `npm run storybook` / `npm run build-storybook` | Storybook of the `Tw*` UI library on port 6006 / static build in `storybook-static/` |
+| `node scripts/build-logo.mjs` | Regenerates the logo `src/shell/logo.svg` (header logo and favicon) |
+
+## Structure: package by feature
+
+Code is grouped by **feature**, not by layer ([ADR-002](docs/adr/002-package-by-feature.md)). Everything
+a feature needs – view, components, composables, store, commands, repository – lives in one folder.
+
+```
+src/
+├─ app/            bootstrap: startApp.ts (only wires the features), services.ts, App.vue, styles.css
+├─ shell/          header, logo, navigation, phone dock, header items from plugins, not-found page
+├─ home/           home page and its tiles
+├─ commands/       command registry, undo history, keyboard shortcuts, UI command runner
+├─ palette/        command palette
+├─ project/        project model, schema, store, commands, repository, undo/redo buttons
+├─ settings/       settings store, repository, commands, page, sections from plugins
+├─ plugin-host/    plugin manager, host, context, plugin storage, plugins page
+├─ toast/          toast messages
+├─ glossary/       glossary registry and GlossaryTerm
+├─ shared/         generic code only: errors, events, contributions, i18n/, storage/db.ts, ui/ (Tw* library)
+├─ plugin-api.ts   the public plugin API – the only app module plugins import
+├─ plugins/<id>/   built-in plugins, one folder each (glossary, languages, planned, example)
+└─ main.ts
+test/unit/         Vitest
+.storybook/        Storybook config; stories live next to their component (`src/shared/ui/*.stories.ts`)
+test/e2e/          Playwright
+docs/adr/          architecture decisions
+docs/llm-wiki/     code rules (for people and AI agents)
+scripts/           build-logo.mjs
+docs/wiki/         user documentation: credits-and-legal.md
+```
+
+Core and plugins: the core provides infrastructure and services; every feature a user sees and could do
+without is a plugin, and every home tile comes from a plugin ([ADR-001](docs/adr/001-core-vs-plugin.md)).
+
+## Rules
+
+The rules live in the wiki, one topic per page: [docs/llm-wiki/](docs/llm-wiki/README.md). The most
+important ones:
+
+- **Separation of concerns, always.** Code lives with the concern it serves; `src/app/startApp.ts` only
+  wires, each feature sets itself up and registers its own commands.
+- **Package by feature.** No `components/`, `composables/`, `views/`, `utils/` or `core/` folders.
+  `src/shared/` imports no feature; plugins import only `@/plugin-api` and `@/shared/ui`.
+- **Everything is a command.** The UI changes state only through commands (`run(…)`); project changes are
+  undoable commands.
+- **UI from the `Tw*` library** (`src/shared/ui/`) and daisyUI theme colours. No raw `<button>`/`<input>`
+  and no daisyUI classes outside the library; no hex colours in components.
+- **VueUse first** for listeners, timers, media queries, hover etc.
+- **English first.** Every visible text is an i18n key in `en.json`; German lives in the `languages`
+  plugin. All Markdown in the repository is English.
+- **Errors are values.** Commands throw `AppError` with a code; the text lives under `errors.<code>`.
+- **Accessibility:** native elements, labels, visible focus, never colour alone, 44 px touch targets.
+
+Guard tests enforce several of these: `test/unit/boundaries.test.ts`, `test/unit/uiLibrary.test.ts`,
+`test/unit/translations.test.ts`.
+
+## Writing a plugin
+
+Copy `src/plugins/example/`, then:
+
+```ts
+import { API_VERSION, type Plugin } from '@/plugin-api';
+
+export const myPlugin: Plugin = {
+  manifest: { id: 'my-plugin', name: 'My plugin', version: '0.1.0', apiVersion: API_VERSION },
+  activate(ctx) {
+    ctx.commands.register({ id: 'my-plugin.hello', title: 'Say hello', run: () => ctx.ui.toast({ kind: 'info', text: 'Hello!' }) });
+    ctx.ui.registerHomeTile({ id: 'hello', icon: '👋', title: 'Hello', command: 'my-plugin.hello' });
+  },
+};
+```
+
+Register it in `src/plugins/index.ts`. Everything a plugin registers is removed automatically when it is
+switched off. Details: [Plugins and commands](docs/llm-wiki/plugins-and-commands.md).
+
+## Before you open a pull request
+
+```bash
+npm run lint && npm run format:check && npm run build && npm run test && npm run test:e2e && npm run wiki:lint
+```
+
+Check UI changes in the browser at desktop width and at 375 px. Update the status and log in
+`MASTERPLAN.md`; record a learned rule in the wiki and in `docs/llm-wiki/log.md`.
+
+- **Pre-commit hook:** husky runs lint-staged (oxlint `--fix` + oxfmt) on the staged files. It checks the
+  staged version, so stage your latest changes. Never run lint-staged in a repository without a first
+  commit – it cannot back up unstaged changes there.
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `refactor:` …).
+- **Licences:** Tonwerk is Apache-2.0 ([LICENSE](LICENSE)). A new runtime library or a bundled asset (font,
+  sound, image) goes into [NOTICE](NOTICE) and the [credits](docs/wiki/credits-and-legal.md). Only licences
+  compatible with Apache-2.0 (licence risks are listed in the master plan). A plugin that bundles a library
+  gets its own hand-written `THIRD-PARTY-NOTICES.md`, copied into the plugin's build.
+- **Ideas from other programs:** name them in the [legal notice](docs/wiki/credits-and-legal.md#legal-notice).
+  No code from GPL/AGPL projects, no scraping of song sites, no logos, names or lyrics of others.
+- **Architecture decisions:** a short ADR in `docs/adr/`.
