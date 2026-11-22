@@ -8,6 +8,10 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-22: UI and styling: material colours (wood, metal, bone) for drawings live in the theme CSS – drawn headstocks for the tuner.
+
+- 2026-11-22: Testing: harness for real recordings (`test/fixtures/recordings/`, file name gives note and cents) and shared WAV helpers.
+
 - 2026-11-22: Plugins and commands: per-plugin service views (`forPlugin`) enforce `audio-input`; microphone channel choice.
 
 - 2026-11-21: UI and styling: classes per prop come from maps (`TYPES`, `VARIANTS`, `SIZES` …), looked up instead of picked with ternaries; few-look props are string unions (`TwMenu` `direction`) – the user wants as few ifs and elses as possible.

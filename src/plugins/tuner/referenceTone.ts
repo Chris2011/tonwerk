@@ -1,21 +1,32 @@
 import type { ServiceMap } from '@/plugin-api';
+import { renderPluck } from './pluck';
+import { voiceOf } from './voices';
 
 type AudioEngine = ServiceMap['audio']['engine'];
 
-const DURATION_S = 1.8;
-
-/** Plays a plucked-sounding reference note through the master bus (manual mode: "this is how A2 sounds"). */
-export function playReferenceTone(engine: AudioEngine, frequency: number): void {
+/**
+ * Plays the string as it sounds on the instrument: a computed pluck, coloured by the instrument's body
+ * resonances, through the master bus. `string` varies the pluck a little from string to string.
+ */
+export function playReferenceTone(engine: AudioEngine, frequency: number, instrument: string, string = 0): void {
   const ctx = engine.context;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const env = ctx.createGain();
-  osc.type = 'triangle';
-  osc.frequency.value = frequency;
-  env.gain.setValueAtTime(0.0001, now);
-  env.gain.exponentialRampToValueAtTime(0.4, now + 0.01);
-  env.gain.exponentialRampToValueAtTime(0.0001, now + DURATION_S);
-  osc.connect(env).connect(engine.master);
-  osc.start(now);
-  osc.stop(now + DURATION_S);
+  const voice = voiceOf(instrument);
+  const samples = renderPluck(frequency, ctx.sampleRate, voice, voice.decay, string + 1);
+  const buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate);
+  buffer.copyToChannel(samples, 0);
+
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const output = ctx.createGain();
+  output.gain.value = 0.7;
+  const chain = voice.body.reduce<AudioNode>((previous, resonance) => {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'peaking';
+    filter.frequency.value = resonance.frequency;
+    filter.Q.value = resonance.q;
+    filter.gain.value = resonance.gain;
+    return previous.connect(filter);
+  }, source);
+  chain.connect(output).connect(engine.master);
+  source.start();
 }

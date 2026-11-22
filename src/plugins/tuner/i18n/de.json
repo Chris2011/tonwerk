@@ -47,7 +47,8 @@
       "mandolin-standard": "Standard (G D A E)",
       "balalaika-standard": "Prima (E E A)",
       "banjo-4-standard": "Tenor (C G D A)",
-      "banjo-5-standard": "Open G (G D G H D)"
+      "banjo-5-standard": "Open G (G D G H D)",
+      "custom": "Eigene Stimmung"
     },
     "a4": {
       "label": "Kammerton",
@@ -99,6 +100,31 @@
       "label": "Ansicht",
       "buttons": "Knöpfe",
       "headstock": "Kopf"
+    },
+    "input": {
+      "device": "Eingang",
+      "default": "Standard-Eingang",
+      "unnamed": "Eingang {n}",
+      "channelLabel": "Kanal",
+      "mix": "Alle Kanäle",
+      "channel": "Kanal {n}"
+    },
+    "custom": {
+      "legend": "Deine Stimmung: wähle die Note jeder Saite",
+      "string": "Saite {n}"
+    },
+    "meter": {
+      "label": "Anzeige",
+      "needle": "Nadel",
+      "strobe": "Stroboskop"
+    },
+    "options": {
+      "open": "Stimmgerät-Einstellungen",
+      "title": "Stimmgerät-Einstellungen",
+      "close": "Schließen",
+      "view": "Ansicht",
+      "pro": "Profi",
+      "proHint": "Mehr Einstellungen (Saite selbst wählen, Stroboskop, Kammerton, Eingang) gibt es im Profi-Modus."
     }
   }
 }

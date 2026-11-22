@@ -1,23 +1,27 @@
 import { tryOnScopeDispose } from '@vueuse/core';
 import { computed, shallowRef, watch } from 'vue';
-import { AppError, type Disposable, type PluginContext } from '@/plugin-api';
+import { AppError, type Disposable, type PluginContext, type ServiceMap } from '@/plugin-api';
+import { persisted } from './persisted';
 import { playReferenceTone } from './referenceTone';
 import { TunedStrings } from './tunedStrings';
-import { tunerTarget, type TunerMode } from './tunerTarget';
+import { tunerTarget, type Tuning, type TunerMode } from './tunerTarget';
+
+type InputDevice = Awaited<ReturnType<ServiceMap['input']['input']['listDevices']>>[number];
 
 export const A4_RANGE = { min: 415, max: 466 } as const;
 /** Strings as a row of buttons, or as pegs on the instrument's headstock. */
 export type TunerDisplay = 'buttons' | 'headstock';
+/** Needle gauge, or strobe (pro mode). */
+export type TunerMeter = 'needle' | 'strobe';
 /** Estimates in the running line: about 2.7 s at ~23 estimates a second. */
 export const TRACE_LENGTH = 64;
-const DEFAULTS = {
-  tuning: 'guitar-standard',
-  a4: 440,
-  mode: 'auto' as TunerMode,
-  showScale: true,
-  showTrace: true,
-  display: 'buttons' as TunerDisplay,
-};
+/** "mix" or the 0-based input channel as text (select values are text). */
+export type ChannelChoice = 'mix' | `${number}`;
+
+const clampA4 = (hz: number) => Math.min(A4_RANGE.max, Math.max(A4_RANGE.min, hz));
+/** Tuning id of an own tuning: `custom:<instrument>`, so the id alone says which instrument it belongs to. */
+export const CUSTOM = 'custom:';
+const toChannel = (choice: ChannelChoice) => (choice === 'mix' ? 'mix' : Number(choice));
 
 /**
  * Tuner logic for one view: microphone → pitch analysis → smoothing → target string. Choices are kept in
@@ -28,13 +32,27 @@ export function useTuner(ctx: PluginContext) {
   const audio = ctx.services.get('audio');
   const { input } = ctx.services.get('input');
   const analysis = ctx.services.get('analysis');
+  const settings = ctx.services.get('settings');
+  const store = ctx.storage;
 
-  const tuningId = shallowRef(DEFAULTS.tuning);
-  const a4 = shallowRef(DEFAULTS.a4);
-  const mode = shallowRef<TunerMode>(DEFAULTS.mode);
-  const showScale = shallowRef(DEFAULTS.showScale);
-  const showTrace = shallowRef(DEFAULTS.showTrace);
-  const display = shallowRef<TunerDisplay>(DEFAULTS.display);
+  const knownTuning = (id: string) =>
+    !!theory.findTuning(id) || (id.startsWith(CUSTOM) && (theory.INSTRUMENTS as readonly string[]).includes(id.slice(CUSTOM.length)));
+  const tuningId = persisted(store, 'tuning', 'guitar-standard', (t) => (knownTuning(t) ? t : 'guitar-standard'));
+  /** Own tunings, one per instrument: MIDI notes per string. */
+  const customTunings = persisted<Record<string, number[]>>(store, 'customTunings', {});
+  const a4 = persisted(store, 'a4', 440, clampA4);
+  const mode = persisted<TunerMode>(store, 'mode', 'auto', (m) => (m === 'manual' ? 'manual' : 'auto'));
+  const showScale = persisted(store, 'showScale', true);
+  const showTrace = persisted(store, 'showTrace', true);
+  const display = persisted<TunerDisplay>(store, 'display', 'buttons', (d) => (d === 'headstock' ? 'headstock' : 'buttons'));
+  const meter = persisted<TunerMeter>(store, 'meter', 'needle', (m) => (m === 'strobe' ? 'strobe' : 'needle'));
+  /** Input device ('' = the browser's default) and channel; pro mode. */
+  const deviceId = persisted(store, 'deviceId', '');
+  const channel = persisted<ChannelChoice>(store, 'channel', 'mix');
+
+  const devices = shallowRef<InputDevice[]>([]);
+  /** Channels of the open device; 2 until one is open, so input 2 of an interface can be chosen up front. */
+  const channels = shallowRef(2);
   const trace = shallowRef<(number | null)[]>([]);
   const selectedString = shallowRef(0);
   const status = shallowRef<'idle' | 'starting' | 'listening'>('idle');
@@ -44,44 +62,53 @@ export function useTuner(ctx: PluginContext) {
   const tuned = shallowRef<number[]>([]);
   const progress = new TunedStrings();
 
-  const tuning = computed(() => theory.findTuning(tuningId.value) ?? theory.TUNINGS[0]);
+  const pro = computed(() => settings.mode() === 'pro');
+  /** Beginners always tune automatically; choosing the string by hand is a pro option. */
+  const activeMode = computed<TunerMode>(() => (pro.value ? mode.value : 'auto'));
+  const tuning = computed<Tuning>(() => {
+    if (!tuningId.value.startsWith(CUSTOM)) {
+      return theory.findTuning(tuningId.value) ?? theory.TUNINGS[0];
+    }
+    const standard = theory.tuningsOf(tuningId.value.slice(CUSTOM.length) as Tuning['instrument'])[0] ?? theory.TUNINGS[0];
+    return { id: tuningId.value, instrument: standard.instrument, strings: customTunings.value[standard.instrument] ?? standard.strings };
+  });
+  /** The standard tuning of the chosen instrument: the starting point and range of an own tuning. */
+  const standardStrings = computed(() => theory.tuningsOf(tuning.value.instrument)[0]?.strings ?? tuning.value.strings);
   /** Choosing an instrument picks its standard tuning. */
   const instrument = computed({
     get: () => tuning.value.instrument,
-    set: (value) => (tuningId.value = theory.tuningsOf(value)[0]?.id ?? DEFAULTS.tuning),
+    set: (value) => (tuningId.value = theory.tuningsOf(value)[0]?.id ?? 'guitar-standard'),
   });
   const target = computed(() =>
-    frequency.value === null ? null : tunerTarget(theory, frequency.value, tuning.value, mode.value, selectedString.value, a4.value),
+    frequency.value === null ? null : tunerTarget(theory, frequency.value, tuning.value, activeMode.value, selectedString.value, a4.value),
   );
-
-  // Load the stored choices, then save every change.
-  void Promise.all([
-    ctx.storage.get('tuning', DEFAULTS.tuning),
-    ctx.storage.get('a4', DEFAULTS.a4),
-    ctx.storage.get('mode', DEFAULTS.mode),
-    ctx.storage.get('showScale', DEFAULTS.showScale),
-    ctx.storage.get('showTrace', DEFAULTS.showTrace),
-    ctx.storage.get('display', DEFAULTS.display),
-  ]).then(([t, a, m, s, tr, d]) => {
-    tuningId.value = theory.findTuning(t) ? t : DEFAULTS.tuning;
-    a4.value = Math.min(A4_RANGE.max, Math.max(A4_RANGE.min, a));
-    mode.value = m === 'manual' ? 'manual' : 'auto';
-    showScale.value = s !== false;
-    showTrace.value = tr !== false;
-    display.value = d === 'headstock' ? 'headstock' : 'buttons';
-    watch(tuningId, (v) => void ctx.storage.set('tuning', v));
-    watch(a4, (v) => void ctx.storage.set('a4', v));
-    watch(mode, (v) => void ctx.storage.set('mode', v));
-    watch(showScale, (v) => void ctx.storage.set('showScale', v));
-    watch(showTrace, (v) => void ctx.storage.set('showTrace', v));
-    watch(display, (v) => void ctx.storage.set('display', v));
-  });
   const allTuned = computed(() => tuned.value.length === tuning.value.strings.length);
-  watch(tuningId, () => {
-    selectedString.value = 0;
-    progress.reset();
-    tuned.value = [];
-  });
+
+  // Other strings to tune to: forget which ones were tuned.
+  watch(
+    () => tuning.value.strings.join(),
+    () => {
+      progress.reset();
+      tuned.value = [];
+    },
+  );
+  watch(tuningId, () => (selectedString.value = 0));
+
+  /** Sets the note of one string of the own tuning. */
+  function setCustomString(index: number, midi: number): void {
+    const strings = [...tuning.value.strings];
+    strings[index] = midi;
+    customTunings.value = { ...customTunings.value, [tuning.value.instrument]: strings };
+  }
+
+  // Device names appear once the microphone was allowed; the list follows plugged and unplugged devices.
+  const refreshDevices = () =>
+    input
+      .listDevices()
+      .then((list) => (devices.value = list))
+      .catch(() => undefined);
+  void refreshDevices();
+  const devicesChanged = input.onDevicesChanged(() => void refreshDevices());
 
   let running: Disposable[] = [];
 
@@ -94,8 +121,9 @@ export function useTuner(ctx: PluginContext) {
     error.value = undefined;
     try {
       await audio.engine.resume();
-      const mic = await input.acquire();
+      const mic = await input.acquire({ deviceId: deviceId.value || undefined, channel: toChannel(channel.value) });
       running.push(mic);
+      channels.value = Math.max(2, mic.channels);
       const tracker = analysis.createPitchTracker();
       running.push(
         await analysis.pitch.listen(mic.source, (estimate) => {
@@ -107,6 +135,7 @@ export function useTuner(ctx: PluginContext) {
         }),
       );
       status.value = 'listening';
+      void refreshDevices();
     } catch (e) {
       stop();
       error.value = e instanceof AppError ? ctx.i18n.t(`errors.${e.code}`, e.params) : ctx.i18n.t('tuner.error', { detail: String(e) });
@@ -121,22 +150,42 @@ export function useTuner(ctx: PluginContext) {
     status.value = 'idle';
   }
 
+  // Another device or channel while listening: listen again with the new one.
+  watch([deviceId, channel], () => {
+    if (status.value === 'listening') {
+      stop();
+      void start();
+    }
+  });
+
   function playString(index: number): void {
     selectedString.value = index;
-    void audio.engine.resume().then(() => playReferenceTone(audio.engine, theory.midiToFrequency(tuning.value.strings[index]!, a4.value)));
+    const pitch = theory.midiToFrequency(tuning.value.strings[index]!, a4.value);
+    void audio.engine.resume().then(() => playReferenceTone(audio.engine, pitch, tuning.value.instrument, index));
   }
 
-  tryOnScopeDispose(stop);
+  tryOnScopeDispose(() => {
+    stop();
+    devicesChanged.dispose();
+  });
 
   return {
     tuningId,
     tuning,
+    standardStrings,
     instrument,
     a4,
     mode,
+    activeMode,
+    pro,
     showScale,
     showTrace,
     display,
+    meter,
+    deviceId,
+    channel,
+    devices,
+    channels,
     trace,
     selectedString,
     status,
@@ -148,5 +197,6 @@ export function useTuner(ctx: PluginContext) {
     start,
     stop,
     playString,
+    setCustomString,
   };
 }

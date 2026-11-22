@@ -1,29 +1,51 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
-import { TwAlert, TwButton, TwCard, TwInfoTip, TwPageHeader } from '@/shared/ui';
+import { TwAlert, TwButton, TwCard, TwDialog, TwInfoTip, TwPageHeader } from '@/shared/ui';
+import TunerBar from './TunerBar.vue';
 import TunerHeadstock from './TunerHeadstock.vue';
+import TunerCustomTuning from './TunerCustomTuning.vue';
 import TunerNeedle from './TunerNeedle.vue';
-import TunerSettings from './TunerSettings.vue';
+import TunerOptions from './TunerOptions.vue';
 import TunerStrings from './TunerStrings.vue';
+import TunerStrobe from './TunerStrobe.vue';
 import TunerTrace from './TunerTrace.vue';
-import { TRACE_LENGTH, useTuner } from './useTuner';
+import { CUSTOM, TRACE_LENGTH, useTuner } from './useTuner';
 
 const { ctx } = defineProps<{ ctx: PluginContext }>();
 const { t } = useI18n();
 const theory = ctx.services.get('theory');
-const settings = ctx.services.get('settings');
 const tuner = useTuner(ctx);
-const { tuningId, tuning, instrument, a4, mode, showScale, showTrace, display, trace, status, error, frequency, target, tuned, allTuned } =
-  tuner;
+const {
+  tuningId,
+  tuning,
+  instrument,
+  activeMode,
+  pro,
+  showScale,
+  showTrace,
+  display,
+  trace,
+  status,
+  error,
+  frequency,
+  target,
+  tuned,
+  allTuned,
+} = tuner;
+const optionsOpen = shallowRef(false);
 
-const pro = computed(() => settings.mode() === 'pro');
-const tuningIds = computed(() => theory.tuningsOf(instrument.value).map((x) => x.id));
+// The own tuning is a pro option (still listed when it is the current choice).
+const customId = computed(() => `${CUSTOM}${instrument.value}`);
+const tuningIds = computed(() => [
+  ...theory.tuningsOf(instrument.value).map((x) => x.id),
+  ...(pro.value || tuningId.value === customId.value ? [customId.value] : []),
+]);
 const notes = computed(() => tuning.value.strings.map((m) => theory.noteName(m)));
 const listening = computed(() => status.value === 'listening');
 // Highlight: the detected string in auto mode, the chosen one in manual mode.
-const activeString = computed(() => (mode.value === 'manual' ? tuner.selectedString.value : (target.value?.stringIndex ?? null)));
+const activeString = computed(() => (activeMode.value === 'manual' ? tuner.selectedString.value : (target.value?.stringIndex ?? null)));
 
 // Words plus an arrow for the direction to turn: too low → tune up, too high → tune down.
 // `frame` rings the display green while the string is in tune.
@@ -54,21 +76,47 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
   <section>
     <TwPageHeader :title="t('tuner.page.title')" :subtitle="t('tuner.page.subtitle')" />
     <div class="mx-auto max-w-xl space-y-6">
-      <TunerSettings
+      <TunerBar
         v-model:instrument="instrument"
         v-model:tuning-id="tuningId"
-        v-model:mode="mode"
-        v-model:a4="a4"
-        v-model:show-scale="showScale"
-        v-model:show-trace="showTrace"
-        v-model:display="display"
         :instruments="theory.INSTRUMENTS"
         :tuning-ids="tuningIds"
-        :pro="pro"
+        @options="optionsOpen = true"
+      />
+      <TwDialog v-model:open="optionsOpen" :label="t('tuner.options.title')" :close-label="t('tuner.options.close')">
+        <TunerOptions :tuner="tuner" :pro="pro" @close="optionsOpen = false" />
+      </TwDialog>
+      <TunerCustomTuning
+        v-if="tuningId.startsWith(CUSTOM)"
+        :strings="tuning.strings"
+        :standard="tuner.standardStrings.value"
+        :note-name="theory.noteName"
+        @change="tuner.setCustomString"
       />
 
       <TwCard class="p-6 text-center transition-shadow" :class="guidance.frame" data-testid="tuner-display">
+        <TunerHeadstock
+          v-if="display === 'headstock'"
+          :instrument="instrument"
+          :notes="notes"
+          :active="activeString"
+          :tuned="tuned"
+          :cents="target?.cents ?? null"
+          :in-tune="target?.inTune"
+          :labels="showScale"
+          :target="target?.stringIndex == null ? null : target.name"
+          :hint="guidance.icon"
+          class="mb-2"
+          @play="tuner.playString"
+        />
+        <TunerStrobe
+          v-else-if="pro && tuner.meter.value === 'strobe'"
+          :cents="target?.cents ?? null"
+          :in-tune="target?.inTune"
+          class="mb-2"
+        />
         <TunerNeedle
+          v-else
           :cents="target?.cents ?? null"
           :in-tune="target?.inTune"
           :labels="showScale"
@@ -91,16 +139,7 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
         <TunerTrace v-if="showTrace" :values="trace" :length="TRACE_LENGTH" class="mt-4" data-testid="tuner-trace" />
       </TwCard>
 
-      <TunerHeadstock
-        v-if="display === 'headstock'"
-        :instrument="instrument"
-        :notes="notes"
-        :active="activeString"
-        :tuned="tuned"
-        :hint="guidance.icon"
-        @play="tuner.playString"
-      />
-      <TunerStrings v-else :notes="notes" :active="activeString" :tuned="tuned" @play="tuner.playString" />
+      <TunerStrings v-if="display === 'buttons'" :notes="notes" :active="activeString" :tuned="tuned" @play="tuner.playString" />
 
       <TwAlert v-if="allTuned" tone="success" icon="🎉" data-testid="tuner-all-tuned">{{ t('tuner.allTuned') }}</TwAlert>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { tuneZone, ZONE_STROKES } from './zones';
 
 /**
  * Gauge from −50 to +50 cents. The middle names the string to tune to (a neutral mark while nothing sounds),
@@ -43,16 +44,7 @@ const CENT_LABELS = [-50, -25, 25, 50].map((c) => ({ c, at: xy(c, R + 13), text:
 const MIDDLE = xy(0, R + 14);
 
 const angle = computed(() => (cents === null ? 0 : Math.max(-50, Math.min(50, cents)) * DEG_PER_CENT));
-const TONES = { silent: 'stroke-base-content/30', inTune: 'stroke-success', close: 'stroke-warning', far: 'stroke-error' } as const;
-const zone = computed<keyof typeof TONES>(() => {
-  if (cents === null) {
-    return 'silent';
-  }
-  if (inTune) {
-    return 'inTune';
-  }
-  return Math.abs(cents) <= 15 ? 'close' : 'far';
-});
+const zone = computed(() => tuneZone(cents, inTune));
 </script>
 
 <template>
@@ -97,7 +89,7 @@ const zone = computed<keyof typeof TONES>(() => {
       <text x="178" y="124" text-anchor="end" class="fill-base-content/70 text-[10px] font-medium">{{ t('tuner.scale.high') }} ♯</text>
     </g>
     <g class="transition-transform duration-150 ease-out" :style="{ transform: `rotate(${angle}deg)`, transformOrigin: `${CX}px ${CY}px` }">
-      <line :x1="CX" :y1="CY" :x2="CX" :y2="CY - R + 4" :class="TONES[zone]" stroke-width="4" stroke-linecap="round" />
+      <line :x1="CX" :y1="CY" :x2="CX" :y2="CY - R + 4" :class="ZONE_STROKES[zone]" stroke-width="4" stroke-linecap="round" />
     </g>
     <circle :cx="CX" :cy="CY" r="6" class="fill-base-content" />
   </svg>

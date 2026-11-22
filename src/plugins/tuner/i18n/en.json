@@ -47,7 +47,8 @@
       "mandolin-standard": "Standard (G D A E)",
       "balalaika-standard": "Prima (E E A)",
       "banjo-4-standard": "Tenor (C G D A)",
-      "banjo-5-standard": "Open G (G D G B D)"
+      "banjo-5-standard": "Open G (G D G B D)",
+      "custom": "Own tuning"
     },
     "a4": {
       "label": "Concert pitch",
@@ -99,6 +100,31 @@
       "label": "View",
       "buttons": "Buttons",
       "headstock": "Headstock"
+    },
+    "input": {
+      "device": "Input",
+      "default": "Default input",
+      "unnamed": "Input {n}",
+      "channelLabel": "Channel",
+      "mix": "All channels",
+      "channel": "Channel {n}"
+    },
+    "custom": {
+      "legend": "Your tuning: choose the note of each string",
+      "string": "String {n}"
+    },
+    "meter": {
+      "label": "Display",
+      "needle": "Needle",
+      "strobe": "Strobe"
+    },
+    "options": {
+      "open": "Tuner options",
+      "title": "Tuner options",
+      "close": "Close",
+      "view": "View",
+      "pro": "Pro",
+      "proHint": "More options (choose the string yourself, strobe, concert pitch, input) come with pro mode."
     }
   }
 }

@@ -1,36 +1,16 @@
 import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { writeWav } from '../fixtures/wav';
 
-/** A 110 Hz plucked-string-like tone (A2, the open A string) as a 16-bit WAV that Chrome plays as the microphone. */
-function writeWav(path: string, frequency: number, seconds = 4, sampleRate = 48000): void {
-  const n = seconds * sampleRate;
-  const data = Buffer.alloc(n * 2);
-  for (let i = 0; i < n; i++) {
-    const t = i / sampleRate;
-    let v = 0;
-    [0.4, 1, 0.6, 0.4, 0.25].forEach((a, k) => (v += a * Math.sin(2 * Math.PI * (k + 1) * frequency * t)));
-    data.writeInt16LE(Math.round(v * 0.2 * 32767), i * 2);
-  }
-  const header = Buffer.alloc(44);
-  header.write('RIFF', 0);
-  header.writeUInt32LE(36 + data.length, 4);
-  header.write('WAVEfmt ', 8);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20); // PCM
-  header.writeUInt16LE(1, 22); // mono
-  header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(sampleRate * 2, 28);
-  header.writeUInt16LE(2, 32);
-  header.writeUInt16LE(16, 34);
-  header.write('data', 36);
-  header.writeUInt32LE(data.length, 40);
-  writeFileSync(path, Buffer.concat([header, data]));
-}
-
+/** A 110 Hz string-like tone (A2, the open A string) that Chrome plays as the microphone. */
+const SAMPLE_RATE = 48000;
+const a2 = Float32Array.from({ length: 4 * SAMPLE_RATE }, (_, i) =>
+  [0.4, 1, 0.6, 0.4, 0.25].reduce((v, a, k) => v + 0.2 * a * Math.sin((2 * Math.PI * (k + 1) * 110 * i) / SAMPLE_RATE), 0),
+);
 const wav = join(tmpdir(), 'tonwerk-a2.wav');
-writeWav(wav, 110);
+writeFileSync(wav, writeWav(a2, SAMPLE_RATE));
 
 test.use({
   permissions: ['microphone'],
@@ -38,6 +18,15 @@ test.use({
     args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${wav}`],
   },
 });
+
+/** The tuner's options live behind the gear; Escape closes them again. */
+async function options(page: Page, change: () => Promise<void>) {
+  await page.getByTestId('tuner-options-open').click();
+  await expect(page.getByTestId('tuner-options')).toBeVisible();
+  await change();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('tuner-options')).toBeHidden();
+}
 
 test('the tuner tile opens the tuner, which hears the open A string', async ({ page }) => {
   await page.goto('/');
@@ -63,33 +52,49 @@ test('the tuner tile opens the tuner, which hears the open A string', async ({ p
   await expect(page.getByTestId('tuner-note')).toHaveText('–');
 });
 
+test('simple mode: only the view options behind the gear; pro mode adds the rest', async ({ page }) => {
+  await page.goto('/tuner');
+  await expect(page.getByRole('switch', { name: 'Show scale' })).toBeHidden(); // not on the page itself
+  await options(page, async () => {
+    await expect(page.getByRole('switch', { name: 'Show scale' })).toBeVisible();
+    await expect(page.getByTestId('tuner-options-pro')).toHaveCount(0);
+  });
+  await expect(page.getByTestId('tuner-tuning').locator('option')).not.toContainText(['Own tuning']);
+
+  await page.getByTestId('mode-pro').click();
+  await options(page, async () => {
+    await expect(page.getByTestId('tuner-options-pro')).toBeVisible();
+    await expect(page.getByTestId('tuner-input')).toBeVisible();
+  });
+  await expect(page.getByTestId('tuner-tuning').locator('option').last()).toHaveText('Own tuning');
+});
+
 test('the tuner remembers the tuning, and pro mode shows concert pitch and cents', async ({ page }) => {
   await page.goto('/tuner');
   await page.getByTestId('mode-pro').click();
   await page.getByTestId('tuner-tuning').selectOption('guitar-drop-d');
   await expect(page.getByTestId('tuner-strings').getByRole('button').first()).toHaveText('D2');
-  await expect(page.getByTestId('tuner-a4')).toHaveText('A4 = 440 Hz');
-  await page.getByRole('button', { name: 'Raise concert pitch' }).click();
-  await expect(page.getByTestId('tuner-a4')).toHaveText('A4 = 441 Hz');
-
-  const toggle = page.getByRole('switch', { name: 'Show scale' });
-  await expect(toggle).toBeChecked();
-  await toggle.uncheck();
+  await options(page, async () => {
+    await expect(page.getByTestId('tuner-a4')).toHaveText('A4 = 440 Hz');
+    await page.getByRole('button', { name: 'Raise concert pitch' }).click();
+    await expect(page.getByTestId('tuner-a4')).toHaveText('A4 = 441 Hz');
+    const toggle = page.getByRole('switch', { name: 'Show scale' });
+    await expect(toggle).toBeChecked();
+    await toggle.uncheck();
+  });
   await expect(page.getByTestId('tuner-scale-labels')).toHaveCount(0);
   await expect(page.getByTestId('tuner-scale')).toBeVisible();
 
   await page.reload();
   await expect(page.getByTestId('tuner-tuning')).toHaveValue('guitar-drop-d');
-  await expect(page.getByRole('switch', { name: 'Show scale' })).not.toBeChecked();
   await expect(page.getByTestId('tuner-scale-labels')).toHaveCount(0);
-  await expect(page.getByTestId('tuner-a4')).toHaveText('A4 = 441 Hz');
   await page.getByTestId('tuner-toggle').click();
   // 110 Hz measured against A4 = 441 Hz: about 3.9 cents flat.
   await expect(page.getByTestId('tuner-details')).toContainText('-3.9 Cent', { timeout: 10_000 });
   await expect(page.getByTestId('tuner-frequency')).toContainText('Hz');
 });
 
-test('14 instruments: choosing one shows its strings, a tuning choice only where there is one', async ({ page }) => {
+test('14 instruments: choosing one shows its strings and its tunings', async ({ page }) => {
   await page.goto('/tuner');
   const instrument = page.getByTestId('tuner-instrument');
   await expect(instrument.locator('option')).toHaveCount(14);
@@ -97,28 +102,80 @@ test('14 instruments: choosing one shows its strings, a tuning choice only where
 
   await instrument.selectOption('violin');
   await expect(page.getByTestId('tuner-strings').getByRole('button')).toHaveText(['G3', 'D4', 'A4', 'E5']);
-  await expect(page.getByTestId('tuner-tuning')).toHaveCount(0);
+  await expect(page.getByTestId('tuner-tuning')).toHaveCount(0); // simple mode: only the standard tuning
 
   await instrument.selectOption('banjo-5');
   await expect(page.getByTestId('tuner-strings').getByRole('button')).toHaveText(['G4', 'D3', 'G3', 'B3', 'D4']);
 
-  await page.getByRole('switch', { name: 'Show running line' }).uncheck();
+  await options(page, () => page.getByRole('switch', { name: 'Show running line' }).uncheck());
   await page.reload();
   await expect(instrument).toHaveValue('banjo-5');
-  await expect(page.getByRole('switch', { name: 'Show running line' })).not.toBeChecked();
+  await expect(page.getByTestId('tuner-trace')).toHaveCount(0);
 });
 
-test('the headstock view: one peg per string, a tap plays the string and chooses it', async ({ page }) => {
+test('the headstock view replaces the gauge; a tap on a peg plays the string', async ({ page }) => {
   await page.goto('/tuner');
-  await page.getByTestId('tuner-display-headstock').click();
+  await options(page, () => page.getByTestId('tuner-display-headstock').click());
   const headstock = page.getByTestId('tuner-headstock');
   await expect(headstock.getByRole('button')).toHaveCount(6);
-  await page.getByTestId('tuner-mode-manual').click();
+  await expect(page.getByTestId('tuner-scale')).toHaveCount(0); // the head is the display now
+  await expect(page.getByTestId('tuner-strings')).toHaveCount(0);
+
+  await page.getByTestId('mode-pro').click();
+  await options(page, () => page.getByTestId('tuner-mode-manual').click());
   await headstock.getByRole('button', { name: 'Play G3' }).click();
   await expect(headstock.getByRole('button', { name: 'Play G3' })).toHaveAttribute('aria-pressed', 'true');
 
+  await page.getByTestId('tuner-toggle').click();
+  await expect(page.getByTestId('tuner-headstock-meter').locator('circle')).toBeVisible();
   await page.getByTestId('tuner-instrument').selectOption('violin');
   await expect(headstock.getByRole('button')).toHaveCount(4);
   await page.reload();
   await expect(page.getByTestId('tuner-headstock')).toBeVisible();
+});
+
+test('pro mode: choose the input device and channel; a switch while listening keeps the tuner going', async ({ page }) => {
+  await page.goto('/tuner');
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('tuner-toggle').click();
+  await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
+  await options(page, async () => {
+    // After access is allowed the browser names its devices (here Chrome's fake device).
+    await expect(page.getByTestId('tuner-device').locator('option')).not.toHaveCount(1);
+    await page.getByTestId('tuner-channel').selectOption('0'); // channel 1 of the device
+  });
+  await expect(page.getByTestId('tuner-toggle')).toHaveText('Stop');
+  await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
+  await page.reload();
+  await options(page, () => expect(page.getByTestId('tuner-channel')).toHaveValue('0'));
+});
+
+test('own tuning (pro): choose the note of each string; it is kept per instrument', async ({ page }) => {
+  await page.goto('/tuner');
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('tuner-tuning').selectOption('custom:guitar-6');
+  const editor = page.getByTestId('tuner-custom');
+  await expect(editor.getByRole('combobox')).toHaveCount(6);
+  await editor.getByRole('combobox', { name: 'String 1' }).selectOption({ label: 'C2' });
+  await expect(page.getByTestId('tuner-strings').getByRole('button').first()).toHaveText('C2');
+
+  await page.reload();
+  await expect(page.getByTestId('tuner-tuning')).toHaveValue('custom:guitar-6');
+  await expect(page.getByTestId('tuner-strings').getByRole('button').first()).toHaveText('C2');
+});
+
+test('pro mode: the strobe view drifts while the string is slightly off', async ({ page }) => {
+  await page.goto('/tuner');
+  await page.getByTestId('mode-pro').click();
+  await options(page, async () => {
+    await page.getByTestId('tuner-meter-strobe').click();
+    await page.getByRole('button', { name: 'Raise concert pitch' }).click(); // A4 = 441 Hz: 110 Hz is ~4 cents flat
+  });
+  await expect(page.getByTestId('tuner-strobe')).toBeVisible();
+  await expect(page.getByTestId('tuner-scale')).toHaveCount(0);
+  await page.getByTestId('tuner-toggle').click();
+  await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
+  const band = page.getByTestId('tuner-strobe').locator('pattern').first();
+  const before = await band.getAttribute('patternTransform');
+  await expect.poll(() => band.getAttribute('patternTransform')).not.toBe(before);
 });

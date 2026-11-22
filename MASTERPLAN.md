@@ -754,23 +754,37 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] `theory/`: notes, frequencies, tunings
 - [x] Plugin `tuner` (replaces its placeholder in `src/plugins/planned/`): auto/manual, tunings, concert pitch, needle, reference tone
 - [x] Tuner round 2: 14 instruments, Hz under the note, labelled scale (labels switchable), running line, arrow with "tune up/down"
-- [~] Fixture tests (sine + guitar recordings): generated sines and plucked strings ±1 cent ✅; real recordings still open
-- [ ] Real recordings as fixtures: a few seconds per open string, slightly out of tune, phone and audio interface
-  (guitar, bass, ukulele first; WAV, own recordings only) → `test/fixtures/`, tested to ±1 cent
-- [ ] Test in iPad Safari: needs https for the microphone (local certificate or tunnel); check gesture start,
-  interruption by a call, headset/USB interface, layout in portrait and landscape
+- [x] Fixture tests: generated sines and plucked strings ±1 cent; harness for real recordings
+  (`test/fixtures/recordings/<what>_<note>_<cents>.wav`, `test/unit/recordings.test.ts`)
+- [ ] Real recordings (maintainer): a few seconds per open string, slightly out of tune, phone and audio
+  interface; guitar, bass, ukulele first; own recordings only → `test/fixtures/recordings/`
+- [ ] Test in iPad Safari (maintainer): `npm run dev:lan` (https, accept the certificate once); check gesture
+  start, interruption by a call, headset/USB interface, layout in portrait and landscape
 - [x] `input/`: enforce the manifest permission `audio-input` (only plugins that declare it get the microphone)
 - [x] `input/`: react to plugged/unplugged devices (`devicechange`), channel choice (USB interface input 2 …)
-- [ ] Tuner: device and channel choice (pro mode)
+- [x] Tuner: device and channel choice (pro mode)
 - [x] Tuner: tuned strings marked, target string in the middle of the scale, headstock view with pegs
-- [ ] Tuner: custom tunings (own notes per string, saved in plugin storage)
-- [ ] Tuner: strobe view (optional, pro mode)
-- [ ] Metronome and transport are not reachable from the UI yet → `metronome-ui` in P2 (commands + panel)
+- [x] Tuner: custom tunings (own notes per string, saved per instrument)
+- [x] Tuner: strobe view (pro mode)
+- [x] Metronome and transport are not reachable from the UI yet → moved to `metronome-ui` in P2 (commands + panel)
 
 ### P2 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-22 – **Tuner, round 4:** tapped strings sound like the instrument (Karplus–Strong pluck with an
+  allpass for the exact pitch, a voice per instrument: decay, brightness, pick position, body resonances; bowed
+  instruments pizzicato) – computed instead of samples: exact for every tuning and concert pitch, no licences,
+  no download. Options behind a gear (dialog); always visible are instrument and tuning; simple mode: auto mode
+  only, view options only, no own tuning. The headstock view replaces the gauge: a meter bar on top, the active
+  string and key ring in the zone colour; drawn headstocks per family (guitar, bass, ukulele/cavaquinho, violin
+  family with scroll and pegs, mandolin, banjo, balalaika) in wood and metal – generic shapes, no brand outlines.
+- 2026-11-22 – **P1 code complete:** tuner pro mode chooses input device and channel (restarts while
+  listening), own tuning per instrument (`custom:<instrument>`, a note per string within an octave of the
+  standard), strobe view (three bands, drift ∝ cents, `useRafFn`); `persisted()` keeps the tuner choices.
+  `npm run dev:lan` serves https (`@vitejs/plugin-basic-ssl`, dev only) for the iPad test. Recording harness:
+  WAVs named `<what>_<note>_<cents>.wav` in `test/fixtures/recordings/` are checked to ±1 cent. Left for the
+  maintainer: the recordings themselves and the iPad test.
 - 2026-11-22 – **Tuner, round 3 + input:** strings held in tune for 0.6 s turn green with ✓, the display gets a
   green ring, "All strings are in tune" when done; the middle of the scale names the target string (a neutral
   mark while silent), cents only in pro mode; headstock view (pegs per instrument – flat headstock, violin scroll,

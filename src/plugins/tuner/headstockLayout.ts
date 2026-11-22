@@ -3,17 +3,6 @@
  * left half of the nut go to the left pegs, the others to the right, and the outer strings take the pegs
  * nearest the nut, so no string crosses another.
  */
-export type HeadstockShape = 'guitar' | 'scroll' | 'banjo';
-
-/** Instrument → drawing style of the headstock. */
-export const SHAPES: Record<string, HeadstockShape> = {
-  violin: 'scroll',
-  viola: 'scroll',
-  cello: 'scroll',
-  'banjo-4': 'banjo',
-  'banjo-5': 'banjo',
-};
-
 export interface Peg {
   /** Index into the tuning's strings. */
   string: number;

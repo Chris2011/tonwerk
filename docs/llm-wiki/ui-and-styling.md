@@ -46,6 +46,7 @@ Tailwind CSS 4 with **daisyUI 5** (CSS only, no JavaScript) and a small own libr
 - Use theme names only: `bg-base-100/200/300`, `text-base-content`, `btn-primary`, `text-error`, `badge-success` … Never hex values or Tailwind palette colours in components. Muted text is `opacity-70`.
 - Exception: a tile's accent colour comes from plugin data (`style` binding in `src/home/HomeTileCard.vue`).
 - `dark:` follows the Tonwerk theme, not only the OS.
+- Drawings of real things (the tuner's headstocks) use the material colours from `src/app/styles.css` (`--color-wood*`, `--color-metal*`, `--color-bone`, as `fill-wood-dark` or `stop-color: var(--color-wood)`), the same in both themes. Still no hex colours in components.
 
 ## Layout
 

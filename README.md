@@ -25,9 +25,12 @@ and keeps your data on your own device.
 - **Tuner** for 14 string instruments – guitar with 6, 7 or 12 strings, bass with 4 or 5, ukulele,
   violin/fiddle, viola, cello, cavaquinho, mandolin, balalaika and banjo with 4 or 5 strings. Play a string:
   you see the note and its frequency in Hz, a labelled needle and a running line of the last seconds, and
-  it says "tune up" or "tune down". Auto mode finds the string; "Choose string" plays the note to tune to.
-  Guitar tunings: standard, drop D, DADGAD, open G/D/E, half step down; concert pitch adjustable in pro
-  mode; needle and running line can be switched off. The microphone sound stays on your device.
+  it says "tune up" or "tune down"; strings held in tune turn green. Tap a string – or a peg in the
+  headstock view, where the drawn headstock of your instrument is the whole display – and you hear how it
+  should sound, plucked like the real instrument. Guitar tunings: standard, drop D, DADGAD, open G/D/E, half
+  step down. The gear holds the options; pro mode adds choosing the string yourself, your own tuning, the
+  concert pitch, a strobe view and the input and channel – e.g. input 2 of a USB audio interface. The
+  microphone sound stays on your device.
 - **Start page with tiles** for everything Tonwerk will do, so you always know where to go.
 - **Simple and pro mode** – switch at the top right at any time.
 - **Glossary** – every music word explained in plain language. Tap a word with a dotted underline
