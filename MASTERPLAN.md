@@ -772,6 +772,19 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-22 – **Headstocks, round 2 + no jumping:** the bass has all keys in a row (layout `inline`) with
+  big open-gear clover keys on a long natural maple head; guitars a dark veneer with binding and tulip machines,
+  violin family a scroll with rosewood pegs, ukulele/banjo/mandolin pearl buttons; shadows, gloss, grain,
+  fingerboard with frets, string gauges by pitch, a retainer where the treble strings run. Photos were not used:
+  angled, often branded, and the pegs would sit differently in each. The tuner reserves room for its detail line
+  and shows messages in one fixed slot below the start button, so nothing moves when a note comes (browser test).
+- 2026-11-22 – **Recorded strings + octave fix:** guitar, ukulele, bass and banjo play recorded strings
+  (FluidR3_GM SoundFont via midi-js-soundfonts, CC BY 3.0, 42 MP3s ≈ 0.6 MB, loaded on first tap, fetched by
+  `scripts/fetch-tuner-samples.mjs`); the recordings are 0.1–6 cents off, a measured table corrects the playback
+  rate (browser test: every sample ±1 cent). `pizzicato_strings` was dropped – an ensemble, its pitch wanders by
+  15–40 cents. Violin family, mandolin, cavaquinho and balalaika stay computed (paired strings shimmer). Measuring
+  the samples showed a real octave error: with an almost missing fundamental (low strings through a small
+  microphone) YIN took half the period – now an octave check compares the interpolated dips.
 - 2026-11-22 – **Tuner, round 4:** tapped strings sound like the instrument (Karplus–Strong pluck with an
   allpass for the exact pitch, a voice per instrument: decay, brightness, pick position, body resonances; bowed
   instruments pizzicato) – computed instead of samples: exact for every tuning and concert pitch, no licences,

@@ -90,6 +90,13 @@
   --color-metal: #b9bab5;
   --color-metal-dark: #6e706b;
   --color-bone: #efe6cf;
+  --color-veneer: #1d1511;
+  --color-veneer-light: #3a2a20;
+  --color-maple-light: #f0d3a0;
+  --color-maple: #d4a565;
+  --color-ebony: #17120f;
+  --color-pearl: #fbf6ec;
+  --color-pearl-shade: #d9cfc0;
 }
 
 html,

@@ -8,6 +8,10 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-22: UI and styling: nothing may jump when something appears – reserve room or use one fixed slot; the user saw the tuner's controls move.
+
+- 2026-11-22: Testing: recorded samples are checked in the browser against their tuning table; a weak-fundamental fixture guards the pitch detector against octave errors.
+
 - 2026-11-22: UI and styling: material colours (wood, metal, bone) for drawings live in the theme CSS – drawn headstocks for the tuner.
 
 - 2026-11-22: Testing: harness for real recordings (`test/fixtures/recordings/`, file name gives note and cents) and shared WAV helpers.

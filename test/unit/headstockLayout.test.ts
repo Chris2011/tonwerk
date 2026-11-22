@@ -21,4 +21,11 @@ describe('headstockLayout', () => {
     expect(headstockLayout(12).rows).toBe(6);
     expect(headstockLayout(3).pegs.map((p) => p.side)).toEqual(['left', 'left', 'right']);
   });
+
+  it('inline (bass): every peg on one side, the lowest string farthest from the nut', () => {
+    const { pegs, rows } = headstockLayout(5, 'inline');
+    expect(rows).toBe(5);
+    expect(pegs.every((p) => p.side === 'left')).toBe(true);
+    expect(pegs.map((p) => p.row)).toEqual([0, 1, 2, 3, 4]);
+  });
 });

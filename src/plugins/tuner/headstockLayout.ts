@@ -1,8 +1,10 @@
 /**
- * Where the strings of an instrument end on its headstock. Like on the real thing, the strings on the
- * left half of the nut go to the left pegs, the others to the right, and the outer strings take the pegs
- * nearest the nut, so no string crosses another.
+ * Where the strings of an instrument end on its headstock. `split`: strings on the left half of the nut go
+ * to the left pegs, the others to the right, the outer strings take the pegs nearest the nut, so no string
+ * crosses another. `inline` (bass): every peg on the left, the lowest string at the top, farthest from the nut.
  */
+export type PegLayout = 'split' | 'inline';
+
 export interface Peg {
   /** Index into the tuning's strings. */
   string: number;
@@ -11,7 +13,10 @@ export interface Peg {
   row: number;
 }
 
-export function headstockLayout(stringCount: number): { pegs: Peg[]; rows: number } {
+export function headstockLayout(stringCount: number, layout: PegLayout = 'split'): { pegs: Peg[]; rows: number } {
+  if (layout === 'inline') {
+    return { pegs: Array.from({ length: stringCount }, (_, i) => ({ string: i, side: 'left', row: i })), rows: stringCount };
+  }
   const leftCount = Math.ceil(stringCount / 2);
   const rows = Math.max(leftCount, stringCount - leftCount);
   const pegs: Peg[] = [];

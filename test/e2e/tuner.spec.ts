@@ -179,3 +179,30 @@ test('pro mode: the strobe view drifts while the string is slightly off', async 
   const before = await band.getAttribute('patternTransform');
   await expect.poll(() => band.getAttribute('patternTransform')).not.toBe(before);
 });
+
+test('nothing jumps: when a note comes, the controls keep their place', async ({ page }) => {
+  await page.goto('/tuner');
+  await page.getByTestId('mode-pro').click();
+  const toggle = page.getByTestId('tuner-toggle');
+  const strings = page.getByTestId('tuner-strings');
+  // Position on the page, not in the window: the click may scroll.
+  const top = (locator: typeof toggle) => locator.evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+  const before = { toggle: await top(toggle), strings: await top(strings) };
+  await toggle.click();
+  await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
+  await expect(page.getByTestId('tuner-details')).toBeVisible();
+  expect(await top(toggle)).toBeCloseTo(before.toggle, 0);
+  expect(await top(strings)).toBeCloseTo(before.strings, 0);
+});
+
+test('the bass headstock has all keys in one row; the guitar has three a side', async ({ page }) => {
+  await page.goto('/tuner');
+  await options(page, () => page.getByTestId('tuner-display-headstock').click());
+  const headstock = page.getByTestId('tuner-headstock');
+  const xs = async () =>
+    new Set(await headstock.getByRole('button').evaluateAll((b) => b.map((e) => Math.round(e.getBoundingClientRect().x))));
+  expect((await xs()).size).toBe(2); // left and right column
+  await page.getByTestId('tuner-instrument').selectOption('bass-4');
+  await expect(headstock.getByRole('button')).toHaveCount(4);
+  expect((await xs()).size).toBe(1); // one column
+});

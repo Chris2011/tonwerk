@@ -99,6 +99,7 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
           v-if="display === 'headstock'"
           :instrument="instrument"
           :notes="notes"
+          :pitches="tuning.strings"
           :active="activeString"
           :tuned="tuned"
           :cents="target?.cents ?? null"
@@ -125,14 +126,21 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
           data-testid="tuner-scale"
         />
         <p class="font-display text-6xl font-semibold" data-testid="tuner-note">{{ target?.name ?? '–' }}</p>
-        <p class="min-h-6 text-lg tabular-nums opacity-80" data-testid="tuner-frequency">
+        <p class="min-h-7 text-lg tabular-nums opacity-80" data-testid="tuner-frequency">
           {{ frequency ? `${frequency.toFixed(1)} Hz` : '' }}
         </p>
         <p class="mt-2 min-h-8 text-xl font-medium" :class="guidance.tone" aria-live="polite" data-testid="tuner-guidance">
           <span v-if="guidance.icon" class="mr-1.5" aria-hidden="true">{{ guidance.icon }}</span
           >{{ guidance.key && t(guidance.key) }}
         </p>
-        <p v-if="pro && target && frequency" class="mt-1 text-sm tabular-nums opacity-70" data-testid="tuner-details">
+        <!-- Pro mode keeps the line's room even while silent, so nothing below moves when a note comes. -->
+        <p
+          v-if="pro"
+          class="mt-1 min-h-5 text-sm tabular-nums opacity-70"
+          :class="{ invisible: !target }"
+          :aria-hidden="!target"
+          data-testid="tuner-details"
+        >
           {{ centsText }}
           <TwInfoTip :title="t('tuner.terms.cent.title')" :text="t('tuner.terms.cent.text')" />
         </p>
@@ -140,10 +148,6 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
       </TwCard>
 
       <TunerStrings v-if="display === 'buttons'" :notes="notes" :active="activeString" :tuned="tuned" @play="tuner.playString" />
-
-      <TwAlert v-if="allTuned" tone="success" icon="🎉" data-testid="tuner-all-tuned">{{ t('tuner.allTuned') }}</TwAlert>
-
-      <TwAlert v-if="error" tone="error" icon="🎤">{{ error }}</TwAlert>
 
       <TwButton
         size="lg"
@@ -155,7 +159,12 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
       >
         {{ listening ? t('tuner.stop') : status === 'starting' ? t('tuner.starting') : t('tuner.start') }}
       </TwButton>
-      <p v-if="!listening && !error" class="text-center text-sm opacity-70">{{ t('tuner.micHint') }}</p>
+      <!-- One fixed place below everything for messages: when one appears, nothing above it moves. -->
+      <div class="min-h-16" aria-live="polite" data-testid="tuner-status">
+        <TwAlert v-if="error" tone="error" icon="🎤">{{ error }}</TwAlert>
+        <TwAlert v-else-if="allTuned" tone="success" icon="🎉" data-testid="tuner-all-tuned">{{ t('tuner.allTuned') }}</TwAlert>
+        <p v-else-if="!listening" class="pt-2 text-center text-sm opacity-70">{{ t('tuner.micHint') }}</p>
+      </div>
     </div>
   </section>
 </template>
