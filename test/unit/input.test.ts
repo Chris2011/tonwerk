@@ -2,9 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { AudioEngine } from '@/audio/audioEngine';
 import { AudioInput, RAW_CONSTRAINTS } from '@/input/audioInput';
 import { measureLevel } from '@/input/levelMeter';
+import { startInput } from '@/input/startInput';
+import { getService } from '@/plugin-host/serviceRegistry';
 
 function fakeAudio() {
   const sources: { connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> }[] = [];
+  const splitters: { connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> }[] = [];
   const ctx = {
     destination: {},
     createGain: () => ({ connect: vi.fn(), gain: { value: 1 } }),
@@ -13,12 +16,17 @@ function fakeAudio() {
       sources.push(s);
       return s;
     },
+    createChannelSplitter: () => {
+      const s = { connect: vi.fn(), disconnect: vi.fn() };
+      splitters.push(s);
+      return s;
+    },
   };
-  return { engine: new AudioEngine(() => ctx as unknown as AudioContext), sources };
+  return { engine: new AudioEngine(() => ctx as unknown as AudioContext), sources, splitters };
 }
 
-function fakeStream(deviceId: string) {
-  const track = { stop: vi.fn(), getSettings: () => ({ deviceId }) };
+function fakeStream(deviceId: string, channelCount = 1) {
+  const track = { stop: vi.fn(), getSettings: () => ({ deviceId, channelCount }) };
   return { track, stream: { getTracks: () => [track], getAudioTracks: () => [track] } as unknown as MediaStream };
 }
 
@@ -35,7 +43,8 @@ function fakeMedia(result: (constraints: MediaStreamConstraints) => MediaStream 
       { kind: 'audioinput', deviceId: 'mic', label: 'USB mic' },
       { kind: 'videoinput', deviceId: 'cam', label: 'Camera' },
     ]),
-  } as unknown as MediaDevices & { getUserMedia: ReturnType<typeof vi.fn> };
+    addEventListener: vi.fn(),
+  } as unknown as MediaDevices & { getUserMedia: ReturnType<typeof vi.fn>; addEventListener: ReturnType<typeof vi.fn> };
 }
 
 const named = (name: string) => Object.assign(new Error(name), { name });
@@ -70,7 +79,7 @@ describe('AudioInput', () => {
     );
     const input = new AudioInput(engine, media);
     const first = await input.acquire();
-    const second = await input.acquire('usb');
+    const second = await input.acquire({ deviceId: 'usb' });
     expect(second.source).toBe(first.source);
     expect(second.deviceId).toBe('usb');
     expect(sources[0]!.disconnect).toHaveBeenCalled();
@@ -106,6 +115,55 @@ describe('AudioInput', () => {
     expect(await input.permission()).toBe('granted');
     const failing = { query: vi.fn(async () => Promise.reject(new TypeError('unknown name'))) } as unknown as Permissions;
     expect(await new AudioInput(engine, undefined, failing).permission()).toBe('unknown');
+  });
+});
+
+describe('AudioInput channels and devices', () => {
+  it('gives each user the channel it asks for, fed from a splitter that survives device switches', async () => {
+    const { engine, splitters } = fakeAudio();
+    const media = fakeMedia(() => fakeStream('interface', 2).stream);
+    const input = new AudioInput(engine, media);
+    const guitar = await input.acquire({ channel: 1 }); // input 2 of an audio interface
+    const mix = await input.acquire();
+    expect(guitar.channels).toBe(2);
+    expect(guitar.source).not.toBe(mix.source);
+    expect(splitters[0]!.connect).toHaveBeenCalledWith(guitar.source, 1);
+
+    await input.acquire({ deviceId: 'other', channel: 1 }); // a new stream: the same bus is fed again
+    expect(splitters[1]!.connect).toHaveBeenCalledWith(guitar.source, 1);
+  });
+
+  it('falls back to the default input when the chosen device is gone', async () => {
+    const { engine } = fakeAudio();
+    const media = fakeMedia((c) =>
+      (c.audio as MediaTrackConstraints).deviceId ? named('OverconstrainedError') : fakeStream('default').stream,
+    );
+    const handle = await new AudioInput(engine, media).acquire({ deviceId: 'unplugged-usb' });
+    expect(handle.deviceId).toBe('default');
+    expect(media.getUserMedia).toHaveBeenCalledTimes(2);
+  });
+
+  it('tells listeners when devices are plugged in or removed', () => {
+    const { engine } = fakeAudio();
+    const media = fakeMedia(() => fakeStream('mic').stream);
+    const input = new AudioInput(engine, media);
+    const calls: number[] = [];
+    input.onDevicesChanged(() => calls.push(1));
+    const [event, handler] = media.addEventListener.mock.calls[0]!;
+    expect(event).toBe('devicechange');
+    (handler as () => void)();
+    expect(calls).toHaveLength(1);
+  });
+});
+
+describe('input service', () => {
+  it('lets only plugins with the audio-input permission open the microphone', async () => {
+    const { engine } = fakeAudio();
+    const service = startInput(engine);
+    const manifest = { id: 'quiet', name: 'quiet', version: '1.0.0', apiVersion: 1 };
+    const denied = getService('input', manifest);
+    await expect(denied.input.acquire()).rejects.toMatchObject({ code: 'input.notPermitted', params: { id: 'quiet' } });
+    expect(getService('input', { ...manifest, permissions: ['audio-input'] })).toBe(service);
   });
 });
 

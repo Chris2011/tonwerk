@@ -123,7 +123,8 @@
       "noDevice": "Kein Mikrofon gefunden. Schließ eins an oder wähle einen anderen Eingang.",
       "busy": "Das Mikrofon wird von einer anderen App benutzt. Schließ sie und versuch es noch einmal.",
       "unsupported": "Dieser Browser gibt hier keinen Mikrofonzugriff. Öffne Tonwerk über https in einem aktuellen Browser.",
-      "failed": "Das Mikrofon konnte nicht geöffnet werden ({detail})."
+      "failed": "Das Mikrofon konnte nicht geöffnet werden ({detail}).",
+      "notPermitted": "Das Plugin „{id}“ hat nicht nach dem Mikrofon gefragt und darf es deshalb nicht nutzen."
     }
   },
   "plugins": {

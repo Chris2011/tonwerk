@@ -123,7 +123,8 @@
       "noDevice": "No microphone found. Plug one in or choose another input.",
       "busy": "The microphone is used by another app. Close it and try again.",
       "unsupported": "This browser gives no microphone access here. Open Tonwerk over https in a current browser.",
-      "failed": "The microphone could not be opened ({detail})."
+      "failed": "The microphone could not be opened ({detail}).",
+      "notPermitted": "The plugin “{id}” did not ask for the microphone, so it may not use it."
     }
   },
   "plugins": {

@@ -1,6 +1,6 @@
 import type { AudioEngine } from '@/audio/audioEngine';
 import { AppError } from '@/shared/errors';
-import { toDisposable, type Disposable } from '@/shared/events';
+import { Emitter, toDisposable, type Disposable } from '@/shared/events';
 
 export interface InputDevice {
   id: string;
@@ -10,22 +10,48 @@ export interface InputDevice {
 
 export type InputPermission = 'granted' | 'denied' | 'prompt' | 'unknown';
 
-/** A user of the shared input; `release()` when done. The microphone closes when the last user releases. */
+/** Which signal a user wants: all channels mixed to mono, or one channel of the device (0 = first input). */
+export type InputChannel = 'mix' | number;
+
+export interface AcquireOptions {
+  /** A device from `listDevices()`; default: the browser's default input. */
+  deviceId?: string;
+  channel?: InputChannel;
+}
+
+/** A user of the shared input; `dispose()` when done. The microphone closes when the last user is gone. */
 export interface InputHandle extends Disposable {
-  /** Raw signal; stays the same node when the device changes. Connect it to analysers, never to the master bus (feedback). */
+  /**
+   * Raw signal of the chosen channel; stays the same node when the device changes. Connect it to analysers,
+   * never to the master bus (feedback).
+   */
   source: AudioNode;
   deviceId: string | undefined;
+  /** Channels the device delivers (browsers give at most 2 on many systems). */
+  channels: number;
+}
+
+/** What plugins use of the input (the `input` service). */
+export interface MicrophoneInput {
+  permission(): Promise<InputPermission>;
+  listDevices(): Promise<InputDevice[]>;
+  acquire(options?: AcquireOptions): Promise<InputHandle>;
+  /** Called when a device is plugged in or removed (USB interface, headset …). */
+  onDevicesChanged(listener: () => void): Disposable;
 }
 
 /**
  * Raw signal: the browser's voice filters change pitch and level, so they are always off (CLAUDE.md).
+ * Up to 8 channels, so a second input of an audio interface can be chosen where the browser allows it.
  */
 export const RAW_CONSTRAINTS = {
   echoCancellation: false,
   noiseSuppression: false,
   autoGainControl: false,
-  channelCount: { ideal: 1 },
+  channelCount: { ideal: 8 },
 } satisfies MediaTrackConstraints;
+
+const MAX_CHANNELS = 8;
 
 const ERROR_CODES: Record<string, string> = {
   NotAllowedError: 'input.denied',
@@ -36,27 +62,39 @@ const ERROR_CODES: Record<string, string> = {
   AbortError: 'input.busy',
 };
 
+const errorName = (error: unknown) => (error instanceof Error ? error.name : '');
+
 /**
- * Microphone and line-in. One stream is shared by everyone who opens it (tuner, analysis, play-along),
- * because iOS often refuses a second `getUserMedia`, and the browser's recording indicator should go off
- * as soon as nobody listens any more.
+ * Microphone, line-in and USB audio interfaces. One stream is shared by everyone who opens it (tuner,
+ * analysis, play-along), because iOS often refuses a second `getUserMedia`, and the browser's recording
+ * indicator should go off as soon as nobody listens. Each user picks a channel: the stream feeds a splitter,
+ * and every channel (and the mono mix) has a stable bus node that survives device switches.
  */
-export class AudioInput {
+export class AudioInput implements MicrophoneInput {
   private stream?: MediaStream;
   private source?: MediaStreamAudioSourceNode;
-  /** Stable node every user connects to; the current stream feeds it. */
-  private bus?: GainNode;
+  private splitter?: ChannelSplitterNode;
+  private mixBus?: GainNode;
+  private readonly channelBuses = new Map<number, GainNode>();
   private deviceId?: string;
+  private channelCount = 1;
   private users = 0;
+  private readonly devicesChanged = new Emitter<void>();
 
   constructor(
     private readonly engine: AudioEngine,
     private readonly media: MediaDevices | undefined = globalThis.navigator?.mediaDevices,
     private readonly permissions: Permissions | undefined = globalThis.navigator?.permissions,
-  ) {}
+  ) {
+    this.media?.addEventListener?.('devicechange', () => this.devicesChanged.emit());
+  }
 
   get open(): boolean {
     return !!this.stream;
+  }
+
+  onDevicesChanged(listener: () => void): Disposable {
+    return this.devicesChanged.on(listener);
   }
 
   async permission(): Promise<InputPermission> {
@@ -76,8 +114,9 @@ export class AudioInput {
   /**
    * Opens the input (asks for permission the first time). Call it from a click handler, together with
    * `engine.resume()`. Asking for another device while open switches the shared stream for everyone.
+   * A device that is gone falls back to the default input.
    */
-  async acquire(deviceId?: string): Promise<InputHandle> {
+  async acquire({ deviceId, channel = 'mix' }: AcquireOptions = {}): Promise<InputHandle> {
     if (!this.stream || (deviceId && deviceId !== this.deviceId)) {
       await this.openStream(deviceId);
     }
@@ -88,34 +127,66 @@ export class AudioInput {
         this.close();
       }
     });
-    return { source: this.bus!, deviceId: this.deviceId, dispose: () => release.dispose() };
+    return { source: this.bus(channel), deviceId: this.deviceId, channels: this.channelCount, dispose: () => release.dispose() };
+  }
+
+  /** The stable node for a channel; created once and fed by every stream that opens later. */
+  private bus(channel: InputChannel): GainNode {
+    const ctx = this.engine.context;
+    if (channel === 'mix') {
+      // One input channel, "speakers" interpretation: the browser downmixes stereo and more to mono.
+      if (!this.mixBus) {
+        this.mixBus = ctx.createGain();
+        Object.assign(this.mixBus, { channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'speakers' });
+      }
+      return this.mixBus;
+    }
+    const index = Math.max(0, Math.min(MAX_CHANNELS - 1, Math.floor(channel)));
+    let bus = this.channelBuses.get(index);
+    if (!bus) {
+      bus = ctx.createGain();
+      this.channelBuses.set(index, bus);
+      this.splitter?.connect(bus, index);
+    }
+    return bus;
   }
 
   private async openStream(deviceId: string | undefined): Promise<void> {
-    const media = this.requireMedia();
-    let stream: MediaStream;
-    try {
-      stream = await media.getUserMedia({ audio: { ...RAW_CONSTRAINTS, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) } });
-    } catch (error) {
-      const name = error instanceof Error ? error.name : '';
-      throw new AppError(ERROR_CODES[name] ?? 'input.failed', `Opening the microphone failed: ${name || String(error)}`, {
-        detail: name,
-      });
-    }
+    const stream = await this.getStream(deviceId);
     this.close();
     const ctx = this.engine.context;
-    this.bus ??= ctx.createGain();
+    const settings = stream.getAudioTracks()[0]?.getSettings();
     this.stream = stream;
+    this.deviceId = settings?.deviceId ?? deviceId;
+    this.channelCount = settings?.channelCount ?? 1;
     this.source = ctx.createMediaStreamSource(stream);
-    this.source.connect(this.bus);
-    this.deviceId = stream.getAudioTracks()[0]?.getSettings().deviceId ?? deviceId;
+    this.splitter = ctx.createChannelSplitter(MAX_CHANNELS);
+    this.source.connect(this.splitter);
+    this.source.connect(this.bus('mix'));
+    this.channelBuses.forEach((bus, index) => this.splitter!.connect(bus, index));
+  }
+
+  private async getStream(deviceId: string | undefined): Promise<MediaStream> {
+    const media = this.requireMedia();
+    const audio = { ...RAW_CONSTRAINTS, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) };
+    try {
+      return await media.getUserMedia({ audio });
+    } catch (error) {
+      if (deviceId && errorName(error) === 'OverconstrainedError') {
+        return this.getStream(undefined); // the chosen device was unplugged: use the default input
+      }
+      const name = errorName(error);
+      throw new AppError(ERROR_CODES[name] ?? 'input.failed', `Opening the microphone failed: ${name || String(error)}`, { detail: name });
+    }
   }
 
   private close(): void {
     this.source?.disconnect();
+    this.splitter?.disconnect();
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = undefined;
     this.source = undefined;
+    this.splitter = undefined;
   }
 
   private requireMedia(): MediaDevices {

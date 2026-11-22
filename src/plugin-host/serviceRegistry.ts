@@ -1,5 +1,6 @@
 import { AppError } from '@/shared/errors';
 import { toDisposable, type Disposable } from '@/shared/events';
+import type { PluginManifest } from './host';
 
 /**
  * Open map of the services plugins can use, keyed by id. The plugin API does not list them: whoever offers
@@ -16,21 +17,38 @@ export interface ServiceMap {}
 
 export type ServiceId = keyof ServiceMap & string;
 
-const services = new Map<string, unknown>();
+export interface ProvideOptions<K extends ServiceId> {
+  /**
+   * The view one plugin gets, e.g. without microphone access when its manifest does not ask for it.
+   * Without it every plugin gets the service itself.
+   */
+  forPlugin?(plugin: PluginManifest): ServiceMap[K];
+}
+
+interface Entry {
+  service: unknown;
+  forPlugin?(plugin: PluginManifest): unknown;
+}
+
+const services = new Map<string, Entry>();
 
 /** Offers a service under `id`; disposing withdraws it. One provider per id. */
-export function provideService<K extends ServiceId>(id: K, service: ServiceMap[K]): Disposable {
+export function provideService<K extends ServiceId>(id: K, service: ServiceMap[K], options: ProvideOptions<K> = {}): Disposable {
   if (services.has(id)) {
     throw new AppError('service.duplicate', `Service "${id}" is already provided`, { id });
   }
-  services.set(id, service);
+  services.set(id, { service, forPlugin: options.forPlugin });
   return toDisposable(() => services.delete(id));
 }
 
-/** The service under `id`; throws `service.missing` when nobody provides it (declare a `dependsOn`). */
-export function getService<K extends ServiceId>(id: K): ServiceMap[K] {
-  if (!services.has(id)) {
+/**
+ * The service under `id` – for `plugin`, the view its provider gives that plugin. Throws `service.missing`
+ * when nobody provides it (declare a `dependsOn`).
+ */
+export function getService<K extends ServiceId>(id: K, plugin?: PluginManifest): ServiceMap[K] {
+  const entry = services.get(id);
+  if (!entry) {
     throw new AppError('service.missing', `Service "${id}" is not available`, { id });
   }
-  return services.get(id) as ServiceMap[K];
+  return (plugin && entry.forPlugin ? entry.forPlugin(plugin) : entry.service) as ServiceMap[K];
 }
