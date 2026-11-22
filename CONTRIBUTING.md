@@ -17,6 +17,7 @@ Then open <http://localhost:5173>. `npm install` also activates the pre-commit h
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Development server |
+| `npm run dev:lan` | Development server for phones and iPads in the same network, over https with a self-signed certificate (browsers allow the microphone only on https or localhost). Open the shown network address on the device and accept the certificate warning once |
 | `npm run build` | Type check + production build in `dist/` |
 | `npm run typecheck` | Type check only (`vue-tsc`) |
 | `npm run test` | Unit tests (Vitest) |

@@ -1,10 +1,19 @@
 import { fileURLToPath, URL } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, type PluginOption } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
+import basicSsl from '@vitejs/plugin-basic-ssl';
 
-export default defineConfig({
-  plugins: [vue(), tailwindcss()],
+/**
+ * Extra plugins per mode. `lan` (npm run dev:lan): https with a self-signed certificate, so phones and
+ * iPads in the same network may use the microphone – browsers allow it only on https or localhost.
+ */
+const MODE_PLUGINS: Record<string, () => PluginOption[]> = {
+  lan: () => [basicSsl()],
+};
+
+export default defineConfig(({ mode }) => ({
+  plugins: [vue(), tailwindcss(), ...(MODE_PLUGINS[mode]?.() ?? [])],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -13,4 +22,4 @@ export default defineConfig({
     __VUE_I18N_LEGACY_API__: false,
     __INTLIFY_PROD_DEVTOOLS__: false,
   },
-});
+}));
