@@ -13,6 +13,8 @@ export interface StringVoice {
   pickPosition: number;
   /** Resonances of the body, applied when playing: centre frequency, quality, gain in dB. */
   body: readonly { frequency: number; q: number; gain: number }[];
+  /** Pairs of strings (mandolin courses): the two are this many cents apart, which gives the shimmer. */
+  chorusCents?: number;
 }
 
 /** Repeatable noise, so a string sounds the same every time it is tapped. */

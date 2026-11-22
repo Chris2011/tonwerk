@@ -26,6 +26,7 @@ Then open <http://localhost:5173>. `npm install` also activates the pre-commit h
 | `npm run format` / `npm run format:check` | oxfmt |
 | `npm run wiki:lint` | Checks the LLM wiki (links, files, index) |
 | `npm run storybook` / `npm run build-storybook` | Storybook of the `Tw*` UI library on port 6006 / static build in `storybook-static/` |
+| `node scripts/fetch-tuner-samples.mjs` | Fetches the tuner's string samples again (`src/plugins/tuner/samples/`); then measure them and update `OFFSETS` in `src/plugins/tuner/sampleBank.ts` – `test/e2e/tunerSamples.spec.ts` tells you when it does not match |
 | `node scripts/build-logo.mjs` | Regenerates the logo `src/shell/logo.svg` (header logo and favicon) |
 
 ## Structure: package by feature

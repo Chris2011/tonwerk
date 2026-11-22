@@ -7,6 +7,7 @@
 - [Dexie](https://dexie.org) (Apache-2.0) – storage in the browser (IndexedDB)
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) from [Fontsource](https://fontsource.org) (SIL Open Font License 1.1) – headings and the letters "Tw" of the logo
 - Treble clef of the logo from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg (SIL Open Font License 1.1), read with [opentype.js](https://github.com/opentypejs/opentype.js) (MIT) by `scripts/build-logo.mjs`
+- String sounds of the tuner (guitar, ukulele, bass, banjo) from the FluidR3_GM SoundFont by Frank Wen, rendered per note by [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) – [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); fetched by `scripts/fetch-tuner-samples.mjs`
 - Architecture ideas from [SoundCraft](https://github.com/storytold/soundcraft) (MIT OR Apache-2.0): everything is a command with an id and JSON parameters, undo for everything, errors are values
 
 ## Legal notice
