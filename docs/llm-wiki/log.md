@@ -8,6 +8,8 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-22: Plugins and commands: per-plugin service views (`forPlugin`) enforce `audio-input`; microphone channel choice.
+
 - 2026-11-21: UI and styling: classes per prop come from maps (`TYPES`, `VARIANTS`, `SIZES` …), looked up instead of picked with ternaries; few-look props are string unions (`TwMenu` `direction`) – the user wants as few ifs and elses as possible.
 
 - 2026-11-21: Project conventions: translations next to each `en.json`, every part registers its own, the `languages` plugin only picks the language; UI and styling: `TwToggle` (TwInput checkbox) – user asked that the core not know the plugins and for a switchable tuner scale.

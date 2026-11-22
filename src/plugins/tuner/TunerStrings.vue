@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { TwButton } from '@/shared/ui';
+import { stringLook } from './stringLook';
 
-/** One button per string; tapping plays its reference note. The string being tuned is highlighted. */
-const { notes, active } = defineProps<{ notes: string[]; active: number | null }>();
+/**
+ * One button per string; tapping plays its reference note. The string being tuned is highlighted, strings
+ * that were held in tune turn green with a check mark.
+ */
+const { notes, active, tuned } = defineProps<{ notes: string[]; active: number | null; tuned: readonly number[] }>();
 const emit = defineEmits<{ play: [index: number] }>();
 const { t } = useI18n();
 </script>
@@ -13,13 +17,14 @@ const { t } = useI18n();
     <TwButton
       v-for="(note, index) in notes"
       :key="index"
-      :variant="index === active ? 'primary' : 'outline'"
+      :variant="stringLook(index, active, tuned).variant"
       class="min-w-12"
       :aria-pressed="index === active"
-      :aria-label="t('tuner.playString', { note })"
+      :aria-label="t(stringLook(index, active, tuned).label, { note })"
+      :data-tuned="tuned.includes(index)"
       @click="emit('play', index)"
     >
-      {{ note }}
+      {{ note }}<span v-if="tuned.includes(index)" aria-hidden="true" class="ml-0.5">✓</span>
     </TwButton>
   </div>
 </template>

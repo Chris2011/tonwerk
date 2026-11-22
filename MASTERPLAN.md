@@ -759,8 +759,10 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
   (guitar, bass, ukulele first; WAV, own recordings only) → `test/fixtures/`, tested to ±1 cent
 - [ ] Test in iPad Safari: needs https for the microphone (local certificate or tunnel); check gesture start,
   interruption by a call, headset/USB interface, layout in portrait and landscape
-- [ ] `input/`: enforce the manifest permission `audio-input` (only plugins that declare it get the microphone)
-- [ ] `input/`: react to plugged/unplugged devices (`devicechange`), device choice in the tuner (pro mode)
+- [x] `input/`: enforce the manifest permission `audio-input` (only plugins that declare it get the microphone)
+- [x] `input/`: react to plugged/unplugged devices (`devicechange`), channel choice (USB interface input 2 …)
+- [ ] Tuner: device and channel choice (pro mode)
+- [x] Tuner: tuned strings marked, target string in the middle of the scale, headstock view with pegs
 - [ ] Tuner: custom tunings (own notes per string, saved in plugin storage)
 - [ ] Tuner: strobe view (optional, pro mode)
 - [ ] Metronome and transport are not reachable from the UI yet → `metronome-ui` in P2 (commands + panel)
@@ -769,6 +771,12 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-22 – **Tuner, round 3 + input:** strings held in tune for 0.6 s turn green with ✓, the display gets a
+  green ring, "All strings are in tune" when done; the middle of the scale names the target string (a neutral
+  mark while silent), cents only in pro mode; headstock view (pegs per instrument – flat headstock, violin scroll,
+  banjo peghead – a peg tap plays the string). `input/`: services can give each plugin its own view
+  (`provideService(…, { forPlugin })`), so only plugins with `audio-input` open the microphone; channel choice
+  (mix or input n of a USB interface) with stable buses, `devicechange`, fallback when a device is unplugged.
 - 2026-11-21 – **Class maps + scale labels:** the `Tw*` components pick classes from maps per prop instead of
   ternaries (`TwMenu` now has `direction`); the tuner's "Show scale" switch hides only the labels, the gauge
   stays. Open P1 items listed in the status.

@@ -50,10 +50,14 @@ test('the tuner tile opens the tuner, which hears the open A string', async ({ p
   await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
   await expect(page.getByTestId('tuner-guidance')).toHaveText(/^✓\s*In tune!$/);
   await expect(page.getByTestId('tuner-scale')).toContainText('too low');
-  await expect(page.getByTestId('tuner-scale')).toContainText('+50');
+  await expect(page.getByTestId('tuner-scale-target')).toHaveText('A2'); // the string to tune to, in the middle
+  await expect(page.getByTestId('tuner-scale')).not.toContainText('+50'); // cents only in pro mode
   await expect(page.getByTestId('tuner-frequency')).toHaveText(/^1(09\.9|10\.0|10\.1) Hz$/);
   await expect(page.getByTestId('tuner-trace').locator('polyline').first()).toBeAttached();
   await expect(page.getByTestId('tuner-strings').getByRole('button', { name: 'Play A2' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('tuner-display')).toHaveClass(/ring-success/);
+  await expect(page.getByTestId('tuner-strings').getByRole('button').nth(1)).toHaveAttribute('data-tuned', 'true');
+  await expect(page.getByTestId('tuner-all-tuned')).toHaveCount(0); // only one of six strings
 
   await page.getByTestId('tuner-toggle').click();
   await expect(page.getByTestId('tuner-note')).toHaveText('–');
@@ -102,4 +106,19 @@ test('14 instruments: choosing one shows its strings, a tuning choice only where
   await page.reload();
   await expect(instrument).toHaveValue('banjo-5');
   await expect(page.getByRole('switch', { name: 'Show running line' })).not.toBeChecked();
+});
+
+test('the headstock view: one peg per string, a tap plays the string and chooses it', async ({ page }) => {
+  await page.goto('/tuner');
+  await page.getByTestId('tuner-display-headstock').click();
+  const headstock = page.getByTestId('tuner-headstock');
+  await expect(headstock.getByRole('button')).toHaveCount(6);
+  await page.getByTestId('tuner-mode-manual').click();
+  await headstock.getByRole('button', { name: 'Play G3' }).click();
+  await expect(headstock.getByRole('button', { name: 'Play G3' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByTestId('tuner-instrument').selectOption('violin');
+  await expect(headstock.getByRole('button')).toHaveCount(4);
+  await page.reload();
+  await expect(page.getByTestId('tuner-headstock')).toBeVisible();
 });

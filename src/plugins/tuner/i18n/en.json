@@ -92,6 +92,13 @@
     "instrument": "Instrument",
     "trace": {
       "show": "Show running line"
+    },
+    "playStringTuned": "Play {note} (tuned)",
+    "allTuned": "All strings are in tune. Have fun playing!",
+    "display": {
+      "label": "View",
+      "buttons": "Buttons",
+      "headstock": "Headstock"
     }
   }
 }

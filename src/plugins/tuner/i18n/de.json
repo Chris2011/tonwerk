@@ -92,6 +92,13 @@
     "instrument": "Instrument",
     "trace": {
       "show": "Lauflinie anzeigen"
+    },
+    "playStringTuned": "{note} spielen (gestimmt)",
+    "allTuned": "Alle Saiten sind gestimmt. Viel Spaß beim Spielen!",
+    "display": {
+      "label": "Ansicht",
+      "buttons": "Knöpfe",
+      "headstock": "Kopf"
     }
   }
 }

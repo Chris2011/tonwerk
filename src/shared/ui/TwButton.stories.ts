@@ -5,7 +5,7 @@ const meta = {
   title: 'UI/TwButton',
   component: TwButton,
   argTypes: {
-    variant: { control: 'select', options: ['default', 'primary', 'ghost', 'outline', 'bare'] },
+    variant: { control: 'select', options: ['default', 'primary', 'success', 'ghost', 'outline', 'bare'] },
     size: { control: 'select', options: ['xs', 'sm', 'md', 'lg'] },
   },
   args: { variant: 'primary', size: 'md', block: false, square: false },
@@ -17,6 +17,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {};
 export const Default: Story = { args: { variant: 'default' } };
+export const Success: Story = { args: { variant: 'success' } };
 export const Ghost: Story = { args: { variant: 'ghost' } };
 export const Outline: Story = { args: { variant: 'outline' } };
 /** Element only, without the button look – the base for card, menu row and text link. */
