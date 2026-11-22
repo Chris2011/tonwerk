@@ -26,6 +26,9 @@ export interface Pitch {
  * Returns a detector for blocks of `windowSize` samples. The period search covers up to
  * `sampleRate / minFrequency` samples; the rest of the window is the integration length.
  */
+/** How much deeper the dip at twice the period must be to count as the true period (see the octave check). */
+const OCTAVE_GAIN = 0.02;
+
 export function createPitchDetector(windowSize: number, sampleRate: number, options: PitchOptions = {}) {
   const { minFrequency = 30, maxFrequency = 2000, threshold = 0.15 } = options;
   const tauMin = Math.max(2, Math.floor(sampleRate / maxFrequency));
@@ -44,6 +47,19 @@ export function createPitchDetector(windowSize: number, sampleRate: number, opti
   const xRe = new Float64Array(fftSize);
   const xIm = new Float64Array(fftSize);
   const energy = new Float64Array(windowSize + 1);
+
+  /** Parabola through the three points around a dip: its sub-sample position and its depth. */
+  const valley = (t: number) => {
+    const a = cmndf[t - 1]!;
+    const b = cmndf[t]!;
+    const c = t < tauMax ? cmndf[t + 1]! : b;
+    const curvature = a + c - 2 * b;
+    if (curvature <= 0) {
+      return { shift: 0, depth: b };
+    }
+    const shift = (a - c) / (2 * curvature);
+    return { shift, depth: Math.max(0, b - (curvature * shift * shift) / 2) };
+  };
 
   return function detect(samples: ArrayLike<number>): Pitch | null {
     if (samples.length < windowSize) {
@@ -105,12 +121,27 @@ export function createPitchDetector(windowSize: number, sampleRate: number, opti
       tau = best;
     }
 
-    // Parabola through the three points around the minimum gives the sub-sample period.
-    const a = cmndf[tau - 1]!;
-    const b = cmndf[tau]!;
-    const c = tau < tauMax ? cmndf[tau + 1]! : b;
-    const curvature = a + c - 2 * b;
-    const shift = curvature > 0 ? (a - c) / (2 * curvature) : 0;
-    return { frequency: sampleRate / (tau + shift), clarity: Math.max(0, Math.min(1, 1 - b)) };
+    // Octave check: with a weak fundamental and weak odd partials (a guitar's low strings through a small
+    // microphone) half the period already dips below the threshold. The true period then dips clearly deeper.
+    // Dips are compared at their interpolated bottom: at short periods the bottom falls between samples.
+    // For a clean tone both dips are near zero, so nothing changes.
+    let dip = valley(tau);
+    for (let doubled = 2 * tau; doubled + 2 <= tauMax; doubled = 2 * tau) {
+      let t = doubled;
+      for (let s = doubled - 2; s <= doubled + 2; s++) {
+        if (cmndf[s]! < cmndf[t]!) {
+          t = s;
+        }
+      }
+      const next = valley(t);
+      if (dip.depth - next.depth > OCTAVE_GAIN && next.depth < dip.depth / 2) {
+        tau = t;
+        dip = next;
+      } else {
+        break;
+      }
+    }
+
+    return { frequency: sampleRate / (tau + dip.shift), clarity: Math.max(0, Math.min(1, 1 - dip.depth)) };
   };
 }

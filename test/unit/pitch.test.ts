@@ -5,7 +5,7 @@ import { PitchAnalysis } from '@/analysis/pitchAnalysis';
 import { PitchTracker, type PitchEstimate } from '@/analysis/pitchTracker';
 import { AudioEngine } from '@/audio/audioEngine';
 import { centsBetween, midiToFrequency } from '@/theory/notes';
-import { pluckedString, SAMPLE_RATE, sine, whiteNoise } from '../fixtures/signals';
+import { pluckedString, SAMPLE_RATE, sine, weakFundamental, whiteNoise } from '../fixtures/signals';
 
 const WINDOW = 4096; // the worklet's window: room for a period of 30 Hz
 const detect = createPitchDetector(WINDOW, SAMPLE_RATE);
@@ -32,6 +32,16 @@ describe('pitch detection (YIN)', () => {
       for (const d of DETUNE) {
         const f = note * 2 ** (d / 1200);
         const pitch = detect(pluckedString(f, WINDOW, { seed: Math.round(f) }))!;
+        expect(Math.abs(centsBetween(pitch.frequency, f)), `${f.toFixed(2)} Hz`).toBeLessThan(1);
+      }
+    }
+  });
+
+  it('does not jump an octave up when the fundamental is almost missing (low strings, small microphones)', () => {
+    for (const note of NOTES) {
+      for (const d of DETUNE) {
+        const f = note * 2 ** (d / 1200);
+        const pitch = detect(weakFundamental(f, WINDOW))!;
         expect(Math.abs(centsBetween(pitch.frequency, f)), `${f.toFixed(2)} Hz`).toBeLessThan(1);
       }
     }

@@ -40,3 +40,14 @@ export function whiteNoise(length: number, amplitude = 0.3, seed = 7): Float32Ar
   const rnd = random(seed);
   return Float32Array.from({ length }, () => 2 * amplitude * rnd());
 }
+
+/**
+ * A low string as a phone or a SoundFont records it: almost no fundamental, weak odd partials, a strong
+ * octave. Half the period then looks periodic too – the classic octave error of pitch detectors.
+ */
+export function weakFundamental(frequency: number, length: number): Float32Array {
+  const amplitudes = [0.05, 1, 0.2, 0.35, 0.1, 0.15];
+  return Float32Array.from({ length }, (_, i) =>
+    amplitudes.reduce((v, a, k) => v + 0.25 * a * Math.sin(k + 2 * Math.PI * (k + 1) * frequency * (i / SAMPLE_RATE)), 0),
+  );
+}
