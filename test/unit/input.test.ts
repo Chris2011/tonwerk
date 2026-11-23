@@ -167,7 +167,12 @@ describe('input service', () => {
     // Measuring needs the microphone too; reading the stored value does not.
     await expect(denied.latency.measure()).rejects.toMatchObject({ code: 'input.notPermitted' });
     expect(denied.latency.ms()).toBe(42);
-    expect(getService('input', { ...manifest, permissions: ['audio-input'] })).toBe(service);
+    const allowed = getService('input', { ...manifest, permissions: ['audio-input'] });
+    expect(allowed.input).toBe(service.input);
+    expect(allowed.latency).toBe(service.latency);
+    // MIDI is a permission of its own.
+    await expect(allowed.midi.connect()).rejects.toMatchObject({ code: 'input.midiNotPermitted' });
+    expect(getService('input', { ...manifest, permissions: ['midi'] }).midi).toBe(service.midi);
   });
 });
 

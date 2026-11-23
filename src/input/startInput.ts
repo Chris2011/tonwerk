@@ -3,8 +3,10 @@ import type { AudioEngine } from '@/audio/audioEngine';
 import { registerSettingsSection } from '@/settings/settingsSections';
 import { provideService } from '@/plugin-host/serviceRegistry';
 import { AppError } from '@/shared/errors';
+import { toDisposable } from '@/shared/events';
 import { AudioInput, type MicrophoneInput } from './audioInput';
 import { probeLatency } from './latencyProbe';
+import { MidiInput, type MidiInputApi } from './midiInput';
 // Vite query import (the bundled worklet's URL); the linter cannot resolve it.
 // oxlint-disable-next-line import/default
 import recorderUrl from './recorder.worklet.ts?worker&url';
@@ -16,6 +18,8 @@ export interface InputService {
   /** A meter on any node, e.g. the input's `source`; dispose it when done. */
   createLevelMeter(source: AudioNode): LevelMeter;
   measureLevel: typeof measureLevel;
+  /** MIDI keyboards and pads (Web MIDI; not in Safari/iPad – offer the on-screen keyboard there). */
+  midi: MidiInputApi;
   /** Round trip speaker → microphone, for judging timing fairly. */
   latency: {
     /** Measures it now (call from a click) and keeps the result. Throws `input.latencyNotHeard`. */
@@ -26,6 +30,7 @@ export interface InputService {
 }
 
 export type { AcquireOptions, InputChannel, InputDevice, InputHandle, InputPermission, MicrophoneInput } from './audioInput';
+export type { MidiDevice, MidiInputApi, NoteEvent } from './midiInput';
 export type { Level } from './levelMeter';
 
 declare module '@/plugin-api' {
@@ -42,15 +47,17 @@ export interface LatencyStore {
 
 /**
  * Offers microphone/line-in as a service; nothing opens until a plugin calls `acquire()`. Only plugins with
- * `permissions: ['audio-input']` in their manifest may open it; the others get an input that refuses. Adds the
- * latency measurement to the settings page.
+ * `permissions: ['audio-input']` in their manifest may open it, only plugins with `'midi'` may connect MIDI; the others
+ * get a view that refuses. Adds the latency measurement to the settings page.
  */
 export function startInput(engine: AudioEngine, latencyStore: LatencyStore): InputService {
   const input = new AudioInput(engine);
+  const midi = new MidiInput();
   const service: InputService = {
     input,
     createLevelMeter: (source) => new LevelMeter(engine.context, source),
     measureLevel,
+    midi,
     latency: {
       measure: async () => {
         const ms = await probeLatency(engine, input, recorderUrl);
@@ -60,22 +67,34 @@ export function startInput(engine: AudioEngine, latencyStore: LatencyStore): Inp
       ms: () => latencyStore.get(),
     },
   };
-  const refuse = (plugin: { id: string }) =>
-    Promise.reject(new AppError('input.notPermitted', 'The plugin did not ask for the microphone', { id: plugin.id }));
+  const refuse = (code: string, plugin: { id: string }) =>
+    Promise.reject(new AppError(code, 'The plugin did not ask for this input', { id: plugin.id }));
   provideService('input', service, {
-    forPlugin: (plugin) =>
-      plugin.permissions?.includes('audio-input')
-        ? service
-        : {
-            ...service,
-            input: {
+    forPlugin: (plugin) => {
+      const may = (permission: 'audio-input' | 'midi') => plugin.permissions?.includes(permission) ?? false;
+      return {
+        ...service,
+        input: may('audio-input')
+          ? input
+          : {
               permission: () => input.permission(),
               listDevices: () => input.listDevices(),
               onDevicesChanged: (listener) => input.onDevicesChanged(listener),
-              acquire: () => refuse(plugin),
+              acquire: () => refuse('input.notPermitted', plugin),
             },
-            latency: { measure: () => refuse(plugin), ms: service.latency.ms },
-          },
+        latency: may('audio-input') ? service.latency : { measure: () => refuse('input.notPermitted', plugin), ms: service.latency.ms },
+        midi: may('midi')
+          ? midi
+          : {
+              supported: () => midi.supported(),
+              connect: () => refuse('input.midiNotPermitted', plugin),
+              devices: () => [],
+              // No permission, no notes.
+              onNote: () => toDisposable(() => undefined),
+              onDevicesChanged: (listener) => midi.onDevicesChanged(listener),
+            },
+      };
+    },
   });
   registerSettingsSection({ id: 'input.latency', order: 50, component: defineAsyncComponent(() => import('./LatencySetting.vue')) });
   return service;

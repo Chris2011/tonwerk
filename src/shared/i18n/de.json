@@ -127,7 +127,11 @@
       "unsupported": "Dieser Browser gibt hier keinen Mikrofonzugriff. Öffne Tonwerk über https in einem aktuellen Browser.",
       "failed": "Das Mikrofon konnte nicht geöffnet werden ({detail}).",
       "notPermitted": "Das Plugin „{id}“ hat nicht nach dem Mikrofon gefragt und darf es deshalb nicht nutzen.",
-      "latencyNotHeard": "Das Mikrofon hat die Klicks nicht gehört. Mach die Lautsprecher lauter, nimm Kopfhörer ab und versuch es noch einmal."
+      "latencyNotHeard": "Das Mikrofon hat die Klicks nicht gehört. Mach die Lautsprecher lauter, nimm Kopfhörer ab und versuch es noch einmal.",
+      "midiNotPermitted": "Das Plugin „{id}“ hat nicht nach MIDI gefragt und darf es deshalb nicht nutzen.",
+      "midiUnsupported": "Dieser Browser kann kein MIDI (Safari und iPad nicht). Nimm die Bildschirm-Tastatur oder Chrome bzw. Edge am Computer.",
+      "midiDenied": "Tonwerk darf MIDI nicht nutzen. Erlaube es in den Website-Einstellungen des Browsers und versuch es noch einmal.",
+      "midiFailed": "MIDI konnte nicht geöffnet werden ({detail})."
     }
   },
   "plugins": {

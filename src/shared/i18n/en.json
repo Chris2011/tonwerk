@@ -127,7 +127,11 @@
       "unsupported": "This browser gives no microphone access here. Open Tonwerk over https in a current browser.",
       "failed": "The microphone could not be opened ({detail}).",
       "notPermitted": "The plugin “{id}” did not ask for the microphone, so it may not use it.",
-      "latencyNotHeard": "The microphone did not hear the clicks. Turn the speakers up, take off headphones and try again."
+      "latencyNotHeard": "The microphone did not hear the clicks. Turn the speakers up, take off headphones and try again.",
+      "midiNotPermitted": "The plugin “{id}” did not ask for MIDI, so it may not use it.",
+      "midiUnsupported": "This browser has no MIDI (Safari and iPad do not). Use the on-screen keyboard, or Chrome or Edge on a computer.",
+      "midiDenied": "Tonwerk may not use MIDI. Allow it in the browser’s site settings and try again.",
+      "midiFailed": "MIDI could not be opened ({detail})."
     }
   },
   "plugins": {
