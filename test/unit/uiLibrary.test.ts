@@ -54,7 +54,9 @@ describe('UI library usage', () => {
         // plain words such as emit('select') are not classes.
         const classTokens = [...text.matchAll(/:?class="([^"]*)"|'([\w-]*-[\w-]*)'/g)]
           .map((m) => (m[1] ?? m[2])!.replace(/['{}:,?]/g, ' '))
-          .join(' ');
+          .join(' ')
+          // Tailwind utilities that share a name with a daisyUI component class.
+          .replace(/(^|\s)select-(none|text|all|auto)(?=\s|$)/g, ' ');
         const problems = BASES.filter((b) => b.file !== file)
           .filter((b) => new RegExp(`(^|\\s)${b.cls}(-[\\w-]+)?(\\s|$)`).test(classTokens) || (b.element && text.includes(`<${b.element}`)))
           .map((b) => `${file} uses "${b.cls}" – use ${b.file.replace('.vue', '')}`);

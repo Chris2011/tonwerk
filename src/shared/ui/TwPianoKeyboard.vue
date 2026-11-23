@@ -1,0 +1,108 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import TwButton from './TwButton.vue';
+import { BLACK_WIDTH, pianoKeys } from './pianoKeys';
+
+/**
+ * On-screen piano keyboard: every key is a real button (touch with several fingers, mouse, keyboard with
+ * Space/Enter). It only reports presses – what sounds is up to the caller. `pressed` lights keys that sound,
+ * `marked` keys to play (e.g. the next note of a lesson).
+ */
+const {
+  from = 60,
+  to = 72,
+  pressed = [],
+  marked = [],
+  labels = 'c',
+  label,
+} = defineProps<{
+  /** Lowest and highest MIDI note. */
+  from?: number;
+  to?: number;
+  pressed?: readonly number[];
+  marked?: readonly number[];
+  /** Note names on the keys: none, only the Cs, or every white key. */
+  labels?: 'none' | 'c' | 'white';
+  /** Accessible name of the keyboard. */
+  label: string;
+}>();
+const emit = defineEmits<{ noteOn: [midi: number]; noteOff: [midi: number] }>();
+
+const layout = computed(() => pianoKeys(from, to));
+const width = (x: number) => `${(x / layout.value.whiteCount) * 100}%`;
+
+/** Look per colour and state, full class names. */
+const LOOKS = {
+  'white-idle': 'bg-base-100 text-base-content',
+  'white-marked': 'bg-accent text-accent-content',
+  'white-pressed': 'bg-primary text-primary-content',
+  'black-idle': 'bg-neutral text-neutral-content',
+  'black-marked': 'bg-accent text-accent-content',
+  'black-pressed': 'bg-primary text-primary-content',
+} as const;
+/** Shape and stacking per kind of key; widths in white-key units. */
+const KINDS = { white: { class: 'h-full', width: 1 }, black: { class: 'z-10 h-[60%]', width: BLACK_WIDTH } } as const;
+const stateOf = (midi: number) => {
+  if (pressed.includes(midi)) {
+    return 'pressed';
+  }
+  return marked.includes(midi) ? 'marked' : 'idle';
+};
+const look = (midi: number, kind: 'white' | 'black') => LOOKS[`${kind}-${stateOf(midi)}`];
+// Names only ever on white keys (black keys are too narrow).
+const LABELS = {
+  none: () => false,
+  c: (name: string) => /^C\d/.test(name),
+  white: (name: string) => !name.includes('#'),
+} as const;
+
+const down = new Set<number>();
+function press(midi: number): void {
+  if (!down.has(midi)) {
+    down.add(midi);
+    emit('noteOn', midi);
+  }
+}
+function release(midi: number): void {
+  if (down.delete(midi)) {
+    emit('noteOff', midi);
+  }
+}
+/** Space and Enter play the focused key, like a tap. */
+const isPlayKey = (event: KeyboardEvent) => event.key === ' ' || event.key === 'Enter';
+function keyDown(event: KeyboardEvent, midi: number): void {
+  if (isPlayKey(event) && !event.repeat) {
+    event.preventDefault();
+    press(midi);
+  }
+}
+function keyUp(event: KeyboardEvent, midi: number): void {
+  if (isPlayKey(event)) {
+    release(midi);
+  }
+}
+</script>
+
+<template>
+  <div role="group" :aria-label="label" class="relative h-40 w-full touch-none select-none" data-testid="piano">
+    <TwButton
+      v-for="key in layout.keys"
+      :key="key.midi"
+      variant="bare"
+      class="absolute top-0 flex items-end justify-center rounded-b-md border border-base-content/30 pb-2 text-xs font-medium transition-colors"
+      :class="[look(key.midi, key.kind), KINDS[key.kind].class]"
+      :style="{ left: width(key.x), width: width(KINDS[key.kind].width) }"
+      :aria-label="key.name"
+      :aria-pressed="pressed.includes(key.midi)"
+      :data-midi="key.midi"
+      @pointerdown.prevent="press(key.midi)"
+      @pointerup="release(key.midi)"
+      @pointerleave="release(key.midi)"
+      @pointercancel="release(key.midi)"
+      @keydown="(e: KeyboardEvent) => keyDown(e, key.midi)"
+      @keyup="(e: KeyboardEvent) => keyUp(e, key.midi)"
+    >
+      <span v-if="LABELS[labels](key.name)" aria-hidden="true">{{ key.name }}</span>
+    </TwButton>
+  </div>
+</template>
