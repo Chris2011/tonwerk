@@ -65,7 +65,8 @@
     "openPlugins": "Plugins öffnen",
     "pluginsSetEnabled": "Plugin ein- oder ausschalten",
     "pluginsSetPackageEnabled": "Paket ein- oder ausschalten",
-    "help": "Hilfe zeigen"
+    "help": "Hilfe zeigen",
+    "measureLatency": "Audio-Latenz messen"
   },
   "categories": {
     "app": "App",
@@ -125,7 +126,8 @@
       "busy": "Das Mikrofon wird von einer anderen App benutzt. Schließ sie und versuch es noch einmal.",
       "unsupported": "Dieser Browser gibt hier keinen Mikrofonzugriff. Öffne Tonwerk über https in einem aktuellen Browser.",
       "failed": "Das Mikrofon konnte nicht geöffnet werden ({detail}).",
-      "notPermitted": "Das Plugin „{id}“ hat nicht nach dem Mikrofon gefragt und darf es deshalb nicht nutzen."
+      "notPermitted": "Das Plugin „{id}“ hat nicht nach dem Mikrofon gefragt und darf es deshalb nicht nutzen.",
+      "latencyNotHeard": "Das Mikrofon hat die Klicks nicht gehört. Mach die Lautsprecher lauter, nimm Kopfhörer ab und versuch es noch einmal."
     }
   },
   "plugins": {
@@ -194,5 +196,17 @@
     "startTour": "Rundgang starten",
     "noTour": "Für diese Seite gibt es keinen Rundgang.",
     "shortcuts": "Tastenkürzel"
+  },
+  "latency": {
+    "label": "Verzögerung",
+    "text": "Lautsprecher an, Kopfhörer ab, leiser Raum: Tonwerk spielt ein paar Klicks und misst, wie lange sie bis zum Mikrofon brauchen. Beim Mitspielen wird damit dein Timing fair bewertet.",
+    "measure": "Messen",
+    "measuring": "Hört zu…",
+    "none": "Noch nicht gemessen",
+    "value": "{ms} ms",
+    "term": {
+      "title": "Latenz",
+      "text": "Die kurze Verzögerung zwischen einem Ton und dem Moment, in dem die App ihn hört – über Lautsprecher, Luft und Mikrofon."
+    }
   }
 }

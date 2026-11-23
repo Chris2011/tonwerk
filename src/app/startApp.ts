@@ -3,6 +3,7 @@ import { createApp, ref, type Component } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import { startAnalysis } from '@/analysis/startAnalysis';
 import { startAudio } from '@/audio/startAudio';
+import { registerInputCommands } from '@/input/inputCommands';
 import { startInput } from '@/input/startInput';
 import { createCommandRunner } from '@/commands/commandRunner';
 import { installKeybindings } from '@/commands/keybindings';
@@ -43,9 +44,9 @@ export async function startApp(options: StartOptions): Promise<Services> {
 
   startTheory();
   const audio = startAudio();
-  startInput(audio.engine);
   startAnalysis(audio.engine);
   const settings = await startSettings(db);
+  const input = startInput(audio.engine, { get: () => settings.latencyMs, set: (ms) => (settings.latencyMs = ms) });
   const { project, history } = startProject();
   const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
   const paletteOpen = ref(false);
@@ -55,6 +56,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   registerProjectCommands(commands, project, history);
   registerPaletteCommands(commands, paletteOpen);
   registerHelpCommands(commands, helpOpen);
+  registerInputCommands(commands, input);
   registerHomeCommands(commands, router);
   registerSettingsCommands(commands, router, settings);
 

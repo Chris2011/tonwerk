@@ -8,6 +8,8 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-23: Plugins and commands: timing is judged against the measured latency from the `input` service.
+
 - 2026-11-23: Plugins and commands: tours as data through the `tours` service; service views get the plugin's tracker so registrations through services are withdrawn too.
 
 - 2026-11-23: UI and styling: `TwRange` (slider) – needed for the metronome tempo.

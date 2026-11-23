@@ -773,7 +773,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
   beat lights in time with the audio clock, commands for the palette; choices in plugin storage
 - [x] Tour framework (core `tours/`, service): steps as data, coach marks the first time an area opens,
   "?" shows a help overlay; plugins bring their own tours
-- [ ] Latency calibration (`input/`): click from the speaker → microphone, round trip measured and stored
+- [x] Latency calibration (`input/`): click from the speaker → microphone, round trip measured and stored
 - [ ] `analysis/`: chroma worklet and recognition of single chords (for "E minor recognised")
 - [ ] `input/`: Web MIDI input (where available) and an on-screen keyboard component
 - [ ] Plugin `onboarding`: the 8 steps of 7.2 (welcome, experience → mode, instrument → packages, connect +
@@ -792,6 +792,11 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-23 – **Latency calibration:** 8 clicks 0.6 s apart through the speaker, the raw microphone recorded by a
+  worklet that stamps each block with its audio frame; each click found by normalised cross-correlation (the earliest
+  lag close to the best, each window ends before the next click), median of the clear matches; fewer than half heard
+  → `input.latencyNotHeard`. Service `input.latency.measure()/ms()`, value in the settings, command
+  `input.measureLatency`, section on the settings page. Browser test: an 80 ms loopback measures 79–84 ms.
 - 2026-11-23 – **Tours and help:** core `tours/` (service `tours`): a tour is data (steps with a `data-tour`
   target, i18n title and text, optional page); it starts by itself on the page's first visit, "seen" is kept in
   the settings; coach marks light the target and dim the rest without blocking the page, Escape/Skip ends them.

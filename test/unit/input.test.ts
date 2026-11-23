@@ -159,10 +159,14 @@ describe('AudioInput channels and devices', () => {
 describe('input service', () => {
   it('lets only plugins with the audio-input permission open the microphone', async () => {
     const { engine } = fakeAudio();
-    const service = startInput(engine);
+    let stored: number | null = 42;
+    const service = startInput(engine, { get: () => stored, set: (ms) => (stored = ms) });
     const manifest = { id: 'quiet', name: 'quiet', version: '1.0.0', apiVersion: 1 };
     const denied = getService('input', manifest);
     await expect(denied.input.acquire()).rejects.toMatchObject({ code: 'input.notPermitted', params: { id: 'quiet' } });
+    // Measuring needs the microphone too; reading the stored value does not.
+    await expect(denied.latency.measure()).rejects.toMatchObject({ code: 'input.notPermitted' });
+    expect(denied.latency.ms()).toBe(42);
     expect(getService('input', { ...manifest, permissions: ['audio-input'] })).toBe(service);
   });
 });

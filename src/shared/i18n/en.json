@@ -65,7 +65,8 @@
     "openPlugins": "Open plugins",
     "pluginsSetEnabled": "Turn plugin on or off",
     "pluginsSetPackageEnabled": "Turn package on or off",
-    "help": "Show help"
+    "help": "Show help",
+    "measureLatency": "Measure audio latency"
   },
   "categories": {
     "app": "App",
@@ -125,7 +126,8 @@
       "busy": "The microphone is used by another app. Close it and try again.",
       "unsupported": "This browser gives no microphone access here. Open Tonwerk over https in a current browser.",
       "failed": "The microphone could not be opened ({detail}).",
-      "notPermitted": "The plugin “{id}” did not ask for the microphone, so it may not use it."
+      "notPermitted": "The plugin “{id}” did not ask for the microphone, so it may not use it.",
+      "latencyNotHeard": "The microphone did not hear the clicks. Turn the speakers up, take off headphones and try again."
     }
   },
   "plugins": {
@@ -194,5 +196,17 @@
     "startTour": "Start the tour",
     "noTour": "There is no tour for this page.",
     "shortcuts": "Keyboard shortcuts"
+  },
+  "latency": {
+    "label": "Delay",
+    "text": "Speakers on, headphones off, quiet room: Tonwerk plays a few clicks and measures how long they take to reach the microphone. Play-along uses it to judge your timing fairly.",
+    "measure": "Measure",
+    "measuring": "Listening…",
+    "none": "Not measured yet",
+    "value": "{ms} ms",
+    "term": {
+      "title": "Latency",
+      "text": "The short delay between a sound and the moment the app hears it – through speakers, air and microphone."
+    }
   }
 }
