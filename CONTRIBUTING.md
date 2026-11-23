@@ -49,7 +49,7 @@ src/
 ├─ help/           help dialog ("?"): the page's tour and the keyboard shortcuts
 ├─ glossary/       glossary registry and GlossaryTerm
 ├─ audio/          one AudioContext (created on first use), master bus, transport, metronome click (service `audio`)
-├─ analysis/       pitch detection (YIN with FFT) in an audio worklet, smoothing (service `analysis`)
+├─ analysis/       pitch detection (YIN with FFT) and chroma/chord recognition in audio worklets (service `analysis`)
 ├─ input/          microphone/line-in: devices, permission, one shared raw stream, level meter, latency measurement (service `input`)
 ├─ theory/         music theory as pure functions: notes, frequencies, cents, tunings (service `theory`)
 ├─ shared/         generic code only: errors, events, contributions, i18n/, storage/db.ts, ui/ (Tw* library)

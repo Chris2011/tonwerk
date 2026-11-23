@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createFft } from '@/analysis/fft';
 import { createPitchDetector } from '@/analysis/pitch';
-import { PitchAnalysis } from '@/analysis/pitchAnalysis';
+import { SharedWorklet } from '@/analysis/sharedWorklet';
 import { PitchTracker, type PitchEstimate } from '@/analysis/pitchTracker';
 import { AudioEngine } from '@/audio/audioEngine';
 import { centsBetween, midiToFrequency } from '@/theory/notes';
@@ -105,7 +105,7 @@ describe('FFT', () => {
   });
 });
 
-describe('PitchAnalysis', () => {
+describe('SharedWorklet (pitch, chroma …)', () => {
   it('shares one worklet per source and removes it with the last listener', async () => {
     const ports: { onmessage: ((e: MessageEvent) => void) | null }[] = [];
     const ctx = {
@@ -118,7 +118,12 @@ describe('PitchAnalysis', () => {
       ports.push(port);
       return { port, connect: vi.fn((n: unknown) => n), disconnect: vi.fn() } as unknown as AudioWorkletNode;
     });
-    const analysis = new PitchAnalysis(new AudioEngine(() => ctx as unknown as AudioContext), '/pitch.js', createNode);
+    const analysis = new SharedWorklet<PitchEstimate>(
+      new AudioEngine(() => ctx as unknown as AudioContext),
+      '/pitch.js',
+      'tonwerk-pitch',
+      createNode,
+    );
     const source = { connect: vi.fn(), disconnect: vi.fn() } as unknown as AudioNode;
 
     const a: PitchEstimate[] = [];

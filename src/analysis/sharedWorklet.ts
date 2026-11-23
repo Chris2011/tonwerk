@@ -1,35 +1,38 @@
 import type { AudioEngine } from '@/audio/audioEngine';
 import { Emitter, toDisposable, type Disposable } from '@/shared/events';
-import type { PitchEstimate } from './pitchTracker';
 
-export type CreatePitchNode = (context: AudioContext) => AudioWorkletNode;
+export type CreateWorkletNode = (context: AudioContext) => AudioWorkletNode;
 
-interface Shared {
+interface Shared<T> {
   node: AudioWorkletNode;
-  estimates: Emitter<PitchEstimate>;
+  results: Emitter<T>;
   users: number;
 }
 
 /**
- * Pitch estimates for any source node, computed in an audio worklet. Everyone listening to the same
- * source shares one worklet (tuner, play-along …); it is removed when the last listener leaves.
+ * An analysis that runs in an audio worklet and posts its results (pitch, chroma …). Everyone listening to the
+ * same source shares one worklet (tuner, play-along …); it is removed when the last listener leaves.
  */
-export class PitchAnalysis {
+export class SharedWorklet<T> {
   private loading?: Promise<void>;
-  private readonly shared = new Map<AudioNode, Shared>();
+  private readonly shared = new Map<AudioNode, Shared<T>>();
+  private readonly createNode: CreateWorkletNode;
 
   constructor(
     private readonly engine: AudioEngine,
     private readonly moduleUrl: string,
-    private readonly createNode: CreatePitchNode = (context) =>
-      new AudioWorkletNode(context, 'tonwerk-pitch', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 }),
-  ) {}
+    processorName: string,
+    createNode?: CreateWorkletNode,
+  ) {
+    this.createNode =
+      createNode ?? ((context) => new AudioWorkletNode(context, processorName, { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 }));
+  }
 
-  /** Calls `onEstimate` about 23 times a second with the raw estimate; dispose to stop. */
-  async listen(source: AudioNode, onEstimate: (estimate: PitchEstimate) => void): Promise<Disposable> {
+  /** Calls `onResult` with every result the worklet posts; dispose to stop. */
+  async listen(source: AudioNode, onResult: (result: T) => void): Promise<Disposable> {
     const entry = this.shared.get(source) ?? (await this.start(source));
     entry.users++;
-    const sub = entry.estimates.on(onEstimate);
+    const sub = entry.results.on(onResult);
     return toDisposable(() => {
       sub.dispose();
       if (--entry.users === 0) {
@@ -41,7 +44,7 @@ export class PitchAnalysis {
     });
   }
 
-  private async start(source: AudioNode): Promise<Shared> {
+  private async start(source: AudioNode): Promise<Shared<T>> {
     const ctx = this.engine.context;
     this.loading ??= ctx.audioWorklet.addModule(this.moduleUrl);
     await this.loading;
@@ -51,14 +54,14 @@ export class PitchAnalysis {
       return existing;
     }
     const node = this.createNode(ctx);
-    const estimates = new Emitter<PitchEstimate>();
-    node.port.onmessage = (event: MessageEvent<PitchEstimate>) => estimates.emit(event.data);
+    const results = new Emitter<T>();
+    node.port.onmessage = (event: MessageEvent<T>) => results.emit(event.data);
     // A silent path to the output keeps the browser rendering the node; nothing becomes audible.
     const mute = ctx.createGain();
     mute.gain.value = 0;
     source.connect(node);
     node.connect(mute).connect(ctx.destination);
-    const entry: Shared = { node, estimates, users: 0 };
+    const entry: Shared<T> = { node, results, users: 0 };
     this.shared.set(source, entry);
     return entry;
   }
