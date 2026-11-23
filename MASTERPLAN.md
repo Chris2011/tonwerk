@@ -772,6 +772,9 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-23 – **Palette for everyone, louder tones:** the "Commands" button (Ctrl+K) shows in simple mode too
+  (only undo/redo stays pro). Reference tones are levelled to the same average loudness (recordings were mixed at
+  about −18 dBFS; now about +10 dB), peaks stay below −3 dBFS with a limiter as a safety net.
 - 2026-11-22 – **Headstocks, round 2 + no jumping:** the bass has all keys in a row (layout `inline`) with
   big open-gear clover keys on a long natural maple head; guitars a dark veneer with binding and tulip machines,
   violin family a scroll with rosewood pegs, ukulele/banjo/mandolin pearl buttons; shadows, gloss, grain,

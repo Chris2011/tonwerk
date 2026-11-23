@@ -1,4 +1,5 @@
 import type { ServiceMap } from '@/plugin-api';
+import { levelGain, PLUCK_PEAK_LIMIT } from './loudness';
 import { renderPluck } from './pluck';
 import { chooseSample, loadSample } from './sampleBank';
 import { voiceOf } from './voices';
@@ -6,11 +7,13 @@ import { voiceOf } from './voices';
 type AudioEngine = ServiceMap['audio']['engine'];
 
 const SAMPLE_SECONDS = 3;
+/** Loudness per decoded recording, measured once. */
+const sampleGains = new WeakMap<AudioBuffer, number>();
 
 /**
  * Plays the string as it sounds on the instrument: a recording of that instrument where there is one,
  * otherwise a computed pluck coloured by the instrument's body. If a recording cannot be loaded (offline),
- * the computed pluck plays instead, so a tap always makes a sound.
+ * the computed pluck plays instead, so a tap always makes a sound. All tones are levelled to the same loudness.
  */
 export async function playReferenceTone(engine: AudioEngine, frequency: number, instrument: string, string = 0): Promise<void> {
   const sample = chooseSample(instrument, frequency);
@@ -25,16 +28,34 @@ export async function playReferenceTone(engine: AudioEngine, frequency: number, 
   playPluck(engine, frequency, instrument, string);
 }
 
+/** Level, then a fast limiter as a safety net (body resonances can add a few dB), then the master bus. */
+function toMaster(engine: AudioEngine, input: AudioNode, gain: number): GainNode {
+  const ctx = engine.context;
+  const level = ctx.createGain();
+  level.gain.value = gain;
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -3;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.1;
+  input.connect(level).connect(limiter).connect(engine.master);
+  return level;
+}
+
 function playSample(engine: AudioEngine, buffer: AudioBuffer, rate: number): void {
   const ctx = engine.context;
   const now = ctx.currentTime;
+  let gain = sampleGains.get(buffer);
+  if (gain === undefined) {
+    gain = levelGain(buffer.getChannelData(0), buffer.sampleRate);
+    sampleGains.set(buffer, gain);
+  }
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   source.playbackRate.value = rate;
-  const fade = ctx.createGain();
-  fade.gain.setValueAtTime(0.9, now);
-  fade.gain.setTargetAtTime(0, now + SAMPLE_SECONDS - 0.5, 0.15);
-  source.connect(fade).connect(engine.master);
+  const level = toMaster(engine, source, gain);
+  level.gain.setTargetAtTime(0, now + SAMPLE_SECONDS - 0.5, 0.15);
   source.start(now);
   source.stop(now + SAMPLE_SECONDS);
 }
@@ -52,8 +73,6 @@ function playPluck(engine: AudioEngine, frequency: number, instrument: string, s
 
   const source = ctx.createBufferSource();
   source.buffer = buffer;
-  const output = ctx.createGain();
-  output.gain.value = 0.7;
   const chain = voice.body.reduce<AudioNode>((previous, resonance) => {
     const filter = ctx.createBiquadFilter();
     filter.type = 'peaking';
@@ -62,6 +81,6 @@ function playPluck(engine: AudioEngine, frequency: number, instrument: string, s
     filter.gain.value = resonance.gain;
     return previous.connect(filter);
   }, source);
-  chain.connect(output).connect(engine.master);
+  toMaster(engine, chain, levelGain(samples, ctx.sampleRate, PLUCK_PEAK_LIMIT));
   source.start();
 }
