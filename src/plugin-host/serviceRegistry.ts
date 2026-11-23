@@ -17,17 +17,21 @@ export interface ServiceMap {}
 
 export type ServiceId = keyof ServiceMap & string;
 
+/** Hands a plugin's registration to the host, which disposes it when the plugin is switched off. */
+export type Track = <D extends Disposable>(disposable: D) => D;
+
 export interface ProvideOptions<K extends ServiceId> {
   /**
-   * The view one plugin gets, e.g. without microphone access when its manifest does not ask for it.
-   * Without it every plugin gets the service itself.
+   * The view one plugin gets, e.g. without microphone access when its manifest does not ask for it, or with
+   * registrations that `track` withdraws when the plugin is switched off. Without it every plugin gets the
+   * service itself.
    */
-  forPlugin?(plugin: PluginManifest): ServiceMap[K];
+  forPlugin?(plugin: PluginManifest, track: Track): ServiceMap[K];
 }
 
 interface Entry {
   service: unknown;
-  forPlugin?(plugin: PluginManifest): unknown;
+  forPlugin?(plugin: PluginManifest, track: Track): unknown;
 }
 
 const services = new Map<string, Entry>();
@@ -45,10 +49,10 @@ export function provideService<K extends ServiceId>(id: K, service: ServiceMap[K
  * The service under `id` – for `plugin`, the view its provider gives that plugin. Throws `service.missing`
  * when nobody provides it (declare a `dependsOn`).
  */
-export function getService<K extends ServiceId>(id: K, plugin?: PluginManifest): ServiceMap[K] {
+export function getService<K extends ServiceId>(id: K, plugin?: PluginManifest, track: Track = (d) => d): ServiceMap[K] {
   const entry = services.get(id);
   if (!entry) {
     throw new AppError('service.missing', `Service "${id}" is not available`, { id });
   }
-  return (plugin && entry.forPlugin ? entry.forPlugin(plugin) : entry.service) as ServiceMap[K];
+  return (plugin && entry.forPlugin ? entry.forPlugin(plugin, track) : entry.service) as ServiceMap[K];
 }

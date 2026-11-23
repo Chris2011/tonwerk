@@ -27,7 +27,9 @@ feature, and the maintainer would have to touch it with every phase.
    service when the plugin is switched off.
 4. One provider per id. `get` throws `service.missing` when nobody provides it; a plugin that needs a
    service from another plugin lists that plugin in `dependsOn`.
-5. Adding a service is additive and does not raise `API_VERSION`. Changing a service's shape is that
+5. A service may give each plugin its own view: `forPlugin(manifest, track)`. With `track` a service's
+   registrations (tours, later panels …) are withdrawn with the plugin, like those through `ctx` itself.
+6. Adding a service is additive and does not raise `API_VERSION`. Changing a service's shape is that
    service's breaking change, not the API's.
 
 ## Consequences

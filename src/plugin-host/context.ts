@@ -129,7 +129,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
       get: () => deps.getProject() as DeepReadonly<Project>,
     },
     services: {
-      get: (id) => getService(id, manifest),
+      get: (id) => getService(id, manifest, track),
       provide: (id, service) => track(provideService(id, service)),
     },
     storage: deps.storageFor(manifest.id),
