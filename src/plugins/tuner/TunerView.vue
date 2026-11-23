@@ -98,7 +98,7 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
         @change="tuner.setCustomString"
       />
 
-      <TwCard class="p-6 text-center transition-shadow" :class="guidance.frame" data-testid="tuner-display">
+      <TwCard class="p-6 text-center transition-shadow" :class="guidance.frame" data-testid="tuner-display" data-tour="tuner-display">
         <TunerHeadstock
           v-if="display === 'headstock'"
           :instrument="instrument"
@@ -159,6 +159,7 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
         :variant="listening ? 'default' : 'primary'"
         :disabled="status === 'starting'"
         data-testid="tuner-toggle"
+        data-tour="tuner-start"
         @click="listening ? tuner.stop() : tuner.start()"
       >
         {{ listening ? t('tuner.stop') : status === 'starting' ? t('tuner.starting') : t('tuner.start') }}

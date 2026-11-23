@@ -126,6 +126,28 @@
       "pro": "Pro",
       "proHint": "More options (choose the string yourself, strobe, concert pitch, input) come with pro mode."
     },
-    "referencePlaying": "Reference tone – measuring paused"
+    "referencePlaying": "Reference tone – measuring paused",
+    "tour": {
+      "instrument": {
+        "title": "Your instrument",
+        "text": "Choose what you play. The strings and their notes change with it."
+      },
+      "strings": {
+        "title": "Hear the right note",
+        "text": "Tap a string to hear how it should sound."
+      },
+      "start": {
+        "title": "Let Tonwerk listen",
+        "text": "Start, allow the microphone, then play one string at a time."
+      },
+      "display": {
+        "title": "Read the display",
+        "text": "Turn the peg until it turns green. The arrow says whether to tune up or down."
+      },
+      "options": {
+        "title": "More options",
+        "text": "The gear holds the view options – pro mode adds more."
+      }
+    }
   }
 }

@@ -19,6 +19,15 @@ test.use({
   },
 });
 
+// The tuner shows its tour on the first visit; these tests skip it (its own test is below).
+test.beforeEach(async ({ page }, info) => {
+  if (info.title.startsWith('tour:')) {
+    return;
+  }
+  await page.goto('/tuner');
+  await page.getByTestId('tour').getByRole('button', { name: 'Skip' }).click();
+});
+
 /** The tuner's options live behind the gear; Escape closes them again. */
 async function options(page: Page, change: () => Promise<void>) {
   await page.getByTestId('tuner-options-open').click();
@@ -217,4 +226,30 @@ test('a tapped reference tone does not move the meter: measuring pauses while it
   await expect(page.getByTestId('tuner-note')).toHaveText('–');
   // After the tone (3 s) and the room's tail the tuner listens again.
   await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
+});
+
+test('tour: the first visit explains the tuner step by step, once; "?" starts it again', async ({ page }) => {
+  await page.goto('/tuner');
+  const tour = page.getByTestId('tour');
+  await expect(tour).toContainText('Step 1 of 5');
+  await expect(tour).toContainText('Your instrument');
+  for (let i = 0; i < 4; i++) {
+    await page.getByTestId('tour-next').click();
+  }
+  await expect(tour).toContainText('Step 5 of 5');
+  await page.getByTestId('tour-next').click(); // "Done"
+  await expect(tour).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByTestId('tuner-toggle')).toBeVisible();
+  await expect(page.getByTestId('tour')).toHaveCount(0); // seen: not again by itself
+
+  await page.keyboard.press('Shift+?');
+  const help = page.getByTestId('help');
+  await expect(help).toBeVisible();
+  await expect(help.getByTestId('help-shortcuts')).toContainText('Ctrl+K');
+  await help.getByTestId('help-tour').click();
+  await expect(page.getByTestId('tour')).toContainText('Step 1 of 5');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('tour')).toHaveCount(0);
 });

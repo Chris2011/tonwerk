@@ -126,6 +126,28 @@
       "pro": "Profi",
       "proHint": "Mehr Einstellungen (Saite selbst wählen, Stroboskop, Kammerton, Eingang) gibt es im Profi-Modus."
     },
-    "referencePlaying": "Referenzton – Messung pausiert"
+    "referencePlaying": "Referenzton – Messung pausiert",
+    "tour": {
+      "instrument": {
+        "title": "Dein Instrument",
+        "text": "Wähle, was du spielst. Die Saiten und ihre Noten passen sich an."
+      },
+      "strings": {
+        "title": "Den richtigen Ton hören",
+        "text": "Tipp eine Saite an, um zu hören, wie sie klingen soll."
+      },
+      "start": {
+        "title": "Tonwerk zuhören lassen",
+        "text": "Starte, erlaube das Mikrofon und spiel dann eine Saite nach der anderen."
+      },
+      "display": {
+        "title": "Die Anzeige lesen",
+        "text": "Dreh am Wirbel, bis es grün wird. Der Pfeil sagt, ob du höher oder tiefer stimmen musst."
+      },
+      "options": {
+        "title": "Mehr Einstellungen",
+        "text": "Hinter dem Zahnrad liegen die Ansichts-Optionen – im Profi-Modus noch mehr."
+      }
+    }
   }
 }

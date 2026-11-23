@@ -116,7 +116,13 @@ const retainer = computed(() => {
 </script>
 
 <template>
-  <div class="flex items-start justify-center gap-1" role="group" :aria-label="t('tuner.strings')" data-testid="tuner-headstock">
+  <div
+    class="flex items-start justify-center gap-1"
+    role="group"
+    :aria-label="t('tuner.strings')"
+    data-testid="tuner-headstock"
+    data-tour="tuner-strings"
+  >
     <template v-for="column in columns" :key="column.side">
       <div :class="SIDES[column.side]" class="flex min-w-14 flex-col">
         <div :style="{ height: `${spacer}px` }" />

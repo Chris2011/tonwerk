@@ -28,6 +28,7 @@ const tunings = computed(() => tuningIds.map((id) => ({ value: id, label: tuning
       :label="t('tuner.instrument')"
       class="w-auto"
       data-testid="tuner-instrument"
+      data-tour="tuner-instrument"
     />
     <TwSelect
       v-if="tunings.length > 1"
@@ -37,6 +38,8 @@ const tunings = computed(() => tuningIds.map((id) => ({ value: id, label: tuning
       class="w-auto"
       data-testid="tuner-tuning"
     />
-    <TwIconButton :label="t('tuner.options.open')" data-testid="tuner-options-open" @click="emit('options')">⚙️</TwIconButton>
+    <TwIconButton :label="t('tuner.options.open')" data-testid="tuner-options-open" data-tour="tuner-options" @click="emit('options')"
+      >⚙️</TwIconButton
+    >
   </div>
 </template>

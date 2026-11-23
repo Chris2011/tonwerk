@@ -771,7 +771,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 ### P2 Wizard + learning game
 - [x] Plugin `metronome-ui`: page + home tile, start/stop, tempo (buttons, slider, tap tempo), beats per bar,
   beat lights in time with the audio clock, commands for the palette; choices in plugin storage
-- [ ] Tour framework (core `tours/`, service): steps as data, coach marks the first time an area opens,
+- [x] Tour framework (core `tours/`, service): steps as data, coach marks the first time an area opens,
   "?" shows a help overlay; plugins bring their own tours
 - [ ] Latency calibration (`input/`): click from the speaker → microphone, round trip measured and stored
 - [ ] `analysis/`: chroma worklet and recognition of single chords (for "E minor recognised")
@@ -792,6 +792,11 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-23 – **Tours and help:** core `tours/` (service `tours`): a tour is data (steps with a `data-tour`
+  target, i18n title and text, optional page); it starts by itself on the page's first visit, "seen" is kept in
+  the settings; coach marks light the target and dim the rest without blocking the page, Escape/Skip ends them.
+  "?" (Shift+?) or the new header button opens the help: the page's tour and all keyboard shortcuts. Service views
+  now get the plugin's tracker (`forPlugin(manifest, track)`), so a plugin's tours vanish with it. First tour: the tuner.
 - 2026-11-23 – **P2 started:** tasks broken down in the status. **Plugin `metronome-ui`:** page and home tile,
   start/stop, tempo 30–250 BPM (buttons, slider, tap tempo from the last taps), beats per bar 2/3/4/6, a light per
   beat lit at the beat's audio time, commands `metronome-ui.open/toggle/setTempo`; tempo and beats kept. New

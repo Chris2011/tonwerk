@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { TUNER_TOUR } from './tunerTour';
 
 /**
  * Tuner for guitar, bass and ukulele (Riffwerk): auto mode finds the string, manual mode plays a reference
@@ -22,6 +23,7 @@ export const tunerPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     ctx.glossary.registerTerm({ id: 'cent', title: 'tuner.terms.cent.title', text: 'tuner.terms.cent.text' });
     ctx.glossary.registerTerm({ id: 'concert-pitch', title: 'tuner.terms.concertPitch.title', text: 'tuner.terms.concertPitch.text' });
+    ctx.services.get('tours').register(TUNER_TOUR);
     ctx.ui.registerRoute({ path: '/tuner', component: () => import('./TunerView.vue'), props: { ctx } });
     ctx.commands.register({ id: 'tuner.open', title: 'tuner.open', category: 'app', run: () => ctx.ui.navigate('/tuner') });
     ctx.ui.registerHomeTile({

@@ -13,7 +13,13 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div role="group" :aria-label="t('tuner.strings')" class="flex flex-wrap justify-center gap-1.5 sm:gap-2" data-testid="tuner-strings">
+  <div
+    role="group"
+    :aria-label="t('tuner.strings')"
+    class="flex flex-wrap justify-center gap-1.5 sm:gap-2"
+    data-testid="tuner-strings"
+    data-tour="tuner-strings"
+  >
     <TwButton
       v-for="(note, index) in notes"
       :key="index"
