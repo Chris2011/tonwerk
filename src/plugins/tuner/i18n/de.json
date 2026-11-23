@@ -125,6 +125,7 @@
       "view": "Ansicht",
       "pro": "Profi",
       "proHint": "Mehr Einstellungen (Saite selbst wählen, Stroboskop, Kammerton, Eingang) gibt es im Profi-Modus."
-    }
+    },
+    "referencePlaying": "Referenzton – Messung pausiert"
   }
 }

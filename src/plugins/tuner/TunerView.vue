@@ -52,6 +52,7 @@ const activeString = computed(() => (activeMode.value === 'manual' ? tuner.selec
 const GUIDANCE = {
   idle: { icon: '', key: '', tone: '', frame: '' },
   waiting: { icon: '', key: 'tuner.play', tone: 'opacity-70', frame: '' },
+  reference: { icon: '🔊', key: 'tuner.referencePlaying', tone: 'opacity-70', frame: '' },
   inTune: { icon: '✓', key: 'tuner.inTune', tone: 'text-success', frame: 'ring-4 ring-success' },
   low: { icon: '↑', key: 'tuner.tuneUp', tone: 'text-warning', frame: '' },
   high: { icon: '↓', key: 'tuner.tuneDown', tone: 'text-warning', frame: '' },
@@ -59,6 +60,9 @@ const GUIDANCE = {
 const state = computed<keyof typeof GUIDANCE>(() => {
   if (!listening.value) {
     return 'idle';
+  }
+  if (tuner.referencePlaying.value) {
+    return 'reference';
   }
   if (!target.value) {
     return 'waiting';

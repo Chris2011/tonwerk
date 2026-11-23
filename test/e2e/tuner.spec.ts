@@ -206,3 +206,15 @@ test('the bass headstock has all keys in one row; the guitar has three a side', 
   await expect(headstock.getByRole('button')).toHaveCount(4);
   expect((await xs()).size).toBe(1); // one column
 });
+
+test('a tapped reference tone does not move the meter: measuring pauses while it sounds', async ({ page }) => {
+  await page.goto('/tuner');
+  await page.getByTestId('tuner-toggle').click();
+  await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
+
+  await page.getByTestId('tuner-strings').getByRole('button', { name: 'Play E4' }).click();
+  await expect(page.getByTestId('tuner-guidance')).toHaveText(/Reference tone – measuring paused/);
+  await expect(page.getByTestId('tuner-note')).toHaveText('–');
+  // After the tone (3 s) and the room's tail the tuner listens again.
+  await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
+});

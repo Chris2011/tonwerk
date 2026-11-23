@@ -1,4 +1,4 @@
-import { tryOnScopeDispose } from '@vueuse/core';
+import { tryOnScopeDispose, useTimeoutFn } from '@vueuse/core';
 import { computed, shallowRef, watch } from 'vue';
 import { AppError, type Disposable, type PluginContext, type ServiceMap } from '@/plugin-api';
 import { persisted } from './persisted';
@@ -15,6 +15,8 @@ export type TunerDisplay = 'buttons' | 'headstock';
 export type TunerMeter = 'needle' | 'strobe';
 /** Estimates in the running line: about 2.7 s at ~23 estimates a second. */
 export const TRACE_LENGTH = 64;
+/** The room still rings a little after the reference tone ends. */
+const REFERENCE_TAIL_S = 0.3;
 /** "mix" or the 0-based input channel as text (select values are text). */
 export type ChannelChoice = 'mix' | `${number}`;
 
@@ -111,6 +113,14 @@ export function useTuner(ctx: PluginContext) {
   const devicesChanged = input.onDevicesChanged(() => void refreshDevices());
 
   let running: Disposable[] = [];
+  let tracker: ReturnType<typeof analysis.createPitchTracker> | undefined;
+
+  // The microphone hears the reference tone from the speaker too: while it sounds, the tuner does not measure.
+  const referencePlaying = shallowRef(false);
+  const referenceMs = shallowRef(0);
+  const { start: endReferenceLater, stop: keepReference } = useTimeoutFn(() => (referencePlaying.value = false), referenceMs, {
+    immediate: false,
+  });
 
   /** Call from a click: browsers start audio and the microphone only after a user gesture. */
   async function start(): Promise<void> {
@@ -124,10 +134,13 @@ export function useTuner(ctx: PluginContext) {
       const mic = await input.acquire({ deviceId: deviceId.value || undefined, channel: toChannel(channel.value) });
       running.push(mic);
       channels.value = Math.max(2, mic.channels);
-      const tracker = analysis.createPitchTracker();
+      tracker = analysis.createPitchTracker();
       running.push(
         await analysis.pitch.listen(mic.source, (estimate) => {
-          frequency.value = tracker.push(estimate);
+          if (referencePlaying.value) {
+            return;
+          }
+          frequency.value = tracker!.push(estimate);
           trace.value = [...trace.value.slice(1 - TRACE_LENGTH), target.value?.cents ?? null];
           if (progress.update(target.value, performance.now())) {
             tuned.value = progress.list();
@@ -161,7 +174,21 @@ export function useTuner(ctx: PluginContext) {
   function playString(index: number): void {
     selectedString.value = index;
     const pitch = theory.midiToFrequency(tuning.value.strings[index]!, a4.value);
-    void audio.engine.resume().then(() => playReferenceTone(audio.engine, pitch, tuning.value.instrument, index));
+    // Pause the measurement right away and forget what was heard, so no trace of the reference stays.
+    keepReference();
+    referencePlaying.value = true;
+    frequency.value = null;
+    tracker?.reset();
+    progress.update(null, performance.now());
+    trace.value = [...trace.value.slice(1 - TRACE_LENGTH), null];
+    void audio.engine
+      .resume()
+      .then(() => playReferenceTone(audio.engine, pitch, tuning.value.instrument, index))
+      .then((seconds) => {
+        referenceMs.value = (seconds + REFERENCE_TAIL_S) * 1000;
+        endReferenceLater();
+      })
+      .catch(() => (referencePlaying.value = false));
   }
 
   tryOnScopeDispose(() => {
@@ -197,6 +224,7 @@ export function useTuner(ctx: PluginContext) {
     start,
     stop,
     playString,
+    referencePlaying,
     setCustomString,
   };
 }

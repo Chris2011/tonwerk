@@ -14,18 +14,20 @@ const sampleGains = new WeakMap<AudioBuffer, number>();
  * Plays the string as it sounds on the instrument: a recording of that instrument where there is one,
  * otherwise a computed pluck coloured by the instrument's body. If a recording cannot be loaded (offline),
  * the computed pluck plays instead, so a tap always makes a sound. All tones are levelled to the same loudness.
+ * Resolves with how long the tone sounds (seconds), so the tuner can stop listening meanwhile.
  */
-export async function playReferenceTone(engine: AudioEngine, frequency: number, instrument: string, string = 0): Promise<void> {
+export async function playReferenceTone(engine: AudioEngine, frequency: number, instrument: string, string = 0): Promise<number> {
   const sample = chooseSample(instrument, frequency);
   if (sample) {
     try {
       playSample(engine, await loadSample(engine.context, sample.url), sample.rate);
-      return;
+      return SAMPLE_SECONDS;
     } catch {
       // fall through to the computed pluck
     }
   }
   playPluck(engine, frequency, instrument, string);
+  return voiceOf(instrument).decay;
 }
 
 /** Level, then a fast limiter as a safety net (body resonances can add a few dB), then the master bus. */
