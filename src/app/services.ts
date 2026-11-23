@@ -7,6 +7,7 @@ import type { PluginHost } from '@/plugin-host/host';
 import type { Project } from '@/project/types';
 import type { Result } from '@/shared/errors';
 import type { TonwerkDb } from '@/shared/storage/db';
+import type { TourRunner } from '@/tours/tours';
 
 /**
  * The running app's services. Kept apart from `startApp` so features can use them without importing
@@ -21,6 +22,10 @@ export interface Services {
   db: TonwerkDb;
   /** Command palette visibility. */
   paletteOpen: Ref<boolean>;
+  /** Help dialog visibility. */
+  helpOpen: Ref<boolean>;
+  /** The running coach-mark tour. */
+  tours: TourRunner;
   /** Runs a command from the UI and shows a toast when it fails. */
   run<R = unknown>(id: string, params?: unknown): Promise<Result<R>>;
 }

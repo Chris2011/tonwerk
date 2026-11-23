@@ -7,6 +7,7 @@ import { startInput } from '@/input/startInput';
 import { createCommandRunner } from '@/commands/commandRunner';
 import { installKeybindings } from '@/commands/keybindings';
 import { CommandRegistry } from '@/commands/registry';
+import { registerHelpCommands } from '@/help/helpCommands';
 import { registerHomeCommands } from '@/home/homeCommands';
 import { registerPaletteCommands } from '@/palette/paletteCommands';
 import type { PluginContext } from '@/plugin-host/context';
@@ -18,6 +19,7 @@ import { registerSettingsCommands } from '@/settings/settingsCommands';
 import { startSettings } from '@/settings/startSettings';
 import { i18n } from '@/shared/i18n/i18n';
 import { startTheory } from '@/theory/startTheory';
+import { startTours } from '@/tours/startTours';
 import { TonwerkDb } from '@/shared/storage/db';
 import { setServices, type Services } from './services';
 
@@ -47,16 +49,30 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const { project, history } = startProject();
   const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
   const paletteOpen = ref(false);
+  const helpOpen = ref(false);
+  const tours = startTours(router, settings);
 
   registerProjectCommands(commands, project, history);
   registerPaletteCommands(commands, paletteOpen);
+  registerHelpCommands(commands, helpOpen);
   registerHomeCommands(commands, router);
   registerSettingsCommands(commands, router, settings);
 
   // Before app.use(router): plugins add routes that the first URL may need.
   const plugins = await startPlugins({ plugins: options.plugins, commands, router, db, settings, getProject: () => project.project });
 
-  const services: Services = { app, router, commands, history, plugins, db, paletteOpen, run: createCommandRunner(commands) };
+  const services: Services = {
+    app,
+    router,
+    commands,
+    history,
+    plugins,
+    db,
+    paletteOpen,
+    helpOpen,
+    tours,
+    run: createCommandRunner(commands),
+  };
   setServices(services);
   app.use(router);
   installKeybindings(commands);

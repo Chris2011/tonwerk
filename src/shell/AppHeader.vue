@@ -36,6 +36,7 @@ const items = computed(() => byOrder(headerItems));
         <div v-if="items.length" class="hidden items-center gap-2 lg:flex">
           <component :is="item.component" v-for="item in items" :key="item.id" v-bind="item.props" />
         </div>
+        <TwIconButton :label="t('help.open')" data-testid="open-help" @click="run('app.help')">?</TwIconButton>
         <ModeSwitch />
         <!-- On phones the theme lives in the settings only, so the header fits 375 px. -->
         <TwIconButton class="hidden sm:inline-flex" :label="t('theme.toggle')" @click="run('app.toggleTheme')">◐</TwIconButton>

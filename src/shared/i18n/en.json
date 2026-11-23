@@ -64,7 +64,8 @@
     "setTheme": "Set appearance",
     "openPlugins": "Open plugins",
     "pluginsSetEnabled": "Turn plugin on or off",
-    "pluginsSetPackageEnabled": "Turn package on or off"
+    "pluginsSetPackageEnabled": "Turn package on or off",
+    "help": "Show help"
   },
   "categories": {
     "app": "App",
@@ -178,5 +179,20 @@
         "text": "Voice: pitch trainer and karaoke."
       }
     }
+  },
+  "tours": {
+    "step": "Step {n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "done": "Done"
+  },
+  "help": {
+    "title": "Help",
+    "open": "Help",
+    "tour": "Tour of this page",
+    "startTour": "Start the tour",
+    "noTour": "There is no tour for this page.",
+    "shortcuts": "Keyboard shortcuts"
   }
 }

@@ -41,6 +41,7 @@ and keeps your data on your own device.
 - **Plugins** – almost everything in Tonwerk is a plugin you can switch on and off on the Plugins page,
   one by one or a whole instrument package (Riffwerk for guitar, bass and ukulele …) at once.
 - **Command list** – press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want to do.
+- **Help and tours** – a short tour the first time you open a page; <kbd>?</kbd> or the ? button shows it again, with all keyboard shortcuts.
 
 **Coming next**
 

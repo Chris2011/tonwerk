@@ -13,7 +13,9 @@ export const useSettings = defineStore('settings', () => {
   const mode = shallowRef<UiMode>('simple');
   const disabledPlugins = ref<string[]>([]);
   const onboardingDone = shallowRef(false);
-  return { theme, mode, disabledPlugins, onboardingDone };
+  /** Tours that ran or were skipped; they do not start by themselves again. */
+  const seenTours = ref<string[]>([]);
+  return { theme, mode, disabledPlugins, onboardingDone, seenTours };
 });
 
 type SettingsStore = ReturnType<typeof useSettings>;
@@ -23,7 +25,7 @@ interface SettingsRepo {
   set(key: string, value: unknown): Promise<void>;
 }
 
-const PERSISTED = ['theme', 'mode', 'disabledPlugins', 'onboardingDone'] as const;
+const PERSISTED = ['theme', 'mode', 'disabledPlugins', 'onboardingDone', 'seenTours'] as const;
 
 /** Loads stored settings into the store and writes every later change back. */
 export async function bindSettings(store: SettingsStore, repo: SettingsRepo): Promise<void> {

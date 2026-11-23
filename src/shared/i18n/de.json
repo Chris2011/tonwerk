@@ -64,7 +64,8 @@
     "setTheme": "Aussehen setzen",
     "openPlugins": "Plugins öffnen",
     "pluginsSetEnabled": "Plugin ein- oder ausschalten",
-    "pluginsSetPackageEnabled": "Paket ein- oder ausschalten"
+    "pluginsSetPackageEnabled": "Paket ein- oder ausschalten",
+    "help": "Hilfe zeigen"
   },
   "categories": {
     "app": "App",
@@ -178,5 +179,20 @@
         "text": "Stimme: Tonhöhen-Training und Karaoke."
       }
     }
+  },
+  "tours": {
+    "step": "Schritt {n} von {total}",
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Überspringen",
+    "done": "Fertig"
+  },
+  "help": {
+    "title": "Hilfe",
+    "open": "Hilfe",
+    "tour": "Rundgang für diese Seite",
+    "startTour": "Rundgang starten",
+    "noTour": "Für diese Seite gibt es keinen Rundgang.",
+    "shortcuts": "Tastenkürzel"
   }
 }
