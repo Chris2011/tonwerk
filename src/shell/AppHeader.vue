@@ -26,13 +26,12 @@ const items = computed(() => byOrder(headerItems));
       <MainNav />
 
       <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
-        <template v-if="settings.mode === 'pro'">
-          <UndoRedoButtons />
-          <TwButton class="hidden md:inline-flex" data-testid="open-palette" @click="run('app.palette')">
-            {{ t('nav.palette') }}
-            <TwShortcut>{{ paletteKey }}</TwShortcut>
-          </TwButton>
-        </template>
+        <UndoRedoButtons v-if="settings.mode === 'pro'" />
+        <!-- The command list is for everyone (Mod+K works in both modes); undo/redo is a pro tool. -->
+        <TwButton class="hidden md:inline-flex" data-testid="open-palette" @click="run('app.palette')">
+          {{ t('nav.palette') }}
+          <TwShortcut>{{ paletteKey }}</TwShortcut>
+        </TwButton>
         <!-- Plugin controls (e.g. the language picker) only from lg up: below, the header would overflow. -->
         <div v-if="items.length" class="hidden items-center gap-2 lg:flex">
           <component :is="item.component" v-for="item in items" :key="item.id" v-bind="item.props" />

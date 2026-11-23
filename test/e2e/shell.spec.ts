@@ -9,9 +9,10 @@ test('home shows the planned areas and explains them', async ({ page }) => {
   await expect(page.getByTestId('toast').first()).toContainText('phase 2');
 });
 
-test('pro mode shows the command palette, which runs plugin commands', async ({ page }) => {
+test('the command palette is there in simple mode too, and runs plugin commands', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('mode-pro').click();
+  await expect(page.getByTestId('mode-simple')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('open-palette')).toBeVisible();
   await page.keyboard.press('Control+K');
   const palette = page.getByTestId('palette');
   await expect(palette).toBeVisible();
