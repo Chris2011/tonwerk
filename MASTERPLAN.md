@@ -775,7 +775,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
   "?" shows a help overlay; plugins bring their own tours
 - [x] Latency calibration (`input/`): click from the speaker → microphone, round trip measured and stored
 - [x] `analysis/`: chroma worklet and recognition of single chords (for "E minor recognised")
-- [ ] `input/`: Web MIDI input (where available) and an on-screen keyboard component
+- [x] `input/`: Web MIDI input (where available) and an on-screen keyboard component
 - [ ] Plugin `onboarding`: the 8 steps of 7.2 (welcome, experience → mode, instrument → packages, connect +
   level test, latency, tune, first success E minor, done), restart from the help menu
 - [ ] Plugin `learn-path` framework: units and exercises as JSON data from the packages, exercise player,
@@ -792,6 +792,11 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-23 – **MIDI + on-screen keyboard:** `input.midi` (Web MIDI: notes of every input in one stream, devices
+  plugged in later included, note-on with velocity 0 counts as off; manifest permission `midi`, errors
+  `input.midiUnsupported/Denied/NotPermitted`). Library control `TwPianoKeyboard`: every key a button (touch, mouse,
+  Space/Enter), `note-on/off` once per press, `pressed` and `marked` keys, note names; geometry in `pianoKeys.ts`.
+  First component test with @vue/test-utils.
 - 2026-11-23 – **Chord recognition:** chroma (FFT magnitudes 70–2000 Hz folded onto 12 pitch classes, Hann window,
   8192 samples, ~12 per second) in a worklet; the best of the 24 major/minor triads by cosine similarity, at least
   0.8 (noise stays ≈ 0.55); `ChordTracker` counts a chord after 3 wins in a row. Triads and names live in `theory/`.

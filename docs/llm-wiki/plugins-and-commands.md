@@ -53,6 +53,7 @@ ctx.commands.register({
 - Pitch: `const { pitch, createPitchTracker } = ctx.services.get('analysis')`; `await pitch.listen(mic.source, (estimate) => tracker.push(estimate))` gives about 23 raw estimates a second; listeners of the same source share one worklet. Smooth with your own `createPitchTracker()` and dispose the subscription when done.
 - Chords: `await analysis.chroma.listen(mic.source, (frame) => tracker.push(analysis.recognizeChord(frame.chroma)))` with `const tracker = analysis.createChordTracker()`; names via `theory.chordName(chord)`. Major and minor triads for now.
 - Audio-thread code (worklets) allocates nothing per block and stays well below the ~2.7 ms of a render quantum: measure it (the YIN difference function needed an FFT, `src/analysis/pitch.ts`). Load worklets with `?worker&url`, so Vite bundles their imports.
+- MIDI: `const { midi } = ctx.services.get('input')`; `midi.supported()` is false in Safari/iPad – offer `TwPianoKeyboard` there; `await midi.connect()` from a click, then `midi.onNote((n) => …)`. Declare `permissions: ['midi']`.
 - Timing: judge a player's timing against `ctx.services.get('input').latency.ms()` (round trip speaker → microphone in ms, null until measured); `latency.measure()` measures it from a click handler.
 - Schedule musical events on the audio clock with `audio.transport.beat.on(({ time }) => …)`, not with timers: the transport announces every beat ahead with its exact time (`src/audio/transport.ts`).
 
