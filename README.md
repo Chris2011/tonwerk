@@ -31,6 +31,7 @@ and keeps your data on your own device.
   step down. The gear holds the options; pro mode adds choosing the string yourself, your own tuning, the
   concert pitch, a strobe view and the input and channel – e.g. input 2 of a USB audio interface. The
   microphone sound stays on your device.
+- **Metronome** – a steady click in any tempo, with tap tempo and lights for each beat.
 - **Start page with tiles** for everything Tonwerk will do, so you always know where to go.
 - **Simple and pro mode** – switch at the top right at any time.
 - **Glossary** – every music word explained in plain language. Tap a word with a dotted underline

@@ -4,7 +4,7 @@ test('home shows the planned areas and explains them', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would you like to do today?');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(7);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(8);
   await page.getByTestId('tile-learn-path.open').click();
   await expect(page.getByTestId('toast').first()).toContainText('phase 2');
 });
@@ -36,7 +36,7 @@ test('plugins have their own page, and switching persists', async ({ page }) => 
   await page.reload();
   await expect(page.getByTestId('plugin-tuner')).toContainText('Turned off');
   await page.goto('/');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(6);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(7);
   await expect(page.getByTestId('tile-tuner.open')).toHaveCount(0);
 });
 
@@ -79,8 +79,8 @@ test('the glossary is a plugin with a tile, a page and a search', async ({ page 
   await page.goto('/');
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
-  // 8 basic terms from the glossary plugin + 2 from the tuner (cent, concert pitch).
-  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(10);
+  // 8 basic terms from the glossary plugin + 2 from the tuner (cent, concert pitch) + 1 from the metronome (BPM).
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(11);
   await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
   await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
   await expect(page.getByTestId('glossary-list')).toContainText('Capo');
@@ -127,4 +127,36 @@ test('first start follows the browser language', async ({ browser }) => {
 test('unknown pages show a friendly fallback', async ({ page }) => {
   await page.goto('/does-not-exist');
   await expect(page.getByRole('link', { name: 'Back to home' })).toBeVisible();
+});
+
+test('the metronome: a tile opens it, the lights follow the click, the tempo is kept', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('tile-metronome-ui.open').click();
+  await expect(page).toHaveURL(/\/metronome-ui$/);
+  await page.getByRole('button', { name: 'Faster' }).click();
+  await expect(page.getByTestId('metronome-bpm')).toHaveText('101');
+  await page.getByTestId('metronome-beats-3').click();
+  await expect(page.getByTestId('metronome-lights').locator('span')).toHaveCount(3);
+
+  await page.getByTestId('metronome-toggle').click();
+  await expect(page.getByTestId('metronome-toggle')).toHaveText('Stop');
+  const lights = page.getByTestId('metronome-lights').locator('[data-on="true"]');
+  await expect(lights).toHaveCount(1);
+  const first = await page
+    .getByTestId('metronome-lights')
+    .locator('span')
+    .evaluateAll((s) => s.findIndex((e) => e.dataset.on === 'true'));
+  await expect
+    .poll(() =>
+      page
+        .getByTestId('metronome-lights')
+        .locator('span')
+        .evaluateAll((s) => s.findIndex((e) => e.dataset.on === 'true')),
+    )
+    .not.toBe(first);
+  await page.getByTestId('metronome-toggle').click();
+  await expect(lights).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByTestId('metronome-bpm')).toHaveText('101');
 });

@@ -166,7 +166,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `glossary` | Basic music terms, glossary page with search, home tile; other plugins add terms | P0 ✅ |
 | `tuner` | Tuner | P1 ✅ |
 | `onboarding` | First-run wizard + tour content | P2 |
-| `metronome-ui` | Metronome panel (the click itself is core) | P2 |
+| `metronome-ui` | Metronome panel (the click itself is core) | P2 ✅ |
 | `tab-player` | alphaTab view, track list, solo/mute/hide, tempo, loop | P3 |
 | `format-guitarpro` | GP3/GP4/GP5/GPX/GP7-8 import (alphaTab), GP7 export | P3 |
 | `format-musicxml` | MusicXML `.musicxml`/`.xml`/`.mxl` import/export | P3 |
@@ -768,10 +768,38 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] Tuner: strobe view (pro mode)
 - [x] Metronome and transport are not reachable from the UI yet → moved to `metronome-ui` in P2 (commands + panel)
 
-### P2 – P12
+### P2 Wizard + learning game
+- [x] Plugin `metronome-ui`: page + home tile, start/stop, tempo (buttons, slider, tap tempo), beats per bar,
+  beat lights in time with the audio clock, commands for the palette; choices in plugin storage
+- [ ] Tour framework (core `tours/`, service): steps as data, coach marks the first time an area opens,
+  "?" shows a help overlay; plugins bring their own tours
+- [ ] Latency calibration (`input/`): click from the speaker → microphone, round trip measured and stored
+- [ ] `analysis/`: chroma worklet and recognition of single chords (for "E minor recognised")
+- [ ] `input/`: Web MIDI input (where available) and an on-screen keyboard component
+- [ ] Plugin `onboarding`: the 8 steps of 7.2 (welcome, experience → mode, instrument → packages, connect +
+  level test, latency, tune, first success E minor, done), restart from the help menu
+- [ ] Plugin `learn-path` framework: units and exercises as JSON data from the packages, exercise player,
+  XP, daily streak, repetition of weak notes
+- [ ] Exercise types: recognise a note (staff), play a note (microphone/MIDI/on-screen keyboard), listen
+  (higher/lower, interval, major/minor), rhythm (tap in time)
+- [ ] First units: piano notes C–G in the treble clef ending in a public-domain song with wait mode;
+  guitar first unit (open strings, first notes)
+- [ ] Plugin `progress`: daily practice goal, progress overview per instrument and path
+- [ ] Acceptance: 7.2 – a new user gets from start to "E minor recognised" without help; 7.5b – unit 1 on
+  MIDI keyboard and on-screen keyboard
+
+### P3 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-23 – **P2 started:** tasks broken down in the status. **Plugin `metronome-ui`:** page and home tile,
+  start/stop, tempo 30–250 BPM (buttons, slider, tap tempo from the last taps), beats per bar 2/3/4/6, a light per
+  beat lit at the beat's audio time, commands `metronome-ui.open/toggle/setTempo`; tempo and beats kept. New
+  library control `TwRange` (TwInput of type range).
+- 2026-11-23 – **Reference tones do not move the meter:** the microphone hears the speaker too, so measuring
+  pauses while a tapped reference sounds (its length + 0.3 s room tail); the smoothing is reset, the display says
+  "Reference tone – measuring paused". Echo cancellation stays off (it bends pitch), subtracting the known tone is
+  not reliable with room and speaker.
 - 2026-11-23 – **Palette for everyone, louder tones:** the "Commands" button (Ctrl+K) shows in simple mode too
   (only undo/redo stays pro). Reference tones are levelled to the same average loudness (recordings were mixed at
   about −18 dBFS; now about +10 dB), peaks stay below −3 dBFS with a limiter as a safety net.

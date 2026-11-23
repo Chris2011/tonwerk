@@ -1,0 +1,36 @@
+{
+  "metronome-ui": {
+    "name": "Metronome",
+    "description": "Keeps the beat while you practise: tempo, beats per bar, tap tempo.",
+    "tile": {
+      "title": "Metronome",
+      "text": "A steady click to practise in time."
+    },
+    "open": "Open metronome",
+    "toggle": "Start or stop the metronome",
+    "setTempo": "Set metronome tempo",
+    "page": {
+      "title": "Metronome",
+      "subtitle": "Set a tempo and play along with the click. The first beat of each bar is higher."
+    },
+    "start": "Start",
+    "stop": "Stop",
+    "slower": "Slower",
+    "faster": "Faster",
+    "tempo": "Tempo",
+    "unit": "beats per minute",
+    "beatsPerBar": "Beats per bar",
+    "tap": "Tap tempo",
+    "terms": {
+      "bpm": {
+        "title": "BPM",
+        "text": "Beats per minute: how fast the music goes. 60 is one beat per second, 120 two."
+      }
+    }
+  },
+  "errors": {
+    "metronome-ui": {
+      "tempo": "The tempo must be between 30 and 250 beats per minute ({bpm})."
+    }
+  }
+}

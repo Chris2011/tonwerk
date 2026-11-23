@@ -1,0 +1,36 @@
+{
+  "metronome-ui": {
+    "name": "Metronom",
+    "description": "Hält beim Üben den Takt: Tempo, Schläge pro Takt, Tempo antippen.",
+    "tile": {
+      "title": "Metronom",
+      "text": "Ein gleichmäßiger Klick, um im Takt zu üben."
+    },
+    "open": "Metronom öffnen",
+    "toggle": "Metronom starten oder stoppen",
+    "setTempo": "Metronom-Tempo setzen",
+    "page": {
+      "title": "Metronom",
+      "subtitle": "Stell ein Tempo ein und spiel zum Klick. Der erste Schlag jedes Takts ist höher."
+    },
+    "start": "Start",
+    "stop": "Stopp",
+    "slower": "Langsamer",
+    "faster": "Schneller",
+    "tempo": "Tempo",
+    "unit": "Schläge pro Minute",
+    "beatsPerBar": "Schläge pro Takt",
+    "tap": "Tempo antippen",
+    "terms": {
+      "bpm": {
+        "title": "BPM",
+        "text": "Schläge pro Minute: wie schnell die Musik ist. 60 ist ein Schlag pro Sekunde, 120 zwei."
+      }
+    }
+  },
+  "errors": {
+    "metronome-ui": {
+      "tempo": "Das Tempo muss zwischen 30 und 250 Schlägen pro Minute liegen ({bpm})."
+    }
+  }
+}
