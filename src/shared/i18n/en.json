@@ -71,7 +71,8 @@
   "categories": {
     "app": "App",
     "edit": "Edit",
-    "project": "Project"
+    "project": "Project",
+    "help": "Help"
   },
   "glossary": {
     "whatIs": "What's this?",
@@ -195,6 +196,7 @@
   },
   "help": {
     "title": "Help",
+    "more": "More help",
     "open": "Help",
     "tour": "Tour of this page",
     "startTour": "Start the tour",

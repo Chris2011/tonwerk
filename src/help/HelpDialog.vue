@@ -9,7 +9,7 @@ import { TwButton, TwDialog, TwIconButton, TwShortcut } from '@/shared/ui';
 import { toursFor, type Tour } from '@/tours/tours';
 
 /** Help for the current page ("?" or the help button): its tour and the keyboard shortcuts. */
-const { commands, helpOpen: open, tours } = useServices();
+const { commands, helpOpen: open, tours, run } = useServices();
 const { t } = useI18n();
 const route = useRoute();
 
@@ -20,6 +20,14 @@ const shortcuts = computed(() =>
     .filter((spec) => spec.keybinding)
     .map((spec) => ({ id: spec.id, title: tr(spec.title), keys: [spec.keybinding!].flat().map((k) => formatKeybinding(k)) })),
 );
+
+/** Commands features file under "help", e.g. a plugin's assistant – the dialog does not know them. */
+const helpCommands = computed(() => commands.list().filter((spec) => spec.category === 'help'));
+
+function runHelp(id: string): void {
+  open.value = false;
+  void run(id);
+}
 
 function startTour(tour: Tour): void {
   open.value = false;
@@ -43,6 +51,15 @@ function startTour(tour: Tour): void {
           </TwButton>
         </div>
         <p v-else class="text-sm opacity-70">{{ t('help.noTour') }}</p>
+      </section>
+
+      <section v-if="helpCommands.length" class="space-y-2">
+        <h3 class="text-sm font-medium opacity-70">{{ t('help.more') }}</h3>
+        <div class="flex flex-wrap gap-2">
+          <TwButton v-for="c in helpCommands" :key="c.id" size="sm" :data-testid="`help-command-${c.id}`" @click="runHelp(c.id)">
+            {{ tr(c.title) }}
+          </TwButton>
+        </div>
       </section>
 
       <section class="space-y-2">
