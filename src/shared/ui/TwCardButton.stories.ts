@@ -20,5 +20,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Button: Story = {};
 export const Muted: Story = { args: { muted: true } };
+/** Something begun and not finished: a bar along the bottom, the same in words in the meta line. */
+export const InProgress: Story = { args: { title: 'Go on', meta: 'Step 3 of 6', progress: 0.5 } };
 /** With `to` the card is a router link. */
 export const Link: Story = { args: { to: '/glossary', meta: '' } };

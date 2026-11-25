@@ -20,6 +20,8 @@ export interface HomeTile {
   order?: number;
   /** Shown only in these modes (default: all). */
   modes?: UiMode[];
+  /** Progress of something begun on this tile, 0 … 1: shown as a bar along the bottom edge. */
+  progress?: number;
   /** Planned feature: shown greyed out with the phase it arrives in. */
   comingSoon?: { phase: string };
   pluginId?: string;
