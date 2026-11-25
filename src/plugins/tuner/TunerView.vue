@@ -10,6 +10,7 @@ import TunerNeedle from './TunerNeedle.vue';
 import TunerOptions from './TunerOptions.vue';
 import TunerStrings from './TunerStrings.vue';
 import TunerStrobe from './TunerStrobe.vue';
+import { useGuidance } from './tunerGuidance';
 import TunerTrace from './TunerTrace.vue';
 import { CUSTOM, TRACE_LENGTH, useTuner } from './useTuner';
 
@@ -47,32 +48,7 @@ const listening = computed(() => status.value === 'listening');
 // Highlight: the detected string in auto mode, the chosen one in manual mode.
 const activeString = computed(() => (activeMode.value === 'manual' ? tuner.selectedString.value : (target.value?.stringIndex ?? null)));
 
-// Words plus an arrow for the direction to turn: too low → tune up, too high → tune down.
-// `frame` rings the display green while the string is in tune.
-const GUIDANCE = {
-  idle: { icon: '', key: '', tone: '', frame: '' },
-  waiting: { icon: '', key: 'tuner.play', tone: 'opacity-70', frame: '' },
-  reference: { icon: '🔊', key: 'tuner.referencePlaying', tone: 'opacity-70', frame: '' },
-  inTune: { icon: '✓', key: 'tuner.inTune', tone: 'text-success', frame: 'ring-4 ring-success' },
-  low: { icon: '↑', key: 'tuner.tuneUp', tone: 'text-warning', frame: '' },
-  high: { icon: '↓', key: 'tuner.tuneDown', tone: 'text-warning', frame: '' },
-} as const;
-const state = computed<keyof typeof GUIDANCE>(() => {
-  if (!listening.value) {
-    return 'idle';
-  }
-  if (tuner.referencePlaying.value) {
-    return 'reference';
-  }
-  if (!target.value) {
-    return 'waiting';
-  }
-  if (target.value.inTune) {
-    return 'inTune';
-  }
-  return target.value.cents < 0 ? 'low' : 'high';
-});
-const guidance = computed(() => GUIDANCE[state.value]);
+const guidance = useGuidance(tuner);
 const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+' : ''}${target.value.cents.toFixed(1)}` : ''));
 </script>
 

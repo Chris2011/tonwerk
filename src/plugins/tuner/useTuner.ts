@@ -50,6 +50,8 @@ export function useTuner(ctx: PluginContext) {
   /** Input device ('' = the browser's default) and channel; pro mode. */
   const deviceId = persisted(store, 'deviceId', '');
   const channel = persisted<ChannelChoice>(store, 'channel', 'mix');
+  /** The stored tuning is in: choose an instrument only after that, or the stored one would win. */
+  const ready = Promise.all([tuningId.loaded, customTunings.loaded]).then(() => undefined);
 
   const devices = shallowRef<InputDevice[]>([]);
   /** Channels of the open device; 2 until one is open, so input 2 of an interface can be chosen up front. */
@@ -196,6 +198,7 @@ export function useTuner(ctx: PluginContext) {
   });
 
   return {
+    ready,
     tuningId,
     tuning,
     standardStrings,
