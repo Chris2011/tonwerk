@@ -18,6 +18,7 @@ Tailwind CSS 4 with **daisyUI 5** (CSS only, no JavaScript) and a small own libr
 | `TwSelect` | dropdown on the native `<select>` for longer or growing lists (languages, tunings …), `v-model`, `label` required |
 | `TwRadio` | the base radio button, `v-model`, `name`, `value` |
 | `TwChoiceCard` | large radio option with title and hint (mode picker), built on `TwRadio` |
+| `TwCheckCard` | large checkbox option with title and hint (several may be chosen), built on `TwInput` |
 | `TwInput` | text fields, `v-model`; `variant="bare"` for a dialog search line |
 | `TwDialog` | modals on native `<dialog>`, `v-model:open` |
 | `TwMenu` / `TwMenuItem` | menus and lists of actions; `TwMenuItem` with `to` is a router link, otherwise a button (`@select`) |
