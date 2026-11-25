@@ -11,7 +11,7 @@
     "setTempo": "Set metronome tempo",
     "page": {
       "title": "Metronome",
-      "subtitle": "Set a tempo and play along with the click. The first beat of each bar is higher."
+      "subtitle": "Set a tempo and play along with the click and the pendulum. The first beat of each bar is higher."
     },
     "start": "Start",
     "stop": "Stop",
@@ -21,10 +21,15 @@
     "unit": "beats per minute",
     "beatsPerBar": "Beats per bar",
     "tap": "Tap tempo",
+    "sound": "Click sound (off = only watch)",
     "terms": {
       "bpm": {
         "title": "BPM",
         "text": "Beats per minute: how fast the music goes. 60 is one beat per second, 120 two."
+      },
+      "tap": {
+        "title": "Tap tempo",
+        "text": "Tap the button in time with a song, four times or more: the metronome takes over its tempo."
       }
     }
   },

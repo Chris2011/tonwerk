@@ -1,5 +1,5 @@
 import { shallowRef, watch } from 'vue';
-import type { Disposable, PluginContext } from '@/plugin-api';
+import { persisted, type Disposable, type PluginContext } from '@/plugin-api';
 import { tapTempo } from './tapTempo';
 
 export const BPM_RANGE = { min: 30, max: 250 } as const;
@@ -7,8 +7,8 @@ export const BEATS = [2, 3, 4, 6] as const;
 
 /**
  * The metronome's state, shared by its page and its commands: tempo, beats per bar, running, the beat that
- * is sounding now. The click itself is the audio service's metronome on the transport. Tempo and beats are
- * kept in the plugin storage.
+ * is sounding now, the click on or off (off = a silent, visual metronome). The click itself is the audio
+ * service's metronome on the transport. The choices are kept in the plugin storage.
  */
 export function createMetronomeController(ctx: PluginContext) {
   const { engine, transport, metronome } = ctx.services.get('audio');
@@ -17,6 +17,8 @@ export function createMetronomeController(ctx: PluginContext) {
   const playing = shallowRef(false);
   /** Beat within the bar that sounds now, −1 while stopped. */
   const beat = shallowRef(-1);
+  /** Click audible; off, only the lights and the pendulum keep time. */
+  const sound = persisted(ctx.storage, 'sound', true);
   let taps: number[] = [];
   const timers = new Set<ReturnType<typeof setTimeout>>();
 
@@ -27,6 +29,12 @@ export function createMetronomeController(ctx: PluginContext) {
     beatsPerBar.value = (BEATS as readonly number[]).includes(n) ? n : 4;
     watch(bpm, (v) => void ctx.storage.set('bpm', v));
     watch(beatsPerBar, (v) => void ctx.storage.set('beatsPerBar', v));
+  });
+
+  watch(sound, (on) => {
+    if (playing.value) {
+      metronome.enabled = on;
+    }
   });
 
   // The transport announces each beat ahead with its audio time: light it exactly when it sounds.
@@ -50,7 +58,7 @@ export function createMetronomeController(ctx: PluginContext) {
     await engine.resume();
     transport.beatsPerBar = beatsPerBar.value;
     transport.setBpm(bpm.value);
-    metronome.enabled = true;
+    metronome.enabled = sound.value;
     playing.value = true;
     transport.start(engine.context.currentTime + 0.05);
   }
@@ -85,6 +93,9 @@ export function createMetronomeController(ctx: PluginContext) {
     }
   }
 
+  /** Beats since the start on the audio clock (fractional), 0 while stopped or before the first beat. */
+  const position = (): number => (playing.value ? Math.max(0, transport.position) : 0);
+
   const disposable: Disposable = {
     dispose() {
       stop();
@@ -97,6 +108,8 @@ export function createMetronomeController(ctx: PluginContext) {
     beatsPerBar,
     playing,
     beat,
+    sound,
+    position,
     start,
     stop,
     toggle: () => (playing.value ? stop() : start()),

@@ -23,8 +23,13 @@ export const metronomePlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     const controller = createMetronomeController(ctx);
     metronome = controller;
-    ctx.ui.registerRoute({ path: '/metronome-ui', component: () => import('./MetronomeView.vue'), props: { metronome: controller } });
+    ctx.ui.registerRoute({
+      path: '/metronome-ui',
+      component: () => import('./MetronomeView.vue'),
+      props: { metronome: controller, settings: ctx.services.get('settings') },
+    });
     ctx.glossary.registerTerm({ id: 'bpm', title: 'metronome-ui.terms.bpm.title', text: 'metronome-ui.terms.bpm.text' });
+    ctx.glossary.registerTerm({ id: 'tap-tempo', title: 'metronome-ui.terms.tap.title', text: 'metronome-ui.terms.tap.text' });
     ctx.commands.register({
       id: 'metronome-ui.open',
       title: 'metronome-ui.open',

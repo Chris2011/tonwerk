@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-test('home shows the planned areas and explains them', async ({ page }) => {
+test('home shows the planned areas, the assistant first, and explains them', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would you like to do today?');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(8);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(9);
+  await expect(page.locator('[data-testid^="tile-"]').first()).toHaveAttribute('data-testid', 'tile-onboarding.start');
   await page.getByTestId('tile-learn-path.open').click();
   await expect(page.getByTestId('toast').first()).toContainText('phase 2');
 });
@@ -36,7 +37,7 @@ test('plugins have their own page, and switching persists', async ({ page }) => 
   await page.reload();
   await expect(page.getByTestId('plugin-tuner')).toContainText('Turned off');
   await page.goto('/');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(7);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(8);
   await expect(page.getByTestId('tile-tuner.open')).toHaveCount(0);
 });
 
@@ -79,8 +80,8 @@ test('the glossary is a plugin with a tile, a page and a search', async ({ page 
   await page.goto('/');
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
-  // 8 basic terms from the glossary plugin + 2 from the tuner (cent, concert pitch) + 1 from the metronome (BPM).
-  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(11);
+  // 17 basic terms from the glossary plugin + 4 from the tuner + 2 from the metronome.
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(23);
   await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
   await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
   await expect(page.getByTestId('glossary-list')).toContainText('Capo');
@@ -135,6 +136,9 @@ test('the metronome: a tile opens it, the lights follow the click, the tempo is 
   await expect(page).toHaveURL(/\/metronome-ui$/);
   await page.getByRole('button', { name: 'Faster' }).click();
   await expect(page.getByTestId('metronome-bpm')).toHaveText('101');
+  // Simple mode: tempo, pendulum and lights only; beats per bar, tap and the silent mode are pro.
+  await expect(page.getByTestId('metronome-pro')).toHaveCount(0);
+  await page.getByTestId('mode-pro').click();
   await page.getByTestId('metronome-beats-3').click();
   await expect(page.getByTestId('metronome-lights').locator('span')).toHaveCount(3);
 
@@ -154,6 +158,11 @@ test('the metronome: a tile opens it, the lights follow the click, the tempo is 
         .evaluateAll((s) => s.findIndex((e) => e.dataset.on === 'true')),
     )
     .not.toBe(first);
+  // The pendulum swings to both sides.
+  const rodAngle = () =>
+    page.getByTestId('metronome-rod').evaluate((rod) => Number(/rotate\((-?[\d.e-]+)deg\)/.exec((rod as SVGElement).style.transform)?.[1]));
+  await expect.poll(rodAngle).toBeGreaterThan(10);
+  await expect.poll(rodAngle).toBeLessThan(-10);
   await page.getByTestId('metronome-toggle').click();
   await expect(lights).toHaveCount(0);
 

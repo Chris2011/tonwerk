@@ -11,7 +11,7 @@
     "setTempo": "Metronom-Tempo setzen",
     "page": {
       "title": "Metronom",
-      "subtitle": "Stell ein Tempo ein und spiel zum Klick. Der erste Schlag jedes Takts ist höher."
+      "subtitle": "Stell ein Tempo ein und spiel zu Klick und Pendel. Der erste Schlag jedes Takts ist höher."
     },
     "start": "Start",
     "stop": "Stopp",
@@ -21,10 +21,15 @@
     "unit": "Schläge pro Minute",
     "beatsPerBar": "Schläge pro Takt",
     "tap": "Tempo antippen",
+    "sound": "Klick hörbar (aus = nur sehen)",
     "terms": {
       "bpm": {
         "title": "BPM",
         "text": "Schläge pro Minute: wie schnell die Musik ist. 60 ist ein Schlag pro Sekunde, 120 zwei."
+      },
+      "tap": {
+        "title": "Tempo antippen",
+        "text": "Tipp mindestens viermal im Takt eines Songs auf den Knopf: Das Metronom übernimmt sein Tempo."
       }
     }
   },

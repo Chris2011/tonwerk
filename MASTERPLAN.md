@@ -792,6 +792,18 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-25 – **Metronome pendulum + modes:** SVG pendulum that passes the middle on each click (angle from
+  `transport.position` on the audio clock, once per frame; the weight slides with the tempo), numbered beat lights.
+  Simple mode: tempo, pendulum, lights, start/stop (4 beats a bar). Pro mode adds beats per bar, tap tempo and
+  "click sound" off for a silent, visual-only metronome (kept in plugin storage). First controller unit test.
+- 2026-11-25 – **Glossary:** jargon in the UI so far explained – glossary plugin: package, mode, major/minor,
+  semitone, octave, beat, bar, MIDI, audio interface; metronome: tap tempo; tuner: strobe, tuning peg (23 terms).
+- 2026-11-25 – **Onboarding, part 1:** plugin `onboarding` with welcome (goals), experience → mode, instrument →
+  packages (chosen ones on, other instrument packages off; nothing chosen = nothing switched), playing hand for
+  guitars, done. No redirect on the first start: a "Start here" tile stays first on the home page until finished;
+  `onboarding.start` (category `help`) shows in the help dialog. Header and step area keep their size, so the buttons
+  never move. `persisted` moved to `src/shared/` and exported from the plugin API; `TwCheckCard`; unused core setting
+  `onboardingDone` removed. Open: connect + level test, latency, tune, first success (E minor).
 - 2026-11-23 – **MIDI + on-screen keyboard:** `input.midi` (Web MIDI: notes of every input in one stream, devices
   plugged in later included, note-on with velocity 0 counts as off; manifest permission `midi`, errors
   `input.midiUnsupported/Denied/NotPermitted`). Library control `TwPianoKeyboard`: every key a button (touch, mouse,
