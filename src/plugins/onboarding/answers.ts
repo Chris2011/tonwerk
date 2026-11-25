@@ -1,0 +1,77 @@
+import type { PackageId, UiMode } from '@/plugin-api';
+
+/** What the assistant asks, in its order. Options are data; texts live under `onboarding.<question>.<option>`. */
+export const GOALS = ['learn', 'songs', 'record', 'beats', 'explore'] as const;
+export const EXPERIENCES = ['new', 'some', 'advanced'] as const;
+export const INSTRUMENTS = ['acoustic', 'electric', 'bass', 'ukulele', 'drums', 'piano', 'voice'] as const;
+export const HANDS = ['right', 'left'] as const;
+
+export type Goal = (typeof GOALS)[number];
+export type Experience = (typeof EXPERIENCES)[number];
+export type Instrument = (typeof INSTRUMENTS)[number];
+export type Hand = (typeof HANDS)[number];
+
+export interface Answers {
+  goals: Goal[];
+  experience: Experience;
+  /** None chosen = no instrument (yet). */
+  instruments: Instrument[];
+  hand: Hand;
+}
+
+export const NO_ANSWERS: Answers = {
+  goals: [],
+  experience: 'new',
+  instruments: [],
+  hand: 'right',
+};
+
+/** Beginners get simple mode, advanced players pro mode. */
+export const MODES: Record<Experience, UiMode> = {
+  new: 'simple',
+  some: 'simple',
+  advanced: 'pro',
+};
+
+const INSTRUMENT_PACKAGES: Record<Instrument, PackageId> = {
+  acoustic: 'riffwerk',
+  electric: 'riffwerk',
+  bass: 'riffwerk',
+  ukulele: 'riffwerk',
+  drums: 'taktwerk',
+  piano: 'tastenwerk',
+  voice: 'stimmwerk',
+};
+const GOAL_PACKAGES: Partial<Record<Goal, PackageId>> = {
+  record: 'studiowerk',
+  beats: 'taktwerk',
+};
+
+/** The packages the answers can switch; the others (notes, code) stay as they are. */
+export const SWITCHED_PACKAGES: readonly PackageId[] = [
+  ...new Set([...Object.values(INSTRUMENT_PACKAGES), ...Object.values(GOAL_PACKAGES)]),
+];
+
+/** Packages that match the answers; empty when nothing points anywhere (then nothing is switched). */
+export function packagesFor(answers: Pick<Answers, 'goals' | 'instruments'>): PackageId[] {
+  const chosen = [...answers.instruments.map((i) => INSTRUMENT_PACKAGES[i]), ...answers.goals.map((g) => GOAL_PACKAGES[g])];
+  return [...new Set(chosen.filter((p) => p !== undefined))];
+}
+
+const WITH_NECK = new Set<Instrument>(['acoustic', 'electric', 'bass', 'ukulele']);
+/** Right- or left-handed only matters for instruments with a neck. */
+export const playsGuitar = (answers: Pick<Answers, 'instruments'>): boolean => answers.instruments.some((i) => WITH_NECK.has(i));
+
+/** Stored answers from an older version: unknown values are dropped. */
+export function normalizeAnswers(stored: Partial<Answers>): Answers {
+  const pick = <T extends string>(list: readonly T[], values: unknown): T[] =>
+    Array.isArray(values) ? values.filter((v): v is T => list.includes(v as T)) : [];
+  const one = <T extends string>(list: readonly T[], value: unknown, fallback: T): T =>
+    list.includes(value as T) ? (value as T) : fallback;
+  return {
+    goals: pick(GOALS, stored.goals),
+    experience: one(EXPERIENCES, stored.experience, NO_ANSWERS.experience),
+    instruments: pick(INSTRUMENTS, stored.instruments),
+    hand: one(HANDS, stored.hand, NO_ANSWERS.hand),
+  };
+}

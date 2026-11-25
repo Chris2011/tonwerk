@@ -1,0 +1,73 @@
+{
+  "onboarding": {
+    "name": "Getting started",
+    "description": "A short assistant on the first start: what you want to do, your instrument, and a first success.",
+    "start": "Run the getting-started assistant again",
+    "tile": {
+      "title": "Start here",
+      "text": "A few questions, and Tonwerk is set up for you."
+    },
+    "progress": "Step {step} of {steps}",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "skip": "Skip",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Tonwerk",
+        "text": "What would you like to do? Choose as many as you like."
+      },
+      "experience": {
+        "title": "How much have you played?",
+        "text": "So Tonwerk starts at the right level. You can change this any time in the settings."
+      },
+      "instrument": {
+        "title": "What do you play?",
+        "text": "Tonwerk switches on what fits your instruments. The plugins page switches anything back on."
+      },
+      "done": {
+        "title": "All set",
+        "text": "Your Tonwerk is ready."
+      }
+    },
+    "goals": {
+      "learn": "Learn an instrument",
+      "songs": "Play songs",
+      "record": "Record music",
+      "beats": "Build beats",
+      "explore": "Just looking around"
+    },
+    "experience": {
+      "new": { "title": "Never played", "hint": "Step by step, no jargon." },
+      "some": { "title": "A few chords", "hint": "You know the basics." },
+      "advanced": {
+        "title": "Advanced",
+        "hint": "All tools and details (pro mode)."
+      }
+    },
+    "instruments": {
+      "acoustic": "Acoustic guitar",
+      "electric": "Electric guitar",
+      "bass": "Bass",
+      "ukulele": "Ukulele",
+      "drums": "Drums / e-drums",
+      "piano": "Piano / keyboard",
+      "voice": "Voice",
+      "none": "No instrument yet? Choose none – everything stays on."
+    },
+    "hand": {
+      "label": "You play",
+      "right": "Right-handed",
+      "left": "Left-handed"
+    },
+    "done": {
+      "mode": {
+        "simple": "Simple mode: big buttons, no jargon.",
+        "pro": "Pro mode: all tools and details."
+      },
+      "packages": "Switched on for you: {packages}.",
+      "noPackages": "All packages stay on – look around.",
+      "again": "Help (?) runs this assistant again."
+    }
+  }
+}

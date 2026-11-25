@@ -1,0 +1,79 @@
+{
+  "onboarding": {
+    "name": "Erste Schritte",
+    "description": "Ein kurzer Assistent beim ersten Start: was du vorhast, dein Instrument und ein erstes Erfolgserlebnis.",
+    "start": "Assistenten „Erste Schritte“ erneut starten",
+    "tile": {
+      "title": "Hier starten",
+      "text": "Ein paar Fragen, und Tonwerk ist für dich eingerichtet."
+    },
+    "progress": "Schritt {step} von {steps}",
+    "back": "Zurück",
+    "next": "Weiter",
+    "finish": "Fertig",
+    "skip": "Überspringen",
+    "steps": {
+      "welcome": {
+        "title": "Willkommen bei Tonwerk",
+        "text": "Was möchtest du machen? Wähle so viel du willst."
+      },
+      "experience": {
+        "title": "Wie viel hast du schon gespielt?",
+        "text": "Damit Tonwerk auf dem richtigen Niveau startet. Du kannst das jederzeit in den Einstellungen ändern."
+      },
+      "instrument": {
+        "title": "Was spielst du?",
+        "text": "Tonwerk schaltet ein, was zu deinen Instrumenten passt. Auf der Plugin-Seite schaltest du alles wieder ein."
+      },
+      "done": {
+        "title": "Fertig eingerichtet",
+        "text": "Dein Tonwerk ist bereit."
+      }
+    },
+    "goals": {
+      "learn": "Ein Instrument lernen",
+      "songs": "Songs spielen",
+      "record": "Musik aufnehmen",
+      "beats": "Beats bauen",
+      "explore": "Nur umschauen"
+    },
+    "experience": {
+      "new": {
+        "title": "Noch nie gespielt",
+        "hint": "Schritt für Schritt, ohne Fachbegriffe."
+      },
+      "some": {
+        "title": "Ein paar Akkorde",
+        "hint": "Die Grundlagen kennst du."
+      },
+      "advanced": {
+        "title": "Fortgeschritten",
+        "hint": "Alle Werkzeuge und Details (Profi-Modus)."
+      }
+    },
+    "instruments": {
+      "acoustic": "Akustikgitarre",
+      "electric": "E-Gitarre",
+      "bass": "Bass",
+      "ukulele": "Ukulele",
+      "drums": "Schlagzeug / E-Drums",
+      "piano": "Klavier / Keyboard",
+      "voice": "Gesang",
+      "none": "Noch kein Instrument? Wähle keins – dann bleibt alles an."
+    },
+    "hand": {
+      "label": "Du spielst",
+      "right": "Rechtshänder",
+      "left": "Linkshänder"
+    },
+    "done": {
+      "mode": {
+        "simple": "Einfacher Modus: große Knöpfe, keine Fachbegriffe.",
+        "pro": "Profi-Modus: alle Werkzeuge und Details."
+      },
+      "packages": "Für dich eingeschaltet: {packages}.",
+      "noPackages": "Alle Pakete bleiben an – schau dich um.",
+      "again": "Die Hilfe (?) startet diesen Assistenten erneut."
+    }
+  }
+}

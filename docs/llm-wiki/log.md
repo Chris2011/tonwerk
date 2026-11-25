@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-25: Plugins and commands + UI: help commands (`category: 'help'`), `persisted` in the plugin API, first-render state read in `activate`; `TwCheckCard`.
 - 2026-11-23: Plugins and commands + Testing + UI: MIDI through `input.midi`, `TwPianoKeyboard`, first component test.
 
 - 2026-11-23: Plugins and commands: chord recognition through the `analysis` service (chroma + tracker).

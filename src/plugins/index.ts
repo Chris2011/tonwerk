@@ -4,6 +4,7 @@ import { glossaryPlugin } from './glossary';
 import { languagesPlugin } from './languages';
 import { plannedPlugins } from './planned';
 import { metronomePlugin } from './metronome-ui';
+import { onboardingPlugin } from './onboarding';
 import { tunerPlugin } from './tuner';
 
 /**
@@ -13,6 +14,7 @@ import { tunerPlugin } from './tuner';
  */
 export const builtinPlugins: Plugin[] = [
   languagesPlugin,
+  onboardingPlugin,
   tunerPlugin,
   metronomePlugin,
   ...plannedPlugins,
