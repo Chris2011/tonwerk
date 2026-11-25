@@ -45,6 +45,42 @@
       "latency": {
         "title": "Latenz",
         "text": "Die kleine Verzögerung zwischen deinem Anschlag und dem Moment, in dem die App ihn hört. Wir messen sie und rechnen sie heraus."
+      },
+      "beat": {
+        "title": "Schlag",
+        "text": "Der gleichmäßige Puls, zu dem du mit dem Fuß wippst. Das Metronom klickt einmal pro Schlag."
+      },
+      "bar": {
+        "title": "Takt",
+        "text": "Eine Gruppe von Schlägen, immer wieder gezählt: „1 2 3 4“. Der erste Schlag jedes Takts ist etwas betonter."
+      },
+      "semitone": {
+        "title": "Halbton",
+        "text": "Der kleinste Schritt zwischen zwei Tönen: ein Bund auf der Gitarre, eine Taste weiter auf dem Klavier (schwarze mitgezählt)."
+      },
+      "octave": {
+        "title": "Oktave",
+        "text": "Zwölf Halbtöne höher oder tiefer: derselbe Ton, nur höher oder tiefer. Zwei Cs im Oktavabstand klingen gleich."
+      },
+      "minor": {
+        "title": "Dur und Moll",
+        "text": "Die zwei häufigsten Akkordarten. Dur klingt hell und fröhlich, Moll dunkler und trauriger – zum Beispiel E-Moll."
+      },
+      "midi": {
+        "title": "MIDI",
+        "text": "So sagen Keyboards und Drum-Pads dem Computer, welche Taste du wie fest drückst. Es überträgt keinen Klang, nur die Noten."
+      },
+      "interface": {
+        "title": "Audio-Interface",
+        "text": "Ein kleines Gerät zwischen Instrument und Computer oder iPad. Es bringt Gitarre oder Mikrofon sauber hinein, oft über USB."
+      },
+      "mode": {
+        "title": "Einfacher und Profi-Modus",
+        "text": "Der einfache Modus zeigt nur, was du zum Start brauchst, ohne Fachbegriffe. Der Profi-Modus zeigt alle Optionen. Oben jederzeit umschaltbar."
+      },
+      "package": {
+        "title": "Paket",
+        "text": "Eine Gruppe von Erweiterungen für ein Instrument, z. B. Riffwerk für Gitarre. Auf der Plugin-Seite schaltest du ein ganzes Paket ein oder aus."
       }
     }
   }

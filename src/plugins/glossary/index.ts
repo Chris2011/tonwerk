@@ -2,7 +2,25 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 
-const TERMS = ['plugin', 'tab', 'chord', 'tuning', 'track', 'tempo', 'capo', 'latency'] as const;
+const TERMS = [
+  'plugin',
+  'package',
+  'mode',
+  'tab',
+  'chord',
+  'minor',
+  'tuning',
+  'semitone',
+  'octave',
+  'track',
+  'tempo',
+  'beat',
+  'bar',
+  'capo',
+  'latency',
+  'midi',
+  'interface',
+] as const;
 
 /**
  * The beginner glossary: basic music terms, a page that lists every term (from all plugins)

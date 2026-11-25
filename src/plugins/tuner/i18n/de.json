@@ -66,6 +66,14 @@
       "concertPitch": {
         "title": "Kammerton",
         "text": "Die Tonhöhe des A über dem mittleren C, meist 440 Hz. Bands einigen sich manchmal auf 442 Hz."
+      },
+      "strobe": {
+        "title": "Stroboskop",
+        "text": "Eine Stimmanzeige für genaues Arbeiten: Die Streifen laufen nach links, wenn der Ton zu tief ist, nach rechts, wenn er zu hoch ist, und stehen still, wenn er stimmt."
+      },
+      "peg": {
+        "title": "Wirbel",
+        "text": "Der Drehknopf am Kopf, der eine Saite spannt oder lockert. Fester klingt höher, lockerer tiefer."
       }
     },
     "error": "Das Stimmgerät konnte nicht starten: {detail}",

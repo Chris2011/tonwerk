@@ -45,6 +45,42 @@
       "latency": {
         "title": "Latency",
         "text": "The small delay between your strum and the moment the app hears it. We measure it and correct for it."
+      },
+      "beat": {
+        "title": "Beat",
+        "text": "The steady pulse you tap your foot to. The metronome clicks once per beat."
+      },
+      "bar": {
+        "title": "Bar",
+        "text": "A group of beats, counted \"1 2 3 4\" again and again. The first beat of each bar is a little stronger."
+      },
+      "semitone": {
+        "title": "Semitone",
+        "text": "The smallest step between two notes: one fret on the guitar, one key to the next on the piano (black keys included)."
+      },
+      "octave": {
+        "title": "Octave",
+        "text": "Twelve semitones up or down: the same note, only higher or lower. Two Cs an octave apart sound alike."
+      },
+      "minor": {
+        "title": "Major and minor",
+        "text": "The two most common kinds of chord. Major sounds bright and happy, minor darker and sadder – E minor, for example."
+      },
+      "midi": {
+        "title": "MIDI",
+        "text": "How keyboards and drum pads tell a computer which key you press and how hard. It carries no sound, only the notes."
+      },
+      "interface": {
+        "title": "Audio interface",
+        "text": "A small box between your instrument and the computer or iPad. It brings a clean guitar or microphone signal in, often over USB."
+      },
+      "mode": {
+        "title": "Simple and pro mode",
+        "text": "Simple mode shows only what you need to start, without jargon. Pro mode shows every option. Switch any time at the top."
+      },
+      "package": {
+        "title": "Package",
+        "text": "A group of extensions for one instrument, e.g. Riffwerk for guitar. Switch a whole package on or off on the plugins page."
       }
     }
   }

@@ -23,6 +23,8 @@ export const tunerPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     ctx.glossary.registerTerm({ id: 'cent', title: 'tuner.terms.cent.title', text: 'tuner.terms.cent.text' });
     ctx.glossary.registerTerm({ id: 'concert-pitch', title: 'tuner.terms.concertPitch.title', text: 'tuner.terms.concertPitch.text' });
+    ctx.glossary.registerTerm({ id: 'strobe', title: 'tuner.terms.strobe.title', text: 'tuner.terms.strobe.text' });
+    ctx.glossary.registerTerm({ id: 'peg', title: 'tuner.terms.peg.title', text: 'tuner.terms.peg.text' });
     ctx.services.get('tours').register(TUNER_TOUR);
     ctx.ui.registerRoute({ path: '/tuner', component: () => import('./TunerView.vue'), props: { ctx } });
     ctx.commands.register({ id: 'tuner.open', title: 'tuner.open', category: 'app', run: () => ctx.ui.navigate('/tuner') });
