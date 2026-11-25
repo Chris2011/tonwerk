@@ -1,7 +1,6 @@
 import { tryOnScopeDispose, useTimeoutFn } from '@vueuse/core';
 import { computed, shallowRef, watch } from 'vue';
-import { AppError, type Disposable, type PluginContext, type ServiceMap } from '@/plugin-api';
-import { persisted } from './persisted';
+import { AppError, persisted, type Disposable, type PluginContext, type ServiceMap } from '@/plugin-api';
 import { playReferenceTone } from './referenceTone';
 import { TunedStrings } from './tunedStrings';
 import { tunerTarget, type Tuning, type TunerMode } from './tunerTarget';
