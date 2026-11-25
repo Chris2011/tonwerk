@@ -62,6 +62,9 @@ const WITH_NECK = new Set<Instrument>(['acoustic', 'electric', 'bass', 'ukulele'
 /** Right- or left-handed only matters for instruments with a neck. */
 export const playsGuitar = (answers: Pick<Answers, 'instruments'>): boolean => answers.instruments.some((i) => WITH_NECK.has(i));
 
+/** With an instrument comes the microphone: level test and latency. */
+export const usesMicrophone = (answers: Pick<Answers, 'instruments'>): boolean => answers.instruments.length > 0;
+
 /** Stored answers from an older version: unknown values are dropped. */
 export function normalizeAnswers(stored: Partial<Answers>): Answers {
   const pick = <T extends string>(list: readonly T[], values: unknown): T[] =>

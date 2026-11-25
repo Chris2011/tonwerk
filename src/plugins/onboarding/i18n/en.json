@@ -25,6 +25,14 @@
         "title": "What do you play?",
         "text": "Tonwerk switches on what fits your instruments. The plugins page switches anything back on."
       },
+      "connect": {
+        "title": "Connect your instrument",
+        "text": "Tonwerk listens through a microphone or an audio interface. Choose your way in, then try it."
+      },
+      "latency": {
+        "title": "Measure the delay",
+        "text": "Once, so playing along feels in time. Takes about five seconds."
+      },
       "done": {
         "title": "All set",
         "text": "Your Tonwerk is ready."
@@ -38,8 +46,14 @@
       "explore": "Just looking around"
     },
     "experience": {
-      "new": { "title": "Never played", "hint": "Step by step, no jargon." },
-      "some": { "title": "A few chords", "hint": "You know the basics." },
+      "new": {
+        "title": "Never played",
+        "hint": "Step by step, no jargon."
+      },
+      "some": {
+        "title": "A few chords",
+        "hint": "You know the basics."
+      },
       "advanced": {
         "title": "Advanced",
         "hint": "All tools and details (pro mode)."
@@ -68,6 +82,35 @@
       "packages": "Switched on for you: {packages}.",
       "noPackages": "All packages stay on – look around.",
       "again": "Help (?) runs this assistant again."
+    },
+    "connect": {
+      "ways": {
+        "builtin": {
+          "title": "Built-in microphone",
+          "text": "Simply play in front of your computer, tablet or phone."
+        },
+        "interface": {
+          "title": "USB audio interface",
+          "text": "Plug the guitar or microphone into the interface and the interface into USB."
+        },
+        "ipad": {
+          "title": "Adapter on the iPad",
+          "text": "A small guitar adapter for the Lightning or USB-C port works like an interface."
+        }
+      },
+      "start": "Switch on the microphone",
+      "level": "Input level",
+      "status": {
+        "idle": "Your browser will ask whether Tonwerk may use the microphone – allow it.",
+        "starting": "Waiting for your browser…",
+        "listening": "Now strum a string or say something – the bar should move.",
+        "heard": "✓ Sound is coming in. Nice!"
+      }
+    },
+    "latency": {
+      "none": "Not measured yet. You can also skip this.",
+      "done": "✓ {ms} ms – saved.",
+      "later": "You can measure again any time in the settings."
     }
   }
 }

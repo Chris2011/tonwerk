@@ -25,6 +25,14 @@
         "title": "Was spielst du?",
         "text": "Tonwerk schaltet ein, was zu deinen Instrumenten passt. Auf der Plugin-Seite schaltest du alles wieder ein."
       },
+      "connect": {
+        "title": "Instrument anschließen",
+        "text": "Tonwerk hört über ein Mikrofon oder ein Audio-Interface zu. Wähle deinen Weg und probier es aus."
+      },
+      "latency": {
+        "title": "Verzögerung messen",
+        "text": "Einmal, damit sich Mitspielen im Takt anfühlt. Dauert etwa fünf Sekunden."
+      },
       "done": {
         "title": "Fertig eingerichtet",
         "text": "Dein Tonwerk ist bereit."
@@ -74,6 +82,35 @@
       "packages": "Für dich eingeschaltet: {packages}.",
       "noPackages": "Alle Pakete bleiben an – schau dich um.",
       "again": "Die Hilfe (?) startet diesen Assistenten erneut."
+    },
+    "connect": {
+      "ways": {
+        "builtin": {
+          "title": "Eingebautes Mikrofon",
+          "text": "Spiel einfach vor deinem Computer, Tablet oder Handy."
+        },
+        "interface": {
+          "title": "USB-Audio-Interface",
+          "text": "Gitarre oder Mikrofon ins Interface stecken, das Interface per USB anschließen."
+        },
+        "ipad": {
+          "title": "Adapter am iPad",
+          "text": "Ein kleiner Gitarren-Adapter für Lightning oder USB-C funktioniert wie ein Interface."
+        }
+      },
+      "start": "Mikrofon einschalten",
+      "level": "Eingangspegel",
+      "status": {
+        "idle": "Dein Browser fragt, ob Tonwerk das Mikrofon nutzen darf – erlaube es.",
+        "starting": "Warte auf den Browser…",
+        "listening": "Schlag jetzt eine Saite an oder sag etwas – der Balken sollte sich bewegen.",
+        "heard": "✓ Ton kommt an. Super!"
+      }
+    },
+    "latency": {
+      "none": "Noch nicht gemessen. Du kannst das auch überspringen.",
+      "done": "✓ {ms} ms – gespeichert.",
+      "later": "In den Einstellungen kannst du jederzeit neu messen."
     }
   }
 }

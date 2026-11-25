@@ -1,9 +1,17 @@
 import { expect, test } from '@playwright/test';
 
-test('a new user answers a few questions and gets a Tonwerk that fits', async ({ page }) => {
+// Chrome's fake microphone plays a steady beep: enough for the level test, never the latency clicks.
+test.use({
+  permissions: ['microphone'],
+  launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+});
+
+test('a new user answers a few questions, tries the microphone and gets a Tonwerk that fits', async ({ page }) => {
+  test.setTimeout(45_000);
   await page.goto('/');
   await page.getByTestId('tile-onboarding.start').click();
   const wizard = page.getByTestId('onboarding');
+  // Without an instrument there is nothing to connect: four steps.
   await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 1 of 4');
 
   await page.getByTestId('onboarding-goal-learn').click();
@@ -14,6 +22,27 @@ test('a new user answers a few questions and gets a Tonwerk that fits', async ({
   // The playing hand only matters for guitars; it is kept in place (hidden), so nothing jumps.
   await expect(page.getByTestId('onboarding-hand-left')).toBeHidden();
   await page.getByTestId('onboarding-instrument-piano').click();
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 6');
+  await page.getByTestId('onboarding-next').click();
+
+  // Connect: the microphone opens from a click, the bar moves, the sound is confirmed.
+  await page.getByTestId('onboarding-connect-start').click();
+  await expect(page.getByTestId('onboarding-connect-status')).toContainText('Sound is coming in', { timeout: 10_000 });
+  // The fake beep comes and goes: the bar shows it within a second.
+  const loudest = await page.getByTestId('onboarding-level').evaluate(async (bar) => {
+    let max = 0;
+    for (let i = 0; i < 40; i++) {
+      max = Math.max(max, Number(bar.getAttribute('aria-valuenow')));
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    return max;
+  });
+  expect(loudest).toBeGreaterThan(30);
+  await page.getByTestId('onboarding-next').click();
+
+  // Latency: the beep is no click, so the step says so – and can be skipped.
+  await page.getByTestId('onboarding-latency-measure').click();
+  await expect(page.getByTestId('onboarding-latency-status')).toContainText('did not hear the clicks', { timeout: 15_000 });
   await page.getByTestId('onboarding-next').click();
 
   await expect(page.getByTestId('onboarding-summary')).toContainText('Pro mode');

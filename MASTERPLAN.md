@@ -792,6 +792,15 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-25 – **Onboarding, part 2:** steps "connect" (three ways in: built-in microphone, USB interface, iPad
+  adapter; the microphone opens from a click, a level bar that rises at once and falls back gently, "sound is coming
+  in" above −40 dBFS) and "latency" (the settings' click test through `input.measureLatency`, result or reason
+  inline, skippable). Both only when an instrument was chosen – steps carry `when(answers)`. The plugin asks for
+  `audio-input`. Step area 31rem on phones, 25rem wider, so "Next" stays put in all six steps. Open: tune, first
+  success (E minor).
+- 2026-11-25 – **Tuner: tuned strings turn green:** a string counts as tuned after 500 ms within ±5 cents (the
+  needle's green stays ±3); dropouts up to 250 ms as the string rings out no longer start the hold over; the reference
+  tone does. A tuned string shows green with ✓ at once, even while it is still the one being played.
 - 2026-11-25 – **Metronome pendulum + modes:** SVG pendulum that passes the middle on each click (angle from
   `transport.position` on the audio clock, once per frame; the weight slides with the tempo), numbered beat lights.
   Simple mode: tempo, pendulum, lights, start/stop (4 beats a bar). Pro mode adds beats per bar, tap tempo and

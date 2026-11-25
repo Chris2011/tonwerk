@@ -19,6 +19,8 @@ export const onboardingPlugin: Plugin = {
     version: '0.1.0',
     apiVersion: API_VERSION,
     builtin: true,
+    // Level test and latency measurement.
+    permissions: ['audio-input'],
   },
   async activate(ctx) {
     ctx.i18n.registerMessages('en', en);
