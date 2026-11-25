@@ -5,13 +5,15 @@
     "start": "Run the getting-started assistant again",
     "tile": {
       "title": "Start here",
-      "text": "A few questions, and Tonwerk is set up for you."
+      "text": "A few questions, and Tonwerk is set up for you.",
+      "resume": "Go on with getting started"
     },
     "progress": "Step {step} of {steps}",
     "back": "Back",
     "next": "Next",
     "finish": "Finish",
-    "skip": "Skip",
+    "finished": "Getting started is done 🎉 Have fun!",
+    "later": "Later",
     "steps": {
       "welcome": {
         "title": "Welcome to Tonwerk",

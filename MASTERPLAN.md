@@ -792,6 +792,11 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-25 – **Onboarding: leave and resume:** the step reached is stored; "Later" (instead of "Skip") goes home
+  and the assistant opens there again. Until it is finished the first home tile says "Go on with getting started ·
+  Step 3 of 6" with a bar along its bottom edge, and a header badge (desktop) shows the same and resumes on a click.
+  Finishing shows a toast and removes both; the help starts it again from the first step. Core: generic
+  `HomeTile.progress` (0 … 1) drawn by `TwCardButton`.
 - 2026-11-25 – **Onboarding, part 2:** steps "connect" (three ways in: built-in microphone, USB interface, iPad
   adapter; the microphone opens from a click, a level bar that rises at once and falls back gently, "sound is coming
   in" above −40 dBFS) and "latency" (the settings' click test through `input.measureLatency`, result or reason

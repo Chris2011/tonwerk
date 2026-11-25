@@ -1,17 +1,50 @@
+import { computed } from 'vue';
 import { persisted, type AppError, type PluginContext } from '@/plugin-api';
 import { MODES, NO_ANSWERS, normalizeAnswers, packagesFor, SWITCHED_PACKAGES, type Answers } from './answers';
+import { isStepId, stepsFor, type StepId } from './steps';
 
 export type Onboarding = ReturnType<typeof createOnboarding>;
 
+/** Not started, started and left (resume later), or finished. */
+export type OnboardingStatus = 'new' | 'started' | 'done';
+
+/** What has to be known before the app shows, so the home tile is right from the start. */
+export interface StoredProgress {
+  done: boolean;
+  step: StepId | null;
+}
+
+export async function loadProgress(ctx: PluginContext): Promise<StoredProgress> {
+  const [done, step] = await Promise.all([ctx.storage.get('done', false), ctx.storage.get<unknown>('step', null)]);
+  return { done: done === true, step: isStepId(step) ? step : null };
+}
+
 /**
- * The assistant's state and what its answers change: the answers (kept, so a restart starts from them),
- * the mode, the packages, the latency, and whether it has been finished.
+ * The assistant's state and what its answers change: the answers and the step reached (both kept, so it can
+ * be left any time and resumed where it was), the mode, the packages, the latency, and whether it is finished.
  */
-export function createOnboarding(ctx: PluginContext, finished: boolean) {
+export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
   const answers = persisted<Answers>(ctx.storage, 'answers', NO_ANSWERS, normalizeAnswers);
-  const done = persisted(ctx.storage, 'done', finished);
+  const done = persisted(ctx.storage, 'done', stored.done);
+  /** The step on screen, or null before the first "Next". */
+  const step = persisted<StepId | null>(ctx.storage, 'step', stored.step, (s) => (isStepId(s) ? s : null));
   /** Microphone, level meter and the stored latency (the manifest asks for `audio-input`). */
   const input = ctx.services.get('input');
+
+  const steps = computed(() => stepsFor(answers.value));
+  /** 0-based position in `steps`; a step the answers no longer include counts as the first. */
+  const index = computed(() => Math.max(0, steps.value.indexOf(step.value ?? steps.value[0]!)));
+  const current = computed(() => steps.value[index.value]!);
+  const status = computed<OnboardingStatus>(() => {
+    if (done.value) {
+      return 'done';
+    }
+    return step.value === null ? 'new' : 'started';
+  });
+
+  const goTo = (offset: number) => {
+    step.value = steps.value[Math.min(steps.value.length - 1, Math.max(0, index.value + offset))]!;
+  };
 
   /** Beginners get simple mode, advanced players pro mode. */
   async function applyMode(): Promise<void> {
@@ -36,10 +69,44 @@ export function createOnboarding(ctx: PluginContext, finished: boolean) {
     return result.ok ? { ms: result.value } : { error: result.error };
   }
 
-  async function finish(): Promise<void> {
-    done.value = true;
+  /** "Later": back home; the step is kept, the home tile and the header offer to go on. */
+  async function pause(): Promise<void> {
+    if (step.value === null) {
+      step.value = current.value;
+    }
     await ctx.ui.navigate('/');
   }
 
-  return { answers, done, input, applyMode, applyPackages, measureLatency, finish };
+  async function finish(): Promise<void> {
+    done.value = true;
+    step.value = null;
+    ctx.ui.toast({ kind: 'success', text: 'onboarding.finished' });
+    await ctx.ui.navigate('/');
+  }
+
+  /** From the help: from the first step again (answers stay as they were). */
+  async function restart(): Promise<void> {
+    step.value = null;
+    await ctx.ui.navigate('/onboarding');
+  }
+
+  return {
+    answers,
+    done,
+    status,
+    steps,
+    index,
+    current,
+    input,
+    /** Opens the assistant at the step reached. */
+    open: () => ctx.ui.navigate('/onboarding'),
+    next: () => goTo(1),
+    back: () => goTo(-1),
+    applyMode,
+    applyPackages,
+    measureLatency,
+    pause,
+    finish,
+    restart,
+  };
 }

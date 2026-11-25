@@ -5,13 +5,15 @@
     "start": "Assistenten „Erste Schritte“ erneut starten",
     "tile": {
       "title": "Hier starten",
-      "text": "Ein paar Fragen, und Tonwerk ist für dich eingerichtet."
+      "text": "Ein paar Fragen, und Tonwerk ist für dich eingerichtet.",
+      "resume": "Erste Schritte weitermachen"
     },
     "progress": "Schritt {step} von {steps}",
     "back": "Zurück",
     "next": "Weiter",
     "finish": "Fertig",
-    "skip": "Überspringen",
+    "finished": "Erste Schritte abgeschlossen 🎉 Viel Spaß!",
+    "later": "Später",
     "steps": {
       "welcome": {
         "title": "Willkommen bei Tonwerk",

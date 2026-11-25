@@ -23,6 +23,18 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   await expect(page.getByTestId('onboarding-hand-left')).toBeHidden();
   await page.getByTestId('onboarding-instrument-piano').click();
   await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 6');
+
+  // "Later": the home page and the header show how far it got, and both go on right there.
+  await page.getByTestId('onboarding-later').click();
+  await expect(page).toHaveURL(/\/$/);
+  const tile = page.getByTestId('tile-onboarding.start');
+  await expect(tile).toContainText('Go on with getting started');
+  await expect(tile).toContainText('Step 3 of 6');
+  await expect(page.getByTestId('onboarding-badge')).toContainText('Step 3 of 6');
+  await page.reload();
+  await page.getByTestId('onboarding-badge').click();
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 6');
+  await expect(page.getByTestId('onboarding-instrument-piano').getByRole('checkbox')).toBeChecked();
   await page.getByTestId('onboarding-next').click();
 
   // Connect: the microphone opens from a click, the bar moves, the sound is confirmed.
@@ -51,8 +63,10 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
 
   // Home page: the assistant is done, guitar things are off, pro mode is on – also after a reload.
   await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('toast').first()).toContainText('Getting started is done');
   await page.reload();
   await expect(page.getByTestId('tile-onboarding.start')).toHaveCount(0);
+  await expect(page.getByTestId('onboarding-badge')).toHaveCount(0);
   await expect(page.getByTestId('tile-tuner.open')).toHaveCount(0);
   await expect(page.getByTestId('mode-pro')).toHaveAttribute('aria-checked', 'true');
 
