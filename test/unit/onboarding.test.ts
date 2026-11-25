@@ -1,6 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AppError, type PluginContext } from '@/plugin-api';
-import { normalizeAnswers, packagesFor, playsGuitar, usesMicrophone } from '@/plugins/onboarding/answers';
+import {
+  normalizeAnswers,
+  type Answers,
+  packagesFor,
+  playsChords,
+  playsGuitar,
+  tunerInstrumentFor,
+  usesMicrophone,
+} from '@/plugins/onboarding/answers';
+import { stepsFor } from '@/plugins/onboarding/steps';
+import { useChordListener } from '@/plugins/onboarding/useChordListener';
 import { createOnboarding, loadProgress, type StoredProgress } from '@/plugins/onboarding/onboarding';
 
 describe('onboarding answers', () => {
@@ -15,6 +25,35 @@ describe('onboarding answers', () => {
     expect(playsGuitar({ instruments: ['piano', 'voice'] })).toBe(false);
     expect(usesMicrophone({ instruments: ['voice'] })).toBe(true);
     expect(usesMicrophone({ instruments: [] })).toBe(false);
+  });
+
+  it('tunes strings and plays a first chord only where it fits', () => {
+    const base: Omit<Answers, 'instruments'> = { goals: [], experience: 'new', hand: 'right' };
+    expect(stepsFor({ ...base, instruments: ['electric'] })).toEqual([
+      'welcome',
+      'experience',
+      'instrument',
+      'connect',
+      'latency',
+      'tune',
+      'chord',
+      'done',
+    ]);
+    // Bass: tuning yes, chords no. Piano: a chord, nothing to tune. Drums: neither.
+    expect(stepsFor({ ...base, instruments: ['bass'] })).not.toContain('chord');
+    expect(stepsFor({ ...base, instruments: ['piano'] })).not.toContain('tune');
+    expect(stepsFor({ ...base, instruments: ['drums'] })).toEqual(['welcome', 'experience', 'instrument', 'connect', 'latency', 'done']);
+    expect(playsChords({ instruments: ['ukulele'] })).toBe(true);
+    expect(tunerInstrumentFor({ instruments: ['piano', 'bass', 'acoustic'] })).toBe('bass-4');
+    expect(tunerInstrumentFor({ instruments: ['piano'] })).toBeUndefined();
+  });
+
+  it('counts E, G and B held on the screen keyboard as E minor, in any octave', () => {
+    const listener = useChordListener({} as never);
+    listener.pressed([64, 67]);
+    expect(listener.success.value).toBe(false);
+    listener.pressed([52, 67, 71]);
+    expect(listener.success.value).toBe(true);
   });
 
   it('drops stored values it does not know', () => {

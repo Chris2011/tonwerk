@@ -22,18 +22,18 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   // The playing hand only matters for guitars; it is kept in place (hidden), so nothing jumps.
   await expect(page.getByTestId('onboarding-hand-left')).toBeHidden();
   await page.getByTestId('onboarding-instrument-piano').click();
-  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 6');
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 7');
 
   // "Later": the home page and the header show how far it got, and both go on right there.
   await page.getByTestId('onboarding-later').click();
   await expect(page).toHaveURL(/\/$/);
   const tile = page.getByTestId('tile-onboarding.start');
   await expect(tile).toContainText('Go on with getting started');
-  await expect(tile).toContainText('Step 3 of 6');
-  await expect(page.getByTestId('onboarding-badge')).toContainText('Step 3 of 6');
+  await expect(tile).toContainText('Step 3 of 7');
+  await expect(page.getByTestId('onboarding-badge')).toContainText('Step 3 of 7');
   await page.reload();
   await page.getByTestId('onboarding-badge').click();
-  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 6');
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 7');
   await expect(page.getByTestId('onboarding-instrument-piano').getByRole('checkbox')).toBeChecked();
   await page.getByTestId('onboarding-next').click();
 
@@ -55,6 +55,15 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   // Latency: the beep is no click, so the step says so – and can be skipped.
   await page.getByTestId('onboarding-latency-measure').click();
   await expect(page.getByTestId('onboarding-latency-status')).toContainText('did not hear the clicks', { timeout: 15_000 });
+  await page.getByTestId('onboarding-next').click();
+
+  // First success on the piano: E, G and B held on the screen keyboard (no tuning step for a piano).
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 6 of 7');
+  for (const midi of [64, 67, 71]) {
+    await page.locator(`[data-midi="${midi}"]`).dispatchEvent('pointerdown');
+  }
+  await expect(page.getByTestId('onboarding-chord-status')).toContainText('That was E minor');
+  await expect(page.getByTestId('confetti')).toBeAttached();
   await page.getByTestId('onboarding-next').click();
 
   await expect(page.getByTestId('onboarding-summary')).toContainText('Pro mode');

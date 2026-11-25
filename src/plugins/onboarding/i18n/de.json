@@ -35,6 +35,14 @@
         "title": "Verzögerung messen",
         "text": "Einmal, damit sich Mitspielen im Takt anfühlt. Dauert etwa fünf Sekunden."
       },
+      "tune": {
+        "title": "Instrument stimmen",
+        "text": "Spiel eine Saite nach der anderen – der Tuner zeigt, in welche Richtung du den Wirbel drehst."
+      },
+      "chord": {
+        "title": "Dein erster Akkord: E‑Moll",
+        "text": "Drück die Saiten wie gezeigt und schlag alle an. Tonwerk hört zu."
+      },
       "done": {
         "title": "Fertig eingerichtet",
         "text": "Dein Tonwerk ist bereit."
@@ -113,6 +121,20 @@
       "none": "Noch nicht gemessen. Du kannst das auch überspringen.",
       "done": "✓ {ms} ms – gespeichert.",
       "later": "In den Einstellungen kannst du jederzeit neu messen."
+    },
+    "tune": {
+      "hint": "Dreh jede Saite, bis sie grün ist. Du kannst jederzeit weiter.",
+      "allTuned": "✓ Alle Saiten gestimmt – weiter zu deinem ersten Akkord!",
+      "off": "Der Tuner ist ausgeschaltet (Riffwerk). Schalte ihn auf der Plugin-Seite ein oder mach einfach weiter."
+    },
+    "chord": {
+      "diagram": "E‑Moll: zweiter Bund auf der A- und D-Saite, alle anderen offen",
+      "keys": "E‑Moll: E, G und H",
+      "listen": "Jetzt zuhören",
+      "idle": "Greif den Akkord, drück auf „Jetzt zuhören“ und spiel.",
+      "listening": "Ich höre zu … spiel den Akkord.",
+      "heard": "Ich höre {chord} – noch nicht ganz. Prüf deine Finger und spiel noch mal.",
+      "success": "🎉 Das war E‑Moll! Dein erster Akkord."
     }
   }
 }

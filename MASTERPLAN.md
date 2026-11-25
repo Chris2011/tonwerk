@@ -776,7 +776,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] Latency calibration (`input/`): click from the speaker → microphone, round trip measured and stored
 - [x] `analysis/`: chroma worklet and recognition of single chords (for "E minor recognised")
 - [x] `input/`: Web MIDI input (where available) and an on-screen keyboard component
-- [ ] Plugin `onboarding`: the 8 steps of 7.2 (welcome, experience → mode, instrument → packages, connect +
+- [x] Plugin `onboarding`: the 8 steps of 7.2 (welcome, experience → mode, instrument → packages, connect +
   level test, latency, tune, first success E minor, done), restart from the help menu
 - [ ] Plugin `learn-path` framework: units and exercises as JSON data from the packages, exercise player,
   XP, daily streak, repetition of weak notes
@@ -792,6 +792,13 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **Onboarding, part 3 (complete):** step "tune" embeds the tuner's small panel through the new
+  service `tuner` (`panel` component, `instrument` prop, `all-tuned` event; the onboarding does not know the tuner
+  plugin, and says so when Riffwerk is off). Step "chord": E minor as a chord box (guitar, ukulele) or marked keys
+  (piano, also playable on the screen keyboard), the microphone plus chord analysis; success fires confetti (Web
+  Animations, none with reduced motion). Tune only for string instruments, chord only for chord instruments.
+  `persisted` refs gained `loaded`; the tuner's guidance moved to `tunerGuidance.ts` (page and panel). Step area
+  31rem at every width, so "Next" stays put in all eight steps.
 - 2026-11-25 – **Onboarding: leave and resume:** the step reached is stored; "Later" (instead of "Skip") goes home
   and the assistant opens there again. Until it is finished the first home tile says "Go on with getting started ·
   Step 3 of 6" with a bar along its bottom edge, and a header badge (desktop) shows the same and resumes on a click.

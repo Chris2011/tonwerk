@@ -1,4 +1,4 @@
-import { computed } from 'vue';
+import { computed, type Component } from 'vue';
 import { persisted, type AppError, type PluginContext } from '@/plugin-api';
 import { MODES, NO_ANSWERS, normalizeAnswers, packagesFor, SWITCHED_PACKAGES, type Answers } from './answers';
 import { isStepId, stepsFor, type StepId } from './steps';
@@ -30,6 +30,15 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
   const step = persisted<StepId | null>(ctx.storage, 'step', stored.step, (s) => (isStepId(s) ? s : null));
   /** Microphone, level meter and the stored latency (the manifest asks for `audio-input`). */
   const input = ctx.services.get('input');
+
+  /** The tuner's small panel, or null while the tuner is switched off (it belongs to Riffwerk). */
+  function tunerPanel(): Component | null {
+    try {
+      return ctx.services.get('tuner').panel;
+    } catch {
+      return null;
+    }
+  }
 
   const steps = computed(() => stepsFor(answers.value));
   /** 0-based position in `steps`; a step the answers no longer include counts as the first. */
@@ -98,6 +107,9 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
     index,
     current,
     input,
+    analysis: ctx.services.get('analysis'),
+    theory: ctx.services.get('theory'),
+    tunerPanel,
     /** Opens the assistant at the step reached. */
     open: () => ctx.ui.navigate('/onboarding'),
     next: () => goTo(1),

@@ -2,6 +2,7 @@
 import { computed, shallowRef, type Component } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwButton, TwCard, TwPageHeader } from '@/shared/ui';
+import ChordStep from './ChordStep.vue';
 import ConnectStep from './ConnectStep.vue';
 import DoneStep from './DoneStep.vue';
 import ExperienceStep from './ExperienceStep.vue';
@@ -10,6 +11,7 @@ import LatencyStep from './LatencyStep.vue';
 import type { Onboarding } from './onboarding';
 import OnboardingProgress from './OnboardingProgress.vue';
 import type { StepId } from './steps';
+import TuneStep from './TuneStep.vue';
 import WelcomeStep from './WelcomeStep.vue';
 
 /**
@@ -25,6 +27,8 @@ const COMPONENTS: Record<StepId, Component> = {
   instrument: InstrumentStep,
   connect: ConnectStep,
   latency: LatencyStep,
+  tune: TuneStep,
+  chord: ChordStep,
   done: DoneStep,
 };
 /** Runs on "Next", e.g. switches the mode; the last one finishes. */
@@ -59,7 +63,7 @@ async function next(): Promise<void> {
     <OnboardingProgress :onboarding="onboarding" class="mb-4" />
     <TwCard>
       <!-- Tall enough for the biggest step, so the buttons below stay put. -->
-      <div class="min-h-124 sm:min-h-100">
+      <div class="min-h-124">
         <component :is="COMPONENTS[step]" :onboarding="onboarding" />
       </div>
       <div class="flex items-center justify-between gap-3 border-t border-base-300 pt-4">

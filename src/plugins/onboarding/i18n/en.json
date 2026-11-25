@@ -35,6 +35,14 @@
         "title": "Measure the delay",
         "text": "Once, so playing along feels in time. Takes about five seconds."
       },
+      "tune": {
+        "title": "Tune your instrument",
+        "text": "Play one string after the other – the tuner shows which way to turn the peg."
+      },
+      "chord": {
+        "title": "Your first chord: E minor",
+        "text": "Press the strings as shown and strum all of them. Tonwerk listens."
+      },
       "done": {
         "title": "All set",
         "text": "Your Tonwerk is ready."
@@ -113,6 +121,20 @@
       "none": "Not measured yet. You can also skip this.",
       "done": "✓ {ms} ms – saved.",
       "later": "You can measure again any time in the settings."
+    },
+    "tune": {
+      "hint": "Turn each string until it shows green. You can go on any time.",
+      "allTuned": "✓ All strings are in tune – off to your first chord!",
+      "off": "The tuner is switched off (Riffwerk). Switch it on on the plugins page, or simply go on."
+    },
+    "chord": {
+      "diagram": "E minor: second fret on the A and D strings, all others open",
+      "keys": "E minor: E, G and B",
+      "listen": "Listen now",
+      "idle": "Hold the chord, press \"Listen now\" and play.",
+      "listening": "Listening… play the chord.",
+      "heard": "I hear {chord} – not quite yet. Check your fingers and play again.",
+      "success": "🎉 That was E minor! Your first chord."
     }
   }
 }

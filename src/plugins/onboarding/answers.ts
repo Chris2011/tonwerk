@@ -62,6 +62,20 @@ const WITH_NECK = new Set<Instrument>(['acoustic', 'electric', 'bass', 'ukulele'
 /** Right- or left-handed only matters for instruments with a neck. */
 export const playsGuitar = (answers: Pick<Answers, 'instruments'>): boolean => answers.instruments.some((i) => WITH_NECK.has(i));
 
+/** The tuner's instrument for a chosen one (instruments the tuner knows; the first chosen wins). */
+const TUNER_INSTRUMENTS: Partial<Record<Instrument, string>> = {
+  acoustic: 'guitar-6',
+  electric: 'guitar-6',
+  bass: 'bass-4',
+  ukulele: 'ukulele',
+};
+export const tunerInstrumentFor = (answers: Pick<Answers, 'instruments'>): string | undefined =>
+  answers.instruments.map((i) => TUNER_INSTRUMENTS[i]).find((x) => x !== undefined);
+
+/** Instruments that play chords – the first success is an E minor chord. */
+const CHORDS = new Set<Instrument>(['acoustic', 'electric', 'ukulele', 'piano']);
+export const playsChords = (answers: Pick<Answers, 'instruments'>): boolean => answers.instruments.some((i) => CHORDS.has(i));
+
 /** With an instrument comes the microphone: level test and latency. */
 export const usesMicrophone = (answers: Pick<Answers, 'instruments'>): boolean => answers.instruments.length > 0;
 

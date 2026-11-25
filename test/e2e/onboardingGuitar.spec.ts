@@ -1,0 +1,59 @@
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import { writeWav } from '../fixtures/wav';
+
+/** An open E minor chord (E2 B2 E3 G3 B3 E4), string-like (a few harmonics), as the fake microphone. */
+const SAMPLE_RATE = 48000;
+const frequency = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+const NOTES = [40, 47, 52, 55, 59, 64].map(frequency);
+const chord = Float32Array.from({ length: 4 * SAMPLE_RATE }, (_, i) =>
+  NOTES.reduce(
+    (sum, f) => sum + [1, 0.5, 0.33, 0.25].reduce((v, a, k) => v + 0.04 * a * Math.sin((2 * Math.PI * (k + 1) * f * i) / SAMPLE_RATE), 0),
+    0,
+  ),
+);
+const wav = join(tmpdir(), 'tonwerk-e-minor.wav');
+writeFileSync(wav, writeWav(chord, SAMPLE_RATE));
+
+test.use({
+  permissions: ['microphone'],
+  launchOptions: {
+    args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${wav}`],
+  },
+});
+
+test('a guitarist tunes in the assistant and plays a first E minor – Tonwerk hears it', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/onboarding');
+  const wizard = page.getByTestId('onboarding');
+  await page.getByTestId('onboarding-next').click(); // welcome
+  await page.getByTestId('onboarding-next').click(); // experience
+  await page.getByTestId('onboarding-instrument-acoustic').click();
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 8');
+  await page.getByTestId('onboarding-next').click();
+  await page.getByTestId('onboarding-next').click(); // connect
+  await page.getByTestId('onboarding-next').click(); // latency, skipped
+
+  // Tuning: the tuner's own panel, embedded through its service.
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 6 of 8');
+  const panel = page.getByTestId('tuner-panel');
+  await expect(panel.getByTestId('tuner-strings').getByRole('button')).toHaveCount(6);
+  await panel.getByTestId('tuner-toggle').click();
+  await expect(panel.getByTestId('tuner-toggle')).toHaveText('Stop');
+  await expect(panel.getByTestId('tuner-note')).not.toHaveText('–', { timeout: 10_000 });
+  await page.getByTestId('onboarding-next').click();
+
+  // The first chord: a chord box, the microphone, the analysis – and confetti.
+  await expect(page.getByTestId('chord-diagram')).toBeVisible();
+  await page.getByTestId('onboarding-chord-listen').click();
+  await expect(page.getByTestId('onboarding-chord-status')).toContainText('That was E minor', { timeout: 15_000 });
+  await expect(page.getByTestId('confetti')).toBeAttached();
+  await page.getByTestId('onboarding-next').click();
+
+  await expect(page.getByTestId('onboarding-summary')).toContainText('Riffwerk');
+  await page.getByTestId('onboarding-next').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('tile-tuner.open')).toBeVisible();
+});
