@@ -178,7 +178,7 @@ export function useTuner(ctx: PluginContext) {
     referencePlaying.value = true;
     frequency.value = null;
     tracker?.reset();
-    progress.update(null, performance.now());
+    progress.interrupt();
     trace.value = [...trace.value.slice(1 - TRACE_LENGTH), null];
     void audio.engine
       .resume()

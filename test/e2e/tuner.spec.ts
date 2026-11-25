@@ -55,6 +55,9 @@ test('the tuner tile opens the tuner, which hears the open A string', async ({ p
   await expect(page.getByTestId('tuner-strings').getByRole('button', { name: 'Play A2' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('tuner-display')).toHaveClass(/ring-success/);
   await expect(page.getByTestId('tuner-strings').getByRole('button').nth(1)).toHaveAttribute('data-tuned', 'true');
+  // Green with a tick right away, while it is still the string being played.
+  await expect(page.getByTestId('tuner-strings').getByRole('button').nth(1)).toHaveClass(/btn-success/);
+  await expect(page.getByTestId('tuner-strings').getByRole('button').nth(1)).toContainText('✓');
   await expect(page.getByTestId('tuner-all-tuned')).toHaveCount(0); // only one of six strings
 
   await page.getByTestId('tuner-toggle').click();

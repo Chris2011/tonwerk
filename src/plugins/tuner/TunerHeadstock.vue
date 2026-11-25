@@ -138,8 +138,8 @@ const retainer = computed(() => {
             @click="emit('play', peg.string)"
           >
             {{ notes[peg.string] }}
-            <span v-if="peg.string === active && hint" aria-hidden="true">{{ hint }}</span>
-            <span v-else-if="tuned.includes(peg.string)" aria-hidden="true">✓</span>
+            <span v-if="tuned.includes(peg.string)" aria-hidden="true">✓</span>
+            <span v-else-if="peg.string === active && hint" aria-hidden="true">{{ hint }}</span>
           </TwButton>
         </div>
       </div>

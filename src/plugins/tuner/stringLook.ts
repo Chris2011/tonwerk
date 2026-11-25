@@ -1,5 +1,6 @@
 /**
- * How a string (button, peg, string line) looks: the one being tuned, one already held in tune, or still open.
+ * How a string (button, peg, string line) looks: one already held in tune, the one being tuned, or still open.
+ * Tuned wins over being tuned, so the string turns green the moment it is done, not only after the next one.
  * One map for all string views, so they always agree.
  */
 export const LOOKS = {
@@ -11,10 +12,10 @@ export const LOOKS = {
 export type StringState = keyof typeof LOOKS;
 
 export function stringState(index: number, active: number | null, tuned: readonly number[]): StringState {
-  if (index === active) {
-    return 'active';
+  if (tuned.includes(index)) {
+    return 'tuned';
   }
-  return tuned.includes(index) ? 'tuned' : 'open';
+  return index === active ? 'active' : 'open';
 }
 
 export const stringLook = (index: number, active: number | null, tuned: readonly number[]) => LOOKS[stringState(index, active, tuned)];
