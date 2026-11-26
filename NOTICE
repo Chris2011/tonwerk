@@ -25,6 +25,12 @@ Third-party content bundled with this product (under its own license):
   Attribution 3.0, https://creativecommons.org/licenses/by/3.0/. Tuned by a
   playback-rate correction in Tonwerk; the files themselves are unchanged.
 
+* Piano samples of the sounds plugin (src/plugins/sounds/samples/) – from the
+  same FluidR3_GM SoundFont by Frank Wen, rendered per note by the
+  midi-js-soundfonts project – Creative Commons Attribution 3.0,
+  https://creativecommons.org/licenses/by/3.0/. Played at other pitches by a
+  playback-rate shift in Tonwerk; the files themselves are unchanged.
+
 Third-party libraries used at runtime (installed via npm, not copied into
 this repository): Vue, Vue Router, Pinia, vue-i18n, VueUse, Tailwind CSS,
 daisyUI – all MIT licensed; Dexie – Apache License 2.0.

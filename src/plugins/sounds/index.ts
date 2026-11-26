@@ -1,0 +1,24 @@
+import { API_VERSION, type Plugin } from '@/plugin-api';
+import de from './i18n/de.json';
+import en from './i18n/en.json';
+import { createSoundsService } from './soundsService';
+
+/**
+ * Real instrument sounds for every plugin (service `sounds`): recordings played at any pitch. For everyone, in no
+ * package. Plugins that use it fall back to a plain tone when it is switched off.
+ */
+export const soundsPlugin: Plugin = {
+  manifest: {
+    id: 'sounds',
+    name: 'sounds.name',
+    description: 'sounds.description',
+    version: '0.1.0',
+    apiVersion: API_VERSION,
+    builtin: true,
+  },
+  activate(ctx) {
+    ctx.i18n.registerMessages('en', en);
+    ctx.i18n.registerMessages('de', de);
+    ctx.services.provide('sounds', createSoundsService(ctx.services.get('audio').engine));
+  },
+};
