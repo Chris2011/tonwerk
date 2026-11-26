@@ -1,0 +1,37 @@
+{
+  "progress": {
+    "name": "Mein Fortschritt",
+    "description": "Ein tägliches Übungsziel und ein Überblick über dein Lernen: Minuten, Serie, Punkte und Pfade.",
+    "open": "Mein Fortschritt öffnen",
+    "setGoal": "Tägliches Übungsziel setzen",
+    "tile": {
+      "title": "Mein Fortschritt",
+      "text": "Dein Tagesziel, deine Übungszeit dieser Woche und wie weit du auf jedem Pfad bist."
+    },
+    "page": {
+      "title": "Mein Fortschritt",
+      "subtitle": "Übungszeit zählt, solange eine Lektion offen ist. Alles bleibt auf diesem Gerät."
+    },
+    "today": {
+      "title": "Heute",
+      "minutes": "{minutes} von {goal} Minuten",
+      "reached": "✓ Ziel erreicht – super!",
+      "open": "Ein paar Minuten am Tag bringen viel."
+    },
+    "goal": "Tagesziel",
+    "goalOption": "{minutes} Min.",
+    "goalLine": "Ziel {minutes} Min.",
+    "week": "Die letzten 7 Tage",
+    "minutes": "Nicht geübt | {minutes} Minute | {minutes} Minuten",
+    "streak": "Noch keine Serie | {days} Tag in Folge | {days} Tage in Folge",
+    "xp": "{xp} Punkte",
+    "paths": "Lernpfade",
+    "noPaths": "Noch keine Lernpfade – sie kommen mit den Instrumenten-Paketen.",
+    "units": "{done} von {units} Einheiten"
+  },
+  "errors": {
+    "progress": {
+      "goal": "Das Tagesziel kann 5, 10, 15 oder 20 Minuten sein ({minutes})."
+    }
+  }
+}

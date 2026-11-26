@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-26: UI: no `<figure>` inside cards (daisyUI makes it a centred flex box).
 - 2026-11-26: Testing: E2E against a development build, 4 workers, 60 s per test – random timeouts came from machine load.
 - 2026-11-26: UI: paragraphs in a card grow (daisyUI) – `grow-0` in flex columns.
 - 2026-11-26: Plugins and commands + UI: plugin services with `forPlugin` for registrations; `TwProgress`; no `disabled` binding on links (renders `disabled="false"`).

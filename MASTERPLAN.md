@@ -784,7 +784,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
   (higher/lower, interval, major/minor), rhythm (tap in time)
 - [x] First units: piano notes C–G in the treble clef ending in a public-domain song with wait mode;
   guitar first unit (open strings, first notes)
-- [ ] Plugin `progress`: daily practice goal, progress overview per instrument and path
+- [x] Plugin `progress`: daily practice goal, progress overview per instrument and path
 - [ ] Acceptance: 7.2 – a new user gets from start to "E minor recognised" without help; 7.5b – unit 1 on
   MIDI keyboard and on-screen keyboard
 
@@ -792,6 +792,11 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **Plugin `progress`:** "My progress" with a home tile: the daily practice goal (5/10/15/20 min,
+  default 10, `progress.setGoal`), today against it, the last 7 days as a bar chart (one series, goal as a dashed
+  line, values on hover, a table for screen readers), streak, points and every learning path ("1 of 3 units").
+  learn-path now counts practice time (10 s steps while a unit is open and visible) and offers `learnPath.stats()`;
+  progress only reads it. Not yet: weekly challenges, practice time from metronome/tuner, reminders.
 - 2026-11-26 – **First units:** content plugins `learn-piano` (Tastenwerk) and `learn-guitar` (Riffwerk), each a
   learning path as data (`path.json`) registered with `learnPath`. Piano unit 1 "The notes C to G": recognise on the
   keys and by name, play, higher or lower, then "Ode to Joy" (Beethoven, public domain; first phrase, C4–G4) in the

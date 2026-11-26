@@ -6,6 +6,7 @@ import { learnGuitarPlugin } from './learn-guitar';
 import { learnPathPlugin } from './learn-path';
 import { learnPianoPlugin } from './learn-piano';
 import { plannedPlugins } from './planned';
+import { progressPlugin } from './progress';
 import { metronomePlugin } from './metronome-ui';
 import { onboardingPlugin } from './onboarding';
 import { tunerPlugin } from './tuner';
@@ -23,6 +24,7 @@ export const builtinPlugins: Plugin[] = [
   learnPathPlugin,
   learnPianoPlugin,
   learnGuitarPlugin,
+  progressPlugin,
   ...plannedPlugins,
   glossaryPlugin,
   ...(import.meta.env.MODE === 'production' ? [] : [examplePlugin]),
