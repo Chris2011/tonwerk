@@ -778,7 +778,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] `input/`: Web MIDI input (where available) and an on-screen keyboard component
 - [x] Plugin `onboarding`: the 8 steps of 7.2 (welcome, experience → mode, instrument → packages, connect +
   level test, latency, tune, first success E minor, done), restart from the help menu
-- [ ] Plugin `learn-path` framework: units and exercises as JSON data from the packages, exercise player,
+- [x] Plugin `learn-path` framework: units and exercises as JSON data from the packages, exercise player,
   XP, daily streak, repetition of weak notes
 - [ ] Exercise types: recognise a note (staff), play a note (microphone/MIDI/on-screen keyboard), listen
   (higher/lower, interval, major/minor), rhythm (tap in time)
@@ -792,6 +792,13 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **learn-path framework:** plugin `learn-path` (replaces its placeholder) with the service `learnPath`:
+  packages register paths of units of exercises as data and exercise types as components; a plugin's registrations
+  go when it is switched off (`ctx.services.provide` now takes `forPlugin`, like core services). Pages: the path
+  overview (points, daily streak, units done / next / locked in order) and the unit player ("Exercise 2 of 5",
+  `TwProgress`, a result with the points). Progress is pure functions (`progress.ts`): 10 points per exercise, the
+  streak by local calendar day, right/wrong per item and the weakest first for repetition. Built-in exercise type
+  `choice`; the dev example plugin brings a small demo path. Not yet: real exercise types, content, hearts, reminders.
 - 2026-11-26 – **Onboarding opens by itself:** the very first start goes straight into the assistant; once left with
   "Later" (or finished) it never pushes itself again. No home tile any more (and no tile progress bar): the help,
   the header badge (from `xl`, the header has no room below) and a new settings section ("Getting started · Step 3

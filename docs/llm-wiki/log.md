@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-26: Plugins and commands + UI: plugin services with `forPlugin` for registrations; `TwProgress`; no `disabled` binding on links (renders `disabled="false"`).
 - 2026-11-26: Plugins and commands: navigating from `activate` (first-run only); Testing: returning-user storage state for E2E.
 - 2026-11-26: Plugins and commands: a plugin offers a UI piece to others as a service (tuner panel).
 - 2026-11-25: Plugins and commands + UI: help commands (`category: 'help'`), `persisted` in the plugin API, first-render state read in `activate`; `TwCheckCard`.

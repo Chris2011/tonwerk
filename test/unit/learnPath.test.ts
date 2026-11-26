@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import { learnPathOptions, learnPathService, registry } from '@/plugins/learn-path/learnPathService';
+import {
+  dayOf,
+  finishUnit,
+  NO_PROGRESS,
+  recordAnswer,
+  streakToday,
+  unitKey,
+  weakest,
+  XP_PER_EXERCISE,
+} from '@/plugins/learn-path/progress';
+
+describe('learning progress', () => {
+  it('gives points per exercise, marks the unit once and keeps the streak day by day', () => {
+    let p = finishUnit(NO_PROGRESS, unitKey('piano', 'c-to-g'), 5, '2026-11-26');
+    expect(p.xp).toBe(5 * XP_PER_EXERCISE);
+    expect(p.streak).toEqual({ days: 1, last: '2026-11-26' });
+    p = finishUnit(p, unitKey('piano', 'c-to-g'), 5, '2026-11-26'); // again the same day
+    expect(p.done).toEqual(['piano/c-to-g']);
+    expect(p.streak.days).toBe(1);
+    p = finishUnit(p, 'piano/next', 3, '2026-11-27'); // the next day
+    expect(p.streak.days).toBe(2);
+    expect(streakToday(p, '2026-11-28')).toBe(2); // still alive until the end of tomorrow
+    expect(streakToday(p, '2026-11-29')).toBe(0);
+    expect(finishUnit(p, 'piano/next', 1, '2026-11-30').streak.days).toBe(1); // broken: starts again
+  });
+
+  it('crosses months and years for the streak', () => {
+    const p = finishUnit(NO_PROGRESS, 'a/b', 1, '2026-12-31');
+    expect(finishUnit(p, 'a/b', 1, '2027-01-01').streak.days).toBe(2);
+    expect(dayOf(new Date(2027, 0, 5))).toBe('2027-01-05');
+  });
+
+  it('brings the weakest items back first', () => {
+    let p = NO_PROGRESS;
+    for (const [item, correct] of [
+      ['C4', true],
+      ['C4', true],
+      ['C4', false],
+      ['E4', false],
+      ['G4', true],
+    ] as const) {
+      p = recordAnswer(p, item, correct);
+    }
+    expect(weakest(p, 5)).toEqual(['E4', 'C4']);
+    expect(weakest(p, 1)).toEqual(['E4']);
+  });
+});
+
+describe('learnPath service', () => {
+  it("withdraws a plugin's paths and exercise types when that plugin is switched off", () => {
+    const tracked: { dispose(): void }[] = [];
+    const forPlugin = learnPathOptions.forPlugin!({ id: 'learn-piano', name: 'x', version: '1.0.0', apiVersion: 1 }, (d) => {
+      tracked.push(d);
+      return d;
+    });
+    forPlugin.registerPath({ id: 'learn-piano.treble', title: 't', icon: '🎹', units: [] });
+    forPlugin.registerExerciseType({ id: 'test-type', component: {} });
+    learnPathService.registerPath({ id: 'other', title: 'o', icon: '🎸', units: [] }).dispose();
+    expect(registry.paths.map((p) => p.id)).toEqual(['learn-piano.treble']);
+    tracked.forEach((d) => d.dispose());
+    expect(registry.paths).toHaveLength(0);
+    expect(registry.types).toHaveLength(0);
+  });
+});

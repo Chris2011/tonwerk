@@ -1,0 +1,36 @@
+{
+  "learn-path": {
+    "name": "Instrument lernen",
+    "description": "Kurze Lektionen mit deinem echten Instrument: Punkte, eine Tagesserie, und was danebenging, kommt wieder.",
+    "open": "Lernen öffnen",
+    "tile": {
+      "title": "Instrument lernen",
+      "text": "Kurze Lektionen für dein Instrument – dann spielst du selbst einen echten Song."
+    },
+    "page": {
+      "title": "Instrument lernen",
+      "subtitle": "Eine Einheit nach der anderen, jeweils ein paar Minuten. Dein Fortschritt bleibt auf diesem Gerät."
+    },
+    "xp": "{xp} Punkte",
+    "streak": "Noch keine Serie | {days} Tag in Folge | {days} Tage in Folge",
+    "empty": "Noch keine Lernpfade – sie kommen mit den Instrumenten-Paketen.",
+    "unit": {
+      "start": "Starten",
+      "again": "Nochmal",
+      "locked": "Gesperrt"
+    },
+    "progress": "Übung {exercise} von {exercises}",
+    "next": "Weiter",
+    "missing": "Diese Einheit gibt es (nicht mehr).",
+    "unknownType": "Diese Übung ({type}) braucht ein Paket, das ausgeschaltet ist.",
+    "choice": {
+      "right": "✓ Richtig!",
+      "wrong": "Nicht ganz – probier eine andere."
+    },
+    "result": {
+      "title": "Einheit geschafft!",
+      "xp": "+{xp} Punkte",
+      "back": "Zurück zum Pfad"
+    }
+  }
+}

@@ -2,10 +2,6 @@
   "planned": {
     "comingSoon": "Coming soon – arrives in phase {phase}.",
     "plugins": {
-      "learn-path": {
-        "name": "Learn an instrument",
-        "text": "Guitar, keyboard, drums, voice and more – short, playful lessons, then play a real song yourself."
-      },
       "tab-player": {
         "name": "Play a song",
         "text": "Open tabs, hide tracks, practise slower."

@@ -3,8 +3,9 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 
 /**
- * Reference plugin for plugin authors (loaded in dev builds only). Shows the four basics:
- * translations, a command, a page and plugin storage. Copy this folder to start a new plugin.
+ * Reference plugin for plugin authors (loaded in dev builds only). Shows the basics – translations, a command,
+ * a page, plugin storage – and how content reaches another plugin through its service (a small learning path).
+ * Copy this folder to start a new plugin.
  */
 export const examplePlugin: Plugin = {
   manifest: {
@@ -14,6 +15,7 @@ export const examplePlugin: Plugin = {
     version: '0.1.0',
     apiVersion: API_VERSION,
     builtin: true,
+    dependsOn: ['learn-path'],
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
@@ -32,6 +34,23 @@ export const examplePlugin: Plugin = {
     });
 
     ctx.ui.registerRoute({ path: '/example', component: () => import('./ExampleView.vue'), props: { ctx } });
+    // Content is data: a path with one unit of two `choice` exercises (texts are this plugin's i18n keys).
+    ctx.services.get('learnPath').registerPath({
+      id: 'example.notes',
+      title: 'example.path.title',
+      subtitle: 'example.path.subtitle',
+      icon: '🧪',
+      units: [
+        {
+          id: 'note-names',
+          title: 'example.path.unit',
+          exercises: [
+            { type: 'choice', question: 'example.path.afterC', options: ['C', 'D', 'E'], answer: 'D' },
+            { type: 'choice', question: 'example.path.beforeG', options: ['E', 'F', 'A'], answer: 'F' },
+          ],
+        },
+      ],
+    });
     ctx.commands.register({ id: 'example.open', title: 'example.open', category: 'app', run: () => ctx.ui.navigate('/example') });
   },
 };

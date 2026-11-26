@@ -1,0 +1,26 @@
+import { computed } from 'vue';
+import { persisted, type PluginContext } from '@/plugin-api';
+import { dayOf, finishUnit, NO_PROGRESS, recordAnswer, streakToday, unitKey, weakest, type Progress } from './progress';
+import type { LearnPath } from './types';
+
+export type Learner = ReturnType<typeof createLearner>;
+
+/** The player's progress for the pages: kept in the plugin storage, changed only through these functions. */
+export function createLearner(ctx: PluginContext, today: () => string = () => dayOf(new Date())) {
+  const progress = persisted<Progress>(ctx.storage, 'progress', NO_PROGRESS, (p) => ({ ...NO_PROGRESS, ...p }));
+
+  const isDone = (path: string, unit: string) => progress.value.done.includes(unitKey(path, unit));
+  /** Units open in order: the first, and each one after a finished one. */
+  const isOpen = (path: LearnPath, index: number) => index === 0 || isDone(path.id, path.units[index - 1]!.id);
+
+  return {
+    xp: computed(() => progress.value.xp),
+    streak: computed(() => streakToday(progress.value, today())),
+    isDone,
+    isOpen,
+    weakest: (count: number) => weakest(progress.value, count),
+    answer: (item: string, correct: boolean) => (progress.value = recordAnswer(progress.value, item, correct)),
+    finish: (path: string, unit: string, exercises: number) =>
+      (progress.value = finishUnit(progress.value, unitKey(path, unit), exercises, today())),
+  };
+}

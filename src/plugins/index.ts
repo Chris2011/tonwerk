@@ -2,6 +2,7 @@ import type { Plugin } from '@/plugin-api';
 import { examplePlugin } from './example';
 import { glossaryPlugin } from './glossary';
 import { languagesPlugin } from './languages';
+import { learnPathPlugin } from './learn-path';
 import { plannedPlugins } from './planned';
 import { metronomePlugin } from './metronome-ui';
 import { onboardingPlugin } from './onboarding';
@@ -17,6 +18,7 @@ export const builtinPlugins: Plugin[] = [
   onboardingPlugin,
   tunerPlugin,
   metronomePlugin,
+  learnPathPlugin,
   ...plannedPlugins,
   glossaryPlugin,
   ...(import.meta.env.DEV ? [examplePlugin] : []),

@@ -2,10 +2,6 @@
   "planned": {
     "comingSoon": "Kommt bald – in Phase {phase}.",
     "plugins": {
-      "learn-path": {
-        "name": "Instrument lernen",
-        "text": "Gitarre, Keyboard, Schlagzeug, Gesang und mehr – kurze, spielerische Lektionen, dann selbst ein echtes Lied spielen."
-      },
       "tab-player": {
         "name": "Song spielen",
         "text": "Tabs öffnen, Spuren ausblenden, langsamer üben."

@@ -7,6 +7,13 @@
     "hello": "Hallo aus dem Beispiel-Plugin! Schon {count}× begrüßt.",
     "title": "Beispiel-Plugin",
     "intro": "Diese Seite kommt aus einem Plugin. Sie zeigt, wie Plugins Befehle, Seiten, Texte und Speicher nutzen.",
-    "button": "Befehl ausführen"
+    "button": "Befehl ausführen",
+    "path": {
+      "title": "Demo-Pfad",
+      "subtitle": "Beispiel-Plugin",
+      "unit": "Notennamen",
+      "afterC": "Welcher Ton kommt nach C?",
+      "beforeG": "Welcher Ton kommt vor G?"
+    }
   }
 }

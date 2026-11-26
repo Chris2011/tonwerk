@@ -1,0 +1,36 @@
+{
+  "learn-path": {
+    "name": "Learn an instrument",
+    "description": "Short lessons with your real instrument: points, a daily streak, and what you got wrong comes back.",
+    "open": "Open learning",
+    "tile": {
+      "title": "Learn an instrument",
+      "text": "Short lessons for your instrument – then play a real song yourself."
+    },
+    "page": {
+      "title": "Learn an instrument",
+      "subtitle": "One unit after the other, a few minutes each. Your progress stays on this device."
+    },
+    "xp": "{xp} points",
+    "streak": "No streak yet | {days} day in a row | {days} days in a row",
+    "empty": "No learning paths yet – they come with the instrument packages.",
+    "unit": {
+      "start": "Start",
+      "again": "Again",
+      "locked": "Locked"
+    },
+    "progress": "Exercise {exercise} of {exercises}",
+    "next": "Next",
+    "missing": "This unit does not exist (any more).",
+    "unknownType": "This exercise ({type}) needs a package that is switched off.",
+    "choice": {
+      "right": "✓ Right!",
+      "wrong": "Not quite – try another one."
+    },
+    "result": {
+      "title": "Unit done!",
+      "xp": "+{xp} points",
+      "back": "Back to the path"
+    }
+  }
+}

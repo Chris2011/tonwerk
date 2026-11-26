@@ -7,6 +7,13 @@
     "hello": "Hello from the example plugin! Greeted {count} times.",
     "title": "Example plugin",
     "intro": "This page comes from a plugin. It shows how plugins use commands, pages, texts and storage.",
-    "button": "Run command"
+    "button": "Run command",
+    "path": {
+      "title": "Demo path",
+      "subtitle": "Example plugin",
+      "unit": "Note names",
+      "afterC": "Which note comes after C?",
+      "beforeG": "Which note comes before G?"
+    }
   }
 }
