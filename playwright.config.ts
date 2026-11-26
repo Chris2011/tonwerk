@@ -12,7 +12,7 @@ import { RETURNING_USER } from './test/e2e/globalSetup';
  */
 const APP = 5198;
 const DEV = 5199;
-const NEEDS_DEV_SERVER = /(chords|latency|tunerSamples)\.spec\.ts$/;
+const NEEDS_DEV_SERVER = /(chords|latency|soundSamples)\.spec\.ts$/;
 const chrome = { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL ?? 'chrome' };
 
 export default defineConfig({

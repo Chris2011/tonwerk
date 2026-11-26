@@ -1,65 +1,55 @@
-import type { ServiceMap } from '@/plugin-api';
-import { levelGain, PLUCK_PEAK_LIMIT } from './loudness';
+import { levelGain, type ServiceMap } from '@/plugin-api';
 import { renderPluck } from './pluck';
-import { chooseSample, loadSample } from './sampleBank';
 import { voiceOf } from './voices';
 
 type AudioEngine = ServiceMap['audio']['engine'];
+type Sounds = ServiceMap['sounds'];
 
+/** Tuner instruments with recordings (in the `sounds` plugin) → the recorded instrument. */
+export const RECORDED: Record<string, Parameters<Sounds['play']>[0]> = {
+  'guitar-6': 'guitar',
+  'guitar-7': 'guitar',
+  'guitar-12': 'guitar',
+  ukulele: 'ukulele',
+  'bass-4': 'bass',
+  'bass-5': 'bass',
+  'banjo-4': 'banjo',
+  'banjo-5': 'banjo',
+};
+
+/** How long a recorded string rings. */
 const SAMPLE_SECONDS = 3;
-/** Loudness per decoded recording, measured once. */
-const sampleGains = new WeakMap<AudioBuffer, number>();
+/** Computed plucks start with a short burst the limiter may catch: levelled by their average, a higher limit. */
+const PLUCK_PEAK_LIMIT = 1.4;
 
 /**
- * Plays the string as it sounds on the instrument: a recording of that instrument where there is one,
- * otherwise a computed pluck coloured by the instrument's body. If a recording cannot be loaded (offline),
- * the computed pluck plays instead, so a tap always makes a sound. All tones are levelled to the same loudness.
+ * Plays the string as it sounds on the instrument: a recording of that instrument (the `sounds` plugin) where
+ * there is one, otherwise a computed pluck coloured by the instrument's body. If the recording cannot play
+ * (offline, or the sounds plugin is switched off) the pluck plays instead, so a tap always makes a sound.
  * Resolves with how long the tone sounds (seconds), so the tuner can stop listening meanwhile.
  */
-export async function playReferenceTone(engine: AudioEngine, frequency: number, instrument: string, string = 0): Promise<number> {
-  const sample = chooseSample(instrument, frequency);
-  if (sample) {
-    try {
-      playSample(engine, await loadSample(engine.context, sample.url), sample.rate);
-      return SAMPLE_SECONDS;
-    } catch {
-      // fall through to the computed pluck
-    }
+export async function playReferenceTone(
+  engine: AudioEngine,
+  sounds: Sounds | null,
+  midi: number,
+  a4: number,
+  instrument: string,
+  string = 0,
+): Promise<number> {
+  const recorded = RECORDED[instrument];
+  if (sounds && recorded && (await sounds.play(recorded, midi, { a4, duration: SAMPLE_SECONDS - 0.5, fallback: false }))) {
+    return SAMPLE_SECONDS;
   }
-  playPluck(engine, frequency, instrument, string);
+  playPluck(engine, a4 * 2 ** ((midi - 69) / 12), instrument, string);
   return voiceOf(instrument).decay;
 }
 
 /** Level, then a fast limiter as a safety net (body resonances can add a few dB), then the master bus. */
-function toMaster(engine: AudioEngine, input: AudioNode, gain: number): GainNode {
+function toMaster(engine: AudioEngine, input: AudioNode, gain: number): void {
   const ctx = engine.context;
-  const level = ctx.createGain();
-  level.gain.value = gain;
-  const limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -3;
-  limiter.knee.value = 0;
-  limiter.ratio.value = 20;
-  limiter.attack.value = 0.002;
-  limiter.release.value = 0.1;
+  const level = new GainNode(ctx, { gain });
+  const limiter = new DynamicsCompressorNode(ctx, { threshold: -3, knee: 0, ratio: 20, attack: 0.002, release: 0.1 });
   input.connect(level).connect(limiter).connect(engine.master);
-  return level;
-}
-
-function playSample(engine: AudioEngine, buffer: AudioBuffer, rate: number): void {
-  const ctx = engine.context;
-  const now = ctx.currentTime;
-  let gain = sampleGains.get(buffer);
-  if (gain === undefined) {
-    gain = levelGain(buffer.getChannelData(0), buffer.sampleRate);
-    sampleGains.set(buffer, gain);
-  }
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  source.playbackRate.value = rate;
-  const level = toMaster(engine, source, gain);
-  level.gain.setTargetAtTime(0, now + SAMPLE_SECONDS - 0.5, 0.15);
-  source.start(now);
-  source.stop(now + SAMPLE_SECONDS);
 }
 
 function playPluck(engine: AudioEngine, frequency: number, instrument: string, string: number): void {

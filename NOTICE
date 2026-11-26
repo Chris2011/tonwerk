@@ -19,17 +19,13 @@ Third-party content bundled with this product (under its own license):
   Media Technologies (via @vexflow-fonts/bravura) – SIL Open Font License 1.1,
   see node_modules/@vexflow-fonts/bravura/LICENSE.txt.
 
-* String samples of the tuner plugin (src/plugins/tuner/samples/) – from the
-  FluidR3_GM SoundFont by Frank Wen, rendered per note by the midi-js-soundfonts
-  project (https://github.com/gleitz/midi-js-soundfonts) – Creative Commons
-  Attribution 3.0, https://creativecommons.org/licenses/by/3.0/. Tuned by a
-  playback-rate correction in Tonwerk; the files themselves are unchanged.
-
-* Piano samples of the sounds plugin (src/plugins/sounds/samples/) – from the
-  same FluidR3_GM SoundFont by Frank Wen, rendered per note by the
-  midi-js-soundfonts project – Creative Commons Attribution 3.0,
-  https://creativecommons.org/licenses/by/3.0/. Played at other pitches by a
-  playback-rate shift in Tonwerk; the files themselves are unchanged.
+* Instrument samples of the sounds plugin (src/plugins/sounds/samples/: piano,
+  guitar, ukulele, bass, banjo) – from the FluidR3_GM SoundFont by Frank Wen,
+  rendered per note by the midi-js-soundfonts project
+  (https://github.com/gleitz/midi-js-soundfonts) – Creative Commons
+  Attribution 3.0, https://creativecommons.org/licenses/by/3.0/. Tuned and
+  shifted to other pitches by a playback-rate correction in Tonwerk; the files
+  themselves are unchanged.
 
 Third-party libraries used at runtime (installed via npm, not copied into
 this repository): Vue, Vue Router, Pinia, vue-i18n, VueUse, Tailwind CSS,

@@ -34,6 +34,14 @@ export function useTuner(ctx: PluginContext) {
   const { input } = ctx.services.get('input');
   const analysis = ctx.services.get('analysis');
   const settings = ctx.services.get('settings');
+  /** Recorded strings come from the `sounds` plugin; without it the tuner plucks its own. */
+  const sounds = () => {
+    try {
+      return ctx.services.get('sounds');
+    } catch {
+      return null;
+    }
+  };
   const store = ctx.storage;
 
   const knownTuning = (id: string) =>
@@ -174,7 +182,7 @@ export function useTuner(ctx: PluginContext) {
 
   function playString(index: number): void {
     selectedString.value = index;
-    const pitch = theory.midiToFrequency(tuning.value.strings[index]!, a4.value);
+    const midi = tuning.value.strings[index]!;
     // Pause the measurement right away and forget what was heard, so no trace of the reference stays.
     keepReference();
     referencePlaying.value = true;
@@ -184,7 +192,7 @@ export function useTuner(ctx: PluginContext) {
     trace.value = [...trace.value.slice(1 - TRACE_LENGTH), null];
     void audio.engine
       .resume()
-      .then(() => playReferenceTone(audio.engine, pitch, tuning.value.instrument, index))
+      .then(() => playReferenceTone(audio.engine, sounds(), midi, a4.value, tuning.value.instrument, index))
       .then((seconds) => {
         referenceMs.value = (seconds + REFERENCE_TAIL_S) * 1000;
         endReferenceLater();

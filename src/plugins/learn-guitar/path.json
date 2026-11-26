@@ -56,7 +56,8 @@
           "question": "learn-guitar.higher",
           "options": ["learn-guitar.first", "learn-guitar.second"],
           "answer": "learn-guitar.second",
-          "item": "higher-lower"
+          "item": "higher-lower",
+          "instrument": "guitar"
         },
         {
           "type": "play-note",

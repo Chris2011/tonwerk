@@ -792,6 +792,13 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **Instrument sounds in one place:** the tuner's guitar, ukulele, bass and banjo recordings moved with
+  their correction table into the `sounds` plugin (`sampleSets.ts`), next to the piano; one fetch script
+  (`fetch-sound-samples.mjs`), the measurement test is now `soundSamples.spec.ts`. `sounds.play` takes a concert pitch
+  and can skip its plain-tone fallback; it says whether a recording played. The tuner plays its reference strings
+  through it and plucks its own sound for instruments without recordings or when `sounds` is off. Levelling
+  (`levelGain`) moved to `src/shared/loudness.ts` and the plugin API. Listening exercises take an `instrument`; the
+  guitar lessons sound like a guitar now.
 - 2026-11-26 – **Real piano sound:** plugin `sounds` (for everyone) with the service `sounds.play(instrument, notes)`
   and `preload`: recordings (FluidR3_GM piano, CC BY 3.0, 21 notes C2–C7 in minor thirds, 474 KB, fetched by
   `scripts/fetch-sound-samples.mjs`) played at any pitch from the nearest one; a plain tone if one cannot load.

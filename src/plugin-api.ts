@@ -16,6 +16,7 @@ export type { CommandSpec } from '@/commands/registry';
 export type { Disposable } from '@/shared/events';
 export { AppError } from '@/shared/errors';
 export { persisted } from '@/shared/persisted';
+export { levelGain } from '@/shared/loudness';
 export type { Result } from '@/shared/errors';
 export type { GlossaryEntry } from '@/glossary/glossary';
 export type { HeaderItem } from '@/shell/headerItems';

@@ -4,8 +4,9 @@ import en from './i18n/en.json';
 import { createSoundsService } from './soundsService';
 
 /**
- * Real instrument sounds for every plugin (service `sounds`): recordings played at any pitch. For everyone, in no
- * package. Plugins that use it fall back to a plain tone when it is switched off.
+ * Real instrument sounds for every plugin (service `sounds`): recordings of piano, guitar, ukulele, bass and banjo
+ * played at any pitch. For everyone, in no package. The lessons fall back to a plain tone and the tuner to its
+ * computed pluck when it is switched off.
  */
 export const soundsPlugin: Plugin = {
   manifest: {

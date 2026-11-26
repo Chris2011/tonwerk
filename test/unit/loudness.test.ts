@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelGain, PEAK_LIMIT, TARGET_RMS } from '@/plugins/tuner/loudness';
+import { levelGain, PEAK_LIMIT, TARGET_RMS } from '@/shared/loudness';
 
 const RATE = 1000;
 const tone = (amplitude: number) => Float32Array.from({ length: RATE }, (_, i) => amplitude * Math.sin((2 * Math.PI * 10 * i) / RATE));

@@ -1,8 +1,12 @@
 /**
- * Recorded instruments (FluidR3_GM SoundFont, CC BY 3.0 – see NOTICE), one MP3 per few notes, fetched by
- * scripts/fetch-sound-samples.mjs. A note is played from the nearest recording, shifted to its pitch
- * (playback rate) – a few semitones are inaudible as a shift.
+ * Recorded instruments (FluidR3_GM SoundFont, CC BY 3.0 – see NOTICE and samples/README.md), one MP3 per note
+ * or per few notes, fetched by scripts/fetch-sound-samples.mjs. A note is played from the nearest recording,
+ * shifted to the exact pitch (playback rate), so other notes, own tunings and another concert pitch sound right.
  */
+
+/** The sets (folders in ./samples). */
+export const SETS = ['piano', 'steel', 'nylon', 'bass', 'banjo'] as const;
+export type SampleSet = (typeof SETS)[number];
 
 // File URLs only; the audio is fetched when a note is first played (or preloaded).
 const FILES = import.meta.glob<string>('./samples/*/*.mp3', { query: '?url', import: 'default', eager: true });
@@ -16,25 +20,68 @@ for (const [path, url] of Object.entries(FILES)) {
   }
 }
 
+/**
+ * How far each string recording is off its note, in cents (measured with Tonwerk's own pitch detection; plucked
+ * strings start a little sharp and settle, these are medians of the first second). Taken out when playing, so a
+ * tuner's reference tone is exact. test/e2e/soundSamples.spec.ts checks every recording against this table.
+ * The piano is in tune as recorded.
+ */
+export const OFFSETS: Record<string, Record<number, number>> = {
+  steel: {
+    35: 3.1,
+    38: 2.5,
+    39: 2.5,
+    40: 2.4,
+    43: 1.4,
+    44: 2.2,
+    45: 2.2,
+    47: 2.2,
+    49: 1.4,
+    50: 1.3,
+    52: 0.8,
+    54: 0.8,
+    55: 0.6,
+    56: 0.6,
+    57: 0.6,
+    58: 0.4,
+    59: 1.3,
+    62: 1.1,
+    63: 1.5,
+    64: 1.2,
+    67: 0.6,
+  },
+  nylon: { 60: 1, 64: -1.4, 67: -1.6, 69: -0.6 },
+  bass: { 23: 5.8, 28: 4.8, 33: 1.9, 38: -0.6, 43: 0.1 },
+  banjo: { 48: 5.6, 50: 5.7, 55: 4.1, 59: 0.5, 62: 0.3, 67: 0.6, 69: 0.5 },
+};
+
 export interface SampleChoice {
   url: string;
-  /** Playback rate that turns the recording into the wanted note. */
+  /** Recorded note. */
+  midi: number;
+  /** How far the recording is off its note (cents). */
+  offset: number;
+  /** Playback rate that turns the recording into the wanted frequency. */
   rate: number;
 }
 
-/** The recording to play `midi` on `set` with, or undefined when the set has none. */
-export function chooseSample(set: string, midi: number, bank = BANK): SampleChoice | undefined {
+const frequencyOf = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+
+/** The recording to play `frequency` (Hz) on `set` with, or undefined when the set has none. */
+export function chooseSample(set: string, frequency: number, bank = BANK, offsets = OFFSETS): SampleChoice | undefined {
   const notes = bank[set];
   if (!notes?.size) {
     return undefined;
   }
+  const wanted = 69 + 12 * Math.log2(frequency / 440);
   let best = -1;
-  for (const recorded of notes.keys()) {
-    if (best < 0 || Math.abs(recorded - midi) < Math.abs(best - midi)) {
-      best = recorded;
+  for (const midi of notes.keys()) {
+    if (best < 0 || Math.abs(midi - wanted) < Math.abs(best - wanted)) {
+      best = midi;
     }
   }
-  return { url: notes.get(best)!, rate: 2 ** ((midi - best) / 12) };
+  const offset = offsets[set]?.[best] ?? 0;
+  return { url: notes.get(best)!, midi: best, offset, rate: frequency / (frequencyOf(best) * 2 ** (offset / 1200)) };
 }
 
 const decoded = new Map<string, Promise<AudioBuffer>>();

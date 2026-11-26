@@ -6,7 +6,7 @@ import { TUNER_TOUR } from './tunerTour';
 
 /**
  * Tuner for guitar, bass and ukulele (Riffwerk): auto mode finds the string, manual mode plays a reference
- * note. Uses the services `theory`, `audio`, `input`, `analysis` and `settings`; offers `tuner`, a small
+ * note. Uses the services `theory`, `audio`, `input`, `analysis`, `settings` and – for recorded strings – `sounds`; offers `tuner`, a small
  * panel other plugins embed (the assistant's tuning step).
  */
 export const tunerPlugin: Plugin = {
