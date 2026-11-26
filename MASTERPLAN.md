@@ -788,10 +788,47 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] Acceptance: 7.2 – a new user gets from start to "E minor recognised" without help; 7.5b – unit 1 on
   MIDI keyboard and on-screen keyboard
 
-### P3 – P12
+### P3 Tab player
+Goal (7.3): open a song file, see tab and notation, hear it, hide/mute/solo tracks, practise a loop slower – offline.
+Order: the engine and the data first, then the player, then the practice tools, then offline.
+- [ ] ADR: alphaTab as the notation engine – unmodified npm dependency (MPL-2.0), loaded only inside the `tab-player`
+  bundle (lazy), its worker/worklet set up for Vite, fonts and SoundFont as bundled assets; pick the SoundFont
+  (licence and size checked – sonivox or FluidR3 GM), NOTICE + credits + the plugin's `THIRD-PARTY-NOTICES.md`
+- [ ] Core service `formats`: importers/exporters register by extension and MIME type (as `learnPath` takes
+  paths); a file → `Project` or an error code (`format.unknown`, `format.broken`)
+- [ ] Model converter: alphaTab `Score` → Tonwerk `Project` (tracks, instruments, tuning, tempo map, bars, notes,
+  tab positions) and back for display; unit tests on small scores
+- [ ] Format plugins `format-guitarpro` (GP3–5, GPX, GP7/8 import), `format-musicxml`, `format-midi`, `format-alphatex`
+  through alphaTab's importers; fixtures in `test/fixtures/<format>/`, self-made only (alphaTex written here →
+  GP7/MusicXML/MIDI exported by alphaTab; GP3–5 and GPX need a self-made file from the maintainer)
+- [ ] Plugin `library`: songs in IndexedDB (file + title, artist, instruments, added/opened), open via file picker
+  and drag & drop, list with search, delete, open in the player; home tile
+- [ ] Plugin `tab-player` (replaces its placeholder): render tab, notation or both, page or endless layout, play/pause
+  through the SoundFont synth, a cursor that follows playback, tap a bar to jump there; simple mode shows tab and
+  the big play button, pro mode the rest
+- [ ] Track list: name, instrument, eye (hide), mute, solo, volume – through commands, kept per song
+- [ ] Practice tools: tempo 25–150 % (without pitch change), loop by selecting bars (touch and mouse), count-in,
+  "start slow, +5 % each pass"; metronome click optional
+- [ ] Plugin `fretboard` (Riffwerk): the notes sounding now on a guitar/bass fretboard under the player, in the
+  song's tuning; left-handed from the onboarding answer
+- [ ] PWA basics: `vite-plugin-pwa`, manifest and icons, offline app shell incl. SoundFont, fonts and samples,
+  update prompt; Web Share Target for song files (iPad)
+- [ ] Acceptance (7.3): GP5, GPX, GP7, MusicXML and MIDI fixtures open, a track hidden, a loop played – with the
+  network off (Playwright `context.setOffline`)
+
+### P4 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **P3 planned:** 7.3 and the P3 row broken into eleven tasks (ADR alphaTab + SoundFont, `formats`
+  service, model converter, four format plugins with self-made fixtures, `library`, `tab-player`, track list,
+  practice tools, `fretboard`, PWA basics, acceptance offline). Open question for the maintainer: GP3–5 and GPX test
+  files have to be made in a program that writes them (alphaTab only exports GP7).
+- 2026-11-26 – **Fingers for the first chord:** the chord box shows each finger's number in its dot, "o" above strings
+  played open and "×" above strings not played; the screen keyboard can carry finger numbers on keys (`fingers`).
+  A legend with a drawn hand (fretting hand mirrored, thumb right) lists which number is which finger and lights
+  the ones of this chord: guitar 1 index … 4 little finger, thumb "T"/"D"; piano 1 thumb … 5 little finger. Screen
+  readers hear the grip as a sentence. E minor: guitar 2 on A, 3 on D; ukulele 3-2-1; piano E-G-B with 1-3-5.
 - 2026-11-26 – **P2 acceptance:** 7.2 – `onboardingGuitar.spec.ts` starts at `/` with no stored state; the assistant
   opens by itself and leads, with nothing typed in, through tuning to a recognised E minor (an E minor recording as the
   microphone). 7.5b – `lessons.spec.ts` plays piano unit 1 to the end twice: on the screen keyboard, and on a MIDI
