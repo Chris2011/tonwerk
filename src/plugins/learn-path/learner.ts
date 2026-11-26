@@ -1,6 +1,6 @@
 import { computed } from 'vue';
 import { persisted, type PluginContext } from '@/plugin-api';
-import { dayOf, finishUnit, NO_PROGRESS, recordAnswer, streakToday, unitKey, weakest, type Progress } from './progress';
+import { dayOf, finishUnit, NO_PROGRESS, practise, recordAnswer, streakToday, unitKey, weakest, type Progress } from './progress';
 import type { LearnPath } from './types';
 
 export type Learner = ReturnType<typeof createLearner>;
@@ -15,10 +15,12 @@ export function createLearner(ctx: PluginContext, today: () => string = () => da
 
   return {
     xp: computed(() => progress.value.xp),
+    seconds: computed(() => progress.value.seconds),
     streak: computed(() => streakToday(progress.value, today())),
     isDone,
     isOpen,
     weakest: (count: number) => weakest(progress.value, count),
+    practise: (seconds: number) => (progress.value = practise(progress.value, today(), seconds)),
     answer: (item: string, correct: boolean) => (progress.value = recordAnswer(progress.value, item, correct)),
     finish: (path: string, unit: string, exercises: number) =>
       (progress.value = finishUnit(progress.value, unitKey(path, unit), exercises, today())),

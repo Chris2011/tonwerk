@@ -1,6 +1,17 @@
 import { shallowReactive } from 'vue';
 import type { Disposable, ProvideOptions } from '@/plugin-api';
+import type { Learner } from './learner';
 import type { ExerciseType, LearnPath } from './types';
+
+/** How far the player is, for overviews (the `progress` plugin). Read it inside `computed`: it is reactive. */
+export interface LearnStats {
+  xp: number;
+  /** Days in a row, as of today. */
+  streak: number;
+  /** Seconds practised per local day ("2026-11-26"). */
+  seconds: Readonly<Record<string, number>>;
+  paths: { id: string; title: string; subtitle?: string; icon: string; done: number; units: number }[];
+}
 
 /** The learning framework for packages: `ctx.services.get('learnPath')` (list `learn-path` in `dependsOn`). */
 export interface LearnPathService {
@@ -8,6 +19,7 @@ export interface LearnPathService {
   registerPath(path: LearnPath): Disposable;
   /** Adds an exercise type – the component that plays `Exercise.type === type.id`. */
   registerExerciseType(type: ExerciseType): Disposable;
+  stats(): LearnStats;
 }
 
 export type { AnswerEvent, Exercise, ExerciseProps, ExerciseType, LearnPath, LearnUnit } from './types';
@@ -33,15 +45,32 @@ function add<T>(list: T[], item: T): Disposable {
   };
 }
 
-export const learnPathService: LearnPathService = {
-  registerPath: (path) => add(registry.paths, path),
-  registerExerciseType: (type) => add(registry.types, type),
-};
+/** The service, reading the player's progress from `learner`. */
+export function createLearnPathService(learner: Pick<Learner, 'xp' | 'streak' | 'seconds' | 'isDone'>): LearnPathService {
+  return {
+    registerPath: (path) => add(registry.paths, path),
+    registerExerciseType: (type) => add(registry.types, type),
+    stats: () => ({
+      xp: learner.xp.value,
+      streak: learner.streak.value,
+      seconds: learner.seconds.value,
+      paths: registry.paths.map(({ id, title, subtitle, icon, units }) => ({
+        id,
+        title,
+        subtitle,
+        icon,
+        units: units.length,
+        done: units.filter((unit) => learner.isDone(id, unit.id)).length,
+      })),
+    }),
+  };
+}
 
 /** Each plugin's registrations are withdrawn when that plugin is switched off. */
-export const learnPathOptions: ProvideOptions<'learnPath'> = {
+export const learnPathOptions = (service: LearnPathService): ProvideOptions<'learnPath'> => ({
   forPlugin: (_plugin, track) => ({
-    registerPath: (path) => track(learnPathService.registerPath(path)),
-    registerExerciseType: (type) => track(learnPathService.registerExerciseType(type)),
+    registerPath: (path) => track(service.registerPath(path)),
+    registerExerciseType: (type) => track(service.registerExerciseType(type)),
+    stats: service.stats,
   }),
-};
+});

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDocumentVisibility, useIntervalFn } from '@vueuse/core';
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
@@ -25,6 +26,15 @@ const exercise = computed(() => exercises.value[index.value]);
 const component = computed(() => registry.types.find((type) => type.id === exercise.value?.type)?.component);
 
 const onAnswer = ({ item, correct }: AnswerEvent) => learner.answer(item, correct);
+
+/** Practice time, counted in steps while a unit is open, on screen and not yet finished (the daily goal). */
+const TICK_S = 10;
+const visibility = useDocumentVisibility();
+useIntervalFn(() => {
+  if (unit.value && !finished.value && visibility.value === 'visible') {
+    learner.practise(TICK_S);
+  }
+}, TICK_S * 1000);
 function onDone(): void {
   if (index.value + 1 < exercises.value.length) {
     index.value++;

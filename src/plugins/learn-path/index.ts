@@ -8,7 +8,7 @@ import SongExercise from './SongExercise.vue';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { createLearner } from './learner';
-import { learnPathOptions, learnPathService } from './learnPathService';
+import { createLearnPathService, learnPathOptions } from './learnPathService';
 import { withContext } from './withContext';
 
 /**
@@ -31,7 +31,9 @@ export const learnPathPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
-    ctx.services.provide('learnPath', learnPathService, learnPathOptions);
+    const learner = createLearner(ctx);
+    const service = createLearnPathService(learner);
+    ctx.services.provide('learnPath', service, learnPathOptions(service));
     const types = ctx.services.get('learnPath');
     types.registerExerciseType({ id: 'choice', component: ChoiceExercise });
     types.registerExerciseType({ id: 'recognise-note', component: withContext(RecogniseNoteExercise, ctx) });
@@ -39,7 +41,6 @@ export const learnPathPlugin: Plugin = {
     types.registerExerciseType({ id: 'listen', component: withContext(ListenExercise, ctx) });
     types.registerExerciseType({ id: 'rhythm', component: withContext(RhythmExercise, ctx) });
     types.registerExerciseType({ id: 'song', component: withContext(SongExercise, ctx) });
-    const learner = createLearner(ctx);
     ctx.ui.registerRoute({ path: '/learn-path', component: () => import('./LearnPathView.vue'), props: { learner } });
     ctx.ui.registerRoute({ path: '/learn-path/:path/:unit', component: () => import('./UnitView.vue'), props: { learner } });
     ctx.commands.register({ id: 'learn-path.open', title: 'learn-path.open', category: 'app', run: () => ctx.ui.navigate('/learn-path') });

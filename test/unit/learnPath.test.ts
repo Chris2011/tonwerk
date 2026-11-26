@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { learnPathOptions, learnPathService, registry } from '@/plugins/learn-path/learnPathService';
+import { computed } from 'vue';
+import { createLearnPathService, learnPathOptions, registry } from '@/plugins/learn-path/learnPathService';
 import {
   dayOf,
   finishUnit,
   NO_PROGRESS,
+  practise,
   recordAnswer,
   streakToday,
   unitKey,
@@ -48,13 +50,24 @@ describe('learning progress', () => {
   });
 });
 
+const fakeLearner = (done: string[] = []) => ({
+  xp: computed(() => 30),
+  streak: computed(() => 2),
+  seconds: computed(() => ({ '2026-11-26': 120 })),
+  isDone: (path: string, unit: string) => done.includes(`${path}/${unit}`),
+});
+
 describe('learnPath service', () => {
   it("withdraws a plugin's paths and exercise types when that plugin is switched off", () => {
     const tracked: { dispose(): void }[] = [];
-    const forPlugin = learnPathOptions.forPlugin!({ id: 'learn-piano', name: 'x', version: '1.0.0', apiVersion: 1 }, (d) => {
-      tracked.push(d);
-      return d;
-    });
+    const learnPathService = createLearnPathService(fakeLearner());
+    const forPlugin = learnPathOptions(learnPathService).forPlugin!(
+      { id: 'learn-piano', name: 'x', version: '1.0.0', apiVersion: 1 },
+      (d) => {
+        tracked.push(d);
+        return d;
+      },
+    );
     forPlugin.registerPath({ id: 'learn-piano.treble', title: 't', icon: '🎹', units: [] });
     forPlugin.registerExerciseType({ id: 'test-type', component: {} });
     learnPathService.registerPath({ id: 'other', title: 'o', icon: '🎸', units: [] }).dispose();
@@ -62,5 +75,28 @@ describe('learnPath service', () => {
     tracked.forEach((d) => d.dispose());
     expect(registry.paths).toHaveLength(0);
     expect(registry.types).toHaveLength(0);
+  });
+});
+
+describe('learn stats', () => {
+  it('sums practice per day and tells each path how many units are done', () => {
+    expect(practise(practise(NO_PROGRESS, '2026-11-26', 10), '2026-11-26', 10).seconds).toEqual({ '2026-11-26': 20 });
+    const service = createLearnPathService(fakeLearner(['p/one']));
+    const path = service.registerPath({
+      id: 'p',
+      title: 't',
+      icon: '🎹',
+      units: [
+        { id: 'one', title: '1', exercises: [] },
+        { id: 'two', title: '2', exercises: [] },
+      ],
+    });
+    expect(service.stats()).toEqual({
+      xp: 30,
+      streak: 2,
+      seconds: { '2026-11-26': 120 },
+      paths: [{ id: 'p', title: 't', subtitle: undefined, icon: '🎹', units: 2, done: 1 }],
+    });
+    path.dispose();
   });
 });

@@ -8,9 +8,11 @@ export interface Progress {
   /** Finished units as `<path>/<unit>`. */
   done: string[];
   items: Record<string, { right: number; wrong: number }>;
+  /** Seconds practised per local day ("2026-11-26"). */
+  seconds: Record<string, number>;
 }
 
-export const NO_PROGRESS: Progress = { xp: 0, streak: { days: 0, last: null }, done: [], items: {} };
+export const NO_PROGRESS: Progress = { xp: 0, streak: { days: 0, last: null }, done: [], items: {}, seconds: {} };
 
 /** Points for each finished exercise. */
 export const XP_PER_EXERCISE = 10;
@@ -25,6 +27,12 @@ const dayBefore = (day: string): string => {
 };
 
 export const unitKey = (path: string, unit: string): string => `${path}/${unit}`;
+
+/** Time spent practising on a day. */
+export const practise = (progress: Progress, day: string, seconds: number): Progress => ({
+  ...progress,
+  seconds: { ...progress.seconds, [day]: (progress.seconds[day] ?? 0) + seconds },
+});
 
 /** One try at an item. */
 export function recordAnswer(progress: Progress, item: string, correct: boolean): Progress {
