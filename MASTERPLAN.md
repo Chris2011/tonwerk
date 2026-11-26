@@ -780,7 +780,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
   level test, latency, tune, first success E minor, done), restart from the help menu
 - [x] Plugin `learn-path` framework: units and exercises as JSON data from the packages, exercise player,
   XP, daily streak, repetition of weak notes
-- [ ] Exercise types: recognise a note (staff), play a note (microphone/MIDI/on-screen keyboard), listen
+- [x] Exercise types: recognise a note (staff), play a note (microphone/MIDI/on-screen keyboard), listen
   (higher/lower, interval, major/minor), rhythm (tap in time)
 - [ ] First units: piano notes C–G in the treble clef ending in a public-domain song with wait mode;
   guitar first unit (open strings, first notes)
@@ -792,6 +792,15 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **Exercise types:** built into `learn-path` (packages only bring data): `recognise-note` (a note on
+  the treble or bass staff, `NoteStaff` + `staff.ts`; answer by letter – B is "H" in German – or on the keys),
+  `play-note` (screen keyboard, MIDI keyboard, or the microphone through the pitch worklet; a note counts once it
+  holds 3 estimates, `SteadyNotes`), `listen` (plays notes or chords one after the other, then a `choice`: higher or
+  lower, intervals, major or minor are all data), `rhythm` (a bar counted in, then tap the pattern; judged on the
+  audio clock minus the output latency, ±120 ms, `judgeTaps`). Shared: `useAttempt`, `ExerciseFeedback` (pinned to
+  the bottom, so "Next" never moves), `withContext` to give built-in types their services. learn-path asks for
+  `audio-input` and `midi`. The demo path gained a unit with every type. Not tested end to end: a rhythm tapped in
+  time (the judging is unit-tested), the microphone path of `play-note` (unit-tested `SteadyNotes`).
 - 2026-11-26 – **learn-path framework:** plugin `learn-path` (replaces its placeholder) with the service `learnPath`:
   packages register paths of units of exercises as data and exercise types as components; a plugin's registrations
   go when it is switched off (`ctx.services.provide` now takes `forPlugin`, like core services). Pages: the path

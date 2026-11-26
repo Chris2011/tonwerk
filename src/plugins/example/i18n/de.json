@@ -13,7 +13,11 @@
       "subtitle": "Beispiel-Plugin",
       "unit": "Notennamen",
       "afterC": "Welcher Ton kommt nach C?",
-      "beforeG": "Welcher Ton kommt vor G?"
+      "beforeG": "Welcher Ton kommt vor G?",
+      "everyType": "Jeder Übungstyp",
+      "higher": "Welcher Ton war höher?",
+      "first": "Der erste",
+      "second": "Der zweite"
     }
   }
 }

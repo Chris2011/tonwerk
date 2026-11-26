@@ -13,7 +13,11 @@
       "subtitle": "Example plugin",
       "unit": "Note names",
       "afterC": "Which note comes after C?",
-      "beforeG": "Which note comes before G?"
+      "beforeG": "Which note comes before G?",
+      "everyType": "Every exercise type",
+      "higher": "Which note was higher?",
+      "first": "The first",
+      "second": "The second"
     }
   }
 }

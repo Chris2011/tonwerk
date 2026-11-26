@@ -10,10 +10,10 @@ test('a unit is played exercise by exercise; points, streak and the finished uni
 
   await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 1 of 2');
   await page.getByTestId('choice-C').click();
-  await expect(page.getByTestId('choice-feedback')).toHaveText('Not quite – try another one.');
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('Not quite – try again.');
   await expect(page.getByTestId('exercise-next')).toBeHidden();
   await page.getByTestId('choice-D').click();
-  await expect(page.getByTestId('choice-feedback')).toHaveText('✓ Right!');
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('✓ Right!');
   await page.getByTestId('exercise-next').click();
 
   await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 2 of 2');
@@ -26,4 +26,44 @@ test('a unit is played exercise by exercise; points, streak and the finished uni
   await expect(page.getByTestId('learn-xp')).toHaveText('⭐ 20 points');
   await expect(page.getByTestId('learn-streak')).toHaveText('🔥 1 day in a row');
   await expect(page.getByTestId('learn-unit-note-names')).toHaveText('Again');
+});
+
+test('every exercise type: name a note, play one, listen, tap a rhythm', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/learn-path');
+  // The first unit opens the second.
+  await page.getByTestId('learn-unit-note-names').click();
+  for (const answer of ['D', 'F']) {
+    await page.getByTestId(`choice-${answer}`).click();
+    await page.getByTestId('exercise-next').click();
+  }
+  await page.getByTestId('learn-back').click();
+  await page.getByTestId('learn-unit-every-type').click();
+
+  // Recognise: E4 sits on the bottom line of the treble staff.
+  await expect(page.getByTestId('staff-note')).toHaveAttribute('data-position', '0');
+  await page.getByTestId('letter-F').click();
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('Not quite – try again.');
+  await page.getByTestId('letter-E').click();
+  await page.getByTestId('exercise-next').click();
+
+  // Play: G4 on the screen keyboard (a wrong key first).
+  await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 2 of 4');
+  await page.locator('[data-midi="65"]').dispatchEvent('pointerdown');
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('Not quite – try again.');
+  await page.locator('[data-midi="67"]').dispatchEvent('pointerdown');
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('✓ Right!');
+  await page.getByTestId('exercise-next').click();
+
+  // Listen: C4 then G4 – the second was higher.
+  await page.getByTestId('listen-play').click();
+  await page.getByTestId('choice-example.path.second').click();
+  await page.getByTestId('exercise-next').click();
+
+  // Rhythm: counted in, then nobody taps – every note is marked missed.
+  await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 4 of 4');
+  await page.getByTestId('rhythm-start').click();
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('Not quite – try again.', { timeout: 10_000 });
+  await expect(page.getByTestId('rhythm-pattern').locator('[data-hit="false"]')).toHaveCount(4);
+  await expect(page.getByTestId('rhythm-start')).toBeEnabled();
 });

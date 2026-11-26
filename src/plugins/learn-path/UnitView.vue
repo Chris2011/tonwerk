@@ -50,8 +50,8 @@ function onDone(): void {
       />
       <TwCard>
         <!-- Room for the exercise, so the page does not move from one to the next. -->
-        <div class="min-h-80">
-          <component :is="component" v-if="component" :key="index" :exercise="exercise" @answer="onAnswer" @done="onDone" />
+        <div class="flex min-h-136 flex-col">
+          <component :is="component" v-if="component" :key="index" class="flex-1" :exercise="exercise" @answer="onAnswer" @done="onDone" />
           <p v-else class="opacity-70" data-testid="learn-unknown-type">{{ t('learn-path.unknownType', { type: exercise?.type }) }}</p>
         </div>
       </TwCard>

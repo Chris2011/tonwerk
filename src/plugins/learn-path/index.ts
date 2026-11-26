@@ -1,14 +1,20 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import ChoiceExercise from './ChoiceExercise.vue';
+import ListenExercise from './ListenExercise.vue';
+import PlayNoteExercise from './PlayNoteExercise.vue';
+import RecogniseNoteExercise from './RecogniseNoteExercise.vue';
+import RhythmExercise from './RhythmExercise.vue';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { createLearner } from './learner';
 import { learnPathOptions, learnPathService } from './learnPathService';
+import { withContext } from './withContext';
 
 /**
  * The learning game (MASTERPLAN 7.5b): the framework only. Packages bring paths of units as data and their
  * exercise types through the service `learnPath`; this plugin shows the paths, plays the units and keeps
- * points, the daily streak and the weak items. Built in: the exercise type `choice`.
+ * points, the daily streak and the weak items. Built in: the exercise types `choice`, `recognise-note`,
+ * `play-note` (microphone, MIDI, screen keyboard), `listen` and `rhythm`.
  */
 export const learnPathPlugin: Plugin = {
   manifest: {
@@ -18,12 +24,19 @@ export const learnPathPlugin: Plugin = {
     version: '0.1.0',
     apiVersion: API_VERSION,
     builtin: true,
+    // `play-note` listens through the microphone or a MIDI keyboard.
+    permissions: ['audio-input', 'midi'],
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     ctx.services.provide('learnPath', learnPathService, learnPathOptions);
-    ctx.services.get('learnPath').registerExerciseType({ id: 'choice', component: ChoiceExercise });
+    const types = ctx.services.get('learnPath');
+    types.registerExerciseType({ id: 'choice', component: ChoiceExercise });
+    types.registerExerciseType({ id: 'recognise-note', component: withContext(RecogniseNoteExercise, ctx) });
+    types.registerExerciseType({ id: 'play-note', component: withContext(PlayNoteExercise, ctx) });
+    types.registerExerciseType({ id: 'listen', component: withContext(ListenExercise, ctx) });
+    types.registerExerciseType({ id: 'rhythm', component: withContext(RhythmExercise, ctx) });
     const learner = createLearner(ctx);
     ctx.ui.registerRoute({ path: '/learn-path', component: () => import('./LearnPathView.vue'), props: { learner } });
     ctx.ui.registerRoute({ path: '/learn-path/:path/:unit', component: () => import('./UnitView.vue'), props: { learner } });

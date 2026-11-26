@@ -23,14 +23,52 @@
     "next": "Next",
     "missing": "This unit does not exist (any more).",
     "unknownType": "This exercise ({type}) needs a package that is switched off.",
-    "choice": {
-      "right": "✓ Right!",
-      "wrong": "Not quite – try another one."
-    },
     "result": {
       "title": "Unit done!",
       "xp": "+{xp} points",
       "back": "Back to the path"
+    },
+    "keys": "Keyboard",
+    "feedback": {
+      "right": "✓ Right!",
+      "wrong": "Not quite – try again."
+    },
+    "letters": {
+      "C": "C",
+      "D": "D",
+      "E": "E",
+      "F": "F",
+      "G": "G",
+      "A": "A",
+      "B": "B"
+    },
+    "recognise": {
+      "question": "Which note is this?",
+      "staff": "A note on the staff"
+    },
+    "play": {
+      "question": "Play this note",
+      "staff": "The note to play",
+      "hint": "Tap the key, or play it on your instrument with the microphone or a MIDI keyboard.",
+      "mic": "Microphone",
+      "midi": "MIDI keyboard",
+      "starting": "Starting…",
+      "listening": "Listening",
+      "midiOn": "MIDI on"
+    },
+    "listen": {
+      "play": "Play",
+      "playing": "Playing…"
+    },
+    "rhythm": {
+      "question": "Tap the rhythm",
+      "pattern": "A bar with {count} notes to tap",
+      "start": "Start ({bpm} BPM)",
+      "tapButton": "Tap",
+      "idle": "Start: one bar is counted in, then tap the dots in time (button or Space).",
+      "countIn": "Count along: 1, 2, 3, 4 …",
+      "tap": "Now tap!",
+      "again": "Start again for another go."
     }
   }
 }

@@ -49,6 +49,23 @@ export const examplePlugin: Plugin = {
             { type: 'choice', question: 'example.path.beforeG', options: ['E', 'F', 'A'], answer: 'F' },
           ],
         },
+        {
+          id: 'every-type',
+          title: 'example.path.everyType',
+          exercises: [
+            { type: 'recognise-note', note: 'E4' },
+            { type: 'play-note', note: 'G4' },
+            {
+              type: 'listen',
+              play: [['C4'], ['G4']],
+              question: 'example.path.higher',
+              options: ['example.path.first', 'example.path.second'],
+              answer: 'example.path.second',
+              item: 'higher-lower',
+            },
+            { type: 'rhythm', beats: [0, 1, 2, 3], bpm: 90 },
+          ],
+        },
       ],
     });
     ctx.commands.register({ id: 'example.open', title: 'example.open', category: 'app', run: () => ctx.ui.navigate('/example') });

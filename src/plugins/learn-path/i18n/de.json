@@ -23,14 +23,52 @@
     "next": "Weiter",
     "missing": "Diese Einheit gibt es (nicht mehr).",
     "unknownType": "Diese Übung ({type}) braucht ein Paket, das ausgeschaltet ist.",
-    "choice": {
-      "right": "✓ Richtig!",
-      "wrong": "Nicht ganz – probier eine andere."
-    },
     "result": {
       "title": "Einheit geschafft!",
       "xp": "+{xp} Punkte",
       "back": "Zurück zum Pfad"
+    },
+    "keys": "Tastatur",
+    "feedback": {
+      "right": "✓ Richtig!",
+      "wrong": "Nicht ganz – versuch es noch mal."
+    },
+    "letters": {
+      "C": "C",
+      "D": "D",
+      "E": "E",
+      "F": "F",
+      "G": "G",
+      "A": "A",
+      "B": "H"
+    },
+    "recognise": {
+      "question": "Welche Note ist das?",
+      "staff": "Eine Note auf der Notenzeile"
+    },
+    "play": {
+      "question": "Spiel diese Note",
+      "staff": "Die Note zum Spielen",
+      "hint": "Tipp die Taste an oder spiel sie auf deinem Instrument – mit Mikrofon oder MIDI-Keyboard.",
+      "mic": "Mikrofon",
+      "midi": "MIDI-Keyboard",
+      "starting": "Startet …",
+      "listening": "Hört zu",
+      "midiOn": "MIDI an"
+    },
+    "listen": {
+      "play": "Abspielen",
+      "playing": "Spielt …"
+    },
+    "rhythm": {
+      "question": "Tipp den Rhythmus",
+      "pattern": "Ein Takt mit {count} Noten zum Tippen",
+      "start": "Start ({bpm} BPM)",
+      "tapButton": "Tipp",
+      "idle": "Start: Ein Takt wird eingezählt, dann tippst du die Punkte im Takt (Knopf oder Leertaste).",
+      "countIn": "Zähl mit: 1, 2, 3, 4 …",
+      "tap": "Jetzt tippen!",
+      "again": "Nochmal starten für einen neuen Versuch."
     }
   }
 }
