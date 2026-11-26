@@ -13,12 +13,14 @@ import { usePlayedNotes } from './usePlayedNotes';
 /**
  * Built-in exercise type `play-note`: a note on the staff, played on the real instrument – heard through the
  * microphone, a MIDI keyboard or tapped on the screen keyboard. Data: `note` ("G4"), optional `clef`,
- * optional `keyboard` (false hides the screen keyboard, e.g. for guitar).
+ * optional `keyboard` (false hides the screen keyboard, e.g. for guitar), optional `hint` (an i18n key of the
+ * package, e.g. "A string, open").
  */
 interface PlayNote {
   note: string;
   clef?: Clef;
   keyboard?: boolean;
+  hint?: string;
 }
 const props = defineProps<{ ctx: PluginContext; exercise: Exercise }>();
 const emit = defineEmits<{ answer: [event: AnswerEvent]; done: [] }>();
@@ -45,6 +47,7 @@ const hint = computed(() =>
 <template>
   <div class="flex flex-col gap-4">
     <p class="grow-0 text-center font-display text-2xl font-semibold">{{ t('learn-path.play.question') }}</p>
+    <p v-if="data.hint" class="grow-0 text-center text-lg" data-testid="play-hint">{{ t(data.hint) }}</p>
     <NoteStaff :midi="target" :clef="data.clef" :label="t('learn-path.play.staff')" />
     <TwPianoKeyboard
       v-if="data.keyboard !== false"

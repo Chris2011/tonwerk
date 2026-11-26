@@ -3,7 +3,13 @@ import { computed } from 'vue';
 import { staffNote, type Clef } from './staff';
 
 /** One note on a five-line staff with its clef – the picture for "recognise" and "play" exercises. */
-const { midi, clef = 'treble', label } = defineProps<{ midi: number; clef?: Clef; label: string }>();
+const {
+  midi,
+  clef = 'treble',
+  label,
+  compact = false,
+} = defineProps<{ midi: number; clef?: Clef; label: string; /** Lower, where space is short (a song). */ compact?: boolean }>();
+const HEIGHTS = { true: 'h-24', false: 'h-36' } as const;
 
 /** Half the line distance: one staff position. */
 const STEP = 6;
@@ -11,12 +17,16 @@ const BOTTOM = 92;
 const y = (position: number) => BOTTOM - position * STEP;
 const note = computed(() => staffNote(midi, clef));
 /** Clefs as music symbols; the bass clef sits a little higher on its line. */
-const CLEFS = { treble: { glyph: '𝄞', y: 100, size: 62 }, bass: { glyph: '𝄢', y: 78, size: 46 } } as const;
+const CLEFS = {
+  treble: { glyph: '𝄞', y: 100, size: 62, octave: false },
+  bass: { glyph: '𝄢', y: 78, size: 46, octave: false },
+  guitar: { glyph: '𝄞', y: 100, size: 62, octave: true },
+} as const;
 const NOTE_X = 120;
 </script>
 
 <template>
-  <svg viewBox="0 0 200 140" class="mx-auto h-36 w-auto" role="img" :aria-label="label" data-testid="note-staff">
+  <svg viewBox="0 0 200 140" class="mx-auto w-auto" :class="HEIGHTS[`${compact}`]" role="img" :aria-label="label" data-testid="note-staff">
     <line
       v-for="line in 5"
       :key="line"
@@ -28,6 +38,8 @@ const NOTE_X = 120;
       stroke-width="1.5"
     />
     <text x="12" :y="CLEFS[clef].y" :font-size="CLEFS[clef].size" class="fill-base-content">{{ CLEFS[clef].glyph }}</text>
+    <!-- Guitar: the small 8 below the clef says "sounds an octave lower". -->
+    <text v-if="CLEFS[clef].octave" x="22" y="122" font-size="12" class="fill-base-content">8</text>
     <line
       v-for="ledger in note.ledgers"
       :key="ledger"

@@ -69,6 +69,11 @@
       "countIn": "Zähl mit: 1, 2, 3, 4 …",
       "tap": "Jetzt tippen!",
       "again": "Nochmal starten für einen neuen Versuch."
+    },
+    "song": {
+      "staff": "Die nächste Note des Lieds",
+      "melody": "Die Melodie",
+      "hint": "Spiel die leuchtende Note – das Lied wartet auf dich."
     }
   }
 }

@@ -3,6 +3,7 @@ import { judgeTaps } from '@/plugins/learn-path/rhythm';
 import { letterOf, staffNote } from '@/plugins/learn-path/staff';
 import { useAttempt } from '@/plugins/learn-path/useAttempt';
 import { SteadyNotes } from '@/plugins/learn-path/usePlayedNotes';
+import { WaitMode } from '@/plugins/learn-path/waitMode';
 
 describe('staff', () => {
   it('puts notes on lines and spaces from the bottom line, with ledger lines outside the staff', () => {
@@ -49,5 +50,24 @@ describe('attempts', () => {
     attempt('C4', false); // after it was solved: ignored
     expect(state.value).toBe('right');
     expect(reported).toEqual([false, true]);
+  });
+});
+
+describe('wait mode', () => {
+  it('moves on only with the right note and counts each note once, at its first try', () => {
+    const wait = new WaitMode([64, 64, 65]);
+    expect(wait.play(64)).toEqual({ index: 0, correct: true });
+    expect(wait.play(62)).toEqual({ index: 1, correct: false }); // a slip …
+    expect(wait.play(60)).toBeNull(); // … more slips on the same note do not count again
+    expect(wait.target).toBe(64);
+    expect(wait.play(64)).toBeNull(); // the right note, after a slip: moves on, no second report
+    expect(wait.play(65)).toEqual({ index: 2, correct: true });
+    expect(wait.done).toBe(true);
+    expect(wait.play(65)).toBeNull();
+  });
+
+  it('writes guitar notes an octave above how they sound', () => {
+    expect(staffNote(52, 'guitar').position).toBe(0); // E3 sounds, written E4 on the bottom line
+    expect(staffNote(40, 'guitar').ledgers).toEqual([-2, -4, -6]); // open low E string, written below the staff
   });
 });

@@ -69,6 +69,11 @@
       "countIn": "Count along: 1, 2, 3, 4 …",
       "tap": "Now tap!",
       "again": "Start again for another go."
+    },
+    "song": {
+      "staff": "The next note of the song",
+      "melody": "The melody",
+      "hint": "Play the lit note – the song waits for you."
     }
   }
 }

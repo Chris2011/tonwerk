@@ -31,12 +31,12 @@ const emit = defineEmits<{ noteOn: [midi: number]; noteOff: [midi: number] }>();
 const layout = computed(() => pianoKeys(from, to));
 const width = (x: number) => `${(x / layout.value.whiteCount) * 100}%`;
 
-/** Look per colour and state, full class names. */
+/** Look per colour and state, full class names. Idle keys are ivory and ebony in both themes, like a piano. */
 const LOOKS = {
-  'white-idle': 'bg-base-100 text-base-content',
+  'white-idle': 'bg-ivory text-ebony',
   'white-marked': 'bg-accent text-accent-content',
   'white-pressed': 'bg-primary text-primary-content',
-  'black-idle': 'bg-neutral text-neutral-content',
+  'black-idle': 'bg-ebony text-ivory',
   'black-marked': 'bg-accent text-accent-content',
   'black-pressed': 'bg-primary text-primary-content',
 } as const;

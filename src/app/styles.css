@@ -81,7 +81,7 @@
 @theme {
   --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Materials for drawn instruments (tuner headstocks): the same in both themes, wood is wood. */
+  /* Materials for drawn instruments (tuner headstocks, piano keys): the same in both themes, wood is wood. */
   --color-wood-light: #b5763a;
   --color-wood: #8a4f22;
   --color-wood-dark: #5a3014;
@@ -90,6 +90,8 @@
   --color-metal: #b9bab5;
   --color-metal-dark: #6e706b;
   --color-bone: #efe6cf;
+  --color-ivory: #fbf8f0;
+  --color-ebony: #1c1a17;
   --color-veneer: #1d1511;
   --color-veneer-light: #3a2a20;
   --color-maple-light: #f0d3a0;
