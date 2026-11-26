@@ -11,7 +11,7 @@ import { registerSettingsSection, type SettingsSection } from '@/settings/settin
 import { toast, type Toast } from '@/toast/toasts';
 import { i18n, tr } from '@/shared/i18n/i18n';
 import type { PluginManifest } from './host';
-import { getService, provideService, type ServiceId, type ServiceMap } from './serviceRegistry';
+import { getService, provideService, type ProvideOptions, type ServiceId, type ServiceMap } from './serviceRegistry';
 
 /** Plugin API version. Raise it on breaking changes to PluginContext. */
 export const API_VERSION = 1;
@@ -67,8 +67,11 @@ export interface PluginContext {
   services: {
     /** Throws `service.missing` when nobody provides it; list the provider plugin in `dependsOn`. */
     get<K extends ServiceId>(id: K): ServiceMap[K];
-    /** Offers a service to other plugins; withdrawn when this plugin is switched off. */
-    provide<K extends ServiceId>(id: K, service: ServiceMap[K]): Disposable;
+    /**
+     * Offers a service to other plugins; withdrawn when this plugin is switched off. `forPlugin` gives each user
+     * its own view, e.g. registrations that go away when that user is switched off.
+     */
+    provide<K extends ServiceId>(id: K, service: ServiceMap[K], options?: ProvideOptions<K>): Disposable;
   };
   storage: PluginStorage;
   log: Pick<Console, 'info' | 'warn' | 'error'>;
@@ -133,7 +136,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
     },
     services: {
       get: (id) => getService(id, manifest, track),
-      provide: (id, service) => track(provideService(id, service)),
+      provide: (id, service, options) => track(provideService(id, service, options)),
     },
     storage: deps.storageFor(manifest.id),
     log: {

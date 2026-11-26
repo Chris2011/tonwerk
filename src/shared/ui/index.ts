@@ -20,6 +20,7 @@ export { default as TwMenu } from './TwMenu.vue';
 export { default as TwMenuItem } from './TwMenuItem.vue';
 export { default as TwPageHeader } from './TwPageHeader.vue';
 export { default as TwPianoKeyboard } from './TwPianoKeyboard.vue';
+export { default as TwProgress } from './TwProgress.vue';
 export { default as TwRadio } from './TwRadio.vue';
 export { default as TwRange } from './TwRange.vue';
 export { default as TwSegmentedControl } from './TwSegmentedControl.vue';
