@@ -9,6 +9,7 @@ import { letterOf, type Clef } from './staff';
 import type { AnswerEvent, Exercise } from './types';
 import { playNotes, preloadNotes } from './tone';
 import { useAttempt } from './useAttempt';
+import { usePlayedNotes } from './usePlayedNotes';
 
 /**
  * Built-in exercise type `recognise-note`: a note on the staff; name it (letter buttons) or tap its key.
@@ -32,6 +33,8 @@ const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 const from = computed(() => midi.value - (midi.value % 12));
 const pickLetter = (letter: string) => attempt(data.value.note, letter === letterOf(midi.value));
 const pickKey = (key: number) => attempt(data.value.note, key === midi.value);
+// A connected MIDI keyboard answers too (it listens by itself once connected in an exercise before).
+usePlayedNotes(props.ctx, (key) => data.value.answerWith === 'keys' && pickKey(key));
 
 /** A key on the screen sounds like a piano, then counts as played. */
 function tap(key: number, then: (key: number) => void): void {

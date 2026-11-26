@@ -8,7 +8,8 @@ async function press(page: Page, midi: number): Promise<void> {
 }
 const next = (page: Page) => page.getByTestId('exercise-next').click();
 
-test('piano unit 1: the notes C to G on the screen keyboard, then Ode to Joy in wait mode', async ({ page }) => {
+// Acceptance 7.5b, first half: unit 1 on the screen keyboard (the second half, with a MIDI keyboard, is below).
+test('acceptance 7.5b: piano unit 1, the notes C to G on the screen keyboard, then Ode to Joy in wait mode', async ({ page }) => {
   await page.goto('/learn-path');
   const path = page.getByTestId('learn-path-learn-piano.treble');
   await expect(path).toContainText('Reading notes (treble clef)');
@@ -57,4 +58,62 @@ test('guitar unit 1: the open strings are written an octave up, with the string 
   await expect(page.getByTestId('staff-note')).toHaveAttribute('data-position', '-7');
   await expect(page.locator('[data-midi]')).toHaveCount(0);
   await expect(page.getByTestId('play-mic')).toBeVisible();
+});
+
+const ODE = [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62];
+
+/**
+ * A MIDI keyboard for the browser: Web MIDI with one input, before the app loads. `window.midiKeyboard.play(60)`
+ * sends what a real keyboard sends – note on (0x90), then note off (0x80).
+ */
+function fakeMidiKeyboard(): void {
+  const input = { id: 'test-keyboard', name: 'Test keyboard', onmidimessage: null as null | ((e: unknown) => void) };
+  const send = (data: number[]) => input.onmidimessage?.({ data: Uint8Array.from(data), timeStamp: performance.now() });
+  Object.assign(window, { midiKeyboard: { play: (note: number) => (send([0x90, note, 100]), send([0x80, note, 0])) } });
+  Object.defineProperty(navigator, 'requestMIDIAccess', {
+    value: async () => ({ inputs: new Map([[input.id, input]]), onstatechange: null }),
+  });
+}
+
+test.describe('with a MIDI keyboard', () => {
+  test.beforeEach(({ page }) => page.addInitScript(fakeMidiKeyboard));
+
+  test('acceptance 7.5b: piano unit 1 on a MIDI keyboard – connected once, then the song without a mistake', async ({ page }) => {
+    const play = (note: number) =>
+      page.evaluate((n) => (window as unknown as { midiKeyboard: { play(n: number): void } }).midiKeyboard.play(n), note);
+    await page.goto('/learn-path');
+    await page.getByTestId('learn-path-learn-piano.treble').getByTestId('learn-unit-c-to-g').click();
+    // Recognising: on the keys and by name.
+    for (const midi of [60, 64, 67]) {
+      await press(page, midi);
+      await next(page);
+    }
+    for (const letter of ['D', 'F']) {
+      await page.getByTestId(`letter-${letter}`).click();
+      await next(page);
+    }
+
+    // The first played note: connect the MIDI keyboard once …
+    await page.getByTestId('play-midi').click();
+    await expect(page.getByTestId('play-midi')).toHaveText(/MIDI on/);
+    await play(64);
+    await expect(page.getByTestId('exercise-feedback')).toHaveText('✓ Right!');
+    await next(page);
+    // … from then on every exercise listens to it by itself.
+    await expect(page.getByTestId('play-midi')).toHaveText(/MIDI on/);
+    await play(67);
+    await next(page);
+    await page.getByTestId('choice-learn-piano.second').click();
+    await next(page);
+
+    // Ode to Joy on the MIDI keyboard, every note right at the first try.
+    await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 9 of 9');
+    for (const note of ODE) {
+      await play(note);
+      await expect(page.getByTestId('exercise-feedback')).not.toHaveText('Not quite – try again.');
+    }
+    await expect(page.getByTestId('exercise-feedback')).toHaveText('✓ Right!');
+    await next(page);
+    await expect(page.getByTestId('learn-result-xp')).toHaveText('⭐ +90 points');
+  });
 });

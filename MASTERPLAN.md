@@ -785,13 +785,20 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] First units: piano notes C–G in the treble clef ending in a public-domain song with wait mode;
   guitar first unit (open strings, first notes)
 - [x] Plugin `progress`: daily practice goal, progress overview per instrument and path
-- [ ] Acceptance: 7.2 – a new user gets from start to "E minor recognised" without help; 7.5b – unit 1 on
+- [x] Acceptance: 7.2 – a new user gets from start to "E minor recognised" without help; 7.5b – unit 1 on
   MIDI keyboard and on-screen keyboard
 
 ### P3 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **P2 acceptance:** 7.2 – `onboardingGuitar.spec.ts` starts at `/` with no stored state; the assistant
+  opens by itself and leads, with nothing typed in, through tuning to a recognised E minor (an E minor recording as the
+  microphone). 7.5b – `lessons.spec.ts` plays piano unit 1 to the end twice: on the screen keyboard, and on a MIDI
+  keyboard (Web MIDI simulated before the app loads; real note-on/off bytes), Ode to Joy without a mistake. Found on
+  the way: every exercise wanted its own click to listen to MIDI – once connected, exercises now listen by
+  themselves, "recognise on the keys" included. Still with the maintainer: own recordings for the pitch tests and the
+  iPad check (see P1).
 - 2026-11-26 – **Instrument sounds in one place:** the tuner's guitar, ukulele, bass and banjo recordings moved with
   their correction table into the `sounds` plugin (`sampleSets.ts`), next to the piano; one fetch script
   (`fetch-sound-samples.mjs`), the measurement test is now `soundSamples.spec.ts`. `sounds.play` takes a concert pitch

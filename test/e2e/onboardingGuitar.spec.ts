@@ -27,9 +27,12 @@ test.use({
   },
 });
 
-test('a guitarist tunes in the assistant and plays a first E minor – Tonwerk hears it', async ({ page }) => {
+// Acceptance 7.2 (MASTERPLAN): a new user gets from the very first start to "E minor recognised" without help –
+// only what the screens offer, no address typed in.
+test('acceptance 7.2: from the first start to a recognised E minor, guided by the assistant alone', async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto('/onboarding');
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/onboarding$/); // it opens by itself
   const wizard = page.getByTestId('onboarding');
   await page.getByTestId('onboarding-next').click(); // welcome
   await page.getByTestId('onboarding-next').click(); // experience

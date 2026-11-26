@@ -33,7 +33,8 @@ type Source = 'idle' | 'starting' | 'on';
 
 /**
  * Notes the player plays, from wherever they come: the on-screen keyboard (passed in by the exercise), a MIDI
- * keyboard, or the microphone through the pitch analysis. Microphone and MIDI start from a click.
+ * keyboard, or the microphone through the pitch analysis. Microphone and MIDI start from a click; once MIDI is
+ * connected, later exercises listen to it by themselves.
  */
 export function usePlayedNotes(ctx: PluginContext, onNote: (midi: number) => void) {
   const { input, midi } = ctx.services.get('input');
@@ -83,5 +84,9 @@ export function usePlayedNotes(ctx: PluginContext, onNote: (midi: number) => voi
   }
 
   tryOnScopeDispose(() => open.forEach((d) => d.dispose()));
+  // MIDI connected once (an earlier exercise): listen right away, no click needed for every exercise.
+  if (midi.devices().length) {
+    void startMidi();
+  }
   return { mic, midi: midiState, midiSupported: midi.supported(), error, startMic, startMidi };
 }
