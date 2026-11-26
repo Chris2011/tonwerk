@@ -1,0 +1,26 @@
+{
+  "learn-guitar": {
+    "name": "Guitar lessons",
+    "description": "Learning path for guitar: the open strings and the first notes, played on your guitar and heard by the microphone.",
+    "path": {
+      "title": "First steps on the guitar",
+      "subtitle": "Guitar"
+    },
+    "units": {
+      "openStrings": "Open strings and first notes"
+    },
+    "strings": {
+      "lowE": "Low E string (the thickest), open",
+      "a": "A string, open",
+      "d": "D string, open",
+      "g": "G string, open",
+      "b": "B string, open",
+      "highE": "High E string (the thinnest), open",
+      "f1": "High E string, 1st fret",
+      "g3": "High E string, 3rd fret"
+    },
+    "higher": "Which string sounded higher?",
+    "first": "The first",
+    "second": "The second"
+  }
+}

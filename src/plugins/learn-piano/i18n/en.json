@@ -1,0 +1,19 @@
+{
+  "learn-piano": {
+    "name": "Piano lessons",
+    "description": "Learning path for keyboard and piano: reading notes in the treble clef, from C to G, then a first song.",
+    "path": {
+      "title": "Reading notes (treble clef)",
+      "subtitle": "Piano / keyboard"
+    },
+    "units": {
+      "cToG": "The notes C to G"
+    },
+    "higher": "Which note was higher?",
+    "first": "The first",
+    "second": "The second",
+    "songs": {
+      "ode": "Ode to Joy (Beethoven)"
+    }
+  }
+}

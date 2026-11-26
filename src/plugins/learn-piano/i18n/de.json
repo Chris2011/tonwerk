@@ -1,0 +1,19 @@
+{
+  "learn-piano": {
+    "name": "Klavier-Lektionen",
+    "description": "Lernpfad für Keyboard und Klavier: Noten lesen im Violinschlüssel, von C bis G, dann ein erstes Lied.",
+    "path": {
+      "title": "Noten lesen (Violinschlüssel)",
+      "subtitle": "Klavier / Keyboard"
+    },
+    "units": {
+      "cToG": "Die Noten C bis G"
+    },
+    "higher": "Welcher Ton war höher?",
+    "first": "Der erste",
+    "second": "Der zweite",
+    "songs": {
+      "ode": "Ode an die Freude (Beethoven)"
+    }
+  }
+}

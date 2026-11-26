@@ -1,0 +1,26 @@
+{
+  "learn-guitar": {
+    "name": "Gitarren-Lektionen",
+    "description": "Lernpfad für Gitarre: die leeren Saiten und die ersten Noten, auf deiner Gitarre gespielt und vom Mikrofon gehört.",
+    "path": {
+      "title": "Erste Schritte auf der Gitarre",
+      "subtitle": "Gitarre"
+    },
+    "units": {
+      "openStrings": "Leere Saiten und erste Noten"
+    },
+    "strings": {
+      "lowE": "Tiefe E-Saite (die dickste), leer",
+      "a": "A-Saite, leer",
+      "d": "D-Saite, leer",
+      "g": "G-Saite, leer",
+      "b": "H-Saite, leer",
+      "highE": "Hohe E-Saite (die dünnste), leer",
+      "f1": "Hohe E-Saite, 1. Bund",
+      "g3": "Hohe E-Saite, 3. Bund"
+    },
+    "higher": "Welche Saite klang höher?",
+    "first": "Die erste",
+    "second": "Die zweite"
+  }
+}

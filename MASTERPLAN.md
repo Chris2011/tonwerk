@@ -782,7 +782,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
   XP, daily streak, repetition of weak notes
 - [x] Exercise types: recognise a note (staff), play a note (microphone/MIDI/on-screen keyboard), listen
   (higher/lower, interval, major/minor), rhythm (tap in time)
-- [ ] First units: piano notes C–G in the treble clef ending in a public-domain song with wait mode;
+- [x] First units: piano notes C–G in the treble clef ending in a public-domain song with wait mode;
   guitar first unit (open strings, first notes)
 - [ ] Plugin `progress`: daily practice goal, progress overview per instrument and path
 - [ ] Acceptance: 7.2 – a new user gets from start to "E minor recognised" without help; 7.5b – unit 1 on
@@ -792,6 +792,14 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **First units:** content plugins `learn-piano` (Tastenwerk) and `learn-guitar` (Riffwerk), each a
+  learning path as data (`path.json`) registered with `learnPath`. Piano unit 1 "The notes C to G": recognise on the
+  keys and by name, play, higher or lower, then "Ode to Joy" (Beethoven, public domain; first phrase, C4–G4) in the
+  new exercise type `song` with wait mode (`WaitMode`: moves on only with the right note; each note's first try
+  counts). Guitar unit 1: the six open strings and E, F, G on the high E string, with a string hint, in the new
+  clef `guitar` (treble with 8 – written an octave above the sound), microphone only. A data test checks types,
+  notes and texts of both paths. The screen keyboard is ivory and ebony in both themes now (dark mode showed it
+  inverted). Not yet: a MIDI run in the tests (acceptance task).
 - 2026-11-26 – **E2E stabilised:** random timeouts (a different test each run, all green alone) came from load: the
   machine ran at 90–97 % CPU during runs (virus scanner, other apps) and eight browsers shared one dev-server process.
   Now most tests run against a development build served as static files (`dist-e2e/`, example plugin included –

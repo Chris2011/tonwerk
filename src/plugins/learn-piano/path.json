@@ -1,0 +1,58 @@
+{
+  "id": "learn-piano.treble",
+  "title": "learn-piano.path.title",
+  "subtitle": "learn-piano.path.subtitle",
+  "icon": "🎹",
+  "units": [
+    {
+      "id": "c-to-g",
+      "title": "learn-piano.units.cToG",
+      "exercises": [
+        {
+          "type": "recognise-note",
+          "note": "C4",
+          "answerWith": "keys"
+        },
+        {
+          "type": "recognise-note",
+          "note": "E4",
+          "answerWith": "keys"
+        },
+        {
+          "type": "recognise-note",
+          "note": "G4",
+          "answerWith": "keys"
+        },
+        {
+          "type": "recognise-note",
+          "note": "D4"
+        },
+        {
+          "type": "recognise-note",
+          "note": "F4"
+        },
+        {
+          "type": "play-note",
+          "note": "E4"
+        },
+        {
+          "type": "play-note",
+          "note": "G4"
+        },
+        {
+          "type": "listen",
+          "play": [["C4"], ["G4"]],
+          "question": "learn-piano.higher",
+          "options": ["learn-piano.first", "learn-piano.second"],
+          "answer": "learn-piano.second",
+          "item": "higher-lower"
+        },
+        {
+          "type": "song",
+          "title": "learn-piano.songs.ode",
+          "notes": ["E4", "E4", "F4", "G4", "G4", "F4", "E4", "D4", "C4", "C4", "D4", "E4", "E4", "D4", "D4"]
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,9 @@ import type { Plugin } from '@/plugin-api';
 import { examplePlugin } from './example';
 import { glossaryPlugin } from './glossary';
 import { languagesPlugin } from './languages';
+import { learnGuitarPlugin } from './learn-guitar';
 import { learnPathPlugin } from './learn-path';
+import { learnPianoPlugin } from './learn-piano';
 import { plannedPlugins } from './planned';
 import { metronomePlugin } from './metronome-ui';
 import { onboardingPlugin } from './onboarding';
@@ -19,6 +21,8 @@ export const builtinPlugins: Plugin[] = [
   tunerPlugin,
   metronomePlugin,
   learnPathPlugin,
+  learnPianoPlugin,
+  learnGuitarPlugin,
   ...plannedPlugins,
   glossaryPlugin,
   ...(import.meta.env.MODE === 'production' ? [] : [examplePlugin]),

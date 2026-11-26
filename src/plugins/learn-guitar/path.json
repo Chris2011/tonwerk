@@ -1,0 +1,78 @@
+{
+  "id": "learn-guitar.first",
+  "title": "learn-guitar.path.title",
+  "subtitle": "learn-guitar.path.subtitle",
+  "icon": "🎸",
+  "units": [
+    {
+      "id": "open-strings",
+      "title": "learn-guitar.units.openStrings",
+      "exercises": [
+        {
+          "type": "play-note",
+          "note": "E2",
+          "clef": "guitar",
+          "keyboard": false,
+          "hint": "learn-guitar.strings.lowE"
+        },
+        {
+          "type": "play-note",
+          "note": "A2",
+          "clef": "guitar",
+          "keyboard": false,
+          "hint": "learn-guitar.strings.a"
+        },
+        {
+          "type": "play-note",
+          "note": "D3",
+          "clef": "guitar",
+          "keyboard": false,
+          "hint": "learn-guitar.strings.d"
+        },
+        {
+          "type": "play-note",
+          "note": "G3",
+          "clef": "guitar",
+          "keyboard": false,
+          "hint": "learn-guitar.strings.g"
+        },
+        {
+          "type": "play-note",
+          "note": "B3",
+          "clef": "guitar",
+          "keyboard": false,
+          "hint": "learn-guitar.strings.b"
+        },
+        {
+          "type": "play-note",
+          "note": "E4",
+          "clef": "guitar",
+          "keyboard": false,
+          "hint": "learn-guitar.strings.highE"
+        },
+        {
+          "type": "listen",
+          "play": [["E2"], ["A2"]],
+          "question": "learn-guitar.higher",
+          "options": ["learn-guitar.first", "learn-guitar.second"],
+          "answer": "learn-guitar.second",
+          "item": "higher-lower"
+        },
+        {
+          "type": "play-note",
+          "note": "F4",
+          "clef": "guitar",
+          "keyboard": false,
+          "hint": "learn-guitar.strings.f1"
+        },
+        {
+          "type": "play-note",
+          "note": "G4",
+          "clef": "guitar",
+          "keyboard": false,
+          "hint": "learn-guitar.strings.g3"
+        }
+      ]
+    }
+  ]
+}
