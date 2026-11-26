@@ -4,7 +4,10 @@ import { TwButton } from '@/shared/ui';
 import type { Onboarding } from './onboarding';
 import OnboardingProgress from './OnboardingProgress.vue';
 
-/** Header (desktop): how far the assistant got, until it is finished; a click goes on where it was left. */
+/**
+ * Header (wide screens only – below that the header has no room): how far the assistant got, until it is
+ * finished; a click goes on where it was left. Help and settings offer the same everywhere.
+ */
 const { onboarding } = defineProps<{ onboarding: Onboarding }>();
 const { t } = useI18n();
 </script>
@@ -14,7 +17,7 @@ const { t } = useI18n();
     v-if="onboarding.status.value !== 'done'"
     variant="ghost"
     size="sm"
-    class="h-auto gap-2 py-1 text-left"
+    class="hidden h-auto gap-2 py-1 text-left xl:inline-flex"
     data-testid="onboarding-badge"
     @click="onboarding.open()"
   >

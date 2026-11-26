@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-test('home shows the planned areas, the assistant first, and explains them', async ({ page }) => {
+test('home shows the planned areas and explains them', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would you like to do today?');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(9);
-  await expect(page.locator('[data-testid^="tile-"]').first()).toHaveAttribute('data-testid', 'tile-onboarding.start');
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(8);
   await page.getByTestId('tile-learn-path.open').click();
   await expect(page.getByTestId('toast').first()).toContainText('phase 2');
 });
@@ -37,7 +36,7 @@ test('plugins have their own page, and switching persists', async ({ page }) => 
   await page.reload();
   await expect(page.getByTestId('plugin-tuner')).toContainText('Turned off');
   await page.goto('/');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(8);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(7);
   await expect(page.getByTestId('tile-tuner.open')).toHaveCount(0);
 });
 
@@ -118,10 +117,12 @@ test('desktop has a language dropdown in the header, phones use the settings', a
 });
 
 test('first start follows the browser language', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'de-DE' });
+  // A really first start: no stored state (new contexts get the returning user's by default).
+  const context = await browser.newContext({ locale: 'de-DE', storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Was möchtest du heute machen?');
+  // A first start: the assistant opens, already in German.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Willkommen bei Tonwerk');
   await context.close();
 });
 

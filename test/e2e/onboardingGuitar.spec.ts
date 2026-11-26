@@ -17,6 +17,9 @@ const chord = Float32Array.from({ length: 4 * SAMPLE_RATE }, (_, i) =>
 const wav = join(tmpdir(), 'tonwerk-e-minor.wav');
 writeFileSync(wav, writeWav(chord, SAMPLE_RATE));
 
+// The very first start: no stored state, so the assistant opens by itself.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.use({
   permissions: ['microphone'],
   launchOptions: {

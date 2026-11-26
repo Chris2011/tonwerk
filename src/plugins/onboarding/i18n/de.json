@@ -2,12 +2,7 @@
   "onboarding": {
     "name": "Erste Schritte",
     "description": "Ein kurzer Assistent beim ersten Start: was du vorhast, dein Instrument und ein erstes Erfolgserlebnis.",
-    "start": "Assistenten „Erste Schritte“ erneut starten",
-    "tile": {
-      "title": "Hier starten",
-      "text": "Ein paar Fragen, und Tonwerk ist für dich eingerichtet.",
-      "resume": "Erste Schritte weitermachen"
-    },
+    "start": "Assistenten „Erste Schritte“ öffnen",
     "progress": "Schritt {step} von {steps}",
     "back": "Zurück",
     "next": "Weiter",
@@ -135,6 +130,12 @@
       "listening": "Ich höre zu … spiel den Akkord.",
       "heard": "Ich höre {chord} – noch nicht ganz. Prüf deine Finger und spiel noch mal.",
       "success": "🎉 Das war E‑Moll! Dein erster Akkord."
+    },
+    "setting": {
+      "open": "Starten",
+      "resume": "Weitermachen",
+      "restart": "Neu starten",
+      "done": "✓ Abgeschlossen"
     }
   }
 }

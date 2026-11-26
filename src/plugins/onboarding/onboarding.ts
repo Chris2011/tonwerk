@@ -93,11 +93,14 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
     await ctx.ui.navigate('/');
   }
 
-  /** From the help: from the first step again (answers stay as they were). */
+  /** From the first step again (answers stay as they were). */
   async function restart(): Promise<void> {
     step.value = null;
     await ctx.ui.navigate('/onboarding');
   }
+
+  /** From the help or the settings: on where it was left, or from the start once it was finished. */
+  const resume = (): Promise<void> => (done.value ? restart() : ctx.ui.navigate('/onboarding'));
 
   return {
     answers,
@@ -120,5 +123,6 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
     pause,
     finish,
     restart,
+    resume,
   };
 }

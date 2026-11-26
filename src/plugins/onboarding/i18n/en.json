@@ -2,12 +2,7 @@
   "onboarding": {
     "name": "Getting started",
     "description": "A short assistant on the first start: what you want to do, your instrument, and a first success.",
-    "start": "Run the getting-started assistant again",
-    "tile": {
-      "title": "Start here",
-      "text": "A few questions, and Tonwerk is set up for you.",
-      "resume": "Go on with getting started"
-    },
+    "start": "Open the getting-started assistant",
     "progress": "Step {step} of {steps}",
     "back": "Back",
     "next": "Next",
@@ -135,6 +130,12 @@
       "listening": "Listening… play the chord.",
       "heard": "I hear {chord} – not quite yet. Check your fingers and play again.",
       "success": "🎉 That was E minor! Your first chord."
+    },
+    "setting": {
+      "open": "Start",
+      "resume": "Go on",
+      "restart": "Start again",
+      "done": "✓ Done"
     }
   }
 }

@@ -140,7 +140,8 @@ describe('onboarding', () => {
 
     await onboarding.finish();
     expect(onboarding.status.value).toBe('done');
-    await onboarding.restart();
+    // Opened again once finished (help, settings): from the first step.
+    await onboarding.resume();
     expect(onboarding.current.value).toBe('welcome');
     expect(navigate).toHaveBeenLastCalledWith('/onboarding');
   });

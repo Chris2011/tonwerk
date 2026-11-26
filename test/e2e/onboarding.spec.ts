@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+// The very first start: no stored state, so the assistant opens by itself.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 // Chrome's fake microphone plays a steady beep: enough for the level test, never the latency clicks.
 test.use({
   permissions: ['microphone'],
@@ -8,8 +11,9 @@ test.use({
 
 test('a new user answers a few questions, tries the microphone and gets a Tonwerk that fits', async ({ page }) => {
   test.setTimeout(45_000);
+  // First start: the assistant opens by itself, there is no tile for it.
   await page.goto('/');
-  await page.getByTestId('tile-onboarding.start').click();
+  await expect(page).toHaveURL(/\/onboarding$/);
   const wizard = page.getByTestId('onboarding');
   // Without an instrument there is nothing to connect: four steps.
   await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 1 of 4');
@@ -24,14 +28,18 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   await page.getByTestId('onboarding-instrument-piano').click();
   await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 7');
 
-  // "Later": the home page and the header show how far it got, and both go on right there.
+  // "Later": it does not push itself again; the header and the settings show how far it got and go on there.
   await page.getByTestId('onboarding-later').click();
   await expect(page).toHaveURL(/\/$/);
-  const tile = page.getByTestId('tile-onboarding.start');
-  await expect(tile).toContainText('Go on with getting started');
-  await expect(tile).toContainText('Step 3 of 7');
-  await expect(page.getByTestId('onboarding-badge')).toContainText('Step 3 of 7');
   await page.reload();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('tile-onboarding.start')).toHaveCount(0);
+  await expect(page.getByTestId('onboarding-badge')).toContainText('Step 3 of 7');
+  await page.goto('/settings');
+  await expect(page.getByTestId('onboarding-setting')).toContainText('Step 3 of 7');
+  await page.getByTestId('onboarding-setting-action').click();
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 7');
+  await page.getByTestId('onboarding-later').click();
   await page.getByTestId('onboarding-badge').click();
   await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 7');
   await expect(page.getByTestId('onboarding-instrument-piano').getByRole('checkbox')).toBeChecked();
