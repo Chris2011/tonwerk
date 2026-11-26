@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwButton } from '@/shared/ui';
 import ChoiceExercise from './ChoiceExercise.vue';
-import { playGroups } from './tone';
+import { playGroups, preloadNotes } from './tone';
 import type { AnswerEvent, Exercise } from './types';
 
 /**
@@ -21,10 +21,11 @@ const groups = computed(() =>
   (props.exercise.play as string[][]).map((group) => group.map((note) => theory.parseNote(note)).filter((m) => m !== undefined)),
 );
 const playing = shallowRef(false);
+preloadNotes(props.ctx, groups.value.flat());
 
 async function play(): Promise<void> {
   playing.value = true;
-  await playGroups(engine, groups.value, (midi) => theory.midiToFrequency(midi));
+  await playGroups(props.ctx, groups.value);
   playing.value = false;
 }
 // The player came here by a click, so sound may start; a browser that still refuses waits for the button.

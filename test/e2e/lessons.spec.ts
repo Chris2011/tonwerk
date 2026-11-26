@@ -12,7 +12,11 @@ test('piano unit 1: the notes C to G on the screen keyboard, then Ode to Joy in 
   await page.goto('/learn-path');
   const path = page.getByTestId('learn-path-learn-piano.treble');
   await expect(path).toContainText('Reading notes (treble clef)');
+  // The keys sound like a piano: its recordings are loaded as the exercise opens.
+  // (Built files have hashed names, so any MP3: on this page only the piano loads recordings.)
+  const pianoSample = page.waitForResponse((r) => /\.mp3(\?|$)/.test(r.url()) && r.ok());
   await path.getByTestId('learn-unit-c-to-g').click();
+  await pianoSample;
 
   // Recognise on the keys: C4, E4, G4; by name: D, F.
   for (const midi of [60, 64, 67]) {

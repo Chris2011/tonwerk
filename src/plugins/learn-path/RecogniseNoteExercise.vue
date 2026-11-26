@@ -7,6 +7,7 @@ import ExerciseFeedback from './ExerciseFeedback.vue';
 import NoteStaff from './NoteStaff.vue';
 import { letterOf, type Clef } from './staff';
 import type { AnswerEvent, Exercise } from './types';
+import { playNotes, preloadNotes } from './tone';
 import { useAttempt } from './useAttempt';
 
 /**
@@ -31,6 +32,16 @@ const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 const from = computed(() => midi.value - (midi.value % 12));
 const pickLetter = (letter: string) => attempt(data.value.note, letter === letterOf(midi.value));
 const pickKey = (key: number) => attempt(data.value.note, key === midi.value);
+
+/** A key on the screen sounds like a piano, then counts as played. */
+function tap(key: number, then: (key: number) => void): void {
+  playNotes(props.ctx, [key]);
+  then(key);
+}
+preloadNotes(
+  props.ctx,
+  Array.from({ length: 13 }, (_, i) => from.value + i),
+);
 </script>
 
 <template>
@@ -44,7 +55,7 @@ const pickKey = (key: number) => attempt(data.value.note, key === midi.value);
       :to="from + 12"
       labels="none"
       :marked="state === 'right' ? [midi] : []"
-      @note-on="pickKey"
+      @note-on="(key: number) => tap(key, pickKey)"
     />
     <div v-else class="flex flex-wrap justify-center gap-2" role="group" :aria-label="t('learn-path.recognise.question')">
       <TwButton

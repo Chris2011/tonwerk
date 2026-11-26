@@ -7,6 +7,7 @@ import ExerciseFeedback from './ExerciseFeedback.vue';
 import NoteStaff from './NoteStaff.vue';
 import type { Clef } from './staff';
 import type { AnswerEvent, Exercise } from './types';
+import { playNotes, preloadNotes } from './tone';
 import { useAttempt } from './useAttempt';
 import { usePlayedNotes } from './usePlayedNotes';
 
@@ -42,6 +43,16 @@ const MIDI_LABELS = { idle: 'learn-path.play.midi', starting: 'learn-path.play.s
 const hint = computed(() =>
   sources.error.value ? t(`errors.${sources.error.value.code}`, sources.error.value.params ?? {}) : t('learn-path.play.hint'),
 );
+
+/** A key on the screen sounds like a piano, then counts as played. */
+function tap(key: number, then: (key: number) => void): void {
+  playNotes(props.ctx, [key]);
+  then(key);
+}
+preloadNotes(
+  props.ctx,
+  Array.from({ length: 13 }, (_, i) => from.value + i),
+);
 </script>
 
 <template>
@@ -56,7 +67,7 @@ const hint = computed(() =>
       :to="from + 12"
       labels="c"
       :marked="state === 'right' ? [target] : []"
-      @note-on="played"
+      @note-on="(key: number) => tap(key, played)"
     />
     <div class="flex flex-wrap justify-center gap-2">
       <TwButton size="sm" :disabled="sources.mic.value !== 'idle'" data-testid="play-mic" @click="sources.startMic()">

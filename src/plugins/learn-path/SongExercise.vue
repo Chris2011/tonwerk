@@ -7,6 +7,7 @@ import ExerciseFeedback from './ExerciseFeedback.vue';
 import NoteStaff from './NoteStaff.vue';
 import type { Clef } from './staff';
 import type { AnswerEvent, Exercise } from './types';
+import { playNotes, preloadNotes } from './tone';
 import { usePlayedNotes } from './usePlayedNotes';
 import { WaitMode } from './waitMode';
 
@@ -66,6 +67,16 @@ const lookOf = (index: number) => {
   }
   return index === position.value ? NOTE_LOOKS.now : NOTE_LOOKS.next;
 };
+
+/** A key on the screen sounds like a piano, then counts as played. */
+function tap(key: number, then: (key: number) => void): void {
+  playNotes(props.ctx, [key]);
+  then(key);
+}
+preloadNotes(
+  props.ctx,
+  Array.from({ length: 13 }, (_, i) => from.value + i),
+);
 </script>
 
 <template>
@@ -96,7 +107,7 @@ const lookOf = (index: number) => {
       :to="to"
       labels="c"
       :marked="finished ? [] : [target]"
-      @note-on="played"
+      @note-on="(key: number) => tap(key, played)"
     />
     <div class="flex flex-wrap justify-center gap-2">
       <TwButton size="sm" :disabled="sources.mic.value !== 'idle'" data-testid="play-mic" @click="sources.startMic()">

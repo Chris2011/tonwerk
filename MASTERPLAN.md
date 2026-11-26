@@ -792,6 +792,12 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **Real piano sound:** plugin `sounds` (for everyone) with the service `sounds.play(instrument, notes)`
+  and `preload`: recordings (FluidR3_GM piano, CC BY 3.0, 21 notes C2–C7 in minor thirds, 474 KB, fetched by
+  `scripts/fetch-sound-samples.mjs`) played at any pitch from the nearest one; a plain tone if one cannot load.
+  The lessons use it: listening exercises, and the screen keyboard now sounds when tapped (recognise, play, song);
+  the recordings are preloaded as an exercise opens. Without the plugin the old triangle tone plays. Next: move the
+  tuner's guitar, bass, ukulele and banjo recordings into `sounds`, so guitar lessons sound like a guitar.
 - 2026-11-26 – **Plugin `progress`:** "My progress" with a home tile: the daily practice goal (5/10/15/20 min,
   default 10, `progress.setGoal`), today against it, the last 7 days as a bar chart (one series, goal as a dashed
   line, values on hover, a table for screen readers), streak, points and every learning path ("1 of 3 units").
