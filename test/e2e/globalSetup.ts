@@ -11,12 +11,15 @@ export const RETURNING_USER = join(tmpdir(), 'tonwerk-returning-user.json');
  * state instead (`test.use({ storageState: { cookies: [], origins: [] } })`).
  */
 export default async function globalSetup(config: FullConfig): Promise<void> {
-  const { baseURL, channel, locale } = config.projects[0]!.use;
+  const { channel, locale } = config.projects[0]!.use;
   const browser = await chromium.launch({ channel });
   const page = await browser.newPage({ locale });
-  await page.goto(baseURL!);
-  await page.getByTestId('onboarding-later').click();
-  await page.waitForURL(/\/$/);
+  // Every server is its own origin with its own storage: leave the assistant on each.
+  for (const project of config.projects) {
+    await page.goto(project.use.baseURL!);
+    await page.getByTestId('onboarding-later').click();
+    await page.waitForURL(/\/$/);
+  }
   await page.context().storageState({ path: RETURNING_USER, indexedDB: true });
   await browser.close();
 }

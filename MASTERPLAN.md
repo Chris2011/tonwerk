@@ -792,6 +792,11 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-26 – **E2E stabilised:** random timeouts (a different test each run, all green alone) came from load: the
+  machine ran at 90–97 % CPU during runs (virus scanner, other apps) and eight browsers shared one dev-server process.
+  Now most tests run against a development build served as static files (`dist-e2e/`, example plugin included –
+  it ships whenever `MODE !== 'production'`), the three specs that import app modules in the page on the dev server,
+  4 workers, 60 s per test. Three full runs green in a row.
 - 2026-11-26 – **Exercise types:** built into `learn-path` (packages only bring data): `recognise-note` (a note on
   the treble or bass staff, `NoteStaff` + `staff.ts`; answer by letter – B is "H" in German – or on the keys),
   `play-note` (screen keyboard, MIDI keyboard, or the microphone through the pitch worklet; a note counts once it

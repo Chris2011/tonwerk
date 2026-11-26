@@ -11,7 +11,7 @@ import { tunerPlugin } from './tuner';
 /**
  * Core plugins shipped with Tonwerk, in activation order. Every home tile comes from one of them.
  * `languages` comes first, so the UI language is set before the others show anything.
- * The example plugin only ships in dev builds.
+ * The example plugin only ships outside production builds (dev server, and the development build of the E2E tests).
  */
 export const builtinPlugins: Plugin[] = [
   languagesPlugin,
@@ -21,5 +21,5 @@ export const builtinPlugins: Plugin[] = [
   learnPathPlugin,
   ...plannedPlugins,
   glossaryPlugin,
-  ...(import.meta.env.DEV ? [examplePlugin] : []),
+  ...(import.meta.env.MODE === 'production' ? [] : [examplePlugin]),
 ];
