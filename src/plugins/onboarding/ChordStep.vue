@@ -5,6 +5,7 @@ import { TwButton, TwPianoKeyboard } from '@/shared/ui';
 import type { Instrument } from './answers';
 import ChordDiagram from './ChordDiagram.vue';
 import ConfettiBurst from './ConfettiBurst.vue';
+import FingerLegend from './FingerLegend.vue';
 import type { Onboarding } from './onboarding';
 import { useChordListener } from './useChordListener';
 
@@ -16,14 +17,68 @@ const { onboarding } = defineProps<{ onboarding: Onboarding }>();
 const { t } = useI18n();
 const listener = useChordListener(onboarding);
 
-/** How E minor is played, per instrument that plays chords; the first chosen one wins. */
-const SHAPES: Partial<Record<Instrument, { kind: 'box'; frets: number[]; strings: string[] } | { kind: 'keys'; keys: number[] }>> = {
-  acoustic: { kind: 'box', frets: [0, 2, 2, 0, 0, 0], strings: ['E', 'A', 'D', 'G', 'B', 'E'] },
-  electric: { kind: 'box', frets: [0, 2, 2, 0, 0, 0], strings: ['E', 'A', 'D', 'G', 'B', 'E'] },
-  ukulele: { kind: 'box', frets: [0, 4, 3, 2], strings: ['G', 'C', 'E', 'A'] },
-  piano: { kind: 'keys', keys: [64, 67, 71] },
+interface Box {
+  kind: 'box';
+  /** Per string, lowest first: fret (0 open, null not played) and finger (1 index … 4 little finger). */
+  frets: (number | null)[];
+  fingers: (number | null)[];
+  strings: string[];
+}
+interface Keys {
+  kind: 'keys';
+  /** Key → finger of the right hand (1 thumb … 5 little finger). */
+  fingers: Record<number, number>;
+}
+const GUITAR: Box = {
+  kind: 'box',
+  frets: [0, 2, 2, 0, 0, 0],
+  fingers: [null, 2, 3, null, null, null],
+  strings: ['E', 'A', 'D', 'G', 'B', 'E'],
 };
-const shape = computed(() => onboarding.answers.value.instruments.map((i) => SHAPES[i]).find((s) => s !== undefined) ?? SHAPES.acoustic!);
+/** How E minor is played, per instrument that plays chords; the first chosen one wins. */
+const SHAPES: Partial<Record<Instrument, Box | Keys>> = {
+  acoustic: GUITAR,
+  electric: GUITAR,
+  ukulele: { kind: 'box', frets: [0, 4, 3, 2], fingers: [null, 3, 2, 1], strings: ['G', 'C', 'E', 'A'] },
+  piano: { kind: 'keys', fingers: { 64: 1, 67: 3, 71: 5 } },
+};
+const shape = computed(() => onboarding.answers.value.instruments.map((i) => SHAPES[i]).find((s) => s !== undefined) ?? GUITAR);
+const usedFingers = computed(() =>
+  shape.value.kind === 'box' ? shape.value.fingers.filter((f) => f !== null) : Object.values(shape.value.fingers),
+);
+/** Guitars count fingers from the index finger, the piano from the thumb. */
+const SCHEMES = { box: 'guitar', keys: 'piano' } as const;
+/** "o" and "×" as far as the box shows them, for the legend. */
+const marks = computed(() => {
+  const frets = shape.value.kind === 'box' ? shape.value.frets : [];
+  return (['open', 'muted'] as const).filter((m) => frets.some((f) => (m === 'open' ? f === 0 : f === null)));
+});
+/** The grip in words, for screen readers: each finger and where it goes. */
+const gripText = computed(() => {
+  const s = shape.value;
+  const steps =
+    s.kind === 'box'
+      ? s.frets.flatMap((fret, i) =>
+          fret
+            ? [
+                t('onboarding.chord.gripString', {
+                  finger: s.fingers[i],
+                  name: t(`onboarding.fingers.guitar.${s.fingers[i]}`),
+                  string: s.strings[i],
+                  fret,
+                }),
+              ]
+            : [],
+        )
+      : Object.entries(s.fingers).map(([midi, finger]) =>
+          t('onboarding.chord.gripKey', {
+            finger,
+            name: t(`onboarding.fingers.piano.${finger}`),
+            key: t(`onboarding.chord.notes.${midi}`),
+          }),
+        );
+  return `${t('onboarding.chord.name')}: ${steps.join(', ')}`;
+});
 
 /** Keys held on the screen keyboard. */
 const held = shallowRef<number[]>([]);
@@ -58,20 +113,22 @@ const line = computed(() => LINES[state.value]);
 
 <template>
   <div class="relative space-y-4 text-center">
-    <div class="flex min-h-56 items-center justify-center">
-      <ChordDiagram v-if="shape.kind === 'box'" :frets="shape.frets" :strings="shape.strings" :label="t('onboarding.chord.diagram')" />
+    <div class="flex min-h-48 items-center justify-center">
+      <ChordDiagram v-if="shape.kind === 'box'" :frets="shape.frets" :fingers="shape.fingers" :strings="shape.strings" :label="gripText" />
       <TwPianoKeyboard
         v-else
-        :label="t('onboarding.chord.keys')"
+        :label="gripText"
         :from="60"
         :to="72"
-        :marked="shape.keys"
+        :marked="Object.keys(shape.fingers).map(Number)"
+        :fingers="shape.fingers"
         :pressed="held"
         labels="white"
         @note-on="keyOn"
         @note-off="keyOff"
       />
     </div>
+    <FingerLegend :scheme="SCHEMES[shape.kind]" :used="usedFingers" :marks="marks" />
     <TwButton
       variant="primary"
       :disabled="listener.status.value !== 'idle'"

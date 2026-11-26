@@ -67,6 +67,10 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
 
   // First success on the piano: E, G and B held on the screen keyboard (no tuning step for a piano).
   await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 6 of 7');
+  // The keys to press carry the right hand's fingers: thumb, middle finger, little finger.
+  await expect(page.locator('[data-midi="64"] [data-finger="1"]')).toBeVisible();
+  await expect(page.locator('[data-midi="71"] [data-finger="5"]')).toBeVisible();
+  await expect(page.getByTestId('finger-legend')).toContainText('1 thumb');
   for (const midi of [64, 67, 71]) {
     await page.locator(`[data-midi="${midi}"]`).dispatchEvent('pointerdown');
   }

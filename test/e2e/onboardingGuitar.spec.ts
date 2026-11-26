@@ -53,6 +53,11 @@ test('acceptance 7.2: from the first start to a recognised E minor, guided by th
 
   // The first chord: a chord box, the microphone, the analysis – and confetti.
   await expect(page.getByTestId('chord-diagram')).toBeVisible();
+  // Which finger where: middle finger (2) and ring finger (3), and what the numbers mean.
+  await expect(page.getByTestId('chord-diagram').locator('[data-finger]')).toHaveCount(2);
+  await expect(page.getByTestId('chord-diagram')).toHaveAttribute('aria-label', /finger 2 \(middle finger\) on the A string, fret 2/);
+  await expect(page.getByTestId('finger-legend')).toContainText('2 middle finger');
+  await expect(page.getByTestId('finger-legend')).toContainText('o = play the string open');
   await page.getByTestId('onboarding-chord-listen').click();
   await expect(page.getByTestId('onboarding-chord-status')).toContainText('That was E minor', { timeout: 15_000 });
   await expect(page.getByTestId('confetti')).toBeAttached();

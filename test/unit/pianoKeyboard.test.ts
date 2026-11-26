@@ -40,4 +40,10 @@ describe('TwPianoKeyboard', () => {
     expect(wrapper.get('[data-midi="60"]').text()).toBe('C4'); // only Cs are named by default
     expect(wrapper.get('[data-midi="62"]').text()).toBe('');
   });
+
+  it('shows finger numbers on the keys it is given', () => {
+    const wrapper = mount(TwPianoKeyboard, { props: { label: 'E minor', from: 60, to: 72, fingers: { 64: 1, 67: 3, 71: 5 } } });
+    expect(wrapper.get('[data-midi="67"] [data-finger]').text()).toBe('3');
+    expect(wrapper.find('[data-midi="60"] [data-finger]').exists()).toBe(false);
+  });
 });

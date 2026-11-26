@@ -29,3 +29,5 @@ type Story = StoryObj<typeof meta>;
 export const OneOctave: Story = {};
 /** Two octaves with every white key named, as in the first lessons. */
 export const TwoOctaves: Story = { args: { from: 48, to: 72, labels: 'white', marked: [] } };
+/** A chord to press with its fingers (piano: 1 = thumb … 5 = little finger): E minor, right hand. */
+export const Fingers: Story = { args: { marked: [64, 67, 71], fingers: { 64: 1, 67: 3, 71: 5 }, labels: 'white' } };

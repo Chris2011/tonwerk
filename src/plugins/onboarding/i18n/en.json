@@ -123,19 +123,50 @@
       "off": "The tuner is switched off (Riffwerk). Switch it on on the plugins page, or simply go on."
     },
     "chord": {
-      "diagram": "E minor: second fret on the A and D strings, all others open",
-      "keys": "E minor: E, G and B",
       "listen": "Listen now",
       "idle": "Hold the chord, press \"Listen now\" and play.",
       "listening": "Listening… play the chord.",
       "heard": "I hear {chord} – not quite yet. Check your fingers and play again.",
-      "success": "🎉 That was E minor! Your first chord."
+      "success": "🎉 That was E minor! Your first chord.",
+      "name": "E minor",
+      "gripString": "finger {finger} ({name}) on the {string} string, fret {fret}",
+      "gripKey": "{key} with finger {finger} ({name})",
+      "notes": {
+        "64": "E",
+        "67": "G",
+        "71": "B"
+      }
     },
     "setting": {
       "open": "Start",
       "resume": "Go on",
       "restart": "Start again",
       "done": "✓ Done"
+    },
+    "fingers": {
+      "title": {
+        "guitar": "Fingers (fretting hand)",
+        "piano": "Fingers (right hand)"
+      },
+      "thumbMark": "T",
+      "guitar": {
+        "1": "index finger",
+        "2": "middle finger",
+        "3": "ring finger",
+        "4": "little finger",
+        "T": "thumb"
+      },
+      "piano": {
+        "1": "thumb",
+        "2": "index finger",
+        "3": "middle finger",
+        "4": "ring finger",
+        "5": "little finger"
+      },
+      "marks": {
+        "open": "o = play the string open",
+        "muted": "× = do not play this string"
+      }
     }
   }
 }

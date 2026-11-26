@@ -123,19 +123,50 @@
       "off": "Der Tuner ist ausgeschaltet (Riffwerk). Schalte ihn auf der Plugin-Seite ein oder mach einfach weiter."
     },
     "chord": {
-      "diagram": "E‑Moll: zweiter Bund auf der A- und D-Saite, alle anderen offen",
-      "keys": "E‑Moll: E, G und H",
       "listen": "Jetzt zuhören",
       "idle": "Greif den Akkord, drück auf „Jetzt zuhören“ und spiel.",
       "listening": "Ich höre zu … spiel den Akkord.",
       "heard": "Ich höre {chord} – noch nicht ganz. Prüf deine Finger und spiel noch mal.",
-      "success": "🎉 Das war E‑Moll! Dein erster Akkord."
+      "success": "🎉 Das war E‑Moll! Dein erster Akkord.",
+      "name": "E‑Moll",
+      "gripString": "Finger {finger} ({name}) auf der {string}-Saite im {fret}. Bund",
+      "gripKey": "{key} mit Finger {finger} ({name})",
+      "notes": {
+        "64": "E",
+        "67": "G",
+        "71": "H"
+      }
     },
     "setting": {
       "open": "Starten",
       "resume": "Weitermachen",
       "restart": "Neu starten",
       "done": "✓ Abgeschlossen"
+    },
+    "fingers": {
+      "title": {
+        "guitar": "Finger (Greifhand)",
+        "piano": "Finger (rechte Hand)"
+      },
+      "thumbMark": "D",
+      "guitar": {
+        "1": "Zeigefinger",
+        "2": "Mittelfinger",
+        "3": "Ringfinger",
+        "4": "kleiner Finger",
+        "T": "Daumen"
+      },
+      "piano": {
+        "1": "Daumen",
+        "2": "Zeigefinger",
+        "3": "Mittelfinger",
+        "4": "Ringfinger",
+        "5": "kleiner Finger"
+      },
+      "marks": {
+        "open": "o = Saite leer anschlagen",
+        "muted": "× = diese Saite nicht anschlagen"
+      }
     }
   }
 }

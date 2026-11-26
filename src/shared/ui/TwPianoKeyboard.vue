@@ -13,6 +13,7 @@ const {
   to = 72,
   pressed = [],
   marked = [],
+  fingers = {},
   labels = 'c',
   label,
 } = defineProps<{
@@ -21,6 +22,8 @@ const {
   to?: number;
   pressed?: readonly number[];
   marked?: readonly number[];
+  /** Finger numbers shown on keys (piano: 1 = thumb … 5 = little finger), by MIDI note. */
+  fingers?: Readonly<Record<number, number>>;
   /** Note names on the keys: none, only the Cs, or every white key. */
   labels?: 'none' | 'c' | 'white';
   /** Accessible name of the keyboard. */
@@ -89,7 +92,7 @@ function keyUp(event: KeyboardEvent, midi: number): void {
       v-for="key in layout.keys"
       :key="key.midi"
       variant="bare"
-      class="absolute top-0 flex items-end justify-center rounded-b-md border border-base-content/30 pb-2 text-xs font-medium transition-colors"
+      class="absolute top-0 flex flex-col items-center justify-end gap-1 rounded-b-md border border-base-content/30 pb-2 text-xs font-medium transition-colors"
       :class="[look(key.midi, key.kind), KINDS[key.kind].class]"
       :style="{ left: width(key.x), width: width(KINDS[key.kind].width) }"
       :aria-label="key.name"
@@ -102,6 +105,13 @@ function keyUp(event: KeyboardEvent, midi: number): void {
       @keydown="(e: KeyboardEvent) => keyDown(e, key.midi)"
       @keyup="(e: KeyboardEvent) => keyUp(e, key.midi)"
     >
+      <span
+        v-if="fingers[key.midi]"
+        class="grid size-5 place-items-center rounded-full bg-ebony text-ivory text-xs font-bold"
+        aria-hidden="true"
+        :data-finger="fingers[key.midi]"
+        >{{ fingers[key.midi] }}</span
+      >
       <span v-if="LABELS[labels](key.name)" aria-hidden="true">{{ key.name }}</span>
     </TwButton>
   </div>

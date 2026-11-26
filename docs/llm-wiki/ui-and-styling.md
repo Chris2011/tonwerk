@@ -18,6 +18,7 @@ Tailwind CSS 4 with **daisyUI 5** (CSS only, no JavaScript) and a small own libr
 | `TwSelect` | dropdown on the native `<select>` for longer or growing lists (languages, tunings …), `v-model`, `label` required |
 | `TwRadio` | the base radio button, `v-model`, `name`, `value` |
 | `TwChoiceCard` | large radio option with title and hint (mode picker), built on `TwRadio` |
+| `TwPianoKeyboard` fingers | optional `fingers` (MIDI → number) shows a finger on a key |
 | `TwProgress` | progress bar (native `<progress>`), `value` of `max`, named by `label` |
 | `TwCheckCard` | large checkbox option with title and hint (several may be chosen), built on `TwInput` |
 | `TwInput` | text fields, `v-model`; `variant="bare"` for a dialog search line |
