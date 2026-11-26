@@ -25,7 +25,6 @@ const link = computed(() => (tile.comingSoon ? undefined : tile.to));
     :meta="meta"
     :accent="tile.color ?? 'var(--color-primary)'"
     :muted="!!tile.comingSoon"
-    :progress="tile.progress"
     :data-testid="`tile-${tile.id}`"
     :to="link"
     @click="link || emit('open', tile)"

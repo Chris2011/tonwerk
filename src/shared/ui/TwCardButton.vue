@@ -15,7 +15,6 @@ const {
   meta,
   accent,
   muted = false,
-  progress,
   to,
   href,
 } = defineProps<{
@@ -29,8 +28,6 @@ const {
   accent?: string;
   /** Shown dimmed, e.g. for something not available yet. Still clickable. */
   muted?: boolean;
-  /** 0 … 1: a bar along the bottom edge, e.g. for something half done. Say the same in words in `meta`. */
-  progress?: number;
   /** Makes the card a router link … */
   to?: string;
   /** … or a plain link. Without either it is a button (listen to `click`). */
@@ -60,9 +57,6 @@ const describedBy = computed(() => [description && `${id}-desc`, meta && `${id}-
       <span v-if="meta" :id="`${id}-meta`" class="mt-auto block pt-3 text-xs font-medium tracking-wide uppercase opacity-70">{{
         meta
       }}</span>
-    </span>
-    <span v-if="progress !== undefined" class="absolute inset-x-0 bottom-0 h-1.5 bg-base-300" aria-hidden="true">
-      <span class="block h-full bg-primary" :style="{ width: `${Math.min(1, Math.max(0, progress)) * 100}%` }" />
     </span>
   </TwButton>
 </template>

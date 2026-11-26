@@ -39,6 +39,7 @@ export interface PluginContext {
     registerSettingsSection(section: Omit<SettingsSection, 'pluginId'>): Disposable;
     /** Adds a compact control to the header (desktop width only, so also offer it in the settings). */
     registerHeaderItem(item: Omit<HeaderItem, 'pluginId'>): Disposable;
+    /** Opens a page; called during `activate` it waits until the app has opened its first page. */
     navigate(path: string): Promise<void>;
     toast(t: Omit<Toast, 'id'> & { timeoutMs?: number }): void;
   };
@@ -107,6 +108,8 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
         track(registerSettingsSection({ ...section, id: `${manifest.id}.${section.id}`, pluginId: manifest.id })),
       registerHeaderItem: (item) => track(registerHeaderItem({ ...item, id: `${manifest.id}.${item.id}`, pluginId: manifest.id })),
       navigate: async (path) => {
+        // From `activate` too (e.g. a first-run assistant): after the first navigation, or that one would win.
+        await deps.router.isReady();
         await deps.router.push(path);
       },
       toast,

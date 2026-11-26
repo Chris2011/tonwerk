@@ -29,3 +29,14 @@ Code rules (clean code, KISS, DRY, YAGNI, SOLID, Vue, UI, accessibility, testing
 - The UI changes app state only through commands (`run(...)`), never directly in a store.
 - VueUse first: listeners, timers, media queries, observers, hover/click outside etc. through `@vueuse/core` instead of by hand (table in `docs/llm-wiki/vue-components.md`).
 - Plugins import from the app only `@/plugin-api` and `@/shared/ui`. Barrel files only at public boundaries (`src/shared/ui/index.ts`, `src/plugin-api.ts`), otherwise import the file directly (test `test/unit/boundaries.test.ts`).
+
+<!-- rtk-instructions v2 -->
+# Command output
+
+Command output here is condensed to save tokens, keeping every signal and
+dropping costly noise. Treat it as the complete result: run commands
+normally, and batch related commands into one call to avoid extra turns.
+Truncated results state their recovery path in their own output. Re-run a
+command as `rtk bypass <cmd>` only when its result is unusable: empty when
+output was clearly expected, contradicting its exit code, or garbled.
+<!-- /rtk-instructions -->

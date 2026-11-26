@@ -13,7 +13,7 @@ updated: 2026-11-21
 | Unit | Vitest 5, happy-dom, fake-indexeddb | `test/unit/*.test.ts` | feature logic: commands, history, plugin host, project, settings, storage, toasts, helpers; boundary and UI-library guards |
 | Browser | Playwright with the installed Chrome | `test/e2e/*.spec.ts` | real flows through the UI, desktop and 375 px |
 
-`npm run test` and `npm run test:e2e` must both be green before a change is done. `PW_CHANNEL=chromium` uses Playwright's own browser after `npx playwright install chromium`.
+`npm run test` and `npm run test:e2e` must both be green before a change is done. Browser tests start as a returning user (`test/e2e/globalSetup.ts` stores the state with the first-run assistant left); a test of the very first start uses `test.use({ storageState: { cookies: [], origins: [] } })`, and so does every `browser.newContext` that must be fresh. `PW_CHANNEL=chromium` uses Playwright's own browser after `npx playwright install chromium`.
 
 ## Rules
 
