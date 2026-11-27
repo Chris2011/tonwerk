@@ -9,3 +9,9 @@ const score = importer.readScore();
 
 writeFileSync('test/fixtures/guitarpro/riff.gp', new alphaTab.exporter.Gp7Exporter().export(score, settings));
 console.log('test/fixtures/guitarpro/riff.gp');
+
+const midi = new alphaTab.midi.MidiFile();
+midi.format = alphaTab.midi.MidiFileFormat.MultiTrack;
+new alphaTab.midi.MidiFileGenerator(score, settings, new alphaTab.midi.AlphaSynthMidiFileHandler(midi, true)).generate();
+writeFileSync('test/fixtures/midi/riff.mid', midi.toBinary());
+console.log('test/fixtures/midi/riff.mid');
