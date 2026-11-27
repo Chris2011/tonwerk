@@ -13,42 +13,48 @@
           "note": "E2",
           "clef": "guitar",
           "keyboard": false,
-          "hint": "learn-guitar.strings.lowE"
+          "hint": "learn-guitar.strings.lowE",
+          "instrument": "guitar"
         },
         {
           "type": "play-note",
           "note": "A2",
           "clef": "guitar",
           "keyboard": false,
-          "hint": "learn-guitar.strings.a"
+          "hint": "learn-guitar.strings.a",
+          "instrument": "guitar"
         },
         {
           "type": "play-note",
           "note": "D3",
           "clef": "guitar",
           "keyboard": false,
-          "hint": "learn-guitar.strings.d"
+          "hint": "learn-guitar.strings.d",
+          "instrument": "guitar"
         },
         {
           "type": "play-note",
           "note": "G3",
           "clef": "guitar",
           "keyboard": false,
-          "hint": "learn-guitar.strings.g"
+          "hint": "learn-guitar.strings.g",
+          "instrument": "guitar"
         },
         {
           "type": "play-note",
           "note": "B3",
           "clef": "guitar",
           "keyboard": false,
-          "hint": "learn-guitar.strings.b"
+          "hint": "learn-guitar.strings.b",
+          "instrument": "guitar"
         },
         {
           "type": "play-note",
           "note": "E4",
           "clef": "guitar",
           "keyboard": false,
-          "hint": "learn-guitar.strings.highE"
+          "hint": "learn-guitar.strings.highE",
+          "instrument": "guitar"
         },
         {
           "type": "listen",
@@ -64,14 +70,16 @@
           "note": "F4",
           "clef": "guitar",
           "keyboard": false,
-          "hint": "learn-guitar.strings.f1"
+          "hint": "learn-guitar.strings.f1",
+          "instrument": "guitar"
         },
         {
           "type": "play-note",
           "note": "G4",
           "clef": "guitar",
           "keyboard": false,
-          "hint": "learn-guitar.strings.g3"
+          "hint": "learn-guitar.strings.g3",
+          "instrument": "guitar"
         }
       ]
     }

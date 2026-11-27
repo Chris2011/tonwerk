@@ -53,8 +53,9 @@
       "mic": "Mikrofon",
       "midi": "MIDI-Keyboard",
       "starting": "Startet …",
-      "listening": "Hört zu",
-      "midiOn": "MIDI an"
+      "midiOn": "MIDI an",
+      "reference": "Anhören",
+      "stopListening": "Zuhören beenden"
     },
     "listen": {
       "play": "Abspielen",
@@ -74,6 +75,27 @@
       "staff": "Die nächste Note des Lieds",
       "melody": "Die Melodie",
       "hint": "Spiel die leuchtende Note – das Lied wartet auf dich."
+    },
+    "staff": {
+      "tapToHear": "Tipp auf den Notenkopf, um den Ton zu hören"
+    },
+    "terms": {
+      "path": {
+        "title": "Lernpfad",
+        "text": "Eine Reihe kurzer Einheiten für ein Instrument oder eine Fähigkeit, eine nach der anderen, jeweils ein paar Minuten."
+      },
+      "waitMode": {
+        "title": "Wartemodus",
+        "text": "Das Lied wartet auf dich: Es geht erst weiter, wenn du den richtigen Ton spielst, egal wie lange es dauert."
+      },
+      "streak": {
+        "title": "Serie",
+        "text": "An wie vielen Tagen hintereinander du mindestens eine Einheit geschafft hast. Ein Tag Pause, und sie beginnt neu."
+      },
+      "xp": {
+        "title": "Punkte",
+        "text": "Für jede geschaffte Übung gibt es Punkte – so siehst du dein Üben wachsen."
+      }
     }
   }
 }

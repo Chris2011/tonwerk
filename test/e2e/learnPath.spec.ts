@@ -11,8 +11,10 @@ test('a unit is played exercise by exercise; points, streak and the finished uni
   await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 1 of 2');
   await page.getByTestId('choice-C').click();
   await expect(page.getByTestId('exercise-feedback')).toHaveText('Not quite – try again.');
+  await expect(page.getByTestId('choice-C')).toHaveClass(/btn-error/); // the wrong answer turns red
   await expect(page.getByTestId('exercise-next')).toBeHidden();
   await page.getByTestId('choice-D').click();
+  await expect(page.getByTestId('choice-D')).toHaveClass(/btn-success/); // the right one green
   await expect(page.getByTestId('exercise-feedback')).toHaveText('✓ Right!');
   await page.getByTestId('exercise-next').click();
 

@@ -31,6 +31,9 @@ export const learnPathPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const term of ['path', 'waitMode', 'streak', 'xp']) {
+      ctx.glossary.registerTerm({ id: `learn-${term}`, title: `learn-path.terms.${term}.title`, text: `learn-path.terms.${term}.text` });
+    }
     const learner = createLearner(ctx);
     const service = createLearnPathService(learner);
     ctx.services.provide('learnPath', service, learnPathOptions(service));

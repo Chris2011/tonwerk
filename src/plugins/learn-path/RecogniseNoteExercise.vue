@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwButton, TwPianoKeyboard } from '@/shared/ui';
@@ -31,8 +31,35 @@ const { state, attempt } = useAttempt((event) => emit('answer', event));
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 /** The octave of the note on the keys, from its C to the next. */
 const from = computed(() => midi.value - (midi.value % 12));
-const pickLetter = (letter: string) => attempt(data.value.note, letter === letterOf(midi.value));
-const pickKey = (key: number) => attempt(data.value.note, key === midi.value);
+/** Tried answers: the wrong ones turn red, the right one green. */
+const triedLetters = shallowRef<string[]>([]);
+const wrongKeys = shallowRef<number[]>([]);
+function pickLetter(letter: string): void {
+  // Answered letters keep their colour (a disabled button would turn grey), so they ignore further taps.
+  if (state.value === 'right' || triedLetters.value.includes(letter)) {
+    return;
+  }
+  triedLetters.value = [...triedLetters.value, letter];
+  // The chosen note sounds – right or wrong, the ear learns along.
+  playNotes(props.ctx, [noteOfLetter(letter)]);
+  attempt(data.value.note, letter === letterOf(midi.value));
+}
+function pickKey(key: number): void {
+  if (key !== midi.value) {
+    wrongKeys.value = [...wrongKeys.value, key];
+  }
+  attempt(data.value.note, key === midi.value);
+}
+/** A letter as a note in the octave of the one on the staff (C … B). */
+const SEMITONES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const noteOfLetter = (letter: string) => from.value + SEMITONES[letter]!;
+const LETTER_LOOKS = { open: 'default', right: 'success', wrong: 'error' } as const;
+const letterLook = (letter: string) => {
+  if (!triedLetters.value.includes(letter)) {
+    return LETTER_LOOKS.open;
+  }
+  return letter === letterOf(midi.value) ? LETTER_LOOKS.right : LETTER_LOOKS.wrong;
+};
 // A connected MIDI keyboard answers too (it listens by itself once connected in an exercise before).
 usePlayedNotes(props.ctx, (key) => data.value.answerWith === 'keys' && pickKey(key));
 
@@ -50,14 +77,15 @@ preloadNotes(
 <template>
   <div class="flex flex-col gap-5">
     <p class="grow-0 text-center font-display text-2xl font-semibold">{{ t('learn-path.recognise.question') }}</p>
-    <NoteStaff :midi="midi" :clef="data.clef" :label="t('learn-path.recognise.staff')" />
+    <NoteStaff :midi="midi" :clef="data.clef" :label="t('learn-path.recognise.staff')" @play="playNotes(props.ctx, [midi])" />
     <TwPianoKeyboard
       v-if="data.answerWith === 'keys'"
       :label="t('learn-path.keys')"
       :from="from"
       :to="from + 12"
       labels="none"
-      :marked="state === 'right' ? [midi] : []"
+      :right="state === 'right' ? [midi] : []"
+      :wrong="wrongKeys"
       @note-on="(key: number) => tap(key, pickKey)"
     />
     <div v-else class="flex flex-wrap justify-center gap-2" role="group" :aria-label="t('learn-path.recognise.question')">
@@ -66,7 +94,8 @@ preloadNotes(
         :key="letter"
         size="lg"
         class="min-w-12"
-        :disabled="state === 'right'"
+        :aria-disabled="state === 'right' || triedLetters.includes(letter)"
+        :variant="letterLook(letter)"
         :data-testid="`letter-${letter}`"
         @click="pickLetter(letter)"
       >

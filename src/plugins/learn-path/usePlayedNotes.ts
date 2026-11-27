@@ -44,6 +44,9 @@ export function usePlayedNotes(ctx: PluginContext, onNote: (midi: number) => voi
   const midiState = shallowRef<Source>('idle');
   const error = shallowRef<AppError>();
   const open: Disposable[] = [];
+  let micOpen: Disposable[] = [];
+  /** Until when (performance.now) the microphone is ignored: a reference tone is sounding. */
+  let mutedUntil = 0;
 
   const fail = (e: unknown) => (error.value = e instanceof AppError ? e : new AppError('input.failed', String(e), { detail: String(e) }));
 
@@ -52,11 +55,17 @@ export function usePlayedNotes(ctx: PluginContext, onNote: (midi: number) => voi
     try {
       await ctx.services.get('audio').engine.resume();
       const handle = await input.acquire();
-      open.push(handle);
+      micOpen.push(handle);
       const tracker = analysis.createPitchTracker();
       const steady = new SteadyNotes();
-      open.push(
+      micOpen.push(
         await analysis.pitch.listen(handle.source, (estimate) => {
+          if (performance.now() < mutedUntil) {
+            // The reference tone must not count as played: forget what was heard meanwhile.
+            tracker.reset();
+            steady.push(null);
+            return;
+          }
           const frequency = tracker.push(estimate);
           const played = steady.push(frequency === null ? null : theory.nearestNote(frequency).midi);
           if (played !== null) {
@@ -66,10 +75,22 @@ export function usePlayedNotes(ctx: PluginContext, onNote: (midi: number) => voi
       );
       mic.value = 'on';
     } catch (e) {
-      mic.value = 'idle';
+      stopMic();
       fail(e);
     }
   }
+
+  function stopMic(): void {
+    micOpen.forEach((d) => d.dispose());
+    micOpen = [];
+    mic.value = 'idle';
+  }
+
+  /** The microphone on or off – a second click ends listening. */
+  const toggleMic = (): Promise<void> | void => (mic.value === 'on' ? stopMic() : startMic());
+
+  /** A reference tone sounds for `seconds`: the microphone ignores it (MIDI and the screen keys do not). */
+  const mute = (seconds: number) => (mutedUntil = performance.now() + seconds * 1000);
 
   async function startMidi(): Promise<void> {
     midiState.value = 'starting';
@@ -83,10 +104,10 @@ export function usePlayedNotes(ctx: PluginContext, onNote: (midi: number) => voi
     }
   }
 
-  tryOnScopeDispose(() => open.forEach((d) => d.dispose()));
+  tryOnScopeDispose(() => [...open, ...micOpen].forEach((d) => d.dispose()));
   // MIDI connected once (an earlier exercise): listen right away, no click needed for every exercise.
   if (midi.devices().length) {
     void startMidi();
   }
-  return { mic, midi: midiState, midiSupported: midi.supported(), error, startMic, startMidi };
+  return { mic, midi: midiState, midiSupported: midi.supported(), error, startMic, stopMic, toggleMic, mute, startMidi };
 }

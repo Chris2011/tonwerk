@@ -53,8 +53,9 @@
       "mic": "Microphone",
       "midi": "MIDI keyboard",
       "starting": "Starting…",
-      "listening": "Listening",
-      "midiOn": "MIDI on"
+      "midiOn": "MIDI on",
+      "reference": "Listen",
+      "stopListening": "Stop listening"
     },
     "listen": {
       "play": "Play",
@@ -74,6 +75,27 @@
       "staff": "The next note of the song",
       "melody": "The melody",
       "hint": "Play the lit note – the song waits for you."
+    },
+    "staff": {
+      "tapToHear": "Tap the note head to hear it"
+    },
+    "terms": {
+      "path": {
+        "title": "Learning path",
+        "text": "A row of short units for one instrument or skill, one after the other, a few minutes each."
+      },
+      "waitMode": {
+        "title": "Wait mode",
+        "text": "The song waits for you: it moves on only when you play the right note, however long it takes."
+      },
+      "streak": {
+        "title": "Streak",
+        "text": "How many days in a row you have finished at least one unit. Miss a day and it starts again."
+      },
+      "xp": {
+        "title": "Points",
+        "text": "You earn points for every finished exercise – a simple way to see your practice grow."
+      }
     }
   }
 }

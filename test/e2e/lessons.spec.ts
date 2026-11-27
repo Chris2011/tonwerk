@@ -19,8 +19,17 @@ test('acceptance 7.5b: piano unit 1, the notes C to G on the screen keyboard, th
   await path.getByTestId('learn-unit-c-to-g').click();
   await pianoSample;
 
-  // Recognise on the keys: C4, E4, G4; by name: D, F.
-  for (const midi of [60, 64, 67]) {
+  // A tap on the note plays it; the hint says so.
+  await expect(page.getByTestId('note-staff-hint')).toHaveText('🔊 Tap the note head to hear it');
+  await page.getByTestId('note-staff-play').click();
+  // Recognise on the keys: a wrong key turns red, the right one green.
+  await press(page, 62);
+  await expect(page.locator('[data-midi="62"]').first()).toHaveClass(/bg-error/);
+  await press(page, 60);
+  await expect(page.locator('[data-midi="60"]').first()).toHaveClass(/bg-success/);
+  await next(page);
+  // C4 done above; now E4, G4; by name: D, F.
+  for (const midi of [64, 67]) {
     await press(page, midi);
     await next(page);
   }
@@ -28,7 +37,8 @@ test('acceptance 7.5b: piano unit 1, the notes C to G on the screen keyboard, th
     await page.getByTestId(`letter-${letter}`).click();
     await next(page);
   }
-  // Play E4 and G4.
+  // Play E4 and G4 – each can be heard first.
+  await page.getByTestId('play-reference').click();
   for (const midi of [64, 67]) {
     await press(page, midi);
     await next(page);

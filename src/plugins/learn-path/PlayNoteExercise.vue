@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwButton, TwPianoKeyboard } from '@/shared/ui';
@@ -7,7 +7,7 @@ import ExerciseFeedback from './ExerciseFeedback.vue';
 import NoteStaff from './NoteStaff.vue';
 import type { Clef } from './staff';
 import type { AnswerEvent, Exercise } from './types';
-import { playNotes, preloadNotes } from './tone';
+import { GROUP_GAP, playNotes, preloadNotes } from './tone';
 import { useAttempt } from './useAttempt';
 import { usePlayedNotes } from './usePlayedNotes';
 
@@ -21,6 +21,8 @@ interface PlayNote {
   note: string;
   clef?: Clef;
   keyboard?: boolean;
+  /** Sound of the reference tone: piano (default), guitar, ukulele, bass, banjo. */
+  instrument?: Parameters<typeof playNotes>[3];
   hint?: string;
 }
 const props = defineProps<{ ctx: PluginContext; exercise: Exercise }>();
@@ -30,14 +32,21 @@ const theory = props.ctx.services.get('theory');
 const data = computed(() => props.exercise as unknown as PlayNote);
 const target = computed(() => theory.parseNote(data.value.note) ?? 60);
 const { state, attempt } = useAttempt((event) => emit('answer', event));
-const played = (midi: number) => attempt(data.value.note, midi === target.value);
+/** Notes played wrong turn red on the keys, the right one green. */
+const wrongKeys = shallowRef<number[]>([]);
+function played(midi: number): void {
+  if (midi !== target.value && state.value !== 'right') {
+    wrongKeys.value = [...wrongKeys.value, midi];
+  }
+  attempt(data.value.note, midi === target.value);
+}
 const sources = usePlayedNotes(props.ctx, played);
 
 const from = computed(() => target.value - (target.value % 12));
 const SOURCE_LABELS = {
   idle: 'learn-path.play.mic',
   starting: 'learn-path.play.starting',
-  on: 'learn-path.play.listening',
+  on: 'learn-path.play.stopListening',
 } as const;
 const MIDI_LABELS = { idle: 'learn-path.play.midi', starting: 'learn-path.play.starting', on: 'learn-path.play.midiOn' } as const;
 const hint = computed(() =>
@@ -53,24 +62,34 @@ preloadNotes(
   props.ctx,
   Array.from({ length: 13 }, (_, i) => from.value + i),
 );
+
+/** The note to play, to hear first: on the lesson's instrument (the piano unless the data says otherwise). */
+function reference(): void {
+  playNotes(props.ctx, [target.value], undefined, data.value.instrument ?? 'piano');
+  sources.mute(GROUP_GAP + 0.6);
+}
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
     <p class="grow-0 text-center font-display text-2xl font-semibold">{{ t('learn-path.play.question') }}</p>
     <p v-if="data.hint" class="grow-0 text-center text-lg" data-testid="play-hint">{{ t(data.hint) }}</p>
-    <NoteStaff :midi="target" :clef="data.clef" :label="t('learn-path.play.staff')" />
+    <NoteStaff :midi="target" :clef="data.clef" :label="t('learn-path.play.staff')" @play="reference" />
     <TwPianoKeyboard
       v-if="data.keyboard !== false"
       :label="t('learn-path.keys')"
       :from="from"
       :to="from + 12"
       labels="c"
-      :marked="state === 'right' ? [target] : []"
+      :right="state === 'right' ? [target] : []"
+      :wrong="wrongKeys"
       @note-on="(key: number) => tap(key, played)"
     />
     <div class="flex flex-wrap justify-center gap-2">
-      <TwButton size="sm" :disabled="sources.mic.value !== 'idle'" data-testid="play-mic" @click="sources.startMic()">
+      <TwButton size="sm" variant="outline" data-testid="play-reference" @click="reference"
+        >🔊 {{ t('learn-path.play.reference') }}</TwButton
+      >
+      <TwButton size="sm" :disabled="sources.mic.value === 'starting'" data-testid="play-mic" @click="sources.toggleMic()">
         🎙️ {{ t(SOURCE_LABELS[sources.mic.value]) }}
       </TwButton>
       <TwButton

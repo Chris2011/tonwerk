@@ -24,7 +24,8 @@ const choice = computed(() => props.exercise as unknown as Choice);
 const { state, attempt } = useAttempt((event) => emit('answer', event));
 const tried = shallowRef<string[]>([]);
 
-const LOOKS = { open: 'outline', tried: 'default', right: 'success' } as const;
+/** The right answer green once found, wrong tries red. */
+const LOOKS = { open: 'outline', tried: 'error', right: 'success' } as const;
 const lookOf = (option: string) => {
   if (state.value === 'right' && option === choice.value.answer) {
     return LOOKS.right;
@@ -32,7 +33,12 @@ const lookOf = (option: string) => {
   return tried.value.includes(option) ? LOOKS.tried : LOOKS.open;
 };
 
+/** Answered buttons keep their colour (a disabled button would turn grey), so they ignore further taps instead. */
+const done = (option: string) => state.value === 'right' || tried.value.includes(option);
 function pick(option: string): void {
+  if (done(option)) {
+    return;
+  }
   tried.value = [...tried.value, option];
   attempt(choice.value.item ?? choice.value.answer, option === choice.value.answer);
 }
@@ -48,7 +54,7 @@ function pick(option: string): void {
         size="lg"
         class="min-w-20"
         :variant="lookOf(option)"
-        :disabled="state === 'right' || tried.includes(option)"
+        :aria-disabled="done(option)"
         :data-testid="`choice-${option}`"
         @click="pick(option)"
       >
