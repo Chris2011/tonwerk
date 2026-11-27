@@ -5,7 +5,11 @@ import { createProject, createTrack } from '@/project/schema';
 
 const build = { newProject: createProject, newTrack: createTrack };
 const tex = (text: string) => ({ name: 'song.atex', data: new TextEncoder().encode(text).buffer as ArrayBuffer });
-const convert = async (text: string) => scoreToProject(await readScore(tex(text)), build, { importer: 'test', fileName: 'song.atex' });
+const convert = async (text: string, change?: (score: Awaited<ReturnType<typeof readScore>>) => void) => {
+  const score = await readScore(tex(text));
+  change?.(score);
+  return scoreToProject(score, build, { importer: 'test', fileName: 'song.atex' });
+};
 
 describe('alphaTab score → Tonwerk project', () => {
   it('turns a guitar into a tab track: our string order, frets, rests, chords of notes', async () => {
@@ -46,6 +50,15 @@ describe('alphaTab score → Tonwerk project', () => {
     expect(types[6]).toContain('slide');
     expect(types[8]).toContain('harmonic');
     expect(beats[9]!.notes[0]!.techniques).toContainEqual({ type: 'bend', semitones: 2 });
+  });
+
+  it('turns a drum staff into an instrument track with the General MIDI drum kit', async () => {
+    const project = await convert(
+      String.raw`\track "Kit"
+0.6.4`,
+      (score) => (score.tracks[0]!.staves[0]!.isPercussion = true),
+    );
+    expect(project.tracks[0]).toMatchObject({ kind: 'instrument', instrument: { instrumentId: 'gm-drums' } });
   });
 
   it('turns a piano (MusicXML) into an instrument track with notes in ticks, and keeps tempo, meter and key changes', async () => {

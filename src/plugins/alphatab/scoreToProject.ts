@@ -1,5 +1,5 @@
 import type { model } from '@coderline/alphatab';
-import type { Project, ServiceMap } from '@/plugin-api';
+import { GM_DRUMS, type Project, type ServiceMap } from '@/plugin-api';
 
 type Formats = ServiceMap['formats'];
 type Track = Project['tracks'][number];
@@ -116,7 +116,7 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
     return {
       ...instrument,
       ...common,
-      instrument: { gmProgram: info.program },
+      instrument: staff.isPercussion ? { instrumentId: GM_DRUMS } : { gmProgram: info.program },
       clips: [{ id: crypto.randomUUID(), startTick: 0, lengthTicks: endTick, notes }],
     } satisfies InstrumentTrack;
   });
