@@ -29,9 +29,10 @@ Options looked at:
 3. **Only plugins load alphaTab, and only when needed**: `tab-player` and the format plugins import it lazily
    (dynamic `import()` inside the view or the importer), so the app's start does not grow. The core and the
    plugin API know nothing of alphaTab.
-4. **Our model stays ours** (MASTERPLAN 5.4): an import turns alphaTab's `Score` into a Tonwerk `Project`; the player
-   turns the `Project` back into a `Score` for display and playback. Learning, play-along and studio never touch
-   alphaTab types.
+4. **Our model stays ours** (MASTERPLAN 5.4): an import turns alphaTab's `Score` into a Tonwerk `Project`
+   (plugin `alphatab`, the only place that knows both). The player shows and plays the original file, kept in the
+   library; the way back (`Project` → `Score`) comes with editing (studio, notation editor), when a changed song must
+   be shown. Learning, play-along and studio never touch alphaTab types.
 5. **SoundFont: SONiVOX** (bundled with alphaTab, Apache-2.0, originally from the Android Open Source Project) is the
    default – small enough to ship and to cache offline. The FluidR3 GM SoundFont sounds fuller but is about 140 MB
    as a SoundFont file: at most a later optional download, never part of the app. Our own recorded instruments

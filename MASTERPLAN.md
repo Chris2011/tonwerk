@@ -798,8 +798,8 @@ Order: the engine and the data first, then the player, then the practice tools, 
   Vite setup, measure bundle and SoundFont size; NOTICE + credits
 - [x] Core service `formats`: importers/exporters register by extension and MIME type (as `learnPath` takes
   paths); a file → `Project` or an error code (`format.unknown`, `format.broken`)
-- [ ] Model converter: alphaTab `Score` → Tonwerk `Project` (tracks, instruments, tuning, tempo map, bars, notes,
-  tab positions) and back for display; unit tests on small scores
+- [x] Model converter: alphaTab `Score` → Tonwerk `Project` (tracks, instruments, tuning, tempo map, bars, notes,
+  tab positions); unit tests on small scores. The way back waits for editing (ADR-004 point 4)
 - [ ] Format plugins `format-guitarpro` (GP3–5, GPX, GP7/8 import), `format-musicxml`, `format-midi`, `format-alphatex`
   through alphaTab's importers; fixtures in `test/fixtures/<format>/`, self-made only (alphaTex written here →
   GP7/MusicXML/MIDI exported by alphaTab; GP3–5 and GPX need a self-made file from the maintainer)
@@ -839,6 +839,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-27 – **Model converter** (plugin `alphatab`, service `alphaTab.readProject`): alphaTab loads on first
+  use; alphaTex by file name, everything else by alphaTab's detection. Stringed staves → tab tracks (tuning and
+  strings turned to our order: 0 = lowest; techniques incl. bends in semitones), others → instrument tracks with
+  notes in ticks (both 960 PPQ). Tempo, meter and key changes, volume in dB, pan. Shortcut: first staff, first voice
+  for tabs. No way back yet (ADR-004 amended): the player shows the original file. Note: alphaTex 1.9 needs bar
+  metadata in parentheses (`	s (3 4)`); the piano test uses MusicXML.
 - 2026-11-27 – **Service `formats`** (core, `src/formats/`): plugins register formats (id, name, extensions, MIME
   types, `read` → `Project`, optional `write`), withdrawn with the plugin; `formatFor` by extension, else MIME type;
   `accept()` for file pickers; `read(file)` checks every result with `migrateProject`, so a format plugin cannot pass
