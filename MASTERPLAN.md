@@ -796,7 +796,7 @@ Order: the engine and the data first, then the player, then the practice tools, 
   ([ADR-004](docs/adr/004-alphatab-notation-engine.md))
 - [x] Install `@coderline/alphatab` 1.9.0 and `@coderline/alphatab-vite` 1.9.0 (maintainer approves the download),
   Vite setup, measure bundle and SoundFont size; NOTICE + credits
-- [ ] Core service `formats`: importers/exporters register by extension and MIME type (as `learnPath` takes
+- [x] Core service `formats`: importers/exporters register by extension and MIME type (as `learnPath` takes
   paths); a file → `Project` or an error code (`format.unknown`, `format.broken`)
 - [ ] Model converter: alphaTab `Score` → Tonwerk `Project` (tracks, instruments, tuning, tempo map, bars, notes,
   tab positions) and back for display; unit tests on small scores
@@ -821,7 +821,31 @@ Order: the engine and the data first, then the player, then the practice tools, 
 ### P4 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
+### Later: procedural lessons (endless learning)
+Asked for by the maintainer, after P3: lessons generated from rules instead of written by hand, from beginner to
+advanced, adapting to the player – so there is always a next unit. Hand-written units stay as the red thread.
+- [ ] Curriculum as data per instrument: skills with levels – beginner (C–G treble, open strings, higher/lower,
+  quarter notes, major/minor by ear), intermediate (whole staff with ledger lines, bass clef, ♯/♭, scales, triads,
+  intervals up to the octave, eighth notes, guitar up to fret 5), advanced (key signatures, seventh chords and
+  inversions, syncopation and sixteenths, sight-reading in keys, progressions by ear, higher positions)
+- [ ] Seeded generators per exercise type (recognise, play, listen, rhythm, song): a level in, an exercise out;
+  the same seed gives the same unit (replay, tests)
+- [ ] Melody generator: own rule-based melodies (mostly steps, leaps resolve, end on the tonic, 2–4 bars) in key and
+  range – no third-party material
+- [ ] Adapting: about a third of each unit drills the weakest items (spaced repetition from the progress data);
+  ≥ 90 % right moves up a level, < 60 % down
+- [ ] Endless "Training" path per instrument (piano first, then guitar), generated unit by unit
+- [ ] Property tests over many seeds: notes in range, exactly one right answer, melodies end on the tonic,
+  determinism
+
 ### Log
+- 2026-11-27 – **Service `formats`** (core, `src/formats/`): plugins register formats (id, name, extensions, MIME
+  types, `read` → `Project`, optional `write`), withdrawn with the plugin; `formatFor` by extension, else MIME type;
+  `accept()` for file pickers; `read(file)` checks every result with `migrateProject`, so a format plugin cannot pass
+  broken data on – errors `format.unknown`, `format.broken`. `newProject`/`newTrack` let readers build a song without
+  app code. No UI yet: the library and the player use it.
+- 2026-11-27 – **Planned: procedural lessons** – endless, adaptive lessons from rules, added as their own task list
+  after P3 (maintainer's wish); P3 goes on first.
 - 2026-11-27 – **alphaTab installed:** `@coderline/alphatab` 1.9.0 and `@coderline/alphatab-vite` 1.9.0 (exact versions,
   approved by the maintainer). The Vite plugin bundles worker and worklet and copies Bravura and the SONiVOX
   SoundFont to `public/font` and `public/soundfont` (generated, git-ignored). Measured: the alphaTab core is 1.2 MB
