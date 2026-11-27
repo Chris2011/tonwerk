@@ -6,7 +6,7 @@ import type { Instrument } from './answers';
 import ChordDiagram from './ChordDiagram.vue';
 import ConfettiBurst from './ConfettiBurst.vue';
 import FingerLegend from './FingerLegend.vue';
-import type { Onboarding } from './onboarding';
+import type { ChordSound, Onboarding } from './onboarding';
 import { useChordListener } from './useChordListener';
 
 /**
@@ -19,6 +19,7 @@ const listener = useChordListener(onboarding);
 
 interface Box {
   kind: 'box';
+  sound: ChordSound;
   /** Per string, lowest first: fret (0 open, null not played) and finger (1 index … 4 little finger). */
   frets: (number | null)[];
   fingers: (number | null)[];
@@ -26,11 +27,14 @@ interface Box {
 }
 interface Keys {
   kind: 'keys';
+  sound: ChordSound;
   /** Key → finger of the right hand (1 thumb … 5 little finger). */
   fingers: Record<number, number>;
 }
 const GUITAR: Box = {
   kind: 'box',
+  // All six strings, low to high, strummed.
+  sound: { instrument: 'guitar', notes: [40, 47, 52, 55, 59, 64], strum: 0.04 },
   frets: [0, 2, 2, 0, 0, 0],
   fingers: [null, 2, 3, null, null, null],
   strings: ['E', 'A', 'D', 'G', 'B', 'E'],
@@ -39,8 +43,14 @@ const GUITAR: Box = {
 const SHAPES: Partial<Record<Instrument, Box | Keys>> = {
   acoustic: GUITAR,
   electric: GUITAR,
-  ukulele: { kind: 'box', frets: [0, 4, 3, 2], fingers: [null, 3, 2, 1], strings: ['G', 'C', 'E', 'A'] },
-  piano: { kind: 'keys', fingers: { 64: 1, 67: 3, 71: 5 } },
+  ukulele: {
+    kind: 'box',
+    sound: { instrument: 'ukulele', notes: [67, 64, 67, 71], strum: 0.04 },
+    frets: [0, 4, 3, 2],
+    fingers: [null, 3, 2, 1],
+    strings: ['G', 'C', 'E', 'A'],
+  },
+  piano: { kind: 'keys', sound: { instrument: 'piano', notes: [64, 67, 71], strum: 0 }, fingers: { 64: 1, 67: 3, 71: 5 } },
 };
 const shape = computed(() => onboarding.answers.value.instruments.map((i) => SHAPES[i]).find((s) => s !== undefined) ?? GUITAR);
 const usedFingers = computed(() =>
@@ -109,6 +119,14 @@ const LINES = {
   success: { tone: 'text-success font-semibold', text: () => t('onboarding.chord.success') },
 } as const;
 const line = computed(() => LINES[state.value]);
+
+/** The chord to hear first; while it sounds, listening ignores it – it must not count as played. */
+async function reference(): Promise<void> {
+  const { instrument, notes, strum } = shape.value.sound;
+  listener.mute(3 + notes.length * strum);
+  listener.mute(await onboarding.playChord(instrument, notes, strum));
+}
+const LISTEN = { idle: 'onboarding.chord.listen', starting: 'onboarding.chord.starting', listening: 'onboarding.chord.stop' } as const;
 </script>
 
 <template>
@@ -129,14 +147,19 @@ const line = computed(() => LINES[state.value]);
       />
     </div>
     <FingerLegend :scheme="SCHEMES[shape.kind]" :used="usedFingers" :marks="marks" />
-    <TwButton
-      variant="primary"
-      :disabled="listener.status.value !== 'idle'"
-      data-testid="onboarding-chord-listen"
-      @click="listener.start()"
-    >
-      {{ t('onboarding.chord.listen') }}
-    </TwButton>
+    <div class="flex flex-wrap justify-center gap-2">
+      <TwButton variant="outline" data-testid="onboarding-chord-reference" @click="reference"
+        >🔊 {{ t('onboarding.chord.reference') }}</TwButton
+      >
+      <TwButton
+        variant="primary"
+        :disabled="listener.status.value === 'starting'"
+        data-testid="onboarding-chord-listen"
+        @click="listener.toggle()"
+      >
+        {{ t(LISTEN[listener.status.value]) }}
+      </TwButton>
+    </div>
     <p class="min-h-12 text-lg" :class="line.tone" aria-live="polite" data-testid="onboarding-chord-status">{{ line.text() }}</p>
     <ConfettiBurst v-if="listener.success.value" />
   </div>

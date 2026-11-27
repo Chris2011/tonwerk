@@ -21,6 +21,8 @@ export function useChordListener({ input, analysis, theory }: Services) {
   const success = shallowRef(false);
   const error = shallowRef<AppError>();
   let open: Disposable[] = [];
+  /** Until when (performance.now) the microphone is ignored: the reference chord is sounding. */
+  let mutedUntil = 0;
 
   async function start(): Promise<void> {
     status.value = 'starting';
@@ -31,6 +33,10 @@ export function useChordListener({ input, analysis, theory }: Services) {
       const tracker = analysis.createChordTracker();
       open.push(
         await analysis.chroma.listen(mic.source, (frame) => {
+          if (performance.now() < mutedUntil) {
+            tracker.push(null);
+            return;
+          }
           const chord = tracker.push(analysis.recognizeChord(frame.chroma));
           heard.value = chord ? theory.chordName(chord) : null;
           success.value ||= chord?.root === GOAL.root && chord.quality === GOAL.quality;
@@ -50,11 +56,16 @@ export function useChordListener({ input, analysis, theory }: Services) {
   }
   tryOnScopeDispose(stop);
 
+  /** Listening on or off – a second click ends it. */
+  const toggle = (): Promise<void> | void => (status.value === 'listening' ? stop() : start());
+  /** The reference chord sounds for `seconds`: it must not count as played. */
+  const mute = (seconds: number) => (mutedUntil = performance.now() + seconds * 1000);
+
   /** The on-screen keyboard counts too: E, G and B held together. */
   function pressed(midis: readonly number[]): void {
     const classes = new Set(midis.map((m) => m % 12));
     success.value ||= [4, 7, 11].every((pc) => classes.has(pc));
   }
 
-  return { status, heard, success, error, start, stop, pressed };
+  return { status, heard, success, error, start, stop, toggle, mute, pressed };
 }

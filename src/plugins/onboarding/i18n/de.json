@@ -110,7 +110,8 @@
         "starting": "Warte auf den Browser…",
         "listening": "Schlag jetzt eine Saite an oder sag etwas – der Balken sollte sich bewegen.",
         "heard": "✓ Ton kommt an. Super!"
-      }
+      },
+      "stop": "Mikrofon ausschalten"
     },
     "latency": {
       "none": "Noch nicht gemessen. Du kannst das auch überspringen.",
@@ -135,7 +136,10 @@
         "64": "E",
         "67": "G",
         "71": "H"
-      }
+      },
+      "reference": "Anhören",
+      "starting": "Startet …",
+      "stop": "Zuhören beenden"
     },
     "setting": {
       "open": "Starten",

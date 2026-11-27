@@ -28,6 +28,11 @@ const message = computed(() =>
   test.error.value ? t(`errors.${test.error.value.code}`, test.error.value.params ?? {}) : t(`onboarding.connect.status.${state.value}`),
 );
 const BAR_TONES = { true: 'bg-error', false: 'bg-success' } as const;
+const MIC = {
+  idle: 'onboarding.connect.start',
+  starting: 'onboarding.connect.status.starting',
+  listening: 'onboarding.connect.stop',
+} as const;
 </script>
 
 <template>
@@ -44,8 +49,13 @@ const BAR_TONES = { true: 'bg-error', false: 'bg-success' } as const;
     </ul>
 
     <div class="space-y-3">
-      <TwButton variant="primary" :disabled="test.status.value !== 'idle'" data-testid="onboarding-connect-start" @click="test.start()">
-        {{ t('onboarding.connect.start') }}
+      <TwButton
+        variant="primary"
+        :disabled="test.status.value === 'starting'"
+        data-testid="onboarding-connect-start"
+        @click="test.status.value === 'listening' ? test.stop() : test.start()"
+      >
+        {{ t(MIC[test.status.value]) }}
       </TwButton>
       <div
         class="h-4 overflow-hidden rounded-full bg-base-300"

@@ -48,6 +48,7 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   // Connect: the microphone opens from a click, the bar moves, the sound is confirmed.
   await page.getByTestId('onboarding-connect-start').click();
   await expect(page.getByTestId('onboarding-connect-status')).toContainText('Sound is coming in', { timeout: 10_000 });
+  await expect(page.getByTestId('onboarding-connect-start')).toHaveText('Switch off the microphone');
   // The fake beep comes and goes: the bar shows it within a second.
   const loudest = await page.getByTestId('onboarding-level').evaluate(async (bar) => {
     let max = 0;

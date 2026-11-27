@@ -1,9 +1,17 @@
 import { computed, type Component } from 'vue';
-import { persisted, type AppError, type PluginContext } from '@/plugin-api';
+import { persisted, type AppError, type PluginContext, type ServiceMap } from '@/plugin-api';
 import { MODES, NO_ANSWERS, normalizeAnswers, packagesFor, SWITCHED_PACKAGES, type Answers } from './answers';
 import { isStepId, stepsFor, type StepId } from './steps';
 
 export type Onboarding = ReturnType<typeof createOnboarding>;
+
+/** How a reference chord is played: which recorded instrument, which notes, how far apart (seconds). */
+export interface ChordSound {
+  instrument: Parameters<ServiceMap['sounds']['play']>[0];
+  notes: number[];
+  strum: number;
+}
+const CHORD_SECONDS = 2;
 
 /** Not started, started and left (resume later), or finished. */
 export type OnboardingStatus = 'new' | 'started' | 'done';
@@ -30,6 +38,24 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
   const step = persisted<StepId | null>(ctx.storage, 'step', stored.step, (s) => (isStepId(s) ? s : null));
   /** Microphone, level meter and the stored latency (the manifest asks for `audio-input`). */
   const input = ctx.services.get('input');
+
+  /**
+   * Plays a chord to hear first – one note after the other by `strum` seconds, like a strummed guitar (0: all at
+   * once, a piano). Resolves with how long it sounds (seconds); 0 when the `sounds` plugin is switched off.
+   */
+  async function playChord(instrument: ChordSound['instrument'], notes: number[], strum: number): Promise<number> {
+    let sounds;
+    try {
+      sounds = ctx.services.get('sounds');
+    } catch {
+      return 0;
+    }
+    const { engine } = ctx.services.get('audio');
+    await engine.resume();
+    const at = engine.context.currentTime + 0.05;
+    notes.forEach((note, i) => void sounds.play(instrument, note, { at: at + i * strum, duration: CHORD_SECONDS }));
+    return CHORD_SECONDS + notes.length * strum + 0.5;
+  }
 
   /** The tuner's small panel, or null while the tuner is switched off (it belongs to Riffwerk). */
   function tunerPanel(): Component | null {
@@ -113,6 +139,7 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
     analysis: ctx.services.get('analysis'),
     theory: ctx.services.get('theory'),
     tunerPanel,
+    playChord,
     /** Opens the assistant at the step reached. */
     open: () => ctx.ui.navigate('/onboarding'),
     next: () => goTo(1),

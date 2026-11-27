@@ -110,7 +110,8 @@
         "starting": "Waiting for your browser…",
         "listening": "Now strum a string or say something – the bar should move.",
         "heard": "✓ Sound is coming in. Nice!"
-      }
+      },
+      "stop": "Switch off the microphone"
     },
     "latency": {
       "none": "Not measured yet. You can also skip this.",
@@ -135,7 +136,10 @@
         "64": "E",
         "67": "G",
         "71": "B"
-      }
+      },
+      "reference": "Listen to it",
+      "starting": "Starting…",
+      "stop": "Stop listening"
     },
     "setting": {
       "open": "Start",
