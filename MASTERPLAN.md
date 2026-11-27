@@ -804,7 +804,7 @@ Order: the engine and the data first, then the player, then the practice tools, 
   alphaTab's importers; fixtures in `test/fixtures/<format>/`, self-made only (alphaTex written here → GP7 exported
   by alphaTab with `scripts/make-format-fixtures.mjs`; MusicXML written by hand; GP3–5 and GPX need a self-made file
   from the maintainer)
-- [ ] Format plugin `format-midi`: alphaTab only writes MIDI, so a small reader of our own (Standard MIDI File
+- [x] Format plugin `format-midi`: alphaTab only writes MIDI, so a small reader of our own (Standard MIDI File
   type 0/1: notes, tempo, meter, key, programs, drums on channel 10); fixture exported by alphaTab
 - [ ] Plugin `library`: songs in IndexedDB (file + title, artist, instruments, added/opened), open via file picker
   and drag & drop, list with search, delete, open in the player; home tile
@@ -842,6 +842,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-27 – **Format plugin `format-midi`** with its own reader (`readMidi.ts`, no library): Standard MIDI File
+  type 0/1, running status, note-on with velocity 0 as note-off, ticks scaled to 960 PPQ; one instrument track per
+  channel of each MIDI track, tempo/meter/key changes (meter by bar). Drums: new `GM_DRUMS` (`instrumentId:
+  'gm-drums'`) in the plugin API – channel 10 here, percussion staves in the alphaTab converter. Shortcut: no
+  controllers, pitch bend or later program changes. Refuses type 2 and SMPTE timing. Fixture `riff.mid` exported by
+  alphaTab. Note: alphaTab treats a track named "Drums" as percussion.
 - 2026-11-27 – **Format plugins** `format-guitarpro`, `format-musicxml`, `format-alphatex`: each registers its format
   and its glossary term and reads through `alphaTab.readProject`; switch one off and its files are no longer offered.
   Fixtures: one riff in alphaTex, exported to GP7 by a script, and a hand-written MusicXML melody. Notes: alphaTab
