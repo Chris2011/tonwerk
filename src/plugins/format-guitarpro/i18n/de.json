@@ -1,0 +1,11 @@
+{
+  "format-guitarpro": {
+    "name": "Guitar-Pro-Dateien",
+    "description": "Öffnet Guitar-Pro-Songs: GP3, GP4, GP5, GPX und GP (Guitar Pro 7 und 8).",
+    "format": "Guitar Pro",
+    "term": {
+      "title": "Guitar Pro",
+      "text": "Ein Tab-Programm und sein Dateiformat (GP3, GP4, GP5, GPX, GP). Viele Tabs im Internet gibt es als Guitar-Pro-Datei."
+    }
+  }
+}

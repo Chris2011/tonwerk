@@ -1,0 +1,11 @@
+{
+  "format-alphatex": {
+    "name": "alphaTex-Dateien",
+    "description": "Öffnet alphaTex, eine Textschreibweise für Tabs und Noten.",
+    "format": "alphaTex",
+    "term": {
+      "title": "alphaTex",
+      "text": "Eine Schreibweise für Tabs und Noten als reiner Text, z. B. „3.6.4“ für Bund 3 auf Saite 6 als Viertelnote."
+    }
+  }
+}

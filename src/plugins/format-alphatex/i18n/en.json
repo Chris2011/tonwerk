@@ -1,0 +1,11 @@
+{
+  "format-alphatex": {
+    "name": "alphaTex files",
+    "description": "Opens alphaTex, a plain-text way to write tabs and notes.",
+    "format": "alphaTex",
+    "term": {
+      "title": "alphaTex",
+      "text": "A way to write tabs and notes as plain text, e.g. \"3.6.4\" for fret 3 on string 6 as a quarter note."
+    }
+  }
+}

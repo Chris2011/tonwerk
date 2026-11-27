@@ -1,0 +1,11 @@
+{
+  "format-musicxml": {
+    "name": "MusicXML-Dateien",
+    "description": "Öffnet MusicXML-Noten, das Austauschformat der meisten Notenprogramme.",
+    "format": "MusicXML",
+    "term": {
+      "title": "MusicXML",
+      "text": "Ein Dateiformat für Noten, das fast jedes Notenprogramm speichern und öffnen kann – der übliche Weg, Noten auszutauschen."
+    }
+  }
+}

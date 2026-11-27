@@ -1,0 +1,11 @@
+{
+  "format-musicxml": {
+    "name": "MusicXML files",
+    "description": "Opens MusicXML scores, the exchange format of most notation programs.",
+    "format": "MusicXML",
+    "term": {
+      "title": "MusicXML",
+      "text": "A file format for sheet music that almost every notation program can save and open – the usual way to swap scores."
+    }
+  }
+}
