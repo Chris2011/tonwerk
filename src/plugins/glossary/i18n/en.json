@@ -81,6 +81,42 @@
       "package": {
         "title": "Package",
         "text": "A group of extensions for one instrument, e.g. Riffwerk for guitar. Switch a whole package on or off on the plugins page."
+      },
+      "fret": {
+        "title": "Fret",
+        "text": "The metal strips across a guitar neck. \"Fret 2\" means: press the string just behind the second strip – the note goes up a semitone per fret."
+      },
+      "openString": {
+        "title": "Open string",
+        "text": "A string played without pressing it anywhere. In a chord box it is marked \"o\"; \"×\" means: do not play this string."
+      },
+      "fingering": {
+        "title": "Fingering",
+        "text": "Which finger presses where. Guitar: 1 index, 2 middle, 3 ring, 4 little finger, T thumb. Piano: 1 thumb to 5 little finger."
+      },
+      "clef": {
+        "title": "Clef",
+        "text": "The sign at the start of a staff that says which line is which note. Treble clef: high notes (right hand, guitar); bass clef: low notes. Guitar music is written an octave higher than it sounds (a small 8 under the clef)."
+      },
+      "ledgerLine": {
+        "title": "Ledger line",
+        "text": "A short extra line above or below the staff for notes that do not fit on the five lines – middle C sits on one below the treble staff."
+      },
+      "level": {
+        "title": "Level",
+        "text": "How loud a signal arrives at the microphone or interface. Too low and Tonwerk hears little; too high and it distorts (clipping)."
+      },
+      "sample": {
+        "title": "Recording (sample)",
+        "text": "A short recorded sound of a real instrument. Tonwerk plays its piano and string sounds from recordings and shifts them to the note you need."
+      },
+      "soundFont": {
+        "title": "SoundFont",
+        "text": "A file full of recorded instrument sounds that a program can play notes with. The tab player will use one to play whole songs."
+      },
+      "adr": {
+        "title": "ADR (architecture decision record)",
+        "text": "A short note in the project that records an important technical decision: what was decided, which options there were and why. Tonwerk keeps them in docs/adr."
       }
     }
   }

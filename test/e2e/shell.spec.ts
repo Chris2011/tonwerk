@@ -79,8 +79,8 @@ test('the glossary is a plugin with a tile, a page and a search', async ({ page 
   await page.goto('/');
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
-  // 17 basic terms from the glossary plugin + 4 from the tuner + 2 from the metronome.
-  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(23);
+  // 26 basic terms from the glossary plugin + 4 from the tuner + 4 from learning + 2 from the metronome.
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(36);
   await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
   await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
   await expect(page.getByTestId('glossary-list')).toContainText('Capo');
@@ -169,4 +169,18 @@ test('the metronome: a tile opens it, the lights follow the click, the tempo is 
 
   await page.reload();
   await expect(page.getByTestId('metronome-bpm')).toHaveText('101');
+});
+
+test('an explanation is never cut off by the card around it (the metronome’s BPM)', async ({ page }) => {
+  await page.goto('/metronome-ui');
+  await page.getByRole('button', { name: 'BPM' }).hover();
+  const tip = page.getByTestId('info-tip');
+  await expect(tip).toContainText('Beats per minute');
+  // Fully on screen, and on top: the point in its middle belongs to the tip, not to the card.
+  const onTop = await tip.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.bottom - 6);
+    return r.left >= 0 && r.right <= window.innerWidth && el.contains(hit);
+  });
+  expect(onTop).toBe(true);
 });

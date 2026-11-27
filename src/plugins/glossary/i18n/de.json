@@ -81,6 +81,42 @@
       "package": {
         "title": "Paket",
         "text": "Eine Gruppe von Erweiterungen für ein Instrument, z. B. Riffwerk für Gitarre. Auf der Plugin-Seite schaltest du ein ganzes Paket ein oder aus."
+      },
+      "fret": {
+        "title": "Bund",
+        "text": "Die Metallstäbchen quer über dem Gitarrenhals. „2. Bund“ heißt: die Saite direkt hinter dem zweiten Stäbchen drücken – pro Bund wird der Ton einen Halbton höher."
+      },
+      "openString": {
+        "title": "Leere Saite",
+        "text": "Eine Saite, die angeschlagen wird, ohne sie irgendwo zu drücken. Im Griffbild steht dafür „o“; „×“ heißt: diese Saite nicht anschlagen."
+      },
+      "fingering": {
+        "title": "Fingersatz",
+        "text": "Welcher Finger wo greift. Gitarre: 1 Zeige-, 2 Mittel-, 3 Ringfinger, 4 kleiner Finger, D Daumen. Klavier: 1 Daumen bis 5 kleiner Finger."
+      },
+      "clef": {
+        "title": "Notenschlüssel",
+        "text": "Das Zeichen am Anfang der Notenzeile, das sagt, welche Linie welcher Ton ist. Violinschlüssel: hohe Töne (rechte Hand, Gitarre); Bassschlüssel: tiefe Töne. Gitarrennoten stehen eine Oktave höher, als sie klingen (kleine 8 unter dem Schlüssel)."
+      },
+      "ledgerLine": {
+        "title": "Hilfslinie",
+        "text": "Eine kurze Extralinie über oder unter der Notenzeile für Töne, die nicht auf die fünf Linien passen – das mittlere C steht auf einer unter dem Violinschlüssel."
+      },
+      "level": {
+        "title": "Pegel",
+        "text": "Wie laut ein Signal am Mikrofon oder Interface ankommt. Zu leise, und Tonwerk hört wenig; zu laut, und es verzerrt (Übersteuern)."
+      },
+      "sample": {
+        "title": "Aufnahme (Sample)",
+        "text": "Ein kurzer aufgenommener Klang eines echten Instruments. Tonwerk spielt Klavier und Saiten aus Aufnahmen und verschiebt sie auf den gebrauchten Ton."
+      },
+      "soundFont": {
+        "title": "SoundFont",
+        "text": "Eine Datei voller aufgenommener Instrumentenklänge, mit der ein Programm Noten spielen kann. Der Tab-Player wird damit ganze Songs abspielen."
+      },
+      "adr": {
+        "title": "ADR (Architekturentscheidung)",
+        "text": "Eine kurze Notiz im Projekt, die eine wichtige technische Entscheidung festhält: was entschieden wurde, welche Möglichkeiten es gab und warum. Tonwerk sammelt sie in docs/adr."
       }
     }
   }

@@ -20,6 +20,15 @@ const TERMS = [
   'latency',
   'midi',
   'interface',
+  'fret',
+  'openString',
+  'fingering',
+  'clef',
+  'ledgerLine',
+  'level',
+  'sample',
+  'soundFont',
+  'adr',
 ] as const;
 
 /**
