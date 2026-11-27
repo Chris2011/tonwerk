@@ -791,9 +791,11 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 ### P3 Tab player
 Goal (7.3): open a song file, see tab and notation, hear it, hide/mute/solo tracks, practise a loop slower – offline.
 Order: the engine and the data first, then the player, then the practice tools, then offline.
-- [ ] ADR: alphaTab as the notation engine – unmodified npm dependency (MPL-2.0), loaded only inside the `tab-player`
-  bundle (lazy), its worker/worklet set up for Vite, fonts and SoundFont as bundled assets; pick the SoundFont
-  (licence and size checked – sonivox or FluidR3 GM), NOTICE + credits + the plugin's `THIRD-PARTY-NOTICES.md`
+- [x] ADR: alphaTab as the notation engine – unmodified npm dependency (MPL-2.0), loaded lazily by plugins only,
+  worker/worklet/font/SoundFont bundled by `@coderline/alphatab-vite`, SONiVOX SoundFont (Apache-2.0) as default
+  ([ADR-004](docs/adr/004-alphatab-notation-engine.md))
+- [x] Install `@coderline/alphatab` 1.9.0 and `@coderline/alphatab-vite` 1.9.0 (maintainer approves the download),
+  Vite setup, measure bundle and SoundFont size; NOTICE + credits
 - [ ] Core service `formats`: importers/exporters register by extension and MIME type (as `learnPath` takes
   paths); a file → `Project` or an error code (`format.unknown`, `format.broken`)
 - [ ] Model converter: alphaTab `Score` → Tonwerk `Project` (tracks, instruments, tuning, tempo map, bars, notes,
@@ -820,6 +822,29 @@ Order: the engine and the data first, then the player, then the practice tools, 
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Log
+- 2026-11-27 – **alphaTab installed:** `@coderline/alphatab` 1.9.0 and `@coderline/alphatab-vite` 1.9.0 (exact versions,
+  approved by the maintainer). The Vite plugin bundles worker and worklet and copies Bravura and the SONiVOX
+  SoundFont to `public/font` and `public/soundfont` (generated, git-ignored). Measured: the alphaTab core is 1.2 MB
+  minified / ~310 KB gzip (only on the player's page, once a plugin imports it – the app bundle is unchanged now);
+  static files in the build: SoundFont 2.3 MB (sf2 and sf3, one is used), font 3.6 MB (all formats, browsers load
+  woff2) – fetched on demand; the PWA task precaches only what is used. npm audit: 5 moderate findings come from
+  `js-beautify` (dev dependency, via `@vue/test-utils`), not from alphaTab. NOTICE and credits updated.
+- 2026-11-26 – **Hear it first, stop listening, right and wrong:** every listen button is a switch now ("Stop listening",
+  microphone off) – chord step, level test, play-note and song. Wherever a note or chord is to be played there is
+  "🔊 Listen": E minor strummed on the guitar (all six strings), ukulele or piano; play-note and the song's next note on
+  the piano, in the guitar lessons on the guitar (`instrument` in the data). While a reference sounds the microphone
+  ignores what it hears (MIDI and screen keys do not), so it never counts as played. A tap on the staff plays the
+  note head (a larger invisible hit area, keyboard-reachable), with a hint under the now larger staff; a chosen letter
+  plays its note. Answers: the right one turns green, wrong ones red – buttons, letters and keys
+  (`TwButton` variant `error`, `TwPianoKeyboard` `right`/`wrong`); answered buttons keep their colour instead of being
+  disabled (grey). `TwInfoTip` is teleported to `body` at a fixed place, so a card's `overflow: hidden` no longer cuts
+  it off (the metronome's BPM). Glossary: fret, open string, fingering, clef, ledger line, level, recording, SoundFont,
+  ADR; learning path, wait mode, streak, points (36 terms). Screen keyboard: thin black lines between the white keys,
+  the key to play blue instead of brown.
+- 2026-11-26 – **ADR-004 alphaTab:** compared with VexFlow, OpenSheetMusicDisplay and an own renderer; alphaTab 1.9.0
+  (MPL-2.0, unmodified dependency) renders, imports and plays, `@coderline/alphatab-vite` 1.9.0 bundles worker,
+  worklet, Bravura and the SONiVOX SoundFont (Apache-2.0); FluidR3 GM (~140 MB) only as a later optional download.
+  Loaded lazily by plugins; our `Project` model stays independent. Install pending the maintainer's approval.
 - 2026-11-26 – **P3 planned:** 7.3 and the P3 row broken into eleven tasks (ADR alphaTab + SoundFont, `formats`
   service, model converter, four format plugins with self-made fixtures, `library`, `tab-player`, track list,
   practice tools, `fretboard`, PWA basics, acceptance offline). Open question for the maintainer: GP3–5 and GPX test
