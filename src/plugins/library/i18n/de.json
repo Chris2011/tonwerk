@@ -23,7 +23,7 @@
       "removed": "„{title}“ gelöscht.",
       "addedOn": "Hinzugefügt {date}",
       "openedOn": "Zuletzt geöffnet {date}",
-      "noPlayer": "Zum Abspielen schalte den Tab-Player ein (kommt bald).",
+      "noPlayer": "Zum Abspielen schalte den Tab-Player auf der Plugin-Seite ein.",
       "delete": "„{title}“ löschen",
       "confirmTitle": "„{title}“ löschen?",
       "confirmText": "Die Song-Datei wird aus diesem Browser entfernt. Das lässt sich nicht rückgängig machen.",

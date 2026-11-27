@@ -2,10 +2,6 @@
   "planned": {
     "comingSoon": "Kommt bald – in Phase {phase}.",
     "plugins": {
-      "tab-player": {
-        "name": "Song spielen",
-        "text": "Tabs öffnen, Spuren ausblenden, langsamer üben."
-      },
       "chord-sheets": {
         "name": "Akkorde & Texte",
         "text": "Akkord-Sheets mit Autoscroll, Transponieren und Griffbildern."

@@ -1,0 +1,26 @@
+{
+  "tab-player": {
+    "name": "Tab player",
+    "description": "Shows a song from your library as tab or notation and plays it; tap a bar to jump there.",
+    "open": "Play",
+    "play": "Play",
+    "pause": "Pause",
+    "loading": "Loading …",
+    "display": {
+      "label": "Show",
+      "tab": "Tab",
+      "notes": "Notes",
+      "both": "Both"
+    },
+    "layout": {
+      "label": "Layout",
+      "page": "Page",
+      "endless": "Endless"
+    }
+  },
+  "errors": {
+    "tab-player": {
+      "unreadable": "The player cannot show \"{name}\" yet."
+    }
+  }
+}

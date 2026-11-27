@@ -1,0 +1,39 @@
+import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
+import de from './i18n/de.json';
+import en from './i18n/en.json';
+import { DISPLAYS, LAYOUTS, type Display, type Layout } from './playerSettings';
+
+/**
+ * The tab player (ADR-004): opens a song from the library and shows it with alphaTab – tab, notation or both,
+ * page or endless layout – and plays it through alphaTab's SoundFont synth with a cursor; a tap on a bar jumps there.
+ * alphaTab loads with the player's page, not with the app.
+ */
+export const tabPlayerPlugin: Plugin = {
+  manifest: {
+    id: 'tab-player',
+    name: 'tab-player.name',
+    description: 'tab-player.description',
+    version: '0.1.0',
+    apiVersion: API_VERSION,
+    builtin: true,
+    package: 'riffwerk',
+    dependsOn: ['alphatab', 'library'],
+  },
+  activate(ctx) {
+    ctx.i18n.registerMessages('en', en);
+    ctx.i18n.registerMessages('de', de);
+    const display = persisted<Display>(ctx.storage, 'display', 'tab', (v) => (v in DISPLAYS ? v : 'tab'));
+    const layout = persisted<Layout>(ctx.storage, 'layout', 'page', (v) => (v in LAYOUTS ? v : 'page'));
+
+    ctx.services.get('library').registerOpener({
+      id: 'tab-player',
+      title: 'tab-player.open',
+      open: (song) => ctx.ui.navigate(`/tab-player/${song.id}`),
+    });
+    ctx.ui.registerRoute({
+      path: '/tab-player/:id',
+      component: () => import('./TabPlayerView.vue'),
+      props: { ctx, display, layout },
+    });
+  },
+};

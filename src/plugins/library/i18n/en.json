@@ -23,7 +23,7 @@
       "removed": "Deleted \"{title}\".",
       "addedOn": "Added {date}",
       "openedOn": "Last opened {date}",
-      "noPlayer": "To play songs, switch on the tab player (coming soon).",
+      "noPlayer": "To play songs, switch on the tab player on the plugins page.",
       "delete": "Delete \"{title}\"",
       "confirmTitle": "Delete \"{title}\"?",
       "confirmText": "The song file is removed from this browser. This cannot be undone.",

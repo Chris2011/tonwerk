@@ -1,0 +1,26 @@
+{
+  "tab-player": {
+    "name": "Tab-Player",
+    "description": "Zeigt einen Song aus deiner Bibliothek als Tab oder Noten und spielt ihn ab; tippe auf einen Takt, um dorthin zu springen.",
+    "open": "Abspielen",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "loading": "Lädt …",
+    "display": {
+      "label": "Anzeige",
+      "tab": "Tab",
+      "notes": "Noten",
+      "both": "Beides"
+    },
+    "layout": {
+      "label": "Layout",
+      "page": "Seite",
+      "endless": "Endlos"
+    }
+  },
+  "errors": {
+    "tab-player": {
+      "unreadable": "Der Player kann \"{name}\" noch nicht anzeigen."
+    }
+  }
+}
