@@ -808,9 +808,11 @@ Order: the engine and the data first, then the player, then the practice tools, 
   type 0/1: notes, tempo, meter, key, programs, drums on channel 10); fixture exported by alphaTab
 - [x] Plugin `library`: songs in IndexedDB (file + title, artist, instruments, added/opened), open via file picker
   and drag & drop, list with search, delete, open in the player; home tile
-- [ ] Plugin `tab-player` (replaces its placeholder): render tab, notation or both, page or endless layout, play/pause
+- [x] Plugin `tab-player` (replaces its placeholder): render tab, notation or both, page or endless layout, play/pause
   through the SoundFont synth, a cursor that follows playback, tap a bar to jump there; simple mode shows tab and
   the big play button, pro mode the rest
+- [ ] MIDI songs in the player: alphaTab reads no MIDI, so the player turns the `Project` into a score (alphaTex
+  written from the model, or alphaTab's model built directly); until then a MIDI song shows "cannot show yet"
 - [ ] Track list: name, instrument, eye (hide), mute, solo, volume – through commands, kept per song
 - [ ] Practice tools: tempo 25–150 % (without pitch change), loop by selecting bars (touch and mouse), count-in,
   "start slow, +5 % each pass"; metronome click optional
@@ -842,6 +844,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-27 – **Plugin `tab-player`**: replaces its placeholder; registers a library opener ("Play" → `/tab-player/:id`),
+  no tile of its own (the library is the way in). Reads the original file with the new `alphaTab.readScore` and renders
+  it with `AlphaTabApi` (alphaTab loads with the page): SONiVOX `.sf3` (smaller than `.sf2`), cursor styled with the
+  theme colour, alphaTab's own title hidden (the page header has it), a tap on a beat moves the cursor. Simple mode:
+  tab, page layout, the big play button; pro: tab/notes/both and page/endless, kept with `persisted`. Tracks without
+  strings (flute, drums) show notation instead of an empty tab. MIDI shows "cannot show yet" – new task above.
+  `THIRD-PARTY-NOTICES.md` in the plugin folder; not copied anywhere, as built-in plugins have no build of their own.
+  Home tiles 10 → 9.
 - 2026-11-27 – **Plugin `library`**: songs in the plugin storage (IndexedDB) – the list under `songs`, each original
   file under `file:<id>` (the player renders the original, ADR-004). Adding reads the file once through `formats`,
   so broken files are refused before storing; title, artist and instrument families (from GM programs, `GM_DRUMS`)
