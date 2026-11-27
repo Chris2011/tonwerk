@@ -1,0 +1,70 @@
+import { shallowReactive } from 'vue';
+import { migrateProject } from '@/project/schema';
+import type { Project } from '@/project/types';
+import { contribute } from '@/shared/contributions';
+import { AppError } from '@/shared/errors';
+import type { Disposable } from '@/shared/events';
+
+/** A song file as it arrives: from the file picker, drag & drop or the share sheet. */
+export interface SongFile {
+  name: string;
+  /** MIME type, often empty for music files. */
+  type: string;
+  data: ArrayBuffer;
+}
+
+/** A file format a plugin teaches Tonwerk: reading turns a file into a `Project`, writing the other way. */
+export interface SongFormat {
+  /** Unique, e.g. `guitar-pro`. */
+  id: string;
+  /** i18n key (or plain text), e.g. "Guitar Pro". */
+  name: string;
+  /** Lower case, without the dot: `['gp3', 'gp4', 'gp5', 'gpx', 'gp']`. */
+  extensions: string[];
+  mimeTypes?: string[];
+  read?(file: SongFile): Promise<Project>;
+  write?(project: Project): Promise<{ data: Blob; extension: string }>;
+}
+
+export const formats = shallowReactive<SongFormat[]>([]);
+
+export const registerFormat = (format: SongFormat): Disposable => contribute(formats, format);
+
+const extensionOf = (name: string) => /\.([^./\\]+)$/.exec(name.toLowerCase())?.[1] ?? '';
+
+/** The format that reads this file: by its extension, else by its MIME type. */
+export function formatFor(name: string, type = ''): SongFormat | undefined {
+  const readable = formats.filter((f) => f.read);
+  const extension = extensionOf(name);
+  return readable.find((f) => f.extensions.includes(extension)) ?? readable.find((f) => type !== '' && f.mimeTypes?.includes(type));
+}
+
+/** For a file picker: every extension that can be opened (".gp,.gp5,.mid …"). */
+export const acceptedExtensions = (): string =>
+  [...new Set(formats.filter((f) => f.read).flatMap((f) => f.extensions))].map((e) => `.${e}`).join(',');
+
+/**
+ * Opens a song file with the format that knows it. Whatever the format returns is checked like a stored project, so
+ * a plugin can never hand broken data to the rest of the app. Errors: `format.unknown`, `format.broken`.
+ */
+export async function readSong(file: SongFile): Promise<Project> {
+  const format = formatFor(file.name, file.type);
+  if (!format?.read) {
+    throw new AppError('format.unknown', `No format reads "${file.name}"`, { name: file.name });
+  }
+  let raw: unknown;
+  try {
+    raw = await format.read(file);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new AppError('format.broken', `${format.id} could not read "${file.name}": ${detail}`, { name: file.name, detail });
+  }
+  const checked = migrateProject(raw);
+  if (!checked.ok) {
+    throw new AppError('format.broken', `${format.id} returned no valid project for "${file.name}"`, {
+      name: file.name,
+      detail: checked.error.code,
+    });
+  }
+  return checked.value;
+}

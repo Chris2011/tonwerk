@@ -133,6 +133,10 @@
       "midiUnsupported": "This browser has no MIDI (Safari and iPad do not). Use the on-screen keyboard, or Chrome or Edge on a computer.",
       "midiDenied": "Tonwerk may not use MIDI. Allow it in the browser’s site settings and try again.",
       "midiFailed": "MIDI could not be opened ({detail})."
+    },
+    "format": {
+      "unknown": "Tonwerk cannot open \"{name}\" – no switched-on plugin knows this kind of file.",
+      "broken": "\"{name}\" could not be read – the file seems damaged ({detail})."
     }
   },
   "plugins": {

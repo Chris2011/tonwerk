@@ -46,6 +46,7 @@ src/
 ├─ plugin-host/    plugin manager, host, context, plugin storage, plugins page
 ├─ toast/          toast messages
 ├─ tours/          guided tours: coach marks on a page's first visit (service `tours`)
+├─ formats/        song file formats plugins register, reading checked (service `formats`)
 ├─ help/           help dialog ("?"): the page's tour and the keyboard shortcuts
 ├─ glossary/       glossary registry and GlossaryTerm
 ├─ audio/          one AudioContext (created on first use), master bus, transport, metronome click (service `audio`)

@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-27: Plugins and commands: file formats register with the `formats` service; results are checked.
 - 2026-11-26: UI: tooltips teleported to `body` (cards clip); meaningful colours not hidden by `disabled`.
 - 2026-11-26: UI: no `<figure>` inside cards (daisyUI makes it a centred flex box).
 - 2026-11-26: Testing: E2E against a development build, 4 workers, 60 s per test – random timeouts came from machine load.

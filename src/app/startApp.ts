@@ -2,6 +2,7 @@ import { createPinia } from 'pinia';
 import { createApp, ref, type Component } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import { startAnalysis } from '@/analysis/startAnalysis';
+import { startFormats } from '@/formats/startFormats';
 import { startAudio } from '@/audio/startAudio';
 import { registerInputCommands } from '@/input/inputCommands';
 import { startInput } from '@/input/startInput';
@@ -43,6 +44,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const db = new TonwerkDb();
 
   startTheory();
+  startFormats();
   const audio = startAudio();
   startAnalysis(audio.engine);
   const settings = await startSettings(db);

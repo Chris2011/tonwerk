@@ -133,6 +133,10 @@
       "midiUnsupported": "Dieser Browser kann kein MIDI (Safari und iPad nicht). Nimm die Bildschirm-Tastatur oder Chrome bzw. Edge am Computer.",
       "midiDenied": "Tonwerk darf MIDI nicht nutzen. Erlaube es in den Website-Einstellungen des Browsers und versuch es noch einmal.",
       "midiFailed": "MIDI konnte nicht geöffnet werden ({detail})."
+    },
+    "format": {
+      "unknown": "Tonwerk kann „{name}“ nicht öffnen – kein eingeschaltetes Plugin kennt diese Art von Datei.",
+      "broken": "„{name}“ konnte nicht gelesen werden – die Datei scheint beschädigt ({detail})."
     }
   },
   "plugins": {
