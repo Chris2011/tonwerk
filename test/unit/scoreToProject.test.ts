@@ -54,7 +54,8 @@ describe('alphaTab score → Tonwerk project', () => {
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <score-partwise version="3.1">
   <part-list><score-part id="P1"><part-name>Piano</part-name>
-    <midi-instrument id="P1-I1"><midi-program>1</midi-program></midi-instrument></score-part></part-list>
+    <score-instrument id="P1-I1"><instrument-name>Piano</instrument-name></score-instrument>
+    <midi-instrument id="P1-I1"><midi-program>5</midi-program></midi-instrument></score-part></part-list>
   <part id="P1">
     <measure number="1">
       <attributes><divisions>1</divisions><key><fifths>2</fifths><mode>major</mode></key>
@@ -87,7 +88,7 @@ describe('alphaTab score → Tonwerk project', () => {
       { tick: 3840, tonic: 9, mode: 'minor' }, // A minor
     ]);
     const [piano] = project.tracks;
-    expect(piano).toMatchObject({ kind: 'instrument', name: 'Piano', instrument: { gmProgram: 0 } });
+    expect(piano).toMatchObject({ kind: 'instrument', name: 'Piano', instrument: { gmProgram: 4 } });
     const notes = piano!.kind === 'instrument' ? piano.clips[0]!.notes : [];
     expect(notes.map((n) => [n.tick, n.durationTicks, n.pitch])).toEqual([
       [0, 960, 60],

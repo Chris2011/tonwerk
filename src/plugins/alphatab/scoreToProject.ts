@@ -34,6 +34,8 @@ const VELOCITIES: Record<number, number> = {
 /** GM programs of basses: 32–39. */
 const isBass = (program: number) => program >= 32 && program <= 39;
 const pitchClass = (n: number) => ((n % 12) + 12) % 12;
+/** Plain text: alphaTab's MusicXML reader turns spaces into no-break spaces. */
+const text = (value: string) => value.replace(/\s+/g, ' ').trim();
 
 /**
  * alphaTab's `Score` → a Tonwerk `Project` (MASTERPLAN 5.4). Stringed tracks become tab tracks (measures, beats,
@@ -44,8 +46,8 @@ const pitchClass = (n: number) => ((n % 12) + 12) % 12;
  * the notation editor (P9).
  */
 export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProject' | 'newTrack'>, source: ScoreSource): Project {
-  const project = build.newProject(score.title || source.fileName || 'Song');
-  project.artist = score.artist || undefined;
+  const project = build.newProject(text(score.title) || source.fileName || 'Song');
+  project.artist = text(score.artist) || undefined;
   project.meta.source = { importer: source.importer, fileName: source.fileName };
 
   const masterBars = score.masterBars;
@@ -79,7 +81,7 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
     const staff = track.staves[0]!;
     const info = track.playbackInfo;
     const common = {
-      name: track.name || `Track ${index + 1}`,
+      name: text(track.name) || `Track ${index + 1}`,
       mute: info.isMute,
       solo: info.isSolo,
       // alphaTab's volume runs 0–16 with 15 as the usual full level; its balance 0–16 with 8 in the middle.
