@@ -1,0 +1,58 @@
+{
+  "library": {
+    "name": "Song-Bibliothek",
+    "description": "Bewahrt deine Song-Dateien (Guitar Pro, MusicXML, MIDI …) im Browser auf, mit Suche; von hier öffnest du sie.",
+    "open": "Song-Bibliothek öffnen",
+    "add": "Song hinzufügen",
+    "remove": "Song löschen",
+    "openSong": "Song öffnen",
+    "tile": {
+      "title": "Songs",
+      "text": "Deine Song-Dateien: hinzufügen, finden, öffnen."
+    },
+    "page": {
+      "title": "Songs",
+      "subtitle": "Füge Song-Dateien hinzu und finde sie wieder. Sie bleiben in diesem Browser.",
+      "add": "Songs hinzufügen",
+      "drop": "Song-Dateien hier ablegen",
+      "dropHint": "oder Dateien irgendwo auf diese Seite ziehen. Öffnet: {formats}",
+      "search": "Titel, Künstler, Instrument suchen",
+      "empty": "Noch keine Songs. Füge eine Guitar-Pro-, MusicXML- oder MIDI-Datei hinzu.",
+      "noMatch": "Kein Song passt zu „{query}“.",
+      "added": "„{title}“ hinzugefügt.",
+      "removed": "„{title}“ gelöscht.",
+      "addedOn": "Hinzugefügt {date}",
+      "openedOn": "Zuletzt geöffnet {date}",
+      "noPlayer": "Zum Abspielen schalte den Tab-Player ein (kommt bald).",
+      "delete": "„{title}“ löschen",
+      "confirmTitle": "„{title}“ löschen?",
+      "confirmText": "Die Song-Datei wird aus diesem Browser entfernt. Das lässt sich nicht rückgängig machen.",
+      "confirm": "Löschen",
+      "cancel": "Behalten"
+    },
+    "instruments": {
+      "guitar": "Gitarre",
+      "bass": "Bass",
+      "ukulele": "Ukulele",
+      "drums": "Schlagzeug",
+      "piano": "Klavier",
+      "percussion": "Percussion",
+      "organ": "Orgel",
+      "strings": "Streicher",
+      "ensemble": "Chor & Ensemble",
+      "brass": "Blechbläser",
+      "reed": "Holzbläser",
+      "pipe": "Flöten",
+      "synth": "Synthesizer",
+      "effects": "Effekte",
+      "ethnic": "Weltinstrumente",
+      "other": "Sonstige"
+    }
+  },
+  "errors": {
+    "library": {
+      "tooLarge": "„{name}“ ist zu groß für eine Song-Datei.",
+      "missing": "Dieser Song ist nicht mehr in der Bibliothek."
+    }
+  }
+}

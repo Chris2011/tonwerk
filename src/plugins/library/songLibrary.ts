@@ -1,0 +1,158 @@
+import { shallowReactive } from 'vue';
+import { AppError, GM_DRUMS, type Disposable, type PluginStorage, type Project, type ServiceMap } from '@/plugin-api';
+
+type SongFile = Parameters<ServiceMap['formats']['read']>[0];
+type StoredFile = { name: string; type: string; data: ArrayBuffer };
+
+/** A song in the library: what the list shows. The file itself is stored next to it. */
+export interface Song {
+  id: string;
+  title: string;
+  artist?: string;
+  /** Instrument families (`guitar`, `bass`, `drums`, `piano` …), for the list and its search. */
+  instruments: string[];
+  fileName: string;
+  size: number;
+  /** ISO dates. */
+  addedAt: string;
+  openedAt?: string;
+}
+
+/** A plugin that can open a song (the tab player …). The library shows one button per opener. */
+export interface SongOpener {
+  id: string;
+  /** i18n key (or plain text) of the button, e.g. "Play". */
+  title: string;
+  open(song: Song): void | Promise<void>;
+}
+
+/** The song library: `ctx.services.get('library')` (list `library` in `dependsOn`). */
+export interface LibraryService {
+  /** All songs, newest first (reactive). */
+  songs(): readonly Song[];
+  /** The stored file of a song, as the format plugins read it. */
+  file(id: string): Promise<StoredFile | undefined>;
+  /** Adds an opener; it goes away with the plugin that brought it. */
+  registerOpener(opener: SongOpener): Disposable;
+  openers(): readonly SongOpener[];
+}
+
+declare module '@/plugin-api' {
+  interface ServiceMap {
+    library: LibraryService;
+  }
+}
+
+/** Song files are small (a Guitar Pro file has a few KB); anything this big is no song file. */
+export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+
+/** General MIDI program families, eight programs each. */
+const GM_FAMILIES = [
+  'piano',
+  'percussion',
+  'organ',
+  'guitar',
+  'bass',
+  'strings',
+  'ensemble',
+  'brass',
+  'reed',
+  'pipe',
+  'synth',
+  'synth',
+  'effects',
+  'ethnic',
+  'percussion',
+  'effects',
+];
+
+/** Instruments named by id instead of a General MIDI program. */
+const KITS: Record<string, string> = { [GM_DRUMS]: 'drums' };
+
+/** The instrument families a song uses, in track order. */
+export function instrumentsOf(project: Project): string[] {
+  const families = project.tracks.flatMap((track) => {
+    if (track.kind === 'tab') {
+      return [track.instrument];
+    }
+    if (track.kind !== 'instrument') {
+      return [];
+    }
+    const ref = track.instrument;
+    return ['gmProgram' in ref ? GM_FAMILIES[Math.floor(ref.gmProgram / 8)]! : (KITS[ref.instrumentId] ?? 'other')];
+  });
+  return [...new Set(families)];
+}
+
+const fileKey = (id: string) => `file:${id}`;
+const toStoredFile = async (file: SongFile): Promise<StoredFile> =>
+  file instanceof File ? { name: file.name, type: file.type, data: await file.arrayBuffer() } : file;
+
+/**
+ * The library's data: the list under `songs`, each file under `file:<id>` in the plugin's storage (IndexedDB), so
+ * listing never loads the files. Adding reads the file once with the format plugins – a file they cannot read is
+ * refused before it is stored.
+ */
+export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceMap['formats'], 'read'>) {
+  const songs = shallowReactive<Song[]>([]);
+  const openers = shallowReactive<SongOpener[]>([]);
+  const save = () => storage.set('songs', [...songs]);
+
+  return {
+    songs,
+    openers,
+    async load() {
+      songs.splice(0, songs.length, ...(await storage.get<Song[]>('songs', [])));
+    },
+    async add(input: SongFile): Promise<Song> {
+      const file = await toStoredFile(input);
+      if (file.data.byteLength > MAX_FILE_BYTES) {
+        throw new AppError('library.tooLarge', `"${file.name}" is too large for a song file`, { name: file.name });
+      }
+      const project = await formats.read(file);
+      const song: Song = {
+        id: crypto.randomUUID(),
+        title: project.title,
+        artist: project.artist,
+        instruments: instrumentsOf(project),
+        fileName: file.name,
+        size: file.data.byteLength,
+        addedAt: new Date().toISOString(),
+      };
+      await storage.set(fileKey(song.id), file);
+      songs.unshift(song);
+      await save();
+      return song;
+    },
+    async remove(id: string) {
+      const index = songs.findIndex((s) => s.id === id);
+      if (index < 0) {
+        throw new AppError('library.missing', `No song "${id}"`, { id });
+      }
+      songs.splice(index, 1);
+      await save();
+      await storage.delete(fileKey(id));
+    },
+    async markOpened(id: string) {
+      const index = songs.findIndex((s) => s.id === id);
+      if (index >= 0) {
+        songs.splice(index, 1, { ...songs[index]!, openedAt: new Date().toISOString() });
+        await save();
+      }
+    },
+    file: (id: string) => storage.get<StoredFile | undefined>(fileKey(id), undefined),
+    registerOpener(opener: SongOpener): Disposable {
+      openers.push(opener);
+      return {
+        dispose: () => {
+          const index = openers.indexOf(opener);
+          if (index >= 0) {
+            openers.splice(index, 1);
+          }
+        },
+      };
+    },
+  };
+}
+
+export type SongLibrary = ReturnType<typeof createSongLibrary>;

@@ -1,0 +1,58 @@
+{
+  "library": {
+    "name": "Song library",
+    "description": "Keeps your song files (Guitar Pro, MusicXML, MIDI …) in the browser, with search; open them from here.",
+    "open": "Open song library",
+    "add": "Add song",
+    "remove": "Delete song",
+    "openSong": "Open song",
+    "tile": {
+      "title": "Songs",
+      "text": "Your song files: add, find, open."
+    },
+    "page": {
+      "title": "Songs",
+      "subtitle": "Add song files and find them again. They stay in this browser.",
+      "add": "Add songs",
+      "drop": "Drop song files here",
+      "dropHint": "or drop files anywhere on this page. Opens: {formats}",
+      "search": "Search title, artist, instrument",
+      "empty": "No songs yet. Add a Guitar Pro, MusicXML or MIDI file.",
+      "noMatch": "No song matches \"{query}\".",
+      "added": "Added \"{title}\".",
+      "removed": "Deleted \"{title}\".",
+      "addedOn": "Added {date}",
+      "openedOn": "Last opened {date}",
+      "noPlayer": "To play songs, switch on the tab player (coming soon).",
+      "delete": "Delete \"{title}\"",
+      "confirmTitle": "Delete \"{title}\"?",
+      "confirmText": "The song file is removed from this browser. This cannot be undone.",
+      "confirm": "Delete",
+      "cancel": "Keep"
+    },
+    "instruments": {
+      "guitar": "Guitar",
+      "bass": "Bass",
+      "ukulele": "Ukulele",
+      "drums": "Drums",
+      "piano": "Piano",
+      "percussion": "Percussion",
+      "organ": "Organ",
+      "strings": "Strings",
+      "ensemble": "Choir & ensemble",
+      "brass": "Brass",
+      "reed": "Reeds",
+      "pipe": "Flutes",
+      "synth": "Synth",
+      "effects": "Effects",
+      "ethnic": "World instruments",
+      "other": "Other"
+    }
+  },
+  "errors": {
+    "library": {
+      "tooLarge": "\"{name}\" is too large for a song file.",
+      "missing": "This song is no longer in the library."
+    }
+  }
+}

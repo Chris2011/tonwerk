@@ -1,0 +1,41 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { TwBadge, TwButton, TwCard, TwIconButton } from '@/shared/ui';
+import type { Song, SongOpener } from './songLibrary';
+
+/** One song in the list: title, artist, instruments, dates; a button per opener and one to delete. */
+const { song, openers } = defineProps<{ song: Song; openers: readonly SongOpener[] }>();
+const emit = defineEmits<{ open: [opener: string]; remove: [] }>();
+const { t, locale } = useI18n();
+
+const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value, { dateStyle: 'medium' });
+const when = computed(() =>
+  song.openedAt ? t('library.page.openedOn', { date: date(song.openedAt) }) : t('library.page.addedOn', { date: date(song.addedAt) }),
+);
+</script>
+
+<template>
+  <TwCard as="li">
+    <div class="flex items-start gap-3">
+      <div class="min-w-0 grow">
+        <h2 class="font-display truncate text-lg font-semibold">{{ song.title }}</h2>
+        <p class="truncate opacity-70">{{ song.artist || song.fileName }}</p>
+      </div>
+      <TwIconButton size="sm" :label="t('library.page.delete', { title: song.title })" data-testid="song-delete" @click="emit('remove')">
+        🗑️
+      </TwIconButton>
+    </div>
+    <div class="flex flex-wrap gap-1">
+      <TwBadge v-for="instrument in song.instruments" :key="instrument">{{ t(`library.instruments.${instrument}`) }}</TwBadge>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="text-sm opacity-60">{{ when }}</span>
+      <div class="flex gap-2">
+        <TwButton v-for="opener in openers" :key="opener.id" size="sm" variant="primary" @click="emit('open', opener.id)">
+          {{ t(opener.title) }}
+        </TwButton>
+      </div>
+    </div>
+  </TwCard>
+</template>

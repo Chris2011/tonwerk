@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import type { PluginStorage } from '@/plugin-api';
+import { createSongLibrary, instrumentsOf, MAX_FILE_BYTES } from '@/plugins/library/songLibrary';
+import { createProject, createTrack } from '@/project/schema';
+import type { Project } from '@/project/types';
+
+/** The plugin storage in memory. */
+function memoryStorage(): PluginStorage & { data: Map<string, unknown> } {
+  const data = new Map<string, unknown>();
+  return {
+    data,
+    get: async <T>(key: string, fallback: T) => (data.has(key) ? (data.get(key) as T) : fallback),
+    set: async (key, value) => void data.set(key, structuredClone(value)),
+    delete: async (key) => void data.delete(key),
+    keys: async () => [...data.keys()],
+  };
+}
+
+const song = (title: string): Project => {
+  const project = createProject(title);
+  project.artist = 'Me';
+  const drums = createTrack('instrument', 'Drums');
+  if (drums.kind === 'instrument') {
+    drums.instrument = { instrumentId: 'gm-drums' };
+  }
+  project.tracks = [createTrack('tab', 'Guitar'), drums];
+  return project;
+};
+const formats = {
+  read: async (file: { name: string }) => {
+    if (file.name.endsWith('.bad')) {
+      throw new Error('broken');
+    }
+    return song(file.name.replace(/\..*$/, ''));
+  },
+};
+const file = (name: string, size = 8) => ({ name, type: '', data: new ArrayBuffer(size) });
+
+describe('song library', () => {
+  it('stores the file and the list apart; the newest song comes first; it survives a reload', async () => {
+    const storage = memoryStorage();
+    const library = createSongLibrary(storage, formats);
+    const first = await library.add(file('Intro.gp'));
+    const second = await library.add(file('Outro.mid'));
+    expect(library.songs.map((s) => s.title)).toEqual(['Outro', 'Intro']);
+    expect(first).toMatchObject({ title: 'Intro', artist: 'Me', instruments: ['guitar', 'drums'], fileName: 'Intro.gp', size: 8 });
+    expect(await library.file(second.id)).toMatchObject({ name: 'Outro.mid' });
+
+    const again = createSongLibrary(storage, formats);
+    await again.load();
+    expect(again.songs.map((s) => s.id)).toEqual([second.id, first.id]);
+  });
+
+  it('refuses files it cannot read, or that are too large, before storing anything', async () => {
+    const storage = memoryStorage();
+    const library = createSongLibrary(storage, formats);
+    await expect(library.add(file('junk.bad'))).rejects.toThrow('broken');
+    await expect(library.add(file('huge.gp', MAX_FILE_BYTES + 1))).rejects.toMatchObject({ code: 'library.tooLarge' });
+    expect(storage.data.size).toBe(0);
+  });
+
+  it('deletes a song with its file, and remembers when one was opened', async () => {
+    const storage = memoryStorage();
+    const library = createSongLibrary(storage, formats);
+    const a = await library.add(file('A.gp'));
+    const b = await library.add(file('B.gp'));
+    await library.markOpened(a.id);
+    expect(library.songs.find((s) => s.id === a.id)?.openedAt).toBeDefined();
+    await library.remove(b.id);
+    expect(library.songs.map((s) => s.id)).toEqual([a.id]);
+    expect(await library.file(b.id)).toBeUndefined();
+    await expect(library.remove(b.id)).rejects.toMatchObject({ code: 'library.missing' });
+  });
+
+  it('openers come and go', () => {
+    const library = createSongLibrary(memoryStorage(), formats);
+    const off = library.registerOpener({ id: 'player', title: 'Play', open: () => {} });
+    expect(library.openers.map((o) => o.id)).toEqual(['player']);
+    off.dispose();
+    off.dispose();
+    expect(library.openers).toEqual([]);
+  });
+
+  it('names instrument families from General MIDI programs', () => {
+    const project = createProject('Band');
+    project.tracks = [0, 33, 73, 25].map((gmProgram) => {
+      const track = createTrack('instrument', 'x');
+      return track.kind === 'instrument' ? { ...track, instrument: { gmProgram } } : track;
+    });
+    expect(instrumentsOf(project)).toEqual(['piano', 'bass', 'pipe', 'guitar']);
+  });
+});
