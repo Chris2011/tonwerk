@@ -31,3 +31,5 @@ export const OneOctave: Story = {};
 export const TwoOctaves: Story = { args: { from: 48, to: 72, labels: 'white', marked: [] } };
 /** A chord to press with its fingers (piano: 1 = thumb … 5 = little finger): E minor, right hand. */
 export const Fingers: Story = { args: { marked: [64, 67, 71], fingers: { 64: 1, 67: 3, 71: 5 }, labels: 'white' } };
+/** After an answer: the right key green, the wrong one red. */
+export const Answered: Story = { args: { marked: [], right: [64], wrong: [65] } };

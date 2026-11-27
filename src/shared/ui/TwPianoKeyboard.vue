@@ -13,6 +13,8 @@ const {
   to = 72,
   pressed = [],
   marked = [],
+  right = [],
+  wrong = [],
   fingers = {},
   labels = 'c',
   label,
@@ -22,6 +24,9 @@ const {
   to?: number;
   pressed?: readonly number[];
   marked?: readonly number[];
+  /** Answers: keys shown green (right) or red (wrong), over every other state. */
+  right?: readonly number[];
+  wrong?: readonly number[];
   /** Finger numbers shown on keys (piano: 1 = thumb … 5 = little finger), by MIDI note. */
   fingers?: Readonly<Record<number, number>>;
   /** Note names on the keys: none, only the Cs, or every white key. */
@@ -34,18 +39,29 @@ const emit = defineEmits<{ noteOn: [midi: number]; noteOff: [midi: number] }>();
 const layout = computed(() => pianoKeys(from, to));
 const width = (x: number) => `${(x / layout.value.whiteCount) * 100}%`;
 
-/** Look per colour and state, full class names. Idle keys are ivory and ebony in both themes, like a piano. */
+/** Look per colour and state, full class names. Idle keys are ivory and ebony in both themes, like a piano, with thin
+ * black lines between the white keys; a key to play is blue, a pressed one the primary colour, answers green or red. */
 const LOOKS = {
   'white-idle': 'bg-ivory text-ebony',
-  'white-marked': 'bg-accent text-accent-content',
+  'white-marked': 'bg-info text-info-content',
   'white-pressed': 'bg-primary text-primary-content',
+  'white-right': 'bg-success text-success-content',
+  'white-wrong': 'bg-error text-error-content',
   'black-idle': 'bg-ebony text-ivory',
-  'black-marked': 'bg-accent text-accent-content',
+  'black-marked': 'bg-info text-info-content',
   'black-pressed': 'bg-primary text-primary-content',
+  'black-right': 'bg-success text-success-content',
+  'black-wrong': 'bg-error text-error-content',
 } as const;
 /** Shape and stacking per kind of key; widths in white-key units. */
 const KINDS = { white: { class: 'h-full', width: 1 }, black: { class: 'z-10 h-[60%]', width: BLACK_WIDTH } } as const;
 const stateOf = (midi: number) => {
+  if (wrong.includes(midi)) {
+    return 'wrong';
+  }
+  if (right.includes(midi)) {
+    return 'right';
+  }
   if (pressed.includes(midi)) {
     return 'pressed';
   }
@@ -92,7 +108,7 @@ function keyUp(event: KeyboardEvent, midi: number): void {
       v-for="key in layout.keys"
       :key="key.midi"
       variant="bare"
-      class="absolute top-0 flex flex-col items-center justify-end gap-1 rounded-b-md border border-base-content/30 pb-2 text-xs font-medium transition-colors"
+      class="absolute top-0 flex flex-col items-center justify-end gap-1 rounded-b-md border border-ebony/80 pb-2 text-xs font-medium transition-colors"
       :class="[look(key.midi, key.kind), KINDS[key.kind].class]"
       :style="{ left: width(key.x), width: width(KINDS[key.kind].width) }"
       :aria-label="key.name"

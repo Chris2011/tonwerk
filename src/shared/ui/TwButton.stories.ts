@@ -18,6 +18,8 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = {};
 export const Default: Story = { args: { variant: 'default' } };
 export const Success: Story = { args: { variant: 'success' } };
+/** A wrong answer. */
+export const Error: Story = { args: { variant: 'error' } };
 export const Ghost: Story = { args: { variant: 'ghost' } };
 export const Outline: Story = { args: { variant: 'outline' } };
 /** Element only, without the button look – the base for card, menu row and text link. */

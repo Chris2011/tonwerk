@@ -15,7 +15,7 @@ const {
   to,
   href,
 } = defineProps<{
-  variant?: 'default' | 'primary' | 'success' | 'ghost' | 'outline' | 'bare';
+  variant?: 'default' | 'primary' | 'success' | 'error' | 'ghost' | 'outline' | 'bare';
   size?: 'xs' | 'sm' | 'md' | 'lg';
   block?: boolean;
   /** Same width as height, e.g. for a single icon. */
@@ -29,6 +29,7 @@ const VARIANTS = {
   default: 'btn',
   primary: 'btn btn-primary',
   success: 'btn btn-success',
+  error: 'btn btn-error',
   ghost: 'btn btn-ghost',
   outline: 'btn btn-outline',
   bare: '',

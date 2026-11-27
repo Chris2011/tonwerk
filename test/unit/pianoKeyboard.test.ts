@@ -36,7 +36,7 @@ describe('TwPianoKeyboard', () => {
     expect(wrapper.get('[data-midi="61"]').attributes('aria-label')).toBe('C#4');
     expect(wrapper.get('[data-midi="62"]').attributes('aria-pressed')).toBe('true');
     expect(wrapper.get('[data-midi="62"]').classes()).toContain('bg-primary');
-    expect(wrapper.get('[data-midi="64"]').classes()).toContain('bg-accent');
+    expect(wrapper.get('[data-midi="64"]').classes()).toContain('bg-info');
     expect(wrapper.get('[data-midi="60"]').text()).toBe('C4'); // only Cs are named by default
     expect(wrapper.get('[data-midi="62"]').text()).toBe('');
   });
