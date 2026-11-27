@@ -1,4 +1,5 @@
 import type { Plugin } from '@/plugin-api';
+import { alphaTabPlugin } from './alphatab';
 import { examplePlugin } from './example';
 import { glossaryPlugin } from './glossary';
 import { languagesPlugin } from './languages';
@@ -23,6 +24,7 @@ export const builtinPlugins: Plugin[] = [
   tunerPlugin,
   metronomePlugin,
   soundsPlugin,
+  alphaTabPlugin,
   learnPathPlugin,
   learnPianoPlugin,
   learnGuitarPlugin,

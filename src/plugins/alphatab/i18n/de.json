@@ -1,0 +1,6 @@
+{
+  "alphatab": {
+    "name": "Song-Dateien (alphaTab)",
+    "description": "Liest Guitar-Pro-, MusicXML-, Capella- und alphaTex-Dateien für den Tab-Player und die Format-Plugins."
+  }
+}
