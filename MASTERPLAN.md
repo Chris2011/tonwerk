@@ -800,9 +800,12 @@ Order: the engine and the data first, then the player, then the practice tools, 
   paths); a file → `Project` or an error code (`format.unknown`, `format.broken`)
 - [x] Model converter: alphaTab `Score` → Tonwerk `Project` (tracks, instruments, tuning, tempo map, bars, notes,
   tab positions); unit tests on small scores. The way back waits for editing (ADR-004 point 4)
-- [ ] Format plugins `format-guitarpro` (GP3–5, GPX, GP7/8 import), `format-musicxml`, `format-midi`, `format-alphatex`
-  through alphaTab's importers; fixtures in `test/fixtures/<format>/`, self-made only (alphaTex written here →
-  GP7/MusicXML/MIDI exported by alphaTab; GP3–5 and GPX need a self-made file from the maintainer)
+- [x] Format plugins `format-guitarpro` (GP3–5, GPX, GP7/8 import), `format-musicxml`, `format-alphatex` through
+  alphaTab's importers; fixtures in `test/fixtures/<format>/`, self-made only (alphaTex written here → GP7 exported
+  by alphaTab with `scripts/make-format-fixtures.mjs`; MusicXML written by hand; GP3–5 and GPX need a self-made file
+  from the maintainer)
+- [ ] Format plugin `format-midi`: alphaTab only writes MIDI, so a small reader of our own (Standard MIDI File
+  type 0/1: notes, tempo, meter, key, programs, drums on channel 10); fixture exported by alphaTab
 - [ ] Plugin `library`: songs in IndexedDB (file + title, artist, instruments, added/opened), open via file picker
   and drag & drop, list with search, delete, open in the player; home tile
 - [ ] Plugin `tab-player` (replaces its placeholder): render tab, notation or both, page or endless layout, play/pause
@@ -839,6 +842,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-27 – **Format plugins** `format-guitarpro`, `format-musicxml`, `format-alphatex`: each registers its format
+  and its glossary term and reads through `alphaTab.readProject`; switch one off and its files are no longer offered.
+  Fixtures: one riff in alphaTex, exported to GP7 by a script, and a hand-written MusicXML melody. Notes: alphaTab
+  has no MIDI importer (own reader is the next task); its MusicXML reader turns spaces into no-break spaces (the
+  converter normalises texts) and only takes the MIDI program when the part also has a `<score-instrument>`.
 - 2026-11-27 – **Model converter** (plugin `alphatab`, service `alphaTab.readProject`): alphaTab loads on first
   use; alphaTex by file name, everything else by alphaTab's detection. Stringed staves → tab tracks (tuning and
   strings turned to our order: 0 = lowest; techniques incl. bends in semitones), others → instrument tracks with
