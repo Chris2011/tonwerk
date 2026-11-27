@@ -129,6 +129,9 @@ export interface InstrumentTrack extends TrackBase {
 
 export type InstrumentRef = { gmProgram: number } | { instrumentId: string; params?: Record<string, number> };
 
+/** `instrumentId` of the General MIDI drum kit (MIDI channel 10): the note numbers are drums, not pitches. */
+export const GM_DRUMS = 'gm-drums';
+
 export interface NoteClip {
   id: string;
   startTick: number;
