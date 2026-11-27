@@ -28,6 +28,7 @@ Then open <http://localhost:5173>. `npm install` also activates the pre-commit h
 | `npm run storybook` / `npm run build-storybook` | Storybook of the `Tw*` UI library on port 6006 / static build in `storybook-static/` |
 | `node scripts/fetch-sound-samples.mjs` | Fetches the instrument samples of the `sounds` plugin again (`src/plugins/sounds/samples/`); then measure the string samples and update `OFFSETS` in `src/plugins/sounds/sampleSets.ts` – `test/e2e/soundSamples.spec.ts` tells you when it does not match |
 | `node scripts/build-logo.mjs` | Regenerates the logo `src/shell/logo.svg` (header logo and favicon) |
+| `node scripts/make-format-fixtures.mjs` | Exports `test/fixtures/alphatex/riff.atex` with alphaTab to the other formats (`test/fixtures/guitarpro/riff.gp`) – run it after changing the riff |
 
 ## Structure: package by feature
 
@@ -58,12 +59,12 @@ src/
 ├─ plugins/<id>/   built-in plugins, one folder each (tuner, glossary, languages, planned, example)
 └─ main.ts
 test/unit/         Vitest
-test/fixtures/     generated test signals (sine, plucked string, noise)
+test/fixtures/     generated test signals (sine, plucked string, noise); self-made song files per format
 .storybook/        Storybook config; stories live next to their component (`src/shared/ui/*.stories.ts`)
 test/e2e/          Playwright
 docs/adr/          architecture decisions
 docs/llm-wiki/     code rules (for people and AI agents)
-scripts/           build-logo.mjs
+scripts/           build-logo.mjs, fetch-sound-samples.mjs, make-format-fixtures.mjs
 docs/wiki/         user documentation: credits-and-legal.md
 ```
 
