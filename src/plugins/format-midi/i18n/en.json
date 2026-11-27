@@ -1,0 +1,7 @@
+{
+  "format-midi": {
+    "name": "MIDI files",
+    "description": "Opens MIDI files (.mid): the notes of every instrument, tempo, time signature and key.",
+    "format": "MIDI"
+  }
+}

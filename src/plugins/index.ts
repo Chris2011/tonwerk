@@ -3,6 +3,7 @@ import { alphaTabPlugin } from './alphatab';
 import { examplePlugin } from './example';
 import { alphaTexPlugin } from './format-alphatex';
 import { guitarProPlugin } from './format-guitarpro';
+import { midiFormatPlugin } from './format-midi';
 import { musicXmlPlugin } from './format-musicxml';
 import { glossaryPlugin } from './glossary';
 import { languagesPlugin } from './languages';
@@ -31,6 +32,7 @@ export const builtinPlugins: Plugin[] = [
   guitarProPlugin,
   musicXmlPlugin,
   alphaTexPlugin,
+  midiFormatPlugin,
   learnPathPlugin,
   learnPianoPlugin,
   learnGuitarPlugin,

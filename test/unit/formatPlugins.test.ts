@@ -5,6 +5,7 @@ import type { Plugin, ServiceMap } from '@/plugin-api';
 import { alphaTabPlugin } from '@/plugins/alphatab';
 import { alphaTexPlugin } from '@/plugins/format-alphatex';
 import { guitarProPlugin } from '@/plugins/format-guitarpro';
+import { midiFormatPlugin } from '@/plugins/format-midi';
 import { musicXmlPlugin } from '@/plugins/format-musicxml';
 
 /** Just the part of the plugin context the format plugins use. */
@@ -27,11 +28,11 @@ const fixture = (path: string) => {
   return { name: path.split('/').pop()!, type: '', data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
 };
 
-describe('format plugins (alphaTab)', () => {
-  const formats = activate([alphaTabPlugin, guitarProPlugin, musicXmlPlugin, alphaTexPlugin]);
+describe('format plugins', () => {
+  const formats = activate([alphaTabPlugin, guitarProPlugin, musicXmlPlugin, alphaTexPlugin, midiFormatPlugin]);
 
   it('open the files they know, by extension', () => {
-    expect(formats.accept()).toBe('.gp3,.gp4,.gp5,.gpx,.gp,.musicxml,.xml,.mxl,.atex,.alphatex');
+    expect(formats.accept()).toBe('.gp3,.gp4,.gp5,.gpx,.gp,.musicxml,.xml,.mxl,.atex,.alphatex,.mid,.midi,.smf,.kar');
   });
 
   it.each([
@@ -68,6 +69,31 @@ describe('format plugins (alphaTab)', () => {
     expect(flute).toMatchObject({ kind: 'instrument', name: 'Flute', instrument: { gmProgram: 73 } });
     const notes = flute!.kind === 'instrument' ? flute.clips[0]!.notes : [];
     expect(notes.map((n) => n.pitch)).toEqual([67, 69, 71, 72]);
+  });
+
+  it('midi/riff.mid (the riff exported by alphaTab): the notes in ticks, with tempo and guitar sound', async () => {
+    const project = await formats.read(fixture('midi/riff.mid'));
+    expect(project).toMatchObject({
+      title: 'riff',
+      tempoMap: [{ tick: 0, bpm: 96 }],
+      meterMap: [{ bar: 0, numerator: 4, denominator: 4 }],
+    });
+    expect(project.tracks).toHaveLength(1);
+    const [guitar] = project.tracks;
+    expect(guitar).toMatchObject({ kind: 'instrument', instrument: { gmProgram: 25 } });
+    const notes = guitar!.kind === 'instrument' ? guitar.clips[0]!.notes : [];
+    expect(notes.map((n) => [n.tick, n.pitch])).toEqual([
+      [0, 40],
+      [480, 43],
+      [960, 45],
+      [1920, 45],
+      [2400, 48],
+      [2880, 50],
+      [3840, 40],
+      [3840, 47],
+      [3840, 52],
+      [6720, 40],
+    ]);
   });
 
   it('a broken file is an error value, not a crash', async () => {
