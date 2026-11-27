@@ -806,7 +806,7 @@ Order: the engine and the data first, then the player, then the practice tools, 
   from the maintainer)
 - [x] Format plugin `format-midi`: alphaTab only writes MIDI, so a small reader of our own (Standard MIDI File
   type 0/1: notes, tempo, meter, key, programs, drums on channel 10); fixture exported by alphaTab
-- [ ] Plugin `library`: songs in IndexedDB (file + title, artist, instruments, added/opened), open via file picker
+- [x] Plugin `library`: songs in IndexedDB (file + title, artist, instruments, added/opened), open via file picker
   and drag & drop, list with search, delete, open in the player; home tile
 - [ ] Plugin `tab-player` (replaces its placeholder): render tab, notation or both, page or endless layout, play/pause
   through the SoundFont synth, a cursor that follows playback, tap a bar to jump there; simple mode shows tab and
@@ -842,6 +842,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-27 – **Plugin `library`**: songs in the plugin storage (IndexedDB) – the list under `songs`, each original
+  file under `file:<id>` (the player renders the original, ADR-004). Adding reads the file once through `formats`,
+  so broken files are refused before storing; title, artist and instrument families (from GM programs, `GM_DRUMS`)
+  come from it. File picker (`useFileDialog`) and drop anywhere on the page (`useDropZone`, overlay outside the
+  flow); search; delete with a confirm dialog. Opening goes through `library.registerOpener` – the library does not
+  know the player; without an opener it says the tab player is coming. Limit 20 MB per file. Home tile "Songs".
 - 2026-11-27 – **Format plugin `format-midi`** with its own reader (`readMidi.ts`, no library): Standard MIDI File
   type 0/1, running status, note-on with velocity 0 as note-off, ticks scaled to 960 PPQ; one instrument track per
   channel of each MIDI track, tempo/meter/key changes (meter by bar). Drums: new `GM_DRUMS` (`instrumentId:
