@@ -8,3 +8,6 @@ playwright-report/
 storybook-static/
 *storybook.log
 dist-e2e/
+# Copied from node_modules by @coderline/alphatab-vite (ADR-004)
+public/font/
+public/soundfont/

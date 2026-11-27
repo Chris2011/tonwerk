@@ -27,9 +27,19 @@ Third-party content bundled with this product (under its own license):
   shifted to other pitches by a playback-rate correction in Tonwerk; the files
   themselves are unchanged.
 
+* SONiVOX SoundFont (copied at build time from @coderline/alphatab to
+  public/soundfont/) – Copyright (c) 2004-2006 Sonic Network Inc., Apache
+  License 2.0, see node_modules/@coderline/alphatab/dist/soundfont/LICENSE.
+
+* Bravura music font (copied at build time from @coderline/alphatab to
+  public/font/) – Steinberg Media Technologies, SIL Open Font License 1.1.
+
 Third-party libraries used at runtime (installed via npm, not copied into
 this repository): Vue, Vue Router, Pinia, vue-i18n, VueUse, Tailwind CSS,
-daisyUI – all MIT licensed; Dexie – Apache License 2.0.
+daisyUI – all MIT licensed; Dexie – Apache License 2.0; alphaTab
+(@coderline/alphatab, used unmodified; its Vite plugin @coderline/alphatab-vite
+at build time) – Mozilla Public License 2.0, source at
+https://github.com/CoderLine/alphaTab.
 
 Plugins that bundle further libraries list them in their own
 THIRD-PARTY-NOTICES.md.
