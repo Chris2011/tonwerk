@@ -27,6 +27,7 @@ export type { UiMode } from '@/settings/settingsStore';
 export type { PluginStorage } from '@/plugin-host/pluginStorage';
 export type { Project, Track, TrackKind } from '@/project/types';
 export { GM_DRUMS, PPQ } from '@/project/types';
+export { gmFamily } from '@/project/gm';
 export type { ProvideOptions, ServiceId, ServiceMap } from '@/plugin-host/serviceRegistry';
 
 /** A Tonwerk plugin: a manifest plus `activate(ctx)` and an optional `deactivate()`. */

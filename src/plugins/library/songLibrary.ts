@@ -1,5 +1,5 @@
 import { shallowReactive } from 'vue';
-import { AppError, GM_DRUMS, type Disposable, type PluginStorage, type Project, type ServiceMap } from '@/plugin-api';
+import { AppError, GM_DRUMS, gmFamily, type Disposable, type PluginStorage, type Project, type ServiceMap } from '@/plugin-api';
 
 type SongFile = Parameters<ServiceMap['formats']['read']>[0];
 type StoredFile = { name: string; type: string; data: ArrayBuffer };
@@ -46,26 +46,6 @@ declare module '@/plugin-api' {
 /** Song files are small (a Guitar Pro file has a few KB); anything this big is no song file. */
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
-/** General MIDI program families, eight programs each. */
-const GM_FAMILIES = [
-  'piano',
-  'percussion',
-  'organ',
-  'guitar',
-  'bass',
-  'strings',
-  'ensemble',
-  'brass',
-  'reed',
-  'pipe',
-  'synth',
-  'synth',
-  'effects',
-  'ethnic',
-  'percussion',
-  'effects',
-];
-
 /** Instruments named by id instead of a General MIDI program. */
 const KITS: Record<string, string> = { [GM_DRUMS]: 'drums' };
 
@@ -79,7 +59,7 @@ export function instrumentsOf(project: Project): string[] {
       return [];
     }
     const ref = track.instrument;
-    return ['gmProgram' in ref ? GM_FAMILIES[Math.floor(ref.gmProgram / 8)]! : (KITS[ref.instrumentId] ?? 'other')];
+    return ['gmProgram' in ref ? gmFamily(ref.gmProgram) : (KITS[ref.instrumentId] ?? 'other')];
   });
   return [...new Set(families)];
 }
