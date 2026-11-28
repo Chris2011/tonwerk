@@ -17,6 +17,7 @@ import type { Plugin } from '@/plugin-host/host';
 import { startPlugins } from '@/plugin-host/pluginManager';
 import { registerProjectCommands } from '@/project/projectCommands';
 import { startProject } from '@/project/projectStore';
+import { startPwa } from '@/pwa/startPwa';
 import { registerSettingsCommands } from '@/settings/settingsCommands';
 import { startSettings } from '@/settings/startSettings';
 import { i18n } from '@/shared/i18n/i18n';
@@ -61,6 +62,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   registerInputCommands(commands, input);
   registerHomeCommands(commands, router);
   registerSettingsCommands(commands, router, settings);
+  startPwa(commands);
 
   // Before app.use(router): plugins add routes that the first URL may need.
   const plugins = await startPlugins({ plugins: options.plugins, commands, router, db, settings, getProject: () => project.project });

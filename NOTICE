@@ -39,7 +39,9 @@ this repository): Vue, Vue Router, Pinia, vue-i18n, VueUse, Tailwind CSS,
 daisyUI – all MIT licensed; Dexie – Apache License 2.0; alphaTab
 (@coderline/alphatab, used unmodified; its Vite plugin @coderline/alphatab-vite
 at build time) – Mozilla Public License 2.0, source at
-https://github.com/CoderLine/alphaTab.
+https://github.com/CoderLine/alphaTab. The offline support of the installed app
+uses Workbox (workbox-window in the app, the service worker built by
+vite-plugin-pwa at build time) – MIT licensed.
 
 Plugins that bundle further libraries list them in their own
 THIRD-PARTY-NOTICES.md.

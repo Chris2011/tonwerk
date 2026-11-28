@@ -2,17 +2,21 @@ import { defineConfig, devices } from '@playwright/test';
 import { RETURNING_USER } from './test/e2e/globalSetup';
 
 /**
- * Two servers. Most tests use a built app (`vite build --mode development`, so dev-only plugins like the
+ * Three servers. Most tests use a built app (`vite build --mode development`, so dev-only plugins like the
  * example stay in) served as static files: many browsers at once load it fast, where the dev server – one
  * Node process transforming ~170 modules per page – made them time out. Specs that import app modules in the
- * page (`import('/src/…')`) need the dev server and run as their own project.
+ * page (`import('/src/…')`) need the dev server and run as their own project. The installed app (service worker,
+ * offline) is tested on the production build, the only one that registers the worker.
  *
  * Every test opens fresh browsers with audio worklets. On a busy machine (a virus scanner checking every file,
  * other apps) eight at once with 30 s each timed out at random; four at once with 60 s each runs green.
  */
 const APP = 5198;
 const DEV = 5199;
+/** The production build, for the installed app: only there the service worker is registered. */
+const PROD = 5196;
 const NEEDS_DEV_SERVER = /(chords|latency|soundSamples)\.spec\.ts$/;
+const NEEDS_PRODUCTION = /pwa\.spec\.ts$/;
 const chrome = { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL ?? 'chrome' };
 
 export default defineConfig({
@@ -27,13 +31,20 @@ export default defineConfig({
   globalSetup: './test/e2e/globalSetup.ts',
   // Uses the installed Google Chrome; set PW_CHANNEL=chromium after `npx playwright install chromium`.
   projects: [
-    { name: 'chrome', testIgnore: NEEDS_DEV_SERVER, use: { ...chrome, baseURL: `http://localhost:${APP}` } },
+    { name: 'chrome', testIgnore: [NEEDS_DEV_SERVER, NEEDS_PRODUCTION], use: { ...chrome, baseURL: `http://localhost:${APP}` } },
     { name: 'chrome-dev', testMatch: NEEDS_DEV_SERVER, use: { ...chrome, baseURL: `http://localhost:${DEV}` } },
+    { name: 'chrome-prod', testMatch: NEEDS_PRODUCTION, use: { ...chrome, baseURL: `http://localhost:${PROD}` } },
   ],
   webServer: [
     {
       command: `npx vite build --mode development --outDir dist-e2e && npx vite preview --outDir dist-e2e --port ${APP} --strictPort`,
       url: `http://localhost:${APP}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000,
+    },
+    {
+      command: `npx vite build --outDir dist-pwa && npx vite preview --outDir dist-pwa --port ${PROD} --strictPort`,
+      url: `http://localhost:${PROD}`,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
     },

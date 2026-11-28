@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { alphaTab } from '@coderline/alphatab-vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
 /**
  * Extra plugins per mode. `lan` (npm run dev:lan): https with a self-signed certificate, so phones and
@@ -13,10 +14,58 @@ const MODE_PLUGINS: Record<string, () => PluginOption[]> = {
   lan: () => [basicSsl()],
 };
 
+/**
+ * The installed app (MASTERPLAN 7.11). The service worker keeps everything for offline use: the app, Fredoka and
+ * Bravura (woff2 only – every browser that installs apps reads it), the samples and the SONiVOX SoundFont (.sf3, the
+ * one the player loads). It asks before switching to a new version (`registerType: 'prompt'`, see `src/pwa/`).
+ * Song files open in the installed app where the browser supports file handling (Chrome and Edge on the desktop).
+ */
+const pwa = () =>
+  VitePWA({
+    registerType: 'prompt',
+    injectRegister: false,
+    manifest: {
+      name: 'Tonwerk',
+      short_name: 'Tonwerk',
+      description: 'One music program for everything: tune, learn, play songs and more.',
+      lang: 'en',
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+      theme_color: '#16130f',
+      background_color: '#16130f',
+      icons: [
+        { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+      file_handlers: [
+        {
+          action: '/library',
+          accept: {
+            'application/x-guitar-pro': ['.gp', '.gp3', '.gp4', '.gp5', '.gpx'],
+            'application/vnd.recordare.musicxml+xml': ['.musicxml', '.xml'],
+            'application/vnd.recordare.musicxml': ['.mxl'],
+            'audio/midi': ['.mid', '.midi', '.kar'],
+            'text/plain': ['.atex', '.alphatex'],
+          },
+        },
+      ],
+    },
+    workbox: {
+      globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,sf3}'],
+      // Bravura as an SVG font (1.8 MB) is for old browsers only.
+      globIgnores: ['font/*.svg'],
+      // alphaTab's core is about 1.3 MB.
+      maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+      navigateFallback: 'index.html',
+    },
+  });
+
 export default defineConfig(({ mode }) => ({
   // alphaTab (ADR-004): bundles its worker and audio worklet and copies its font and SoundFont to public/font and
   // public/soundfont (generated, git-ignored).
-  plugins: [vue(), tailwindcss(), alphaTab(), ...(MODE_PLUGINS[mode]?.() ?? [])],
+  plugins: [vue(), tailwindcss(), alphaTab(), pwa(), ...(MODE_PLUGINS[mode]?.() ?? [])],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

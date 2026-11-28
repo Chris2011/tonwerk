@@ -44,6 +44,8 @@ and keeps your data on your own device.
   you and your instrument.
 - **[Glossary](src/plugins/glossary/README.md)** – every music word explained in plain language. Tap a word with a
   dotted underline anywhere in Tonwerk, or open the glossary tile.
+- **Install it and use it offline** – in Chrome or Edge choose "Install Tonwerk", on the iPad "Add to Home Screen":
+  Tonwerk gets its own icon and window and keeps working without internet. A new version asks before it loads.
 - **Simple and pro mode** – switch at the top right at any time.
 - **[Languages](src/plugins/languages/README.md)** – English and German.
 - **Light and dark** appearance, or follow your device.
@@ -61,13 +63,12 @@ and keeps your data on your own device.
 
 | | Feature |
 |---|---|
-| 📱 | **Install it and use it offline** – Tonwerk as an app on your iPad or phone, working without internet |
 | 🎼 | **Chords & lyrics** – chord sheets with autoscroll, transposing and chord diagrams |
 | 🎮 | **Play along** – play with your real guitar, keyboard, drums or voice and score points; karaoke included |
 | 🎛️ | **Make music** – record, build beats, mix and export |
 
-Later: a notation editor (visual and as text), live coding, an AI assistant that runs on your own computer, a
-desktop app and more. The full plan is in [MASTERPLAN.md](MASTERPLAN.md).
+Later: a notation editor (visual and as text), live coding, an AI assistant that runs on your own computer, apps
+for Windows, macOS, Linux, iPad and Android, and more. The full plan is in [MASTERPLAN.md](MASTERPLAN.md).
 
 ## Try it
 

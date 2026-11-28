@@ -6,6 +6,7 @@ import AppHeader from '@/shell/AppHeader.vue';
 import MobileDock from '@/shell/MobileDock.vue';
 import ToastHost from '@/toast/ToastHost.vue';
 import TourOverlay from '@/tours/TourOverlay.vue';
+import UpdateBanner from '@/pwa/UpdateBanner.vue';
 import { TwButton } from '@/shared/ui';
 
 const { t } = useI18n();
@@ -25,5 +26,6 @@ const { t } = useI18n();
     <HelpDialog />
     <TourOverlay />
     <ToastHost />
+    <UpdateBanner />
   </div>
 </template>

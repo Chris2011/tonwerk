@@ -66,7 +66,8 @@
     "pluginsSetEnabled": "Plugin ein- oder ausschalten",
     "pluginsSetPackageEnabled": "Paket ein- oder ausschalten",
     "help": "Hilfe zeigen",
-    "measureLatency": "Audio-Latenz messen"
+    "measureLatency": "Audio-Latenz messen",
+    "update": "Neue Version laden"
   },
   "categories": {
     "app": "App",
@@ -218,5 +219,11 @@
       "title": "Latenz",
       "text": "Die kurze Verzögerung zwischen einem Ton und dem Moment, in dem die App ihn hört – über Lautsprecher, Luft und Mikrofon."
     }
+  },
+  "pwa": {
+    "updateReady": "Eine neue Version von Tonwerk ist bereit.",
+    "reload": "Neu laden",
+    "later": "Später",
+    "offlineReady": "Tonwerk funktioniert jetzt auch ohne Internet."
   }
 }

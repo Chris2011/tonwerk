@@ -13,7 +13,8 @@
 
 ## 1. Vision in one sentence
 
-A web app (later also a desktop app via Tauri, and installable as a PWA on the iPad) that combines a
+One app from one codebase – in the browser, installed as a PWA, as a desktop app (Windows, macOS, Linux) and as a
+native app (iPad, iPhone, Android), see 7.11 – that combines a
 **DAW** (SoundCraft/Cakewalk/BandLab/LMMS), a **tab and chord player** (Songsterr/Ultimate Guitar),
 **notation** (MuseScore/TuxGuitar), a **tuner** (GuitarTuna), **learning** (Tabs for iPad) and a
 **play-along mode with a real instrument** in one interface – with a small core and everything else
@@ -109,8 +110,8 @@ A modern, light web stack the owner already knows well.
 | Storage | **IndexedDB** (Dexie) for projects/library, **OPFS** for audio data | offline, large |
 | Audio decoding | `decodeAudioData`, WebCodecs; plugin **ffmpeg.wasm** for exotic formats | |
 | ML (later) | **onnxruntime-web** / TF.js: Basic Pitch (audio → notes, Apache-2.0), Demucs (stem separation) | |
-| PWA | **vite-plugin-pwa** | iPad installation, offline |
-| Desktop (later) | **Tauri 2** | small desktop app, better native audio latency |
+| PWA | **vite-plugin-pwa** | install from the browser (desktop, Android, iPad), offline, update prompt |
+| Desktop + native apps (P12) | **Tauri 2** | one build for Windows, macOS, Linux, iOS and Android from the same code: small apps, native file dialogs and file types, native MIDI, better audio latency, auto-update (7.11) |
 | Local AI (P11) | Ollama / LM Studio (local), optionally cloud | AI assistant: create songs, beats and notation, explanations |
 | Remote control (P10) | REST + **MCP server** through a bridge, as in SoundCraft | agents control the app |
 | Code editor (P9/P10) | **CodeMirror 6** (MIT) | notation as text, live coding, scripts |
@@ -663,6 +664,29 @@ other at once.
 - Can be pulled forward: REST + MCP are only a thin layer over the command registry and would be
   useful right after P3.
 
+### 7.11 Platforms: browser, installed app, desktop app, native app – P3 (PWA), P12 (apps)
+One codebase, four ways to run it. Every feature works the same everywhere; a platform only adds what the browser
+cannot do.
+
+| Way | How the user gets it | What it adds |
+|---|---|---|
+| **Browser** | open the address | nothing to install; the reference for everything else |
+| **Installed web app (PWA)** – P3 | "Install" in Chrome/Edge (desktop, Android), "Add to Home Screen" on the iPad | own window and icon, works offline (app, fonts, SoundFont, samples cached), update prompt; file handling and share target where the browser supports them (Chrome/Edge – not iOS Safari) |
+| **Desktop app (Tauri 2)** – P12 | installer for Windows (.msi), macOS (.dmg, signed and notarised), Linux (AppImage, .deb) | song files open in Tonwerk from the file manager (file types .gp, .gpx, .mid, .musicxml …), native file dialogs and drag and drop from the system, native MIDI, lower audio latency, auto-update with signed releases, the REST/MCP bridge built in (7.10), optionally a real library folder on disk |
+| **Native mobile app (Tauri 2 mobile)** – P12 | App Store (iPad, iPhone), Play Store (Android) | "Open in Tonwerk" / share from Files, Mail and other apps (an iOS PWA cannot receive files), Bluetooth MIDI, audio in the background, store updates |
+
+- **Platform layer:** a core service `platform` tells what the running Tonwerk can do (`kind`: web, pwa, desktop,
+  mobile; open/save files, file types, share target, updates, native MIDI). Features and plugins ask the service –
+  never `window.__TAURI__` or the user agent. The web implementation comes first; the Tauri one lives in
+  `src-tauri/` plus one platform file, loaded only in Tauri builds.
+- **Updates:** web and PWA through the service worker with a prompt ("New version – reload"); desktop through the
+  Tauri updater; mobile through the stores. The service worker is registered on the web only – the apps ship their
+  files themselves.
+- **Data:** IndexedDB stays the store on every platform at first (Tauri's webview has it); a library folder on disk
+  is a later desktop option, behind the same library service.
+- **Builds:** `npm run build` (web/PWA); later `npm run tauri:build` per desktop system and a CI matrix (Windows,
+  macOS, Linux); mobile builds need Xcode and Android Studio. Signing keys never live in the repository.
+
 ## 8. Phases and milestones
 
 Every phase ends with a running app, green tests and an updated [Status](#status). The order makes
@@ -682,7 +706,7 @@ something visible and useful early.
 | **P9 Notation editor** | `notation-editor` (visual: tab first, then notation, drums), `notation-text` (TonScript, ABC, alphaTex, LilyPond import), both in sync | Write a song visually **or** as text, both stay in sync; export GP7, MusicXML, MIDI, ABC |
 | **P10 Codewerk + remote control** | `live-coding`, `scripting` (script API `tw`), `remote-api` (bridge, REST, MCP, approval dialog) | Change a beat live in pattern code; an external agent builds a song via MCP and exports it |
 | **P11 AI** | `ai-assistant` (local Ollama, optionally cloud), `stem-split` (Demucs/ONNX), `transcribe` (Basic Pitch) | "Make me a rock beat" → preview → insert; MP3 → isolate the guitar → tab draft |
-| **P12 Platform + polish** | Tauri desktop build, iPad polish (Split View, Pencil, gestures), plugin portal, more languages, performance budget, accessibility audit, user docs | Release 1.0 |
+| **P12 Platform + polish** | `platform` service, Tauri 2 desktop apps (Windows, macOS, Linux) with updater and file types, Tauri 2 mobile apps (iPad/iPhone, Android) with share extension, iPad polish (Split View, Pencil, gestures), plugin portal, more languages, performance budget, accessibility audit, user docs | Release 1.0: the same Tonwerk in the browser, as PWA, as desktop app and as native app |
 
 ## 9. Risks and countermeasures
 
@@ -818,8 +842,9 @@ Order: the engine and the data first, then the player, then the practice tools, 
   "start slow, +5 % each pass"; metronome click optional
 - [x] Plugin `fretboard` (Riffwerk): the notes sounding now on a guitar/bass fretboard under the player, in the
   song's tuning; left-handed from the onboarding answer
-- [ ] PWA basics: `vite-plugin-pwa`, manifest and icons, offline app shell incl. SoundFont, fonts and samples,
-  update prompt; Web Share Target for song files (iPad)
+- [x] PWA basics (7.11): `vite-plugin-pwa`, manifest and icons, offline app shell incl. SoundFont, fonts and samples,
+  update prompt; song files open in the installed app where the browser allows it (file handling / share target in
+  Chrome and Edge – iOS Safari cannot, the native app in P12 can)
 - [ ] Acceptance (7.3): GP5, GPX, GP7, MusicXML and MIDI fixtures open, a track hidden, a loop played – with the
   network off (Playwright `context.setOffline`)
 
@@ -844,6 +869,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **PWA basics** and **platform plan** (7.11, asked for by the maintainer: one codebase in the browser,
+  as PWA, as desktop app and as native app – the apps follow in P12 with Tauri 2). `vite-plugin-pwa` 2.0.0
+  (approved download; workbox-window in the app, MIT): manifest with icons (`scripts/build-app-icons.mjs` renders
+  them from the logo with Playwright – no image library) and file handlers for song files (Chrome/Edge: opened files
+  land in the library through `launchQueue`); precache 4.5 MB – app, woff2 fonts, samples, SONiVOX `.sf3` (not the
+  1.8 MB Bravura SVG font); `src/pwa/` registers the worker in production builds only, says "works offline" once,
+  and shows an update banner (`app.update`). E2E project `chrome-prod` on the production build: manifest, icons,
+  offline start and SoundFont. Update banner checked by hand (changed `sw.js`, reload → banner → reload → new
+  worker). Not done: Web Share Target (needs a POST route in the worker; Android only – iOS Safari has neither, the
+  native app in P12 will). `npm audit`: 7 moderate in build tools only (glob/minimatch), none in the app.
 - 2026-11-28 – **Screenshots and user pages**: `npm run screenshots` (`playwright.screenshots.config.ts`,
   `test/screenshots/`) takes the pictures from the production build into `docs/screenshots/`; README brought up to
   date with them, and a `README.md` for users in each plugin that shows something (tuner, metronome, library, tab

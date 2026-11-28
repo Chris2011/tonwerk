@@ -12,5 +12,6 @@ dist-e2e/
 public/font/
 public/soundfont/
 
-# Built by the screenshot run (npm run screenshots)
+# Production builds of the screenshot run and of the installed-app tests
 dist-shots/
+dist-pwa/

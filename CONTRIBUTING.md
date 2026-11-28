@@ -25,6 +25,7 @@ Then open <http://localhost:5173>. `npm install` also activates the pre-commit h
 | `npm run lint` / `npm run lint:fix` | oxlint |
 | `npm run format` / `npm run format:check` | oxfmt |
 | `npm run wiki:lint` | Checks the LLM wiki (links, files, index) |
+| `node scripts/build-app-icons.mjs` | Renders the app icons in `public/icons/` from `src/shell/logo.svg` (with Playwright's Chrome) – run it after changing the logo |
 | `npm run screenshots` | Takes the pictures of the README and the plugin pages into `docs/screenshots/` (production build, light theme; `test/screenshots/`). Run it after visible changes |
 | `npm run storybook` / `npm run build-storybook` | Storybook of the `Tw*` UI library on port 6006 / static build in `storybook-static/` |
 | `node scripts/fetch-sound-samples.mjs` | Fetches the instrument samples of the `sounds` plugin again (`src/plugins/sounds/samples/`); then measure the string samples and update `OFFSETS` in `src/plugins/sounds/sampleSets.ts` – `test/e2e/soundSamples.spec.ts` tells you when it does not match |
@@ -47,6 +48,7 @@ src/
 ├─ settings/       settings store, repository, commands, page, sections from plugins
 ├─ plugin-host/    plugin manager, host, context, plugin storage, plugins page
 ├─ toast/          toast messages
+├─ pwa/            the installed app: service worker registration, offline-ready message, update banner (7.11)
 ├─ tours/          guided tours: coach marks on a page's first visit (service `tours`)
 ├─ formats/        song file formats plugins register, reading checked (service `formats`)
 ├─ help/           help dialog ("?"): the page's tour and the keyboard shortcuts
@@ -66,7 +68,7 @@ test/e2e/          Playwright
 test/screenshots/  Playwright run that takes the pictures in docs/screenshots/ (npm run screenshots)
 docs/adr/          architecture decisions
 docs/llm-wiki/     code rules (for people and AI agents)
-scripts/           build-logo.mjs, fetch-sound-samples.mjs, make-format-fixtures.mjs
+scripts/           build-logo.mjs, build-app-icons.mjs, fetch-sound-samples.mjs, make-format-fixtures.mjs
 docs/wiki/         user documentation: credits-and-legal.md
 docs/screenshots/  pictures for README.md and the plugin pages (src/plugins/<id>/README.md)
 ```
