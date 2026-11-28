@@ -21,6 +21,7 @@ export const fretboardPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    ctx.glossary.registerTerm({ id: 'fretboard', title: 'fretboard.term.title', text: 'fretboard.term.text' });
     /** The onboarding plugin may be switched off; then the neck is drawn right-handed. */
     const leftHanded = () => {
       try {

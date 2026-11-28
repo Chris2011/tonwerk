@@ -48,6 +48,32 @@
       "G": "G",
       "A": "A",
       "B": "B"
+    },
+    "terms": {
+      "notation": {
+        "title": "Notation (sheet music)",
+        "text": "Music written with notes on five lines. The higher a note sits, the higher it sounds; its shape tells how long it lasts."
+      },
+      "staff": {
+        "title": "Staff",
+        "text": "The five lines notes are written on. Each line and each space between them stands for one note – the player can show their names at the start of each line."
+      },
+      "loop": {
+        "title": "Loop",
+        "text": "A part of a song played again and again, so you can practise it until it sits."
+      },
+      "countIn": {
+        "title": "Count-in",
+        "text": "A few clicks before the music starts, so you know the tempo and can come in on time."
+      },
+      "solo": {
+        "title": "Solo (track)",
+        "text": "Plays only this track and mutes all others – handy to hear one instrument on its own."
+      },
+      "sharp": {
+        "title": "Sharp (♯)",
+        "text": "Raises a note by a semitone: F♯ is just above F. On the guitar that is one fret higher."
+      }
     }
   },
   "errors": {

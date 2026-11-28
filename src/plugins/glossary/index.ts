@@ -28,6 +28,7 @@ const TERMS = [
   'level',
   'sample',
   'soundFont',
+  'pwa',
   'adr',
 ] as const;
 

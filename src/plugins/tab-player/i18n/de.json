@@ -48,6 +48,32 @@
       "G": "G",
       "A": "A",
       "B": "H"
+    },
+    "terms": {
+      "notation": {
+        "title": "Noten (Notenschrift)",
+        "text": "Musik, mit Noten auf fünf Linien aufgeschrieben. Je höher eine Note sitzt, desto höher klingt sie; ihre Form sagt, wie lange sie dauert."
+      },
+      "staff": {
+        "title": "Notenlinien (Notensystem)",
+        "text": "Die fünf Linien, auf denen Noten stehen. Jede Linie und jeder Zwischenraum steht für einen Ton – der Player kann ihre Namen vorn an jeder Zeile zeigen."
+      },
+      "loop": {
+        "title": "Loop (Wiederholung)",
+        "text": "Ein Stück eines Songs, das immer wieder abgespielt wird – so übst du es, bis es sitzt."
+      },
+      "countIn": {
+        "title": "Einzähler",
+        "text": "Ein paar Klicks, bevor die Musik beginnt – so kennst du das Tempo und setzt pünktlich ein."
+      },
+      "solo": {
+        "title": "Solo (Spur)",
+        "text": "Spielt nur diese Spur und schaltet alle anderen stumm – praktisch, um ein Instrument allein zu hören."
+      },
+      "sharp": {
+        "title": "Kreuz (♯)",
+        "text": "Erhöht einen Ton um einen Halbton: Fis (F♯) liegt direkt über F. Auf der Gitarre ist das ein Bund höher."
+      }
     }
   },
   "errors": {

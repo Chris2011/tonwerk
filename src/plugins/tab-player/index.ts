@@ -26,6 +26,9 @@ export const tabPlayerPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const term of ['notation', 'staff', 'loop', 'countIn', 'solo', 'sharp']) {
+      ctx.glossary.registerTerm({ id: term, title: `tab-player.terms.${term}.title`, text: `tab-player.terms.${term}.text` });
+    }
     const display = persisted<Display>(ctx.storage, 'display', 'tab', (v) => (v in DISPLAYS ? v : 'tab'));
     const layout = persisted<Layout>(ctx.storage, 'layout', 'page', (v) => (v in LAYOUTS ? v : 'page'));
     const lineNames = persisted(ctx.storage, 'lineNames', true);

@@ -112,11 +112,15 @@
       },
       "soundFont": {
         "title": "SoundFont",
-        "text": "Eine Datei voller aufgenommener Instrumentenklänge, mit der ein Programm Noten spielen kann. Der Tab-Player wird damit ganze Songs abspielen."
+        "text": "Eine Datei voller aufgenommener Instrumentenklänge, mit der ein Programm Noten spielen kann. Der Tab-Player spielt damit ganze Songs ab."
       },
       "adr": {
         "title": "ADR (Architekturentscheidung)",
         "text": "Eine kurze Notiz im Projekt, die eine wichtige technische Entscheidung festhält: was entschieden wurde, welche Möglichkeiten es gab und warum. Tonwerk sammelt sie in docs/adr."
+      },
+      "pwa": {
+        "title": "PWA (installierbare Web-App)",
+        "text": "Eine Website, die du wie eine App installieren kannst: eigenes Symbol auf dem Startbildschirm, keine Browserleiste, und sie läuft auch ohne Internet. Tonwerk ist eine."
       }
     }
   }

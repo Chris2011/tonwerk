@@ -112,11 +112,15 @@
       },
       "soundFont": {
         "title": "SoundFont",
-        "text": "A file full of recorded instrument sounds that a program can play notes with. The tab player will use one to play whole songs."
+        "text": "A file full of recorded instrument sounds that a program can play notes with. The tab player plays whole songs with one."
       },
       "adr": {
         "title": "ADR (architecture decision record)",
         "text": "A short note in the project that records an important technical decision: what was decided, which options there were and why. Tonwerk keeps them in docs/adr."
+      },
+      "pwa": {
+        "title": "PWA (installable web app)",
+        "text": "A website you can install like an app: its own icon on the home screen, no browser bar, and it keeps working without internet. Tonwerk is one."
       }
     }
   }

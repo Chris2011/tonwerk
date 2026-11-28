@@ -4,6 +4,10 @@
     "description": "Shows the notes being played on a guitar or bass neck under the tab player.",
     "label": "Fretboard",
     "note": "{note} on string {string}, fret {fret}",
-    "silent": "Fretboard, nothing playing"
+    "silent": "Fretboard, nothing playing",
+    "term": {
+      "title": "Fretboard",
+      "text": "The front of the guitar neck with the frets. Pressing a string down behind a fret makes it sound higher."
+    }
   }
 }
