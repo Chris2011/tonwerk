@@ -16,11 +16,21 @@
       "label": "Layout",
       "page": "Seite",
       "endless": "Endlos"
+    },
+    "setTrack": "Spur einstellen",
+    "tracks": {
+      "label": "Spuren",
+      "hide": "{name} ausblenden",
+      "mute": "{name} stumm",
+      "solo": "{name} solo",
+      "volume": "Lautstärke von {name}"
     }
   },
   "errors": {
     "tab-player": {
-      "unreadable": "Der Player kann \"{name}\" noch nicht anzeigen."
+      "unreadable": "Der Player kann \"{name}\" noch nicht anzeigen.",
+      "noTrack": "Diese Spur gibt es in dem Song nicht.",
+      "lastTrack": "Eine Spur muss sichtbar bleiben."
     }
   }
 }

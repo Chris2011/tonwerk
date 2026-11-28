@@ -2,6 +2,7 @@ import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { DISPLAYS, LAYOUTS, type Display, type Layout } from './playerSettings';
+import { createTrackMixer, type TrackState } from './trackMixer';
 
 /**
  * The tab player (ADR-004): opens a song from the library and shows it with alphaTab – tab, notation or both,
@@ -25,6 +26,14 @@ export const tabPlayerPlugin: Plugin = {
     const display = persisted<Display>(ctx.storage, 'display', 'tab', (v) => (v in DISPLAYS ? v : 'tab'));
     const layout = persisted<Layout>(ctx.storage, 'layout', 'page', (v) => (v in LAYOUTS ? v : 'page'));
 
+    const mixer = createTrackMixer(ctx.storage);
+    ctx.commands.register<{ song: string; track: number; change: Partial<TrackState> }, void>({
+      id: 'tab-player.setTrack',
+      title: 'tab-player.setTrack',
+      palette: false,
+      run: ({ song, track, change }) => mixer.set(song, track, change),
+    });
+
     ctx.services.get('library').registerOpener({
       id: 'tab-player',
       title: 'tab-player.open',
@@ -33,7 +42,7 @@ export const tabPlayerPlugin: Plugin = {
     ctx.ui.registerRoute({
       path: '/tab-player/:id',
       component: () => import('./TabPlayerView.vue'),
-      props: { ctx, display, layout },
+      props: { ctx, display, layout, mixer },
     });
   },
 };

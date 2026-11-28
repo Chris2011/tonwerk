@@ -34,3 +34,30 @@ test('a song the player cannot show yet says so', async ({ page }) => {
   await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
   await expect(page.getByTestId('tab-player-error')).toContainText('cannot show "riff.mid" yet');
 });
+
+test('pro mode lists the tracks: hiding one is kept per song, the last visible one stays', async ({ page }) => {
+  await addSongs(page, ['test/fixtures/alphatex/band.atex']);
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await expect(page.getByTestId('track-list')).toHaveCount(0);
+  await page.getByTestId('mode-pro').click();
+
+  const tracks = page.getByTestId('track-list').getByRole('listitem');
+  await expect(tracks).toHaveCount(2);
+  await expect(tracks.first()).toContainText('Lead');
+  await expect(tracks.first()).toContainText('Guitar');
+  await expect(tracks.last()).toContainText('Bass');
+  const sheet = page.getByTestId('tab-player-sheet');
+  await expect(sheet).toContainText('Low');
+
+  await page.getByRole('button', { name: 'Hide Low' }).click();
+  await expect(page.getByRole('button', { name: 'Hide Low' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(sheet).not.toContainText('Low');
+  await page.getByRole('button', { name: 'Hide Lead' }).click();
+  await expect(page.getByTestId('toast').first()).toContainText('One track must stay visible');
+  await page.getByRole('button', { name: 'Mute Lead' }).click();
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Hide Low' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Mute Lead' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Hide Lead' })).toHaveAttribute('aria-pressed', 'false');
+});

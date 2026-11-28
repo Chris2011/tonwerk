@@ -1,37 +1,49 @@
 <script setup lang="ts">
-import type { AlphaTabApi } from '@coderline/alphatab';
+import type { AlphaTabApi, model } from '@coderline/alphatab';
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch, type ShallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { AppError, type PluginContext } from '@/plugin-api';
+import { AppError, gmFamily, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl } from '@/shared/ui';
 import { DISPLAYS, LAYOUTS, type Display, type Layout } from './playerSettings';
+import type { TrackMixer, TrackState } from './trackMixer';
+import TrackList, { type TrackRow } from './TrackList.vue';
 
 /**
  * One song from the library, rendered and played by alphaTab. Simple mode: tab and the big play button; pro mode
- * adds notation (or both) and the endless layout. A tap on a bar moves the cursor there (alphaTab's interaction).
+ * adds notation (or both), the endless layout and the track list. A tap on a bar moves the cursor there (alphaTab's
+ * interaction). The track settings come from the mixer and are mirrored to alphaTab whenever they change.
  */
-const { ctx, display, layout } = defineProps<{ ctx: PluginContext; display: ShallowRef<Display>; layout: ShallowRef<Layout> }>();
+const { ctx, display, layout, mixer } = defineProps<{
+  ctx: PluginContext;
+  display: ShallowRef<Display>;
+  layout: ShallowRef<Layout>;
+  mixer: TrackMixer;
+}>();
 const { t } = useI18n();
 const route = useRoute();
 const library = ctx.services.get('library');
 const settings = ctx.services.get('settings');
 const pro = computed(() => settings.mode() === 'pro');
 
-const song = computed(() => library.songs().find((s) => s.id === route.params.id));
+const songId = computed(() => String(route.params.id));
+const song = computed(() => library.songs().find((s) => s.id === songId.value));
 const error = shallowRef<AppError>();
 const ready = shallowRef(false);
 const playing = shallowRef(false);
 const sheet = useTemplateRef<HTMLElement>('sheet');
 let api: AlphaTabApi | undefined;
 let alphaTab: typeof import('@coderline/alphatab') | undefined;
+const score = shallowRef<model.Score>();
+const states = computed(() => mixer.tracks(songId.value) ?? []);
+const visible = computed(() => (score.value?.tracks ?? []).filter((_, i) => !states.value[i]?.hidden));
 
-/** Whether the shown track has strings; tab of a flute or a drum kit would be empty, so it shows notation then. */
-const stringed = shallowRef(true);
+/** Whether every shown track has strings; tab of a flute or a drum kit would be empty, so alphaTab picks per track then. */
+const stringed = computed(() => visible.value.every((track) => track.staves.some((staff) => staff.isStringed)));
 /** Simple mode always shows tab, the page layout. */
 const profile = computed(() => {
   const shown = pro.value ? display.value : 'tab';
-  return shown === 'tab' && !stringed.value ? DISPLAYS.notes : DISPLAYS[shown];
+  return shown === 'tab' && !stringed.value ? 'Default' : DISPLAYS[shown];
 });
 const layoutMode = computed(() => LAYOUTS[pro.value ? layout.value : 'page']);
 
@@ -40,13 +52,14 @@ async function load(): Promise<void> {
   if (!file) {
     throw new AppError('library.missing', 'The song is not in the library');
   }
-  const score = await ctx.services
+  const read = await ctx.services
     .get('alphaTab')
     .readScore(file)
     .catch(() => {
       throw new AppError('tab-player.unreadable', `alphaTab cannot read "${file.name}"`, { name: file.name });
     });
-  stringed.value = score.tracks[0]?.staves.some((staff) => staff.isStringed) ?? true;
+  await mixer.load(songId.value, read.tracks.length);
+  score.value = read;
   alphaTab = await import('@coderline/alphatab');
   const base = import.meta.env.BASE_URL;
   api = new alphaTab.AlphaTabApi(sheet.value!, {
@@ -66,10 +79,52 @@ async function load(): Promise<void> {
       enableUserInteraction: true,
     },
   });
-  api.playerReady.on(() => (ready.value = true));
+  api.playerReady.on(() => {
+    ready.value = true;
+    applyMix();
+  });
   const { Playing } = alphaTab.synth.PlayerState;
   api.playerStateChanged.on((e) => (playing.value = e.state === Playing));
-  api.renderScore(score);
+  rendered = visibleKey.value;
+  api.renderScore(
+    read,
+    visible.value.map((track) => track.index),
+  );
+}
+
+/** Which tracks alphaTab shows now, so it renders again only when that changes (not for mute or volume). */
+let rendered = '';
+const visibleKey = computed(() => visible.value.map((track) => track.index).join());
+function applyMix(): void {
+  const tracks = score.value?.tracks;
+  if (!api || !tracks) {
+    return;
+  }
+  if (rendered !== visibleKey.value) {
+    rendered = visibleKey.value;
+    api.renderTracks(visible.value);
+  }
+  states.value.forEach((state, i) => {
+    const track = [tracks[i]!];
+    api!.changeTrackMute(track, state.muted);
+    api!.changeTrackSolo(track, state.solo);
+    api!.changeTrackVolume(track, state.volume);
+  });
+}
+watch(states, applyMix);
+
+const rows = computed<TrackRow[]>(() =>
+  (score.value?.tracks ?? []).map((track, i) => ({
+    name: track.name.replace(/\s+/g, ' ').trim(),
+    family: track.staves.some((staff) => staff.isPercussion) ? 'drums' : gmFamily(track.playbackInfo.program),
+    state: states.value[i]!,
+  })),
+);
+async function change(track: number, patch: Partial<TrackState>): Promise<void> {
+  const result = await ctx.commands.execute('tab-player.setTrack', { song: songId.value, track, change: patch });
+  if (!result.ok) {
+    ctx.ui.toast({ kind: 'error', text: `errors.${result.error.code}`, params: result.error.params });
+  }
 }
 onMounted(() =>
   load().catch(
@@ -127,6 +182,7 @@ const layoutOptions = computed(() =>
           />
         </template>
       </div>
+      <TrackList v-if="pro && rows.length" :tracks="rows" class="mb-4" @change="change" />
       <!-- alphaTab draws black on paper, in both themes, like a printed sheet. -->
       <div class="overflow-x-auto rounded-box bg-white text-black">
         <div ref="sheet" class="min-h-64" data-testid="tab-player-sheet" />

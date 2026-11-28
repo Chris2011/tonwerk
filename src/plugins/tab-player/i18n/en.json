@@ -16,11 +16,21 @@
       "label": "Layout",
       "page": "Page",
       "endless": "Endless"
+    },
+    "setTrack": "Set a track",
+    "tracks": {
+      "label": "Tracks",
+      "hide": "Hide {name}",
+      "mute": "Mute {name}",
+      "solo": "Solo {name}",
+      "volume": "Volume of {name}"
     }
   },
   "errors": {
     "tab-player": {
-      "unreadable": "The player cannot show \"{name}\" yet."
+      "unreadable": "The player cannot show \"{name}\" yet.",
+      "noTrack": "No such track in this song.",
+      "lastTrack": "One track must stay visible."
     }
   }
 }
