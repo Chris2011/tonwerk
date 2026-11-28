@@ -10,3 +10,6 @@ version, fixes and translations the patch version.
 - Short lessons with your real instrument: points, a daily streak, and what you got wrong comes back.
 - Exercise types: choice, recognise a note, play a note (microphone, MIDI, screen keyboard), listen, rhythm.
 - Points, a daily streak, mistakes come back later; paths come from other plugins.
+- `learnPath.registerCurriculum` for packages: an instrument's curriculum as data – skills (read notes, play notes,
+  hear direction, intervals, chords and progressions, rhythm, scales, sight-reading) with levels from beginner to
+  advanced – the base of generated training units.

@@ -21,6 +21,19 @@
     },
     "higher": "Welche Saite klang höher?",
     "first": "Die erste",
-    "second": "Die zweite"
+    "second": "Die zweite",
+    "curriculum": {
+      "title": "Gitarren-Training",
+      "skills": {
+        "openStrings": "Die leeren Saiten",
+        "fretboard": "Töne auf dem Griffbrett",
+        "readNotes": "Noten lesen",
+        "hearDirection": "Höher oder tiefer",
+        "hearChords": "Akkorde hören",
+        "rhythm": "Rhythmus",
+        "scales": "Tonleitern",
+        "hearProgressions": "Akkordfolgen hören"
+      }
+    }
   }
 }

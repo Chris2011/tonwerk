@@ -14,6 +14,21 @@
     "second": "The second",
     "songs": {
       "ode": "Ode to Joy (Beethoven)"
+    },
+    "curriculum": {
+      "title": "Piano training",
+      "skills": {
+        "readTreble": "Reading notes – treble clef",
+        "readBass": "Reading notes – bass clef",
+        "playNotes": "Playing notes",
+        "hearDirection": "Higher or lower",
+        "hearChords": "Hearing chords",
+        "hearIntervals": "Hearing intervals",
+        "rhythm": "Rhythm",
+        "scales": "Scales",
+        "sightReading": "Sight-reading",
+        "hearProgressions": "Hearing chord progressions"
+      }
     }
   }
 }

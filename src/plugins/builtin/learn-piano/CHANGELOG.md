@@ -8,3 +8,6 @@ version, fixes and translations the patch version.
 ### Added
 
 - Learning path for keyboard and piano: reading notes in the treble clef, from C to G, then a first song.
+- The piano curriculum (`curriculum.json`): ten skills from beginner (C–G in the treble clef, higher or lower, major
+  or minor, quarter notes) to advanced (key signatures, seventh chords and inversions, sixteenths and syncopation,
+  sight-reading in keys, progressions by ear).

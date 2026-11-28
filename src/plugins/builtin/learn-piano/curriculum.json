@@ -1,0 +1,114 @@
+{
+  "id": "learn-piano.curriculum",
+  "instrument": "piano",
+  "title": "learn-piano.curriculum.title",
+  "skills": [
+    {
+      "id": "read-treble",
+      "title": "learn-piano.curriculum.skills.readTreble",
+      "kind": "read-notes",
+      "levels": [
+        { "stage": "beginner", "clef": "treble", "from": "C4", "to": "G4", "accidentals": false },
+        { "stage": "beginner", "clef": "treble", "from": "C4", "to": "C5", "accidentals": false },
+        { "stage": "intermediate", "clef": "treble", "from": "A3", "to": "C6", "accidentals": false },
+        { "stage": "intermediate", "clef": "treble", "from": "A3", "to": "C6", "accidentals": true },
+        { "stage": "advanced", "clef": "treble", "from": "A3", "to": "C6", "accidentals": true, "keys": ["G", "D", "A", "F", "Bb", "Eb"] }
+      ]
+    },
+    {
+      "id": "read-bass",
+      "title": "learn-piano.curriculum.skills.readBass",
+      "kind": "read-notes",
+      "levels": [
+        { "stage": "intermediate", "clef": "bass", "from": "C3", "to": "G3", "accidentals": false },
+        { "stage": "intermediate", "clef": "bass", "from": "E2", "to": "C4", "accidentals": false },
+        { "stage": "advanced", "clef": "bass", "from": "C2", "to": "E4", "accidentals": true, "keys": ["G", "D", "F", "Bb"] }
+      ]
+    },
+    {
+      "id": "play-notes",
+      "title": "learn-piano.curriculum.skills.playNotes",
+      "kind": "play-notes",
+      "levels": [
+        { "stage": "beginner", "clef": "treble", "from": "C4", "to": "G4", "accidentals": false },
+        { "stage": "intermediate", "clef": "treble", "from": "C4", "to": "C5", "accidentals": true },
+        { "stage": "advanced", "clef": "treble", "from": "C3", "to": "C6", "accidentals": true, "keys": ["G", "D", "F", "Bb"] }
+      ]
+    },
+    {
+      "id": "hear-direction",
+      "title": "learn-piano.curriculum.skills.hearDirection",
+      "kind": "hear-direction",
+      "levels": [
+        { "stage": "beginner", "smallest": 5, "biggest": 12 },
+        { "stage": "beginner", "smallest": 2, "biggest": 7 },
+        { "stage": "intermediate", "smallest": 1, "biggest": 3 }
+      ]
+    },
+    {
+      "id": "hear-chords",
+      "title": "learn-piano.curriculum.skills.hearChords",
+      "kind": "hear-chords",
+      "levels": [
+        { "stage": "beginner", "qualities": ["major", "minor"], "inversions": false },
+        { "stage": "intermediate", "qualities": ["major", "minor", "diminished", "augmented"], "inversions": false },
+        { "stage": "advanced", "qualities": ["major7", "minor7", "dominant7", "half-diminished7"], "inversions": false },
+        { "stage": "advanced", "qualities": ["major", "minor", "dominant7"], "inversions": true }
+      ]
+    },
+    {
+      "id": "hear-intervals",
+      "title": "learn-piano.curriculum.skills.hearIntervals",
+      "kind": "hear-intervals",
+      "levels": [
+        { "stage": "intermediate", "intervals": [2, 4, 7, 12], "harmonic": false },
+        { "stage": "intermediate", "intervals": [1, 2, 3, 4, 5, 7, 8, 9, 12], "harmonic": false },
+        { "stage": "advanced", "intervals": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "harmonic": true }
+      ]
+    },
+    {
+      "id": "rhythm",
+      "title": "learn-piano.curriculum.skills.rhythm",
+      "kind": "rhythm",
+      "levels": [
+        { "stage": "beginner", "values": ["half", "quarter"], "syncopation": false, "bars": 1 },
+        { "stage": "intermediate", "values": ["half", "quarter", "eighth"], "syncopation": false, "bars": 2 },
+        { "stage": "advanced", "values": ["quarter", "eighth", "sixteenth", "dotted-eighth"], "syncopation": true, "bars": 2 }
+      ]
+    },
+    {
+      "id": "scales",
+      "title": "learn-piano.curriculum.skills.scales",
+      "kind": "scales",
+      "levels": [
+        { "stage": "intermediate", "scales": ["C major", "G major", "F major"], "octaves": 1 },
+        { "stage": "advanced", "scales": ["D major", "Bb major", "A minor", "E minor", "D minor"], "octaves": 2 }
+      ]
+    },
+    {
+      "id": "sight-reading",
+      "title": "learn-piano.curriculum.skills.sightReading",
+      "kind": "sight-reading",
+      "levels": [
+        { "stage": "intermediate", "keys": ["C"], "from": "C4", "to": "C5", "bars": 2 },
+        { "stage": "advanced", "keys": ["G", "F", "D", "Bb"], "from": "A3", "to": "E5", "bars": 4 }
+      ]
+    },
+    {
+      "id": "hear-progressions",
+      "title": "learn-piano.curriculum.skills.hearProgressions",
+      "kind": "hear-progressions",
+      "levels": [
+        {
+          "stage": "advanced",
+          "progressions": [
+            ["I", "IV", "V", "I"],
+            ["I", "V", "vi", "IV"],
+            ["ii", "V", "I"],
+            ["I", "vi", "IV", "V"]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -922,7 +922,7 @@ enough plugins.
 ### Later: procedural lessons (endless learning)
 Asked for by the maintainer, after P3: lessons generated from rules instead of written by hand, from beginner to
 advanced, adapting to the player – so there is always a next unit. Hand-written units stay as the red thread.
-- [ ] Curriculum as data per instrument: skills with levels – beginner (C–G treble, open strings, higher/lower,
+- [x] Curriculum as data per instrument: skills with levels – beginner (C–G treble, open strings, higher/lower,
   quarter notes, major/minor by ear), intermediate (whole staff with ledger lines, bass clef, ♯/♭, scales, triads,
   intervals up to the octave, eighth notes, guitar up to fret 5), advanced (key signatures, seventh chords and
   inversions, syncopation and sixteenths, sight-reading in keys, progressions by ear, higher positions)
@@ -937,6 +937,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **Curriculum as data** (procedural lessons, step 1): `learn-path/curriculum.ts` – a curriculum per
+  instrument with skills of nine kinds (read notes, play notes, hear direction, intervals, chords, progressions,
+  rhythm, scales, sight-reading), each with levels tagged beginner / intermediate / advanced that hold what a
+  generator needs (range and clef, keys, frets, intervals, chord qualities, note values …; notes named as they
+  sound). `learnPath.registerCurriculum`; `learn-piano/curriculum.json` (10 skills) and `learn-guitar/curriculum.json`
+  (8 skills) after the stages listed below. `test/unit/curriculum.test.ts` checks them (notes exist, ranges climb,
+  frets reach the range, known qualities and note values, texts exist – it caught a deliberately wrong fret range).
+  Versions: nothing released yet, so learn-path, learn-piano and learn-guitar stay 1.0.0 (entries added). Nothing
+  visible yet – the skill titles join the glossary check when units show them.
 - 2026-11-28 – **Plugin versions, changelogs and a release after every push** (asked for by the maintainer: plugins
   get their own numbers, the structure as in the reference shape, a new version whenever main is green after a push,
   and nothing ever committed automatically). Built-in plugins moved to `src/plugins/builtin/<id>/` (all paths in code,

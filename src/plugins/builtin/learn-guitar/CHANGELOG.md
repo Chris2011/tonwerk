@@ -8,3 +8,5 @@ version, fixes and translations the patch version.
 ### Added
 
 - Learning path for guitar: the open strings and the first notes, played on your guitar and heard by the microphone.
+- The guitar curriculum (`curriculum.json`): eight skills from beginner (open strings, frets 0–3, major or minor) to
+  advanced (frets 5–12, key signatures, seventh chords, sixteenths, progressions by ear).

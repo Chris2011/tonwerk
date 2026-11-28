@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import curriculum from './curriculum.json';
 import path from './path.json';
 
 /**
@@ -21,6 +22,9 @@ export const learnGuitarPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
-    ctx.services.get('learnPath').registerPath(path);
+    const learnPath = ctx.services.get('learnPath');
+    learnPath.registerPath(path);
+    // what there is to learn, beginner to advanced – checked by test/unit/curriculum.test.ts
+    learnPath.registerCurriculum(curriculum as Parameters<typeof learnPath.registerCurriculum>[0]);
   },
 };

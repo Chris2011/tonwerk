@@ -21,6 +21,19 @@
     },
     "higher": "Which string sounded higher?",
     "first": "The first",
-    "second": "The second"
+    "second": "The second",
+    "curriculum": {
+      "title": "Guitar training",
+      "skills": {
+        "openStrings": "The open strings",
+        "fretboard": "Notes on the fretboard",
+        "readNotes": "Reading notes",
+        "hearDirection": "Higher or lower",
+        "hearChords": "Hearing chords",
+        "rhythm": "Rhythm",
+        "scales": "Scales",
+        "hearProgressions": "Hearing chord progressions"
+      }
+    }
   }
 }

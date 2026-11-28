@@ -14,6 +14,21 @@
     "second": "Der zweite",
     "songs": {
       "ode": "Ode an die Freude (Beethoven)"
+    },
+    "curriculum": {
+      "title": "Klavier-Training",
+      "skills": {
+        "readTreble": "Noten lesen – Violinschlüssel",
+        "readBass": "Noten lesen – Bassschlüssel",
+        "playNotes": "Noten spielen",
+        "hearDirection": "Höher oder tiefer",
+        "hearChords": "Akkorde hören",
+        "hearIntervals": "Intervalle hören",
+        "rhythm": "Rhythmus",
+        "scales": "Tonleitern",
+        "sightReading": "Vom Blatt spielen",
+        "hearProgressions": "Akkordfolgen hören"
+      }
     }
   }
 }
