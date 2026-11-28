@@ -816,7 +816,7 @@ Order: the engine and the data first, then the player, then the practice tools, 
 - [x] Track list: name, instrument, eye (hide), mute, solo, volume – through commands, kept per song
 - [x] Practice tools: tempo 25–150 % (without pitch change), loop by selecting bars (touch and mouse), count-in,
   "start slow, +5 % each pass"; metronome click optional
-- [ ] Plugin `fretboard` (Riffwerk): the notes sounding now on a guitar/bass fretboard under the player, in the
+- [x] Plugin `fretboard` (Riffwerk): the notes sounding now on a guitar/bass fretboard under the player, in the
   song's tuning; left-handed from the onboarding answer
 - [ ] PWA basics: `vite-plugin-pwa`, manifest and icons, offline app shell incl. SoundFont, fonts and samples,
   update prompt; Web Share Target for song files (iPad)
@@ -844,6 +844,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **Plugin `fretboard`** (Riffwerk): the notes sounding now on a neck under the player, in the song's
+  tuning, named (German H); open strings beside the nut; at least 12 frets, more when the song goes higher; mirrored
+  for left-handed players. New extension point `tabPlayer.registerPanel` (panels stay in view at the bottom; each gets
+  `now`: tuning, fret range, notes from alphaTab's `activeBeatsChanged` for the first shown stringed track) – the
+  player knows no panel. New service `onboarding.hand()`; without the onboarding plugin the neck is right-handed.
+  Not checked in the browser: the left-handed neck (unit test only).
 - 2026-11-28 – **Line and note names** (`tab-player`, asked for by the maintainer): the name of every line at the start
   of each system – notation from the clef (treble, bass, alto, tenor; none on drums), tab from the tuning – and,
   switchable in pro mode, the note of each fret number small and light beside it. Laid over the sheet at alphaTab's
