@@ -12,6 +12,7 @@ import PracticeBar from './PracticeBar.vue';
 import { usePractice } from './usePractice';
 import SheetLabels from './SheetLabels.vue';
 import { sheetLabels, type LookupLike, type SheetLabel } from './sheetLabels';
+import { fretRange, soundingNotes, type NowPlaying, type PlayerPanel } from './playerPanels';
 
 /**
  * One song from the library, rendered and played by alphaTab. Simple mode: tab and the big play button; pro mode
@@ -26,6 +27,7 @@ const { ctx, display, layout, mixer, lineNames, noteNames } = defineProps<{
   mixer: TrackMixer;
   lineNames: ShallowRef<boolean>;
   noteNames: ShallowRef<boolean>;
+  panels: readonly PlayerPanel[];
 }>();
 const { t } = useI18n();
 const route = useRoute();
@@ -54,6 +56,11 @@ const profile = computed(() => {
   return shown === 'tab' && !stringed.value ? 'Default' : DISPLAYS[shown];
 });
 const layoutMode = computed(() => LAYOUTS[pro.value ? layout.value : 'page']);
+
+/** The first shown stringed staff, for the panels (the fretboard …): its tuning, its fret range, its notes now. */
+const stringedStaff = computed(() => visible.value.flatMap((track) => track.staves).find((staff) => staff.isStringed));
+const now = shallowRef<NowPlaying>();
+watch(stringedStaff, (staff) => (now.value = staff && { tuning: staff.tuning, frets: fretRange(staff), notes: [] }), { immediate: true });
 
 /** Room between the bracket and the staff for the line names (alphaTab's default is 3). */
 const accoladePadding = () => (lineNames.value ? 16 : 3);
@@ -99,6 +106,11 @@ async function load(): Promise<void> {
   });
   practice.attach(api);
   api.postRenderFinished.on(placeLabels);
+  api.activeBeatsChanged.on(({ activeBeats }) => {
+    if (now.value && stringedStaff.value) {
+      now.value = { ...now.value, notes: soundingNotes(activeBeats, stringedStaff.value) };
+    }
+  });
   api.playerReady.on(() => {
     ready.value = true;
     applyMix();
@@ -214,6 +226,10 @@ const layoutOptions = computed(() =>
           <div ref="sheet" class="min-h-64" data-testid="tab-player-sheet" />
           <SheetLabels :labels="labels" />
         </div>
+      </div>
+      <!-- Panels of other plugins (the fretboard …) stay in view while the sheet scrolls. -->
+      <div v-if="now && panels.length" class="sticky bottom-0 z-10 space-y-2 bg-base-100 py-2" data-testid="player-panels">
+        <component :is="panel.component" v-for="panel in panels" :key="panel.id" v-bind="panel.props" :now="now" />
       </div>
     </template>
   </section>

@@ -2,7 +2,10 @@ import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { DISPLAYS, LAYOUTS, type Display, type Layout } from './playerSettings';
+import { createPanels, type TabPlayerService } from './playerPanels';
 import { createTrackMixer, type TrackState } from './trackMixer';
+
+export type { NowPlaying, PlayerPanel, SoundingNote, TabPlayerService } from './playerPanels';
 
 /**
  * The tab player (ADR-004): opens a song from the library and shows it with alphaTab – tab, notation or both,
@@ -29,6 +32,12 @@ export const tabPlayerPlugin: Plugin = {
     const noteNames = persisted(ctx.storage, 'noteNames', false);
 
     const mixer = createTrackMixer(ctx.storage);
+    const panels = createPanels();
+    const service: TabPlayerService = { registerPanel: panels.registerPanel };
+    ctx.services.provide('tabPlayer', service, {
+      // A plugin's panels are withdrawn with the plugin.
+      forPlugin: (_plugin, track) => ({ registerPanel: (panel) => track(panels.registerPanel(panel)) }),
+    });
     ctx.commands.register<{ song: string; track: number; change: Partial<TrackState> }, void>({
       id: 'tab-player.setTrack',
       title: 'tab-player.setTrack',
@@ -44,7 +53,7 @@ export const tabPlayerPlugin: Plugin = {
     ctx.ui.registerRoute({
       path: '/tab-player/:id',
       component: () => import('./TabPlayerView.vue'),
-      props: { ctx, display, layout, mixer, lineNames, noteNames },
+      props: { ctx, display, layout, mixer, lineNames, noteNames, panels: panels.panels },
     });
   },
 };
