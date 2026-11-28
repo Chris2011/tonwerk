@@ -26,9 +26,10 @@ Then open <http://localhost:5173>. `npm install` also activates the pre-commit h
 | `npm run format` / `npm run format:check` | oxfmt |
 | `npm run wiki:lint` | Checks the LLM wiki (links, files, index) |
 | `node scripts/build-app-icons.mjs` | Renders the app icons in `public/icons/` from `src/shell/logo.svg` (with Playwright's Chrome) – run it after changing the logo |
+| `npm run bump -- <name>=<level>` | Raises the versions of the app and of the plugins a change touches, with their changelogs (see Releases) |
 | `npm run screenshots` | Takes the pictures of the README and the plugin pages into `docs/screenshots/` (production build, light theme; `test/screenshots/`). Run it after visible changes |
 | `npm run storybook` / `npm run build-storybook` | Storybook of the `Tw*` UI library on port 6006 / static build in `storybook-static/` |
-| `node scripts/fetch-sound-samples.mjs` | Fetches the instrument samples of the `sounds` plugin again (`src/plugins/sounds/samples/`); then measure the string samples and update `OFFSETS` in `src/plugins/sounds/sampleSets.ts` – `test/e2e/soundSamples.spec.ts` tells you when it does not match |
+| `node scripts/fetch-sound-samples.mjs` | Fetches the instrument samples of the `sounds` plugin again (`src/plugins/builtin/sounds/samples/`); then measure the string samples and update `OFFSETS` in `src/plugins/builtin/sounds/sampleSets.ts` – `test/e2e/soundSamples.spec.ts` tells you when it does not match |
 | `node scripts/build-logo.mjs` | Regenerates the logo `src/shell/logo.svg` (header logo and favicon) |
 | `node scripts/make-format-fixtures.mjs` | Writes `test/fixtures/alphatex/riff.atex` in the other formats: Guitar Pro 7 and MIDI (alphaTab's exporters), Guitar Pro 6 `.gpx` and Guitar Pro 5 `.gp5` (own writers) – run it after changing the riff |
 
@@ -59,18 +60,21 @@ src/
 ├─ theory/         music theory as pure functions: notes, frequencies, cents, tunings (service `theory`)
 ├─ shared/         generic code only: errors, events, contributions, i18n/, storage/db.ts, ui/ (Tw* library)
 ├─ plugin-api.ts   the public plugin API – the only app module plugins import
-├─ plugins/<id>/   built-in plugins, one folder each; a README.md for users where the plugin shows something
+├─ plugins/index.ts  the list of built-in plugins, in activation order
+├─ plugins/builtin/<id>/  built-in plugins, one folder each: index.ts (manifest with its version), i18n/,
+│                   CHANGELOG.md, and a README.md for users where the plugin shows something
 └─ main.ts
 test/unit/         Vitest
 test/fixtures/     generated test signals (sine, plucked string, noise); self-made song files per format
 .storybook/        Storybook config; stories live next to their component (`src/shared/ui/*.stories.ts`)
 test/e2e/          Playwright
+plugins/<id>/      plugin packages of their own (later, see plugins/README.md)
 test/screenshots/  Playwright run that takes the pictures in docs/screenshots/ (npm run screenshots)
 docs/adr/          architecture decisions
 docs/llm-wiki/     code rules (for people and AI agents)
 scripts/           build-logo.mjs, build-app-icons.mjs, fetch-sound-samples.mjs, make-format-fixtures.mjs
 docs/wiki/         user documentation: credits-and-legal.md
-docs/screenshots/  pictures for README.md and the plugin pages (src/plugins/<id>/README.md)
+docs/screenshots/  pictures for README.md and the plugin pages (src/plugins/builtin/<id>/README.md)
 ```
 
 Core and plugins: the core provides infrastructure and services; every feature a user sees and could do
@@ -100,7 +104,7 @@ Guard tests enforce several of these: `test/unit/boundaries.test.ts`, `test/unit
 
 ## Writing a plugin
 
-Copy `src/plugins/example/`, then:
+Copy `src/plugins/builtin/example/`, then:
 
 ```ts
 import { API_VERSION, type Plugin } from '@/plugin-api';
@@ -146,18 +150,30 @@ Check UI changes in the browser at desktop width and at 375 px. Update the statu
 
 ## Releases
 
-Releases are made by GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)), never by
-hand:
+Every push to `main` whose checks are green becomes a release – made by GitHub Actions
+([`.github/workflows/release.yml`](.github/workflows/release.yml)), which never commits anything. The versions are
+raised in each change, in the working tree, before it is committed:
 
-1. Set the new version in `package.json` (`npm version <x.y.z> --no-git-tag-version`).
-2. In [`CHANGELOG.md`](CHANGELOG.md) turn `## [Unreleased]` into `## [<x.y.z>] – <YYYY-MM-DD>` and start a new
-   empty "Unreleased" above it.
-3. Commit and push to `main`.
+```bash
+npm run bump -- tab-player=minor fretboard=patch   # plugins that changed (the app follows with the highest level)
+npm run bump -- app=patch                          # a change outside the plugins
+```
 
-The workflow sees the dated section and the missing tag `v<x.y.z>`, runs all checks, puts the web build as a zip into
-a draft release, deploys the web app to GitHub Pages and publishes the release – that creates the tag. A version with
-a suffix (`1.0.0-rc.1`) becomes a pre-release. Without a dated section for the version in `package.json` a push to
-`main` releases nothing.
+- **Levels:** new features `minor`, fixes and translations of a few texts `patch`, breaking changes `major`.
+- **Versions add up until they are released:** the base is the newest tag `v<x.y.z>` – several changes before a push
+  make one version, a `minor` after a `patch` raises it to the minor one.
+- **What the script edits:** `package.json` and `package-lock.json`, the plugin's manifest version
+  (`src/plugins/builtin/<id>/index.ts`), the newest section of its `CHANGELOG.md` and of the root
+  [`CHANGELOG.md`](CHANGELOG.md) – with a row in the version table and a column in the plugin table. Write the entries
+  (what changed, for users) yourself, and the plugin's new version in brackets at the root entry, e.g. _(Tab player
+  1.1.0)_.
+- **After a release** the next `npm run bump` writes the release date into the released headings (app and plugins,
+  `– <date> · Tonwerk <version>`) and opens the next version.
+- `test/unit/versions.test.ts` checks that package.json, the manifests and the changelogs agree.
+
+After the push, CI runs; when it is green, the release workflow sees the version without a tag, puts the web build
+as a zip into a draft release with the version's changelog section as notes, deploys the web app to GitHub Pages and
+publishes the release – that creates the tag. A version with a suffix (`1.0.0-rc.1`) becomes a pre-release.
 
 GitHub Pages once: Settings › Pages › Source "GitHub Actions", and the repository variable `DEPLOY_PAGES` = `true`
 (Settings › Secrets and variables › Actions › Variables). The app then runs under `/<repository>/`; `BASE_PATH`

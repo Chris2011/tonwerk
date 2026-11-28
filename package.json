@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "bump": "node scripts/bump.mjs",
     "screenshots": "playwright test --config playwright.screenshots.config.ts",
     "prepare": "husky",
     "wiki:lint": "node .claude/skills/llm-wiki/lint.mjs",

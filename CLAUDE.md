@@ -9,10 +9,11 @@ Code rules (clean code, KISS, DRY, YAGNI, SOLID, Vue, UI, accessibility, testing
 1. Take the first open task of the current phase in the "Status" section of the master plan.
    Think it through first and say it in a few lines: goal, options, decision, why.
 2. Implement it in small steps; after each step propose a commit (one-line Conventional Commits message, no trailers, plus files). Never commit yourself – the maintainer commits. These must be green: `npm run lint`, `npm run format:check`, `npm run build`, `npm run test`, `npm run test:e2e`, `npm run wiki:lint`. Check the UI in the browser (desktop + 375 px).
-3. Tick the status and add a log line (date, what, notes). Learned a new rule → wiki page + `docs/llm-wiki/log.md`.
+3. Raise the versions of the change with `npm run bump -- <plugin id or app>=<major|minor|patch>` and write its entries in the plugin's `CHANGELOG.md` and the root `CHANGELOG.md` (CONTRIBUTING.md › Releases); the commit that holds the change holds the versions and the MASTERPLAN update too.
+4. Tick the status and add a log line (date, what, notes). Learned a new rule → wiki page + `docs/llm-wiki/log.md`.
 
 ## Fixed rules
-- Keep the core small: visible features are plugins in `src/plugins/<id>/` (master plan 5.1/5.2). Every home tile comes from a plugin.
+- Keep the core small: visible features are plugins in `src/plugins/builtin/<id>/` (master plan 5.1/5.2). Every home tile comes from a plugin.
 - Package by feature, not by layer (ADR-002): everything of a feature (view, components, composables, store, commands, repository) in one folder in `src/`. Generic code without a feature in `src/shared/`, which imports no feature. No `components/`, `composables/`, `views/`, `utils/` or `core/` folders (test `test/unit/boundaries.test.ts`).
 - Separation of concerns, always: one concern per file/function/component, and code lives with the concern it serves. `src/app/startApp.ts` only wires; each feature sets itself up (`startSettings`, `startProject`, `startPlugins`) and registers its own commands. See `docs/llm-wiki/principles.md`.
 - Change the project only through commands (undo).
@@ -23,7 +24,7 @@ Code rules (clean code, KISS, DRY, YAGNI, SOLID, Vue, UI, accessibility, testing
 - Licences and credits: `LICENSE` (Apache-2.0) and `NOTICE` (bundled assets with their licence, runtime libraries), credits and legal notice in `docs/wiki/credits-and-legal.md`. A plugin that bundles a library gets its own hand-written `THIRD-PARTY-NOTICES.md`, copied into its build. New runtime library or bundled asset → update `NOTICE` and the credits. No code from GPL/AGPL projects.
 - Architecture decisions as short ADRs in `docs/adr/`.
 - Microphone always with `echoCancellation`, `noiseSuppression`, `autoGainControl` = `false`.
-- New plugins follow the template `src/plugins/example/` and are registered in `src/plugins/index.ts`.
+- New plugins follow the template `src/plugins/builtin/example/` (with a `CHANGELOG.md`, version 1.0.0) and are registered in `src/plugins/index.ts`. Plugin packages of their own go to `plugins/<id>/` (see `plugins/README.md`).
 - Errors are values: commands throw `AppError` with a code; the user text lives under `errors.<code>` in `src/shared/i18n/en.json`.
 - UI only from `src/shared/ui/` (`Tw*`) and daisyUI theme colours, no hex colours in components. Outside `src/shared/ui/` no raw `<button>`/`<input>` and no daisyUI classes (test `test/unit/uiLibrary.test.ts`). Small components, one job per component.
 - The UI changes app state only through commands (`run(...)`), never directly in a store.

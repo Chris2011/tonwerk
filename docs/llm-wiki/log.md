@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-28: Project conventions: versions and changelogs per change (`npm run bump`), plugins in `src/plugins/builtin/<id>/` with their own versions – asked for by the maintainer; workflows never commit.
 - 2026-11-27: Plugins and commands: file formats register with the `formats` service; results are checked.
 - 2026-11-26: UI: tooltips teleported to `body` (cards clip); meaningful colours not hidden by `disabled`.
 - 2026-11-26: UI: no `<figure>` inside cards (daisyUI makes it a centred flex box).
@@ -77,7 +78,7 @@ Newest first. One line per change: date, what, why.
 
 - 2026-11-19: UI and styling: pointer cursor rule, logo generated from Fredoka (`scripts/build-logo.mjs`; opentype.js gives NaN coordinates when paths are built with an offset, so the script translates instead). Plugins and commands: settings sections need `defineAsyncComponent`. Project conventions: `languages` plugin is live, translation keys checked by a test – user missed the language switch, the hand cursor and a nicer logo.
 
-- 2026-11-15: Project conventions: all Markdown files are English; plugins and commands: every home tile from a plugin (`glossary`, placeholders in `src/plugins/planned/`), core vs. community plugins – after the user asked for it.
+- 2026-11-15: Project conventions: all Markdown files are English; plugins and commands: every home tile from a plugin (`glossary`, placeholders in `src/plugins/builtin/planned/`), core vs. community plugins – after the user asked for it.
 
 - 2026-11-15: UI and styling: `TwCardButton` takes icon, title, description, meta, accent and muted as props instead of a slot; domain text stays in the app component – user pointed out that a card button should not receive free content.
 

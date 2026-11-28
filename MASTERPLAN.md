@@ -47,7 +47,7 @@ packages. Built in P1 together with the first Riffwerk plugin (`tuner`).
 - **Core plugins** ship with Tonwerk (`builtin: true` in the manifest, badge "Core plugin").
 - **Community plugins** come from others (later through a plugin portal, badge "Community plugin").
 - **Every tile on the home page comes from a plugin.** Features that are planned but not built yet
-  are placeholder core plugins with the final plugin id (`src/plugins/planned/`), so they appear on
+  are placeholder core plugins with the final plugin id (`src/plugins/builtin/planned/`), so they appear on
   the plugins page and can be switched off. The glossary is its own core plugin with a page and a tile.
 
 ## 2. Role models and what we take from them
@@ -224,7 +224,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 |
 | `source-*` | Source plugins for freely licensed song libraries | P8+ |
 
-Until a feature ships, `src/plugins/planned/` registers a placeholder core plugin with the same id
+Until a feature ships, `src/plugins/builtin/planned/` registers a placeholder core plugin with the same id
 (currently `learn-path`, `tab-player`, `chord-sheets`, `play-along`, `studio`).
 
 ### 5.3 Plugin API
@@ -274,7 +274,7 @@ export interface Importer {
 Rules:
 - Plugins change the project **only through commands** (so undo works automatically).
 - A plugin error disables only that plugin and shows a toast – the app keeps running.
-- Core plugins live in `src/plugins/<id>/`; community plugins later as ES modules (URL/file) and
+- Core plugins live in `src/plugins/builtin/<id>/`; community plugins later as ES modules (URL/file) and
   through a plugin portal (a community catalogue of plugins).
 - DSP effects as an AudioWorklet processor + a parameter description (name, range, unit, default);
   the UI for the knobs is generated automatically.
@@ -715,12 +715,17 @@ repository's secrets only.
 - **CI** (`.github/workflows/ci.yml`) on every push and pull request: lint, format, types, unit tests, web build,
   wiki lint and the Playwright tests (Chrome); later one job per external plugin package and a check of the community
   plugin list. Catches what the pre-commit hook does not (older files, commits with `--no-verify`).
-- **App release** (`release.yml`) runs on every push to `main` and releases the version in `package.json` when there
-  is no tag `v<version>` yet. A release is: raise the version, add its section to `CHANGELOG.md`, push – no tag by
-  hand. Steps: check the version → release notes from the changelog section (missing section = stop) → checks and
-  web build → draft release with the web build as a zip → (P12) Tauri installers for Windows (MSI, NSIS), macOS
-  (.dmg, universal, signed and notarised) and Linux (.deb, .rpm, AppImage) into the same draft, plus the updater
-  files → publish (this creates the tag). Versions with a suffix (`1.0.0-rc.1`) become pre-releases.
+- **App release** (`release.yml`) after every push to `main` whose CI is green: it releases the version in
+  `package.json` when there is no tag `v<version>` yet. Versions are raised in each change, in the working tree, with
+  `npm run bump -- <plugin id or app>=<level>` (app, touched plugins, their changelogs) – no workflow ever commits.
+  Steps: check the version → release notes from the version's changelog section → web build → draft release with the
+  web build as a zip → (P12) Tauri installers for Windows (MSI, NSIS), macOS (.dmg, universal, signed and notarised)
+  and Linux (.deb, .rpm, AppImage) plus the updater files → publish (this creates the tag). The next `npm run bump`
+  writes the release date into the released headings. Versions with a suffix (`1.0.0-rc.1`) become pre-releases.
+- **Plugin versions:** every built-in plugin (`src/plugins/builtin/<id>/`) has its own semantic version in its manifest
+  and its own `CHANGELOG.md` (`## [x.y.z] – <date> · Tonwerk a.b.c`); it rises only when the plugin changes. The root
+  `CHANGELOG.md` holds the version table (one sentence per version) and the plugin table (plugin versions per app
+  version, bold = new). Plugin packages of their own live in `plugins/<id>/` (see `plugins/README.md`).
 - **The web app online:** the release also deploys the web build (the PWA, 7.11) to GitHub Pages, so Tonwerk can be
   opened and installed without building it. Optionally a small container image (static files behind nginx) on GHCR
   for self-hosting.
@@ -734,8 +739,9 @@ repository's secrets only.
   claim), and a small portal site with a card per plugin (name, description, screenshot from its `README.md`,
   package, version, install link that opens Tonwerk). Plugins install from the catalog or from a zip; the SHA-256 is
   checked before anything runs.
-- **Changelog and versions:** `CHANGELOG.md` (Keep a Changelog, semantic versions) for the app and for each plugin
-  package; the MASTERPLAN log stays the developer diary.
+- **Changelog and versions:** `CHANGELOG.md` (Keep a Changelog, semantic versions) for the app and for each plugin;
+  `test/unit/versions.test.ts` keeps them in step with `package.json` and the manifests. The MASTERPLAN log stays the
+  developer diary.
 
 ## 8. Phases and milestones
 
@@ -784,7 +790,7 @@ something visible and useful early.
 - The audio thread (worklet) does not allocate per block.
 - Performance budget: home page < 1 s, first tone in the tuner < 300 ms after permission, 60 fps in
   the tab player on an iPad (9th gen.).
-- All visible texts through i18n, source language English (`src/shared/i18n/en.json`, `src/plugins/<id>/i18n/en.json`).
+- All visible texts through i18n, source language English (`src/shared/i18n/en.json`, `src/plugins/builtin/<id>/i18n/en.json`).
 - Code rules (clean code, KISS, DRY, YAGNI, SOLID, Vue, UI, accessibility, testing) are in
   `docs/llm-wiki/` and are enforced by tests where possible.
 - Commit style: Conventional Commits.
@@ -826,7 +832,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] `input/`: devices, permissions, raw signal without filters, level meter
 - [x] `analysis/`: pitch worklet (YIN/MPM) + smoothing
 - [x] `theory/`: notes, frequencies, tunings
-- [x] Plugin `tuner` (replaces its placeholder in `src/plugins/planned/`): auto/manual, tunings, concert pitch, needle, reference tone
+- [x] Plugin `tuner` (replaces its placeholder in `src/plugins/builtin/planned/`): auto/manual, tunings, concert pitch, needle, reference tone
 - [x] Tuner round 2: 14 instruments, Hz under the note, labelled scale (labels switchable), running line, arrow with "tune up/down"
 - [x] Fixture tests: generated sines and plucked strings ±1 cent; harness for real recordings
   (`test/fixtures/recordings/<what>_<note>_<cents>.wav`, `test/unit/recordings.test.ts`)
@@ -931,6 +937,17 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **Plugin versions, changelogs and a release after every push** (asked for by the maintainer: plugins
+  get their own numbers, the structure as in the reference shape, a new version whenever main is green after a push,
+  and nothing ever committed automatically). Built-in plugins moved to `src/plugins/builtin/<id>/` (all paths in code,
+  tests, docs, CLAUDE.md, wiki), `plugins/` for later plugin packages with a README of their shape. Every plugin is
+  1.0.0 with its own `CHANGELOG.md`; the root changelog has the version table and the plugin table. `npm run bump --
+  <name>=<level>` raises app and plugin versions in the working tree – versions add up from the newest tag until the
+  next release, and after a release the next run dates the released headings (`scripts/bump.mjs`, tested on a small
+  git repository of its own); `test/unit/versions.test.ts` keeps package.json, manifests and changelogs in step. The
+  release workflow now runs after green CI on main (`workflow_run`, on the checked commit) and releases every version
+  without a tag. CLAUDE.md step 3: bump and changelog entries in every change. Note: with 0.1.0 untagged, the first
+  green push to main releases 0.1.0.
 - 2026-11-28 – **CHANGELOG and release workflow** (7.12): `CHANGELOG.md` (Keep a Changelog, everything so far under
   "Unreleased"); `.github/workflows/release.yml` on every push to `main`: releases only when the version in
   `package.json` has a dated changelog section and no tag yet – so nothing is released until the maintainer dates
@@ -1317,7 +1334,7 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   shows the hand cursor (base rule in `src/app/styles.css`).
 - 2026-11-15 – **Plugins and docs:** the `welcome` plugin was split up. Every home tile is now its own
   core plugin: `glossary` (terms, page `/glossary` with search, tile) and placeholder plugins in
-  `src/plugins/planned/` with the final ids (`tuner`, `learn-path`, `tab-player`, `chord-sheets`,
+  `src/plugins/builtin/planned/` with the final ids (`tuner`, `learn-path`, `tab-player`, `chord-sheets`,
   `play-along`, `studio`). The plugins page labels core and community plugins. New logo: a "T" whose
   bar is a note beam and whose stem ends in a note head (header + `public/icon.svg`). All Markdown files
   are now English. Before that on the same day: `TwCardButton` takes its content as props, VueUse
@@ -1332,7 +1349,7 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   `<dialog>` for the palette. **LLM wiki** `docs/llm-wiki/` + skill `llm-wiki` + `npm run wiki:lint`.
   Web dev skills installed and reviewed (vuejs-ai, vercel-labs, addyosmani).
 - 2026-11-14 – **English first:** the UI is English only. The German texts from P0 are drafts in
-  `src/plugins/languages/locales/` for the future `languages` plugin (not registered). Language picker
+  `src/plugins/builtin/languages/locales/` for the future `languages` plugin (not registered). Language picker
   removed from the settings. Plan extended with play-along for all instruments incl. karaoke (7.5)
   and the learning game `learn-path` (7.5b), both P5.
 - 2026-11-14 – **Plan extended:** notation editor visual + as text (TonScript, ABC, alphaTex, LilyPond
@@ -1341,7 +1358,7 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
 - 2026-11-14 – **Renamed:** the program is now called **Tonwerk** (music for all instruments).
   "Riffwerk" is the guitar package; the -werk family is in chapter 1. Folder is now `tonwerk/`.
 - 2026-11-14 – **P0 done.** Core + shell + plugins. Notes for later:
-  - Placeholder tiles for planned areas come from `src/plugins/planned/`. When a feature plugin ships,
+  - Placeholder tiles for planned areas come from `src/plugins/builtin/planned/`. When a feature plugin ships,
     delete its entry there and add the plugin folder with the same id.
   - New core services (audio, input, analysis …) become groups in `PluginContext`
     (`src/plugin-host/context.ts`); types plugins need are exported from `src/plugin-api.ts`.

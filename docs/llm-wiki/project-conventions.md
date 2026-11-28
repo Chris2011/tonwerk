@@ -1,7 +1,7 @@
 ---
 title: Project conventions
 sources: [CLAUDE.md, MASTERPLAN.md, src/main.ts, src/app/startApp.ts, src/plugins/index.ts, test/unit/boundaries.test.ts]
-updated: 2026-11-20
+updated: 2026-11-28
 ---
 
 # Project conventions
@@ -26,7 +26,7 @@ There are no `components/`, `composables/`, `views/`, `utils/` or `core/` folder
 | `src/glossary/` | Glossary registry and the `GlossaryTerm` component (the terms come from the `glossary` plugin) |
 | `src/shared/` | Generic code without feature knowledge: `errors`, `events`, `contributions`, `i18n/`, `storage/db.ts` (table definitions only), `ui/` (the `Tw*` library) |
 | `src/plugin-api.ts` | The public plugin API: re-exports only (`Plugin`, `PluginContext`, `API_VERSION`, `AppError`, types) |
-| `src/plugins/<id>/` | Built-in plugins, each a feature folder of its own |
+| `src/plugins/builtin/<id>/` | Built-in plugins, each a feature folder of its own |
 
 Rules:
 
@@ -34,7 +34,7 @@ Rules:
 - `src/shared/` holds only what has no feature of its own and is used by several features. It never imports a feature. When a "shared" type only one feature uses, move it into that feature.
 - The UI library `src/shared/ui/` imports nothing from the app, not even other shared code.
 - Features may import each other's public files (`@/settings/settingsStore`). Within a feature, import relatively (`./homeTiles`).
-- Features never import plugins. Plugins talk to the app only through `PluginContext`, imported from `@/plugin-api` (`src/plugin-api.ts`). Plugin views get the context as a prop (`props: { ctx }` in `registerRoute`, see `src/plugins/example/ExampleView.vue`), never `useServices()`.
+- Features never import plugins. Plugins talk to the app only through `PluginContext`, imported from `@/plugin-api` (`src/plugin-api.ts`). Plugin views get the context as a prop (`props: { ctx }` in `registerRoute`, see `src/plugins/builtin/example/ExampleView.vue`), never `useServices()`.
 - Feature code that the bootstrap imports must not import `src/app/startApp.ts`; use `src/app/services.ts`.
 
 `test/unit/boundaries.test.ts` enforces these import rules and that no layer folders come back.
@@ -54,8 +54,8 @@ Rules:
 
 ## Texts
 
-- English first. Every visible text is an i18n key in `src/shared/i18n/en.json` or `src/plugins/<id>/i18n/en.json`.
-- Translations sit next to their English source and each part registers its own: the core's `src/shared/i18n/de.json` (loaded in `src/shared/i18n/i18n.ts`), each plugin's `src/plugins/<id>/i18n/de.json` via `ctx.i18n.registerMessages('de', de)`. vue-i18n merges them; no file lists the plugins. The core plugin `languages` only offers and picks the language (`src/plugins/languages/index.ts`). When an English text is added or renamed, update the `de.json` next to it: `test/unit/translations.test.ts` finds every `i18n/en.json` by pattern and fails on missing or extra keys.
+- English first. Every visible text is an i18n key in `src/shared/i18n/en.json` or `src/plugins/builtin/<id>/i18n/en.json`.
+- Translations sit next to their English source and each part registers its own: the core's `src/shared/i18n/de.json` (loaded in `src/shared/i18n/i18n.ts`), each plugin's `src/plugins/builtin/<id>/i18n/de.json` via `ctx.i18n.registerMessages('de', de)`. vue-i18n merges them; no file lists the plugins. The core plugin `languages` only offers and picks the language (`src/plugins/builtin/languages/index.ts`). When an English text is added or renamed, update the `de.json` next to it: `test/unit/translations.test.ts` finds every `i18n/en.json` by pattern and fails on missing or extra keys.
 - Errors: throw `AppError` with a code; the message lives under `errors.<code>`.
 
 ## Before you finish
@@ -65,6 +65,15 @@ npm run lint && npm run format:check && npm run build && npm run test && npm run
 ```
 
 Then look at the change in the browser at desktop width and at 375 px. Update the status and log in `MASTERPLAN.md`.
+
+## Versions and changelogs
+
+- Every change raises versions with `npm run bump -- <plugin id or app>=<level>` – never by hand, never committed by a
+  workflow. New features `minor`, fixes and translations `patch`.
+- Built-in plugins live in `src/plugins/builtin/<id>/`, each with its manifest version and its own `CHANGELOG.md`;
+  the root `CHANGELOG.md` has the version table and the plugin table (versions per app version).
+- Entries are for users: what changed, in plain words; the root entry names the plugin's new version in brackets.
+- `test/unit/versions.test.ts` keeps package.json, manifests and changelogs in step.
 
 ## Pre-commit hook
 
