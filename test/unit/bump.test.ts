@@ -48,7 +48,8 @@ function repository() {
 
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-describe('npm run bump', () => {
+// Real git and node processes: slower than a unit test, more so with all test files at once.
+describe('npm run bump', { timeout: 30_000 }, () => {
   it('before the first release, versions stay where they are', () => {
     repository();
     bump('demo=minor');
