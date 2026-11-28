@@ -2,7 +2,20 @@ import { defineAsyncComponent } from 'vue';
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import type { Hand } from './answers';
 import { createOnboarding, loadProgress } from './onboarding';
+
+/** What other plugins may read from the answers: `ctx.services.get('onboarding')`. */
+export interface OnboardingService {
+  /** The playing hand (right unless the assistant was told otherwise), reactive. */
+  hand(): Hand;
+}
+
+declare module '@/plugin-api' {
+  interface ServiceMap {
+    onboarding: OnboardingService;
+  }
+}
 
 /**
  * First-run assistant (MASTERPLAN 7.2): asks what the user wants, sets the mode and the packages and leads
@@ -24,6 +37,7 @@ export const onboardingPlugin: Plugin = {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     const onboarding = createOnboarding(ctx, await loadProgress(ctx));
+    ctx.services.provide('onboarding', { hand: () => onboarding.answers.value.hand });
     ctx.ui.registerRoute({ path: '/onboarding', component: () => import('./OnboardingView.vue'), props: { onboarding } });
     ctx.commands.register({ id: 'onboarding.start', title: 'onboarding.start', category: 'help', run: () => onboarding.resume() });
     ctx.ui.registerHeaderItem({
