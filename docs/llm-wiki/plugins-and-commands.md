@@ -1,6 +1,6 @@
 ---
 title: Plugins and commands
-sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, src/plugins/example/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md, docs/adr/003-service-registry.md, src/plugin-host/serviceRegistry.ts, src/audio/startAudio.ts, src/input/startInput.ts, src/analysis/startAnalysis.ts, src/plugins/tuner/index.ts]
+sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, src/plugins/builtin/example/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md, docs/adr/003-service-registry.md, src/plugin-host/serviceRegistry.ts, src/audio/startAudio.ts, src/input/startInput.ts, src/analysis/startAnalysis.ts, src/plugins/builtin/tuner/index.ts]
 updated: 2026-11-21
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-21
 
 ## Start a plugin
 
-1. Copy `src/plugins/example/` to `src/plugins/<id>/`.
+1. Copy `src/plugins/builtin/example/` to `src/plugins/builtin/<id>/`.
 2. Import only from `@/plugin-api` (`Plugin`, `PluginContext`, `API_VERSION`, `AppError` …) and `@/shared/ui`. Set the manifest: `id`, `name` and `description` as i18n keys, `version` (semver), `apiVersion: API_VERSION`, `builtin: true` for shipped plugins.
 3. Register it in `src/plugins/index.ts`.
 
@@ -18,10 +18,10 @@ updated: 2026-11-21
 - Routes start with `/<plugin-id>` (`ctx.ui.registerRoute` refuses others). Load the view lazily and hand it the context: `component: () => import('./MyView.vue'), props: { ctx }`.
 - Change the project only through commands with `undoable: true`. The snapshot transaction makes undo work without extra code.
 - Keep plugin state in `ctx.storage` (its own key space), not in `localStorage`.
-- Texts: `ctx.i18n.registerMessages('en', en)` with keys below the plugin id (`src/plugins/glossary/i18n/en.json`). Error texts of a plugin go below `errors.<plugin-id>`.
-- A settings section: `ctx.ui.registerSettingsSection({ id, component, props, order })`; the component renders its own `fieldset`/`legend`. Load it with `defineAsyncComponent(() => import(…))` – unlike a route, a bare `() => import()` is not loaded there (`src/plugins/languages/index.ts`).
+- Texts: `ctx.i18n.registerMessages('en', en)` with keys below the plugin id (`src/plugins/builtin/glossary/i18n/en.json`). Error texts of a plugin go below `errors.<plugin-id>`.
+- A settings section: `ctx.ui.registerSettingsSection({ id, component, props, order })`; the component renders its own `fieldset`/`legend`. Load it with `defineAsyncComponent(() => import(…))` – unlike a route, a bare `() => import()` is not loaded there (`src/plugins/builtin/languages/index.ts`).
 - A header control: `ctx.ui.registerHeaderItem({ id, component, props, order })`, same shape and the same `defineAsyncComponent` rule. Keep it compact (`size: 'sm'`). It shows only from `lg` up, because the header has no room below; so every header control also needs a settings section for phones and tablets (the language picker has both).
-- Every home tile comes from a plugin. A planned feature is a placeholder core plugin with the final id and a `comingSoon` tile (`src/plugins/planned/index.ts`). When the real plugin ships, delete its entry there and add the plugin folder with the same id.
+- Every home tile comes from a plugin. A planned feature is a placeholder core plugin with the final id and a `comingSoon` tile (`src/plugins/builtin/planned/index.ts`). When the real plugin ships, delete its entry there and add the plugin folder with the same id.
 - Core plugins set `builtin: true` (badge "Core plugin"); plugins from others are community plugins.
 - Instrument packages (Riffwerk, Taktwerk …) are groups of plugins: set `package: 'riffwerk'` in the manifest (ids in `src/plugin-host/packages.ts`, names under `plugins.packages.<id>` in `en.json`). No package = for everyone. The plugins page groups by package; `plugins.setPackageEnabled` switches every plugin of a package, so the list of switched-off plugins in the settings stays the only state.
 
@@ -64,12 +64,12 @@ The plugin API knows no service ([ADR-003](../adr/003-service-registry.md)). Ser
 - Offer from a core feature: a `start<Feature>()` that calls `provideService(id, impl)` (`src/theory/startTheory.ts`), wired in `src/app/startApp.ts`. Offer from a plugin: `ctx.services.provide(id, impl)` – withdrawn when the plugin is switched off.
 - Types: the provider adds `declare module '@/plugin-api' { interface ServiceMap { <id>: <Type> } }` next to its code. Plugins reach types through the map (`ServiceMap['theory']`), never by importing the feature.
 - App state a plugin may read comes as a service too: `ctx.services.get('settings').mode()` (simple/pro, reactive). Changes still go through commands.
-- A tour for your page: `ctx.services.get('tours').register({ id: '<plugin>.intro', route: '/<plugin>', steps: [{ target: '[data-tour="…"]', title, text }] })` – texts are i18n keys, targets are `data-tour` attributes on your elements. It starts by itself on the first visit, "?" starts it again, and it is withdrawn with your plugin (`src/plugins/tuner/tunerTour.ts`).
+- A tour for your page: `ctx.services.get('tours').register({ id: '<plugin>.intro', route: '/<plugin>', steps: [{ target: '[data-tour="…"]', title, text }] })` – texts are i18n keys, targets are `data-tour` attributes on your elements. It starts by itself on the first visit, "?" starts it again, and it is withdrawn with your plugin (`src/plugins/builtin/tuner/tunerTour.ts`).
 - A file format is a plugin too: `ctx.services.get('formats').register({ id, name, extensions, read, write? })`; `read` returns a `Project` built with `newProject`/`newTrack` of the same service, and the service checks it before anyone uses it (`src/formats/formats.ts`).
-- A plugin's service can take registrations from other plugins (content, exercise types): provide it with `ctx.services.provide(id, impl, { forPlugin: (plugin, track) => … })` and wrap each registration in `track(…)`, so it goes away with the plugin that made it (`src/plugins/learn-path/learnPathService.ts`).
-- A plugin can offer a piece of its UI to others as a service: a component bound to its own context (`src/plugins/tuner/tunerService.ts`, used by the assistant's tuning step). The user handles `service.missing` (the provider may be switched off) instead of importing the other plugin.
+- A plugin's service can take registrations from other plugins (content, exercise types): provide it with `ctx.services.provide(id, impl, { forPlugin: (plugin, track) => … })` and wrap each registration in `track(…)`, so it goes away with the plugin that made it (`src/plugins/builtin/learn-path/learnPathService.ts`).
+- A plugin can offer a piece of its UI to others as a service: a component bound to its own context (`src/plugins/builtin/tuner/tunerService.ts`, used by the assistant's tuning step). The user handles `service.missing` (the provider may be switched off) instead of importing the other plugin.
 - Navigate from `activate` only for a first-run moment (the assistant): `ctx.ui.navigate` waits for the first page, and the plugin must remember that it did it, so it never pushes itself again.
 - A command with `category: 'help'` shows as a button in the help dialog ("?"), e.g. `onboarding.start` – the dialog does not know the plugin.
-- Plugin choices that survive a reload: `persisted(ctx.storage, key, fallback, normalize?)` from `@/plugin-api` gives a ref that loads once and saves every change. Something the first render needs (e.g. whether a home tile shows) is read with `await ctx.storage.get(...)` in `activate`, so it does not pop in later (`src/plugins/onboarding/index.ts`).
+- Plugin choices that survive a reload: `persisted(ctx.storage, key, fallback, normalize?)` from `@/plugin-api` gives a ref that loads once and saves every change. Something the first render needs (e.g. whether a home tile shows) is read with `await ctx.storage.get(...)` in `activate`, so it does not pop in later (`src/plugins/builtin/onboarding/index.ts`).
 - A service can give each plugin its own view: `provideService(id, impl, { forPlugin: (manifest, track) => … })`; `ctx.services.get` passes the plugin's manifest and its tracker – registrations wrapped in `track(…)` are withdrawn when the plugin is switched off (`src/tours/startTours.ts`). `input` uses it to refuse the microphone to plugins without `permissions: ['audio-input']` (`src/input/startInput.ts`).
 - New groups in `PluginContext` only for new kinds of extension points of the app shell (like `ui`), not for services. A type a plugin needs for such an extension point is exported from `src/plugin-api.ts`; nothing else is public. A breaking change raises `API_VERSION`, and the host refuses plugins built for a newer version (`src/plugin-host/host.ts`).

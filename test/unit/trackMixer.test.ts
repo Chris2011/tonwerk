@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PluginStorage } from '@/plugin-api';
-import { createTrackMixer, DEFAULT_TRACK } from '@/plugins/tab-player/trackMixer';
+import { createTrackMixer, DEFAULT_TRACK } from '@/plugins/builtin/tab-player/trackMixer';
 
 function memoryStorage(): PluginStorage {
   const data = new Map<string, unknown>();

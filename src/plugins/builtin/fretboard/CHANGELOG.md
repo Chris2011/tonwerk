@@ -1,0 +1,10 @@
+# Changelog – Fretboard
+
+The plugin `fretboard`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- Shows the notes being played on a guitar or bass neck under the tab player.

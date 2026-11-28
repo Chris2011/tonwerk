@@ -1,0 +1,10 @@
+# Changelog – MIDI files
+
+The plugin `format-midi`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- Opens MIDI files (.mid): the notes of every instrument, tempo, time signature and key.

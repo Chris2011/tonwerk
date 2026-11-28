@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { stringState } from '@/plugins/tuner/stringLook';
-import { GRACE_MS, TunedStrings, TUNED_CENTS } from '@/plugins/tuner/tunedStrings';
-import type { TunerTarget } from '@/plugins/tuner/tunerTarget';
+import { stringState } from '@/plugins/builtin/tuner/stringLook';
+import { GRACE_MS, TunedStrings, TUNED_CENTS } from '@/plugins/builtin/tuner/tunedStrings';
+import type { TunerTarget } from '@/plugins/builtin/tuner/tunerTarget';
 
 const at = (stringIndex: number | null, cents: number): TunerTarget => ({ stringIndex, name: 'A2', cents, inTune: Math.abs(cents) <= 3 });
 

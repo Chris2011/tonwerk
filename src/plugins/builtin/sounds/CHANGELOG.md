@@ -1,0 +1,10 @@
+# Changelog – Instrument sounds
+
+The plugin `sounds`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- Recorded instruments (piano, guitar, ukulele, bass, banjo) for lessons, keys and the tuner, played at any pitch.

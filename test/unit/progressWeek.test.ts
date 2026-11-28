@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lastDays } from '@/plugins/progress/week';
+import { lastDays } from '@/plugins/builtin/progress/week';
 
 describe('the last days', () => {
   it('lists seven local days up to today, oldest first, in whole minutes – across a month end', () => {

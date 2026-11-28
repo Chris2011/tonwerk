@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readScore } from '@/plugins/alphatab/readScore';
-import { scoreToProject } from '@/plugins/alphatab/scoreToProject';
+import { readScore } from '@/plugins/builtin/alphatab/readScore';
+import { scoreToProject } from '@/plugins/builtin/alphatab/scoreToProject';
 import { createProject, createTrack } from '@/project/schema';
 
 const build = { newProject: createProject, newTrack: createTrack };

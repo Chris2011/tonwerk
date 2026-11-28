@@ -8,10 +8,10 @@ import {
   playsGuitar,
   tunerInstrumentFor,
   usesMicrophone,
-} from '@/plugins/onboarding/answers';
-import { stepsFor } from '@/plugins/onboarding/steps';
-import { useChordListener } from '@/plugins/onboarding/useChordListener';
-import { createOnboarding, loadProgress, type StoredProgress } from '@/plugins/onboarding/onboarding';
+} from '@/plugins/builtin/onboarding/answers';
+import { stepsFor } from '@/plugins/builtin/onboarding/steps';
+import { useChordListener } from '@/plugins/builtin/onboarding/useChordListener';
+import { createOnboarding, loadProgress, type StoredProgress } from '@/plugins/builtin/onboarding/onboarding';
 
 describe('onboarding answers', () => {
   it('turns instruments and goals into packages, without doubles', () => {

@@ -1,24 +1,24 @@
 import type { Plugin } from '@/plugin-api';
-import { alphaTabPlugin } from './alphatab';
-import { examplePlugin } from './example';
-import { alphaTexPlugin } from './format-alphatex';
-import { guitarProPlugin } from './format-guitarpro';
-import { midiFormatPlugin } from './format-midi';
-import { musicXmlPlugin } from './format-musicxml';
-import { glossaryPlugin } from './glossary';
-import { languagesPlugin } from './languages';
-import { learnGuitarPlugin } from './learn-guitar';
-import { learnPathPlugin } from './learn-path';
-import { learnPianoPlugin } from './learn-piano';
-import { libraryPlugin } from './library';
-import { tabPlayerPlugin } from './tab-player';
-import { fretboardPlugin } from './fretboard';
-import { plannedPlugins } from './planned';
-import { soundsPlugin } from './sounds';
-import { progressPlugin } from './progress';
-import { metronomePlugin } from './metronome-ui';
-import { onboardingPlugin } from './onboarding';
-import { tunerPlugin } from './tuner';
+import { alphaTabPlugin } from './builtin/alphatab';
+import { examplePlugin } from './builtin/example';
+import { alphaTexPlugin } from './builtin/format-alphatex';
+import { guitarProPlugin } from './builtin/format-guitarpro';
+import { midiFormatPlugin } from './builtin/format-midi';
+import { musicXmlPlugin } from './builtin/format-musicxml';
+import { glossaryPlugin } from './builtin/glossary';
+import { languagesPlugin } from './builtin/languages';
+import { learnGuitarPlugin } from './builtin/learn-guitar';
+import { learnPathPlugin } from './builtin/learn-path';
+import { learnPianoPlugin } from './builtin/learn-piano';
+import { libraryPlugin } from './builtin/library';
+import { tabPlayerPlugin } from './builtin/tab-player';
+import { fretboardPlugin } from './builtin/fretboard';
+import { plannedPlugins } from './builtin/planned';
+import { soundsPlugin } from './builtin/sounds';
+import { progressPlugin } from './builtin/progress';
+import { metronomePlugin } from './builtin/metronome-ui';
+import { onboardingPlugin } from './builtin/onboarding';
+import { tunerPlugin } from './builtin/tuner';
 
 /**
  * Core plugins shipped with Tonwerk, in activation order. Every home tile comes from one of them.

@@ -13,7 +13,7 @@ clear boundary this grows into a monolith in which every feature knows every oth
 1. The **core** provides only infrastructure: data model, commands + undo,
    audio/input/analysis services, music theory, format registry, storage, plugin host and app shell.
    Since ADR-002 the core is organised by feature (one folder per core feature in `src/`).
-2. **Every visible feature is a plugin** (`src/plugins/<id>/`), including every home tile. Core
+2. **Every visible feature is a plugin** (`src/plugins/builtin/<id>/`), including every home tile. Core
    plugins use the same API (`PluginContext` from `src/plugin-api.ts`) as community plugins.
 3. Plugins register everything through the context. Every registration returns a `Disposable` that
    the host cleans up automatically when the plugin is switched off or fails.

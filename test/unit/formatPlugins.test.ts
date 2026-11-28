@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { startFormats } from '@/formats/startFormats';
 import type { Plugin, ServiceMap } from '@/plugin-api';
-import { alphaTabPlugin } from '@/plugins/alphatab';
-import { alphaTexPlugin } from '@/plugins/format-alphatex';
-import { guitarProPlugin } from '@/plugins/format-guitarpro';
-import { midiFormatPlugin } from '@/plugins/format-midi';
-import { musicXmlPlugin } from '@/plugins/format-musicxml';
+import { alphaTabPlugin } from '@/plugins/builtin/alphatab';
+import { alphaTexPlugin } from '@/plugins/builtin/format-alphatex';
+import { guitarProPlugin } from '@/plugins/builtin/format-guitarpro';
+import { midiFormatPlugin } from '@/plugins/builtin/format-midi';
+import { musicXmlPlugin } from '@/plugins/builtin/format-musicxml';
 
 /** Just the part of the plugin context the format plugins use. */
 function activate(plugins: Plugin[]) {

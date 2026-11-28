@@ -1,0 +1,10 @@
+# Changelog – Guitar Pro files
+
+The plugin `format-guitarpro`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- Opens Guitar Pro songs: GP3, GP4, GP5, GPX and GP (Guitar Pro 7 and 8).

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import * as alphaTab from '@coderline/alphatab';
 import { describe, expect, it } from 'vitest';
-import { projectToScore } from '@/plugins/alphatab/projectToScore';
-import { beatsOfBar, snap } from '@/plugins/alphatab/quantize';
-import { readMidi } from '@/plugins/format-midi/readMidi';
+import { projectToScore } from '@/plugins/builtin/alphatab/projectToScore';
+import { beatsOfBar, snap } from '@/plugins/builtin/alphatab/quantize';
+import { readMidi } from '@/plugins/builtin/format-midi/readMidi';
 import { createProject, createTrack } from '@/project/schema';
 
 const G = 240; // a sixteenth at 960 ticks per quarter

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loopTicks, nextSpeed } from '@/plugins/tab-player/practice';
+import { loopTicks, nextSpeed } from '@/plugins/builtin/tab-player/practice';
 
 describe('practice tools', () => {
   it('each pass is 5 % faster, up to the target – a faster tempo stays', () => {

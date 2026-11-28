@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PluginStorage } from '@/plugin-api';
-import { createSongLibrary, instrumentsOf, MAX_FILE_BYTES } from '@/plugins/library/songLibrary';
+import { createSongLibrary, instrumentsOf, MAX_FILE_BYTES } from '@/plugins/builtin/library/songLibrary';
 import { createProject, createTrack } from '@/project/schema';
 import type { Project } from '@/project/types';
 

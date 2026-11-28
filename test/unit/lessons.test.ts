@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import guitar from '@/plugins/learn-guitar/path.json';
-import guitarEn from '@/plugins/learn-guitar/i18n/en.json';
-import piano from '@/plugins/learn-piano/path.json';
-import pianoEn from '@/plugins/learn-piano/i18n/en.json';
+import guitar from '@/plugins/builtin/learn-guitar/path.json';
+import guitarEn from '@/plugins/builtin/learn-guitar/i18n/en.json';
+import piano from '@/plugins/builtin/learn-piano/path.json';
+import pianoEn from '@/plugins/builtin/learn-piano/i18n/en.json';
 import { parseNote } from '@/theory/notes';
 
 const BUILT_IN = ['choice', 'recognise-note', 'play-note', 'listen', 'rhythm', 'song'];

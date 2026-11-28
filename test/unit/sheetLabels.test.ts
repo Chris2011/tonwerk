@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lineLetters, sheetLabels, staveKinds, type BarBoundsLike, type LookupLike } from '@/plugins/tab-player/sheetLabels';
+import { lineLetters, sheetLabels, staveKinds, type BarBoundsLike, type LookupLike } from '@/plugins/builtin/tab-player/sheetLabels';
 
 const guitar = { isStringed: true, tuning: [64, 59, 55, 50, 45, 40], showTablature: true, showStandardNotation: true };
 const flute = { isStringed: false, tuning: [], showTablature: false, showStandardNotation: true };

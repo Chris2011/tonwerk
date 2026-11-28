@@ -1,0 +1,13 @@
+# Changelog – Tuner
+
+The plugin `tuner`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- Tune 14 string instruments with the microphone: guitars, bass, ukulele, violin, cello, banjo and more.
+- 14 string instruments with common tunings; a headstock view whose pegs play the strings.
+- Pro mode: choose the string, own tunings, concert pitch, cents, a strobe view, the input device and channel.
+- A tour on the first visit.

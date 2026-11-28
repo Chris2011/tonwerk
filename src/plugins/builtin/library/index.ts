@@ -1,0 +1,78 @@
+import { API_VERSION, type Plugin } from '@/plugin-api';
+import de from './i18n/de.json';
+import en from './i18n/en.json';
+import { receiveLaunchedFiles } from './addSongs';
+import { createSongLibrary, type LibraryService } from './songLibrary';
+
+export type { LibraryService, Song, SongOpener } from './songLibrary';
+
+/**
+ * The song library: song files (Guitar Pro, MusicXML, MIDI …) kept in the browser, opened with the file picker or
+ * by dropping them on the page; a list with search; players open songs from here through `registerOpener`.
+ */
+export const libraryPlugin: Plugin = {
+  manifest: {
+    id: 'library',
+    name: 'library.name',
+    description: 'library.description',
+    version: '1.0.0',
+    apiVersion: API_VERSION,
+    builtin: true,
+  },
+  async activate(ctx) {
+    ctx.i18n.registerMessages('en', en);
+    ctx.i18n.registerMessages('de', de);
+    const library = createSongLibrary(ctx.storage, ctx.services.get('formats'));
+    await library.load();
+
+    const service: LibraryService = {
+      songs: () => library.songs,
+      file: library.file,
+      registerOpener: library.registerOpener,
+      openers: () => library.openers,
+    };
+    ctx.services.provide('library', service, {
+      // A plugin's openers are withdrawn with the plugin.
+      forPlugin: (_plugin, track) => ({ ...service, registerOpener: (opener) => track(library.registerOpener(opener)) }),
+    });
+
+    ctx.commands.register({ id: 'library.open', title: 'library.open', category: 'app', run: () => ctx.ui.navigate('/library') });
+    ctx.commands.register<{ file: File }, string>({
+      id: 'library.add',
+      title: 'library.add',
+      palette: false,
+      run: async ({ file }) => (await library.add(file)).id,
+    });
+    ctx.commands.register<{ id: string }, void>({
+      id: 'library.remove',
+      title: 'library.remove',
+      palette: false,
+      run: ({ id }) => library.remove(id),
+    });
+    ctx.commands.register<{ id: string; opener: string }, void>({
+      id: 'library.openSong',
+      title: 'library.openSong',
+      palette: false,
+      run: async ({ id, opener }) => {
+        const song = library.songs.find((s) => s.id === id);
+        const target = library.openers.find((o) => o.id === opener);
+        if (song && target) {
+          await library.markOpened(id);
+          await target.open(song);
+        }
+      },
+    });
+
+    receiveLaunchedFiles(ctx, library);
+    ctx.ui.registerRoute({ path: '/library', component: () => import('./LibraryView.vue'), props: { ctx, library } });
+    ctx.ui.registerHomeTile({
+      id: 'open',
+      icon: '🎵',
+      color: '#30a46c',
+      order: 25,
+      title: 'library.tile.title',
+      description: 'library.tile.text',
+      to: '/library',
+    });
+  },
+};

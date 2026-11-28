@@ -1,0 +1,26 @@
+import { API_VERSION, type Plugin } from '@/plugin-api';
+import de from './i18n/de.json';
+import en from './i18n/en.json';
+import path from './path.json';
+
+/**
+ * Piano lessons (MASTERPLAN 7.5b): content only – a learning path as data (`path.json`), played by the
+ * `learn-path` framework. Switched off with its package, the path goes with it.
+ */
+export const learnPianoPlugin: Plugin = {
+  manifest: {
+    id: 'learn-piano',
+    name: 'learn-piano.name',
+    description: 'learn-piano.description',
+    version: '1.0.0',
+    apiVersion: API_VERSION,
+    builtin: true,
+    package: 'tastenwerk',
+    dependsOn: ['learn-path'],
+  },
+  activate(ctx) {
+    ctx.i18n.registerMessages('en', en);
+    ctx.i18n.registerMessages('de', de);
+    ctx.services.get('learnPath').registerPath(path);
+  },
+};

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { headstockLayout } from '@/plugins/tuner/headstockLayout';
+import { headstockLayout } from '@/plugins/builtin/tuner/headstockLayout';
 
 describe('headstockLayout', () => {
   it('3+3 guitar: outer strings take the pegs nearest the nut, so no string crosses', () => {

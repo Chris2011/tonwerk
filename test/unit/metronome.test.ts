@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tapTempo, TAP_RESET_MS } from '@/plugins/metronome-ui/tapTempo';
+import { tapTempo, TAP_RESET_MS } from '@/plugins/builtin/metronome-ui/tapTempo';
 
 describe('tapTempo', () => {
   it('needs two taps, then follows the average of the last intervals', () => {

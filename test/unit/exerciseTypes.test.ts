@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { judgeTaps } from '@/plugins/learn-path/rhythm';
-import { letterOf, staffNote } from '@/plugins/learn-path/staff';
-import { useAttempt } from '@/plugins/learn-path/useAttempt';
-import { SteadyNotes } from '@/plugins/learn-path/usePlayedNotes';
-import { WaitMode } from '@/plugins/learn-path/waitMode';
+import { judgeTaps } from '@/plugins/builtin/learn-path/rhythm';
+import { letterOf, staffNote } from '@/plugins/builtin/learn-path/staff';
+import { useAttempt } from '@/plugins/builtin/learn-path/useAttempt';
+import { SteadyNotes } from '@/plugins/builtin/learn-path/usePlayedNotes';
+import { WaitMode } from '@/plugins/builtin/learn-path/waitMode';
 
 describe('staff', () => {
   it('puts notes on lines and spaces from the bottom line, with ledger lines outside the staff', () => {

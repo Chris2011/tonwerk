@@ -1,0 +1,17 @@
+# Changelog – Tab player
+
+The plugin `tab-player`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- Shows a song from your library as tab or notation and plays it; tap a bar to jump there.
+- Simple mode: tab and a big Play button; pro mode: tab, notes or both, page or endless layout.
+- Practice: tempo 25–150 % without changing the pitch, loop bars (drag, or tap the first and the last bar), +5 % each
+  pass, count-in and click.
+- Tracks: hide, mute, solo and volume per track, kept for each song.
+- Names of every line (notation and tab strings) and, if you like, of every note on the tab.
+- MIDI songs as notation (notes on a sixteenth grid).
+- Panels under the sheet for other plugins (`tabPlayer.registerPanel`), e.g. the fretboard.

@@ -1,9 +1,9 @@
-// Downloads the instrument samples of the sounds plugin into src/plugins/sounds/samples/<set>/<midi>.mp3.
+// Downloads the instrument samples of the sounds plugin into src/plugins/builtin/sounds/samples/<set>/<midi>.mp3.
 //
 // Source: the FluidR3_GM SoundFont rendered to one MP3 per note by the midi-js-soundfonts project,
 // https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/ – licence CC BY 3.0 (credited in NOTICE and
 // docs/wiki/credits-and-legal.md). Strings: the notes of the tunings; piano: every third semitone. Notes between
-// are played by shifting the nearest sample (src/plugins/sounds/sampleSets.ts). After fetching, measure the string
+// are played by shifting the nearest sample (src/plugins/builtin/sounds/sampleSets.ts). After fetching, measure the string
 // samples again and update OFFSETS there (test/e2e/soundSamples.spec.ts fails when they are off). Not used:
 // `pizzicato_strings` is an ensemble whose pitch wanders by 15–40 cents – useless as a tuning reference.
 // Usage: node scripts/fetch-sound-samples.mjs
@@ -30,7 +30,7 @@ const noteName = (midi) => `${NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`;
 
 let bytes = 0;
 for (const [set, { instrument, notes }] of Object.entries(SETS)) {
-  const dir = new URL(`../src/plugins/sounds/samples/${set}/`, import.meta.url);
+  const dir = new URL(`../src/plugins/builtin/sounds/samples/${set}/`, import.meta.url);
   mkdirSync(dir, { recursive: true });
   for (const midi of notes) {
     const url = `${BASE}/${instrument}-mp3/${noteName(midi)}.mp3`;

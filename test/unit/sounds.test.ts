@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BANK, chooseSample, OFFSETS } from '@/plugins/sounds/sampleSets';
-import { RECORDED } from '@/plugins/tuner/referenceTone';
+import { BANK, chooseSample, OFFSETS } from '@/plugins/builtin/sounds/sampleSets';
+import { RECORDED } from '@/plugins/builtin/tuner/referenceTone';
 import { theory } from '@/theory/startTheory';
 
 describe('instrument samples', () => {

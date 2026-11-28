@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import type { PluginContext } from '@/plugin-api';
-import { createMetronomeController } from '@/plugins/metronome-ui/metronomeController';
+import { createMetronomeController } from '@/plugins/builtin/metronome-ui/metronomeController';
 import { Emitter } from '@/shared/events';
 
 function fakeAudio() {

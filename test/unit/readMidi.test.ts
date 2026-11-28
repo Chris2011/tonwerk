@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readMidi } from '@/plugins/format-midi/readMidi';
+import { readMidi } from '@/plugins/builtin/format-midi/readMidi';
 import { createProject, createTrack } from '@/project/schema';
 
 const build = { newProject: createProject, newTrack: createTrack };

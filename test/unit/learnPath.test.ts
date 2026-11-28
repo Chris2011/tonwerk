@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computed } from 'vue';
-import { createLearnPathService, learnPathOptions, registry } from '@/plugins/learn-path/learnPathService';
+import { createLearnPathService, learnPathOptions, registry } from '@/plugins/builtin/learn-path/learnPathService';
 import {
   dayOf,
   finishUnit,
@@ -11,7 +11,7 @@ import {
   unitKey,
   weakest,
   XP_PER_EXERCISE,
-} from '@/plugins/learn-path/progress';
+} from '@/plugins/builtin/learn-path/progress';
 
 describe('learning progress', () => {
   it('gives points per exercise, marks the unit once and keeps the streak day by day', () => {

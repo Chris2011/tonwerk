@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tunerTarget } from '@/plugins/tuner/tunerTarget';
+import { tunerTarget } from '@/plugins/builtin/tuner/tunerTarget';
 import { theory } from '@/theory/startTheory';
 
 const standard = theory.findTuning('guitar-standard')!;

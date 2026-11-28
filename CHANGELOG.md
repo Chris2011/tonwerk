@@ -1,26 +1,63 @@
 # Changelog
 
-All notable changes to Tonwerk, for users. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
-and the versions [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes to Tonwerk, for users – newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions [Semantic Versioning](https://semver.org/).
+Until 1.0 every minor version may bring larger changes.
 
-**Releasing** (see [CONTRIBUTING.md](CONTRIBUTING.md#releases)): set the version in `package.json`, turn
-"Unreleased" into `## [<version>] – <YYYY-MM-DD>`, push to `main`. GitHub Actions then builds and publishes the
-release and puts the web app online.
+The built-in plugins (`src/plugins/builtin/<id>/`) and the plugin packages (`plugins/<id>/`) have their own version
+numbers. A plugin's version only goes up when the plugin itself changes – new features raise the minor version, fixes
+and translations the patch version. The new version is given in brackets at the entry, e.g. _(Tab player 1.1.0)_;
+every plugin has its own changelog with the details (linked in the table below).
 
-## [Unreleased]
+**Releasing** (see [CONTRIBUTING.md](CONTRIBUTING.md#releases)): every change raises the versions of the app and of
+the plugins it touches (`npm run bump`); after a push to `main` and green checks, GitHub Actions publishes the
+version and puts the web app online.
+
+| Version                      | Date | In one sentence                                                                        |
+| ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
+| [0.1.0](#010--unreleased)    | –    | Tuner, metronome, lessons, a song library and a tab player – installable and offline |
+
+Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
+
+| Plugin | 0.1.0 |
+| ----------------------------------------------------------------------------------- | --------- |
+| [Song files (alphaTab)](src/plugins/builtin/alphatab/CHANGELOG.md) (`alphatab`) | **1.0.0** |
+| [alphaTex files](src/plugins/builtin/format-alphatex/CHANGELOG.md) (`format-alphatex`) | **1.0.0** |
+| [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** |
+| [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** |
+| [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** |
+| [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** |
+| [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** |
+| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** |
+| [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** |
+| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** |
+| [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** |
+| [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** |
+| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** |
+| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** |
+| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** |
+| [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** |
+| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** |
+| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** |
+| [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** |
+
+## [0.1.0] – Unreleased
 
 ### Added
 
 - **Tuner** for 14 string instruments with common tunings, a headstock view, reference tones and, in pro mode, own
-  tunings, concert pitch, a strobe view and the input of an audio interface.
-- **Metronome** with tap tempo and a light for each beat.
+  tunings, concert pitch, a strobe view and the input of an audio interface. _(Tuner 1.0.0)_
+- **Metronome** with tap tempo and a light for each beat. _(Metronome 1.0.0)_
 - **Learn an instrument:** short lessons for guitar and piano with points and a daily streak; **My progress** with a
-  daily goal.
-- **Getting started:** an assistant on the first start that sets Tonwerk up for you and your instrument.
-- **Song library:** Guitar Pro (3–7, GPX), MusicXML, alphaTex and MIDI files kept in the browser, with search.
+  daily goal. _(Learn an instrument 1.0.0, Guitar lessons 1.0.0, Piano lessons 1.0.0, My progress 1.0.0)_
+- **Getting started:** an assistant on the first start that sets Tonwerk up for you and your instrument. _(Getting
+  started 1.0.0)_
+- **Song library:** Guitar Pro (3–7, GPX), MusicXML, alphaTex and MIDI files kept in the browser, with search. _(Song
+  library 1.0.0, Song files 1.0.0, the four format plugins 1.0.0)_
 - **Tab player:** tab, notation or both, played with a cursor; tempo 25–150 %, loops, count-in, click; hide, mute
-  and solo tracks; names of every line and, if you like, of every note; MIDI songs as notation.
-- **Fretboard** under the player with the notes sounding now, mirrored for left-handed players.
+  and solo tracks; names of every line and, if you like, of every note; MIDI songs as notation. _(Tab player 1.0.0)_
+- **Fretboard** under the player with the notes sounding now, mirrored for left-handed players. _(Fretboard 1.0.0)_
 - **Install Tonwerk as an app** (Chrome, Edge, iPad): works without internet and asks before it updates.
 - **Glossary** of every music word, **simple and pro mode**, **English and German**, light and dark, plugins you can
-  switch on and off, a command list (<kbd>Ctrl</kbd>+<kbd>K</kbd>) and guided tours.
+  switch on and off, a command list (<kbd>Ctrl</kbd>+<kbd>K</kbd>) and guided tours. _(Glossary 1.0.0, Languages
+  1.0.0, Instrument sounds 1.0.0)_

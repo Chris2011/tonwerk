@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type * as Pitch from '../../src/analysis/pitch';
-import type * as SampleSets from '../../src/plugins/sounds/sampleSets';
+import type * as SampleSets from '../../src/plugins/builtin/sounds/sampleSets';
 
 /**
  * Every recorded string, decoded by the real browser, measured with Tonwerk's own pitch detection: it must be
@@ -13,7 +13,7 @@ test('every string recording matches its correction table within ±1 cent', asyn
   const errors = await page.evaluate(async () => {
     // Loaded from the dev server inside the page (a path in a variable, so TypeScript does not resolve it).
     const load = (path: string) => import(/* @vite-ignore */ path);
-    const { OFFSETS, chooseSample } = (await load('/src/plugins/sounds/sampleSets.ts')) as typeof SampleSets;
+    const { OFFSETS, chooseSample } = (await load('/src/plugins/builtin/sounds/sampleSets.ts')) as typeof SampleSets;
     const { createPitchDetector } = (await load('/src/analysis/pitch.ts')) as typeof Pitch;
     const ctx = new OfflineAudioContext(1, 1, 48000);
     const found: string[] = [];

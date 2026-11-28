@@ -1,0 +1,12 @@
+# Song library
+
+![The song library with three songs: title, artist, instruments and a Play button each](../../../../docs/screenshots/library.png)
+
+Your song files, kept in this browser: add them with **Add songs** or drop them anywhere on the page.
+
+- **Opens** Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp), MusicXML (.musicxml, .xml, .mxl), alphaTex and MIDI files.
+  A file Tonwerk cannot read is refused with a message, before anything is stored.
+- **Find** songs by title, artist, file name or instrument.
+- **Play** opens a song in the tab player; the trash can deletes it (after asking).
+
+The files never leave your device.

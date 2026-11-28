@@ -30,28 +30,28 @@ and keeps your data on your own device.
 
 **Available today** – each with its own page and pictures:
 
-- **[Tuner](src/plugins/tuner/README.md)** for 14 string instruments – guitar with 6, 7 or 12 strings, bass with 4 or
+- **[Tuner](src/plugins/builtin/tuner/README.md)** for 14 string instruments – guitar with 6, 7 or 12 strings, bass with 4 or
   5, ukulele, violin, viola, cello, cavaquinho, mandolin, balalaika and banjo. Play a string: you see the note and a
   needle, it says "tune up" or "tune down", and turns green when it is right. Tap a string to hear how it should
   sound. Pro mode adds your own tuning, the concert pitch, a strobe view and the input of an audio interface.
-- **[Metronome](src/plugins/metronome-ui/README.md)** – a steady click in any tempo, with tap tempo and a light for
+- **[Metronome](src/plugins/builtin/metronome-ui/README.md)** – a steady click in any tempo, with tap tempo and a light for
   each beat.
-- **[Song library](src/plugins/library/README.md)** – drop in Guitar Pro, MusicXML, alphaTex and MIDI files; find them
+- **[Song library](src/plugins/builtin/library/README.md)** – drop in Guitar Pro, MusicXML, alphaTex and MIDI files; find them
   by title, artist or instrument.
-- **[Tab player](src/plugins/tab-player/README.md)** – tab, notation or both, played with a cursor that follows the
+- **[Tab player](src/plugins/builtin/tab-player/README.md)** – tab, notation or both, played with a cursor that follows the
   music. Slow it down, loop the hard bars, hide or mute tracks, and read the name of every line and note.
-- **[Fretboard](src/plugins/fretboard/README.md)** – the notes sounding now on a guitar or bass neck under the player,
+- **[Fretboard](src/plugins/builtin/fretboard/README.md)** – the notes sounding now on a guitar or bass neck under the player,
   mirrored for left-handed players.
-- **[Learn an instrument](src/plugins/learn-path/README.md)** – short, playful lessons for guitar and piano with points
-  and a daily streak; **[My progress](src/plugins/progress/README.md)** shows your daily goal and how far you got.
-- **[Getting started](src/plugins/onboarding/README.md)** – a short assistant on the first start sets Tonwerk up for
+- **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points
+  and a daily streak; **[My progress](src/plugins/builtin/progress/README.md)** shows your daily goal and how far you got.
+- **[Getting started](src/plugins/builtin/onboarding/README.md)** – a short assistant on the first start sets Tonwerk up for
   you and your instrument.
-- **[Glossary](src/plugins/glossary/README.md)** – every music word explained in plain language. Tap a word with a
+- **[Glossary](src/plugins/builtin/glossary/README.md)** – every music word explained in plain language. Tap a word with a
   dotted underline anywhere in Tonwerk, or open the glossary tile.
 - **Install it and use it offline** – in Chrome or Edge choose "Install Tonwerk", on the iPad "Add to Home Screen":
   Tonwerk gets its own icon and window and keeps working without internet. A new version asks before it loads.
 - **Simple and pro mode** – switch at the top right at any time.
-- **[Languages](src/plugins/languages/README.md)** – English and German.
+- **[Languages](src/plugins/builtin/languages/README.md)** – English and German.
 - **Light and dark** appearance, or follow your device.
 - **Plugins** – almost everything in Tonwerk is a plugin you can switch on and off on the Plugins page,
   one by one or a whole instrument package (Riffwerk for guitar, bass and ukulele …) at once.

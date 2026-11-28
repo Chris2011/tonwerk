@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPitchDetector } from '@/analysis/pitch';
-import { renderPluck } from '@/plugins/tuner/pluck';
-import { VOICES } from '@/plugins/tuner/voices';
+import { renderPluck } from '@/plugins/builtin/tuner/pluck';
+import { VOICES } from '@/plugins/builtin/tuner/voices';
 import { theory } from '@/theory/startTheory';
 
 const RATE = 48000;
