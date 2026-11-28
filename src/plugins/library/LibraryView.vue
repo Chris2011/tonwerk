@@ -4,6 +4,7 @@ import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwDialog, TwInput, TwPageHeader } from '@/shared/ui';
+import { addSongs } from './addSongs';
 import SongCard from './SongCard.vue';
 import type { Song, SongLibrary } from './songLibrary';
 
@@ -29,17 +30,7 @@ const formatNames = computed(() =>
   ].join(', '),
 );
 
-async function add(files: readonly File[] | FileList | null) {
-  for (const file of Array.from(files ?? [])) {
-    const result = await ctx.commands.execute<string>('library.add', { file });
-    const added = result.ok ? library.songs.find((s) => s.id === result.value) : undefined;
-    ctx.ui.toast(
-      result.ok
-        ? { kind: 'success', text: 'library.page.added', params: { title: added?.title ?? file.name } }
-        : { kind: 'error', text: `errors.${result.error.code}`, params: result.error.params },
-    );
-  }
-}
+const add = (files: readonly File[] | FileList | null) => addSongs(ctx, library, Array.from(files ?? []));
 
 const picker = useFileDialog({ multiple: true, reset: true });
 picker.onChange((files) => void add(files));

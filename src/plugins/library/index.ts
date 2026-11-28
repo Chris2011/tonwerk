@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { receiveLaunchedFiles } from './addSongs';
 import { createSongLibrary, type LibraryService } from './songLibrary';
 
 export type { LibraryService, Song, SongOpener } from './songLibrary';
@@ -62,6 +63,7 @@ export const libraryPlugin: Plugin = {
       },
     });
 
+    receiveLaunchedFiles(ctx, library);
     ctx.ui.registerRoute({ path: '/library', component: () => import('./LibraryView.vue'), props: { ctx, library } });
     ctx.ui.registerHomeTile({
       id: 'open',
