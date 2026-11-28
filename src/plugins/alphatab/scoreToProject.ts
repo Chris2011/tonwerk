@@ -131,10 +131,13 @@ function tabBeat(beat: model.Beat): TabBeat {
     duration: durationOf(beat.duration),
     dots: beat.dots,
     rest: beat.isRest,
-    notes: beat.notes.map((note) => {
-      const techniques = techniquesOf(note);
-      return { string: note.string - 1, fret: note.fret, ...(techniques.length ? { techniques } : {}) };
-    }),
+    // Lowest string first, whatever order the file kept them in (Guitar Pro 5 lists them from the top).
+    notes: [...beat.notes]
+      .sort((a, b) => a.string - b.string)
+      .map((note) => {
+        const techniques = techniquesOf(note);
+        return { string: note.string - 1, fret: note.fret, ...(techniques.length ? { techniques } : {}) };
+      }),
     ...(beat.chord?.name ? { chord: beat.chord.name } : {}),
   };
 }
