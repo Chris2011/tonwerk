@@ -904,7 +904,7 @@ Tasks are broken down here from chapters 7 + 8 when each phase starts.
 ### Next after P3: builds and releases (7.12)
 Asked for by the maintainer: build and release with GitHub Actions; a plugin portal on GitHub Pages once there are
 enough plugins.
-- [ ] CI workflow: lint, format, types, unit tests, build, wiki lint, Playwright (Chrome) on every push and pull
+- [x] CI workflow: lint, format, types, unit tests, build, wiki lint, Playwright (Chrome) on every push and pull
   request; actions pinned to commit SHAs
 - [ ] `CHANGELOG.md` (Keep a Changelog) and the app version in `package.json` as the single source
 - [ ] Release workflow: a new version in `package.json` with its changelog section → draft release with the web
@@ -931,6 +931,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **CI workflow** (7.12): `.github/workflows/ci.yml` on every push and pull request – job `checks` (lint,
+  format, types, unit tests, wiki, build) and job `browser` (Playwright in the runner's Google Chrome, report and
+  traces as an artifact on failure). Node 22; actions pinned to commit SHAs checked through the GitHub API (checkout
+  v7.0.1, setup-node v7.1.0, upload-artifact v7.0.2). Playwright on CI: one retry (reported as flaky), 10 s expect
+  timeout, HTML report. Checked locally the way CI runs it (`CI=1`, 2 workers like the runner, the generated
+  `public/font` and `public/soundfont` removed first – the builds bring them back): all green. Waiting for the sheet
+  in the player tests now allows 15 s everywhere. CI badge in the README. Not checked: a real run on GitHub (needs
+  the push).
 - 2026-11-28 – **P3 accepted** (7.3), and **formats and the notation editor completed in the plan** (asked for by
   the maintainer: chapter 6 now also lists GP3–5/GPX export, LilyPond, MEI, MNX, TablEdit, Band-in-a-Box, Finale,
   Sibelius/Dorico, OMR from PDF/photos, plus two rules – files downloaded from tab sites open like any file, Tonwerk

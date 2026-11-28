@@ -24,7 +24,12 @@ export default defineConfig({
   fullyParallel: true,
   workers: process.env.CI ? undefined : 4,
   timeout: 60_000,
-  reporter: 'list',
+  // On CI (GitHub Actions) also an HTML report for the uploaded artifact, and one retry: a test that passes on the
+  // second try is listed as flaky instead of failing the run on a busy runner.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  retries: process.env.CI ? 1 : 0,
+  // CI runners are slower than a desktop: alphaTab and the SoundFont take longer to load there.
+  expect: { timeout: process.env.CI ? 10_000 : 5_000 },
   // Fixed browser language: the languages plugin follows it on first start.
   use: { trace: 'retain-on-failure', locale: 'en-US', storageState: RETURNING_USER },
   // Everyone starts as a returning user (the assistant left with "Later"); see the file.

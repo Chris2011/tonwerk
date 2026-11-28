@@ -123,6 +123,12 @@ switched off. Details: [Plugins and commands](docs/llm-wiki/plugins-and-commands
 npm run lint && npm run format:check && npm run build && npm run test && npm run test:e2e && npm run wiki:lint
 ```
 
+GitHub Actions runs the same on every push and pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+one job for lint, format, types, unit tests, wiki and build, one for the Playwright tests in Chrome. On CI the
+browser tests wait longer (10 s instead of 5), retry a failed test once (it is then reported as flaky) and keep an
+HTML report with traces as an artifact when something fails. Actions are pinned to commit SHAs – to update one, take
+the commit of its new release and put the release name in the comment.
+
 Check UI changes in the browser at desktop width and at 375 px. Update the status and log in
 `MASTERPLAN.md`; record a learned rule in the wiki and in `docs/llm-wiki/log.md`.
 

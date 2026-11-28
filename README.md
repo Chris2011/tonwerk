@@ -5,6 +5,10 @@
 <h1 align="center">Tonwerk</h1>
 
 <p align="center">
+  <a href="https://github.com/Chris2011/tonwerk/actions/workflows/ci.yml"><img src="https://github.com/Chris2011/tonwerk/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+</p>
+
+<p align="center">
   <b>One music program for everything, right in your browser.</b><br>
   Tune, learn, play along, write notes and record – guitar, bass, drums, piano, voice and more.
 </p>
