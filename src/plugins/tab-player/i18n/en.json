@@ -78,7 +78,7 @@
   },
   "errors": {
     "tab-player": {
-      "unreadable": "The player cannot show \"{name}\" yet.",
+      "unreadable": "The player cannot show \"{name}\".",
       "noTrack": "No such track in this song.",
       "lastTrack": "One track must stay visible."
     }

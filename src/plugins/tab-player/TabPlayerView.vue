@@ -77,11 +77,13 @@ async function load(): Promise<void> {
   if (!file) {
     throw new AppError('library.missing', 'The song is not in the library');
   }
-  const read = await ctx.services
-    .get('alphaTab')
+  // alphaTab reads the file itself where it can (Guitar Pro, MusicXML …); other songs (MIDI) go through our model.
+  const alphaTabService = ctx.services.get('alphaTab');
+  const read = await alphaTabService
     .readScore(file)
+    .catch(async () => alphaTabService.projectToScore(await ctx.services.get('formats').read(file)))
     .catch(() => {
-      throw new AppError('tab-player.unreadable', `alphaTab cannot read "${file.name}"`, { name: file.name });
+      throw new AppError('tab-player.unreadable', `Tonwerk cannot show "${file.name}"`, { name: file.name });
     });
   await mixer.load(songId.value, read.tracks.length);
   score.value = read;

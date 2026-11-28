@@ -687,6 +687,36 @@ cannot do.
 - **Builds:** `npm run build` (web/PWA); later `npm run tauri:build` per desktop system and a CI matrix (Windows,
   macOS, Linux); mobile builds need Xcode and Android Studio. Signing keys never live in the repository.
 
+### 7.12 Builds, releases and the plugin portal (GitHub) – after P3, apps in P12
+Everything is built and released by GitHub Actions from the repository – no release by hand, nothing built on a
+laptop. Actions are pinned to commit SHAs (with the release in a comment); secrets (signing keys) live in the
+repository's secrets only.
+
+- **CI** (`.github/workflows/ci.yml`) on every push and pull request: lint, format, types, unit tests, web build,
+  wiki lint and the Playwright tests (Chrome); later one job per external plugin package and a check of the community
+  plugin list. Catches what the pre-commit hook does not (older files, commits with `--no-verify`).
+- **App release** (`release.yml`) runs on every push to `main` and releases the version in `package.json` when there
+  is no tag `v<version>` yet. A release is: raise the version, add its section to `CHANGELOG.md`, push – no tag by
+  hand. Steps: check the version → release notes from the changelog section (missing section = stop) → checks and
+  web build → draft release with the web build as a zip → (P12) Tauri installers for Windows (MSI, NSIS), macOS
+  (.dmg, universal, signed and notarised) and Linux (.deb, .rpm, AppImage) into the same draft, plus the updater
+  files → publish (this creates the tag). Versions with a suffix (`1.0.0-rc.1`) become pre-releases.
+- **The web app online:** the release also deploys the web build (the PWA, 7.11) to GitHub Pages, so Tonwerk can be
+  opened and installed without building it. Optionally a small container image (static files behind nginx) on GHCR
+  for self-hosting.
+- **Plugin releases** (`plugin-release.yml`), once plugins can live as packages of their own (`plugins/<id>/` with
+  `package.json`, `CHANGELOG.md`, own build): each plugin is released on its own with the tag `<id>-v<version>` when
+  its version has a dated changelog section – a zip of its build plus its SHA-256, never marked "latest" (that stays
+  the app's release).
+- **Plugin portal on GitHub Pages**, when there are enough plugins to browse: the newest release of every plugin
+  unpacked on Pages, a catalog (`plugins/index.json`) that the app's plugins page reads ("Discover"), community
+  plugins from a reviewed list (`plugins/community.json`, checked in CI: complete entries, reachable, the id they
+  claim), and a small portal site with a card per plugin (name, description, screenshot from its `README.md`,
+  package, version, install link that opens Tonwerk). Plugins install from the catalog or from a zip; the SHA-256 is
+  checked before anything runs.
+- **Changelog and versions:** `CHANGELOG.md` (Keep a Changelog, semantic versions) for the app and for each plugin
+  package; the MASTERPLAN log stays the developer diary.
+
 ## 8. Phases and milestones
 
 Every phase ends with a running app, green tests and an updated [Status](#status). The order makes
@@ -706,7 +736,7 @@ something visible and useful early.
 | **P9 Notation editor** | `notation-editor` (visual: tab first, then notation, drums), `notation-text` (TonScript, ABC, alphaTex, LilyPond import), both in sync | Write a song visually **or** as text, both stay in sync; export GP7, MusicXML, MIDI, ABC |
 | **P10 Codewerk + remote control** | `live-coding`, `scripting` (script API `tw`), `remote-api` (bridge, REST, MCP, approval dialog) | Change a beat live in pattern code; an external agent builds a song via MCP and exports it |
 | **P11 AI** | `ai-assistant` (local Ollama, optionally cloud), `stem-split` (Demucs/ONNX), `transcribe` (Basic Pitch) | "Make me a rock beat" → preview → insert; MP3 → isolate the guitar → tab draft |
-| **P12 Platform + polish** | `platform` service, Tauri 2 desktop apps (Windows, macOS, Linux) with updater and file types, Tauri 2 mobile apps (iPad/iPhone, Android) with share extension, iPad polish (Split View, Pencil, gestures), plugin portal, more languages, performance budget, accessibility audit, user docs | Release 1.0: the same Tonwerk in the browser, as PWA, as desktop app and as native app |
+| **P12 Platform + polish** | `platform` service, release workflow with desktop installers (7.12), Tauri 2 desktop apps (Windows, macOS, Linux) with updater and file types, Tauri 2 mobile apps (iPad/iPhone, Android) with share extension, iPad polish (Split View, Pencil, gestures), plugin portal, more languages, performance budget, accessibility audit, user docs | Release 1.0: the same Tonwerk in the browser, as PWA, as desktop app and as native app |
 
 ## 9. Risks and countermeasures
 
@@ -835,7 +865,7 @@ Order: the engine and the data first, then the player, then the practice tools, 
 - [x] Plugin `tab-player` (replaces its placeholder): render tab, notation or both, page or endless layout, play/pause
   through the SoundFont synth, a cursor that follows playback, tap a bar to jump there; simple mode shows tab and
   the big play button, pro mode the rest
-- [ ] MIDI songs in the player: alphaTab reads no MIDI, so the player turns the `Project` into a score (alphaTex
+- [x] MIDI songs in the player: alphaTab reads no MIDI, so the player turns the `Project` into a score (alphaTex
   written from the model, or alphaTab's model built directly); until then a MIDI song shows "cannot show yet"
 - [x] Track list: name, instrument, eye (hide), mute, solo, volume – through commands, kept per song
 - [x] Practice tools: tempo 25–150 % (without pitch change), loop by selecting bars (touch and mouse), count-in,
@@ -850,6 +880,18 @@ Order: the engine and the data first, then the player, then the practice tools, 
 
 ### P4 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
+
+### Next after P3: builds and releases (7.12)
+Asked for by the maintainer: build and release with GitHub Actions; a plugin portal on GitHub Pages once there are
+enough plugins.
+- [ ] CI workflow: lint, format, types, unit tests, build, wiki lint, Playwright (Chrome) on every push and pull
+  request; actions pinned to commit SHAs
+- [ ] `CHANGELOG.md` (Keep a Changelog) and the app version in `package.json` as the single source
+- [ ] Release workflow: a new version in `package.json` with its changelog section → draft release with the web
+  build → publish (tag `v<version>`); the web app deployed to GitHub Pages
+- [ ] (P12) Desktop installers in the release (Tauri: Windows, macOS universal, Linux) with the updater; mobile builds
+- [ ] (when there are enough plugins) Plugins as packages of their own, plugin releases (`<id>-v<version>`), catalog
+  `plugins/index.json` + community list, plugin portal on GitHub Pages, "Discover" on the plugins page
 
 ### Later: procedural lessons (endless learning)
 Asked for by the maintainer, after P3: lessons generated from rules instead of written by hand, from beginner to
@@ -869,6 +911,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **MIDI songs in the player** and **builds and releases in the plan** (7.12, asked for by the
+  maintainer: GitHub Actions for CI and releases, desktop installers in P12, a plugin portal on GitHub Pages once there
+  are enough plugins – status block "Next after P3"). MIDI: alphaTab reads no MIDI, so the player now falls back to
+  `alphaTab.projectToScore` (the project from `formats.read`): notes snap to sixteenths (`quantize.ts`: bars cut where
+  notes start or end, whole down to sixteenth with dots, ties inside and across bars, rests), drums on channel 10
+  without a key, bass clef below an average of A3, guitars in the treble clef with an 8 below, key and tempo from the
+  maps. The way back that ADR-004 left for editing now exists for the player only. Shortcut: no triplets, no
+  second voice – swung or very fast parts look stiffer than they sound.
 - 2026-11-28 – **PWA basics** and **platform plan** (7.11, asked for by the maintainer: one codebase in the browser,
   as PWA, as desktop app and as native app – the apps follow in P12 with Tauri 2). `vite-plugin-pwa` 2.0.0
   (approved download; workbox-window in the app, MIT): manifest with icons (`scripts/build-app-icons.mjs` renders

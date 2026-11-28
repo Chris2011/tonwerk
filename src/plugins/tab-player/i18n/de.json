@@ -78,7 +78,7 @@
   },
   "errors": {
     "tab-player": {
-      "unreadable": "Der Player kann \"{name}\" noch nicht anzeigen.",
+      "unreadable": "Der Player kann „{name}“ nicht anzeigen.",
       "noTrack": "Diese Spur gibt es in dem Song nicht.",
       "lastTrack": "Eine Spur muss sichtbar bleiben."
     }

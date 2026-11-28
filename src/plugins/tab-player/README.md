@@ -16,5 +16,6 @@ bar to jump there.
 
 <img src="../../../docs/screenshots/tab-player-phone.png" alt="The tab player on a phone: tab, Play button and the fretboard" width="260">
 
-MIDI files open in the library but cannot be shown in the player yet. Package: Riffwerk.
+MIDI files show as notation: their notes are written on a sixteenth grid, so very fast or swung parts look
+stiffer than they sound. Package: Riffwerk.
 Third-party notices: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
