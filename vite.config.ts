@@ -20,7 +20,7 @@ const MODE_PLUGINS: Record<string, () => PluginOption[]> = {
  * one the player loads). It asks before switching to a new version (`registerType: 'prompt'`, see `src/pwa/`).
  * Song files open in the installed app where the browser supports file handling (Chrome and Edge on the desktop).
  */
-const pwa = () =>
+const pwa = (base: string) =>
   VitePWA({
     registerType: 'prompt',
     injectRegister: false,
@@ -29,8 +29,8 @@ const pwa = () =>
       short_name: 'Tonwerk',
       description: 'One music program for everything: tune, learn, play songs and more.',
       lang: 'en',
-      start_url: '/',
-      scope: '/',
+      start_url: base,
+      scope: base,
       display: 'standalone',
       theme_color: '#16130f',
       background_color: '#16130f',
@@ -41,7 +41,7 @@ const pwa = () =>
       ],
       file_handlers: [
         {
-          action: '/library',
+          action: `${base}library`,
           accept: {
             'application/x-guitar-pro': ['.gp', '.gp3', '.gp4', '.gp5', '.gpx'],
             'application/vnd.recordare.musicxml+xml': ['.musicxml', '.xml'],
@@ -62,10 +62,17 @@ const pwa = () =>
     },
   });
 
+/**
+ * Where the app is served from: `/` by default, `/tonwerk/` on GitHub Pages (the release workflow sets BASE_PATH).
+ * The router, the manifest, the service worker and the player's font and SoundFont follow it.
+ */
+const BASE = process.env.BASE_PATH ?? '/';
+
 export default defineConfig(({ mode }) => ({
+  base: BASE,
   // alphaTab (ADR-004): bundles its worker and audio worklet and copies its font and SoundFont to public/font and
   // public/soundfont (generated, git-ignored).
-  plugins: [vue(), tailwindcss(), alphaTab(), pwa(), ...(MODE_PLUGINS[mode]?.() ?? [])],
+  plugins: [vue(), tailwindcss(), alphaTab(), pwa(BASE), ...(MODE_PLUGINS[mode]?.() ?? [])],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

@@ -12,6 +12,7 @@ dist-e2e/
 public/font/
 public/soundfont/
 
-# Production builds of the screenshot run and of the installed-app tests
+# Production builds of the screenshot run, the installed-app tests and the GitHub Pages check
 dist-shots/
 dist-pwa/
+dist-pages/
