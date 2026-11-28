@@ -814,7 +814,7 @@ Order: the engine and the data first, then the player, then the practice tools, 
 - [ ] MIDI songs in the player: alphaTab reads no MIDI, so the player turns the `Project` into a score (alphaTex
   written from the model, or alphaTab's model built directly); until then a MIDI song shows "cannot show yet"
 - [x] Track list: name, instrument, eye (hide), mute, solo, volume – through commands, kept per song
-- [ ] Practice tools: tempo 25–150 % (without pitch change), loop by selecting bars (touch and mouse), count-in,
+- [x] Practice tools: tempo 25–150 % (without pitch change), loop by selecting bars (touch and mouse), count-in,
   "start slow, +5 % each pass"; metronome click optional
 - [ ] Plugin `fretboard` (Riffwerk): the notes sounding now on a guitar/bass fretboard under the player, in the
   song's tuning; left-handed from the onboarding answer
@@ -844,6 +844,18 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **Line and note names** (`tab-player`, asked for by the maintainer): the name of every line at the start
+  of each system – notation from the clef (treble, bass, alto, tenor; none on drums), tab from the tuning – and,
+  switchable in pro mode, the note of each fret number small and light beside it. Laid over the sheet at alphaTab's
+  bounds lookup (`includeNoteBounds`), not read from the drawing; alphaTab's own inline tuning is English only
+  ("B" for German "H"), so both come from `sheetLabels.ts` with the letters in i18n. Room before the staff from
+  `accoladeBarPaddingRight`. Both switches kept with `persisted`; line names on by default.
+- 2026-11-28 – **Practice tools** (`tab-player`, pro mode): tempo 25–150 % (`playbackSpeed`, alphaTab changes the
+  MIDI tempo, never the pitch), loop by dragging across bars (alphaTab's selection, mouse) or by tapping the first and
+  the last bar (touch: dragging scrolls there) – both end in `playbackRange` + `isLooping`; "+5 % each pass" up to
+  100 % (a pass = the position jumps from the loop's second half back to its first), count-in and click through
+  alphaTab's volumes. Session settings, not stored. Logic in `practice.ts` (unit tests), wiring in `usePractice.ts`.
+  Known limit: seeking back by tapping during a ramped loop counts as a pass.
 - 2026-11-27 – **Track list** (`tab-player`, pro mode): name, instrument family (`gmFamily` moved from the library to
   `src/project/gm.ts`, shared through the plugin API), hide, mute, solo, volume per track. Kept per song under
   `tracks:<song id>` by the command `tab-player.setTrack` (track mixer); the view mirrors it to alphaTab
