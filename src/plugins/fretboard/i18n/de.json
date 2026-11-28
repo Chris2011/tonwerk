@@ -1,0 +1,9 @@
+{
+  "fretboard": {
+    "name": "Griffbrett",
+    "description": "Zeigt unter dem Tab-Player die gespielten Noten auf einem Gitarren- oder Bass-Hals.",
+    "label": "Griffbrett",
+    "note": "{note} auf Saite {string}, Bund {fret}",
+    "silent": "Griffbrett, gerade klingt nichts"
+  }
+}

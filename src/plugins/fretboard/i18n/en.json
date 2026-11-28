@@ -1,0 +1,9 @@
+{
+  "fretboard": {
+    "name": "Fretboard",
+    "description": "Shows the notes being played on a guitar or bass neck under the tab player.",
+    "label": "Fretboard",
+    "note": "{note} on string {string}, fret {fret}",
+    "silent": "Fretboard, nothing playing"
+  }
+}

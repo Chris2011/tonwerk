@@ -12,6 +12,7 @@ import { learnPathPlugin } from './learn-path';
 import { learnPianoPlugin } from './learn-piano';
 import { libraryPlugin } from './library';
 import { tabPlayerPlugin } from './tab-player';
+import { fretboardPlugin } from './fretboard';
 import { plannedPlugins } from './planned';
 import { soundsPlugin } from './sounds';
 import { progressPlugin } from './progress';
@@ -37,6 +38,7 @@ export const builtinPlugins: Plugin[] = [
   midiFormatPlugin,
   libraryPlugin,
   tabPlayerPlugin,
+  fretboardPlugin,
   learnPathPlugin,
   learnPianoPlugin,
   learnGuitarPlugin,

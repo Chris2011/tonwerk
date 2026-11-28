@@ -97,3 +97,16 @@ test('lines are named at the start of each system; pro mode adds note names to t
   await page.getByTestId('line-names').getByRole('switch').uncheck();
   await expect(labels.locator('[data-kind="line"]')).toHaveCount(0);
 });
+
+test('the fretboard under the player shows the notes as they sound', async ({ page }) => {
+  await addSongs(page, ['test/fixtures/guitarpro/riff.gp']);
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  const fretboard = page.getByTestId('fretboard');
+  await expect(fretboard.getByRole('img', { name: 'Fretboard, nothing playing' })).toBeVisible();
+
+  const play = page.getByTestId('tab-player-play');
+  await expect(play).toBeEnabled({ timeout: 15_000 });
+  await play.click();
+  await expect(fretboard.getByTestId('fretboard-note').first()).toBeVisible();
+  await expect(fretboard.getByRole('img')).toHaveAccessibleName(/on string 6, fret 0/);
+});
