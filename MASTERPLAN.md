@@ -7,7 +7,7 @@
 > musical experience play their first chord or beat within five minutes, and deep enough that
 > advanced users record, mix and notate in it.
 >
-> **Status:** 2026-11-19 · Phase 0 done, next: P1 audio core + tuner · keep the [Status](#status) section up to date.
+> **Status:** 2026-11-28 · P3 (tab player) done, next: builds and releases (7.12) · keep the [Status](#status) section up to date.
 
 ---
 
@@ -360,8 +360,8 @@ tonwerk/
 
 | Format | Extension | Import | Export | How |
 |---|---|---|---|---|
-| Guitar Pro 3–5 | `.gp3 .gp4 .gp5` | ✅ | – | alphaTab |
-| Guitar Pro 6 | `.gpx` | ✅ | – | alphaTab |
+| Guitar Pro 3–5 | `.gp3 .gp4 .gp5` | ✅ | ✅ | alphaTab; export: own writer (reverse-engineered binary format, checked against alphaTab's reader) |
+| Guitar Pro 6 | `.gpx` | ✅ | ✅ | alphaTab; export: alphaTab's GPIF XML in an own BCFS container |
 | Guitar Pro 7/8 | `.gp` | ✅ | ✅ | alphaTab (exporter) |
 | MusicXML | `.musicxml .xml .mxl` | ✅ | ✅ | alphaTab / own writer |
 | MIDI | `.mid .midi` | ✅ | ✅ | own parser/writer |
@@ -371,6 +371,14 @@ tonwerk/
 | Power Tab | `.ptb` | ✅ | – | own parser (plugin) |
 | MuseScore | `.mscz .mscx` | ⚠️ partial | – | ZIP + XML, notes/tracks/tempo; no layout |
 | ABC | `.abc` | ✅ | ✅ | abcjs parser → model |
+| LilyPond | `.ly` | ⚠️ subset | ✅ | own parser and writer (LilyPond is GPL: no code taken); engraving with an installed LilyPond only in the desktop app |
+| MEI | `.mei` | ✅ | ✅ | open XML (music encoding for editions), own reader/writer |
+| MNX | `.json` (MNX) | ✅ | ✅ | the open successor of MusicXML (W3C), once it is stable |
+| TablEdit | `.tef` | ✅ | – | own parser (reverse-engineered) |
+| Band-in-a-Box | `.sgu .mgu` | 🔬 | – | chords and style, reverse-engineered – check later |
+| Finale | `.musx` | 🔬 | – | ZIP with an encrypted part: through MusicXML from Finale until a reader is possible |
+| Sibelius, Dorico, Notion | `.sib .dorico .notion` | ❌ directly | – | closed and encrypted → export MusicXML there, instructions in the import dialog |
+| Sheet music as PDF or photo | `.pdf .png .jpg` | 🔬 | – | optical music recognition (OMR, P11), as a draft to correct in the editor |
 | ChordPro | `.cho .chopro .chordpro .pro` | ✅ | ✅ | own parser |
 | Karaoke | `.lrc .kar`, UltraStar `.txt` | ✅ | ✅ (LRC) | own parsers (`format-karaoke`) |
 | Text tab / chords over lyrics | `.txt`, clipboard | ✅ | ✅ | own heuristics |
@@ -386,6 +394,17 @@ tonwerk/
 
 Every format gets test files in `test/fixtures/<format>/` (only self-made or freely licensed files)
 and a round-trip test where export exists.
+
+**Files from tab and sheet music sites.** What people download from Songsterr, Ultimate Guitar, MuseScore.com,
+Noteflight, Flat and the like – Guitar Pro (`.gp`, `.gp5`, `.gpx`), MusicXML, MIDI, MuseScore, PDF, text tabs – opens
+in Tonwerk like any other file: drop it on the library, open it from the file manager (installed app, 7.11) or
+share it to Tonwerk (native app). Tonwerk never fetches from these sites itself (no scraping, chapter 2): the user
+downloads what the site allows them to, and Tonwerk reads the file.
+
+**Closed formats.** Where a format is not documented, Tonwerk reads (and, where useful, writes) it by reverse
+engineering for interoperability – from self-made test files, never with code from GPL/AGPL/LGPL projects, never by
+breaking encryption or copy protection. Formats that are encrypted stay "export MusicXML there" with clear
+instructions.
 
 ## 7. Feature specifications
 
@@ -626,8 +645,9 @@ other at once.
   - an own, simple notation language (working name **TonScript**, e.g. `c4 d e f | g2 g`),
   - **ABC** (`.abc`),
   - **alphaTex** (tabs as text),
-  - import of a subset of **LilyPond** (`.ly`) with an own parser. LilyPond itself is GPL, so we
-    take no code from it.
+  - **LilyPond** (`.ly`): import of a subset with an own parser, export of everything the model holds. LilyPond
+    itself is GPL, so we take no code from it; the desktop app can engrave with an installed LilyPond.
+  - **MusicXML** and **MEI** as text for those who write XML by hand, with schema checks.
 - Playback from the cursor; errors point to the line and explain it in plain words.
 - alphaTab renders the visual view. Both editors change only our model, through commands, so undo works.
 - Export: MusicXML, MIDI, GP7, ABC, TonScript, PDF/print.
@@ -732,7 +752,7 @@ something visible and useful early.
 | **P5 Play-along + learning game** | `play-along` (engine, tracks on/off, wait/band mode), adapters `play-guitar`/`-bass`/`-drums`/`-keys`/`-vocals`/`-other`, `format-karaoke`, `chord-trainer`, `learn-path` extension (drums, voice, songs on the play-along engine, more skill paths), real-time feedback per note and "practise these bars", `arrangements` (levels 1–5), `progress` (daily workout, weekly challenges), `lessons`, statistics | Acceptance values from 7.5 and 7.5c; the same song playable with guitar, MIDI keyboard, e-drums and voice |
 | **P6 Studio** | `studio`, `mixer`, `fx-basic`, `instruments-basic`, `piano-roll`, recording, automation, `export-audio`, autosave/recovery; Ardour-like pro features: `takes` (playlists, comping), range editing, `routing`, `snapshots`, `audio-tools`, tempo ramps, MIDI controller recording | Record a 4-track song, comp a guitar part from 3 takes, mix with a sidechain, export normalised to −14 LUFS; undo for everything |
 | **P7 Beats + loops** | `beat-maker`, `loops`, `templates`, `clip-launcher` | Build a beat and combine it with a guitar recording; jam with clips and record the jam into the arrangement |
-| **P8 Format breadth** | `format-tuxguitar`, `-powertab`, `-musescore`, `-abc`, `-lmms`, `-soundcraft`, `-ffmpeg`, GP7/MusicXML export, MP3/OGG export, PDF/print, `source-*` for free libraries, `wam-host`, `docs/formats.md` | Format matrix from chapter 6 fulfilled, a fixture test per format |
+| **P8 Format breadth** | `format-tuxguitar`, `-powertab`, `-musescore`, `-abc`, `-lilypond`, `-mei`, `-tabledit`, `-lmms`, `-soundcraft`, `-ffmpeg`, GP7/MusicXML export, GP3–5 and GPX export (own writers), MP3/OGG export, PDF/print, `source-*` for free libraries, `wam-host`, `docs/formats.md` | Format matrix from chapter 6 fulfilled, a fixture test per format |
 | **P9 Notation editor** | `notation-editor` (visual: tab first, then notation, drums), `notation-text` (TonScript, ABC, alphaTex, LilyPond import), both in sync | Write a song visually **or** as text, both stay in sync; export GP7, MusicXML, MIDI, ABC |
 | **P10 Codewerk + remote control** | `live-coding`, `scripting` (script API `tw`), `remote-api` (bridge, REST, MCP, approval dialog) | Change a beat live in pattern code; an external agent builds a song via MCP and exports it |
 | **P11 AI** | `ai-assistant` (local Ollama, optionally cloud), `stem-split` (Demucs/ONNX), `transcribe` (Basic Pitch) | "Make me a rock beat" → preview → insert; MP3 → isolate the guitar → tab draft |
@@ -875,7 +895,7 @@ Order: the engine and the data first, then the player, then the practice tools, 
 - [x] PWA basics (7.11): `vite-plugin-pwa`, manifest and icons, offline app shell incl. SoundFont, fonts and samples,
   update prompt; song files open in the installed app where the browser allows it (file handling / share target in
   Chrome and Edge – iOS Safari cannot, the native app in P12 can)
-- [ ] Acceptance (7.3): GP5, GPX, GP7, MusicXML and MIDI fixtures open, a track hidden, a loop played – with the
+- [x] Acceptance (7.3): GP5, GPX, GP7, MusicXML and MIDI fixtures open, a track hidden, a loop played – with the
   network off (Playwright `context.setOffline`)
 
 ### P4 – P12
@@ -911,6 +931,17 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **P3 accepted** (7.3), and **formats and the notation editor completed in the plan** (asked for by
+  the maintainer: chapter 6 now also lists GP3–5/GPX export, LilyPond, MEI, MNX, TablEdit, Band-in-a-Box, Finale,
+  Sibelius/Dorico, OMR from PDF/photos, plus two rules – files downloaded from tab sites open like any file, Tonwerk
+  never fetches from those sites; closed formats by reverse engineering for interoperability, never by breaking
+  encryption; 7.8 adds LilyPond export and MusicXML/MEI as text). Acceptance: `test/e2e/acceptance.spec.ts` on the
+  production build with the network off – Guitar Pro 5, 6 (GPX) and 7, MusicXML and MIDI open and play, a track is
+  hidden, a one-bar loop comes round. The GP5 and GPX fixtures are our own: `scripts/make-format-fixtures.mjs` now
+  writes GPX (alphaTab's GPIF XML in an uncompressed BCFS container) and GP5 5.00 (a small binary writer for notes,
+  rests, dots and dead notes), both read back by alphaTab in the unit tests. On the way: chord notes are sorted by
+  string in the converter (GP5 lists them from the top); the acceptance waits for the active service worker instead
+  of the short "offline" message, and the PWA test gives the 4.5 MB cache 20 s on a busy machine.
 - 2026-11-28 – **MIDI songs in the player** and **builds and releases in the plan** (7.12, asked for by the
   maintainer: GitHub Actions for CI and releases, desktop installers in P12, a plugin portal on GitHub Pages once there
   are enough plugins – status block "Next after P3"). MIDI: alphaTab reads no MIDI, so the player now falls back to

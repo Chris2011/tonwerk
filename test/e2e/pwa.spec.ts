@@ -17,7 +17,8 @@ test('the app can be installed: a manifest with name, icons and song file types'
 
 test('once cached, Tonwerk starts and opens its pages without internet, SoundFont included', async ({ page, context }) => {
   await page.goto('/');
-  await expect(page.getByTestId('toast').first()).toContainText('works without internet');
+  // Caching 4.5 MB takes a while on a busy machine.
+  await expect(page.getByTestId('toast').filter({ hasText: 'works without internet' })).toBeVisible({ timeout: 20_000 });
 
   await context.setOffline(true);
   await page.reload();

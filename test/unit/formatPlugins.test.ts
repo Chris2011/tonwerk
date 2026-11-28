@@ -35,10 +35,8 @@ describe('format plugins', () => {
     expect(formats.accept()).toBe('.gp3,.gp4,.gp5,.gpx,.gp,.musicxml,.xml,.mxl,.atex,.alphatex,.mid,.midi,.smf,.kar');
   });
 
-  it.each([
-    ['alphatex/riff.atex', 'format-alphatex'],
-    ['guitarpro/riff.gp', 'format-guitarpro'],
-  ])('%s: the same riff as a tab track', async (path, importer) => {
+  /** The riff of `alphatex/riff.atex`, wherever it was written down. */
+  async function expectRiff(path: string, importer: string) {
     const project = await formats.read(fixture(path));
     expect(project).toMatchObject({
       title: 'Fixture Riff',
@@ -60,7 +58,15 @@ describe('format plugins', () => {
       '',
       '0:0',
     ]);
-  });
+  }
+
+  it.each([
+    ['alphatex/riff.atex', 'format-alphatex'],
+    ['guitarpro/riff.gp', 'format-guitarpro'],
+  ])('%s: the same riff as a tab track', expectRiff);
+
+  // Guitar Pro 5 and 6, written by our own writers in scripts/make-format-fixtures.mjs.
+  it.each(['guitarpro/riff.gp5', 'guitarpro/riff.gpx'])('%s: the same riff', (path) => expectRiff(path, 'format-guitarpro'));
 
   it('musicxml/melody.musicxml: a flute as an instrument track', async () => {
     const project = await formats.read(fixture('musicxml/melody.musicxml'));
