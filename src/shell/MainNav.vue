@@ -7,7 +7,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <nav class="hidden sm:block" :aria-label="t('nav.mainNav')">
+  <nav class="hidden shrink-0 whitespace-nowrap sm:block" :aria-label="t('nav.mainNav')">
     <TwMenu direction="horizontal">
       <TwMenuItem v-for="item in NAV_ITEMS" :key="item.to" :to="item.to" :data-testid="item.testId">
         {{ t(item.label) }}
