@@ -813,7 +813,7 @@ Order: the engine and the data first, then the player, then the practice tools, 
   the big play button, pro mode the rest
 - [ ] MIDI songs in the player: alphaTab reads no MIDI, so the player turns the `Project` into a score (alphaTex
   written from the model, or alphaTab's model built directly); until then a MIDI song shows "cannot show yet"
-- [ ] Track list: name, instrument, eye (hide), mute, solo, volume – through commands, kept per song
+- [x] Track list: name, instrument, eye (hide), mute, solo, volume – through commands, kept per song
 - [ ] Practice tools: tempo 25–150 % (without pitch change), loop by selecting bars (touch and mouse), count-in,
   "start slow, +5 % each pass"; metronome click optional
 - [ ] Plugin `fretboard` (Riffwerk): the notes sounding now on a guitar/bass fretboard under the player, in the
@@ -844,6 +844,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-27 – **Track list** (`tab-player`, pro mode): name, instrument family (`gmFamily` moved from the library to
+  `src/project/gm.ts`, shared through the plugin API), hide, mute, solo, volume per track. Kept per song under
+  `tracks:<song id>` by the command `tab-player.setTrack` (track mixer); the view mirrors it to alphaTab
+  (`renderTracks` only when the shown tracks change, `changeTrackMute/Solo/Volume`). The last visible track cannot
+  be hidden (`tab-player.lastTrack`). Tab of a mix with a track without strings lets alphaTab pick per track.
+  Fixture `test/fixtures/alphatex/band.atex` (two tracks). Not done: deleting a song leaves its track settings behind
+  (a few bytes; the library does not know the player).
 - 2026-11-27 – **Plugin `tab-player`**: replaces its placeholder; registers a library opener ("Play" → `/tab-player/:id`),
   no tile of its own (the library is the way in). Reads the original file with the new `alphaTab.readScore` and renders
   it with `AlphaTabApi` (alphaTab loads with the page): SONiVOX `.sf3` (smaller than `.sf2`), cursor styled with the
