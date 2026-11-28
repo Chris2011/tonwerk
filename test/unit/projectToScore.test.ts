@@ -1,0 +1,96 @@
+import { readFileSync } from 'node:fs';
+import * as alphaTab from '@coderline/alphatab';
+import { describe, expect, it } from 'vitest';
+import { projectToScore } from '@/plugins/alphatab/projectToScore';
+import { beatsOfBar, snap } from '@/plugins/alphatab/quantize';
+import { readMidi } from '@/plugins/format-midi/readMidi';
+import { createProject, createTrack } from '@/project/schema';
+
+const G = 240; // a sixteenth at 960 ticks per quarter
+const build = { newProject: createProject, newTrack: createTrack };
+
+describe('MIDI notes into written beats', () => {
+  it('snaps to sixteenths and never lets a note vanish', () => {
+    expect(snap([{ start: 250, end: 300, pitch: 60 }], G)).toEqual([{ start: 240, end: 480, pitch: 60 }]);
+  });
+
+  it('fills a bar with notes, dotted values and rests', () => {
+    const beats = beatsOfBar(
+      [
+        { start: 0, end: 3 * G, pitch: 60 }, // dotted eighth
+        { start: 3 * G, end: 4 * G, pitch: 62 }, // sixteenth
+        { start: 8 * G, end: 16 * G, pitch: 64 }, // half, after a quarter rest
+      ],
+      0,
+      16 * G,
+      G,
+    );
+    expect(beats.map((b) => [b.duration, b.dots, b.notes.map((n) => n.pitch)])).toEqual([
+      [8, 1, [60]],
+      [16, 0, [62]],
+      [4, 0, []],
+      [2, 0, [64]],
+    ]);
+  });
+
+  it('ties a held note under a shorter one and into the next bar', () => {
+    const notes = [
+      { start: 0, end: 20 * G, pitch: 48 }, // held into bar 2
+      { start: 0, end: 4 * G, pitch: 60 },
+    ];
+    expect(beatsOfBar(notes, 0, 16 * G, G).map((b) => b.notes)).toEqual([
+      [
+        { pitch: 48, tied: false },
+        { pitch: 60, tied: false },
+      ],
+      [{ pitch: 48, tied: true }], // the rest of the bar: dotted half
+    ]);
+    expect(beatsOfBar(notes, 16 * G, 32 * G, G)).toEqual([
+      { duration: 4, dots: 0, notes: [{ pitch: 48, tied: true }] },
+      { duration: 2, dots: 1, notes: [] },
+    ]);
+  });
+});
+
+describe('Tonwerk project → alphaTab score (MIDI in the player)', () => {
+  it('the riff from MIDI plays the same notes as the alphaTex original', () => {
+    const data = readFileSync('test/fixtures/midi/riff.mid');
+    const project = readMidi(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer, build, {
+      importer: 'format-midi',
+      fileName: 'riff.mid',
+    });
+    const score = projectToScore(alphaTab, project);
+    expect(score.title).toBe('riff');
+    expect(score.masterBars).toHaveLength(2);
+    expect(score.tempo).toBe(96);
+    const [track] = score.tracks;
+    expect(track!.playbackInfo.program).toBe(25);
+    // A guitar is written an octave up: treble clef with an 8 below.
+    expect(track!.staves[0]!.bars[0]).toMatchObject({ clef: alphaTab.model.Clef.G2, clefOttava: alphaTab.model.Ottavia._8vb });
+    const sounding = track!.staves[0]!.bars.flatMap((bar) =>
+      bar.voices[0]!.beats.flatMap((beat) => beat.notes.filter((n) => !n.isTieDestination).map((n) => n.realValue)),
+    );
+    expect(sounding).toEqual([40, 43, 45, 45, 48, 50, 40, 47, 52, 40]);
+  });
+
+  it('writes drums on the drum channel without a key, and a bass in the bass clef', () => {
+    const project = createProject('Band');
+    const part = (instrument: object, pitch: number) => {
+      const track = createTrack('instrument', 'x');
+      return track.kind === 'instrument'
+        ? {
+            ...track,
+            instrument,
+            clips: [{ id: 'c', startTick: 0, lengthTicks: 3840, notes: [{ tick: 0, durationTicks: 960, pitch, velocity: 90 }] }],
+          }
+        : track;
+    };
+    project.tracks = [part({ instrumentId: 'gm-drums' }, 36), part({ gmProgram: 33 }, 40)] as typeof project.tracks;
+    project.keyMap = [{ tick: 0, tonic: 9, mode: 'minor' }];
+    const [drums, bass] = projectToScore(alphaTab, project).tracks;
+    expect(drums!.staves[0]!.isPercussion).toBe(true);
+    expect(drums!.playbackInfo.primaryChannel).toBe(9);
+    expect(bass!.staves[0]!.bars[0]!.clef).toBe(alphaTab.model.Clef.F4);
+    expect(bass!.staves[0]!.bars[0]!.keySignature).toBe(0); // A minor: no sharps or flats
+  });
+});

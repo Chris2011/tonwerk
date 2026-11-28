@@ -2,6 +2,7 @@ import type { model } from '@coderline/alphatab';
 import { API_VERSION, type Plugin, type Project } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { projectToScore } from './projectToScore';
 import { readScore } from './readScore';
 import { scoreToProject } from './scoreToProject';
 
@@ -14,6 +15,8 @@ export interface AlphaTabService {
   readProject(file: { name: string; data: ArrayBuffer }, importer: string): Promise<Project>;
   /** Reads a song file into alphaTab's own model, for the player to render. Throws when alphaTab cannot read it. */
   readScore(file: { name: string; data: ArrayBuffer }): Promise<model.Score>;
+  /** A project's instrument tracks as a score (notation, notes on a sixteenth grid) – for songs alphaTab cannot read, like MIDI. */
+  projectToScore(project: Project): Promise<model.Score>;
 }
 
 declare module '@/plugin-api' {
@@ -42,6 +45,7 @@ export const alphaTabPlugin: Plugin = {
     ctx.services.provide('alphaTab', {
       readProject: async (file, importer) => scoreToProject(await readScore(file), formats, { importer, fileName: file.name }),
       readScore,
+      projectToScore: async (project) => projectToScore(await import('@coderline/alphatab'), project),
     });
   },
 };
