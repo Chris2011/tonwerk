@@ -220,8 +220,9 @@ const layoutOptions = computed(() =>
       </div>
       <PracticeBar v-if="pro" :practice="practice" class="mb-4" />
       <TrackList v-if="pro && rows.length" :tracks="rows" class="mb-4" @change="change" />
-      <!-- alphaTab draws black on paper, in both themes, like a printed sheet. -->
-      <div class="overflow-x-auto rounded-box bg-white text-black">
+      <!-- alphaTab draws black on paper, in both themes, like a printed sheet. `isolate` keeps its cursor layer
+           (z-index 1000) inside the sheet, under the panels. -->
+      <div class="isolate overflow-x-auto rounded-box bg-white text-black">
         <div class="relative">
           <div ref="sheet" class="min-h-64" data-testid="tab-player-sheet" />
           <SheetLabels :labels="labels" />
