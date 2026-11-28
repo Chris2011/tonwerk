@@ -24,6 +24,30 @@
       "mute": "{name} stumm",
       "solo": "{name} solo",
       "volume": "Lautstärke von {name}"
+    },
+    "practice": {
+      "speed": "Tempo {percent} %",
+      "speedLabel": "Abspieltempo",
+      "loop": "Takte wiederholen",
+      "tapFirst": "Tippe den ersten Takt …",
+      "tapLast": "… jetzt den letzten Takt",
+      "looping": "Wiederholt Takt {from}–{to} – beenden",
+      "faster": "+5 % pro Durchgang",
+      "countIn": "Einzähler",
+      "metronome": "Klick"
+    },
+    "names": {
+      "lines": "Linien-Namen",
+      "notes": "Notennamen im Tab"
+    },
+    "letters": {
+      "C": "C",
+      "D": "D",
+      "E": "E",
+      "F": "F",
+      "G": "G",
+      "A": "A",
+      "B": "H"
     }
   },
   "errors": {

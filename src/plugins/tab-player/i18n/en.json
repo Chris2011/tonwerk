@@ -24,6 +24,30 @@
       "mute": "Mute {name}",
       "solo": "Solo {name}",
       "volume": "Volume of {name}"
+    },
+    "practice": {
+      "speed": "Tempo {percent} %",
+      "speedLabel": "Playback tempo",
+      "loop": "Loop bars",
+      "tapFirst": "Tap the first bar …",
+      "tapLast": "… now the last bar",
+      "looping": "Looping bars {from}–{to} – stop",
+      "faster": "+5 % each pass",
+      "countIn": "Count in",
+      "metronome": "Click"
+    },
+    "names": {
+      "lines": "Line names",
+      "notes": "Note names in tab"
+    },
+    "letters": {
+      "C": "C",
+      "D": "D",
+      "E": "E",
+      "F": "F",
+      "G": "G",
+      "A": "A",
+      "B": "B"
     }
   },
   "errors": {

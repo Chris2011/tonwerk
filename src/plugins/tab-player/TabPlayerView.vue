@@ -4,21 +4,28 @@ import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { AppError, gmFamily, type PluginContext } from '@/plugin-api';
-import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl } from '@/shared/ui';
+import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwToggle } from '@/shared/ui';
 import { DISPLAYS, LAYOUTS, type Display, type Layout } from './playerSettings';
 import type { TrackMixer, TrackState } from './trackMixer';
 import TrackList, { type TrackRow } from './TrackList.vue';
+import PracticeBar from './PracticeBar.vue';
+import { usePractice } from './usePractice';
+import SheetLabels from './SheetLabels.vue';
+import { sheetLabels, type LookupLike, type SheetLabel } from './sheetLabels';
 
 /**
  * One song from the library, rendered and played by alphaTab. Simple mode: tab and the big play button; pro mode
- * adds notation (or both), the endless layout and the track list. A tap on a bar moves the cursor there (alphaTab's
+ * adds notation (or both), the endless layout, the practice tools and the track list. A tap on a bar moves the cursor there (alphaTab's
  * interaction). The track settings come from the mixer and are mirrored to alphaTab whenever they change.
+ * Line names (notation and tab strings) and note names on tab, laid over the sheet, help reading; both are switches.
  */
-const { ctx, display, layout, mixer } = defineProps<{
+const { ctx, display, layout, mixer, lineNames, noteNames } = defineProps<{
   ctx: PluginContext;
   display: ShallowRef<Display>;
   layout: ShallowRef<Layout>;
   mixer: TrackMixer;
+  lineNames: ShallowRef<boolean>;
+  noteNames: ShallowRef<boolean>;
 }>();
 const { t } = useI18n();
 const route = useRoute();
@@ -33,6 +40,7 @@ const ready = shallowRef(false);
 const playing = shallowRef(false);
 const sheet = useTemplateRef<HTMLElement>('sheet');
 let api: AlphaTabApi | undefined;
+const practice = usePractice();
 let alphaTab: typeof import('@coderline/alphatab') | undefined;
 const score = shallowRef<model.Score>();
 const states = computed(() => mixer.tracks(songId.value) ?? []);
@@ -46,6 +54,16 @@ const profile = computed(() => {
   return shown === 'tab' && !stringed.value ? 'Default' : DISPLAYS[shown];
 });
 const layoutMode = computed(() => LAYOUTS[pro.value ? layout.value : 'page']);
+
+/** Room between the bracket and the staff for the line names (alphaTab's default is 3). */
+const accoladePadding = () => (lineNames.value ? 16 : 3);
+const labels = shallowRef<SheetLabel[]>([]);
+function placeLabels(): void {
+  const lookup = api?.renderer.boundsLookup;
+  labels.value = lookup
+    ? sheetLabels(lookup as unknown as LookupLike, profile.value, { lines: lineNames.value, notes: noteNames.value })
+    : [];
+}
 
 async function load(): Promise<void> {
   const file = song.value && (await library.file(song.value.id));
@@ -63,8 +81,8 @@ async function load(): Promise<void> {
   alphaTab = await import('@coderline/alphatab');
   const base = import.meta.env.BASE_URL;
   api = new alphaTab.AlphaTabApi(sheet.value!, {
-    core: { fontDirectory: `${base}font/` },
-    display: { staveProfile: profile.value, layoutMode: layoutMode.value },
+    core: { fontDirectory: `${base}font/`, includeNoteBounds: true },
+    display: { staveProfile: profile.value, layoutMode: layoutMode.value, accoladeBarPaddingRight: accoladePadding() },
     // Title and artist are in the page header already.
     notation: {
       elements: new Map([
@@ -79,6 +97,8 @@ async function load(): Promise<void> {
       enableUserInteraction: true,
     },
   });
+  practice.attach(api);
+  api.postRenderFinished.on(placeLabels);
   api.playerReady.on(() => {
     ready.value = true;
     applyMix();
@@ -134,14 +154,16 @@ onMounted(() =>
 );
 onBeforeUnmount(() => api?.destroy());
 
-watch([profile, layoutMode], ([staveProfile, mode]) => {
+watch([profile, layoutMode, () => lineNames.value], ([staveProfile, mode]) => {
   if (api && alphaTab) {
     api.settings.display.staveProfile = alphaTab.StaveProfile[staveProfile];
     api.settings.display.layoutMode = alphaTab.LayoutMode[mode];
+    api.settings.display.accoladeBarPaddingRight = accoladePadding();
     api.updateSettings();
     api.render();
   }
 });
+watch(() => noteNames.value, placeLabels);
 
 const PLAY = {
   true: { icon: '⏸', label: 'tab-player.pause' },
@@ -180,12 +202,18 @@ const layoutOptions = computed(() =>
             :label="t('tab-player.layout.label')"
             test-id-prefix="layout"
           />
+          <TwToggle v-model="lineNames.value" :label="t('tab-player.names.lines')" data-testid="line-names" />
+          <TwToggle v-model="noteNames.value" :label="t('tab-player.names.notes')" data-testid="note-names" />
         </template>
       </div>
+      <PracticeBar v-if="pro" :practice="practice" class="mb-4" />
       <TrackList v-if="pro && rows.length" :tracks="rows" class="mb-4" @change="change" />
       <!-- alphaTab draws black on paper, in both themes, like a printed sheet. -->
       <div class="overflow-x-auto rounded-box bg-white text-black">
-        <div ref="sheet" class="min-h-64" data-testid="tab-player-sheet" />
+        <div class="relative">
+          <div ref="sheet" class="min-h-64" data-testid="tab-player-sheet" />
+          <SheetLabels :labels="labels" />
+        </div>
       </div>
     </template>
   </section>

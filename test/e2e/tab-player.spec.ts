@@ -61,3 +61,39 @@ test('pro mode lists the tracks: hiding one is kept per song, the last visible o
   await expect(page.getByRole('button', { name: 'Mute Lead' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Hide Lead' })).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('pro mode practice tools: a slower tempo, and a loop set by tapping two bars', async ({ page }) => {
+  await addSongs(page, ['test/fixtures/guitarpro/riff.gp']);
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await expect(page.getByTestId('practice')).toHaveCount(0);
+  await page.getByTestId('mode-pro').click();
+
+  await page.getByRole('slider', { name: 'Playback tempo' }).fill('60');
+  await expect(page.getByTestId('practice-speed')).toHaveText('Tempo 60 %');
+
+  const loop = page.getByTestId('practice-loop');
+  await loop.click();
+  await expect(loop).toContainText('Tap the first bar');
+  // Tab numbers are text in alphaTab's drawing: "5" is in bar 1, "x" (a dead note) in bar 2.
+  const sheet = page.getByTestId('tab-player-sheet');
+  await sheet.locator('text', { hasText: /^x$/ }).first().click();
+  await expect(loop).toContainText('now the last bar');
+  await sheet.locator('text', { hasText: /^5$/ }).first().click();
+  await expect(loop).toContainText('Looping bars 1–2');
+  await loop.click();
+  await expect(loop).toHaveText(/Loop bars$/);
+});
+
+test('lines are named at the start of each system; pro mode adds note names to the tab', async ({ page }) => {
+  await addSongs(page, ['test/fixtures/guitarpro/riff.gp']);
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  const labels = page.getByTestId('sheet-labels');
+  await expect(labels.locator('[data-kind="line"]')).toHaveText(['E', 'B', 'G', 'D', 'A', 'E']);
+  await expect(labels.locator('[data-kind="note"]')).toHaveCount(0);
+
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('note-names').getByRole('switch').check();
+  await expect(labels.locator('[data-kind="note"]').first()).toHaveText('E');
+  await page.getByTestId('line-names').getByRole('switch').uncheck();
+  await expect(labels.locator('[data-kind="line"]')).toHaveCount(0);
+});

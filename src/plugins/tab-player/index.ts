@@ -25,6 +25,8 @@ export const tabPlayerPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     const display = persisted<Display>(ctx.storage, 'display', 'tab', (v) => (v in DISPLAYS ? v : 'tab'));
     const layout = persisted<Layout>(ctx.storage, 'layout', 'page', (v) => (v in LAYOUTS ? v : 'page'));
+    const lineNames = persisted(ctx.storage, 'lineNames', true);
+    const noteNames = persisted(ctx.storage, 'noteNames', false);
 
     const mixer = createTrackMixer(ctx.storage);
     ctx.commands.register<{ song: string; track: number; change: Partial<TrackState> }, void>({
@@ -42,7 +44,7 @@ export const tabPlayerPlugin: Plugin = {
     ctx.ui.registerRoute({
       path: '/tab-player/:id',
       component: () => import('./TabPlayerView.vue'),
-      props: { ctx, display, layout, mixer },
+      props: { ctx, display, layout, mixer, lineNames, noteNames },
     });
   },
 };
