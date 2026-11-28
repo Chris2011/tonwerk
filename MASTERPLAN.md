@@ -906,8 +906,8 @@ Asked for by the maintainer: build and release with GitHub Actions; a plugin por
 enough plugins.
 - [x] CI workflow: lint, format, types, unit tests, build, wiki lint, Playwright (Chrome) on every push and pull
   request; actions pinned to commit SHAs
-- [ ] `CHANGELOG.md` (Keep a Changelog) and the app version in `package.json` as the single source
-- [ ] Release workflow: a new version in `package.json` with its changelog section → draft release with the web
+- [x] `CHANGELOG.md` (Keep a Changelog) and the app version in `package.json` as the single source
+- [x] Release workflow: a new version in `package.json` with its changelog section → draft release with the web
   build → publish (tag `v<version>`); the web app deployed to GitHub Pages
 - [ ] (P12) Desktop installers in the release (Tauri: Windows, macOS universal, Linux) with the updater; mobile builds
 - [ ] (when there are enough plugins) Plugins as packages of their own, plugin releases (`<id>-v<version>`), catalog
@@ -931,6 +931,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **CHANGELOG and release workflow** (7.12): `CHANGELOG.md` (Keep a Changelog, everything so far under
+  "Unreleased"); `.github/workflows/release.yml` on every push to `main`: releases only when the version in
+  `package.json` has a dated changelog section and no tag yet – so nothing is released until the maintainer dates
+  one. Jobs: version → prepare (notes from the changelog, all checks, web build as zip in a draft release) → pages
+  (only with the repository variable `DEPLOY_PAGES` = `true`: build under `/<repository>/`, `404.html` for links
+  into the app) → publish (creates the tag). Pages actions pinned and checked through the API (upload-pages-artifact
+  v5.0.0, deploy-pages v5.0.1). The base path is configurable (`BASE_PATH` in `vite.config.ts`; manifest start URL,
+  scope and file handler follow); checked under `/tonwerk/` in the browser: router, service worker scope, library,
+  player with Bravura and SONiVOX from `/tonwerk/…`, no console errors. Version and notes logic checked locally on a
+  copy of the changelog. Not checked: a real run on GitHub, Pages itself (needs the setting and a dated release).
 - 2026-11-28 – **CI workflow** (7.12): `.github/workflows/ci.yml` on every push and pull request – job `checks` (lint,
   format, types, unit tests, wiki, build) and job `browser` (Playwright in the runner's Google Chrome, report and
   traces as an artifact on failure). Node 22; actions pinned to commit SHAs checked through the GitHub API (checkout

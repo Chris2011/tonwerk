@@ -76,7 +76,8 @@ for Windows, macOS, Linux, iPad and Android, and more. The full plan is in [MAST
 
 ## Try it
 
-Tonwerk is not online yet. To try the current version on your computer you need
+Tonwerk will run at <https://chris2011.github.io/tonwerk/> from its first release on – open it there and install it
+as an app. To try the current version on your computer you need
 [Node.js](https://nodejs.org/) (version 20.19 or newer):
 
 ```bash

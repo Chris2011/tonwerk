@@ -143,3 +143,23 @@ Check UI changes in the browser at desktop width and at 375 px. Update the statu
 - **Ideas from other programs:** name them in the [legal notice](docs/wiki/credits-and-legal.md#legal-notice).
   No code from GPL/AGPL projects, no scraping of song sites, no logos, names or lyrics of others.
 - **Architecture decisions:** a short ADR in `docs/adr/`.
+
+## Releases
+
+Releases are made by GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)), never by
+hand:
+
+1. Set the new version in `package.json` (`npm version <x.y.z> --no-git-tag-version`).
+2. In [`CHANGELOG.md`](CHANGELOG.md) turn `## [Unreleased]` into `## [<x.y.z>] – <YYYY-MM-DD>` and start a new
+   empty "Unreleased" above it.
+3. Commit and push to `main`.
+
+The workflow sees the dated section and the missing tag `v<x.y.z>`, runs all checks, puts the web build as a zip into
+a draft release, deploys the web app to GitHub Pages and publishes the release – that creates the tag. A version with
+a suffix (`1.0.0-rc.1`) becomes a pre-release. Without a dated section for the version in `package.json` a push to
+`main` releases nothing.
+
+GitHub Pages once: Settings › Pages › Source "GitHub Actions", and the repository variable `DEPLOY_PAGES` = `true`
+(Settings › Secrets and variables › Actions › Variables). The app then runs under `/<repository>/`; `BASE_PATH`
+sets that path for the build (`BASE_PATH=/tonwerk/ npx vite build`), and router, manifest, service worker and the
+player's font and SoundFont follow it.

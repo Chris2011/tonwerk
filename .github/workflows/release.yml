@@ -1,0 +1,196 @@
+# Release of Tonwerk (MASTERPLAN 7.12) – runs on every push to main and releases the version in package.json when
+#   - CHANGELOG.md has a dated section for it: "## [<version>] – <YYYY-MM-DD>", and
+#   - there is no tag v<version> yet.
+# Otherwise it ends after the first job. So a release is: set the version, date its changelog section, push – no tag by
+# hand; publishing the release creates the tag on the pushed commit. "Run workflow" starts it by hand, e.g. to finish
+# a release whose run failed.
+#
+#   version   reads package.json and CHANGELOG.md and decides: release, or nothing to do
+#   prepare   release notes from the changelog, all checks, the web build as a zip in a draft release
+#   pages     the web app (an installable PWA) on GitHub Pages under /<repository>/ – only when the repository
+#             variable DEPLOY_PAGES is "true" (Settings › Pages › Source: GitHub Actions)
+#   publish   turns the draft into the real release once everything above has worked
+# Desktop installers (Tauri) join in P12.
+#
+# Actions are pinned to commit SHAs; the comment behind each one names the release.
+
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# one release run at a time; a newer push replaces a run that is still building
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  version:
+    name: New version?
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Version, changelog and tag
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # 1.0.0-rc.1 and the like become a pre-release
+          if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+          heading="$(grep -m1 -F "## [$version]" CHANGELOG.md || true)"
+          if [ -z "$heading" ] || ! echo "$heading" | grep -Eq '[0-9]{4}-[0-9]{2}-[0-9]{2}'; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CHANGELOG.md has no dated section for $version – nothing to release."
+          elif git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$tag is released already – raise the version in package.json for a new release."
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Releasing $tag."
+          fi
+
+  prepare:
+    name: Checks, web build and draft release
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # everything between "## [<version>]" and the next "## " heading, without leading blank lines
+          awk -v version="$VERSION" '
+            index($0, "## [" version "]") == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' > release-notes.md
+          cat release-notes.md
+
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
+
+      - name: Pack the web build
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: cd dist && zip -qr "../tonwerk_${VERSION}_web.zip" .
+
+      - name: Create the draft release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ needs.version.outputs.tag }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          # a draft has no tag yet – it points at this commit, and publishing creates the tag there. A later run for
+          # the same version reuses the draft and moves it to its own commit with the current notes.
+          release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" | head -n 1)"
+          if [ -z "$release_id" ]; then
+            release_id="$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name="$TAG" \
+              -f target_commitish="$GITHUB_SHA" \
+              -f name="Tonwerk $VERSION" \
+              -F body=@release-notes.md \
+              -F draft=true \
+              -F prerelease="$PRERELEASE" \
+              --jq .id)"
+          else
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+              -f target_commitish="$GITHUB_SHA" \
+              -F body=@release-notes.md \
+              --silent
+          fi
+          echo "id=$release_id" >> "$GITHUB_OUTPUT"
+          gh release upload "$TAG" "tonwerk_${VERSION}_web.zip" --clobber
+
+  pages:
+    name: Web app on GitHub Pages
+    needs: [version, prepare]
+    if: vars.DEPLOY_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # Pages serves the repository under /<name>/; 404.html is the app too, so a link to a page inside it works
+      - name: Build for /${{ github.event.repository.name }}/
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: |
+          npx vite build
+          cp dist/index.html dist/404.html
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  publish:
+    name: Publish the release
+    needs: [version, prepare, pages]
+    # Pages may be skipped (not set up), never failed
+    if: always() && needs.prepare.result == 'success' && needs.pages.result != 'failure' && needs.pages.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          # publishing creates the tag v<version> on the commit the draft points at
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F draft=false \
+            -f make_latest="$([ "$PRERELEASE" = true ] && echo false || echo true)" \
+            --silent
