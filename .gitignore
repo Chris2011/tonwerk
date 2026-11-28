@@ -11,3 +11,6 @@ dist-e2e/
 # Copied from node_modules by @coderline/alphatab-vite (ADR-004)
 public/font/
 public/soundfont/
+
+# Built by the screenshot run (npm run screenshots)
+dist-shots/

@@ -1,0 +1,119 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+/**
+ * The pictures of the README and the plugin pages (`npm run screenshots`, config `playwright.screenshots.config.ts`).
+ * Each test sets up a page the way a user would, then takes its picture into `docs/screenshots/`.
+ */
+/** A whole page, or one element. */
+async function shot(target: Page | Locator, name: string) {
+  const path = `docs/screenshots/${name}.png`;
+  if ('goto' in target) {
+    // As tall as the page, so nothing scrolls – a full-page capture misplaces the sticky header and panels.
+    const width = target.viewportSize()!.width;
+    const height = await target.evaluate(() => document.documentElement.scrollHeight);
+    await target.setViewportSize({ width, height });
+    await target.screenshot({ path, animations: 'disabled' });
+  } else {
+    await target.screenshot({ path, animations: 'disabled' });
+  }
+}
+
+async function addSongs(page: Page, files: string[]) {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles(files);
+  await expect(page.getByTestId('library-list').getByRole('listitem')).toHaveCount(files.length);
+  // Without the "Added …" messages.
+  await page.reload();
+  await expect(page.getByTestId('library-list').getByRole('listitem')).toHaveCount(files.length);
+}
+
+/** Opens a song from the library and waits until the player can play it. */
+async function openSong(page: Page, title: string) {
+  await page.getByTestId('library-list').getByRole('listitem').filter({ hasText: title }).getByRole('button', { name: 'Play' }).click();
+  await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
+}
+
+test('home', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-testid^="tile-"]').first()).toBeVisible();
+  await shot(page, 'home');
+});
+
+test('tuner', async ({ page }) => {
+  await page.goto('/tuner');
+  await page.getByTestId('tour').getByRole('button', { name: 'Skip' }).click();
+  await page.getByTestId('tuner-toggle').click();
+  await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
+  await expect(page.getByTestId('tuner-guidance')).toContainText('In tune');
+  await shot(page, 'tuner');
+});
+
+test('metronome', async ({ page }) => {
+  await page.goto('/metronome-ui');
+  await expect(page.getByTestId('metronome-bpm')).toBeVisible();
+  await shot(page, 'metronome');
+});
+
+test('song library, tab player and fretboard', async ({ page }) => {
+  await addSongs(page, ['test/fixtures/alphatex/band.atex', 'test/fixtures/guitarpro/riff.gp', 'test/fixtures/musicxml/melody.musicxml']);
+  await shot(page, 'library');
+
+  await openSong(page, 'Fixture Band');
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('display-both').click();
+  await page.getByTestId('note-names').getByRole('switch').check();
+  const play = page.getByTestId('tab-player-play');
+  await play.click();
+  await expect(page.getByTestId('fretboard-note').first()).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(1200);
+  await play.click();
+  await shot(page, 'tab-player');
+  await shot(page.getByTestId('fretboard'), 'fretboard');
+});
+
+test('tab player on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await addSongs(page, ['test/fixtures/guitarpro/riff.gp']);
+  await openSong(page, 'Fixture Riff');
+  await shot(page, 'tab-player-phone');
+});
+
+test('learning path', async ({ page }) => {
+  await page.goto('/learn-path');
+  await expect(page.getByTestId('learn-stats')).toBeVisible();
+  await shot(page, 'learn-path');
+  await page.goto('/learn-path/learn-piano.treble/c-to-g');
+  await expect(page.getByTestId('learn-progress')).toBeVisible();
+  await shot(page, 'learn-path-exercise');
+});
+
+test('progress', async ({ page }) => {
+  await page.goto('/progress');
+  await expect(page.getByTestId('progress-today-minutes')).toBeVisible();
+  await shot(page, 'progress');
+});
+
+test('glossary', async ({ page }) => {
+  await page.goto('/glossary');
+  await expect(page.getByTestId('glossary-list').getByRole('listitem').first()).toBeVisible();
+  await shot(page, 'glossary');
+});
+
+test('settings with the language choice', async ({ page }) => {
+  await page.goto('/settings');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await shot(page, 'settings');
+});
+
+test.describe('first start', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('the assistant', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page.getByTestId('onboarding').getByTestId('onboarding-progress')).toBeVisible();
+    await shot(page, 'onboarding');
+  });
+});

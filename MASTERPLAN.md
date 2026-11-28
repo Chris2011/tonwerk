@@ -844,6 +844,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-28 – **Screenshots and user pages**: `npm run screenshots` (`playwright.screenshots.config.ts`,
+  `test/screenshots/`) takes the pictures from the production build into `docs/screenshots/`; README brought up to
+  date with them, and a `README.md` for users in each plugin that shows something (tuner, metronome, library, tab
+  player, fretboard, learn path, progress, glossary, getting started, languages). Found on the way: the main
+  navigation wrapped in pro mode at 1280 px (now `shrink-0 whitespace-nowrap`), and alphaTab's cursor layer
+  (z-index 1000) lay over the player's panels (`isolate` on the sheet). Glossary +8 terms (PWA, notation, staff,
+  loop, count-in, solo, sharp, fretboard); the glossary grows with each feature from now on.
 - 2026-11-28 – **Plugin `fretboard`** (Riffwerk): the notes sounding now on a neck under the player, in the song's
   tuning, named (German H); open strings beside the nut; at least 12 frets, more when the song goes higher; mirrored
   for left-handed players. New extension point `tabPlayer.registerPanel` (panels stay in view at the bottom; each gets

@@ -25,6 +25,7 @@ Then open <http://localhost:5173>. `npm install` also activates the pre-commit h
 | `npm run lint` / `npm run lint:fix` | oxlint |
 | `npm run format` / `npm run format:check` | oxfmt |
 | `npm run wiki:lint` | Checks the LLM wiki (links, files, index) |
+| `npm run screenshots` | Takes the pictures of the README and the plugin pages into `docs/screenshots/` (production build, light theme; `test/screenshots/`). Run it after visible changes |
 | `npm run storybook` / `npm run build-storybook` | Storybook of the `Tw*` UI library on port 6006 / static build in `storybook-static/` |
 | `node scripts/fetch-sound-samples.mjs` | Fetches the instrument samples of the `sounds` plugin again (`src/plugins/sounds/samples/`); then measure the string samples and update `OFFSETS` in `src/plugins/sounds/sampleSets.ts` – `test/e2e/soundSamples.spec.ts` tells you when it does not match |
 | `node scripts/build-logo.mjs` | Regenerates the logo `src/shell/logo.svg` (header logo and favicon) |
@@ -56,16 +57,18 @@ src/
 ├─ theory/         music theory as pure functions: notes, frequencies, cents, tunings (service `theory`)
 ├─ shared/         generic code only: errors, events, contributions, i18n/, storage/db.ts, ui/ (Tw* library)
 ├─ plugin-api.ts   the public plugin API – the only app module plugins import
-├─ plugins/<id>/   built-in plugins, one folder each (tuner, glossary, languages, planned, example)
+├─ plugins/<id>/   built-in plugins, one folder each; a README.md for users where the plugin shows something
 └─ main.ts
 test/unit/         Vitest
 test/fixtures/     generated test signals (sine, plucked string, noise); self-made song files per format
 .storybook/        Storybook config; stories live next to their component (`src/shared/ui/*.stories.ts`)
 test/e2e/          Playwright
+test/screenshots/  Playwright run that takes the pictures in docs/screenshots/ (npm run screenshots)
 docs/adr/          architecture decisions
 docs/llm-wiki/     code rules (for people and AI agents)
 scripts/           build-logo.mjs, fetch-sound-samples.mjs, make-format-fixtures.mjs
 docs/wiki/         user documentation: credits-and-legal.md
+docs/screenshots/  pictures for README.md and the plugin pages (src/plugins/<id>/README.md)
 ```
 
 Core and plugins: the core provides infrastructure and services; every feature a user sees and could do

@@ -15,46 +15,59 @@ Tonwerk is made for people who have never played an instrument, and it grows wit
 mode** with big buttons and no jargon, and a **pro mode** with every detail. It runs in the browser
 and keeps your data on your own device.
 
-> **Status:** early development. The foundation and the tuner are done; the next music features are
-> being built now. Tiles marked "Coming soon" show what is on the way.
+> **Status:** early development. Tuner, metronome, lessons, your song library and the tab player work today;
+> tiles marked "Coming soon" show what is on the way.
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Tonwerk's start page: a tile for each thing you can do" width="720">
+</p>
 
 ## What you can do
 
-**Available today**
+**Available today** – each with its own page and pictures:
 
-- **Tuner** for 14 string instruments – guitar with 6, 7 or 12 strings, bass with 4 or 5, ukulele,
-  violin/fiddle, viola, cello, cavaquinho, mandolin, balalaika and banjo with 4 or 5 strings. Play a string:
-  you see the note and its frequency in Hz, a labelled needle and a running line of the last seconds, and
-  it says "tune up" or "tune down"; strings held in tune turn green. Tap a string – or a peg in the
-  headstock view, where the drawn headstock of your instrument is the whole display – and you hear how it
-  should sound, plucked like the real instrument. Guitar tunings: standard, drop D, DADGAD, open G/D/E, half
-  step down. The gear holds the options; pro mode adds choosing the string yourself, your own tuning, the
-  concert pitch, a strobe view and the input and channel – e.g. input 2 of a USB audio interface. The
-  microphone sound stays on your device.
-- **Metronome** – a steady click in any tempo, with tap tempo and lights for each beat.
-- **Start page with tiles** for everything Tonwerk will do, so you always know where to go.
+- **[Tuner](src/plugins/tuner/README.md)** for 14 string instruments – guitar with 6, 7 or 12 strings, bass with 4 or
+  5, ukulele, violin, viola, cello, cavaquinho, mandolin, balalaika and banjo. Play a string: you see the note and a
+  needle, it says "tune up" or "tune down", and turns green when it is right. Tap a string to hear how it should
+  sound. Pro mode adds your own tuning, the concert pitch, a strobe view and the input of an audio interface.
+- **[Metronome](src/plugins/metronome-ui/README.md)** – a steady click in any tempo, with tap tempo and a light for
+  each beat.
+- **[Song library](src/plugins/library/README.md)** – drop in Guitar Pro, MusicXML, alphaTex and MIDI files; find them
+  by title, artist or instrument.
+- **[Tab player](src/plugins/tab-player/README.md)** – tab, notation or both, played with a cursor that follows the
+  music. Slow it down, loop the hard bars, hide or mute tracks, and read the name of every line and note.
+- **[Fretboard](src/plugins/fretboard/README.md)** – the notes sounding now on a guitar or bass neck under the player,
+  mirrored for left-handed players.
+- **[Learn an instrument](src/plugins/learn-path/README.md)** – short, playful lessons for guitar and piano with points
+  and a daily streak; **[My progress](src/plugins/progress/README.md)** shows your daily goal and how far you got.
+- **[Getting started](src/plugins/onboarding/README.md)** – a short assistant on the first start sets Tonwerk up for
+  you and your instrument.
+- **[Glossary](src/plugins/glossary/README.md)** – every music word explained in plain language. Tap a word with a
+  dotted underline anywhere in Tonwerk, or open the glossary tile.
 - **Simple and pro mode** – switch at the top right at any time.
-- **Glossary** – every music word explained in plain language. Tap a word with a dotted underline
-  anywhere in Tonwerk, or open the glossary tile.
-- **Languages** – English and German; pick yours at the top right (desktop) or in the settings.
+- **[Languages](src/plugins/languages/README.md)** – English and German.
 - **Light and dark** appearance, or follow your device.
 - **Plugins** – almost everything in Tonwerk is a plugin you can switch on and off on the Plugins page,
   one by one or a whole instrument package (Riffwerk for guitar, bass and ukulele …) at once.
 - **Command list** – press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want to do.
-- **Help and tours** – a short tour the first time you open a page; <kbd>?</kbd> or the ? button shows it again, with all keyboard shortcuts.
+- **Help and tours** – a short tour the first time you open a page; <kbd>?</kbd> or the ? button shows it again,
+  with all keyboard shortcuts.
+
+<p align="center">
+  <img src="docs/screenshots/tab-player.png" alt="The tab player with notation, tab, the track list and the fretboard" width="720">
+</p>
 
 **Coming next**
 
 | | Feature |
 |---|---|
-| 🎓 | **Learn an instrument** – short, playful lessons for guitar, keyboard, drums and voice, then play a real song yourself |
-| 📖 | **Play a song** – open tabs and sheet music, hide tracks, practise slower, loop the hard parts |
+| 📱 | **Install it and use it offline** – Tonwerk as an app on your iPad or phone, working without internet |
 | 🎼 | **Chords & lyrics** – chord sheets with autoscroll, transposing and chord diagrams |
 | 🎮 | **Play along** – play with your real guitar, keyboard, drums or voice and score points; karaoke included |
 | 🎛️ | **Make music** – record, build beats, mix and export |
 
-Later: offline use and installing it on your iPad, a notation editor (visual and as text), live coding,
-an AI assistant that runs on your own computer, a desktop app and more. The full plan is in [MASTERPLAN.md](MASTERPLAN.md).
+Later: a notation editor (visual and as text), live coding, an AI assistant that runs on your own computer, a
+desktop app and more. The full plan is in [MASTERPLAN.md](MASTERPLAN.md).
 
 ## Try it
 

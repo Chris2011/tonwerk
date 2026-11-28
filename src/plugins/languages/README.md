@@ -1,5 +1,12 @@
 # Plugin `languages`
 
+![The settings with the language choice](../../../docs/screenshots/settings.png)
+
+**For users:** Tonwerk speaks English and German. Pick your language at the top right (desktop) or in the
+settings; on the first start Tonwerk follows your browser.
+
+## How it works
+
 Tonwerk is **English first**: the core and every plugin ship English texts (`en.json`). Translations live
 next to them – `src/shared/i18n/de.json` for the core, `src/plugins/<id>/i18n/de.json` for each plugin –
 and each part registers its own (`ctx.i18n.registerMessages('de', de)` in a plugin). vue-i18n merges them
