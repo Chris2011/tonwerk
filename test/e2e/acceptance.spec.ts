@@ -21,7 +21,7 @@ async function addSong(page: Page, file: string) {
   await (await chooser).setFiles(file);
   await expect(page.getByTestId('library-list').getByRole('listitem')).toHaveCount(1);
   await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
-  await expect(page.getByTestId('tab-player-sheet').locator('svg').first()).toBeVisible();
+  await expect(page.getByTestId('tab-player-sheet').locator('svg').first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
 }
 

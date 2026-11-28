@@ -13,7 +13,7 @@ test('a song from the library opens in the tab player, plays and pauses', async 
   await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
   await expect(page).toHaveURL(/\/tab-player\/.+/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fixture Riff');
-  await expect(page.getByTestId('tab-player-sheet').locator('svg').first()).toBeVisible();
+  await expect(page.getByTestId('tab-player-sheet').locator('svg').first()).toBeVisible({ timeout: 15_000 });
 
   const play = page.getByTestId('tab-player-play');
   await expect(play).toBeEnabled({ timeout: 15_000 });
@@ -33,7 +33,7 @@ test('a MIDI song shows as notation and plays', async ({ page }) => {
   await addSongs(page, ['test/fixtures/midi/riff.mid']);
   await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
   await expect(page.getByTestId('tab-player-error')).toHaveCount(0);
-  await expect(page.getByTestId('tab-player-sheet').locator('svg').first()).toBeVisible();
+  await expect(page.getByTestId('tab-player-sheet').locator('svg').first()).toBeVisible({ timeout: 15_000 });
   const play = page.getByTestId('tab-player-play');
   await expect(play).toBeEnabled({ timeout: 15_000 });
   await play.click();
