@@ -970,7 +970,7 @@ chat – pulled forward from P10/P11.
   Claude Code / Claude Desktop in the panel; a test with an MCP client
 - [x] Plugin `ai-assistant`: providers (Ollama, LM Studio, LiteLLM, OpenAI-compatible URL), set-up wizard with
   connection test and model choice (presets with quantization, one-click install through Ollama with progress)
-- [ ] AI chat: chat panel with history and streaming
+- [x] AI chat: chat panel with history and streaming
 - [ ] Assistant tools: Tonwerk commands as function calls, preview + confirm, one undo step per answer
 - [ ] Model search (Hugging Face, GGUF, quantizations) and model downloads through Ollama with progress
 
@@ -992,6 +992,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **AI chat** (7.10): `chat.ts` streams answers – Ollama's own `/api/chat` (context window 8192,
+  `message.thinking` apart) or OpenAI-compatible server-sent events (`reasoning_content`); `<think>` in the text is
+  split off as well. `conversation.ts`: system prompt (Tonwerk's music assistant, answer in the app's language via
+  `Intl.DisplayNames`), the last 12 messages as context (failed answers left out), one answer at a time, Stop keeps
+  what came. `history.ts`: chats in the plugin storage, saved at once when a message is added or ends and on
+  open/delete, debounced only while streaming (an e2e reload within 400 ms lost them before), never before the stored
+  chats are in; at most 80; grouped by day and searchable. Fetch helpers moved to `http.ts`. New `TwTextarea`.
+  Checked with a real Ollama (qwen3:8b answered in German, thoughts folded); e2e with a pretend Ollama.
 - 2026-11-29 – **AI assistant: providers and set-up wizard** (7.10): plugin `ai-assistant` (all builds) with the
   wizard of the reference rebuilt on Tw* parts – four steps (provider, connect, model, done) in a TwDialog with
   clickable steps; a draft that is saved only at the end (or applied from any step once set up). `providers.ts`:

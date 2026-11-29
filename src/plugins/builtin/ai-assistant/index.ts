@@ -1,12 +1,18 @@
 import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { createConversation } from './conversation';
+import { createHistory } from './history';
 import { DEFAULT_CONFIG, cancelDownload, downloads, normalizeConfig } from './providers';
+
+/** What to undo when the plugin is switched off. */
+const stops: (() => void)[] = [];
 
 /**
  * The AI assistant (MASTERPLAN 7.10): a local model of your own – Ollama, LM Studio, a LiteLLM proxy or any
  * OpenAI-compatible server – set up with a wizard (provider, connection test, model with one-click install through
- * Ollama). Everything stays on this computer. The chat and the assistant's tools build on these settings.
+ * Ollama) – and a chat with it: answers stream in (thoughts of thinking models folded), earlier chats are kept and
+ * searchable. Everything stays on this computer.
  */
 export const aiAssistantPlugin: Plugin = {
   manifest: {
@@ -24,7 +30,14 @@ export const aiAssistantPlugin: Plugin = {
       ctx.glossary.registerTerm({ id: term, title: `ai-assistant.terms.${term}.title`, text: `ai-assistant.terms.${term}.text` });
     }
     const config = persisted(ctx.storage, 'config', DEFAULT_CONFIG, normalizeConfig);
-    ctx.ui.registerRoute({ path: '/ai-assistant', component: () => import('./AssistantView.vue'), props: { config } });
+    const history = createHistory(ctx.storage);
+    const conversation = createConversation(config, history, () => ctx.i18n.locale());
+    stops.push(conversation.stop, history.dispose);
+    ctx.ui.registerRoute({
+      path: '/ai-assistant',
+      component: () => import('./AssistantView.vue'),
+      props: { config, history, conversation },
+    });
     ctx.ui.registerHomeTile({
       id: 'open',
       icon: '✨',
@@ -42,7 +55,8 @@ export const aiAssistantPlugin: Plugin = {
     });
   },
   deactivate() {
-    // switched off while downloading: stop the downloads
+    // switched off while working: stop the answer, the saving and the downloads
+    stops.splice(0).forEach((stop) => stop());
     Object.keys(downloads).forEach(cancelDownload);
   },
 };

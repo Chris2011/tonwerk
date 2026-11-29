@@ -13,4 +13,8 @@ version, fixes and translations the patch version.
   test); the model (recommended models with quantization and size, installed with one click through Ollama with
   progress, speed and time left; other installed models; or a name typed in); done. Saved only at the end, or – once
   set up – applied from any step.
+- Chat with the model: answers stream in with a clock; thoughts of thinking models (Qwen3 …) are folded away; Stop
+  ends an answer; the model knows it is Tonwerk's music assistant and answers in the app's language, with the last
+  messages as context. Earlier chats are kept on this computer, grouped by day and searchable; open, delete one, or
+  delete all after asking.
 - While developing, the dev server forwards requests to servers without CORS headers (`/__ai_proxy`).

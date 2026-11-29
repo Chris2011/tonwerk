@@ -41,9 +41,9 @@ test('the wizard sets up Ollama: connection test, a recommended model installed 
   await page.getByTestId('ai-next').click();
   await expect(page.getByTestId('ai-wizard-done')).toContainText('qwen2.5:3b');
   await page.getByTestId('ai-start').click();
-  await expect(page.getByTestId('ai-status')).toContainText('qwen2.5:3b');
+  await expect(page.getByTestId('ai-chat')).toContainText('qwen2.5:3b');
   await page.reload();
-  await expect(page.getByTestId('ai-status')).toContainText('qwen2.5:3b');
+  await expect(page.getByTestId('ai-chat')).toContainText('qwen2.5:3b');
 });
 
 test('the wizard says when the AI server cannot be reached, and keeps the old settings when closed', async ({ page }) => {
@@ -56,4 +56,50 @@ test('the wizard says when the AI server cannot be reached, and keeps the old se
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('ai-wizard')).toBeHidden();
   await expect(page.getByTestId('ai-set-up')).toBeVisible();
+});
+
+test('the chat streams an answer with its thoughts folded, keeps the chat and finds it again in the history', async ({ page }) => {
+  await fakeOllama(page, ['qwen3:8b']);
+  const asked: { role: string; content: string }[][] = [];
+  await page.route(`${OLLAMA}/api/chat`, async (route) => {
+    asked.push((route.request().postDataJSON() as { messages: { role: string; content: string }[] }).messages);
+    const lines = [
+      { message: { content: '', thinking: 'C major has C, D, E, F, G, A, B.' } },
+      { message: { content: 'C, F and G' } },
+      { message: { content: ' – plus Am, Dm and Em.' }, done: true },
+    ];
+    await route.fulfill({ contentType: 'application/x-ndjson', body: lines.map((line) => JSON.stringify(line)).join('\n') });
+  });
+  await page.goto('/ai-assistant');
+  await page.getByTestId('ai-set-up').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-start').click();
+
+  await page.getByRole('button', { name: 'Which chords fit in C major?' }).click();
+  await expect(page.getByTestId('ai-answer-text')).toHaveText('C, F and G – plus Am, Dm and Em.');
+  await expect(page.getByTestId('ai-answer')).toContainText('Thoughts');
+  // the model is told who it is and answers in the app's language
+  expect(asked[0]![0]).toMatchObject({ role: 'system', content: expect.stringContaining('Answer in English') });
+  expect(asked[0]![1]).toEqual({ role: 'user', content: 'Which chords fit in C major?' });
+
+  // the second question comes with the first and its answer
+  await page.getByTestId('ai-input').fill('And in G?');
+  await page.getByTestId('ai-input').press('Enter');
+  await expect(page.getByTestId('ai-answer')).toHaveCount(2);
+  expect(asked[1]!.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
+
+  await page.getByTestId('ai-new-chat').click();
+  await expect(page.getByTestId('ai-answer')).toHaveCount(0);
+  await page.reload();
+  await page.getByTestId('ai-history-toggle').click();
+  await expect(page.getByTestId('ai-history')).toContainText('Which chords fit in C major?');
+  await page.getByTestId('ai-history-open').click();
+  await expect(page.getByTestId('ai-answer')).toHaveCount(2);
+
+  await page.getByTestId('ai-history-toggle').click();
+  await page.getByTestId('ai-clear-history').click();
+  await page.getByTestId('ai-clear-confirm').click();
+  await expect(page.getByTestId('ai-history')).toContainText('No chats yet.');
 });

@@ -1,7 +1,7 @@
 {
   "ai-assistant": {
     "name": "KI-Assistent",
-    "description": "Ein eigenes lokales KI-Modell (Ollama, LM Studio …) – mit einem Assistenten eingerichtet; alles bleibt auf diesem Computer.",
+    "description": "Ein eigenes lokales KI-Modell (Ollama, LM Studio …) zum Chatten über Musik – mit einem Assistenten eingerichtet; alles bleibt auf diesem Computer.",
     "open": "KI-Assistent öffnen",
     "tile": {
       "title": "KI-Assistent",
@@ -9,12 +9,10 @@
     },
     "page": {
       "title": "KI-Assistent",
-      "subtitle": "Verbinde ein eigenes lokales KI-Modell. Es läuft auf diesem Computer – kein Konto, keine Kosten, nichts geht ins Internet.",
+      "subtitle": "Chatte mit einem eigenen lokalen KI-Modell über Musik. Es läuft auf diesem Computer – kein Konto, keine Kosten, nichts geht ins Internet.",
       "notSetUp": "Noch nicht eingerichtet",
       "notSetUpText": "Der Assistent hilft dir, einen lokalen KI-Server zu wählen, die Verbindung zu testen und ein Modell zu installieren.",
       "setUp": "Einrichten",
-      "ready": "Bereit",
-      "uses": "Nutzt {model} über {provider}.",
       "settings": "Einstellungen ändern"
     },
     "wizard": {
@@ -109,6 +107,32 @@
         "title": "Quantisierung",
         "text": "Wie fein ein KI-Modell seine Zahlen speichert. Weniger Bits (z. B. Q4) machen es kleiner und schneller, mehr Bits (Q8, F16) etwas genauer."
       }
+    },
+    "chat": {
+      "history": "Chats ({count})",
+      "newChat": "Neuer Chat",
+      "message": "Nachricht",
+      "placeholder": "Frag etwas über Musik – Enter sendet, Umschalt+Enter für eine neue Zeile",
+      "send": "Senden",
+      "stop": "Stopp",
+      "thinking": "Denkt nach …",
+      "writing": "Schreibt …",
+      "thoughts": "Gedanken",
+      "stopped": "Gestoppt.",
+      "empty": "Frag alles über Musik, das Üben oder Tonwerk.",
+      "quick1": "Welche Akkorde passen zu C-Dur?",
+      "quick2": "Wie übe ich eine schnelle Stelle?",
+      "quick3": "Was ist eine Pentatonik?",
+      "quick4": "Erklär mir den Quintenzirkel",
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "searchHistory": "Chats durchsuchen",
+      "questions": "{count} Frage | {count} Fragen",
+      "delete": "Chat löschen",
+      "noChats": "Noch keine Chats.",
+      "noMatches": "Kein Chat passt.",
+      "clearHistory": "Alle Chats löschen",
+      "confirmClear": "Alle Chats mit dem Assistenten löschen? Das lässt sich nicht rückgängig machen."
     }
   },
   "errors": {
