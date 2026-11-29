@@ -47,7 +47,8 @@
       "effects": "Effects",
       "ethnic": "World instruments",
       "other": "Other"
-    }
+    },
+    "list": "List songs"
   },
   "errors": {
     "library": {

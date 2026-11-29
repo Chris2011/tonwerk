@@ -1,6 +1,19 @@
 import { AppError, fail, ok, toAppError, type Result } from '@/shared/errors';
 import { Emitter, toDisposable, type Disposable } from '@/shared/events';
 
+/** A JSON Schema, as far as commands describe their parameters with it. */
+export interface JsonSchema {
+  type?: 'object' | 'string' | 'number' | 'integer' | 'boolean' | 'array' | 'null';
+  description?: string;
+  enum?: readonly (string | number)[];
+  minimum?: number;
+  maximum?: number;
+  items?: JsonSchema;
+  properties?: Record<string, JsonSchema>;
+  required?: readonly string[];
+  additionalProperties?: boolean;
+}
+
 /**
  * Everything a user can do is a command with an id and JSON-like parameters (as in SoundCraft):
  * menus, buttons, shortcuts, the palette and later the remote API all go through here.
@@ -19,6 +32,12 @@ export interface CommandSpec<P = void, R = unknown> {
   undoable?: boolean;
   /** Command is only available while this returns true. */
   when?: () => boolean;
+  /** What it does, in a sentence – for the remote API's documentation (English, like the code). */
+  description?: string;
+  /** Its parameters as a JSON Schema (an object) – documents the remote API and its MCP tools. */
+  params?: JsonSchema;
+  /** Offered to programs over the remote API (default true); false for commands that need what JSON cannot carry (a File). */
+  remote?: boolean;
   run: (params: P) => R | Promise<R>;
 }
 

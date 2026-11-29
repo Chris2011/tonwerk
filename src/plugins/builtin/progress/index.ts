@@ -13,7 +13,7 @@ export const progressPlugin: Plugin = {
     id: 'progress',
     name: 'progress.name',
     description: 'progress.description',
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['learn-path'],
@@ -26,6 +26,12 @@ export const progressPlugin: Plugin = {
       id: 'progress.setGoal',
       title: 'progress.setGoal',
       palette: false,
+      description: 'Sets the daily practice goal.',
+      params: {
+        type: 'object',
+        properties: { minutes: { type: 'integer', enum: [5, 10, 15, 20], description: 'Minutes a day' } },
+        required: ['minutes'],
+      },
       run: (p: { minutes: number }) => {
         if (!GOALS.includes(p?.minutes as Goal)) {
           throw new AppError('progress.goal', 'Unknown daily goal', { minutes: String(p?.minutes) });

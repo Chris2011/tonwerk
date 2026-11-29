@@ -19,9 +19,19 @@ export function registerProjectCommands(commands: CommandRegistry, store: Projec
   };
   return [
     commands.register({
+      id: 'project.get',
+      title: 'commands.projectGet',
+      category: 'project',
+      palette: false,
+      description: 'The open project: title, tempo and meter maps, tracks and notes.',
+      run: () => store.project,
+    }),
+    commands.register({
       id: 'project.new',
       title: 'commands.projectNew',
       category: 'project',
+      description: 'Starts a new empty project.',
+      params: { type: 'object', properties: { title: { type: 'string' } } },
       run: (p?: { title?: string }) => {
         store.project = createProject(p?.title);
         history.clear();
@@ -33,6 +43,8 @@ export function registerProjectCommands(commands: CommandRegistry, store: Projec
       title: 'commands.projectRename',
       palette: false,
       undoable: true,
+      description: 'Renames the project.',
+      params: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] },
       run: (p: { title: string }) => {
         const title = p?.title?.trim();
         if (!title) {
@@ -46,6 +58,8 @@ export function registerProjectCommands(commands: CommandRegistry, store: Projec
       title: 'commands.trackAdd',
       palette: false,
       undoable: true,
+      description: 'Adds a track to the project.',
+      params: { type: 'object', properties: { kind: { type: 'string', enum: TRACK_KINDS }, name: { type: 'string' } }, required: ['kind'] },
       run: (p: { kind: TrackKind; name?: string }) => {
         if (!TRACK_KINDS.includes(p?.kind)) {
           throw new AppError('track.invalidKind', 'Unknown track kind', { kind: String(p?.kind) });
@@ -60,6 +74,8 @@ export function registerProjectCommands(commands: CommandRegistry, store: Projec
       title: 'commands.trackRemove',
       palette: false,
       undoable: true,
+      description: 'Removes a track from the project.',
+      params: { type: 'object', properties: { id: { type: 'string', description: 'Track id' } }, required: ['id'] },
       run: (p: { id: string }) => {
         track(p?.id);
         store.project.tracks = store.project.tracks.filter((t) => t.id !== p.id);
@@ -70,6 +86,20 @@ export function registerProjectCommands(commands: CommandRegistry, store: Projec
       title: 'commands.trackSet',
       palette: false,
       undoable: true,
+      description: 'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1).',
+      params: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          mute: { type: 'boolean' },
+          solo: { type: 'boolean' },
+          hidden: { type: 'boolean' },
+          name: { type: 'string' },
+          volumeDb: { type: 'number' },
+          pan: { type: 'number', minimum: -1, maximum: 1 },
+        },
+        required: ['id'],
+      },
       run: (p: { id: string; mute?: boolean; solo?: boolean; hidden?: boolean; name?: string; volumeDb?: number; pan?: number }) => {
         const t = track(p?.id);
         if (p.mute !== undefined) {

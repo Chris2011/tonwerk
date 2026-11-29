@@ -15,7 +15,7 @@ export const libraryPlugin: Plugin = {
     id: 'library',
     name: 'library.name',
     description: 'library.description',
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
   },
@@ -37,22 +37,42 @@ export const libraryPlugin: Plugin = {
     });
 
     ctx.commands.register({ id: 'library.open', title: 'library.open', category: 'app', run: () => ctx.ui.navigate('/library') });
+    ctx.commands.register({
+      id: 'library.list',
+      title: 'library.list',
+      palette: false,
+      description: 'The songs in the library: title, artist, instruments, file name, when added and opened.',
+      run: () => library.songs,
+    });
     ctx.commands.register<{ file: File }, string>({
       id: 'library.add',
       title: 'library.add',
       palette: false,
+      // a File: not over JSON – the remote API gets an upload of its own later
+      remote: false,
       run: async ({ file }) => (await library.add(file)).id,
     });
     ctx.commands.register<{ id: string }, void>({
       id: 'library.remove',
       title: 'library.remove',
       palette: false,
+      description: 'Deletes a song and its file from the library.',
+      params: { type: 'object', properties: { id: { type: 'string', description: 'Song id' } }, required: ['id'] },
       run: ({ id }) => library.remove(id),
     });
     ctx.commands.register<{ id: string; opener: string }, void>({
       id: 'library.openSong',
       title: 'library.openSong',
       palette: false,
+      description: 'Opens a song with one of the players (openers), e.g. the tab player.',
+      params: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'Song id' },
+          opener: { type: 'string', description: 'Opener id, e.g. tab-player' },
+        },
+        required: ['id', 'opener'],
+      },
       run: async ({ id, opener }) => {
         const song = library.songs.find((s) => s.id === id);
         const target = library.openers.find((o) => o.id === opener);

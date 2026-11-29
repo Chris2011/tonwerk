@@ -15,8 +15,8 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   const browser = await chromium.launch({ channel });
   const page = await browser.newPage({ locale });
   // Every server is its own origin with its own storage: leave the assistant on each.
-  for (const project of config.projects) {
-    await page.goto(project.use.baseURL!);
+  for (const origin of new Set(config.projects.map((project) => project.use.baseURL!))) {
+    await page.goto(origin);
     await page.getByTestId('onboarding-later').click();
     await page.waitForURL(/\/$/);
   }

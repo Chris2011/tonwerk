@@ -1,8 +1,22 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import type { Plugin, WebSocketClient } from 'vite';
-import { EVENTS, LIST, type BridgeRequest, type BridgeResponse } from '../protocol';
+import { EVENTS, LIST, type BridgeRequest, type BridgeResponse, type CommandInfo } from '../protocol';
+import { openApi, RESOURCES } from './openapi';
 import { checkRequest } from './security';
+
+/** The app's version, for the API description. */
+const VERSION: string = JSON.parse(readFileSync(new URL('../../../../../package.json', import.meta.url), 'utf8')).version;
+/** Swagger UI's files (package swagger-ui-dist); only these are served. */
+const SWAGGER = dirname(createRequire(import.meta.url).resolve('swagger-ui-dist/package.json'));
+const DOCS_ASSETS: Record<string, string> = {
+  'swagger-ui.css': 'text/css; charset=utf-8',
+  'swagger-ui-bundle.js': 'text/javascript; charset=utf-8',
+  'swagger-ui-standalone-preset.js': 'text/javascript; charset=utf-8',
+};
 
 /** How long a request may wait for the tab, and how big a request body may be. */
 const TIMEOUT_MS = 15_000;
@@ -18,6 +32,9 @@ const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabl
  *   GET  /api/health          the bridge is up, and whether a tab is connected
  *   GET  /api/commands        the commands of the open app
  *   POST /api/commands/<id>   run a command; the JSON body is its parameters
+ *   GET  /api/project, /api/library   readable resources (answered by commands, see RESOURCES)
+ *   GET  /api/openapi.json    the OpenAPI 3.1 description, built from the commands
+ *   GET  /api/docs            Swagger UI on that description, with "Try it out"
  */
 export function remoteBridge(): Plugin {
   return {
@@ -26,17 +43,30 @@ export function remoteBridge(): Plugin {
     configureServer(server) {
       let tab: WebSocketClient | undefined;
       const waiting = new Map<string, (response: BridgeResponse) => void>();
-      server.ws.on(EVENTS.hello, (_data, client) => (tab = client));
+      const watched = new WeakSet<WebSocketClient>();
+      server.ws.on(EVENTS.hello, (_data, client) => {
+        // the tab that said hello last receives the requests; the one before is told it no longer does
+        if (tab && tab !== client) {
+          tab.send(EVENTS.active, { active: false });
+        }
+        tab = client;
+        client.send(EVENTS.active, { active: true });
+        // a closed tab (reloaded, navigated away) is forgotten at once: requests then say "no tab" instead of waiting
+        if (!watched.has(client)) {
+          watched.add(client);
+          client.socket.once('close', () => tab === client && (tab = undefined));
+        }
+      });
       server.ws.on(EVENTS.response, (response: BridgeResponse) => waiting.get(response.id)?.(response));
 
       /** Hands a request to the tab and waits for its answer. */
-      const ask = (command: string, params?: unknown) =>
+      const ask = (command: string, params?: unknown, caller?: string) =>
         new Promise<BridgeResponse | 'no-tab' | 'timeout'>((resolve) => {
           if (!tab) {
             resolve('no-tab');
             return;
           }
-          const request: BridgeRequest = { id: randomUUID(), command, params };
+          const request: BridgeRequest = { id: randomUUID(), command, params, caller };
           const timer = setTimeout(() => {
             waiting.delete(request.id);
             resolve('timeout');
@@ -68,8 +98,31 @@ export function remoteBridge(): Plugin {
           return;
         }
         const path = (req.url ?? '/').split('?')[0]!;
+        const caller = req.headers['user-agent'] ?? 'unknown';
         if (req.method === 'GET' && path === '/health') {
           send(res, 200, { ok: true, tab: !!tab });
+          return;
+        }
+        if (req.method === 'GET' && path === '/openapi.json') {
+          const listed = await ask(LIST, undefined, caller);
+          const commands = typeof listed === 'object' && listed.ok ? (listed.value as CommandInfo[]) : [];
+          send(res, 200, openApi(commands, `http://${req.headers.host}`, VERSION));
+          return;
+        }
+        if (req.method === 'GET' && (path === '/docs' || path === '/docs/')) {
+          sendDocs(res);
+          return;
+        }
+        const asset = req.method === 'GET' && /^\/docs\/([\w.-]+)$/.exec(path);
+        if (asset && DOCS_ASSETS[asset[1]!]) {
+          res.setHeader('Content-Type', DOCS_ASSETS[asset[1]!]!);
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.end(readFileSync(join(SWAGGER, asset[1]!)));
+          return;
+        }
+        const resource = req.method === 'GET' ? RESOURCES[path] : undefined;
+        if (resource) {
+          answer(res, await ask(resource.command, undefined, caller));
           return;
         }
         const run = req.method === 'POST' && /^\/commands\/([\w.-]+)$/.exec(path);
@@ -79,7 +132,7 @@ export function remoteBridge(): Plugin {
             send(res, params === TOO_BIG ? 413 : 400, { error: { code: 'remote.badRequest', message: String(params) } });
             return;
           }
-          answer(res, await ask(run ? run[1]! : LIST, params));
+          answer(res, await ask(run ? run[1]! : LIST, params, caller));
           return;
         }
         send(res, 404, { error: { code: 'remote.notFound', message: `No endpoint ${req.method} /api${path}` } });
@@ -130,4 +183,35 @@ function send(res: ServerResponse, status: number, payload: unknown): void {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.end(JSON.stringify(payload));
+}
+
+/** Swagger UI on the API's own description; never inside a frame (clickjacking). */
+function sendDocs(res: ServerResponse): void {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tonwerk remote API</title>
+    <link rel="stylesheet" href="/api/docs/swagger-ui.css" />
+    <!-- Swagger UI follows a dark system only halfway (dark page, dark text): always light -->
+    <meta name="color-scheme" content="light" />
+    <style>
+      html { color-scheme: light; }
+      body { margin: 0; background: white; }
+    </style>
+  </head>
+  <body>
+    <div id="swagger"></div>
+    <script src="/api/docs/swagger-ui-bundle.js"></script>
+    <script src="/api/docs/swagger-ui-standalone-preset.js"></script>
+    <script>
+      window.ui = SwaggerUIBundle({ url: '/api/openapi.json', dom_id: '#swagger', deepLinking: true, presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset], layout: 'BaseLayout' });
+    </script>
+  </body>
+</html>`);
 }

@@ -15,7 +15,9 @@ const APP = 5198;
 const DEV = 5199;
 /** The production build, for the installed app: only there the service worker is registered. */
 const PROD = 5196;
-const NEEDS_DEV_SERVER = /(chords|latency|soundSamples|remote)\.spec\.ts$/;
+const NEEDS_DEV_SERVER = /(chords|latency|soundSamples)\.spec\.ts$/;
+/** The remote API sends each request to the tab that said hello last: alone, after the other dev server specs. */
+const REMOTE = /remote\.spec\.ts$/;
 const NEEDS_PRODUCTION = /(pwa|acceptance)\.spec\.ts$/;
 const chrome = { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL ?? 'chrome' };
 
@@ -36,8 +38,9 @@ export default defineConfig({
   globalSetup: './test/e2e/globalSetup.ts',
   // Uses the installed Google Chrome; set PW_CHANNEL=chromium after `npx playwright install chromium`.
   projects: [
-    { name: 'chrome', testIgnore: [NEEDS_DEV_SERVER, NEEDS_PRODUCTION], use: { ...chrome, baseURL: `http://localhost:${APP}` } },
+    { name: 'chrome', testIgnore: [NEEDS_DEV_SERVER, REMOTE, NEEDS_PRODUCTION], use: { ...chrome, baseURL: `http://localhost:${APP}` } },
     { name: 'chrome-dev', testMatch: NEEDS_DEV_SERVER, use: { ...chrome, baseURL: `http://localhost:${DEV}` } },
+    { name: 'chrome-remote', testMatch: REMOTE, dependencies: ['chrome-dev'], use: { ...chrome, baseURL: `http://localhost:${DEV}` } },
     { name: 'chrome-prod', testMatch: NEEDS_PRODUCTION, use: { ...chrome, baseURL: `http://localhost:${PROD}` } },
   ],
   webServer: [

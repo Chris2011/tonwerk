@@ -17,7 +17,7 @@ export const tabPlayerPlugin: Plugin = {
     id: 'tab-player',
     name: 'tab-player.name',
     description: 'tab-player.description',
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',
@@ -45,6 +45,24 @@ export const tabPlayerPlugin: Plugin = {
       id: 'tab-player.setTrack',
       title: 'tab-player.setTrack',
       palette: false,
+      description: 'Hides, mutes, solos a track of a song or sets its volume; kept for the song.',
+      params: {
+        type: 'object',
+        properties: {
+          song: { type: 'string', description: 'Song id in the library' },
+          track: { type: 'integer', minimum: 0, description: 'Track index' },
+          change: {
+            type: 'object',
+            properties: {
+              hidden: { type: 'boolean' },
+              muted: { type: 'boolean' },
+              solo: { type: 'boolean' },
+              volume: { type: 'number', minimum: 0, maximum: 1 },
+            },
+          },
+        },
+        required: ['song', 'track', 'change'],
+      },
       run: ({ song, track, change }) => mixer.set(song, track, change),
     });
 

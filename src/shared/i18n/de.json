@@ -67,7 +67,8 @@
     "pluginsSetPackageEnabled": "Paket ein- oder ausschalten",
     "help": "Hilfe zeigen",
     "measureLatency": "Audio-Latenz messen",
-    "update": "Neue Version laden"
+    "update": "Neue Version laden",
+    "projectGet": "Projekt lesen"
   },
   "categories": {
     "app": "App",

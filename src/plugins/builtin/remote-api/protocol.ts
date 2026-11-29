@@ -9,6 +9,8 @@ export const EVENTS = {
   request: 'tonwerk:remote:request',
   /** tab → bridge: the result. */
   response: 'tonwerk:remote:response',
+  /** bridge → tab: whether this tab receives the requests now. */
+  active: 'tonwerk:remote:active',
 } as const;
 
 /** A request for the list of commands instead of running one. */
@@ -18,16 +20,21 @@ export interface BridgeRequest {
   id: string;
   command: string;
   params?: unknown;
+  /** Who asked (the program's User-Agent), for the activity log. */
+  caller?: string;
 }
 
 export type BridgeResponse =
   | { id: string; ok: true; value: unknown }
   | { id: string; ok: false; error: { code: string; message: string; params?: Record<string, unknown> } };
 
-/** A command as the API lists it. */
+/** A command as the API lists it (the plugin API's `CommandInfo`, repeated here: the server cannot import the app). */
 export interface CommandInfo {
   id: string;
   title: string;
   category?: string;
+  description?: string;
+  params?: Record<string, unknown>;
+  remote: boolean;
   enabled: boolean;
 }

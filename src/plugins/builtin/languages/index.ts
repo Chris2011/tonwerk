@@ -32,7 +32,7 @@ export const languagesPlugin: Plugin = {
     id: 'languages',
     name: 'languages.name',
     description: 'languages.description',
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
   },
@@ -55,6 +55,8 @@ export const languagesPlugin: Plugin = {
       id: 'languages.set',
       title: 'languages.set',
       palette: false,
+      description: 'Sets the language of the app.',
+      params: { type: 'object', properties: { locale: { type: 'string', description: 'Language, e.g. en or de' } }, required: ['locale'] },
       run: async (p: { locale: string }) => {
         await apply(p?.locale);
         ctx.ui.toast({ kind: 'info', text: 'languages.changed' });

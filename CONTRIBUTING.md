@@ -159,7 +159,15 @@ used last (plugin `remote-api`, bridge in `src/plugins/builtin/remote-api/server
 curl http://localhost:5173/api/health
 curl http://localhost:5173/api/commands
 curl -X POST -H "Content-Type: application/json" -d '{"bpm":120}' http://localhost:5173/api/commands/metronome-ui.setTempo
+curl http://localhost:5173/api/project
 ```
+
+Every call with its parameters: Swagger UI at `/api/docs`, the OpenAPI 3.1 description at `/api/openapi.json` –
+built from the commands of the open tab. A command describes itself for it with `description` and `params` (JSON
+Schema) in its `CommandSpec`; `remote: false` keeps it out (e.g. `library.add`, which needs a file). The panel
+`/remote-api` shows whether a tab receives the requests and what they did. Swagger UI comes from `swagger-ui-dist`
+(dev dependency, served by the dev server only); its telemetry package `@scarf/scarf` is replaced by the empty stub
+in `tools/no-scarf/` (npm `overrides`).
 
 Only this computer may call it (Host header, origin); from another computer (`npm run dev:lan`) only with
 `Authorization: Bearer <token>` where the dev server was started with `TONWERK_REMOTE_TOKEN=<token>`.

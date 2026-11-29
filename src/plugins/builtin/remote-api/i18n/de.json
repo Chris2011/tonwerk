@@ -1,6 +1,31 @@
 {
   "remote-api": {
     "name": "Fernsteuerung",
-    "description": "Lässt Programme und KI-Agenten auf diesem Computer Tonwerk über seine Befehle steuern (REST unter /api, beim Entwickeln)."
+    "description": "Lässt Programme und KI-Agenten auf diesem Computer Tonwerk über seine Befehle steuern (REST unter /api, beim Entwickeln).",
+    "open": "Fernsteuerung öffnen",
+    "page": {
+      "title": "Fernsteuerung",
+      "subtitle": "Programme und KI-Agenten auf diesem Computer nutzen Tonwerk über seine Befehle – per REST, beschrieben mit OpenAPI.",
+      "devOnly": "Die Fernsteuerung braucht den Entwicklungsserver (npm run dev).",
+      "receiving": "Dieser Tab empfängt die Anfragen.",
+      "notReceiving": "Ein anderer Tonwerk-Tab empfängt die Anfragen.",
+      "useTab": "Diesen Tab verwenden",
+      "docs": "Dokumentation",
+      "docsText": "Jeder Befehl, den Programme aufrufen dürfen, mit seinen Parametern – in Swagger UI zum Ausprobieren.",
+      "openApi": "OpenAPI-Beschreibung",
+      "activity": "Anfragen",
+      "noActivity": "Noch keine Anfragen.",
+      "ok": "erledigt"
+    },
+    "terms": {
+      "api": {
+        "title": "API",
+        "text": "Ein Weg, auf dem Programme miteinander sprechen. Tonwerks API lässt andere Programme – oder einen KI-Agenten – dieselben Befehle nutzen wie seine Knöpfe."
+      },
+      "openApi": {
+        "title": "OpenAPI und Swagger",
+        "text": "OpenAPI ist eine verbreitete Art, eine API zu beschreiben: jede Adresse, was sie erwartet und was sie antwortet. Swagger UI zeigt diese Beschreibung als Seite, auf der du jeden Aufruf ausprobieren kannst."
+      }
+    }
   }
 }

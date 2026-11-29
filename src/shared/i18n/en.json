@@ -67,7 +67,8 @@
     "pluginsSetPackageEnabled": "Turn package on or off",
     "help": "Show help",
     "measureLatency": "Measure audio latency",
-    "update": "Load the new version"
+    "update": "Load the new version",
+    "projectGet": "Read the project"
   },
   "categories": {
     "app": "App",

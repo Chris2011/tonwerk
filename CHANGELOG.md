@@ -29,16 +29,16 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 |
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 |
-| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | 1.0.0 |
+| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** |
 | [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 |
 | [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 |
 | [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 |
-| [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | 1.0.0 |
-| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | 1.0.0 |
+| [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** |
+| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 |
-| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | 1.0.0 |
+| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 |
-| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | 1.0.0 |
+| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** |
 | [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 |
 | [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** |
 | [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** | 1.0.0 |
@@ -49,7 +49,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 - **Remote control** while developing: with `npm run dev`, programs and AI agents on this computer call Tonwerk's
   commands over REST (`/api/commands`) – run in the open tab, with undo; from another computer only with a token.
-  _(Remote control 1.0.0)_
+  Swagger UI (`/api/docs`) shows every call with its parameters and tries it out; the panel _Remote control_ shows
+  what programs did. _(Remote control 1.0.0, Song library 1.1.0, Metronome 1.0.1, My progress 1.0.1, Tab player
+  1.0.1, Languages 1.0.1)_
 
 ## [0.1.0] – 2026-11-29
 

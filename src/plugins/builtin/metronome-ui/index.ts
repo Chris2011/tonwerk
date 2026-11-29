@@ -14,7 +14,7 @@ export const metronomePlugin: Plugin = {
     id: 'metronome-ui',
     name: 'metronome-ui.name',
     description: 'metronome-ui.description',
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
   },
@@ -41,6 +41,12 @@ export const metronomePlugin: Plugin = {
       id: 'metronome-ui.setTempo',
       title: 'metronome-ui.setTempo',
       palette: false,
+      description: 'Sets the metronome tempo.',
+      params: {
+        type: 'object',
+        properties: { bpm: { type: 'number', minimum: 30, maximum: 250, description: 'Beats per minute' } },
+        required: ['bpm'],
+      },
       run: (p: { bpm: number }) => {
         if (!(p?.bpm >= BPM_RANGE.min && p.bpm <= BPM_RANGE.max)) {
           throw new AppError('metronome-ui.tempo', 'Tempo outside 30–250 BPM', { bpm: String(p?.bpm) });

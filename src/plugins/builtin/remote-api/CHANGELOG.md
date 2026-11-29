@@ -11,3 +11,10 @@ version, fixes and translations the patch version.
   `POST /api/commands/<id>` with the parameters as JSON) and hands them over its WebSocket to the Tonwerk tab used
   last; the tab runs the command and answers. Only this computer – the Host header, the origin and, from elsewhere,
   a token (TONWERK_REMOTE_TOKEN) are checked first; answers are never cached.
+- Readable resources: `GET /api/project` (the open project) and `GET /api/library` (the songs).
+- The API describes itself: `GET /api/openapi.json` (OpenAPI 3.1, built from the commands with their parameters) and
+  Swagger UI at `/api/docs` to read it and try every call. Commands that must not be called from outside (adding a
+  file) are left out and refused.
+- The panel _Remote control_: whether this tab receives the requests (and a button to make it so), the links to
+  Swagger UI and the OpenAPI description, an example call and every request with caller, result and time.
+- A closed or reloaded tab is forgotten at once: requests then answer "no tab" (503) instead of waiting.

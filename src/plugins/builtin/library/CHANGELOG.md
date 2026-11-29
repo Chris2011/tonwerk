@@ -3,6 +3,14 @@
 The plugin `library`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.1.0] – Unreleased
+
+### Added
+
+- The command `library.list` – the songs of the library (title, artist, instruments, file name), for the remote
+  API (`GET /api/library`). Its other commands describe their parameters for it; adding a file is not offered
+  remotely.
+
 ## [1.0.0] – 2026-11-29 · Tonwerk 0.1.0
 
 ### Added

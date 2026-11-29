@@ -30,6 +30,8 @@ export function registerSettingsCommands(commands: CommandRegistry, router: Rout
     id: 'app.setMode',
     title: 'commands.setMode',
     palette: false,
+    description: 'Switches between simple and pro mode.',
+    params: { type: 'object', properties: { mode: { type: 'string', enum: MODES } }, required: ['mode'] },
     run: (p: { mode: UiMode }) => setMode(p?.mode),
   });
   commands.register({
@@ -45,6 +47,8 @@ export function registerSettingsCommands(commands: CommandRegistry, router: Rout
     id: 'app.setTheme',
     title: 'commands.setTheme',
     palette: false,
+    description: 'Sets the appearance: follow the system, light or dark.',
+    params: { type: 'object', properties: { theme: { type: 'string', enum: THEME_CHOICES } }, required: ['theme'] },
     run: (p: { theme: ThemeChoice }) => {
       if (!THEME_CHOICES.includes(p?.theme)) {
         throw new AppError('app.invalidTheme', 'Unknown theme', { theme: String(p?.theme) });

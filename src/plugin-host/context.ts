@@ -1,6 +1,6 @@
 import type { Router, RouteRecordRaw } from 'vue-router';
 import type { DeepReadonly } from 'vue';
-import type { CommandRegistry, CommandSpec } from '@/commands/registry';
+import type { CommandRegistry, CommandSpec, JsonSchema } from '@/commands/registry';
 import { toDisposable, type Disposable } from '@/shared/events';
 import type { Project } from '@/project/types';
 import type { PluginStorage } from './pluginStorage';
@@ -26,13 +26,26 @@ export interface PluginRoute {
 }
 
 /** Everything a plugin may touch. Registrations are undone automatically on deactivation. */
+/** A command as plugins see it in `ctx.commands.list()`: what the palette and the remote API need. */
+export interface CommandInfo {
+  id: string;
+  title: string;
+  category?: string;
+  description?: string;
+  params?: JsonSchema;
+  /** Offered over the remote API. */
+  remote: boolean;
+  /** Can run now. */
+  enabled: boolean;
+}
+
 export interface PluginContext {
   manifest: PluginManifest;
   commands: {
     register<P, R>(spec: CommandSpec<P, R>): Disposable;
     execute: CommandRegistry['execute'];
     /** Every registered command: id, title (i18n key), category and whether it can run now. */
-    list(): { id: string; title: string; category?: string; enabled: boolean }[];
+    list(): CommandInfo[];
   };
   ui: {
     registerHomeTile(tile: Omit<HomeTile, 'pluginId'>): Disposable;
@@ -93,7 +106,16 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
     commands: {
       register: (spec) => track(deps.commands.register(spec)),
       execute: (id, params) => deps.commands.execute(id, params),
-      list: () => deps.commands.list().map(({ id, title, category }) => ({ id, title, category, enabled: deps.commands.isEnabled(id) })),
+      list: () =>
+        deps.commands.list().map(({ id, title, category, description, params, remote }) => ({
+          id,
+          title,
+          category,
+          description,
+          params,
+          remote: remote ?? true,
+          enabled: deps.commands.isEnabled(id),
+        })),
     },
     ui: {
       registerHomeTile: (tile) => track(registerHomeTile({ ...tile, id: `${manifest.id}.${tile.id}`, pluginId: manifest.id })),
