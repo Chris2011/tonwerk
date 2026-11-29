@@ -50,6 +50,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Metronome** with tap tempo and a light for each beat. _(Metronome 1.0.0)_
 - **Learn an instrument:** short lessons for guitar and piano with points and a daily streak; **My progress** with a
   daily goal. _(Learn an instrument 1.0.0, Guitar lessons 1.0.0, Piano lessons 1.0.0, My progress 1.0.0)_
+- **Training without end:** for piano and guitar, every skill from beginner to advanced – read and play notes,
+  hear intervals, chords and progressions, rhythm, scales, sight-reading with new melodies each time. It adapts:
+  weak spots come back, 90 % right moves you up a level. _(Learn an instrument 1.0.0, Piano lessons 1.0.0, Guitar
+  lessons 1.0.0)_
 - **Getting started:** an assistant on the first start that sets Tonwerk up for you and your instrument. _(Getting
   started 1.0.0)_
 - **Song library:** Guitar Pro (3–7, GPX), MusicXML, alphaTex and MIDI files kept in the browser, with search. _(Song

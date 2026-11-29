@@ -31,7 +31,7 @@ export const learnPathPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
-    for (const term of ['path', 'waitMode', 'streak', 'xp']) {
+    for (const term of ['path', 'waitMode', 'streak', 'xp', 'interval', 'scale', 'seventhChord', 'progression', 'sightReading']) {
       ctx.glossary.registerTerm({ id: `learn-${term}`, title: `learn-path.terms.${term}.title`, text: `learn-path.terms.${term}.text` });
     }
     const learner = createLearner(ctx);
@@ -46,6 +46,11 @@ export const learnPathPlugin: Plugin = {
     types.registerExerciseType({ id: 'song', component: withContext(SongExercise, ctx) });
     ctx.ui.registerRoute({ path: '/learn-path', component: () => import('./LearnPathView.vue'), props: { learner } });
     ctx.ui.registerRoute({ path: '/learn-path/:path/:unit', component: () => import('./UnitView.vue'), props: { learner } });
+    ctx.ui.registerRoute({
+      path: '/learn-path/training/:curriculum/:skill',
+      component: () => import('./TrainingView.vue'),
+      props: { learner, theory: ctx.services.get('theory') },
+    });
     ctx.commands.register({ id: 'learn-path.open', title: 'learn-path.open', category: 'app', run: () => ctx.ui.navigate('/learn-path') });
     ctx.ui.registerHomeTile({
       id: 'open',

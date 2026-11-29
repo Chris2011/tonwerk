@@ -18,3 +18,7 @@ version, fixes and translations the patch version.
   rhythms, scales up and down. A generated unit (eight exercises) is the same for the same seed.
 - Melodies of our own for sight-reading: in a major key and a range, starting on the tonic, third or fifth, mostly by
   step, every leap bigger than a third answered by a step back, ending on the tonic by step.
+- **Training**, endless and adapting: for every instrument with a curriculum, each skill with its level; a unit of
+  eight generated exercises, about a third on your weak items; 90 % right at the first try moves up a level, below
+  60 % back one. Training counts for points and the streak.
+- Glossary: interval, scale, seventh chord, chord progression, sight-reading.

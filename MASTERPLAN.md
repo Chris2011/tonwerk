@@ -984,13 +984,25 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   the same seed gives the same unit (replay, tests)
 - [x] Melody generator: own rule-based melodies (mostly steps, leaps resolve, end on the tonic, 2–4 bars) in key and
   range – no third-party material
-- [ ] Adapting: about a third of each unit drills the weakest items (spaced repetition from the progress data);
+- [x] Adapting: about a third of each unit drills the weakest items (spaced repetition from the progress data);
   ≥ 90 % right moves up a level, < 60 % down
-- [ ] Endless "Training" path per instrument (piano first, then guitar), generated unit by unit
-- [ ] Property tests over many seeds: notes in range, exactly one right answer, melodies end on the tonic,
+- [x] Endless "Training" path per instrument (piano first, then guitar), generated unit by unit
+- [x] Property tests over many seeds: notes in range, exactly one right answer, melodies end on the tonic,
   determinism
 
 ### Log
+- 2026-11-29 – **Procedural lessons done**: adapting and the endless training. Generators take a focus item ("C4",
+  "interval-7", "chord-minor", "progression-…") when the level has it; `generateUnit` puts the player's weakest
+  items on every third exercise (2, 5, 8 – about a third), retries keep the focus. `nextLevel`: ≥ 90 % first tries
+  right up, < 60 % back, within the skill; `finishTraining` credits points and streak, raises the unit count, marks
+  nothing done (endless). The unit player (`UnitPlayer.vue`) moved out of `UnitView` and reports the score;
+  `TrainingView` (`/learn-path/training/<curriculum>/<skill>`) makes one unit per round (seed from the skill and the
+  units played; frozen while played, as answers change the weak items), shows the level, the score and the move,
+  and "Next unit". The learning page lists the training of piano and guitar first (on phones the skill name gets its
+  own line). Glossary +5 (interval, scale, seventh chord, chord progression, sight-reading; 52). Tests: adapting
+  (levels, credit, focus incl. items a level cannot give), e2e of a full training unit; the property tests of the
+  generators and melodies cover the last task. Still open from earlier: key signatures and flats on the staff before
+  the advanced reading levels are relied on.
 - 2026-11-29 – **Plan: remote control and an AI chat** (asked for by the maintainer): 7.10 now spells out the plugins
   `remote-api` (REST from the command registry, OpenAPI 3.1 and Swagger UI, MCP over Streamable HTTP plus stdio,
   activity log, binding security rules) and `ai-assistant` (local OpenAI-compatible models – Ollama, LM Studio –,

@@ -95,6 +95,26 @@
       "xp": {
         "title": "Points",
         "text": "You earn points for every finished exercise – a simple way to see your practice grow."
+      },
+      "interval": {
+        "title": "Interval",
+        "text": "The distance between two notes, counted in letter steps: from C to E is a third, from C to G a fifth. Each one sounds different – the training teaches you to hear them."
+      },
+      "scale": {
+        "title": "Scale",
+        "text": "The notes of a key in order, step by step up to the octave, e.g. C D E F G A B C. Playing scales trains your fingers and your ear."
+      },
+      "seventhChord": {
+        "title": "Seventh chord",
+        "text": "A chord of four notes: a triad plus the seventh above the root. It sounds richer than a plain major or minor chord, typical in jazz and blues."
+      },
+      "progression": {
+        "title": "Chord progression",
+        "text": "Chords one after the other, written as Roman numerals of their place in the key: I – IV – V – I is the first, fourth and fifth chord and back. Many songs share the same few progressions."
+      },
+      "sightReading": {
+        "title": "Sight-reading",
+        "text": "Playing music you see for the first time, straight from the notes. It gets easier the more you do it – the training writes new melodies for it every time."
       }
     },
     "generated": {
@@ -129,6 +149,21 @@
       "minor7": "Minor seventh",
       "dominant7": "Dominant seventh",
       "half-diminished7": "Half-diminished"
+    },
+    "training": {
+      "subtitle": "Training – endless, adapts to you",
+      "train": "Train",
+      "level": "Level {level} of {levels}",
+      "stages": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      },
+      "up": "Level up! On to level {level}.",
+      "down": "One level back – the next unit is a little easier.",
+      "same": "Same level – one more round.",
+      "next": "Next unit",
+      "score": "{right} of {total} right at the first try"
     }
   }
 }

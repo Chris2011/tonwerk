@@ -11,3 +11,4 @@ version, fixes and translations the patch version.
 - The piano curriculum (`curriculum.json`): ten skills from beginner (C–G in the treble clef, higher or lower, major
   or minor, quarter notes) to advanced (key signatures, seventh chords and inversions, sixteenths and syncopation,
   sight-reading in keys, progressions by ear).
+- Endless piano training on the learning page, built from the curriculum.

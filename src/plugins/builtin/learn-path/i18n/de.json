@@ -95,6 +95,26 @@
       "xp": {
         "title": "Punkte",
         "text": "Für jede geschaffte Übung gibt es Punkte – so siehst du dein Üben wachsen."
+      },
+      "interval": {
+        "title": "Intervall",
+        "text": "Der Abstand zwischen zwei Tönen, gezählt in Notenschritten: von C bis E ist eine Terz, von C bis G eine Quinte. Jedes klingt anders – das Training bringt dir bei, sie zu hören."
+      },
+      "scale": {
+        "title": "Tonleiter",
+        "text": "Die Töne einer Tonart der Reihe nach, Schritt für Schritt bis zur Oktave, z. B. C D E F G A H C. Tonleitern spielen trainiert Finger und Gehör."
+      },
+      "seventhChord": {
+        "title": "Septakkord",
+        "text": "Ein Akkord aus vier Tönen: ein Dreiklang plus die Septime über dem Grundton. Er klingt voller als ein einfacher Dur- oder Moll-Akkord, typisch für Jazz und Blues."
+      },
+      "progression": {
+        "title": "Akkordfolge",
+        "text": "Akkorde nacheinander, geschrieben als römische Zahlen ihres Platzes in der Tonart: I – IV – V – I ist der erste, vierte und fünfte Akkord und zurück. Viele Songs teilen sich dieselben wenigen Folgen."
+      },
+      "sightReading": {
+        "title": "Vom Blatt spielen",
+        "text": "Musik spielen, die du zum ersten Mal siehst, direkt aus den Noten. Es wird leichter, je öfter du es machst – das Training schreibt dafür jedes Mal neue Melodien."
       }
     },
     "generated": {
@@ -129,6 +149,21 @@
       "minor7": "Moll-Septakkord",
       "dominant7": "Dominantseptakkord",
       "half-diminished7": "Halbvermindert"
+    },
+    "training": {
+      "subtitle": "Training – endlos, passt sich dir an",
+      "train": "Trainieren",
+      "level": "Stufe {level} von {levels}",
+      "stages": {
+        "beginner": "Anfänger",
+        "intermediate": "Fortgeschritten",
+        "advanced": "Profi"
+      },
+      "up": "Stufe geschafft! Weiter mit Stufe {level}.",
+      "down": "Eine Stufe zurück – die nächste Einheit ist etwas leichter.",
+      "same": "Gleiche Stufe – noch eine Runde.",
+      "next": "Nächste Einheit",
+      "score": "{right} von {total} beim ersten Versuch richtig"
     }
   }
 }

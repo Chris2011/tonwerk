@@ -69,3 +69,29 @@ test('every exercise type: name a note, play one, listen, tap a rhythm', async (
   await expect(page.getByTestId('rhythm-pattern').locator('[data-hit="false"]')).toHaveCount(4);
   await expect(page.getByTestId('rhythm-start')).toBeEnabled();
 });
+
+test('training: a generated unit of eight, a result with the level, and the next unit', async ({ page }) => {
+  await page.goto('/learn-path');
+  const training = page.getByTestId('learn-training-learn-piano.curriculum');
+  await expect(training).toContainText('Piano training');
+  await expect(training.getByRole('listitem').filter({ hasText: 'Higher or lower' })).toContainText('Level 1 of 3');
+  await training.getByTestId('train-hear-direction').click();
+
+  await expect(page.getByTestId('training-level')).toContainText('Beginner');
+  for (let i = 1; i <= 8; i++) {
+    await expect(page.getByTestId('learn-progress')).toHaveText(`Exercise ${i} of 8`);
+    // first guess "the first"; if that was wrong, the other one
+    await page.getByTestId('choice-learn-path.generated.first').click();
+    if (!(await page.getByTestId('exercise-next').isVisible())) {
+      await page.getByTestId('choice-learn-path.generated.second').click();
+    }
+    await page.getByTestId('exercise-next').click();
+  }
+  await expect(page.getByTestId('training-result')).toContainText(/\d of 8 right at the first try/);
+  await expect(page.getByTestId('training-move')).toHaveText(/Level up|Same level|One level back/);
+
+  await page.getByTestId('training-next').click();
+  await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 1 of 8');
+  await page.goto('/learn-path');
+  await expect(page.getByTestId('learn-xp')).toHaveText('⭐ 80 points');
+});
