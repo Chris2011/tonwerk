@@ -31,6 +31,8 @@ export interface GeneratorInput<L> {
   theory: Theory;
   /** The instrument whose curriculum it is (`piano`, `guitar` …): its sound and its staff. */
   instrument: string;
+  /** An item to practise again ("C4", "interval-7", "chord-minor" …): used when the level has it. */
+  focus?: string;
 }
 type Generator<L> = (input: GeneratorInput<L>) => Exercise;
 
@@ -68,6 +70,12 @@ const VALUES: Record<string, number> = {
 };
 const BEATS_PER_BAR = 4;
 
+/** The focused item when the level has it, a random one otherwise. */
+const choose = <T>(items: readonly T[], random: Random, focused: T | undefined) =>
+  focused !== undefined && items.includes(focused) ? focused : random.pick(items);
+/** The value an item names after its prefix: "interval-7" → "7". */
+const focusOf = (focus: string | undefined, prefix: string) => (focus?.startsWith(prefix) ? focus.slice(prefix.length) : undefined);
+
 /** The sound the exercise plays: the recorded instrument where there is one, the piano otherwise. */
 const soundOf = (instrument: string) => (['guitar', 'bass', 'ukulele', 'banjo'].includes(instrument) ? instrument : 'piano');
 
@@ -81,8 +89,8 @@ function notesOf({ from, to, accidentals, keys }: NotesLevel, random: Random, th
   return accidentals ? range : range.filter((m) => MAJOR.includes(m % 12));
 }
 
-const readNotes: Generator<NotesLevel> = ({ level, random, theory, instrument }) => {
-  const midi = random.pick(notesOf(level, random, theory));
+const readNotes: Generator<NotesLevel> = ({ level, random, theory, instrument, focus }) => {
+  const midi = choose(notesOf(level, random, theory), random, focus ? theory.parseNote(focus) : undefined);
   const fretted = !!level.strings;
   return {
     type: 'recognise-note',
@@ -93,7 +101,8 @@ const readNotes: Generator<NotesLevel> = ({ level, random, theory, instrument })
   };
 };
 
-const playNotes: Generator<NotesLevel> = ({ level, random, theory, instrument }) => {
+const playNotes: Generator<NotesLevel> = ({ level, random, theory, instrument, focus }) => {
+  const focused = focus ? theory.parseNote(focus) : undefined;
   if (level.strings && level.frets) {
     // a string and a fret in reach, inside the level's range
     const [low, high] = level.frets;
@@ -103,10 +112,10 @@ const playNotes: Generator<NotesLevel> = ({ level, random, theory, instrument })
         (m) => m >= from && m <= to && (level.accidentals || MAJOR.includes(m % 12)),
       ),
     );
-    const midi = random.pick(places);
+    const midi = choose(places, random, focused);
     return { type: 'play-note', note: theory.noteName(midi), clef: 'guitar', keyboard: false, instrument: soundOf(instrument) };
   }
-  const midi = random.pick(notesOf(level, random, theory));
+  const midi = choose(notesOf(level, random, theory), random, focused);
   return { type: 'play-note', note: theory.noteName(midi), clef: level.clef, instrument: soundOf(instrument) };
 };
 
@@ -137,9 +146,9 @@ const answers = (right: string, all: readonly string[], random: Random) =>
     4,
   );
 
-const hearIntervals: Generator<IntervalsLevel> = ({ level, random, theory, instrument }) => {
+const hearIntervals: Generator<IntervalsLevel> = ({ level, random, theory, instrument, focus }) => {
   const root = random.int(52, 67);
-  const interval = random.pick(level.intervals);
+  const interval = choose(level.intervals, random, Number(focusOf(focus, 'interval-')) || undefined);
   const [a, b] = [theory.noteName(root), theory.noteName(root + interval)];
   const key = (n: number) => `learn-path.intervals.${n}`;
   return {
@@ -153,8 +162,8 @@ const hearIntervals: Generator<IntervalsLevel> = ({ level, random, theory, instr
   };
 };
 
-const hearChords: Generator<ChordsLevel> = ({ level, random, theory, instrument }) => {
-  const quality = random.pick(level.qualities);
+const hearChords: Generator<ChordsLevel> = ({ level, random, theory, instrument, focus }) => {
+  const quality = choose(level.qualities, random, focusOf(focus, 'chord-'));
   const root = random.int(52, 62);
   let notes = CHORDS[quality]!.map((i) => root + i);
   // an inversion: the lowest notes go up an octave
@@ -183,10 +192,15 @@ function chordOf(numeral: string, tonic: number): number[] {
   return CHORDS[quality]!.map((i) => root + i);
 }
 
-const hearProgressions: Generator<ProgressionsLevel> = ({ level, random, theory, instrument }) => {
-  const progression = random.pick(level.progressions);
-  const tonic = random.int(0, 11);
+const hearProgressions: Generator<ProgressionsLevel> = ({ level, random, theory, instrument, focus }) => {
   const name = (p: readonly string[]) => p.join(' – ');
+  const wanted = focusOf(focus, 'progression-');
+  const progression = choose(
+    level.progressions,
+    random,
+    level.progressions.find((p) => name(p) === wanted),
+  );
+  const tonic = random.int(0, 11);
   return {
     type: 'listen',
     play: progression.map((numeral) => chordOf(numeral, tonic).map(theory.noteName)),
@@ -264,7 +278,14 @@ export const GENERATORS: Partial<Record<SkillKind, Generator<never>>> = {
 };
 
 /** One exercise for a level of a skill, or undefined when there is no generator for its kind yet. */
-export function generateExercise(skill: Skill, level: number, random: Random, theory: Theory, instrument: string): Exercise | undefined {
+export function generateExercise(
+  skill: Skill,
+  level: number,
+  random: Random,
+  theory: Theory,
+  instrument: string,
+  focus?: string,
+): Exercise | undefined {
   const generate = GENERATORS[skill.kind] as Generator<unknown> | undefined;
-  return generate?.({ level: skill.levels[level]!, random, theory, instrument });
+  return generate?.({ level: skill.levels[level]!, random, theory, instrument, focus });
 }

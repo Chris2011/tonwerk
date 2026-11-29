@@ -10,9 +10,23 @@ export interface Progress {
   items: Record<string, { right: number; wrong: number }>;
   /** Seconds practised per local day ("2026-11-26"). */
   seconds: Record<string, number>;
+  /** The training of each skill, as `<curriculum>/<skill>`: the level reached and the units played. */
+  training: Record<string, { level: number; units: number }>;
 }
 
-export const NO_PROGRESS: Progress = { xp: 0, streak: { days: 0, last: null }, done: [], items: {}, seconds: {} };
+export const NO_PROGRESS: Progress = { xp: 0, streak: { days: 0, last: null }, done: [], items: {}, seconds: {}, training: {} };
+
+/** A share of first tries right from which a level goes up, and below which it goes back. */
+export const LEVEL_UP = 0.9;
+export const LEVEL_DOWN = 0.6;
+
+/** The level after a training unit: up from 90 % right, back below 60 %, within the skill's levels. */
+export function nextLevel(level: number, score: number, levels: number): number {
+  if (score >= LEVEL_UP) {
+    return Math.min(level + 1, levels - 1);
+  }
+  return score < LEVEL_DOWN ? Math.max(level - 1, 0) : level;
+}
 
 /** Points for each finished exercise. */
 export const XP_PER_EXERCISE = 10;
@@ -49,16 +63,36 @@ function streakKind(last: string | null, today: string): 'same' | 'next' | 'brok
   return last === dayBefore(today) ? 'next' : 'broken';
 }
 
-/** A unit played to the end today: points, the unit marked done, the streak kept or begun. */
-export function finishUnit(progress: Progress, key: string, exercises: number, today: string): Progress {
+/** Points for a unit played to the end today, and the streak kept or begun. */
+function credit(progress: Progress, exercises: number, today: string): Progress {
   const { days, last } = progress.streak;
   const STREAKS = { same: days, next: days + 1, broken: 1 } as const;
-  const streak = STREAKS[streakKind(last, today)];
+  return { ...progress, xp: progress.xp + exercises * XP_PER_EXERCISE, streak: { days: STREAKS[streakKind(last, today)], last: today } };
+}
+
+/** A unit played to the end today: points, the unit marked done, the streak kept or begun. */
+export function finishUnit(progress: Progress, key: string, exercises: number, today: string): Progress {
+  const credited = credit(progress, exercises, today);
+  return { ...credited, done: progress.done.includes(key) ? progress.done : [...progress.done, key] };
+}
+
+/**
+ * A generated training unit played to the end: points and streak like any unit, one more unit for the skill, and
+ * its level moved by the share of first tries that were right. Training units are endless: none is marked done.
+ */
+export function finishTraining(
+  progress: Progress,
+  skill: string,
+  score: number,
+  levels: number,
+  exercises: number,
+  today: string,
+): Progress {
+  const was = progress.training[skill] ?? { level: 0, units: 0 };
+  const credited = credit(progress, exercises, today);
   return {
-    ...progress,
-    xp: progress.xp + exercises * XP_PER_EXERCISE,
-    streak: { days: streak, last: today },
-    done: progress.done.includes(key) ? progress.done : [...progress.done, key],
+    ...credited,
+    training: { ...progress.training, [skill]: { level: nextLevel(was.level, score, levels), units: was.units + 1 } },
   };
 }
 
