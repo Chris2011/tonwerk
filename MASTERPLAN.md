@@ -991,6 +991,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **CI format failure fixed** (reported by the maintainer: lint errors after a push). `format:check` failed
+  in CI on Markdown in `src/` that the local check never saw: the scripts ended with `*.ts`, which bash expands but
+  Windows passes to oxfmt as a pattern – narrowing the check to TypeScript. The lint and format scripts now take the
+  folders `src test scripts` and nothing else (as in the reference shape; `test/unit/tooling.test.ts`
+  forbids globs there), lint-staged formats code plus Markdown, JSON and CSS in those folders, a pre-push hook runs
+  lint and the format check, and all 30 files are formatted.
 - 2026-11-29 – **Procedural lessons done**: adapting and the endless training. Generators take a focus item ("C4",
   "interval-7", "chord-minor", "progression-…") when the level has it; `generateUnit` puts the player's weakest
   items on every third exercise (2, 5, 8 – about a third), retries keep the focus. `nextLevel`: ≥ 90 % first tries

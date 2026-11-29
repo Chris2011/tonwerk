@@ -14,10 +14,10 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
-    "lint": "oxlint src test scripts .storybook",
-    "lint:fix": "oxlint --fix src test",
-    "format": "oxfmt src test scripts .storybook *.ts",
-    "format:check": "oxfmt --check src test scripts .storybook *.ts",
+    "lint": "oxlint src test scripts",
+    "lint:fix": "oxlint --fix src test scripts",
+    "format": "oxfmt src test scripts",
+    "format:check": "oxfmt --check src test scripts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -33,8 +33,7 @@
       "oxlint --fix",
       "oxfmt --no-error-on-unmatched-pattern"
     ],
-    "{src,test}/**/*.{json,css}": "oxfmt --no-error-on-unmatched-pattern",
-    "*.{ts,mjs}": "oxfmt --no-error-on-unmatched-pattern"
+    "{src,test,scripts}/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
   },
   "dependencies": {
     "@coderline/alphatab": "1.9.0",

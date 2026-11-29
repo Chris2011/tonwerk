@@ -127,6 +127,8 @@ switched off. Details: [Plugins and commands](docs/llm-wiki/plugins-and-commands
 npm run lint && npm run format:check && npm run build && npm run test && npm run test:e2e && npm run wiki:lint
 ```
 
+Two git hooks keep it so: before a commit, lint-staged fixes and formats the staged files (code, Markdown, JSON, CSS); before a push, `npm run lint` and `npm run format:check` run.
+
 GitHub Actions runs the same on every push and pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
 one job for lint, format, types, unit tests, wiki and build, one for the Playwright tests in Chrome. On CI the
 browser tests wait longer (10 s instead of 5), retry a failed test once (it is then reported as flaky) and keep an

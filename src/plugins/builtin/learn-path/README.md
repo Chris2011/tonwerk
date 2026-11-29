@@ -6,7 +6,7 @@ Short lessons in small bites, with your real instrument: name notes, listen, pla
 microphone, a MIDI keyboard or tapped on the screen.
 
 - **Points and a daily streak** keep you going; what you got wrong comes back later.
-- **Paths** come from other plugins: *Guitar lessons* (open strings, first notes) and *Piano lessons* (reading notes
+- **Paths** come from other plugins: _Guitar lessons_ (open strings, first notes) and _Piano lessons_ (reading notes
   in the treble clef, then a first song).
 
 - **Training without end** (top of the page): every instrument with a curriculum lists its skills – reading and

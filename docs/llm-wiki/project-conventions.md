@@ -77,7 +77,9 @@ Then look at the change in the browser at desktop width and at 375 px. Update th
 
 ## Pre-commit hook
 
-- husky runs lint-staged before every commit (`.husky/pre-commit`, config in `package.json`): oxlint `--fix` and oxfmt on the staged files in `src/`, `test/`, `scripts/` and the root config files.
+- husky runs lint-staged before every commit (`.husky/pre-commit`, config in `package.json`): oxlint `--fix` and oxfmt on the staged code in `src/`, `test/`, `scripts/`, and oxfmt on their Markdown, JSON and CSS. The scripts `lint`, `lint:fix`, `format`, `format:check` take the same three folders. So nothing reaches a push unformatted.
+- Before every push `.husky/pre-push` runs `npm run lint` and `npm run format:check` – the first checks of CI.
+- Scripts take folders, never a shell glob: `*.ts` is expanded by bash (CI) but reaches the tool as a pattern on Windows, where it narrowed `format:check` to TypeScript and let 30 Markdown files through (2026-11-29; `test/unit/tooling.test.ts` guards it).
 - After `npm install` the hook is active (`prepare: husky` sets `core.hooksPath` to `.husky/_`). Check with `git config core.hooksPath`.
 - lint-staged checks the **staged** version, not the file on disk: stage your latest changes before committing.
 - Never run lint-staged while the repository has no commit yet: without a first commit it cannot back up unstaged changes and resets partially staged files to their staged version (lost work, seen 2026-11-20).
