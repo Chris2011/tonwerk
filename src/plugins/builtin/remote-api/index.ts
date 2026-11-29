@@ -28,7 +28,7 @@ export const remoteApiPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
-    for (const term of ['api', 'openApi']) {
+    for (const term of ['api', 'openApi', 'mcp']) {
       ctx.glossary.registerTerm({ id: term, title: `remote-api.terms.${term}.title`, text: `remote-api.terms.${term}.text` });
     }
     const activity = createActivity();
@@ -56,6 +56,10 @@ export const remoteApiPlugin: Plugin = {
         response = answer(id, await ctx.commands.execute(command, params));
       }
       hot.send(EVENTS.response, response);
+      // the MCP server reads the list for every tool call: only its tool calls are worth a line
+      if (command === LIST && caller?.startsWith('mcp ')) {
+        return;
+      }
       activity.record({
         at: Date.now(),
         caller: caller ?? 'unknown',

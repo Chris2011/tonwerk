@@ -166,8 +166,19 @@ Every call with its parameters: Swagger UI at `/api/docs`, the OpenAPI 3.1 descr
 built from the commands of the open tab. A command describes itself for it with `description` and `params` (JSON
 Schema) in its `CommandSpec`; `remote: false` keeps it out (e.g. `library.add`, which needs a file). The panel
 `/remote-api` shows whether a tab receives the requests and what they did. Swagger UI comes from `swagger-ui-dist`
-(dev dependency, served by the dev server only); its telemetry package `@scarf/scarf` is replaced by the empty stub
-in `tools/no-scarf/` (npm `overrides`).
+(dev dependency, served by the dev server only).
+
+AI clients connect over MCP (Model Context Protocol) at `/mcp` – one tool per command programs may call, the name
+with `_` for `.` (`metronome-ui_setTempo`). JSON-RPC over plain HTTP POST (Streamable HTTP without an event stream
+or sessions), server in `src/plugins/builtin/remote-api/server/mcp.ts`:
+
+```bash
+claude mcp add --transport http tonwerk http://localhost:5173/mcp
+```
+
+Clients that only speak stdio start `node src/plugins/builtin/remote-api/server/mcpStdio.mjs` (dev server address in
+`TONWERK_URL`, token in `TONWERK_REMOTE_TOKEN`); it passes every line to `/mcp`. The panel shows these set-ups to
+copy.
 
 Only this computer may call it (Host header, origin); from another computer (`npm run dev:lan`) only with
 `Authorization: Bearer <token>` where the dev server was started with `TONWERK_REMOTE_TOKEN=<token>`.

@@ -966,7 +966,7 @@ chat – pulled forward from P10/P11.
 - [x] Plugin `remote-api`: REST under `/api` from the command registry (+ project, library), OpenAPI 3.1 at
   `/api/openapi.json`, Swagger UI at `/api/docs`, activity log panel; e2e against the dev server
 - [ ] More resources of the remote API: player state, export (file download), screenshot of the view
-- [ ] MCP server at `/mcp` (Streamable HTTP) + `mcp-stdio` script, tools from the commands; set-up snippet for
+- [x] MCP server at `/mcp` (Streamable HTTP) + `mcp-stdio` script, tools from the commands; set-up snippet for
   Claude Code / Claude Desktop in the panel; a test with an MCP client
 - [ ] Plugin `ai-assistant`: providers (Ollama, LM Studio, OpenAI-compatible URL), set-up wizard with connection test
   and model choice, chat panel with history and streaming
@@ -991,14 +991,21 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **MCP server of the remote API** (7.10): `server/mcp.ts` answers JSON-RPC 2.0 (`initialize`, `ping`,
+  `tools/list`, `tools/call`, empty resources/prompts) with one tool per command that programs may call – the name
+  with `_` for `.`, since clients accept only `[A-Za-z0-9_-]`; the input schema is the command's `params`, a command
+  without parameters gets none (clients send `{}`). Served by the bridge as `POST /mcp` (Streamable HTTP with plain
+  JSON answers, no event stream, no sessions; batches up to 64; notifications 202) behind the same `checkRequest`.
+  `server/mcpStdio.mjs` passes stdio clients through (TONWERK_URL, TONWERK_REMOTE_TOKEN). Panel card with the set-ups
+  to copy (Claude Code, `.mcp.json` HTTP/stdio); MCP tool calls are logged with the caller `mcp`, its internal
+  command lists are not. Glossary term `mcp`. Swagger UI without the scarf stub: `swagger-ui-dist` as a plain dev
+  dependency, as in the reference.
 - 2026-11-29 – **REST, OpenAPI and Swagger UI of the remote API** (7.10): `CommandSpec` got `description`,
   `params` (JSON Schema) and `remote` (false: not offered, e.g. `library.add`); `ctx.commands.list()` gives them to
   plugins. `server/openapi.ts` builds OpenAPI 3.1 from the commands of the open tab (one POST per command, tag = its
   plugin, plus `/health`, `/commands` and the resources `/project`, `/library` through the new commands
   `project.get` and `library.list`). Swagger UI from `swagger-ui-dist` (dev dependency; only its three files are
-  served, light theme forced – it follows a dark system only halfway); its telemetry `@scarf/scarf` is swapped for
-  an empty stub (`tools/no-scarf`, npm `overrides` with `$@scarf/scarf`, since a `file:` override resolves relative
-  to the dependent). Panel `/remote-api`: receiving or not ("use this tab"), docs links, curl example, activity log
+  served, light theme forced – it follows a dark system only halfway). Panel `/remote-api`: receiving or not ("use this tab"), docs links, curl example, activity log
   (newest first, 100). Bridge forgets a closed tab at once (socket `close`) – before, a navigated tab made every
   request wait 15 s. e2e: own Playwright project `chrome-remote` after `chrome-dev` and serial, since the bridge
   serves the tab that said hello last and other dev specs' tabs stole it; globalSetup visits each origin once.

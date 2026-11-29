@@ -17,4 +17,7 @@ version, fixes and translations the patch version.
   file) are left out and refused.
 - The panel _Remote control_: whether this tab receives the requests (and a button to make it so), the links to
   Swagger UI and the OpenAPI description, an example call and every request with caller, result and time.
+- MCP server at `/mcp` (Model Context Protocol over HTTP): AI clients such as Claude Code use every command programs
+  may call as a tool; `server/mcpStdio.mjs` passes stdio clients through to it. The panel shows the set-up to copy
+  (Claude Code, `.mcp.json` over HTTP or stdio); MCP calls appear in its activity log.
 - A closed or reloaded tab is forgotten at once: requests then answer "no tab" (503) instead of waiting.

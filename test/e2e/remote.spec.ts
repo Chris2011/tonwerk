@@ -48,3 +48,25 @@ test('the API describes itself (OpenAPI, Swagger UI) and the panel shows what pr
   await request.post('/api/commands/metronome-ui.setTempo', { data: { bpm: 90 } });
   await expect(page.getByTestId('remote-activity')).toContainText('metronome-ui.setTempo');
 });
+
+test('an AI client uses the commands as MCP tools; the panel shows how to connect it', async ({ page, request }) => {
+  await page.goto('/remote-api');
+  await expect(page.getByTestId('remote-mcp')).toContainText('claude mcp add --transport http tonwerk');
+  await expect(async () => expect((await (await request.get('/api/health')).json()).tab).toBe(true)).toPass();
+  const rpc = async (method: string, params?: object) =>
+    (await request.post('/mcp', { data: { jsonrpc: '2.0', id: 1, method, params } })).json();
+
+  expect((await rpc('initialize', { protocolVersion: '2025-06-18' })).result.serverInfo.name).toBe('tonwerk');
+  const tools = (await rpc('tools/list')).result.tools as { name: string }[];
+  expect(tools.map((t) => t.name)).toContain('metronome-ui_setTempo');
+  expect(tools.map((t) => t.name)).not.toContain('library_add');
+
+  const done = await rpc('tools/call', { name: 'metronome-ui_setTempo', arguments: { bpm: 77 } });
+  expect(done.result.isError).toBeUndefined();
+  await expect(page.getByTestId('remote-activity')).toContainText('metronome-ui.setTempo');
+  await expect(page.getByTestId('remote-activity')).toContainText('mcp');
+  expect((await rpc('tools/call', { name: 'metronome-ui_setTempo', arguments: { bpm: 999 } })).result.isError).toBe(true);
+  // notifications get 202 without a body; other pages in the browser may not use it
+  expect((await request.post('/mcp', { data: { jsonrpc: '2.0', method: 'notifications/initialized' } })).status()).toBe(202);
+  expect((await request.post('/mcp', { data: {}, headers: { Origin: 'https://evil.example' } })).status()).toBe(403);
+});

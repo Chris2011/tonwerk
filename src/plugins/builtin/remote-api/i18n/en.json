@@ -1,11 +1,11 @@
 {
   "remote-api": {
     "name": "Remote control",
-    "description": "Lets programs and AI agents on this computer use Tonwerk through its commands (REST under /api, while developing).",
+    "description": "Lets programs and AI agents on this computer use Tonwerk through its commands (REST under /api and MCP at /mcp, while developing).",
     "open": "Open remote control",
     "page": {
       "title": "Remote control",
-      "subtitle": "Programs and AI agents on this computer use Tonwerk through its commands – over REST, documented with OpenAPI.",
+      "subtitle": "Programs and AI agents on this computer use Tonwerk through its commands – over REST, documented with OpenAPI, or as tools over MCP.",
       "devOnly": "Remote control needs the dev server (npm run dev).",
       "receiving": "This tab receives the requests.",
       "notReceiving": "Another Tonwerk tab receives the requests.",
@@ -15,7 +15,11 @@
       "openApi": "OpenAPI description",
       "activity": "Requests",
       "noActivity": "No requests yet.",
-      "ok": "done"
+      "ok": "done",
+      "mcp": "Connect an AI agent (MCP)",
+      "mcpText": "AI clients such as Claude Code use every command as a tool over MCP. Add Tonwerk with one of these:",
+      "copy": "Copy",
+      "copied": "Copied"
     },
     "terms": {
       "api": {
@@ -25,6 +29,10 @@
       "openApi": {
         "title": "OpenAPI and Swagger",
         "text": "OpenAPI is a common way to describe an API: every address, what it expects and what it answers. Swagger UI shows that description as a page where you can try each call."
+      },
+      "mcp": {
+        "title": "MCP",
+        "text": "Model Context Protocol – a common way for AI assistants to use the tools of a program. Over MCP an assistant such as Claude Code can use Tonwerk's commands."
       }
     }
   }

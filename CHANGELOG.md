@@ -15,7 +15,7 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.2.0](#020--unreleased) | – | Remote control: programs and agents on this computer use Tonwerk through REST |
+| [0.2.0](#020--unreleased) | – | Remote control: programs and AI agents on this computer use Tonwerk through REST and MCP |
 | [0.1.0](#010--2026-11-29)    | 2026-11-29 | Tuner, metronome, lessons, a song library and a tab player – installable and offline |
 
 Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
@@ -49,7 +49,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 - **Remote control** while developing: with `npm run dev`, programs and AI agents on this computer call Tonwerk's
   commands over REST (`/api/commands`) – run in the open tab, with undo; from another computer only with a token.
-  Swagger UI (`/api/docs`) shows every call with its parameters and tries it out; the panel _Remote control_ shows
+  Swagger UI (`/api/docs`) shows every call with its parameters and tries it out; AI clients such as Claude Code
+  connect over MCP (`/mcp`) and use the commands as tools; the panel _Remote control_ shows how to connect them and
   what programs did. _(Remote control 1.0.0, Song library 1.1.0, Metronome 1.0.1, My progress 1.0.1, Tab player
   1.0.1, Languages 1.0.1)_
 

@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import type { Plugin, WebSocketClient } from 'vite';
 import { EVENTS, LIST, type BridgeRequest, type BridgeResponse, type CommandInfo } from '../protocol';
+import { createMcp } from './mcp';
 import { openApi, RESOURCES } from './openapi';
 import { checkRequest } from './security';
 
@@ -21,6 +22,8 @@ const DOCS_ASSETS: Record<string, string> = {
 /** How long a request may wait for the tab, and how big a request body may be. */
 const TIMEOUT_MS = 15_000;
 const MAX_BODY = 1024 * 1024;
+/** JSON-RPC messages in one MCP batch. */
+const MAX_BATCH = 64;
 /** Error codes of the app (AppError) as HTTP status. */
 const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabled': 409 };
 
@@ -35,6 +38,7 @@ const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabl
  *   GET  /api/project, /api/library   readable resources (answered by commands, see RESOURCES)
  *   GET  /api/openapi.json    the OpenAPI 3.1 description, built from the commands
  *   GET  /api/docs            Swagger UI on that description, with "Try it out"
+ *   POST /mcp                 the MCP server (JSON-RPC, Streamable HTTP without event stream), see mcp.ts
  */
 export function remoteBridge(): Plugin {
   return {
@@ -82,19 +86,14 @@ export function remoteBridge(): Plugin {
       server.middlewares.use('/api', (req, res) => {
         void handle(req, res).catch((error: unknown) => send(res, 500, { error: { code: 'remote.failed', message: String(error) } }));
       });
+      server.middlewares.use('/mcp', (req, res) => {
+        void handleMcp(req, res).catch((error: unknown) =>
+          send(res, 500, { jsonrpc: '2.0', id: null, error: { code: -32603, message: String(error) } }),
+        );
+      });
 
       async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
-        const verdict = checkRequest(
-          {
-            host: req.headers.host,
-            origin: req.headers.origin,
-            remoteAddress: req.socket.remoteAddress,
-            authorization: req.headers.authorization,
-          },
-          process.env.TONWERK_REMOTE_TOKEN,
-        );
-        if (!verdict.ok) {
-          send(res, verdict.status, { error: { code: 'remote.refused', message: verdict.reason } });
+        if (refused(req, res)) {
           return;
         }
         const path = (req.url ?? '/').split('?')[0]!;
@@ -137,8 +136,52 @@ export function remoteBridge(): Plugin {
         }
         send(res, 404, { error: { code: 'remote.notFound', message: `No endpoint ${req.method} /api${path}` } });
       }
+
+      /** MCP: POST one JSON-RPC message or a batch; notifications alone get 202 without a body. */
+      async function handleMcp(req: IncomingMessage, res: ServerResponse): Promise<void> {
+        if (refused(req, res)) {
+          return;
+        }
+        if (req.method !== 'POST') {
+          res.setHeader('Allow', 'POST');
+          send(res, 405, { error: { code: 'remote.badRequest', message: 'POST JSON-RPC messages to /mcp' } });
+          return;
+        }
+        const message = await body(req);
+        const messages = Array.isArray(message) ? message : [message];
+        if (message === TOO_BIG || message === BAD_JSON || message === undefined || messages.length > MAX_BATCH) {
+          send(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: String(message ?? 'Empty request') } });
+          return;
+        }
+        const caller = `mcp ${req.headers['user-agent'] ?? ''}`;
+        const mcp = createMcp((command, params) => ask(command, params, caller));
+        const answers = (await Promise.all(messages.map((m) => mcp.handle(m)))).filter(Boolean);
+        if (!answers.length) {
+          res.statusCode = 202;
+          res.end();
+          return;
+        }
+        send(res, 200, Array.isArray(message) ? answers : answers[0]);
+      }
     },
   };
+}
+
+/** Checks who asks (security.ts); answers a refusal itself. */
+function refused(req: IncomingMessage, res: ServerResponse): boolean {
+  const verdict = checkRequest(
+    {
+      host: req.headers.host,
+      origin: req.headers.origin,
+      remoteAddress: req.socket.remoteAddress,
+      authorization: req.headers.authorization,
+    },
+    process.env.TONWERK_REMOTE_TOKEN,
+  );
+  if (!verdict.ok) {
+    send(res, verdict.status, { error: { code: 'remote.refused', message: verdict.reason } });
+  }
+  return !verdict.ok;
 }
 
 function answer(res: ServerResponse, response: BridgeResponse | 'no-tab' | 'timeout'): void {

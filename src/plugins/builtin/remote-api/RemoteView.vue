@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { useClipboard } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { TwAlert, TwBadge, TwButton, TwCard, TwPageHeader } from '@/shared/ui';
 import type { ActivityLog } from './activity';
 
 /**
  * The remote control panel: whether this tab receives the requests (and a button to make it so), the links to Swagger
- * UI and the OpenAPI description, an example call, and every request this tab ran – newest first.
+ * UI and the OpenAPI description, an example call, the MCP set-up to copy, and every request this tab ran – newest first.
  */
 const { activity, hello, connected } = defineProps<{ activity: ActivityLog; hello: () => void; connected: boolean }>();
 const { t, locale } = useI18n();
@@ -18,6 +19,29 @@ const STATES = {
   false: { tone: 'info', text: 'remote-api.page.notReceiving' },
 } as const;
 const RESULTS = { true: 'text-success', false: 'text-error' } as const;
+/** How AI clients connect: over HTTP, or through the stdio bridge for clients without HTTP. */
+const MCP_SETUPS = [
+  { id: 'claude', label: 'Claude Code', code: `claude mcp add --transport http tonwerk ${location.origin}/mcp` },
+  {
+    id: 'http',
+    label: '.mcp.json (HTTP)',
+    code: JSON.stringify({ mcpServers: { tonwerk: { type: 'http', url: `${location.origin}/mcp` } } }, null, 2),
+  },
+  {
+    id: 'stdio',
+    label: '.mcp.json (stdio)',
+    code: JSON.stringify(
+      {
+        mcpServers: {
+          tonwerk: { command: 'node', args: ['src/plugins/builtin/remote-api/server/mcpStdio.mjs'], env: { TONWERK_URL: location.origin } },
+        },
+      },
+      null,
+      2,
+    ),
+  },
+];
+const { copy, copied, text: copiedText } = useClipboard({ legacy: true });
 const example = `curl -X POST -H "Content-Type: application/json" -d '{"bpm":120}' ${location.origin}/api/commands/metronome-ui.setTempo`;
 </script>
 
@@ -41,6 +65,20 @@ const example = `curl -X POST -H "Content-Type: application/json" -d '{"bpm":120
           <TwButton size="sm" href="/api/openapi.json" target="_blank">{{ t('remote-api.page.openApi') }}</TwButton>
         </div>
         <pre class="overflow-x-auto rounded-box bg-base-200 p-3 text-xs"><code>{{ example }}</code></pre>
+      </TwCard>
+
+      <TwCard data-testid="remote-mcp">
+        <h2 class="font-display text-lg font-semibold">{{ t('remote-api.page.mcp') }}</h2>
+        <p class="text-sm opacity-70">{{ t('remote-api.page.mcpText') }}</p>
+        <div v-for="setup in MCP_SETUPS" :key="setup.id" class="space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">{{ setup.label }}</h3>
+            <TwButton size="sm" variant="ghost" class="min-w-24" :data-testid="`remote-mcp-copy-${setup.id}`" @click="copy(setup.code)">
+              {{ copied && copiedText === setup.code ? t('remote-api.page.copied') : t('remote-api.page.copy') }}
+            </TwButton>
+          </div>
+          <pre class="overflow-x-auto rounded-box bg-base-200 p-3 text-xs"><code>{{ setup.code }}</code></pre>
+        </div>
       </TwCard>
 
       <TwCard>

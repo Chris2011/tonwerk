@@ -1,11 +1,11 @@
 {
   "remote-api": {
     "name": "Fernsteuerung",
-    "description": "Lässt Programme und KI-Agenten auf diesem Computer Tonwerk über seine Befehle steuern (REST unter /api, beim Entwickeln).",
+    "description": "Lässt Programme und KI-Agenten auf diesem Computer Tonwerk über seine Befehle steuern (REST unter /api und MCP unter /mcp, beim Entwickeln).",
     "open": "Fernsteuerung öffnen",
     "page": {
       "title": "Fernsteuerung",
-      "subtitle": "Programme und KI-Agenten auf diesem Computer nutzen Tonwerk über seine Befehle – per REST, beschrieben mit OpenAPI.",
+      "subtitle": "Programme und KI-Agenten auf diesem Computer nutzen Tonwerk über seine Befehle – per REST, beschrieben mit OpenAPI, oder als Werkzeuge über MCP.",
       "devOnly": "Die Fernsteuerung braucht den Entwicklungsserver (npm run dev).",
       "receiving": "Dieser Tab empfängt die Anfragen.",
       "notReceiving": "Ein anderer Tonwerk-Tab empfängt die Anfragen.",
@@ -15,7 +15,11 @@
       "openApi": "OpenAPI-Beschreibung",
       "activity": "Anfragen",
       "noActivity": "Noch keine Anfragen.",
-      "ok": "erledigt"
+      "ok": "erledigt",
+      "mcp": "KI-Agenten verbinden (MCP)",
+      "mcpText": "KI-Programme wie Claude Code nutzen jeden Befehl als Werkzeug über MCP. Tonwerk so hinzufügen:",
+      "copy": "Kopieren",
+      "copied": "Kopiert"
     },
     "terms": {
       "api": {
@@ -25,6 +29,10 @@
       "openApi": {
         "title": "OpenAPI und Swagger",
         "text": "OpenAPI ist eine verbreitete Art, eine API zu beschreiben: jede Adresse, was sie erwartet und was sie antwortet. Swagger UI zeigt diese Beschreibung als Seite, auf der du jeden Aufruf ausprobieren kannst."
+      },
+      "mcp": {
+        "title": "MCP",
+        "text": "Model Context Protocol – ein üblicher Weg, auf dem KI-Assistenten die Werkzeuge eines Programms nutzen. Über MCP kann ein Assistent wie Claude Code Tonwerks Befehle verwenden."
       }
     }
   }
