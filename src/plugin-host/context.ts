@@ -35,6 +35,8 @@ export interface CommandInfo {
   params?: JsonSchema;
   /** Offered over the remote API. */
   remote: boolean;
+  /** Only reads, changes nothing. */
+  readOnly: boolean;
   /** Can run now. */
   enabled: boolean;
 }
@@ -107,13 +109,14 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
       register: (spec) => track(deps.commands.register(spec)),
       execute: (id, params) => deps.commands.execute(id, params),
       list: () =>
-        deps.commands.list().map(({ id, title, category, description, params, remote }) => ({
+        deps.commands.list().map(({ id, title, category, description, params, remote, readOnly }) => ({
           id,
           title,
           category,
           description,
           params,
           remote: remote ?? true,
+          readOnly: readOnly ?? false,
           enabled: deps.commands.isEnabled(id),
         })),
     },

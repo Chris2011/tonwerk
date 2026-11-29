@@ -82,6 +82,7 @@ export function createMcp(ask: Ask) {
             title: c.description ?? c.id,
             description: c.description ?? c.id,
             inputSchema: c.params ?? { type: 'object', properties: {} },
+            annotations: { readOnlyHint: c.readOnly, openWorldHint: false },
           })),
         });
       case 'tools/call':

@@ -9,10 +9,11 @@ const COMMANDS: CommandInfo[] = [
     description: 'Sets the tempo',
     params: { type: 'object', properties: { bpm: { type: 'number' } } },
     remote: true,
+    readOnly: false,
     enabled: true,
   },
-  { id: 'project.get', title: 'x', remote: true, enabled: true },
-  { id: 'library.add', title: 'x', remote: false, enabled: true },
+  { id: 'project.get', title: 'x', remote: true, readOnly: true, enabled: true },
+  { id: 'library.add', title: 'x', remote: false, readOnly: false, enabled: true },
 ];
 
 /** A tab that lists COMMANDS and records what it was asked to run. */

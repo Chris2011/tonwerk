@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { CommandInfo } from '@/plugins/builtin/remote-api/protocol';
 import { openApi } from '@/plugins/builtin/remote-api/server/openapi';
 
-const command = (info: Partial<CommandInfo> & { id: string }): CommandInfo => ({ title: info.id, remote: true, enabled: true, ...info });
+const command = (info: Partial<CommandInfo> & { id: string }): CommandInfo => ({
+  title: info.id,
+  remote: true,
+  readOnly: false,
+  enabled: true,
+  ...info,
+});
 
 describe('remote API description', () => {
   const bpm = { type: 'object', properties: { bpm: { type: 'number' } }, required: ['bpm'] };

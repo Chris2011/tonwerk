@@ -38,6 +38,8 @@ export interface CommandSpec<P = void, R = unknown> {
   params?: JsonSchema;
   /** Offered to programs over the remote API (default true); false for commands that need what JSON cannot carry (a File). */
   remote?: boolean;
+  /** Only reads, changes nothing: programs and the AI assistant may run it without asking (default false). */
+  readOnly?: boolean;
   run: (params: P) => R | Promise<R>;
 }
 

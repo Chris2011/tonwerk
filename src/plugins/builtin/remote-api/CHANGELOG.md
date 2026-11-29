@@ -19,5 +19,6 @@ version, fixes and translations the patch version.
   Swagger UI and the OpenAPI description, an example call and every request with caller, result and time.
 - MCP server at `/mcp` (Model Context Protocol over HTTP): AI clients such as Claude Code use every command programs
   may call as a tool; `server/mcpStdio.mjs` passes stdio clients through to it. The panel shows the set-up to copy
-  (Claude Code, `.mcp.json` over HTTP or stdio); MCP calls appear in its activity log.
+  (Claude Code, `.mcp.json` over HTTP or stdio); MCP calls appear in its activity log. Tools that only read say so
+  (`readOnlyHint`).
 - A closed or reloaded tab is forgotten at once: requests then answer "no tab" (503) instead of waiting.

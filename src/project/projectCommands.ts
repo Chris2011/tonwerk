@@ -24,6 +24,7 @@ export function registerProjectCommands(commands: CommandRegistry, store: Projec
       category: 'project',
       palette: false,
       description: 'The open project: title, tempo and meter maps, tracks and notes.',
+      readOnly: true,
       run: () => store.project,
     }),
     commands.register({

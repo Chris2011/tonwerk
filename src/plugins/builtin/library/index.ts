@@ -42,6 +42,7 @@ export const libraryPlugin: Plugin = {
       title: 'library.list',
       palette: false,
       description: 'The songs in the library: title, artist, instruments, file name, when added and opened.',
+      readOnly: true,
       run: () => library.songs,
     });
     ctx.commands.register<{ file: File }, string>({

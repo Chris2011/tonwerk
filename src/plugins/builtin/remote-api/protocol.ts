@@ -36,5 +36,6 @@ export interface CommandInfo {
   description?: string;
   params?: Record<string, unknown>;
   remote: boolean;
+  readOnly: boolean;
   enabled: boolean;
 }
