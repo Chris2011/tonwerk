@@ -31,6 +31,7 @@ Tailwind CSS 4 with **daisyUI 5** (CSS only, no JavaScript) and a small own libr
 | `TwBadge` | small status labels with `tone` |
 | `TwInfoTip` | inline word with an explanation on tap/hover (the glossary uses it) |
 | `TwShortcut` | shows a keyboard shortcut as a key, e.g. "Ctrl+K" (base for `kbd`) |
+| `TwTextarea` | text field for several lines (native `<textarea>`, `rows`), e.g. a chat message; give it an accessible name |
 | `TwToggle` | on/off switch with a visible label (`v-model` boolean, role `switch`); a TwInput checkbox |
 | `TwRange` | slider for a number (`v-model` number, `min`, `max`, `step`, `label`); a TwInput of type range |
 | `TwPianoKeyboard` | on-screen piano: every key a button (touch, mouse, Space/Enter), `@note-on`/`@note-off`, `pressed` and `marked` keys, note names (`labels`); geometry in `src/shared/ui/pianoKeys.ts` |

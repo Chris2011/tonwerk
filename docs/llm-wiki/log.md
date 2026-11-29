@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-29: UI and styling: `TwTextarea` (several lines, e.g. the AI chat's message field) – the chat needed one; raw `<textarea>` stays in the library.
 - 2026-11-29: Project conventions: pre-commit formats Markdown/JSON/CSS too, a pre-push hook runs lint and format check, lint/format scripts take the three folders (no globs) – CI failed on Markdown that the Windows check never saw.
 - 2026-11-28: Project conventions: versions and changelogs per change (`npm run bump`), plugins in `src/plugins/builtin/<id>/` with their own versions – asked for by the maintainer; workflows never commit.
 - 2026-11-27: Plugins and commands: file formats register with the `formats` service; results are checked.
