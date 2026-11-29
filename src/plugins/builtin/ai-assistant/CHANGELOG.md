@@ -17,4 +17,8 @@ version, fixes and translations the patch version.
   ends an answer; the model knows it is Tonwerk's music assistant and answers in the app's language, with the last
   messages as context. Earlier chats are kept on this computer, grouped by day and searchable; open, delete one, or
   delete all after asking.
+- The assistant can use Tonwerk's commands (the same as the remote API offers): it shows what it wants to do with
+  the arguments, and runs it only after "Run" – all commands of one answer as one undo step, which "Undo" in the
+  chat takes back while nothing else changed the project since. Commands that only read (the open project, the
+  library) run without asking. The results go back to the model, which then answers.
 - While developing, the dev server forwards requests to servers without CORS headers (`/__ai_proxy`).

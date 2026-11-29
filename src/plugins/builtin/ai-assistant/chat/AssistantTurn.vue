@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import type { Conversation } from '../conversation';
 import type { ChatTurn } from '../history';
+import ActionList from './ActionList.vue';
 import { clock, elapsed } from './time';
 
-/** An answer: time, model and duration, the thoughts folded, the text, and how it ended. */
-const { turn, now } = defineProps<{ turn: ChatTurn; now: number }>();
+/** An answer: time, model and duration, the thoughts folded, the text, the commands it asked for, and how it ended. */
+const { turn, now, conversation } = defineProps<{ turn: ChatTurn; now: number; conversation: Conversation }>();
 const { t, locale } = useI18n();
 
 const working = computed(() => turn.status === 'streaming');
@@ -24,6 +26,7 @@ const WORKING = { true: 'ai-assistant.chat.writing', false: 'ai-assistant.chat.t
       <p class="mt-1 max-h-60 overflow-auto border-s-2 border-base-300 ps-2 text-xs whitespace-pre-wrap opacity-70">{{ turn.thinking }}</p>
     </details>
     <p v-if="turn.text" class="break-words whitespace-pre-wrap" data-testid="ai-answer-text">{{ turn.text }}</p>
+    <ActionList v-if="turn.actions?.length" :turn="turn" :conversation="conversation" />
     <p v-if="working" class="mt-1 text-sm opacity-70" role="status">
       <span class="animate-pulse">●●●</span> {{ t(WORKING[`${!!turn.text}`]) }}
     </p>

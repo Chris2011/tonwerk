@@ -1,18 +1,60 @@
-import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
+import { API_VERSION, persisted, type AppError, type Plugin, type PluginContext, type Result } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import { createConversation } from './conversation';
+import { createConversation, type Actions } from './conversation';
 import { createHistory } from './history';
 import { DEFAULT_CONFIG, cancelDownload, downloads, normalizeConfig } from './providers';
 
 /** What to undo when the plugin is switched off. */
 const stops: (() => void)[] = [];
 
+/** FNV-1a: a short fingerprint of a text (the project), so the chat need not keep a copy of it. */
+function fingerprint(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  }
+  return `${text.length}:${(hash >>> 0).toString(36)}`;
+}
+
+/**
+ * What the assistant may do: Tonwerk's commands. The commands of one answer run inside `ai-assistant.apply`, an
+ * undoable command – nested undo steps merge, so they are one step ("Changes by the AI assistant").
+ */
+function actionsOf(ctx: PluginContext): Actions {
+  type Call = { command: string; arguments: Record<string, unknown> };
+  ctx.commands.register<Call[], Result<unknown>[]>({
+    id: 'ai-assistant.apply',
+    title: 'ai-assistant.undoLabel',
+    palette: false,
+    remote: false,
+    undoable: true,
+    run: async (calls) => {
+      const results: Result<unknown>[] = [];
+      for (const call of calls) {
+        // a command without parameters gets none – models send {} for "no arguments"
+        results.push(await ctx.commands.execute(call.command, Object.keys(call.arguments).length ? call.arguments : undefined));
+      }
+      return results;
+    },
+  });
+  return {
+    list: () => ctx.commands.list(),
+    async run(calls) {
+      const done = await ctx.commands.execute<Result<unknown>[]>('ai-assistant.apply', calls);
+      return done.ok ? done.value : calls.map(() => done as { ok: false; error: AppError });
+    },
+    fingerprint: () => fingerprint(JSON.stringify(ctx.project.get())),
+    undo: async () => void (await ctx.commands.execute('edit.undo')),
+  };
+}
+
 /**
  * The AI assistant (MASTERPLAN 7.10): a local model of your own – Ollama, LM Studio, a LiteLLM proxy or any
  * OpenAI-compatible server – set up with a wizard (provider, connection test, model with one-click install through
  * Ollama) – and a chat with it: answers stream in (thoughts of thinking models folded), earlier chats are kept and
- * searchable. Everything stays on this computer.
+ * searchable. The model may use Tonwerk's commands as tools; changes wait for the user's yes and are one undo step.
+ * Everything stays on this computer.
  */
 export const aiAssistantPlugin: Plugin = {
   manifest: {
@@ -31,7 +73,7 @@ export const aiAssistantPlugin: Plugin = {
     }
     const config = persisted(ctx.storage, 'config', DEFAULT_CONFIG, normalizeConfig);
     const history = createHistory(ctx.storage);
-    const conversation = createConversation(config, history, () => ctx.i18n.locale());
+    const conversation = createConversation(config, history, () => ctx.i18n.locale(), actionsOf(ctx));
     stops.push(conversation.stop, history.dispose);
     ctx.ui.registerRoute({
       path: '/ai-assistant',

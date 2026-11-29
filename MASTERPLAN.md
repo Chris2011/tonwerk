@@ -971,7 +971,7 @@ chat – pulled forward from P10/P11.
 - [x] Plugin `ai-assistant`: providers (Ollama, LM Studio, LiteLLM, OpenAI-compatible URL), set-up wizard with
   connection test and model choice (presets with quantization, one-click install through Ollama with progress)
 - [x] AI chat: chat panel with history and streaming
-- [ ] Assistant tools: Tonwerk commands as function calls, preview + confirm, one undo step per answer
+- [x] Assistant tools: Tonwerk commands as function calls, preview + confirm, one undo step per answer
 - [ ] Model search (Hugging Face, GGUF, quantizations) and model downloads through Ollama with progress
 
 ### Later: procedural lessons (endless learning)
@@ -992,6 +992,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **Assistant tools** (7.10): the commands the remote API offers become tools (function calls, `_` for
+  `.`); `chat.ts` sends them and reads the calls (Ollama: whole `tool_calls` with object arguments; OpenAI: pieces by
+  `index`, arguments as JSON text) and sends results back (`tool_name` / `tool_call_id`). New `readOnly` in
+  `CommandSpec` (`project.get`, `library.list`; also MCP `readOnlyHint`): such calls run at once, the others make
+  the answer `waiting` with a preview (title, arguments) and Run/Decline; a new question declines. On yes they run
+  inside the undoable `ai-assistant.apply` – nested transactions merge, so one undo step ("Changes by the AI
+  assistant"); "Undo" in the chat only while a fingerprint (FNV-1a of the project JSON) still matches, so it never
+  undoes someone else's step. At most 4 tool rounds per question; unknown tools fail back to the model. Checked with
+  a real Ollama: qwen3:8b proposed "Set the metronome tempo, bpm 90", ran it on yes and said so (the first answer
+  with 38 tool schemas took minutes on this CPU-only machine). A waiting answer keeps its writing time.
 - 2026-11-29 – **AI chat** (7.10): `chat.ts` streams answers – Ollama's own `/api/chat` (context window 8192,
   `message.thinking` apart) or OpenAI-compatible server-sent events (`reasoning_content`); `<think>` in the text is
   split off as well. `conversation.ts`: system prompt (Tonwerk's music assistant, answer in the app's language via

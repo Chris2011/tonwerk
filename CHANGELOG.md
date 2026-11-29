@@ -51,7 +51,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **AI assistant:** connect a local AI model of your own – Ollama, LM Studio, a LiteLLM proxy or any
   OpenAI-compatible server; nothing leaves your computer. A wizard leads through it: provider, connection test,
   model – recommended models install with one click through Ollama, with progress. Then chat with it about music:
-  answers stream in, earlier chats are kept and searchable. _(AI assistant 1.0.0)_
+  answers stream in, earlier chats are kept and searchable. It can also do things in Tonwerk – set the metronome,
+  rename the project … –, but only after you said yes, and one click undoes it. _(AI assistant 1.0.0)_
 - **Remote control** while developing: with `npm run dev`, programs and AI agents on this computer call Tonwerk's
   commands over REST (`/api/commands`) – run in the open tab, with undo; from another computer only with a token.
   Swagger UI (`/api/docs`) shows every call with its parameters and tries it out; AI clients such as Claude Code

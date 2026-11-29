@@ -11,8 +11,26 @@ export interface ChatTurn {
   createdAt: number;
   endedAt?: number;
   model?: string;
-  status?: 'streaming' | 'done' | 'error' | 'stopped';
+  /** `waiting`: it asks to run commands and waits for the user's yes or no. */
+  status?: 'streaming' | 'waiting' | 'done' | 'error' | 'stopped';
   /** Why it failed: an AppError's code and parameters (kept as plain data). */
+  error?: { code: string; params: Record<string, unknown> };
+  /** The commands it asked to run, and how each went. */
+  actions?: Action[];
+  /** After its commands changed the project: a fingerprint of the project then – undo is offered while it matches. */
+  changed?: string;
+  undone?: boolean;
+}
+
+/** A command the assistant asked to run (a tool call): proposed, then done, failed or declined. */
+export interface Action {
+  /** The tool call's id – links the result to it. */
+  id: string;
+  command: string;
+  arguments: Record<string, unknown>;
+  state: 'proposed' | 'done' | 'failed' | 'declined';
+  /** What the model is told about the outcome (JSON of the result, or the error). */
+  result?: string;
   error?: { code: string; params: Record<string, unknown> };
 }
 

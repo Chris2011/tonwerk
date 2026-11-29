@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
-import type { PluginStorage } from '@/plugin-api';
+import { type CommandInfo, type PluginStorage, type Result } from '@/plugin-api';
 import { chat, splitThinking, type Delta } from '@/plugins/builtin/ai-assistant/chat';
-import { createConversation } from '@/plugins/builtin/ai-assistant/conversation';
+import { createConversation, type Actions } from '@/plugins/builtin/ai-assistant/conversation';
 import { createHistory, groupByDay, type ChatSession } from '@/plugins/builtin/ai-assistant/history';
 import { DEFAULT_CONFIG, type AiConfig } from '@/plugins/builtin/ai-assistant/providers';
 
@@ -29,6 +29,38 @@ function memoryStorage(initial: Record<string, unknown> = {}): PluginStorage & {
     keys: async () => Object.keys(data),
   };
 }
+
+/** Tonwerk's side for the assistant: two commands, a project whose fingerprint changes when the tempo is set. */
+function fakeActions() {
+  const project = { bpm: 120 };
+  const ran: { command: string; arguments: Record<string, unknown> }[][] = [];
+  const info = (id: string, readOnly: boolean): CommandInfo => ({
+    id,
+    title: id,
+    description: id,
+    params: { type: 'object', properties: {} },
+    remote: true,
+    readOnly,
+    enabled: true,
+  });
+  const actions: Actions = {
+    list: () => [info('project.get', true), info('metronome-ui.setTempo', false), { ...info('library.add', false), remote: false }],
+    run: async (calls) => {
+      ran.push(calls);
+      return calls.map((call): Result<unknown> => {
+        if (call.command === 'metronome-ui.setTempo') {
+          project.bpm = Number(call.arguments.bpm);
+          return { ok: true, value: undefined };
+        }
+        return { ok: true, value: project };
+      });
+    },
+    fingerprint: () => JSON.stringify(project),
+    undo: async () => void (project.bpm = 120),
+  };
+  return { actions, ran, project };
+}
+const noActions = fakeActions().actions;
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -132,7 +164,7 @@ describe('AI chat history and conversation', () => {
   it('sends the question with the system prompt and the recent messages, streams the answer, and stops on request', async () => {
     const history = createHistory(memoryStorage());
     await history.loaded;
-    const conversation = createConversation(shallowRef(ollama), history, () => 'de');
+    const conversation = createConversation(shallowRef(ollama), history, () => 'de', noActions);
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => stream(lines({ message: { content: '<think>hmm</think>C, F, G' } }))),
@@ -168,13 +200,135 @@ describe('AI chat history and conversation', () => {
   it('keeps a failure on the answer as an error code', async () => {
     const history = createHistory(memoryStorage());
     await history.loaded;
-    const conversation = createConversation(shallowRef(ollama), history, () => 'en');
+    const conversation = createConversation(shallowRef(ollama), history, () => 'en', noActions);
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
     );
     await conversation.send('Hello?');
     expect(history.current().turns.at(-1)).toMatchObject({ status: 'error', error: { code: 'ai-assistant.unreachable' } });
+    history.dispose();
+  });
+});
+
+describe('AI assistant tools', () => {
+  it('reads tool calls from Ollama and sends the tools and the earlier results in its format', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        stream(lines({ message: { content: '', tool_calls: [{ function: { name: 'metronome-ui_setTempo', arguments: { bpm: 90 } } }] } })),
+      ),
+    );
+    const calls = await chat(
+      ollama,
+      [
+        { role: 'assistant', content: '', toolCalls: [{ id: 'a', name: 'project_get', arguments: {} }] },
+        { role: 'tool', content: '{"bpm":120}', toolCall: { id: 'a', name: 'project_get' } },
+      ],
+      () => {},
+      new AbortController().signal,
+      { tools: [{ name: 'metronome-ui_setTempo', description: 'Sets the tempo', parameters: { type: 'object' } }] },
+    );
+    expect(calls).toEqual([{ id: expect.any(String), name: 'metronome-ui_setTempo', arguments: { bpm: 90 } }]);
+    const body = JSON.parse((vi.mocked(fetch).mock.calls[0]![1] as RequestInit).body as string);
+    expect(body.tools).toEqual([
+      { type: 'function', function: { name: 'metronome-ui_setTempo', description: 'Sets the tempo', parameters: { type: 'object' } } },
+    ]);
+    expect(body.messages).toEqual([
+      { role: 'assistant', content: '', tool_calls: [{ function: { name: 'project_get', arguments: {} } }] },
+      { role: 'tool', content: '{"bpm":120}', tool_name: 'project_get' },
+    ]);
+  });
+
+  it('puts OpenAI tool calls together from their pieces', async () => {
+    const piece = (call: object) => `data: ${JSON.stringify({ choices: [{ delta: { tool_calls: [call] } }] })}\n`;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        stream([
+          piece({ index: 0, id: 'c1', function: { name: 'metronome-ui_setTempo', arguments: '' } }),
+          piece({ index: 0, function: { arguments: '{"bpm":' } }),
+          piece({ index: 0, function: { arguments: '75}' } }),
+          'data: [DONE]\n',
+        ]),
+      ),
+    );
+    expect(await chat(lmStudio, [], () => {}, new AbortController().signal)).toEqual([
+      { id: 'c1', name: 'metronome-ui_setTempo', arguments: { bpm: 75 } },
+    ]);
+  });
+
+  it('runs a reading tool at once and answers on; a change waits for a yes, then runs as one step that can be undone', async () => {
+    const history = createHistory(memoryStorage());
+    await history.loaded;
+    const { actions, ran, project } = fakeActions();
+    const conversation = createConversation(shallowRef(ollama), history, () => 'en', actions);
+    const answers = [
+      lines({ message: { content: '', tool_calls: [{ function: { name: 'project_get', arguments: {} } }] } }),
+      lines({ message: { content: '', tool_calls: [{ function: { name: 'metronome-ui_setTempo', arguments: { bpm: 90 } } }] } }),
+      lines({ message: { content: 'The metronome runs at 90 BPM now.' } }),
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => stream(answers.shift()!)),
+    );
+
+    await conversation.send('Slow it down to 90');
+    const turns = history.current().turns;
+    // the project was read without asking; the tool list offers the commands for programs only
+    expect(ran[0]).toEqual([{ command: 'project.get', arguments: {} }]);
+    const firstBody = JSON.parse((vi.mocked(fetch).mock.calls[0]![1] as RequestInit).body as string);
+    expect(firstBody.tools.map((tool: { function: { name: string } }) => tool.function.name)).toEqual([
+      'project_get',
+      'metronome-ui_setTempo',
+    ]);
+    const waiting = turns.at(-1)!;
+    expect(waiting).toMatchObject({
+      status: 'waiting',
+      actions: [{ command: 'metronome-ui.setTempo', arguments: { bpm: 90 }, state: 'proposed' }],
+    });
+    expect(project.bpm).toBe(120);
+
+    const written = waiting.endedAt;
+    await conversation.confirm(waiting);
+    expect(project.bpm).toBe(90);
+    expect(waiting.endedAt).toBe(written);
+    expect(waiting.actions![0]).toMatchObject({ state: 'done' });
+    expect(turns.at(-1)).toMatchObject({ text: 'The metronome runs at 90 BPM now.', status: 'done' });
+    // the model saw the result of its call
+    const lastBody = JSON.parse((vi.mocked(fetch).mock.calls[2]![1] as RequestInit).body as string);
+    expect(lastBody.messages.at(-1)).toMatchObject({ role: 'tool', tool_name: 'metronome-ui_setTempo' });
+
+    expect(conversation.canUndo(waiting)).toBe(true);
+    await conversation.undo(waiting);
+    expect(project.bpm).toBe(120);
+    expect(conversation.canUndo(waiting)).toBe(false);
+    history.dispose();
+  });
+
+  it('declines waiting changes with a new question, and tells the model about unknown tools', async () => {
+    const history = createHistory(memoryStorage());
+    await history.loaded;
+    const { actions, project } = fakeActions();
+    const conversation = createConversation(shallowRef(ollama), history, () => 'en', actions);
+    const answers = [
+      lines({ message: { content: '', tool_calls: [{ function: { name: 'metronome-ui_setTempo', arguments: { bpm: 60 } } }] } }),
+      lines({ message: { content: '', tool_calls: [{ function: { name: 'library_add', arguments: {} } }] } }),
+      lines({ message: { content: 'I cannot add files.' } }),
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => stream(answers.shift()!)),
+    );
+    await conversation.send('Set 60');
+    const waiting = history.current().turns.at(-1)!;
+    await conversation.send('No, add a song instead');
+    expect(waiting).toMatchObject({ status: 'done', actions: [{ state: 'declined' }] });
+    expect(project.bpm).toBe(120);
+    // library.add is not offered: the call fails at once and the model answers on
+    const turns = history.current().turns;
+    expect(turns.at(-2)!.actions![0]).toMatchObject({ state: 'failed', result: expect.stringContaining('no tool') });
+    expect(turns.at(-1)).toMatchObject({ text: 'I cannot add files.' });
     history.dispose();
   });
 });

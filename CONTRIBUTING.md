@@ -164,7 +164,8 @@ curl http://localhost:5173/api/project
 
 Every call with its parameters: Swagger UI at `/api/docs`, the OpenAPI 3.1 description at `/api/openapi.json` –
 built from the commands of the open tab. A command describes itself for it with `description` and `params` (JSON
-Schema) in its `CommandSpec`; `remote: false` keeps it out (e.g. `library.add`, which needs a file). The panel
+Schema) in its `CommandSpec`; `remote: false` keeps it out (e.g. `library.add`, which needs a file), `readOnly: true`
+marks a command that only reads (MCP `readOnlyHint`; the AI assistant runs it without asking). The panel
 `/remote-api` shows whether a tab receives the requests and what they did. Swagger UI comes from `swagger-ui-dist`
 (dev dependency, served by the dev server only).
 
@@ -189,6 +190,10 @@ The plugin `ai-assistant` talks to a local AI server straight from the browser. 
 Studio with CORS off, own servers) are reached in development through the dev server's proxy `/__ai_proxy`
 (`src/plugins/builtin/ai-assistant/server/proxy.ts`, same request guard as the remote API). Ollama allows
 `localhost` origins by itself; the installed app on another origin needs `OLLAMA_ORIGINS`.
+
+The assistant uses the same commands as the remote API as tools (function calls). Commands with `readOnly: true` run
+at once; every other one waits for the user's yes and then runs inside `ai-assistant.apply`, an undoable command, so
+all of one answer are one undo step.
 
 ## Releases
 

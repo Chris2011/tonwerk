@@ -2,19 +2,20 @@
 import { computed, nextTick, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwButton } from '@/shared/ui';
+import type { Conversation } from '../conversation';
 import type { ChatTurn } from '../history';
 import AssistantTurn from './AssistantTurn.vue';
 import { clock, dayLabel, sameDay } from './time';
 
 /** The conversation, with a line between days; empty, a few questions to start with. Follows new text. */
-const { turns, now } = defineProps<{ turns: ChatTurn[]; now: number }>();
+const { turns, now, conversation } = defineProps<{ turns: ChatTurn[]; now: number; conversation: Conversation }>();
 const emit = defineEmits<{ ask: [question: string] }>();
 const { t, locale } = useI18n();
 
 const QUICK = computed(() => [1, 2, 3, 4].map((index) => t(`ai-assistant.chat.quick${index}`)));
 const list = useTemplateRef<HTMLElement>('list');
 watch(
-  () => turns.map((turn) => turn.text.length + (turn.thinking?.length ?? 0) + (turn.status ?? '')).join(),
+  () => turns.map((turn) => turn.text.length + (turn.thinking?.length ?? 0) + (turn.status ?? '') + (turn.actions?.length ?? 0)).join(),
   () => nextTick(() => list.value?.scrollTo({ top: list.value.scrollHeight })),
   { immediate: true },
 );
@@ -47,7 +48,7 @@ const day = (time: number) => dayLabel(time, locale.value, t('ai-assistant.chat.
         <p class="text-xs opacity-80">{{ clock(turn.createdAt, locale) }}</p>
         <p class="break-words whitespace-pre-wrap">{{ turn.text }}</p>
       </div>
-      <AssistantTurn v-else :turn="turn" :now="now" />
+      <AssistantTurn v-else :turn="turn" :now="now" :conversation="conversation" />
     </template>
   </div>
 </template>

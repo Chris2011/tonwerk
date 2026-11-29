@@ -133,6 +133,18 @@
       "noMatches": "Kein Chat passt.",
       "clearHistory": "Alle Chats löschen",
       "confirmClear": "Alle Chats mit dem Assistenten löschen? Das lässt sich nicht rückgängig machen."
+    },
+    "undoLabel": "Änderungen vom KI-Assistenten",
+    "actions": {
+      "proposed": "Der Assistent möchte das tun:",
+      "run": "Ausführen",
+      "decline": "Ablehnen",
+      "done": "erledigt",
+      "failed": "fehlgeschlagen",
+      "declined": "abgelehnt",
+      "undo": "Rückgängig",
+      "undone": "Rückgängig gemacht.",
+      "readOnly": "liest nur"
     }
   },
   "errors": {

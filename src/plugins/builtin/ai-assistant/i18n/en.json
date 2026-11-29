@@ -133,6 +133,18 @@
       "noMatches": "No chat matches.",
       "clearHistory": "Delete all chats",
       "confirmClear": "Delete all chats with the assistant? This cannot be undone."
+    },
+    "undoLabel": "Changes by the AI assistant",
+    "actions": {
+      "proposed": "The assistant wants to do this:",
+      "run": "Run",
+      "decline": "Decline",
+      "done": "done",
+      "failed": "failed",
+      "declined": "declined",
+      "undo": "Undo",
+      "undone": "Undone.",
+      "readOnly": "only reads"
     }
   },
   "errors": {

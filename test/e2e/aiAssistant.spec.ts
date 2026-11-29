@@ -103,3 +103,49 @@ test('the chat streams an answer with its thoughts folded, keeps the chat and fi
   await page.getByTestId('ai-clear-confirm').click();
   await expect(page.getByTestId('ai-history')).toContainText('No chats yet.');
 });
+
+test('the assistant proposes a change, runs it on a yes as one undo step, and undoes it from the chat', async ({ page }) => {
+  await fakeOllama(page, ['qwen3:8b']);
+  const answers = [
+    [
+      {
+        message: {
+          content: 'I will rename it.',
+          tool_calls: [{ function: { name: 'project_rename', arguments: { title: 'Blues in A' } } }],
+        },
+      },
+    ],
+    [{ message: { content: 'The project is called Blues in A now.' } }],
+  ];
+  const sent: { tools?: { function: { name: string } }[]; messages: { role: string }[] }[] = [];
+  await page.route(`${OLLAMA}/api/chat`, async (route) => {
+    sent.push(route.request().postDataJSON());
+    const lines = answers.shift()!;
+    await route.fulfill({ contentType: 'application/x-ndjson', body: lines.map((line) => JSON.stringify(line)).join('\n') });
+  });
+  await page.goto('/ai-assistant');
+  await page.getByTestId('ai-set-up').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-start').click();
+
+  await page.getByTestId('ai-input').fill('Call the project Blues in A');
+  await page.getByTestId('ai-input').press('Enter');
+  const actions = page.getByTestId('ai-actions');
+  await expect(actions).toContainText('The assistant wants to do this:');
+  await expect(actions).toContainText('Rename project');
+  await expect(actions).toContainText('title: "Blues in A"');
+  // the commands are offered as tools, those for programs only
+  expect(sent[0]!.tools!.map((tool) => tool.function.name)).toContain('project_rename');
+  expect(sent[0]!.tools!.map((tool) => tool.function.name)).not.toContain('library_add');
+
+  await page.getByTestId('ai-run').click();
+  await expect(page.getByTestId('ai-answer').last()).toContainText('The project is called Blues in A now.');
+  await expect(page.getByTestId('ai-action')).toContainText('done');
+  expect(sent[1]!.messages.at(-1)).toMatchObject({ role: 'tool' });
+
+  await page.getByTestId('ai-undo').click();
+  await expect(actions).toContainText('Undone.');
+  await expect(page.getByTestId('ai-undo')).toHaveCount(0);
+});

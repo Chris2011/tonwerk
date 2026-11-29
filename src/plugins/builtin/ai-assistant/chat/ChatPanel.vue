@@ -60,7 +60,7 @@ function newChat(): void {
         }}</TwButton>
       </header>
       <ChatHistoryList v-if="view === 'history'" :history="history" @open="view = 'chat'" />
-      <ChatMessages v-else :turns="turns" :now="now" @ask="send" />
+      <ChatMessages v-else :turns="turns" :now="now" :conversation="conversation" @ask="send" />
       <ChatComposer :busy="conversation.busy.value" @send="send" @stop="conversation.stop()" />
     </div>
   </TwCard>
