@@ -9,13 +9,18 @@ import { providerInfo, type AiConfig } from '../providers';
 import ChatComposer from './ChatComposer.vue';
 import ChatHistoryList from './ChatHistoryList.vue';
 import ChatMessages from './ChatMessages.vue';
+import ModelSearch from '../search/ModelSearch.vue';
 
-/** The chat: the model in use, earlier chats or the current one, a new chat, the settings, and the message field. */
+/**
+ * The chat: the model in use and a search for others, earlier chats or the current one, a new chat, the settings, and
+ * the message field.
+ */
 const { config, history, conversation } = defineProps<{ config: ShallowRef<AiConfig>; history: ChatHistory; conversation: Conversation }>();
 const emit = defineEmits<{ settings: [] }>();
 const { t } = useI18n();
 
 const view = shallowRef<'chat' | 'history'>('chat');
+const searching = shallowRef(false);
 const turns = computed(() => history.state.sessions.find((s) => s.id === history.state.currentId)?.turns ?? []);
 const chats = computed(() => history.state.sessions.filter((s) => s.turns.length).length);
 const provider = computed(() => t(providerInfo(config.value.provider).name));
@@ -43,6 +48,9 @@ function newChat(): void {
         <span class="min-w-0 grow truncate" :title="`${provider} · ${config.value.model}`">
           {{ provider }} · <b class="font-mono">{{ config.value.model }}</b>
         </span>
+        <TwButton size="sm" variant="ghost" data-testid="ai-search-open" @click="searching = true">
+          {{ t('ai-assistant.search.open') }}
+        </TwButton>
         <TwButton
           size="sm"
           :variant="HISTORY_LOOKS[`${view === 'history'}`]"
@@ -63,5 +71,7 @@ function newChat(): void {
       <ChatMessages v-else :turns="turns" :now="now" :conversation="conversation" @ask="send" />
       <ChatComposer :busy="conversation.busy.value" @send="send" @stop="conversation.stop()" />
     </div>
+    <!-- Mounted only while open: each opening searches afresh. -->
+    <ModelSearch v-if="searching" v-model:open="searching" :config="config" />
   </TwCard>
 </template>

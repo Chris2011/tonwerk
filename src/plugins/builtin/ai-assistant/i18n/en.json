@@ -106,6 +106,10 @@
       "quantization": {
         "title": "Quantization",
         "text": "How finely an AI model stores its numbers. Fewer bits (e.g. Q4) make it smaller and faster, more bits (Q8, F16) a little more accurate."
+      },
+      "gguf": {
+        "title": "GGUF",
+        "text": "A file format for compressed AI models. Ollama runs GGUF files straight on your computer; the same model comes in several quantizations (Q4_K_M, Q8_0 …)."
       }
     },
     "chat": {
@@ -145,6 +149,53 @@
       "undo": "Undo",
       "undone": "Undone.",
       "readOnly": "only reads"
+    },
+    "search": {
+      "open": "Find models",
+      "title": "Find models",
+      "subtitle": "Hugging Face · GGUF only (runs on this computer with Ollama)",
+      "placeholder": "e.g. qwen, llama, gemma, phi …",
+      "sortLabel": "Sort by",
+      "sort": {
+        "downloads": "Most downloads",
+        "trendingScore": "Trending",
+        "likes": "Most likes",
+        "lastModified": "Newest"
+      },
+      "chipSmall": "⚡ Small & fast",
+      "smallOnly": "small only (≤ 4B)",
+      "smallTitle": "Hides models with more than 4 billion parameters – without a graphics card they answer slowly. Mixture-of-experts models (…-A3B) count with their active parameters.",
+      "ollamaOnly": "Downloading needs Ollama as the provider – you can still search and look at the models.",
+      "searching": "Searching …",
+      "nothing": "No GGUF models found. Try a shorter word.",
+      "onlyBigger": "Only larger models found – switch off “small only”.",
+      "by": "by {author}",
+      "paramsTitle": "Size of the model (billions of parameters)",
+      "official": "✓ official",
+      "officialTitle": "Published by the maker of the model itself – official sources come first",
+      "notChat": "not for chatting",
+      "notChatTitle": "Not a language model (an image or 3D generator, say): it is a GGUF file, but Ollama cannot chat with it.",
+      "gated": "🔒 login needed",
+      "gatedTitle": "The maker asks for a Hugging Face login first – Ollama cannot download it.",
+      "downloadsTitle": "Downloads (last 30 days)",
+      "likesTitle": "Likes",
+      "loadingFiles": "Loading the files …",
+      "parameters": "{count} billion parameters",
+      "architecture": "Architecture: {arch}",
+      "context": "Context: {tokens} tokens",
+      "viewOnHf": "View on Hugging Face ↗",
+      "onlySplit": "Only files split into parts – Ollama cannot download those.",
+      "noFiles": "No single GGUF files found.",
+      "quantHint": "Smaller files are faster but less accurate; {quant} (★) is usually the best trade-off.",
+      "speed": {
+        "fast": "⚡ fast",
+        "mid": "fine",
+        "slow": "slow without a graphics card"
+      },
+      "use": "Use",
+      "download": "Download",
+      "downloadTitle": "Download with Ollama ({size})",
+      "privacy": "Only the search goes to the internet. Downloaded models run entirely on your computer."
     }
   },
   "errors": {
@@ -152,7 +203,9 @@
       "unreachable": "The AI server cannot be reached. Is it running? A server on this computer may also need to allow the app (Ollama: OLLAMA_ORIGINS=\"*\").",
       "notFound": "Not found – check the address (it usually ends in /v1) or install the model with Ollama.",
       "failed": "The AI server answered with an error: {detail}",
-      "noModels": "Connected, but the server has no models yet – install one in the next step."
+      "noModels": "Connected, but the server has no models yet – install one in the next step.",
+      "hfOffline": "Hugging Face cannot be reached – the search needs the internet.",
+      "hfFailed": "Hugging Face answered with an error (HTTP {status})."
     }
   }
 }

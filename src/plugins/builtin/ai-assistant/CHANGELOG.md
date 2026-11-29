@@ -21,4 +21,8 @@ version, fixes and translations the patch version.
   the arguments, and runs it only after "Run" – all commands of one answer as one undo step, which "Undo" in the
   chat takes back while nothing else changed the project since. Commands that only read (the open project, the
   library) run without asking. The results go back to the model, which then answers.
+- Model search on Hugging Face ("Find models" in the chat): GGUF models with size, official makers first, sort and
+  quick searches, "small only"; an opened model lists its files per quantization with size and how fast it runs
+  without a graphics card. Download through Ollama with progress (it goes on when the search is closed), then "Use".
+  Only the search goes to the internet.
 - While developing, the dev server forwards requests to servers without CORS headers (`/__ai_proxy`).

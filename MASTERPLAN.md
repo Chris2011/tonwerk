@@ -972,7 +972,7 @@ chat – pulled forward from P10/P11.
   connection test and model choice (presets with quantization, one-click install through Ollama with progress)
 - [x] AI chat: chat panel with history and streaming
 - [x] Assistant tools: Tonwerk commands as function calls, preview + confirm, one undo step per answer
-- [ ] Model search (Hugging Face, GGUF, quantizations) and model downloads through Ollama with progress
+- [x] Model search (Hugging Face, GGUF, quantizations) and model downloads through Ollama with progress
 
 ### Later: procedural lessons (endless learning)
 Asked for by the maintainer, after P3: lessons generated from rules instead of written by hand, from beginner to
@@ -992,6 +992,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **Model search** (7.10): `search/hfSearch.ts` – Hugging Face's public API (`filter=gguf`, sort,
+  100 results, CORS allowed), official makers first (fixed list), parameters from name or GGUF metadata, active
+  parameters of mixtures of experts, image/3D generators marked "not for chatting", gated repositories without
+  download; a repository's files one per quantization (`hf.co/<repo>:<quant>`), split files and vision parts left
+  out; a speed class from file size (and active share). Dialog "Find models" from the chat header: search (400 ms
+  after typing), sort, quick searches, "small only (≤ 4B)", rows that open their files, download through the
+  existing Ollama downloads, "Use" sets the model. Byte formatting shared (`format.ts`). On a phone a file's button
+  moves to its own line (it was cut off). Glossary term `gguf`; "Online services" in the legal notice. Checked
+  against the real Hugging Face and Ollama (an installed Qwen3-4B file showed "Use"); e2e with both pretended.
+  Block 7.10 done except the extra remote API resources.
 - 2026-11-29 – **Assistant tools** (7.10): the commands the remote API offers become tools (function calls, `_` for
   `.`); `chat.ts` sends them and reads the calls (Ollama: whole `tool_calls` with object arguments; OpenAI: pieces by
   `index`, arguments as JSON text) and sends results back (`tool_name` / `tool_call_id`). New `readOnly` in

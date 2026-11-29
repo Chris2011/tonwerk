@@ -2,18 +2,14 @@
 import { useI18n } from 'vue-i18n';
 import type { AppError } from '@/plugin-api';
 import { TwProgress } from '@/shared/ui';
+import { formatBytes } from './format';
 import type { PullProgress } from './providers';
 
 /** One model download: bar, status, bytes, speed and time left – or why it failed. */
 const { progress } = defineProps<{ progress: PullProgress & { error?: AppError } }>();
 const { t, n } = useI18n();
 
-const bytes = (value: number) =>
-  value >= 1e9
-    ? `${n(value / 1e9, { maximumFractionDigits: 2 })} GB`
-    : value >= 1e6
-      ? `${n(value / 1e6, { maximumFractionDigits: 1 })} MB`
-      : `${Math.round(value / 1e3)} kB`;
+const bytes = (value: number) => formatBytes(n, value);
 function timeLeft(seconds: number | null): string {
   if (seconds == null || !Number.isFinite(seconds)) {
     return t('ai-assistant.eta.unknown');

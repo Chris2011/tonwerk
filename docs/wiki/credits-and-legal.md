@@ -13,6 +13,15 @@
 - Instrument sounds (plugin `sounds`: piano, guitar, ukulele, bass, banjo – the lessons, the screen keyboard and the tuner's reference strings) from the FluidR3_GM SoundFont by Frank Wen, rendered per note by [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) – [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); fetched by `scripts/fetch-sound-samples.mjs`
 - Architecture ideas from [SoundCraft](https://github.com/storytold/soundcraft) (MIT OR Apache-2.0): everything is a command with an id and JSON parameters, undo for everything, errors are values
 
+## Online services
+
+Tonwerk works without an account and keeps your data in your browser. Only these features go to the internet, and
+only when you use them:
+
+- **AI assistant › Find models** searches [Hugging Face](https://huggingface.co) (public model list, no login) and
+  sends the search words there; downloads go from Hugging Face to your own Ollama. The chat itself stays on your
+  computer.
+
 ## Legal notice
 
 Tonwerk is an independent project, built from scratch. It is **inspired by the workflows of many music

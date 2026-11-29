@@ -149,3 +149,49 @@ test('the assistant proposes a change, runs it on a yes as one undo step, and un
   await expect(actions).toContainText('Undone.');
   await expect(page.getByTestId('ai-undo')).toHaveCount(0);
 });
+
+test('the model search finds a GGUF model on Hugging Face, downloads it with Ollama and chats with it', async ({ page }) => {
+  const models = ['qwen3:8b'];
+  await fakeOllama(page, models);
+  await page.route('https://huggingface.co/api/models?**', (route) =>
+    route.fulfill({
+      json: [
+        { id: 'someone/Big-70B-GGUF', downloads: 10 },
+        { id: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF', author: 'Qwen', downloads: 5, pipeline_tag: 'text-generation' },
+      ],
+    }),
+  );
+  await page.route('https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B-Instruct-GGUF?blobs=true', (route) =>
+    route.fulfill({
+      json: {
+        siblings: [
+          { rfilename: 'qwen2.5-0.5b-instruct-q4_k_m.gguf', size: 4.9e8 },
+          { rfilename: 'qwen2.5-0.5b-instruct-q8_0.gguf', size: 6.8e8 },
+        ],
+        gguf: { total: 4.9e8, context_length: 32768, architecture: 'qwen2' },
+      },
+    }),
+  );
+  await page.goto('/ai-assistant');
+  await page.getByTestId('ai-set-up').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-start').click();
+
+  await page.getByTestId('ai-search-open').click();
+  // "small only" hides the 70B model
+  await expect(page.getByTestId('ai-search-result')).toHaveCount(1);
+  await expect(page.getByTestId('ai-search-result')).toContainText('Qwen2.5-0.5B-Instruct-GGUF');
+  await expect(page.getByTestId('ai-search-result')).toContainText('✓ official');
+  await page.getByTestId('ai-search-result').click();
+  await expect(page.getByTestId('ai-search-quant')).toHaveCount(2);
+  await expect(page.getByTestId('ai-search-files')).toContainText('Context: 32.8K tokens');
+
+  await page.getByTestId('ai-search-download').first().click();
+  await expect(page.getByTestId('ai-search-use')).toBeVisible();
+  expect(models).toContain('hf.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M');
+  await page.getByTestId('ai-search-use').click();
+  await expect(page.getByTestId('ai-search')).toBeHidden();
+  await expect(page.getByTestId('ai-chat')).toContainText('hf.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M');
+});
