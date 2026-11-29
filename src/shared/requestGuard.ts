@@ -1,5 +1,6 @@
 /**
- * Who may talk to the remote API (MASTERPLAN 7.10, binding): only this computer – unless a request brings the token.
+ * Who may use the dev server's own endpoints – the remote API (`/api`, `/mcp`) and the AI proxy (`/__ai_proxy`)
+ * (MASTERPLAN 7.10, binding): only this computer – unless a request brings the token.
  * - from another computer (a phone in the same network with `npm run dev:lan`) only with `Authorization: Bearer <token>`
  *   (environment variable TONWERK_REMOTE_TOKEN; without it, never),
  * - the Host header must name this computer, so a web page cannot reach the API through a DNS name pointing here

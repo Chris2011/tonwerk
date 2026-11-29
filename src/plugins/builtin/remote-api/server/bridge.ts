@@ -7,7 +7,7 @@ import type { Plugin, WebSocketClient } from 'vite';
 import { EVENTS, LIST, type BridgeRequest, type BridgeResponse, type CommandInfo } from '../protocol';
 import { createMcp } from './mcp';
 import { openApi, RESOURCES } from './openapi';
-import { checkRequest } from './security';
+import { checkRequest } from '../../../../shared/requestGuard';
 
 /** The app's version, for the API description. */
 const VERSION: string = JSON.parse(readFileSync(new URL('../../../../../package.json', import.meta.url), 'utf8')).version;

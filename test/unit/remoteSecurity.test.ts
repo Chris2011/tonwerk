@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkRequest } from '@/plugins/builtin/remote-api/server/security';
+import { checkRequest } from '@/shared/requestGuard';
 
 /** The binding rules of the remote API: this computer only, the app's own origin, others only with the token. */
 const local = { host: 'localhost:5173', remoteAddress: '127.0.0.1' };
