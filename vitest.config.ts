@@ -9,6 +9,9 @@ export default mergeConfig(
       environment: 'happy-dom',
       include: ['test/unit/**/*.test.ts'],
       setupFiles: ['test/setup.ts'],
+      // All test files at once on a busy machine (a virus scanner reading every file) slow down tests that read
+      // files or start processes; 5 s timed out at random there.
+      testTimeout: 15_000,
     },
   }),
 );
