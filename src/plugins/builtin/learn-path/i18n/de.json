@@ -103,7 +103,8 @@
       "second": "Der zweite",
       "interval": "Welches Intervall ist das?",
       "chord": "Welcher Akkord ist das?",
-      "progression": "Welche Akkordfolge ist das?"
+      "progression": "Welche Akkordfolge ist das?",
+      "sightReading": "Spiel es vom Blatt"
     },
     "intervals": {
       "1": "Kleine Sekunde",

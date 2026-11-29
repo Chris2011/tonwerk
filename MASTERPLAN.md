@@ -684,6 +684,46 @@ other at once.
 - Can be pulled forward: REST + MCP are only a thin layer over the command registry and would be
   useful right after P3.
 
+#### Plugin `remote-api` in detail (REST, Swagger, MCP)
+- **REST API** under `/api`, generated from the command registry plus a few readable resources: commands (list with
+  JSON schema, execute), the project (read), the library (list, add a file, open a song), the player (play, pause,
+  tempo, loop, tracks), the tuner and metronome (state, start/stop), the glossary, the learning paths (generate a
+  unit), exports (MIDI, GP7, MusicXML, alphaTex, PDF later) and a screenshot of the current page.
+- **Shown, not just there:** OpenAPI 3.1 at `/api/openapi.json` and **Swagger UI** at `/api/docs` – every endpoint with
+  parameters, examples and "Try it out"; the documentation is built from the same schemas as the API, so it cannot
+  drift.
+- **MCP server** at `/mcp` (Streamable HTTP) with one tool per useful command (search and open songs, control the
+  player, generate exercises, read the project, export, screenshot) and a small `mcp-stdio` script for clients that
+  start servers themselves (Claude Code, Claude Desktop, IDEs) – with a copy-ready set-up snippet in the panel.
+- **Panel** "Remote control": which tab receives the requests ("Use this tab"), an activity log of every REST and MCP
+  call (time, caller, command, result), links to Swagger UI and the MCP set-up.
+- **Where it runs:** the browser cannot listen on a port, so a bridge forwards requests to the open app over a
+  WebSocket – first the dev server (Vite plugin), then the desktop app (Tauri, built in), later an own small
+  `tonwerk-bridge` package. Not in the plain web build.
+- **Security (binding):** only this computer – the bridge checks the Host header (DNS rebinding) and the origin;
+  from elsewhere only with a token; first use of a new client asks in the app; answers `no-store` and `nosniff`,
+  Swagger UI never in frames, limits on batch sizes; file exports only below an export folder. Everything an agent
+  does is one command – undoable, and in the activity log.
+
+#### Plugin `ai-assistant` in detail (local models, chat)
+- **Providers:** any OpenAI-compatible endpoint – **Ollama** and **LM Studio** first, LiteLLM and a custom URL;
+  local by default, a cloud provider only with the user's own key and an explicit opt-in. Nothing leaves the device
+  unless the user chose so.
+- **Set-up wizard:** pick the provider (with set-up steps), test the connection, pick or install a model – suggested
+  models by size and what they are good at; a **model search on Hugging Face** (GGUF files, quantizations with their
+  sizes, official repos first); a window with running downloads that stays open while working.
+- **Chat panel:** history (kept on the device, grouped by day), streaming answers, Markdown and code blocks, the
+  model's thinking folded, a warning when an answer was cut off, a stop button; quick switches (fast mode, run
+  suggestions automatically or ask first).
+- **It acts through commands:** the assistant gets Tonwerk's commands as tools (function calling) – "slow the
+  chorus down to 70 % and loop it", "make me an exercise for the bass clef", "write a rock beat at 120 BPM" (as
+  TonScript or alphaTex). Changes show as a preview and are applied only after confirmation, as one undo step;
+  every plugin's commands and their descriptions are offered, so new plugins extend the assistant without changes.
+- **Music help:** explains theory and mistakes in plain words (glossary terms linked), suggests practice plans from
+  the progress data, describes what a song does (chords, form) from the loaded file.
+- **Pictures and sound** (later): a photo of sheet music as input (with OMR, P11), a recording to analyse.
+- Switched off, running answers and downloads stop; settings and history stay.
+
 ### 7.11 Platforms: browser, installed app, desktop app, native app – P3 (PWA), P12 (apps)
 One codebase, four ways to run it. Every feature works the same everywhere; a platform only adds what the browser
 cannot do.
@@ -919,6 +959,20 @@ enough plugins.
 - [ ] (when there are enough plugins) Plugins as packages of their own, plugin releases (`<id>-v<version>`), catalog
   `plugins/index.json` + community list, plugin portal on GitHub Pages, "Discover" on the plugins page
 
+### Next: remote control and an AI chat (7.10)
+Asked for by the maintainer: REST APIs shown with Swagger, an MCP server, and a plugin to connect local models with a
+chat – pulled forward from P10/P11.
+- [ ] Bridge: a Vite dev-server plugin with a WebSocket to the open app ("use this tab"), Host/origin checks, token
+- [ ] Plugin `remote-api`: REST under `/api` from the command registry (+ project, library, player, export,
+  screenshot), OpenAPI 3.1 at `/api/openapi.json`, Swagger UI at `/api/docs`, activity log panel; e2e against the
+  dev server
+- [ ] MCP server at `/mcp` (Streamable HTTP) + `mcp-stdio` script, tools from the commands; set-up snippet for
+  Claude Code / Claude Desktop in the panel; a test with an MCP client
+- [ ] Plugin `ai-assistant`: providers (Ollama, LM Studio, OpenAI-compatible URL), set-up wizard with connection test
+  and model choice, chat panel with history and streaming
+- [ ] Assistant tools: Tonwerk commands as function calls, preview + confirm, one undo step per answer
+- [ ] Model search (Hugging Face, GGUF, quantizations) and model downloads through Ollama with progress
+
 ### Later: procedural lessons (endless learning)
 Asked for by the maintainer, after P3: lessons generated from rules instead of written by hand, from beginner to
 advanced, adapting to the player – so there is always a next unit. Hand-written units stay as the red thread.
@@ -928,7 +982,7 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   inversions, syncopation and sixteenths, sight-reading in keys, progressions by ear, higher positions)
 - [x] Seeded generators per exercise type (recognise, play, listen, rhythm, song): a level in, an exercise out;
   the same seed gives the same unit (replay, tests)
-- [ ] Melody generator: own rule-based melodies (mostly steps, leaps resolve, end on the tonic, 2–4 bars) in key and
+- [x] Melody generator: own rule-based melodies (mostly steps, leaps resolve, end on the tonic, 2–4 bars) in key and
   range – no third-party material
 - [ ] Adapting: about a third of each unit drills the weakest items (spaced repetition from the progress data);
   ≥ 90 % right moves up a level, < 60 % down
@@ -937,6 +991,19 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **Plan: remote control and an AI chat** (asked for by the maintainer): 7.10 now spells out the plugins
+  `remote-api` (REST from the command registry, OpenAPI 3.1 and Swagger UI, MCP over Streamable HTTP plus stdio,
+  activity log, binding security rules) and `ai-assistant` (local OpenAI-compatible models – Ollama, LM Studio –,
+  set-up wizard, Hugging Face model search, chat with history, Tonwerk commands as tools with preview and one undo
+  step); status block "Next: remote control and an AI chat". Glossary terms (API, REST, MCP, Swagger) come with the UI.
+- 2026-11-29 – **Melody generator** (procedural lessons, step 3): `learn-path/melody.ts` – own melodies from rules, no
+  third-party material: major key and range, start on 1/3/5 near the middle, moves weighted toward steps (step 6 :
+  third 2 : fourth 1 : fifth 1), a leap bigger than a third followed by a step back, the last body move a step, the
+  end on the tonic by step (from the far side when the melody is more than a step away). It keeps within three steps
+  of a tonic, so the end is always in reach – the property test found two edge cases on the way (a range with one
+  tonic at its edge, a key with seven notes in a narrow range) before that rule. Sight-reading now has its generator:
+  a `song` of four notes a bar. Tests: 12 keys × 3 ranges × 4 lengths × 25 seeds (once with 100: 14 400 melodies) –
+  in key and range, start on 1/3/5, end on the tonic by step, leaps resolved, more than 60 % steps; determinism.
 - 2026-11-29 – **Seeded generators** (procedural lessons, step 2): `learn-path/random.ts` (mulberry32: `next`, `int`,
   `pick`, `sample`), `generators.ts` – one generator per skill kind, for the exercise types that exist: read notes →
   `recognise-note` (keys as answers where a sharp has no letter), play notes → `play-note` (guitar: string and fret

@@ -103,7 +103,8 @@
       "second": "The second",
       "interval": "Which interval is this?",
       "chord": "Which chord is this?",
-      "progression": "Which chord progression is this?"
+      "progression": "Which chord progression is this?",
+      "sightReading": "Play it from the staff"
     },
     "intervals": {
       "1": "Minor second",

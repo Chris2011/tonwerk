@@ -57,8 +57,9 @@ describe('generated units', () => {
     expect(unit.id).toBe('gen-read-treble-0-1234');
   });
 
-  it('a skill without a generator yet (sight-reading) gives no unit', () => {
-    expect(generateUnit({ curriculum: piano as Curriculum, skill: 'sight-reading', level: 0, seed: 1 }, theory)).toBeUndefined();
+  it('an unknown skill or level gives no unit', () => {
+    expect(generateUnit({ curriculum: piano as Curriculum, skill: 'nope', level: 0, seed: 1 }, theory)).toBeUndefined();
+    expect(generateUnit({ curriculum: piano as Curriculum, skill: 'read-treble', level: 99, seed: 1 }, theory)).toBeUndefined();
   });
 
   it.each(CASES)('%s: right over many seeds', (_name, curriculum, skill, level) => {
@@ -119,6 +120,12 @@ function check(skill: Skill, level: Record<string, unknown>, exercise: Record<st
       if (!level.syncopation) {
         beats.forEach((b, i) => lengths[i]! >= 1 && expect(Number.isInteger(b)).toBe(true));
       }
+      break;
+    }
+    case 'sight-reading': {
+      const notes = (exercise.notes as string[]).map(midi);
+      expect(notes).toHaveLength((level.bars as number) * 4);
+      notes.forEach((n) => expect(n >= midi(level.from) && n <= midi(level.to)).toBe(true));
       break;
     }
     case 'scales': {

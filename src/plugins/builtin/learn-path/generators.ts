@@ -8,9 +8,11 @@ import type {
   ProgressionsLevel,
   RhythmLevel,
   ScalesLevel,
+  SightReadingLevel,
   Skill,
   SkillKind,
 } from './curriculum';
+import { melody } from './melody';
 import type { Random } from './random';
 import type { Exercise } from './types';
 
@@ -226,7 +228,29 @@ const scales: Generator<ScalesLevel> = ({ level, random, theory, instrument }) =
   return { type: 'song', title: name, notes, clef: guitar ? 'guitar' : 'treble', keyboard: !guitar, instrument: soundOf(instrument) };
 };
 
-/** The generator of each skill kind; sight-reading waits for the melody generator. */
+/** A melody of our own in one of the level's keys, four notes a bar, to play from the staff (`melody.ts`). */
+const sightReading: Generator<SightReadingLevel> = ({ level, random, theory, instrument }) => {
+  const guitar = instrument === 'guitar';
+  const notes = melody(
+    {
+      tonic: pitchOf(random.pick(level.keys)),
+      from: theory.parseNote(level.from)!,
+      to: theory.parseNote(level.to)!,
+      length: level.bars * 4,
+    },
+    random,
+  );
+  return {
+    type: 'song',
+    title: 'learn-path.generated.sightReading',
+    notes: notes.map(theory.noteName),
+    clef: guitar ? 'guitar' : 'treble',
+    keyboard: !guitar,
+    instrument: soundOf(instrument),
+  };
+};
+
+/** The generator of each skill kind. */
 export const GENERATORS: Partial<Record<SkillKind, Generator<never>>> = {
   'read-notes': readNotes,
   'play-notes': playNotes,
@@ -236,6 +260,7 @@ export const GENERATORS: Partial<Record<SkillKind, Generator<never>>> = {
   'hear-progressions': hearProgressions,
   rhythm,
   scales,
+  'sight-reading': sightReading,
 };
 
 /** One exercise for a level of a skill, or undefined when there is no generator for its kind yet. */

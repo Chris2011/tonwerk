@@ -16,3 +16,5 @@ version, fixes and translations the patch version.
 - Exercise generators: a level of a skill and a seed in, an exercise out – notes to read and to play (on a guitar a
   string and a fret in reach), higher or lower, intervals, chords with inversions, progressions in any key, one-bar
   rhythms, scales up and down. A generated unit (eight exercises) is the same for the same seed.
+- Melodies of our own for sight-reading: in a major key and a range, starting on the tonic, third or fifth, mostly by
+  step, every leap bigger than a third answered by a step back, ending on the tonic by step.
