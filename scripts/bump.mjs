@@ -25,14 +25,18 @@ function raise(version, level) {
   return { major: `${major + 1}.0.0`, minor: `${major}.${minor + 1}.0`, patch: `${major}.${minor}.${patch + 1}` }[level];
 }
 
+/** A git command's output; null when it fails (e.g. a file that is not in a tag). */
 const git = (...args) => {
   try {
     return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
-    return '';
+    return null;
   }
 };
-const read = (path) => readFileSync(path, 'utf8');
+// Windows checkouts may have CRLF line ends (core.autocrlf): read as LF, git writes them back as it likes.
+const CRLF = String.fromCharCode(13, 10);
+const LF = String.fromCharCode(10);
+const read = (path) => readFileSync(path, 'utf8').replaceAll(CRLF, LF);
 const write = (path, text) => writeFileSync(path, text);
 
 /** The headings of a changelog, newest first: version, what follows the dash ("Unreleased" or a date …), the line. */
@@ -100,10 +104,11 @@ let changelog = read('CHANGELOG.md');
 const top = headings(changelog)[0];
 if (top && top.version === current && unreleased(top) && released.includes(current)) {
   const date = dateOf(current);
-  changelog = changelog
-    .replace(top.line, `## [${current}] – ${date}`)
-    .replace(`[${current}](${anchor(current, top.rest)}) | – |`, `[${current}](${anchor(current, date)}) | ${date} |`);
-  for (const folder of plugins()) {
+  // its row in the version table, however its columns are padded: the date goes in
+  const row = new RegExp(String.raw`\[${current.replaceAll('.', String.raw`\.`)}\]\(#[^)]*\)(\s*)\|\s*–\s*\|`);
+  changelog = changelog.replace(top.line, `## [${current}] – ${date}`).replace(row, `[${current}](${anchor(current, date)})$1| ${date} |`);
+  // the plugins that were part of that release: their changelog was there at its tag
+  for (const folder of plugins().filter((f) => git('cat-file', '-e', `v${current}:${PLUGINS}/${f}/CHANGELOG.md`) !== null)) {
     const path = `${PLUGINS}/${folder}/CHANGELOG.md`;
     const text = read(path);
     const newest = headings(text)[0];

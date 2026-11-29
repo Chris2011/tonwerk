@@ -83,6 +83,33 @@ describe('npm run bump', { timeout: 30_000 }, () => {
     expect(file('CHANGELOG.md')).toContain('| Plugin | 0.1.0 | 1.0.0 |');
   });
 
+  it('after a real release: CRLF files, padded tables, and a plugin added after the tag stays open', () => {
+    repository();
+    git('tag', 'v0.1.0');
+    // a plugin that came after the release
+    put('src/plugins/builtin/fresh/index.ts', "export const fresh = { version: '1.0.0' };\n");
+    put('src/plugins/builtin/fresh/CHANGELOG.md', '# Changelog – Fresh\n\n## [1.0.0] – Unreleased\n\n- New.\n');
+    // Windows line ends and padded columns, as a formatter and core.autocrlf leave them
+    const padded = file('CHANGELOG.md')
+      .replace('| [0.1.0](#010--unreleased) | – | First |', '| [0.1.0](#010--unreleased)    | –    | First |')
+      .replace(
+        '(`demo`) | **1.0.0** |',
+        '(`demo`) | **1.0.0** |\n| [Fresh](src/plugins/builtin/fresh/CHANGELOG.md) (`fresh`) | **1.0.0** |',
+      );
+    put('CHANGELOG.md', padded.replaceAll('\n', '\r\n'));
+
+    bump('fresh=minor');
+    const changelog = file('CHANGELOG.md');
+    expect(changelog).toMatch(/^## \[0\.1\.0\] – \d{4}-\d{2}-\d{2}\r?$/m);
+    expect(changelog).toMatch(/\[0\.1\.0\]\(#010--\d{4}-\d{2}-\d{2}\)\s*\| \d{4}-\d{2}-\d{2} \|/);
+    expect(changelog).toContain('| [0.2.0](#020--unreleased) | – | … |');
+    expect(file('src/plugins/builtin/demo/CHANGELOG.md')).toMatch(/^## \[1\.0\.0\] – \d{4}-\d{2}-\d{2} · Tonwerk 0\.1\.0$/m);
+    // not part of 0.1.0: not dated, still its first version
+    expect(file('src/plugins/builtin/fresh/CHANGELOG.md')).toMatch(/^## \[1\.0\.0\] – Unreleased$/m);
+    expect(/version: '([^']+)'/.exec(file('src/plugins/builtin/fresh/index.ts'))![1]).toBe('1.0.0');
+    expect(changelog).toContain('(`fresh`) | **1.0.0** | **1.0.0** |');
+  });
+
   it('refuses unknown names and levels', () => {
     repository();
     expect(() => bump('nope=minor')).toThrow();
