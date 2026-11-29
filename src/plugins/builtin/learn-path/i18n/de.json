@@ -96,6 +96,38 @@
         "title": "Punkte",
         "text": "Für jede geschaffte Übung gibt es Punkte – so siehst du dein Üben wachsen."
       }
+    },
+    "generated": {
+      "higher": "Welcher Ton ist höher?",
+      "first": "Der erste",
+      "second": "Der zweite",
+      "interval": "Welches Intervall ist das?",
+      "chord": "Welcher Akkord ist das?",
+      "progression": "Welche Akkordfolge ist das?"
+    },
+    "intervals": {
+      "1": "Kleine Sekunde",
+      "2": "Große Sekunde",
+      "3": "Kleine Terz",
+      "4": "Große Terz",
+      "5": "Quarte",
+      "6": "Tritonus",
+      "7": "Quinte",
+      "8": "Kleine Sexte",
+      "9": "Große Sexte",
+      "10": "Kleine Septime",
+      "11": "Große Septime",
+      "12": "Oktave"
+    },
+    "chords": {
+      "major": "Dur",
+      "minor": "Moll",
+      "diminished": "Vermindert",
+      "augmented": "Übermäßig",
+      "major7": "Dur mit großer Septime",
+      "minor7": "Moll-Septakkord",
+      "dominant7": "Dominantseptakkord",
+      "half-diminished7": "Halbvermindert"
     }
   }
 }

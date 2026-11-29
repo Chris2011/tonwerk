@@ -13,3 +13,6 @@ version, fixes and translations the patch version.
 - `learnPath.registerCurriculum` for packages: an instrument's curriculum as data – skills (read notes, play notes,
   hear direction, intervals, chords and progressions, rhythm, scales, sight-reading) with levels from beginner to
   advanced – the base of generated training units.
+- Exercise generators: a level of a skill and a seed in, an exercise out – notes to read and to play (on a guitar a
+  string and a fret in reach), higher or lower, intervals, chords with inversions, progressions in any key, one-bar
+  rhythms, scales up and down. A generated unit (eight exercises) is the same for the same seed.

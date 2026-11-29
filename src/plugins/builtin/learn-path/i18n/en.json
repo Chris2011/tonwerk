@@ -96,6 +96,38 @@
         "title": "Points",
         "text": "You earn points for every finished exercise – a simple way to see your practice grow."
       }
+    },
+    "generated": {
+      "higher": "Which note is higher?",
+      "first": "The first",
+      "second": "The second",
+      "interval": "Which interval is this?",
+      "chord": "Which chord is this?",
+      "progression": "Which chord progression is this?"
+    },
+    "intervals": {
+      "1": "Minor second",
+      "2": "Major second",
+      "3": "Minor third",
+      "4": "Major third",
+      "5": "Perfect fourth",
+      "6": "Tritone",
+      "7": "Perfect fifth",
+      "8": "Minor sixth",
+      "9": "Major sixth",
+      "10": "Minor seventh",
+      "11": "Major seventh",
+      "12": "Octave"
+    },
+    "chords": {
+      "major": "Major",
+      "minor": "Minor",
+      "diminished": "Diminished",
+      "augmented": "Augmented",
+      "major7": "Major seventh",
+      "minor7": "Minor seventh",
+      "dominant7": "Dominant seventh",
+      "half-diminished7": "Half-diminished"
     }
   }
 }

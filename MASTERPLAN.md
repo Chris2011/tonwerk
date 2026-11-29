@@ -926,7 +926,7 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   quarter notes, major/minor by ear), intermediate (whole staff with ledger lines, bass clef, ♯/♭, scales, triads,
   intervals up to the octave, eighth notes, guitar up to fret 5), advanced (key signatures, seventh chords and
   inversions, syncopation and sixteenths, sight-reading in keys, progressions by ear, higher positions)
-- [ ] Seeded generators per exercise type (recognise, play, listen, rhythm, song): a level in, an exercise out;
+- [x] Seeded generators per exercise type (recognise, play, listen, rhythm, song): a level in, an exercise out;
   the same seed gives the same unit (replay, tests)
 - [ ] Melody generator: own rule-based melodies (mostly steps, leaps resolve, end on the tonic, 2–4 bars) in key and
   range – no third-party material
@@ -937,6 +937,18 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **Seeded generators** (procedural lessons, step 2): `learn-path/random.ts` (mulberry32: `next`, `int`,
+  `pick`, `sample`), `generators.ts` – one generator per skill kind, for the exercise types that exist: read notes →
+  `recognise-note` (keys as answers where a sharp has no letter), play notes → `play-note` (guitar: string and fret
+  in reach, guitar clef), higher/lower, intervals, chords (inversions), progressions (Roman numerals in a random
+  key) → `listen` with at most four answers, rhythm → one bar of the level's note values (no syncopation: values of a
+  beat or more start on a beat), scales → `song` up and down. `generateUnit` makes eight exercises for one level and
+  one seed (id `gen-<skill>-<level>-<seed>`, no exercise twice in a row). The theory service comes in as a parameter
+  (plugins import no `@/theory`). Texts for the questions, 12 intervals and 8 chord qualities. Tests: every level of
+  both curricula over 60 seeds (range, one right answer, rhythms fill the bar, scales end on the tonic), determinism;
+  a deliberately inverted answer was caught. Shortcuts: sight-reading waits for the melody generator; the staff
+  draws no key signatures and spells black keys as sharps (noted in `generators.ts`, before advanced reading goes live).
+  Unit tests now allow 15 s each (`vitest.config.ts`): with all files at once, two file-scanning tests ran over 5 s.
 - 2026-11-28 – **Curriculum as data** (procedural lessons, step 1): `learn-path/curriculum.ts` – a curriculum per
   instrument with skills of nine kinds (read notes, play notes, hear direction, intervals, chords, progressions,
   rhythm, scales, sight-reading), each with levels tagged beginner / intermediate / advanced that hold what a
