@@ -1,17 +1,8 @@
 import { computed, inject, provide, reactive, shallowRef, type InjectionKey, type ShallowRef } from 'vue';
 import { AppError } from '@/plugin-api';
 import { MODEL_PRESETS, RECOMMENDED_QUANT, presetVariants, type ModelPreset, type PresetVariant } from '../presets';
-import {
-  downloads,
-  listModels,
-  listQuants,
-  normModel,
-  providerInfo,
-  startDownload,
-  toAiError,
-  type AiConfig,
-  type ProviderId,
-} from '../providers';
+import { downloads, listModels, listQuants, normModel, providerInfo, startDownload, type AiConfig, type ProviderId } from '../providers';
+import { toAiError } from '../http';
 
 function createSetup(config: ShallowRef<AiConfig>) {
   /** The settings being edited – written to `config` only on "Apply" or "Start". */
