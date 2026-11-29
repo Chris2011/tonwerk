@@ -1,0 +1,122 @@
+{
+  "ai-assistant": {
+    "name": "AI assistant",
+    "description": "A local AI model of your own (Ollama, LM Studio …) – set up with a wizard; everything stays on this computer.",
+    "open": "Open the AI assistant",
+    "tile": {
+      "title": "AI assistant",
+      "text": "Your own local AI model – nothing leaves this computer."
+    },
+    "page": {
+      "title": "AI assistant",
+      "subtitle": "Connect a local AI model of your own. It runs on this computer – no account, no costs, nothing goes to the internet.",
+      "notSetUp": "Not set up yet",
+      "notSetUpText": "The wizard helps you choose a local AI server, test the connection and install a model.",
+      "setUp": "Set up",
+      "ready": "Ready",
+      "uses": "Uses {model} on {provider}.",
+      "settings": "Change settings"
+    },
+    "wizard": {
+      "title": "Set up the AI assistant",
+      "close": "Close",
+      "stepProvider": "Provider",
+      "stepConnect": "Connect",
+      "stepModel": "Model",
+      "stepDone": "Done",
+      "back": "Back",
+      "next": "Next",
+      "start": "Start",
+      "apply": "Apply",
+      "providerIntro": "Which local AI server runs on your computer? Everything stays on your device – nothing goes to the internet. Ollama is the easiest.",
+      "baseUrl": "Address (base URL)",
+      "apiKey": "API key",
+      "optional": "(optional)",
+      "leaveEmpty": "leave empty if not needed",
+      "keyHint": "Only needed if your server asks for a key (e.g. LiteLLM with a master key).",
+      "test": "Test connection",
+      "testing": "Testing …",
+      "connected": "Connected – {count} model found | Connected – {count} models found",
+      "modelIntro": "Pick a free model. Larger models understand more but need more memory and time; Qwen and Llama can also use Tonwerk's commands.",
+      "installed": "✓ installed",
+      "install": "Install",
+      "cancel": "Cancel",
+      "retry": "Try again",
+      "quantTitle": "Quantization: smaller is faster and needs less memory, larger is more accurate. Q4_K_M (★) is usually the best trade-off, ✓ = installed.",
+      "runningDownloads": "Running downloads",
+      "otherModels": "Other installed models",
+      "enterModel": "or enter a model name",
+      "modelPlaceholder": "e.g. qwen2.5:7b",
+      "installHint": "Installing downloads the model once through Ollama (several GB). After that everything runs offline on your computer.",
+      "done": "Done! {provider} with {model} is set up.",
+      "tryHint": "Ask it about music, for example: “Which chords fit in C major?”"
+    },
+    "providers": {
+      "testConnection": "Test the connection.",
+      "ollama": {
+        "name": "Ollama (local, free)",
+        "blurb": "Runs completely on your computer, without an account and at no cost. Ideal to start with.",
+        "setup1": "Install and start Ollama from ollama.com.",
+        "setup2": "Click “Test connection” here.",
+        "setup3": "Pick a model in the next step – missing models can be installed right there."
+      },
+      "lmstudio": {
+        "name": "LM Studio (local)",
+        "blurb": "Local models with a graphical interface.",
+        "setup1": "Install LM Studio and download a model.",
+        "setup2": "Start the local server in the “Developer” tab (enable CORS)."
+      },
+      "litellm": {
+        "name": "LiteLLM proxy",
+        "blurb": "One address in front of many providers (Ollama, OpenAI, Azure, Gemini …).",
+        "setup1": "Start the LiteLLM proxy, e.g.: litellm --model ollama/qwen2.5",
+        "setup2": "Enter the address and, if needed, the master key."
+      },
+      "custom": {
+        "name": "Own server (OpenAI-compatible)",
+        "blurb": "Any service with an OpenAI-compatible interface (vLLM, llama.cpp, Jan …).",
+        "setup1": "Enter the base URL including /v1."
+      }
+    },
+    "presets": {
+      "qwen3b": "Small and fast – good on computers without a graphics card.",
+      "qwen3": "Strong all-rounder that thinks before it answers; good with tools.",
+      "qwen7b": "Balanced: understands well and stays quick.",
+      "llama31": "Meta's well-known model, reliable with tools.",
+      "qwen14b": "The most capable here – needs about 16 GB of memory."
+    },
+    "pull": {
+      "start": "Starting download …",
+      "manifest": "Loading the model description …",
+      "download": "Downloading …",
+      "verify": "Checking the downloaded file …",
+      "write": "Saving the model …",
+      "done": "Done",
+      "buffered": "No progress from Ollama – a virus scanner or web filter probably holds the answer back. The download keeps running; progress shows at the end."
+    },
+    "eta": {
+      "unknown": "Working out the time left …",
+      "seconds": "about {seconds} s left",
+      "minutes": "about {minutes} min {seconds} s left",
+      "hours": "about {hours} h {minutes} min left"
+    },
+    "terms": {
+      "aiModel": {
+        "title": "AI model",
+        "text": "The program behind an AI assistant that understands and writes text. A local model runs on your own computer, so nothing goes to the internet."
+      },
+      "quantization": {
+        "title": "Quantization",
+        "text": "How finely an AI model stores its numbers. Fewer bits (e.g. Q4) make it smaller and faster, more bits (Q8, F16) a little more accurate."
+      }
+    }
+  },
+  "errors": {
+    "ai-assistant": {
+      "unreachable": "The AI server cannot be reached. Is it running? A server on this computer may also need to allow the app (Ollama: OLLAMA_ORIGINS=\"*\").",
+      "notFound": "Not found – check the address (it usually ends in /v1) or install the model with Ollama.",
+      "failed": "The AI server answered with an error: {detail}",
+      "noModels": "Connected, but the server has no models yet – install one in the next step."
+    }
+  }
+}

@@ -968,8 +968,9 @@ chat – pulled forward from P10/P11.
 - [ ] More resources of the remote API: player state, export (file download), screenshot of the view
 - [x] MCP server at `/mcp` (Streamable HTTP) + `mcp-stdio` script, tools from the commands; set-up snippet for
   Claude Code / Claude Desktop in the panel; a test with an MCP client
-- [ ] Plugin `ai-assistant`: providers (Ollama, LM Studio, OpenAI-compatible URL), set-up wizard with connection test
-  and model choice, chat panel with history and streaming
+- [x] Plugin `ai-assistant`: providers (Ollama, LM Studio, LiteLLM, OpenAI-compatible URL), set-up wizard with
+  connection test and model choice (presets with quantization, one-click install through Ollama with progress)
+- [ ] AI chat: chat panel with history and streaming
 - [ ] Assistant tools: Tonwerk commands as function calls, preview + confirm, one undo step per answer
 - [ ] Model search (Hugging Face, GGUF, quantizations) and model downloads through Ollama with progress
 
@@ -991,6 +992,17 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **AI assistant: providers and set-up wizard** (7.10): plugin `ai-assistant` (all builds) with the
+  wizard of the reference rebuilt on Tw* parts – four steps (provider, connect, model, done) in a TwDialog with
+  clickable steps; a draft that is saved only at the end (or applied from any step once set up). `providers.ts`:
+  four OpenAI-compatible local servers, model list, Ollama quantizations (`/api/tags`), downloads through
+  `/api/pull` (layers added up, speed, time left, silence notice for web filters) kept outside the wizard;
+  failures as AppErrors (`ai-assistant.unreachable|notFound|failed|noModels`). Presets are chat models with tool
+  calling (Qwen2.5 3B/7B/14B, Qwen3 8B, Llama 3.1 8B) for the coming assistant tools, each in several
+  quantizations. Settings via `persisted` in the plugin storage. Dev proxy `/__ai_proxy` (servers without CORS,
+  ndjson relabelled as SSE) behind the request guard, which moved to `src/shared/requestGuard.ts` (now used by two
+  plugins). `TwInput` got `type="password"`. Glossary terms `aiModel`, `quantization`. Checked against a real
+  Ollama (11 models found, installed preset picked by itself); e2e with a pretend Ollama.
 - 2026-11-29 – **MCP server of the remote API** (7.10): `server/mcp.ts` answers JSON-RPC 2.0 (`initialize`, `ping`,
   `tools/list`, `tools/call`, empty resources/prompts) with one tool per command that programs may call – the name
   with `_` for `.`, since clients accept only `[A-Za-z0-9_-]`; the input schema is the command's `params`, a command

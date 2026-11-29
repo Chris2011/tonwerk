@@ -20,6 +20,7 @@ import { metronomePlugin } from './builtin/metronome-ui';
 import { onboardingPlugin } from './builtin/onboarding';
 import { tunerPlugin } from './builtin/tuner';
 import { remoteApiPlugin } from './builtin/remote-api';
+import { aiAssistantPlugin } from './builtin/ai-assistant';
 
 /**
  * Core plugins shipped with Tonwerk, in activation order. Every home tile comes from one of them.
@@ -44,6 +45,7 @@ export const builtinPlugins: Plugin[] = [
   learnPianoPlugin,
   learnGuitarPlugin,
   progressPlugin,
+  aiAssistantPlugin,
   ...plannedPlugins,
   glossaryPlugin,
   ...(import.meta.env.MODE === 'production' ? [] : [examplePlugin]),

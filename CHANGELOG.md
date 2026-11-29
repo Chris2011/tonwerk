@@ -15,7 +15,7 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.2.0](#020--unreleased) | – | Remote control: programs and AI agents on this computer use Tonwerk through REST and MCP |
+| [0.2.0](#020--unreleased) | – | Remote control through REST and MCP, and an AI assistant with your own local model |
 | [0.1.0](#010--2026-11-29)    | 2026-11-29 | Tuner, metronome, lessons, a song library and a tab player – installable and offline |
 
 Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
@@ -40,6 +40,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 |
 | [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** |
 | [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 |
+| [AI assistant](src/plugins/builtin/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** |
 | [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** |
 | [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** | 1.0.0 |
 
@@ -47,6 +48,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **AI assistant:** connect a local AI model of your own – Ollama, LM Studio, a LiteLLM proxy or any
+  OpenAI-compatible server; nothing leaves your computer. A wizard leads through it: provider, connection test,
+  model – recommended models install with one click through Ollama, with progress. _(AI assistant 1.0.0)_
 - **Remote control** while developing: with `npm run dev`, programs and AI agents on this computer call Tonwerk's
   commands over REST (`/api/commands`) – run in the open tab, with undo; from another computer only with a token.
   Swagger UI (`/api/docs`) shows every call with its parameters and tries it out; AI clients such as Claude Code

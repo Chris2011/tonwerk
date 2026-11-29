@@ -183,6 +183,13 @@ copy.
 Only this computer may call it (Host header, origin); from another computer (`npm run dev:lan`) only with
 `Authorization: Bearer <token>` where the dev server was started with `TONWERK_REMOTE_TOKEN=<token>`.
 
+## AI assistant (development)
+
+The plugin `ai-assistant` talks to a local AI server straight from the browser. Servers without CORS headers (LM
+Studio with CORS off, own servers) are reached in development through the dev server's proxy `/__ai_proxy`
+(`src/plugins/builtin/ai-assistant/server/proxy.ts`, same request guard as the remote API). Ollama allows
+`localhost` origins by itself; the installed app on another origin needs `OLLAMA_ORIGINS`.
+
 ## Releases
 
 Every push to `main` whose checks are green becomes a release – made by GitHub Actions

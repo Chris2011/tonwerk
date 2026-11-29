@@ -6,6 +6,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl';
 import { alphaTab } from '@coderline/alphatab-vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { remoteBridge } from './src/plugins/builtin/remote-api/server/bridge';
+import { aiProxy } from './src/plugins/builtin/ai-assistant/server/proxy';
 
 /**
  * Extra plugins per mode. `lan` (npm run dev:lan): https with a self-signed certificate, so phones and
@@ -73,7 +74,7 @@ export default defineConfig(({ mode }) => ({
   base: BASE,
   // alphaTab (ADR-004): bundles its worker and audio worklet and copies its font and SoundFont to public/font and
   // public/soundfont (generated, git-ignored).
-  plugins: [vue(), tailwindcss(), alphaTab(), pwa(BASE), remoteBridge(), ...(MODE_PLUGINS[mode]?.() ?? [])],
+  plugins: [vue(), tailwindcss(), alphaTab(), pwa(BASE), remoteBridge(), aiProxy(), ...(MODE_PLUGINS[mode]?.() ?? [])],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
