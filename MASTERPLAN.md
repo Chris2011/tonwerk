@@ -962,7 +962,7 @@ enough plugins.
 ### Next: remote control and an AI chat (7.10)
 Asked for by the maintainer: REST APIs shown with Swagger, an MCP server, and a plugin to connect local models with a
 chat – pulled forward from P10/P11.
-- [ ] Bridge: a Vite dev-server plugin with a WebSocket to the open app ("use this tab"), Host/origin checks, token
+- [x] Bridge: a Vite dev-server plugin with a WebSocket to the open app ("use this tab"), Host/origin checks, token
 - [ ] Plugin `remote-api`: REST under `/api` from the command registry (+ project, library, player, export,
   screenshot), OpenAPI 3.1 at `/api/openapi.json`, Swagger UI at `/api/docs`, activity log panel; e2e against the
   dev server
@@ -991,6 +991,20 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **Bridge of the remote API** (7.10): plugin `remote-api` (development only) with
+  `server/bridge.ts`, a Vite plugin (`apply: 'serve'`) that takes `GET /api/health`, `GET /api/commands` and
+  `POST /api/commands/<id>` and hands them over the dev server's own WebSocket (custom events, no new package) to the
+  tab that said hello last (on start, focus, becoming visible); the tab runs the command (`ctx.commands.execute`, so
+  undo works) and answers; app errors keep their code (unknown 404, disabled 409, others 400), no tab 503, timeout
+  504, body limit 1 MB, answers `no-store` + `nosniff`. Security in `server/security.ts` (unit-tested): loopback
+  only, Host header must name this computer (Vite's own host check adds a second layer), browsers only from the
+  app's origin, other computers only with `TONWERK_REMOTE_TOKEN`. New `ctx.commands.list()` in the plugin API. Checked
+  by hand with curl (tempo 137 shown on the metronome page, 999 refused) and by `test/e2e/remote.spec.ts` against the
+  dev server. Glossary terms (API, REST) come with the panel and Swagger UI.
+  First real release (0.1.0 tagged by the workflow) showed three bugs in `scripts/bump.mjs`, now fixed and tested:
+  CRLF line ends from `core.autocrlf` broke the table edits (now read as LF), padded table columns kept the 0.1.0
+  row undated, and a plugin added after the tag (`remote-api`) was dated as part of 0.1.0 (now only plugins whose
+  changelog exists at the tag). App now 0.2.0; 0.1.0 dated 2026-11-29 in all changelogs.
 - 2026-11-29 – **CI format failure fixed** (reported by the maintainer: lint errors after a push). `format:check` failed
   in CI on Markdown in `src/` that the local check never saw: the scripts ended with `*.ts`, which bash expands but
   Windows passes to oxfmt as a pattern – narrowing the check to TypeScript. The lint and format scripts now take the

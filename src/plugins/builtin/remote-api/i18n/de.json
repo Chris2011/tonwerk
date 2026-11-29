@@ -1,0 +1,6 @@
+{
+  "remote-api": {
+    "name": "Fernsteuerung",
+    "description": "Lässt Programme und KI-Agenten auf diesem Computer Tonwerk über seine Befehle steuern (REST unter /api, beim Entwickeln)."
+  }
+}

@@ -15,33 +15,43 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.1.0](#010--unreleased)    | –    | Tuner, metronome, lessons, a song library and a tab player – installable and offline |
+| [0.2.0](#020--unreleased) | – | Remote control: programs and agents on this computer use Tonwerk through REST |
+| [0.1.0](#010--2026-11-29)    | 2026-11-29 | Tuner, metronome, lessons, a song library and a tab player – installable and offline |
 
 Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
 
-| Plugin | 0.1.0 |
-| ----------------------------------------------------------------------------------- | --------- |
-| [Song files (alphaTab)](src/plugins/builtin/alphatab/CHANGELOG.md) (`alphatab`) | **1.0.0** |
-| [alphaTex files](src/plugins/builtin/format-alphatex/CHANGELOG.md) (`format-alphatex`) | **1.0.0** |
-| [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** |
-| [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** |
-| [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** |
-| [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** |
-| [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** |
-| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** |
-| [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** |
-| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** |
-| [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** |
-| [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** |
-| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** |
-| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** |
-| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** |
-| [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** |
-| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** |
-| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** |
-| [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** |
+| Plugin | 0.1.0 | 0.2.0 |
+| ----------------------------------------------------------------------------------- | --------- | --- |
+| [Song files (alphaTab)](src/plugins/builtin/alphatab/CHANGELOG.md) (`alphatab`) | **1.0.0** | 1.0.0 |
+| [alphaTex files](src/plugins/builtin/format-alphatex/CHANGELOG.md) (`format-alphatex`) | **1.0.0** | 1.0.0 |
+| [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** | 1.0.0 |
+| [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 |
+| [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 |
+| [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 |
+| [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 |
+| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | 1.0.0 |
+| [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 |
+| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 |
+| [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 |
+| [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | 1.0.0 |
+| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | 1.0.0 |
+| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 |
+| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | 1.0.0 |
+| [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 |
+| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | 1.0.0 |
+| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 |
+| [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** |
+| [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** | 1.0.0 |
 
-## [0.1.0] – Unreleased
+## [0.2.0] – Unreleased
+
+### Added
+
+- **Remote control** while developing: with `npm run dev`, programs and AI agents on this computer call Tonwerk's
+  commands over REST (`/api/commands`) – run in the open tab, with undo; from another computer only with a token.
+  _(Remote control 1.0.0)_
+
+## [0.1.0] – 2026-11-29
 
 ### Added
 

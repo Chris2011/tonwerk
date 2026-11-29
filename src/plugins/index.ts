@@ -19,6 +19,7 @@ import { progressPlugin } from './builtin/progress';
 import { metronomePlugin } from './builtin/metronome-ui';
 import { onboardingPlugin } from './builtin/onboarding';
 import { tunerPlugin } from './builtin/tuner';
+import { remoteApiPlugin } from './builtin/remote-api';
 
 /**
  * Core plugins shipped with Tonwerk, in activation order. Every home tile comes from one of them.
@@ -46,4 +47,6 @@ export const builtinPlugins: Plugin[] = [
   ...plannedPlugins,
   glossaryPlugin,
   ...(import.meta.env.MODE === 'production' ? [] : [examplePlugin]),
+  // the remote API needs the dev server (its bridge): development only
+  ...(import.meta.env.DEV ? [remoteApiPlugin] : []),
 ];

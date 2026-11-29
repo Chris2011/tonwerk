@@ -31,6 +31,8 @@ export interface PluginContext {
   commands: {
     register<P, R>(spec: CommandSpec<P, R>): Disposable;
     execute: CommandRegistry['execute'];
+    /** Every registered command: id, title (i18n key), category and whether it can run now. */
+    list(): { id: string; title: string; category?: string; enabled: boolean }[];
   };
   ui: {
     registerHomeTile(tile: Omit<HomeTile, 'pluginId'>): Disposable;
@@ -91,6 +93,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
     commands: {
       register: (spec) => track(deps.commands.register(spec)),
       execute: (id, params) => deps.commands.execute(id, params),
+      list: () => deps.commands.list().map(({ id, title, category }) => ({ id, title, category, enabled: deps.commands.isEnabled(id) })),
     },
     ui: {
       registerHomeTile: (tile) => track(registerHomeTile({ ...tile, id: `${manifest.id}.${tile.id}`, pluginId: manifest.id })),

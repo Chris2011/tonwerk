@@ -150,6 +150,20 @@ Check UI changes in the browser at desktop width and at 375 px. Update the statu
   No code from GPL/AGPL projects, no scraping of song sites, no logos, names or lyrics of others.
 - **Architecture decisions:** a short ADR in `docs/adr/`.
 
+## Remote control (development)
+
+With `npm run dev` the dev server also takes REST requests under `/api` and runs them as commands in the Tonwerk tab
+used last (plugin `remote-api`, bridge in `src/plugins/builtin/remote-api/server/`):
+
+```bash
+curl http://localhost:5173/api/health
+curl http://localhost:5173/api/commands
+curl -X POST -H "Content-Type: application/json" -d '{"bpm":120}' http://localhost:5173/api/commands/metronome-ui.setTempo
+```
+
+Only this computer may call it (Host header, origin); from another computer (`npm run dev:lan`) only with
+`Authorization: Bearer <token>` where the dev server was started with `TONWERK_REMOTE_TOKEN=<token>`.
+
 ## Releases
 
 Every push to `main` whose checks are green becomes a release – made by GitHub Actions

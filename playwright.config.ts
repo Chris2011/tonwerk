@@ -15,7 +15,7 @@ const APP = 5198;
 const DEV = 5199;
 /** The production build, for the installed app: only there the service worker is registered. */
 const PROD = 5196;
-const NEEDS_DEV_SERVER = /(chords|latency|soundSamples)\.spec\.ts$/;
+const NEEDS_DEV_SERVER = /(chords|latency|soundSamples|remote)\.spec\.ts$/;
 const NEEDS_PRODUCTION = /(pwa|acceptance)\.spec\.ts$/;
 const chrome = { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL ?? 'chrome' };
 

@@ -1,0 +1,6 @@
+{
+  "remote-api": {
+    "name": "Remote control",
+    "description": "Lets programs and AI agents on this computer use Tonwerk through its commands (REST under /api, while developing)."
+  }
+}
