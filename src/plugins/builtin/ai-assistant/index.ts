@@ -61,7 +61,7 @@ export const aiAssistantPlugin: Plugin = {
     id: 'ai-assistant',
     name: 'ai-assistant.name',
     description: 'ai-assistant.description',
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
   },
