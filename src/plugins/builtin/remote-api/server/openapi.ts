@@ -4,6 +4,7 @@ import type { CommandInfo } from '../protocol';
 export const RESOURCES: Record<string, { command: string; summary: string }> = {
   '/project': { command: 'project.get', summary: 'The open project: title, tempo and meter maps, tracks and notes.' },
   '/library': { command: 'library.list', summary: 'The songs in the library: title, artist, instruments, file name.' },
+  '/player': { command: 'tab-player.state', summary: 'What the tab player is doing: song, playing, bar, speed, loop, tracks.' },
 };
 
 const ERROR = { $ref: '#/components/schemas/Error' };
@@ -49,6 +50,18 @@ export function openApi(commands: readonly CommandInfo[], server: string, versio
   for (const [path, { summary }] of Object.entries(RESOURCES)) {
     paths[path] = { get: { tags: ['resources'], summary, responses: answers() } };
   }
+  paths['/library/{id}/file'] = {
+    get: {
+      tags: ['resources'],
+      summary: 'Downloads the stored file of a song (as added: Guitar Pro, MusicXML, MIDI …).',
+      parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' }, description: 'Song id (GET /library)' }],
+      responses: {
+        '200': { description: 'The file', content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary' } } } },
+        '400': { description: 'Not in the library', content: { 'application/json': { schema: ERROR } } },
+        '503': { description: 'No Tonwerk tab is open', content: { 'application/json': { schema: ERROR } } },
+      },
+    },
+  };
   for (const command of remote) {
     paths[`/commands/${command.id}`] = {
       post: {

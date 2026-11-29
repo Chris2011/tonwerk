@@ -160,6 +160,8 @@ curl http://localhost:5173/api/health
 curl http://localhost:5173/api/commands
 curl -X POST -H "Content-Type: application/json" -d '{"bpm":120}' http://localhost:5173/api/commands/metronome-ui.setTempo
 curl http://localhost:5173/api/project
+curl http://localhost:5173/api/player
+curl -OJ http://localhost:5173/api/library/<song id>/file
 ```
 
 Every call with its parameters: Swagger UI at `/api/docs`, the OpenAPI 3.1 description at `/api/openapi.json` –

@@ -48,7 +48,8 @@
       "ethnic": "Weltinstrumente",
       "other": "Sonstige"
     },
-    "list": "Songs auflisten"
+    "list": "Songs auflisten",
+    "file": "Song-Datei"
   },
   "errors": {
     "library": {

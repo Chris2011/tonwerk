@@ -3,6 +3,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { DISPLAYS, LAYOUTS, type Display, type Layout } from './playerSettings';
 import { createPanels, type TabPlayerService } from './playerPanels';
+import { createPlayerState } from './playerState';
 import { createTrackMixer, type TrackState } from './trackMixer';
 
 export type { NowPlaying, PlayerPanel, SoundingNote, TabPlayerService } from './playerPanels';
@@ -17,7 +18,7 @@ export const tabPlayerPlugin: Plugin = {
     id: 'tab-player',
     name: 'tab-player.name',
     description: 'tab-player.description',
-    version: '1.0.1',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',
@@ -36,6 +37,7 @@ export const tabPlayerPlugin: Plugin = {
 
     const mixer = createTrackMixer(ctx.storage);
     const panels = createPanels();
+    const player = createPlayerState();
     const service: TabPlayerService = { registerPanel: panels.registerPanel };
     ctx.services.provide('tabPlayer', service, {
       // A plugin's panels are withdrawn with the plugin.
@@ -66,6 +68,15 @@ export const tabPlayerPlugin: Plugin = {
       run: ({ song, track, change }) => mixer.set(song, track, change),
     });
 
+    ctx.commands.register({
+      id: 'tab-player.state',
+      title: 'tab-player.state',
+      palette: false,
+      readOnly: true,
+      description:
+        'What the tab player is doing: the open song, playing or not, the bar and second, speed, loop, count-in, metronome and the tracks; open: false when no song is open.',
+      run: () => player.read(),
+    });
     ctx.services.get('library').registerOpener({
       id: 'tab-player',
       title: 'tab-player.open',
@@ -74,7 +85,7 @@ export const tabPlayerPlugin: Plugin = {
     ctx.ui.registerRoute({
       path: '/tab-player/:id',
       component: () => import('./TabPlayerView.vue'),
-      props: { ctx, display, layout, mixer, lineNames, noteNames, panels: panels.panels },
+      props: { ctx, display, layout, mixer, lineNames, noteNames, panels: panels.panels, player },
     });
   },
 };

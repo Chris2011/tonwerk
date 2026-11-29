@@ -3,7 +3,15 @@
 The plugin `remote-api`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- More resources: `GET /api/player` (what the tab player does: song, playing, bar, speed, loop, tracks) and
+  `GET /api/library/<id>/file` (a song's file as a download).
+- MCP tools that only read say so (`readOnlyHint`).
+
+## [1.0.0] – 2026-11-29 · Tonwerk 0.2.0
 
 ### Added
 
@@ -19,6 +27,5 @@ version, fixes and translations the patch version.
   Swagger UI and the OpenAPI description, an example call and every request with caller, result and time.
 - MCP server at `/mcp` (Model Context Protocol over HTTP): AI clients such as Claude Code use every command programs
   may call as a tool; `server/mcpStdio.mjs` passes stdio clients through to it. The panel shows the set-up to copy
-  (Claude Code, `.mcp.json` over HTTP or stdio); MCP calls appear in its activity log. Tools that only read say so
-  (`readOnlyHint`).
+  (Claude Code, `.mcp.json` over HTTP or stdio); MCP calls appear in its activity log.
 - A closed or reloaded tab is forgotten at once: requests then answer "no tab" (503) instead of waiting.

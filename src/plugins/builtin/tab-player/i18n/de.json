@@ -74,7 +74,8 @@
         "title": "Kreuz (♯)",
         "text": "Erhöht einen Ton um einen Halbton: Fis (F♯) liegt direkt über F. Auf der Gitarre ist das ein Bund höher."
       }
-    }
+    },
+    "state": "Player-Zustand"
   },
   "errors": {
     "tab-player": {

@@ -13,6 +13,7 @@ import { usePractice } from './usePractice';
 import SheetLabels from './SheetLabels.vue';
 import { sheetLabels, type LookupLike, type SheetLabel } from './sheetLabels';
 import { fretRange, soundingNotes, type NowPlaying, type PlayerPanel } from './playerPanels';
+import type { PlayerStateSource } from './playerState';
 
 /**
  * One song from the library, rendered and played by alphaTab. Simple mode: tab and the big play button; pro mode
@@ -20,7 +21,7 @@ import { fretRange, soundingNotes, type NowPlaying, type PlayerPanel } from './p
  * interaction). The track settings come from the mixer and are mirrored to alphaTab whenever they change.
  * Line names (notation and tab strings) and note names on tab, laid over the sheet, help reading; both are switches.
  */
-const { ctx, display, layout, mixer, lineNames, noteNames } = defineProps<{
+const { ctx, display, layout, mixer, lineNames, noteNames, player } = defineProps<{
   ctx: PluginContext;
   display: ShallowRef<Display>;
   layout: ShallowRef<Layout>;
@@ -28,6 +29,7 @@ const { ctx, display, layout, mixer, lineNames, noteNames } = defineProps<{
   lineNames: ShallowRef<boolean>;
   noteNames: ShallowRef<boolean>;
   panels: readonly PlayerPanel[];
+  player: PlayerStateSource;
 }>();
 const { t } = useI18n();
 const route = useRoute();
@@ -166,7 +168,27 @@ onMounted(() =>
       (error.value = e instanceof AppError ? e : new AppError('tab-player.unreadable', String(e), { name: song.value?.fileName ?? '' })),
   ),
 );
-onBeforeUnmount(() => api?.destroy());
+// what programs and the AI assistant read through `tab-player.state` while this page is open
+const detach = player.attach(() => {
+  const masterBars = score.value?.masterBars ?? [];
+  const tick = api?.tickPosition ?? 0;
+  return {
+    open: true,
+    song: { id: songId.value, title: song.value?.title ?? '', artist: song.value?.artist },
+    ready: ready.value,
+    playing: playing.value,
+    position: { bar: Math.max(1, masterBars.filter((bar) => bar.start <= tick).length), seconds: (api?.timePosition ?? 0) / 1000 },
+    speed: practice.speed.value,
+    loop: practice.loop.value === 'on' ? practice.bars.value : undefined,
+    countIn: practice.countIn.value,
+    metronome: practice.metronome.value,
+    tracks: rows.value.map((row, index) => ({ index, name: row.name, ...row.state })),
+  };
+});
+onBeforeUnmount(() => {
+  detach();
+  api?.destroy();
+});
 
 watch([profile, layoutMode, () => lineNames.value], ([staveProfile, mode]) => {
   if (api && alphaTab) {

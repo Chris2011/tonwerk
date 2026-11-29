@@ -3,7 +3,15 @@
 The plugin `library`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.0] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- The command `library.file` – a song's stored file (Base64 with name and type), for the remote API's download.
+- `library.list` and `library.file` are marked as only reading, so programs and the AI assistant run them without
+  asking.
+
+## [1.1.0] – 2026-11-29 · Tonwerk 0.2.0
 
 ### Added
 

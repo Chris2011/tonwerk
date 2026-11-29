@@ -222,6 +222,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
 | `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 |
+| `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 |
 | `source-*` | Source plugins for freely licensed song libraries | P8+ |
 
 Until a feature ships, `src/plugins/builtin/planned/` registers a placeholder core plugin with the same id
@@ -783,6 +784,40 @@ repository's secrets only.
   `test/unit/versions.test.ts` keeps them in step with `package.json` and the manifests. The MASTERPLAN log stays the
   developer diary.
 
+### 7.13 3D avatar guide (`avatar-guide`) – after 7.10
+Asked for by the maintainer: a friendly 3D figure that helps – answers questions, knows the FAQ and the glossary,
+shows how things work. It builds on what is there: glossary, tours, commands, the AI assistant.
+- **Who:** an original mascot made for Tonwerk (own design, e.g. from the Tw logo and musical shapes; no figures,
+  logos or names of others). Its name is chosen only after a thorough web search for conflicts. Low-poly glTF/VRM
+  model (about 5 000 triangles), animations: idle, listening, talking, pointing, cheering, thinking. The model and its
+  licence go into `NOTICE`.
+- **Where:** small in a corner (desktop) or as a bubble above the dock (phone); a click opens a help panel with a
+  question field. It can be switched off completely; then the same help stays as a plain panel. Simple mode offers it
+  in the onboarding; pro mode keeps it off by default.
+- **What it knows:** every glossary term (from all plugins), a new **FAQ** (each plugin registers its questions and
+  answers, translated), the help texts and plugin pages, the tours, the commands with their descriptions, the page
+  that is open, and – only on this device – the progress data.
+- **Answers without AI:** a question is matched against glossary, FAQ, commands and tours (the fuzzy search of the
+  command palette); the best answer as a card with its source, plus actions: "Show me" (starts a tour or points at the
+  control with a coach mark), "Open" (the page), "Do it" (a command, with the usual confirm for changes).
+- **Answers with the AI assistant** (when it is set up): the local model answers in its own words, with retrieval
+  over glossary, FAQ and help (sources shown, nothing made up beyond them for how-to questions), and uses commands
+  with the assistant's preview, confirm and one undo step. Its own help history, kept on the device.
+- **Helps along:** explains the screen that is open, walks through a task step by step (coach marks on the real
+  controls), explains an error (AppError text plus what to do), offers a tour after a failed attempt, cheers a streak
+  or a new level. **Never interrupts uninvited:** tips only on request or after explicit opt-in, at most one at a
+  time, never while recording or playing along.
+- **Voice (opt-in):** speech output with the browser's local voices (`speechSynthesis`) and lip sync from the
+  phonemes or the level; speech input later with a local Whisper model (WASM) – no cloud speech recognition by default
+  (Chrome's `webkitSpeechRecognition` sends audio to a server).
+- **Technology:** three.js (MIT) and `@pixiv/three-vrm` (MIT), loaded only when the avatar is shown; assets below
+  about 1 MB; renders only while visible (Page Visibility, IntersectionObserver), at a low frame rate when idle, and
+  pauses during audio-heavy work so the audio thread is never disturbed; 60 fps on an iPad.
+- **Accessibility:** everything also as text (live region for screen readers), full keyboard use, the figure never
+  covers controls, `prefers-reduced-motion` shows a still picture; contrast and size follow the theme.
+- **Plugin API:** `ctx.help` – register FAQ entries and how-to guides (steps that point at elements by test id); the
+  avatar offers help on AppError toasts only when the user allowed it.
+
 ## 8. Phases and milestones
 
 Every phase ends with a running app, green tests and an updated [Status](#status). The order makes
@@ -965,7 +1000,9 @@ chat – pulled forward from P10/P11.
 - [x] Bridge: a Vite dev-server plugin with a WebSocket to the open app ("use this tab"), Host/origin checks, token
 - [x] Plugin `remote-api`: REST under `/api` from the command registry (+ project, library), OpenAPI 3.1 at
   `/api/openapi.json`, Swagger UI at `/api/docs`, activity log panel; e2e against the dev server
-- [ ] More resources of the remote API: player state, export (file download), screenshot of the view
+- [x] More resources of the remote API: player state (`/api/player`), a song's file as a download
+  (`/api/library/<id>/file`)
+- [ ] Screenshot of the view for the remote API and MCP (needs a DOM-to-image library – decide which)
 - [x] MCP server at `/mcp` (Streamable HTTP) + `mcp-stdio` script, tools from the commands; set-up snippet for
   Claude Code / Claude Desktop in the panel; a test with an MCP client
 - [x] Plugin `ai-assistant`: providers (Ollama, LM Studio, LiteLLM, OpenAI-compatible URL), set-up wizard with
@@ -973,6 +1010,22 @@ chat – pulled forward from P10/P11.
 - [x] AI chat: chat panel with history and streaming
 - [x] Assistant tools: Tonwerk commands as function calls, preview + confirm, one undo step per answer
 - [x] Model search (Hugging Face, GGUF, quantizations) and model downloads through Ollama with progress
+
+### Later: 3D avatar guide (7.13)
+Asked for by the maintainer: a 3D avatar that helps with questions, knows the FAQ and the glossary, and shows how
+things work.
+- [ ] FAQ: registry `ctx.help.registerFaq` (translated), an FAQ page with search, first entries for every plugin
+- [ ] Help search without AI: one question field over glossary, FAQ, commands and tours; answer cards with source
+  and actions ("Show me", "Open", "Do it")
+- [ ] How-to guides: `ctx.help` steps that point at controls (coach marks, reusing the tour framework)
+- [ ] Mascot: own design, name only after a web search, glTF/VRM with animations, licence in `NOTICE`
+- [ ] Plugin `avatar-guide`: three.js scene loaded on demand, speech bubble, states, off switch, reduced motion,
+  renders only while visible, pauses during audio work
+- [ ] Context help: knows the open page, explains AppErrors, offers a tour after failed attempts – never uninvited
+- [ ] With the AI assistant: answers from the local model with retrieval over glossary, FAQ and help (sources shown),
+  commands with preview, confirm and undo
+- [ ] Voice (opt-in): local speech output with lip sync; later speech input with local Whisper (WASM)
+- [ ] Tests (search ranking, guides, reduced motion), glossary terms (avatar, FAQ), docs and screenshots
 
 ### Later: procedural lessons (endless learning)
 Asked for by the maintainer, after P3: lessons generated from rules instead of written by hand, from beginner to
@@ -992,6 +1045,18 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-29 – **Remote API: player and file download** (7.10): `tab-player.state` (read-only) – the open player
+  hands a reader to the plugin while it is mounted (song, ready, playing, bar from alphaTab's tick, seconds, speed,
+  loop bars, count-in, metronome, tracks), `{ open: false }` otherwise; resource `GET /api/player`.
+  `library.file` (read-only) returns a song's stored file as Base64 (chunked, so big files do not overflow the
+  stack); the bridge serves `GET /api/library/<id>/file` as a real download (type, `Content-Disposition`), with the
+  OpenAPI path. No format writes files yet, so "export" is the file as added; written exports come with the format
+  writers (P8). Screenshot split off: it needs a new library. e2e: byte-equal download, player state while playing.
+- 2026-11-29 – **Plan: 3D avatar guide** (asked for by the maintainer): new 7.13 and plugin row `avatar-guide` – an
+  original 3D mascot (name only after a web search) that answers from glossary, a new FAQ registry and the help,
+  shows how things work with coach marks, explains errors, and with the AI assistant answers in its own words
+  (retrieval, sources, commands with confirm and undo); never interrupts uninvited; voice only on request and local;
+  three.js + three-vrm on demand, reduced motion, renders only while visible. Status block "Later: 3D avatar guide".
 - 2026-11-29 – **Model search** (7.10): `search/hfSearch.ts` – Hugging Face's public API (`filter=gguf`, sort,
   100 results, CORS allowed), official makers first (fixed list), parameters from name or GGUF metadata, active
   parameters of mixtures of experts, image/3D generators marked "not for chatting", gated repositories without

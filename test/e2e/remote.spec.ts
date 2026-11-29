@@ -70,3 +70,39 @@ test('an AI client uses the commands as MCP tools; the panel shows how to connec
   expect((await request.post('/mcp', { data: { jsonrpc: '2.0', method: 'notifications/initialized' } })).status()).toBe(202);
   expect((await request.post('/mcp', { data: {}, headers: { Origin: 'https://evil.example' } })).status()).toBe(403);
 });
+
+test('programs read what the player does and download a song file from the library', async ({ page, request }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles(['test/fixtures/guitarpro/riff.gp']);
+  await expect(page.getByTestId('library-list').getByRole('listitem')).toHaveCount(1);
+  await expect(async () => expect((await (await request.get('/api/health')).json()).tab).toBe(true)).toPass();
+
+  // nothing open yet
+  expect((await (await request.get('/api/player')).json()).value).toEqual({ open: false });
+
+  const songs = (await (await request.get('/api/library')).json()).value as { id: string; fileName: string }[];
+  const file = await request.get(`/api/library/${songs[0]!.id}/file`);
+  expect(file.status()).toBe(200);
+  expect(file.headers()['content-disposition']).toContain('riff.gp');
+  const { readFileSync } = await import('node:fs');
+  expect(Buffer.compare(await file.body(), readFileSync('test/fixtures/guitarpro/riff.gp'))).toBe(0);
+  expect((await request.get('/api/library/nope/file')).status()).toBe(400);
+
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 15_000 });
+  await expect(async () => {
+    const state = (await (await request.get('/api/player')).json()).value;
+    expect(state).toMatchObject({ open: true, song: { title: 'Fixture Riff' }, ready: true, playing: false, speed: 1 });
+    expect(state.position.bar).toBe(1);
+    expect(state.tracks.length).toBeGreaterThan(0);
+  }).toPass();
+  await page.getByTestId('tab-player-play').click();
+  await expect(async () => expect((await (await request.get('/api/player')).json()).value.playing).toBe(true)).toPass();
+  await page.getByTestId('tab-player-play').click();
+
+  const spec = await (await request.get('/api/openapi.json')).json();
+  expect(spec.paths['/player'].get).toBeTruthy();
+  expect(spec.paths['/library/{id}/file'].get.responses['200'].content['application/octet-stream']).toBeTruthy();
+});

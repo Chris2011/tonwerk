@@ -21,7 +21,7 @@ export const remoteApiPlugin: Plugin = {
     id: 'remote-api',
     name: 'remote-api.name',
     description: 'remote-api.description',
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
   },

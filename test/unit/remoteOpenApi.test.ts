@@ -29,7 +29,9 @@ describe('remote API description', () => {
   });
 
   it('has the fixed endpoints and the resources', () => {
-    expect(Object.keys(spec.paths)).toEqual(expect.arrayContaining(['/health', '/commands', '/project', '/library']));
+    expect(Object.keys(spec.paths)).toEqual(
+      expect.arrayContaining(['/health', '/commands', '/project', '/library', '/player', '/library/{id}/file']),
+    );
   });
 
   it('lists each offered command with its parameters, tagged by its plugin', () => {

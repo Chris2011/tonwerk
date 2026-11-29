@@ -74,7 +74,8 @@
         "title": "Sharp (♯)",
         "text": "Raises a note by a semitone: F♯ is just above F. On the guitar that is one fret higher."
       }
-    }
+    },
+    "state": "Player state"
   },
   "errors": {
     "tab-player": {

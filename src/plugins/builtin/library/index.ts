@@ -1,8 +1,9 @@
-import { API_VERSION, type Plugin } from '@/plugin-api';
+import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { receiveLaunchedFiles } from './addSongs';
 import { createSongLibrary, type LibraryService } from './songLibrary';
+import { toBase64 } from './base64';
 
 export type { LibraryService, Song, SongOpener } from './songLibrary';
 
@@ -15,7 +16,7 @@ export const libraryPlugin: Plugin = {
     id: 'library',
     name: 'library.name',
     description: 'library.description',
-    version: '1.1.0',
+    version: '1.2.0',
     apiVersion: API_VERSION,
     builtin: true,
   },
@@ -52,6 +53,21 @@ export const libraryPlugin: Plugin = {
       // a File: not over JSON – the remote API gets an upload of its own later
       remote: false,
       run: async ({ file }) => (await library.add(file)).id,
+    });
+    ctx.commands.register<{ id: string }, { name: string; type: string; base64: string }>({
+      id: 'library.file',
+      title: 'library.file',
+      palette: false,
+      readOnly: true,
+      description: 'The stored file of a song (as added: Guitar Pro, MusicXML, MIDI …), Base64-encoded with its name and type.',
+      params: { type: 'object', properties: { id: { type: 'string', description: 'Song id' } }, required: ['id'] },
+      run: async ({ id }) => {
+        const file = await library.file(id);
+        if (!file) {
+          throw new AppError('library.missing', 'The song is not in the library', { id });
+        }
+        return { name: file.name, type: file.type, base64: toBase64(file.data) };
+      },
     });
     ctx.commands.register<{ id: string }, void>({
       id: 'library.remove',

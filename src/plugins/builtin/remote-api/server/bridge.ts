@@ -35,7 +35,8 @@ const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabl
  *   GET  /api/health          the bridge is up, and whether a tab is connected
  *   GET  /api/commands        the commands of the open app
  *   POST /api/commands/<id>   run a command; the JSON body is its parameters
- *   GET  /api/project, /api/library   readable resources (answered by commands, see RESOURCES)
+ *   GET  /api/project, /api/library, /api/player   readable resources (answered by commands, see RESOURCES)
+ *   GET  /api/library/<id>/file   a song's stored file, as a download
  *   GET  /api/openapi.json    the OpenAPI 3.1 description, built from the commands
  *   GET  /api/docs            Swagger UI on that description, with "Try it out"
  *   POST /mcp                 the MCP server (JSON-RPC, Streamable HTTP without event stream), see mcp.ts
@@ -119,6 +120,11 @@ export function remoteBridge(): Plugin {
           res.end(readFileSync(join(SWAGGER, asset[1]!)));
           return;
         }
+        const download = req.method === 'GET' && /^\/library\/([\w-]+)\/file$/.exec(path);
+        if (download) {
+          sendFile(res, await ask('library.file', { id: download[1] }, caller));
+          return;
+        }
         const resource = req.method === 'GET' ? RESOURCES[path] : undefined;
         if (resource) {
           answer(res, await ask(resource.command, undefined, caller));
@@ -194,6 +200,22 @@ function answer(res: ServerResponse, response: BridgeResponse | 'no-tab' | 'time
   } else {
     send(res, STATUS[response.error.code] ?? 400, { error: response.error });
   }
+}
+
+/** A song file from the tab (Base64 in the answer) as a download; anything else answers like a command. */
+function sendFile(res: ServerResponse, response: BridgeResponse | 'no-tab' | 'timeout'): void {
+  const file =
+    typeof response === 'object' && response.ok ? (response.value as { name?: string; type?: string; base64?: string }) : undefined;
+  if (!file?.base64) {
+    answer(res, response);
+    return;
+  }
+  res.statusCode = 200;
+  res.setHeader('Content-Type', file.type || 'application/octet-stream');
+  res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(file.name ?? 'song')}`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.end(Buffer.from(file.base64, 'base64'));
 }
 
 const TOO_BIG = 'Request body too large';
