@@ -62,6 +62,17 @@ export function openApi(commands: readonly CommandInfo[], server: string, versio
       },
     },
   };
+  paths['/screenshot'] = {
+    get: {
+      tags: ['resources'],
+      summary: "A PNG of the tab player's sheet, as it looks (needs a song open in the player).",
+      responses: {
+        '200': { description: 'The picture', content: { 'image/png': { schema: { type: 'string', format: 'binary' } } } },
+        '400': { description: 'No song open', content: { 'application/json': { schema: ERROR } } },
+        '503': { description: 'No Tonwerk tab is open', content: { 'application/json': { schema: ERROR } } },
+      },
+    },
+  };
   for (const command of remote) {
     paths[`/commands/${command.id}`] = {
       post: {

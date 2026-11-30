@@ -38,6 +38,11 @@ function systemPrompt(language: string): string {
 const languageName = (locale: string) => new Intl.DisplayNames(['en'], { type: 'language' }).of(locale) ?? 'English';
 /** Clients accept only [A-Za-z0-9_-] in tool names: "metronome-ui.setTempo" → "metronome-ui_setTempo". */
 export const toolName = (command: string) => command.replaceAll('.', '_');
+/** A file in a result (a song, a picture) is no text for the model: only its name, type and size go in. */
+function withoutFile(value: unknown): unknown {
+  const file = value as { name?: string; type?: string; base64?: string } | null;
+  return typeof file?.base64 === 'string' ? { name: file.name, type: file.type, bytes: Math.floor((file.base64.length * 3) / 4) } : value;
+}
 const toError = (error: unknown) =>
   error instanceof AppError ? error : new AppError('ai-assistant.failed', String(error), { detail: String(error) });
 
@@ -114,7 +119,7 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
       const result = results[index]!;
       if (result.ok) {
         action.state = 'done';
-        action.result = (JSON.stringify(result.value ?? { ok: true }) ?? '').slice(0, MAX_RESULT);
+        action.result = (JSON.stringify(withoutFile(result.value ?? { ok: true })) ?? '').slice(0, MAX_RESULT);
       } else {
         action.state = 'failed';
         action.error = { code: result.error.code, params: result.error.params };

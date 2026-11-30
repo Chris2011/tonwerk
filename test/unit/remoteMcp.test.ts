@@ -70,6 +70,22 @@ describe('MCP server of the remote API', () => {
     expect(await mcp.handle(call(4, 'tools/call', { name: 'library_add' }))).toMatchObject({ result: { isError: true } });
   });
 
+  it('gives a picture as an image and another file only as a note', async () => {
+    const files: Record<string, unknown> = {
+      'tab-player.screenshot': { name: 'Riff.png', type: 'image/png', base64: 'iVBORw0KGgo=' },
+      'library.file': { name: 'riff.gp', type: '', base64: 'AAAA' },
+    };
+    const commands = Object.keys(files).map((id) => ({ id, title: 'x', remote: true, readOnly: true, enabled: true }));
+    const mcp = createMcp(async (command) =>
+      command === LIST ? { id: '1', ok: true, value: commands } : { id: '1', ok: true, value: files[command] },
+    );
+    expect(await mcp.handle(call(1, 'tools/call', { name: 'tab-player_screenshot' }))).toMatchObject({
+      result: { content: [{ type: 'image', mimeType: 'image/png', data: 'iVBORw0KGgo=' }] },
+    });
+    const note = (await mcp.handle(call(2, 'tools/call', { name: 'library_file' }))) as { result: { content: { text: string }[] } };
+    expect(JSON.parse(note.result.content[0]!.text)).toMatchObject({ name: 'riff.gp', bytes: 3 });
+  });
+
   it('says when no tab is open, ignores notifications and refuses what is no JSON-RPC', async () => {
     const mcp = createMcp(async () => 'no-tab');
     expect(await mcp.handle(call(1, 'tools/call', { name: 'project_get' }))).toMatchObject({

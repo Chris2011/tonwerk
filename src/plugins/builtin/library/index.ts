@@ -1,9 +1,8 @@
-import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
+import { API_VERSION, AppError, toBase64, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { receiveLaunchedFiles } from './addSongs';
 import { createSongLibrary, type LibraryService } from './songLibrary';
-import { toBase64 } from './base64';
 
 export type { LibraryService, Song, SongOpener } from './songLibrary';
 

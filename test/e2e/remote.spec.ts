@@ -81,6 +81,9 @@ test('programs read what the player does and download a song file from the libra
 
   // nothing open yet
   expect((await (await request.get('/api/player')).json()).value).toEqual({ open: false });
+  const noSheet = await request.get('/api/screenshot');
+  expect(noSheet.status()).toBe(400);
+  expect((await noSheet.json()).error.code).toBe('tab-player.notOpen');
 
   const songs = (await (await request.get('/api/library')).json()).value as { id: string; fileName: string }[];
   const file = await request.get(`/api/library/${songs[0]!.id}/file`);
@@ -102,7 +105,23 @@ test('programs read what the player does and download a song file from the libra
   await expect(async () => expect((await (await request.get('/api/player')).json()).value.playing).toBe(true)).toPass();
   await page.getByTestId('tab-player-play').click();
 
+  // a picture of the sheet, shown inline; MCP clients get it as an image
+  const shot = await request.get('/api/screenshot');
+  expect(shot.status()).toBe(200);
+  expect(shot.headers()['content-type']).toBe('image/png');
+  expect(shot.headers()['content-disposition']).toMatch(/^inline/);
+  const png = await shot.body();
+  expect(png.subarray(1, 4).toString()).toBe('PNG');
+  expect(png.readUInt32BE(16)).toBeGreaterThan(300);
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(test.info().outputPath('sheet.png'), png);
+  const mcp = await request.post('/mcp', {
+    data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'tab-player_screenshot', arguments: {} } },
+  });
+  expect((await mcp.json()).result.content[0]).toMatchObject({ type: 'image', mimeType: 'image/png' });
+
   const spec = await (await request.get('/api/openapi.json')).json();
   expect(spec.paths['/player'].get).toBeTruthy();
+  expect(spec.paths['/screenshot'].get.responses['200'].content['image/png']).toBeTruthy();
   expect(spec.paths['/library/{id}/file'].get.responses['200'].content['application/octet-stream']).toBeTruthy();
 });

@@ -1,4 +1,4 @@
-import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
+import { API_VERSION, AppError, persisted, toBase64, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import { DISPLAYS, LAYOUTS, type Display, type Layout } from './playerSettings';
@@ -76,6 +76,22 @@ export const tabPlayerPlugin: Plugin = {
       description:
         'What the tab player is doing: the open song, playing or not, the bar and second, speed, loop, count-in, metronome and the tracks; open: false when no song is open.',
       run: () => player.read(),
+    });
+    ctx.commands.register({
+      id: 'tab-player.screenshot',
+      title: 'tab-player.screenshot',
+      palette: false,
+      readOnly: true,
+      description:
+        'A PNG of the sheet in the tab player, as it looks (black on white; at most 4096 px tall). MCP clients get it as an image. Needs a song open in the player.',
+      run: async () => {
+        const view = player.view();
+        if (!view) {
+          throw new AppError('tab-player.notOpen', 'No song is open in the tab player');
+        }
+        const { name, image } = await view.capture();
+        return { name, type: 'image/png', base64: toBase64(await image.arrayBuffer()) };
+      },
     });
     ctx.services.get('library').registerOpener({
       id: 'tab-player',

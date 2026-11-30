@@ -1002,7 +1002,7 @@ chat – pulled forward from P10/P11.
   `/api/openapi.json`, Swagger UI at `/api/docs`, activity log panel; e2e against the dev server
 - [x] More resources of the remote API: player state (`/api/player`), a song's file as a download
   (`/api/library/<id>/file`)
-- [ ] Screenshot of the view for the remote API and MCP (needs a DOM-to-image library – decide which)
+- [x] Screenshot of the view for the remote API and MCP (the tab player's sheet as a PNG, an image over MCP)
 - [x] MCP server at `/mcp` (Streamable HTTP) + `mcp-stdio` script, tools from the commands; set-up snippet for
   Claude Code / Claude Desktop in the panel; a test with an MCP client
 - [x] Plugin `ai-assistant`: providers (Ollama, LM Studio, LiteLLM, OpenAI-compatible URL), set-up wizard with
@@ -1045,6 +1045,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-30 – **Screenshot for the remote API** (7.10), as in the reference ("Export › PNG" of the view, an image
+  over MCP – no DOM-to-image library): `tab-player.screenshot` draws alphaTab's SVG parts onto a canvas; the music
+  symbols are text in the Bravura web font (class `at`), which an SVG drawn as an image cannot fetch, so the font is
+  embedded as a data URL with the `.at` rule (font size read from the page). Black on white, at most 4096 px tall;
+  parts alphaTab has not drawn yet stay white. `GET /api/screenshot` serves it inline; MCP answers with an image,
+  other files only as a note; the AI assistant gets name, type and size instead of Base64. `toBase64` moved to
+  `src/shared/base64.ts`, exported by the plugin API. e2e: PNG signature, width, MCP image; checked by eye.
 - 2026-11-29 – **Remote API: player and file download** (7.10): `tab-player.state` (read-only) – the open player
   hands a reader to the plugin while it is mounted (song, ready, playing, bar from alphaTab's tick, seconds, speed,
   loop bars, count-in, metronome, tracks), `{ open: false }` otherwise; resource `GET /api/player`.

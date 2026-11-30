@@ -14,6 +14,7 @@ import SheetLabels from './SheetLabels.vue';
 import { sheetLabels, type LookupLike, type SheetLabel } from './sheetLabels';
 import { fretRange, soundingNotes, type NowPlaying, type PlayerPanel } from './playerPanels';
 import type { PlayerStateSource } from './playerState';
+import { sheetToPng } from './sheetImage';
 
 /**
  * One song from the library, rendered and played by alphaTab. Simple mode: tab and the big play button; pro mode
@@ -168,22 +169,31 @@ onMounted(() =>
       (error.value = e instanceof AppError ? e : new AppError('tab-player.unreadable', String(e), { name: song.value?.fileName ?? '' })),
   ),
 );
-// what programs and the AI assistant read through `tab-player.state` while this page is open
-const detach = player.attach(() => {
-  const masterBars = score.value?.masterBars ?? [];
-  const tick = api?.tickPosition ?? 0;
-  return {
-    open: true,
-    song: { id: songId.value, title: song.value?.title ?? '', artist: song.value?.artist },
-    ready: ready.value,
-    playing: playing.value,
-    position: { bar: Math.max(1, masterBars.filter((bar) => bar.start <= tick).length), seconds: (api?.timePosition ?? 0) / 1000 },
-    speed: practice.speed.value,
-    loop: practice.loop.value === 'on' ? practice.bars.value : undefined,
-    countIn: practice.countIn.value,
-    metronome: practice.metronome.value,
-    tracks: rows.value.map((row, index) => ({ index, name: row.name, ...row.state })),
-  };
+// what programs and the AI assistant read through `tab-player.state` and `tab-player.screenshot` while this page is open
+const detach = player.attach({
+  state() {
+    const masterBars = score.value?.masterBars ?? [];
+    const tick = api?.tickPosition ?? 0;
+    return {
+      open: true,
+      song: { id: songId.value, title: song.value?.title ?? '', artist: song.value?.artist },
+      ready: ready.value,
+      playing: playing.value,
+      position: { bar: Math.max(1, masterBars.filter((bar) => bar.start <= tick).length), seconds: (api?.timePosition ?? 0) / 1000 },
+      speed: practice.speed.value,
+      loop: practice.loop.value === 'on' ? practice.bars.value : undefined,
+      countIn: practice.countIn.value,
+      metronome: practice.metronome.value,
+      tracks: rows.value.map((row, index) => ({ index, name: row.name, ...row.state })),
+    };
+  },
+  async capture() {
+    if (!ready.value || !sheet.value) {
+      throw new AppError('tab-player.notReady', 'The song is still loading');
+    }
+    const image = await sheetToPng(sheet.value, `${import.meta.env.BASE_URL}font/Bravura.woff2`);
+    return { name: `${song.value?.title ?? 'sheet'}.png`, image };
+  },
 });
 onBeforeUnmount(() => {
   detach();

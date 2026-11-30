@@ -75,13 +75,16 @@
         "text": "Erhöht einen Ton um einen Halbton: Fis (F♯) liegt direkt über F. Auf der Gitarre ist das ein Bund höher."
       }
     },
-    "state": "Player-Zustand"
+    "state": "Player-Zustand",
+    "screenshot": "Bild des Notenblatts"
   },
   "errors": {
     "tab-player": {
       "unreadable": "Der Player kann „{name}“ nicht anzeigen.",
       "noTrack": "Diese Spur gibt es in dem Song nicht.",
-      "lastTrack": "Eine Spur muss sichtbar bleiben."
+      "lastTrack": "Eine Spur muss sichtbar bleiben.",
+      "notOpen": "Im Tab-Player ist kein Song offen – öffne zuerst einen.",
+      "notReady": "Der Song lädt noch – versuch es gleich noch einmal."
     }
   }
 }

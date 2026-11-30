@@ -53,8 +53,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   do things in Tonwerk – set the metronome, rename the project … –, but only after you said yes, and one click
   undoes it. More models are found on Hugging Face and downloaded with one click. _(AI assistant 1.1.0, Song library
   1.2.0)_
-- **Remote control:** programs read what the tab player does (`/api/player`) and download a song's file
-  (`/api/library/<id>/file`); MCP clients see which tools only read. _(Remote control 1.1.0, Tab player 1.1.0, Song
+- **Remote control:** programs read what the tab player does (`/api/player`), download a song's file
+  (`/api/library/<id>/file`) and get a picture of the sheet (`/api/screenshot`) – AI agents over MCP see it as an
+  image; MCP clients also see which tools only read. _(Remote control 1.1.0, Tab player 1.1.0, Song
   library 1.2.0)_
 
 ## [0.2.0] – 2026-11-29

@@ -18,23 +18,32 @@ export type PlayerState =
       tracks: { index: number; name: string; hidden: boolean; muted: boolean; solo: boolean; volume: number }[];
     };
 
+/** What the open player page offers: its state, and its sheet as a picture. */
+export interface PlayerView {
+  state(): PlayerState;
+  /** The sheet as a PNG, with a file name. */
+  capture(): Promise<{ name: string; image: Blob }>;
+}
+
 /**
- * The state lives in the player's page (alphaTab and the practice tools are there); while it is open it hands a
- * reader here, so the command can ask it without the page knowing about commands.
+ * The state lives in the player's page (alphaTab and the practice tools are there); while it is open it hands its
+ * view here, so the commands can ask it without the page knowing about commands.
  */
 export function createPlayerState() {
-  let reader: (() => PlayerState) | undefined;
+  let view: PlayerView | undefined;
   return {
     /** Called by the open player; the returned function detaches it again. */
-    attach(read: () => PlayerState): () => void {
-      reader = read;
+    attach(open: PlayerView): () => void {
+      view = open;
       return () => {
-        if (reader === read) {
-          reader = undefined;
+        if (view === open) {
+          view = undefined;
         }
       };
     },
-    read: (): PlayerState => reader?.() ?? { open: false },
+    read: (): PlayerState => view?.state() ?? { open: false },
+    /** The open player's view, if a song is open. */
+    view: () => view,
   };
 }
 export type PlayerStateSource = ReturnType<typeof createPlayerState>;

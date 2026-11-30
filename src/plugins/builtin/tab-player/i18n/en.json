@@ -75,13 +75,16 @@
         "text": "Raises a note by a semitone: F♯ is just above F. On the guitar that is one fret higher."
       }
     },
-    "state": "Player state"
+    "state": "Player state",
+    "screenshot": "Picture of the sheet"
   },
   "errors": {
     "tab-player": {
       "unreadable": "The player cannot show \"{name}\".",
       "noTrack": "No such track in this song.",
-      "lastTrack": "One track must stay visible."
+      "lastTrack": "One track must stay visible.",
+      "notOpen": "No song is open in the tab player – open one first.",
+      "notReady": "The song is still loading – try again in a moment."
     }
   }
 }

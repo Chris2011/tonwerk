@@ -16,6 +16,7 @@ export type { CommandSpec, JsonSchema } from '@/commands/registry';
 export type { Disposable } from '@/shared/events';
 export { AppError } from '@/shared/errors';
 export { persisted } from '@/shared/persisted';
+export { toBase64 } from '@/shared/base64';
 export { levelGain } from '@/shared/loudness';
 export type { Result } from '@/shared/errors';
 export type { GlossaryEntry } from '@/glossary/glossary';

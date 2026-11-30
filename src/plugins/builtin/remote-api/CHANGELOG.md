@@ -9,6 +9,9 @@ version, fixes and translations the patch version.
 
 - More resources: `GET /api/player` (what the tab player does: song, playing, bar, speed, loop, tracks) and
   `GET /api/library/<id>/file` (a song's file as a download).
+- `GET /api/screenshot`: a PNG of the tab player's sheet, shown inline; over MCP the tool `tab-player_screenshot`
+  answers with an image, so an agent can look at what it changed. Other files reach MCP clients as a short note
+  (name, type, size), not as text.
 - MCP tools that only read say so (`readOnlyHint`).
 
 ## [1.0.0] – 2026-11-29 · Tonwerk 0.2.0

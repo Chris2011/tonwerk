@@ -15,7 +15,8 @@ const SERVER_INFO = { name: 'tonwerk', title: 'Tonwerk', version: '1.0.0' };
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const INSTRUCTIONS =
   'Controls Tonwerk, a music app open in the browser (tuner, metronome, lessons, song library, tab player). ' +
-  'Every tool is one of its commands, with undo. Read the open project with project_get and the songs with library_list.';
+  'Every tool is one of its commands, with undo. Read the open project with project_get and the songs with library_list; ' +
+  'see the sheet of the tab player with tab-player_screenshot.';
 const NO_TAB = 'No Tonwerk tab is open – open the app in a browser (npm run dev).';
 const TIMEOUT = 'The Tonwerk tab did not answer in time.';
 
@@ -48,6 +49,23 @@ export function createMcp(ask: Ask) {
     }
     if (!answer.ok) {
       return { content: [text(`${answer.error.code}: ${answer.error.message}`)], isError: true };
+    }
+    const file = answer.value as { name?: string; type?: string; base64?: string } | undefined;
+    if (file?.base64 && file.type?.startsWith('image/')) {
+      return { content: [{ type: 'image', data: file.base64, mimeType: file.type }] };
+    }
+    if (file?.base64) {
+      // a file is no text for a model: name, type, size, and where programs download it
+      return {
+        content: [
+          text({
+            name: file.name,
+            type: file.type,
+            bytes: Math.floor((file.base64.length * 3) / 4),
+            download: 'GET /api/library/<id>/file',
+          }),
+        ],
+      };
     }
     return { content: [text(answer.value ?? { ok: true })] };
   }

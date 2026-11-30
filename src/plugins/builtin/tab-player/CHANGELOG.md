@@ -9,6 +9,8 @@ version, fixes and translations the patch version.
 
 - The command `tab-player.state` – what the player is doing (song, playing, bar and second, speed, loop, count-in,
   metronome, tracks), for the remote API (`GET /api/player`) and the AI assistant.
+- The command `tab-player.screenshot` – a PNG of the sheet as it looks (with the music font), for the remote API
+  (`GET /api/screenshot`) and MCP clients, which see it as an image.
 
 ## [1.0.1] – 2026-11-29 · Tonwerk 0.2.0
 

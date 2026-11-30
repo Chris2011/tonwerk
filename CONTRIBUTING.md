@@ -162,6 +162,7 @@ curl -X POST -H "Content-Type: application/json" -d '{"bpm":120}' http://localho
 curl http://localhost:5173/api/project
 curl http://localhost:5173/api/player
 curl -OJ http://localhost:5173/api/library/<song id>/file
+curl -o sheet.png http://localhost:5173/api/screenshot
 ```
 
 Every call with its parameters: Swagger UI at `/api/docs`, the OpenAPI 3.1 description at `/api/openapi.json` –
