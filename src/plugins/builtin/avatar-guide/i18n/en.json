@@ -1,0 +1,29 @@
+{
+  "avatar-guide": {
+    "name": "Taktilo – your guide",
+    "description": "Taktilo, an eighth note come alive, helps you find your way in Tonwerk.",
+    "open": "Meet Taktilo",
+    "page": {
+      "title": "Taktilo",
+      "subtitle": "Your guide in Tonwerk – an eighth note come alive.",
+      "pose": "Pose",
+      "figure": "Taktilo, {pose}",
+      "noWebGl": "Taktilo needs WebGL, which this browser does not offer.",
+      "about": "Soon Taktilo will sit in a corner, answer your questions from the FAQ and the glossary, and show you where things are. He never interrupts you uninvited, and you can switch him off."
+    },
+    "poses": {
+      "idle": "Waiting",
+      "listening": "Listening",
+      "talking": "Talking",
+      "pointing": "Pointing",
+      "cheering": "Cheering",
+      "thinking": "Thinking"
+    },
+    "terms": {
+      "avatar": {
+        "title": "Avatar",
+        "text": "A figure that stands for someone – in Tonwerk, Taktilo, the guide who answers questions and shows you around."
+      }
+    }
+  }
+}

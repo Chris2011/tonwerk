@@ -1018,7 +1018,8 @@ things work.
 - [x] Help search without AI: one question field over glossary, FAQ, commands and tours; answer cards with source
   and actions ("Show me", "Open", "Do it")
 - [x] How-to guides: `ctx.help` steps that point at controls (coach marks, reusing the tour framework)
-- [ ] Mascot: own design, name only after a web search, glTF/VRM with animations, licence in `NOTICE`
+- [x] Mascot: own design, name only after a web search, glTF/VRM with animations, licence in `NOTICE` – Taktilo, built
+  in code with three.js instead of a model file
 - [ ] Plugin `avatar-guide`: three.js scene loaded on demand, speech bubble, states, off switch, reduced motion,
   renders only while visible, pauses during audio work
 - [ ] Context help: knows the open page, explains AppErrors, offers a tour after failed attempts – never uninvited
@@ -1045,6 +1046,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-30 – **Mascot Taktilo** (7.13): an eighth note come alive – note head as body (tilted, eyes, cheeks, mouth),
+  stem and swaying flag, stubby arms and feet; concept sheet `docs/design/mascot-concept.svg` (+ PNG). Name chosen
+  by the maintainer from web-checked candidates (Werki, Klangi, Takti – a SoundCloud duo –, Taktino, Achti, Taktilo;
+  no trademark register searched). Built in code (`avatar-guide/figure.ts`, three.js 0.187.0 MIT, `@types/three`)
+  instead of a glTF/VRM file: no 3D tool needed, no foreign assets; toon shading with a back-face outline. Poses
+  idle, listening, talking (mouth flaps), pointing, cheering, thinking, eased into each other; blinks. Plugin
+  `avatar-guide` (1.0.0) with a page to meet him (help command), `TaktiloStage.vue` renders only while visible and
+  stands still with reduced motion; three.js only in that page's chunk. NOTICE, credits, THIRD-PARTY-NOTICES.
 - 2026-11-30 – **Guides (how-tos)** (7.13): a guide is a tour with a `title` and steps with a `route`;
   `ctx.help.registerGuide` registers it like a tour (withdrawn with the plugin). Without a tour-level route it never
   starts by itself. The coach-mark overlay opens a step's page first and waits for its element (`whenPresent`, moved to

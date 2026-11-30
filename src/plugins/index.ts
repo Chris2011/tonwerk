@@ -5,6 +5,7 @@ import { alphaTexPlugin } from './builtin/format-alphatex';
 import { guitarProPlugin } from './builtin/format-guitarpro';
 import { midiFormatPlugin } from './builtin/format-midi';
 import { musicXmlPlugin } from './builtin/format-musicxml';
+import { avatarGuidePlugin } from './builtin/avatar-guide';
 import { faqPlugin } from './builtin/faq';
 import { glossaryPlugin } from './builtin/glossary';
 import { languagesPlugin } from './builtin/languages';
@@ -50,6 +51,7 @@ export const builtinPlugins: Plugin[] = [
   ...plannedPlugins,
   glossaryPlugin,
   faqPlugin,
+  avatarGuidePlugin,
   ...(import.meta.env.MODE === 'production' ? [] : [examplePlugin]),
   // the remote API needs the dev server (its bridge): development only
   ...(import.meta.env.DEV ? [remoteApiPlugin] : []),

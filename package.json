@@ -41,6 +41,7 @@
     "@vueuse/core": "^15.0.0",
     "dexie": "^4.4.7",
     "pinia": "^4.1.0",
+    "three": "^0.187.0",
     "vue": "^3.5.45",
     "vue-i18n": "^11.4.20",
     "vue-router": "^5.5.1"
@@ -51,6 +52,7 @@
     "@storybook/vue3-vite": "^10.6.8",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.20.5",
+    "@types/three": "^0.187.0",
     "@vexflow-fonts/bravura": "^1.0.2",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-vue": "^6.0.11",

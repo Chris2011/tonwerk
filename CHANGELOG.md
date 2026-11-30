@@ -31,6 +31,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** |
+| [Taktilo](src/plugins/builtin/avatar-guide/CHANGELOG.md) (`avatar-guide`) | – | – | **1.0.0** |
 | [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | **1.0.2** |
 | [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** |
@@ -50,6 +51,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Taktilo**, Tonwerk's guide – an eighth note come alive, in 3D, in six poses. Meet him in the help (?); soon he
+  will answer questions and show you around. _(Taktilo 1.0.0)_
 - **Guides** in the help (?): step by step, pointing at the controls on their pages – add a song and play it, find
   the tempo of a song, set a daily goal, set up the AI assistant. The help search finds them too. _(Song library
   1.2.0, Metronome 1.0.2, My progress 1.0.2, AI assistant 1.1.0)_

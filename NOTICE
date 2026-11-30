@@ -43,6 +43,9 @@ https://github.com/CoderLine/alphaTab. The offline support of the installed app
 uses Workbox (workbox-window in the app, the service worker built by
 vite-plugin-pwa at build time) – MIT licensed.
 
+The guide Taktilo (plugin `avatar-guide`) is drawn with three.js – MIT License, see
+node_modules/three/LICENSE; loaded with his page only. Taktilo himself is an original design made for Tonwerk.
+
 Used by the dev server only, never in the app: Swagger UI (swagger-ui-dist) for
 the remote API's documentation at /api/docs – Apache License 2.0, see
 node_modules/swagger-ui-dist/LICENSE.

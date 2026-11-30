@@ -1,0 +1,29 @@
+{
+  "avatar-guide": {
+    "name": "Taktilo – dein Begleiter",
+    "description": "Taktilo, eine lebendig gewordene Achtelnote, hilft dir, dich in Tonwerk zurechtzufinden.",
+    "open": "Taktilo kennenlernen",
+    "page": {
+      "title": "Taktilo",
+      "subtitle": "Dein Begleiter in Tonwerk – eine lebendig gewordene Achtelnote.",
+      "pose": "Pose",
+      "figure": "Taktilo, {pose}",
+      "noWebGl": "Taktilo braucht WebGL, das dieser Browser nicht bietet.",
+      "about": "Bald sitzt Taktilo in einer Ecke, beantwortet deine Fragen aus FAQ und Glossar und zeigt dir, wo was ist. Er unterbricht dich nie ungefragt, und du kannst ihn ausschalten."
+    },
+    "poses": {
+      "idle": "Wartet",
+      "listening": "Hört zu",
+      "talking": "Spricht",
+      "pointing": "Zeigt",
+      "cheering": "Jubelt",
+      "thinking": "Denkt nach"
+    },
+    "terms": {
+      "avatar": {
+        "title": "Avatar",
+        "text": "Eine Figur, die für jemanden steht – in Tonwerk Taktilo, der Begleiter, der Fragen beantwortet und dir alles zeigt."
+      }
+    }
+  }
+}

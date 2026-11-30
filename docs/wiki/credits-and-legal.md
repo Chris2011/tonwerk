@@ -7,6 +7,7 @@
 - [Dexie](https://dexie.org) (Apache-2.0) – storage in the browser (IndexedDB)
 - [alphaTab](https://alphatab.net) by CoderLine ([MPL-2.0](https://www.mozilla.org/MPL/2.0/), used unmodified) and its Vite plugin – tab and notation rendering, song file import and playback (tab player), with the SONiVOX SoundFont (Sonic Network Inc., Apache-2.0) and the Bravura font (Steinberg, SIL OFL 1.1)
 - [Workbox](https://developer.chrome.com/docs/workbox) and [vite-plugin-pwa](https://vite-pwa-org.netlify.app) (MIT) – the installed app: offline use and updates
+- [three.js](https://threejs.org) (MIT) – draws Taktilo, Tonwerk's guide, in 3D; Taktilo is an original design made for Tonwerk
 - [Swagger UI](https://swagger.io/tools/swagger-ui/) (Apache-2.0) – the remote API's documentation at `/api/docs`, dev server only
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) from [Fontsource](https://fontsource.org) (SIL Open Font License 1.1) – headings and the letters "Tw" of the logo
 - Treble clef of the logo from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg (SIL Open Font License 1.1), read with [opentype.js](https://github.com/opentypejs/opentype.js) (MIT) by `scripts/build-logo.mjs`
