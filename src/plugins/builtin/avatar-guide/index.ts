@@ -1,6 +1,9 @@
 import { defineAsyncComponent, watch } from 'vue';
 import { API_VERSION, type Disposable, type Plugin } from '@/plugin-api';
 import { createGuide } from './guide';
+
+/** What to stop when the plugin is switched off. */
+let stop: (() => void) | undefined;
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 
@@ -31,6 +34,7 @@ export const avatarGuidePlugin: Plugin = {
       run: () => ctx.ui.navigate('/avatar-guide'),
     });
     const guide = createGuide(ctx);
+    stop = () => guide.voice.dispose();
     ctx.ui.registerSettingsSection({
       id: 'shown',
       order: 40,
@@ -53,5 +57,9 @@ export const avatarGuidePlugin: Plugin = {
       },
       { immediate: true },
     );
+  },
+  deactivate() {
+    stop?.();
+    stop = undefined;
   },
 };

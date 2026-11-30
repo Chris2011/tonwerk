@@ -9,7 +9,18 @@ import { createTaktilo, type Pose, type Taktilo } from './figure';
  * while the canvas is on screen and not `paused`; with "reduce motion" he stands still in his pose. Without WebGL the slot
  * shows instead.
  */
-const { pose, label, paused = false } = defineProps<{ pose: Pose; label: string; paused?: boolean }>();
+const {
+  pose,
+  label,
+  paused = false,
+  words = 0,
+} = defineProps<{
+  pose: Pose;
+  label: string;
+  paused?: boolean;
+  /** Counts the words his voice began: each one opens his mouth (lip sync). */
+  words?: number;
+}>();
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas');
 const failed = shallowRef(false);
 const visible = useElementVisibility(canvas);
@@ -54,6 +65,10 @@ watch(
       still();
     }
   },
+);
+watch(
+  () => words,
+  () => taktilo?.word(),
 );
 useResizeObserver(canvas, ([entry]) => {
   const { width, height } = entry!.contentRect;

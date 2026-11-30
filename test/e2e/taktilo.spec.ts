@@ -72,3 +72,51 @@ test('after errors Taktilo looks thoughtful, explains them on request and offers
   await page.getByTestId('taktilo-tour').click();
   await expect(page.getByTestId('tour')).toBeVisible();
 });
+
+test('switched on, Taktilo reads his bubble aloud with a voice of the device, and stops when it closes', async ({ page }) => {
+  // a device voice that says each word at once and remembers what it said
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    const voices = [{ name: 'Device', lang: 'en-US', localService: true, default: true, voiceURI: 'device' }];
+    Object.defineProperty(window, 'said', { value: said });
+    // the real utterance accepts only real voices
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+      value: class {
+        constructor(public text: string) {}
+      },
+    });
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: {
+        cancelled: 0,
+        getVoices: () => voices,
+        speak(u: SpeechSynthesisUtterance) {
+          said.push(u.text);
+          u.onstart?.(new Event('start') as SpeechSynthesisEvent);
+        },
+        cancel() {
+          this.cancelled++;
+        },
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      },
+    });
+  });
+  await page.goto('/settings');
+  const speaks = page.getByTestId('taktilo-speaks').getByRole('switch');
+  await expect(speaks).not.toBeChecked();
+  await page.getByTestId('taktilo-button').click();
+  await expect(page.getByTestId('taktilo-bubble')).toBeVisible();
+  // off by default: he says nothing
+  expect(await page.evaluate(() => (window as unknown as { said: string[] }).said)).toEqual([]);
+  await page.keyboard.press('Escape');
+
+  await speaks.check();
+  await page.getByTestId('taktilo-button').click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { said: string[] }).said))
+    .toEqual(["Hi, I'm Taktilo! What can I do for you?"]);
+  const cancelled = () => page.evaluate(() => (window.speechSynthesis as unknown as { cancelled: number }).cancelled);
+  const before = await cancelled();
+  await page.keyboard.press('Escape');
+  expect(await cancelled()).toBeGreaterThan(before);
+});

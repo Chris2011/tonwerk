@@ -1025,7 +1025,8 @@ things work.
 - [x] Context help: knows the open page, explains AppErrors, offers a tour after failed attempts – never uninvited
 - [x] With the AI assistant: answers from the local model with retrieval over glossary, FAQ and help (sources shown),
   commands with preview, confirm and undo
-- [ ] Voice (opt-in): local speech output with lip sync; later speech input with local Whisper (WASM)
+- [x] Voice (opt-in): local speech output with lip sync
+- [ ] Speech input with a local Whisper model (WASM; model download only after the user's yes)
 - [ ] Tests (search ranking, guides, reduced motion), glossary terms (avatar, FAQ), docs and screenshots
 
 ### Later: procedural lessons (endless learning)
@@ -1046,6 +1047,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-01 – **Taktilo's voice** (7.13): opt-in in the settings (off by default). He reads his bubble aloud when it
+  opens (hello, the error) with `speechSynthesis`, but only with a voice of this device (`localService`): Chrome's
+  "Google" voices send the text to a server and are never used; without a local voice for the language the switch is
+  off with a note (`avatar-guide/voice.ts`, `pickVoice`: exact language tag first, then the language, the default
+  voice first; "en_GB" counts as "en-GB"). Lip sync from the voice's word boundaries: each word opens the mouth, which
+  closes after it (`figure.word()`); voices without boundaries flap evenly. Quiet while Tonwerk plays or listens, and
+  stops when the bubble closes. `TwToggle` got `disabled`. Whisper speech input is its own task (a model download).
 - 2026-11-30 – **Taktilo with the AI assistant** (7.13): `ctx.help.search` gives plugins the help search without AI
   (`src/help/helpDocs.ts`, shared with the help dialog). The assistant sends every question with the four best help
   texts as an extra system message ("answer about Tonwerk from them, nothing beyond") and keeps them on the answer as

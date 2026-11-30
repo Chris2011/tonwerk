@@ -19,3 +19,6 @@ version, fixes and translations the patch version.
   on the same page he offers the page's guide first.
 - With the AI assistant set up, his bubble has a question field: he hands the question to the assistant, which answers
   in its chat from Tonwerk's help (sources shown) and asks before it changes anything (one undo step).
+- His voice, if you switch it on in the settings: he reads his bubble aloud with a voice of your device only (the text
+  never leaves it), his mouth moving with each word. Never while Tonwerk plays or listens; closing the bubble stops
+  him.

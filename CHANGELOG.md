@@ -56,7 +56,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   the settings. He stands still while Tonwerk plays or listens. He knows the page you are on – its guide and its
   common questions – and after an error he looks thoughtful: click him and he shows what went wrong; after several
   errors on a page he offers its guide first. He never opens by himself. With the AI assistant set up, ask him
-  anything: the assistant answers from Tonwerk's help and names its sources. _(Taktilo 1.0.0, AI assistant 1.1.0)_
+  anything: the assistant answers from Tonwerk's help and names its sources. Switch on his voice in the settings and
+  he reads his bubble aloud – with a voice of your device only, his mouth moving with the words. _(Taktilo 1.0.0, AI
+  assistant 1.1.0)_
 - Plugin API: `ctx.ui.registerCornerItem` puts something small into the bottom-right corner of every page (above the
   dock on phones); the input service tells whether someone listens (`input.open`); `ctx.ui.page()` (the open page and
   its plugin), `ctx.ui.onToast` (every toast shown), `tours.forPage` (a page's tour and the guides that start there),

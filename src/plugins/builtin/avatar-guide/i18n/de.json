@@ -42,7 +42,10 @@
     },
     "setting": {
       "show": "Taktilo in der Ecke zeigen",
-      "hint": "Ein Klick auf ihn öffnet die Hilfe. Ohne ihn bleibt die Hilfe gleich (?)."
+      "hint": "Ein Klick auf ihn öffnet die Hilfe. Ohne ihn bleibt die Hilfe gleich (?).",
+      "speaks": "Taktilo liest seine Sprechblase vor",
+      "speaksHint": "Nur mit einer Stimme dieses Geräts – der Text verlässt es nie. Nie, während Tonwerk spielt oder zuhört.",
+      "noVoice": "Dieses Gerät hat für diese Sprache keine eigene Stimme (Stimmen, die den Text an einen Server schicken, werden nicht benutzt)."
     }
   }
 }

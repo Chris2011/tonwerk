@@ -1,6 +1,7 @@
 import { computed, shallowRef, type WritableComputedRef } from 'vue';
 import { persisted, type PluginContext } from '@/plugin-api';
 import { pageHelp, RECENT_MS, type PageHelp, type Slip } from './pageHelp';
+import { createVoice, type Voice } from './voice';
 
 /** Whether Taktilo sits in the corner, whether Tonwerk is busy with sound, and what he can help with right now. */
 export interface Guide {
@@ -14,6 +15,9 @@ export interface Guide {
   puzzled(): boolean;
   /** The user opened his bubble: what is in it counts as said. */
   heard(): void;
+  /** He reads his bubble aloud – only when switched on (off by default), with a voice of this device. */
+  speaks: WritableComputedRef<boolean>;
+  voice: Voice;
 }
 
 /** Errors kept to explain (the newest). */
@@ -28,6 +32,7 @@ export function createGuide(ctx: PluginContext): Guide {
   const choice = persisted<boolean | null>(ctx.storage, 'shown', null);
   const slips = shallowRef<Slip[]>([]);
   const heardAt = shallowRef(0);
+  const speaks = persisted(ctx.storage, 'speaks', false);
   ctx.ui.onToast((toast) => {
     if (toast.kind === 'error') {
       const slip = { text: ctx.i18n.t(toast.text, toast.params), at: Date.now(), path: ctx.ui.page().path };
@@ -46,5 +51,7 @@ export function createGuide(ctx: PluginContext): Guide {
       return !!last && last.at > heardAt.value && Date.now() - last.at < RECENT_MS;
     },
     heard: () => (heardAt.value = Date.now()),
+    speaks: computed({ get: () => speaks.value, set: (v) => (speaks.value = v) }),
+    voice: createVoice(() => ctx.i18n.locale()),
   };
 }

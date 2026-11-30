@@ -31,4 +31,20 @@ describe('Taktilo', () => {
     }
     expect(() => taktilo.dispose()).not.toThrow();
   });
+
+  it('opens his mouth with each spoken word and closes it after (lip sync)', () => {
+    const taktilo = createTaktilo();
+    const mouth = taktilo.object.getObjectByName('mouth')!;
+    taktilo.setPose('talking');
+    taktilo.update(2);
+    taktilo.word();
+    taktilo.update(0.01);
+    const wide = mouth.scale.y;
+    taktilo.update(0.3);
+    expect(mouth.scale.y).toBeLessThan(wide * 0.4);
+    taktilo.word();
+    taktilo.update(0.01);
+    expect(mouth.scale.y).toBeCloseTo(wide, 1);
+    taktilo.dispose();
+  });
 });

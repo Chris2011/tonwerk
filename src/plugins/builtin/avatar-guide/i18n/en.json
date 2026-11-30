@@ -42,7 +42,10 @@
     },
     "setting": {
       "show": "Show Taktilo in the corner",
-      "hint": "A click on him opens the help. Without him, the help stays the same (?)."
+      "hint": "A click on him opens the help. Without him, the help stays the same (?).",
+      "speaks": "Taktilo reads his bubble aloud",
+      "speaksHint": "With a voice of this device only – the text never leaves it. Never while Tonwerk plays or listens.",
+      "noVoice": "This device has no voice of its own for this language (voices that send the text to a server are not used)."
     }
   }
 }

@@ -109,6 +109,8 @@ const CHEEK = 0xf07c5a;
 /** Seconds between blinks, and how long one lasts. */
 const BLINK_EVERY = 4;
 const BLINK_FOR = 0.12;
+/** After a word this long the mouth follows the words, not its own flapping. */
+const WORD_FOR = 0.8;
 
 /**
  * Taktilo, Tonwerk's guide: an eighth note come alive (MASTERPLAN 7.13) – the note head is its body (tilted, with
@@ -234,6 +236,8 @@ export function createTaktilo() {
   let pose: Pose = 'idle';
   const now = { ...TARGETS.idle, look: [0, 0] as [number, number], talking: 0, grin: 0 };
   let time = 0;
+  /** When the voice began its last word (lip sync); none yet. */
+  let lastWord = -Infinity;
   /** Eases every joint towards the pose; `seconds` since the last call. */
   function update(seconds: number): void {
     time += seconds;
@@ -262,8 +266,11 @@ export function createTaktilo() {
       pupil.position.x = now.look[0] * 0.06;
       pupil.position.y = now.look[1] * 0.06;
     }
-    // speaking: the mouth opens and closes; cheering: it stays open; otherwise the smile shows
-    const open = Math.max(now.talking * (0.35 + 0.65 * Math.abs(Math.sin(time * 9))), now.grin);
+    // speaking: the mouth opens with each word and closes after it (lip sync), or flaps evenly without a voice;
+    // cheering: it stays open; otherwise the smile shows
+    const sinceWord = time - lastWord;
+    const flap = sinceWord < WORD_FOR ? 0.2 + 0.8 * Math.exp(-sinceWord * 7) : 0.35 + 0.65 * Math.abs(Math.sin(time * 9));
+    const open = Math.max(now.talking * flap, now.grin);
     mouth.visible = open > 0.15;
     mouth.scale.set(1 + now.grin * 0.7, Math.max(0.2, open) * (1 - now.grin * 0.35), 1);
     smile.visible = !mouth.visible;
@@ -279,6 +286,10 @@ export function createTaktilo() {
       pose = next;
     },
     update,
+    /** The voice begins a word: the mouth opens wide, then closes (lip sync; with the talking pose). */
+    word(): void {
+      lastWord = time;
+    },
     /** Frees the shapes and materials (the scene does not own them). */
     dispose(): void {
       disposables.splice(0).forEach((d) => d.dispose());

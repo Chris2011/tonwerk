@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onClickOutside, onKeyStroke, useIntervalFn, useTimeoutFn } from '@vueuse/core';
-import { computed, shallowRef, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwButton, TwCard, TwInput } from '@/shared/ui';
@@ -34,7 +34,7 @@ const pose = computed<Pose>(() => {
   if (!open.value) {
     return puzzled.value ? 'thinking' : 'idle';
   }
-  return greeting.value ? 'talking' : 'listening';
+  return greeting.value || guide.voice.speaking.value ? 'talking' : 'listening';
 });
 const hello = computed(() => {
   if (help.value.struggling) {
@@ -52,9 +52,24 @@ function toggle(): void {
     guide.heard();
     puzzled.value = false;
     greet();
+    say();
+  } else {
+    guide.voice.stop();
   }
 }
-const close = () => (open.value = false);
+/** Words his voice began, for the lip sync. */
+const words = shallowRef(0);
+/** Reads the bubble aloud, if he may speak – never while Tonwerk plays or listens. */
+function say(): void {
+  if (guide.speaks.value && !guide.busy()) {
+    guide.voice.speak([t(hello.value), help.value.error].filter(Boolean).join(' '), () => words.value++);
+  }
+}
+function close(): void {
+  open.value = false;
+  guide.voice.stop();
+}
+onBeforeUnmount(() => guide.voice.stop());
 onClickOutside(root, close);
 onKeyStroke('Escape', () => open.value && close());
 
@@ -151,7 +166,7 @@ function switchOff(): void {
       data-testid="taktilo-button"
       @click="toggle"
     >
-      <TaktiloStage :pose="pose" :paused="busy" :label="t('avatar-guide.name')">
+      <TaktiloStage :pose="pose" :paused="busy" :words="words" :label="t('avatar-guide.name')">
         <span class="text-2xl" aria-hidden="true">♪</span>
       </TaktiloStage>
     </TwButton>

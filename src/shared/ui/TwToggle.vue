@@ -3,12 +3,12 @@ import TwInput from './TwInput.vue';
 
 /** On/off switch with its visible label: a TwInput checkbox with the switch look and the `switch` role. */
 const model = defineModel<boolean>({ required: true });
-const { label } = defineProps<{ label: string }>();
+const { label, disabled = false } = defineProps<{ label: string; disabled?: boolean }>();
 </script>
 
 <template>
   <label class="inline-flex cursor-pointer items-center gap-2">
-    <TwInput v-model="model" type="checkbox" role="switch" class="toggle toggle-sm toggle-primary" />
+    <TwInput v-model="model" type="checkbox" role="switch" class="toggle toggle-sm toggle-primary" :disabled="disabled" />
     <span class="text-sm">{{ label }}</span>
   </label>
 </template>

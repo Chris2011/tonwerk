@@ -15,3 +15,5 @@ const meta = {
 
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
+/** Off and not to be switched, e.g. when the device lacks what it needs (say why next to it). */
+export const Disabled: StoryObj<typeof meta> = { args: { disabled: true } };
