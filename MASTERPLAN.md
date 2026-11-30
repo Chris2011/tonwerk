@@ -1015,7 +1015,7 @@ chat – pulled forward from P10/P11.
 Asked for by the maintainer: a 3D avatar that helps with questions, knows the FAQ and the glossary, and shows how
 things work.
 - [x] FAQ: registry `ctx.help.registerFaq` (translated), an FAQ page with search, first entries for every plugin
-- [ ] Help search without AI: one question field over glossary, FAQ, commands and tours; answer cards with source
+- [x] Help search without AI: one question field over glossary, FAQ, commands and tours; answer cards with source
   and actions ("Show me", "Open", "Do it")
 - [ ] How-to guides: `ctx.help` steps that point at controls (coach marks, reusing the tour framework)
 - [ ] Mascot: own design, name only after a web search, glTF/VRM with animations, licence in `NOTICE`
@@ -1045,6 +1045,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-30 – **Help search without AI** (7.13): a question field at the top of the help dialog (`HelpSearch.vue`).
+  `src/help/helpSearch.ts` matches a question in plain words, not letters like the palette: stop words (English and
+  German) out, words stemmed by common endings ("tuning", "tuner", "tune" → "tun"; "Stimmung" → "stimm"), a word
+  counts 3 in a title and 1 in a text, the whole question found as it is 3 more; ties: FAQ, glossary, tour, command.
+  The sources are read at each question (commands come and go with plugins). Cards with kind, title, text and one
+  action: FAQ → `/faq#<id>`, glossary → its page (only while the plugin's page exists), tour → its page and start,
+  command → run. A tour card is titled by its first step (tours have no name).
 - 2026-11-30 – **FAQ** (7.13, first step of the guide): core registry `src/help/faq.ts` like the glossary's, offered
   as `ctx.help.registerFaq` / `ctx.help.faq()` (the host adds the plugin's id and name, for grouping). Plugin `faq`:
   page `/faq` grouped by plugin (Tonwerk's own first), search over question and answer (a search opens the matches),

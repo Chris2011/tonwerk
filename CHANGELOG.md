@@ -50,6 +50,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Ask the help:** a question field in the help (?) – “How do I tune my guitar?” – answers from the FAQ, the
+  glossary, the tours and the commands, each with what to do next: open the answer, show the tour, run the command.
 - **FAQ:** short answers to what people often ask – offline use, where your songs are kept, the tuner, slow
   practice, the AI assistant … – searchable, in the help (?). _(FAQ 1.0.0; answers from Tuner 1.0.1, Metronome 1.0.2,
   Fretboard 1.0.1, Learn an instrument 1.0.1, My progress 1.0.2, Getting started 1.0.1, Languages 1.0.2, Glossary

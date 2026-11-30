@@ -207,7 +207,22 @@
     "tour": "Rundgang für diese Seite",
     "startTour": "Rundgang starten",
     "noTour": "Für diese Seite gibt es keinen Rundgang.",
-    "shortcuts": "Tastenkürzel"
+    "shortcuts": "Tastenkürzel",
+    "ask": "Die Hilfe fragen",
+    "askPlaceholder": "Stell eine Frage, z. B. „Wie stimme ich meine Gitarre?“",
+    "noAnswer": "Keine Antwort gefunden – versuch andere Wörter oder schau in die FAQ.",
+    "kinds": {
+      "faq": "FAQ",
+      "glossary": "Glossar",
+      "tour": "Tour",
+      "command": "Befehl"
+    },
+    "actions": {
+      "faq": "Antwort öffnen",
+      "glossary": "Glossar öffnen",
+      "tour": "Zeig’s mir",
+      "command": "Ausführen"
+    }
   },
   "latency": {
     "label": "Verzögerung",

@@ -207,7 +207,22 @@
     "tour": "Tour of this page",
     "startTour": "Start the tour",
     "noTour": "There is no tour for this page.",
-    "shortcuts": "Keyboard shortcuts"
+    "shortcuts": "Keyboard shortcuts",
+    "ask": "Ask the help",
+    "askPlaceholder": "Ask a question, e.g. “How do I tune my guitar?”",
+    "noAnswer": "No answer found – try other words, or look in the FAQ.",
+    "kinds": {
+      "faq": "FAQ",
+      "glossary": "Glossary",
+      "tour": "Tour",
+      "command": "Command"
+    },
+    "actions": {
+      "faq": "Open the answer",
+      "glossary": "Open the glossary",
+      "tour": "Show me",
+      "command": "Do it"
+    }
   },
   "latency": {
     "label": "Delay",

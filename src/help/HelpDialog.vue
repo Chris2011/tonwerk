@@ -7,8 +7,9 @@ import { formatKeybinding } from '@/commands/keybindings';
 import { tr } from '@/shared/i18n/i18n';
 import { TwButton, TwDialog, TwIconButton, TwShortcut } from '@/shared/ui';
 import { toursFor, type Tour } from '@/tours/tours';
+import HelpSearch from './HelpSearch.vue';
 
-/** Help for the current page ("?" or the help button): its tour and the keyboard shortcuts. */
+/** Help ("?" or the help button): a question field over everything the help knows, this page's tour, the keyboard shortcuts. */
 const { commands, helpOpen: open, tours, run } = useServices();
 const { t } = useI18n();
 const route = useRoute();
@@ -42,6 +43,8 @@ function startTour(tour: Tour): void {
         <h2 class="font-display text-xl font-semibold">{{ t('help.title') }}</h2>
         <TwIconButton size="sm" :label="t('nav.close')" @click="open = false">✕</TwIconButton>
       </header>
+
+      <HelpSearch @done="open = false" />
 
       <section class="space-y-2">
         <h3 class="text-sm font-medium opacity-70">{{ t('help.tour') }}</h3>

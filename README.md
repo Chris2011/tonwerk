@@ -58,6 +58,7 @@ and keeps your data on your own device.
 - **Command list** – press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want to do.
 - **Help and tours** – a short tour the first time you open a page; <kbd>?</kbd> or the ? button shows it again,
   with all keyboard shortcuts and the **[FAQ](src/plugins/builtin/faq/README.md)**: short answers to what people often ask.
+  Or type a question there – the help answers from the FAQ, the glossary, the tours and the commands.
 
 <p align="center">
   <img src="docs/screenshots/tab-player.png" alt="The tab player with notation, tab, the track list and the fretboard" width="720">
