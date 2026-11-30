@@ -58,7 +58,7 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
   <section ref="page" class="relative" data-testid="library">
     <TwPageHeader :title="t('library.page.title')" :subtitle="t('library.page.subtitle')" />
     <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <TwButton variant="primary" data-testid="library-add" @click="pick">{{ t('library.page.add') }}</TwButton>
+      <TwButton variant="primary" data-testid="library-add" data-tour="library-add" @click="pick">{{ t('library.page.add') }}</TwButton>
       <p class="text-sm opacity-70">{{ t('library.page.dropHint', { formats: formatNames }) }}</p>
     </div>
     <TwAlert v-if="library.songs.length && !library.openers.length" class="mb-6">{{ t('library.page.noPlayer') }}</TwAlert>
@@ -70,7 +70,7 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
       :placeholder="t('library.page.search')"
       :aria-label="t('library.page.search')"
     />
-    <ul class="grid gap-3 sm:grid-cols-2" data-testid="library-list">
+    <ul class="grid gap-3 sm:grid-cols-2" data-testid="library-list" data-tour="library-list">
       <SongCard
         v-for="song in songs"
         :key="song.id"

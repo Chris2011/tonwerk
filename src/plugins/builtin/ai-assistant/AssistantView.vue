@@ -23,7 +23,9 @@ const wizard = shallowRef(false);
       <h2 class="font-display text-lg font-semibold">{{ t('ai-assistant.page.notSetUp') }}</h2>
       <p class="opacity-80">{{ t('ai-assistant.page.notSetUpText') }}</p>
       <div>
-        <TwButton variant="primary" data-testid="ai-set-up" @click="wizard = true">{{ t('ai-assistant.page.setUp') }}</TwButton>
+        <TwButton variant="primary" data-testid="ai-set-up" data-tour="ai-set-up" @click="wizard = true">{{
+          t('ai-assistant.page.setUp')
+        }}</TwButton>
       </div>
     </TwCard>
     <!-- Mounted only while open: each opening starts from the saved settings. -->

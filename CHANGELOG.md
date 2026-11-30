@@ -50,6 +50,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Guides** in the help (?): step by step, pointing at the controls on their pages – add a song and play it, find
+  the tempo of a song, set a daily goal, set up the AI assistant. The help search finds them too. _(Song library
+  1.2.0, Metronome 1.0.2, My progress 1.0.2, AI assistant 1.1.0)_
 - **Ask the help:** a question field in the help (?) – “How do I tune my guitar?” – answers from the FAQ, the
   glossary, the tours and the commands, each with what to do next: open the answer, show the tour, run the command.
 - **FAQ:** short answers to what people often ask – offline use, where your songs are kept, the tuner, slow

@@ -21,6 +21,24 @@ export const metronomePlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    ctx.help.registerGuide({
+      id: 'metronome-ui.findTempo',
+      title: 'metronome-ui.guides.findTempo.title',
+      steps: [
+        {
+          route: '/metronome-ui',
+          target: '[data-tour="metronome-tap"]',
+          title: 'metronome-ui.guides.findTempo.tap.title',
+          text: 'metronome-ui.guides.findTempo.tap.text',
+        },
+        {
+          route: '/metronome-ui',
+          target: '[data-tour="metronome-toggle"]',
+          title: 'metronome-ui.guides.findTempo.start.title',
+          text: 'metronome-ui.guides.findTempo.start.text',
+        },
+      ],
+    });
     for (const id of ['tempo']) {
       ctx.help.registerFaq({
         id: `metronome-ui.${id}`,

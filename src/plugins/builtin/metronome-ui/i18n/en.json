@@ -35,7 +35,20 @@
     "faq": {
       "tempo": {
         "question": "How do I find the tempo of a song?",
-        "answer": "Tap the tap button in time with the song, four times or more – the metronome takes over its tempo."
+        "answer": "In pro mode, tap the tap button in time with the song, four times or more – the metronome takes over its tempo. The guide “Find the tempo of a song” in the help shows where."
+      }
+    },
+    "guides": {
+      "findTempo": {
+        "title": "Find the tempo of a song",
+        "tap": {
+          "title": "Tap along",
+          "text": "Play the song and tap this button in time with it, four times or more – the metronome takes over its tempo. (Tap tempo is in pro mode: switch at the top right.)"
+        },
+        "start": {
+          "title": "Hear it",
+          "text": "Start the metronome and check it against the song."
+        }
       }
     }
   },

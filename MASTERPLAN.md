@@ -1017,7 +1017,7 @@ things work.
 - [x] FAQ: registry `ctx.help.registerFaq` (translated), an FAQ page with search, first entries for every plugin
 - [x] Help search without AI: one question field over glossary, FAQ, commands and tours; answer cards with source
   and actions ("Show me", "Open", "Do it")
-- [ ] How-to guides: `ctx.help` steps that point at controls (coach marks, reusing the tour framework)
+- [x] How-to guides: `ctx.help` steps that point at controls (coach marks, reusing the tour framework)
 - [ ] Mascot: own design, name only after a web search, glTF/VRM with animations, licence in `NOTICE`
 - [ ] Plugin `avatar-guide`: three.js scene loaded on demand, speech bubble, states, off switch, reduced motion,
   renders only while visible, pauses during audio work
@@ -1045,6 +1045,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-30 – **Guides (how-tos)** (7.13): a guide is a tour with a `title` and steps with a `route`;
+  `ctx.help.registerGuide` registers it like a tour (withdrawn with the plugin). Without a tour-level route it never
+  starts by itself. The coach-mark overlay opens a step's page first and waits for its element (`whenPresent`, moved to
+  `tours.ts`), and measures it again a frame later – just after a page change the spotlight sat at the top left.
+  The help dialog lists the guides; the help search has the kind "guide" (ties: after FAQ, before glossary) and
+  starts it. First guides: add a song and play it, find a song's tempo, set a daily goal, set up the AI assistant
+  (`data-tour` targets added). The metronome FAQ now says tap tempo is in pro mode. Wiki: help for plugins.
 - 2026-11-30 – **Help search without AI** (7.13): a question field at the top of the help dialog (`HelpSearch.vue`).
   `src/help/helpSearch.ts` matches a question in plain words, not letters like the palette: stop words (English and
   German) out, words stemmed by common endings ("tuning", "tuner", "tune" → "tun"; "Stimmung" → "stimm"), a word

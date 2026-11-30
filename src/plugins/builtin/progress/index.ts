@@ -21,6 +21,18 @@ export const progressPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    ctx.help.registerGuide({
+      id: 'progress.setGoal',
+      title: 'progress.guides.setGoal.title',
+      steps: [
+        {
+          route: '/progress',
+          target: '[data-tour="progress-goal"]',
+          title: 'progress.guides.setGoal.goal.title',
+          text: 'progress.guides.setGoal.goal.text',
+        },
+      ],
+    });
     for (const id of ['goal']) {
       ctx.help.registerFaq({ id: `progress.${id}`, question: `progress.faq.${id}.question`, answer: `progress.faq.${id}.answer` });
     }

@@ -68,6 +68,19 @@ export const aiAssistantPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    ctx.help.registerGuide({
+      id: 'ai-assistant.setUp',
+      title: 'ai-assistant.guides.setUp.title',
+      steps: [
+        {
+          route: '/ai-assistant',
+          target: '[data-tour="ai-set-up"]',
+          title: 'ai-assistant.guides.setUp.start.title',
+          text: 'ai-assistant.guides.setUp.start.text',
+        },
+        { title: 'ai-assistant.guides.setUp.wizard.title', text: 'ai-assistant.guides.setUp.wizard.text' },
+      ],
+    });
     for (const id of ['local', 'slow', 'actions']) {
       ctx.help.registerFaq({
         id: `ai-assistant.${id}`,

@@ -22,6 +22,25 @@ export const libraryPlugin: Plugin = {
   async activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    ctx.help.registerGuide({
+      id: 'library.addSong',
+      title: 'library.guides.addSong.title',
+      steps: [
+        {
+          route: '/library',
+          target: '[data-tour="library-add"]',
+          title: 'library.guides.addSong.add.title',
+          text: 'library.guides.addSong.add.text',
+        },
+        {
+          route: '/library',
+          target: '[data-tour="library-list"]',
+          title: 'library.guides.addSong.play.title',
+          text: 'library.guides.addSong.play.text',
+        },
+        { title: 'library.guides.addSong.player.title', text: 'library.guides.addSong.player.text' },
+      ],
+    });
     for (const id of ['formats', 'where']) {
       ctx.help.registerFaq({ id: `library.${id}`, question: `library.faq.${id}.question`, answer: `library.faq.${id}.answer` });
     }

@@ -2,7 +2,7 @@ import type { Router } from 'vue-router';
 import { provideService } from '@/plugin-host/serviceRegistry';
 import type { useSettings } from '@/settings/settingsStore';
 import type { Disposable } from '@/shared/events';
-import { findTour, registerTour, TourRunner, toursFor, type Tour } from './tours';
+import { findTour, registerTour, TourRunner, toursFor, whenPresent, type Tour } from './tours';
 
 /** Tours for plugins: `ctx.services.get('tours')`. A plugin's tours go away when the plugin is switched off. */
 export interface ToursService {
@@ -17,24 +17,6 @@ declare module '@/plugin-api' {
   interface ServiceMap {
     tours: ToursService;
   }
-}
-
-/** How long to wait for a page's elements before a tour starts anyway (lazy pages render a moment later). */
-const WAIT_MS = 3000;
-
-/** Resolves once `selector` matches, or after WAIT_MS. */
-function whenPresent(selector: string | undefined): Promise<void> {
-  const started = performance.now();
-  return new Promise((resolve) => {
-    const check = () => {
-      if (!selector || document.querySelector(selector) || performance.now() - started > WAIT_MS) {
-        resolve();
-      } else {
-        requestAnimationFrame(check);
-      }
-    };
-    check();
-  });
 }
 
 /**

@@ -59,6 +59,23 @@
         "question": "Woher bekomme ich Songs?",
         "answer": "Tonwerk öffnet die Dateien, die du hast – eigene oder frei lizenzierte. Es lädt keine Songs von anderen Websites."
       }
+    },
+    "guides": {
+      "addSong": {
+        "title": "Einen Song hinzufügen und abspielen",
+        "add": {
+          "title": "Song hinzufügen",
+          "text": "Tippe hier und wähle eine Song-Datei – Guitar Pro, MusicXML, alphaTex oder MIDI. Du kannst Dateien auch auf diese Seite ziehen."
+        },
+        "play": {
+          "title": "Abspielen",
+          "text": "Jeder Song in der Liste hat einen Abspielen-Knopf: Er öffnet den Song im Tab-Player."
+        },
+        "player": {
+          "title": "Im Player",
+          "text": "Der große Knopf spielt und pausiert; tippe auf einen Takt, um dorthin zu springen. Im Profi-Modus kommen Tempo, Schleifen und die Spurliste dazu."
+        }
+      }
     }
   },
   "errors": {

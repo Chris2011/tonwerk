@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- A guide in the help: “Find the tempo of a song”; the FAQ says that tap tempo is in pro mode.
 - Answers in the FAQ (finding the tempo of a song).
 
 ## [1.0.1] – 2026-11-29 · Tonwerk 0.2.0

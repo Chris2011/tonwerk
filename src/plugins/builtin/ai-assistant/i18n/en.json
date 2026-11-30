@@ -210,6 +210,19 @@
         "question": "Can the assistant change things in Tonwerk?",
         "answer": "Yes, with Tonwerk's commands – but only after you clicked “Run”. All changes of one answer are one undo step; “Undo” in the chat takes them back."
       }
+    },
+    "guides": {
+      "setUp": {
+        "title": "Set up the AI assistant",
+        "start": {
+          "title": "Start here",
+          "text": "Tap “Set up”: a wizard leads you through it. You need a local AI server such as Ollama on this computer."
+        },
+        "wizard": {
+          "title": "Four steps",
+          "text": "Choose the server, test the connection, pick or install a model, done. Then ask it anything about music."
+        }
+      }
     }
   },
   "errors": {

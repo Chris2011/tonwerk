@@ -2,18 +2,23 @@
 import { onKeyStroke, useElementBounding, useWindowSize } from '@vueuse/core';
 import { computed, nextTick, shallowRef, useId, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
 import { useServices } from '@/app/services';
 import { tr } from '@/shared/i18n/i18n';
 import { TwButton, TwCard } from '@/shared/ui';
+import { whenPresent } from './tours';
 
 /**
  * Coach marks: the element a step points at is lit (the rest of the page is dimmed around it), a card next to
- * it explains it. Not modal – the page stays usable; Escape or "Skip" ends the tour.
+ * it explains it. Not modal – the page stays usable; Escape or "Skip" ends the tour. A step on another page (a guide)
+ * opens that page first and waits for its element.
  */
 const { tours } = useServices();
 const { t } = useI18n();
 const titleId = useId();
 const card = useTemplateRef<HTMLElement>('card');
+const route = useRoute();
+const router = useRouter();
 
 const CARD_WIDTH = 320;
 const GAP = 12;
@@ -29,8 +34,19 @@ const viewport = useWindowSize();
 watch(
   step,
   async (s) => {
+    if (s?.route && s.route !== route.path) {
+      target.value = null;
+      await router.push(s.route);
+      await whenPresent(s.target);
+      // the guide may have been closed or moved on meanwhile
+      if (step.value !== s) {
+        return;
+      }
+    }
     target.value = s?.target ? document.querySelector<HTMLElement>(s.target) : null;
     target.value?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // a page just opened may still move its elements into place: measure again once it has
+    requestAnimationFrame(() => rect.update());
     await nextTick();
     card.value?.focus();
   },

@@ -65,6 +65,10 @@ The plugin API knows no service ([ADR-003](../adr/003-service-registry.md)). Ser
 - Types: the provider adds `declare module '@/plugin-api' { interface ServiceMap { <id>: <Type> } }` next to its code. Plugins reach types through the map (`ServiceMap['theory']`), never by importing the feature.
 - App state a plugin may read comes as a service too: `ctx.services.get('settings').mode()` (simple/pro, reactive). Changes still go through commands.
 - A tour for your page: `ctx.services.get('tours').register({ id: '<plugin>.intro', route: '/<plugin>', steps: [{ target: '[data-tour="…"]', title, text }] })` – texts are i18n keys, targets are `data-tour` attributes on your elements. It starts by itself on the first visit, "?" starts it again, and it is withdrawn with your plugin (`src/plugins/builtin/tuner/tunerTour.ts`).
+- Help for your plugin: `ctx.help.registerFaq({ id: '<plugin>.<id>', question, answer })` for the FAQ, and
+  `ctx.help.registerGuide({ id, title, steps: [{ route: '/<page>', target: '[data-tour="…"]', title, text }] })` for a
+  how-to – a named tour that never starts by itself; the help lists it and its steps may lead across pages. Both
+  feed the help search (`src/plugins/builtin/library/index.ts`).
 - A file format is a plugin too: `ctx.services.get('formats').register({ id, name, extensions, read, write? })`; `read` returns a `Project` built with `newProject`/`newTrack` of the same service, and the service checks it before anyone uses it (`src/formats/formats.ts`).
 - A plugin's service can take registrations from other plugins (content, exercise types): provide it with `ctx.services.provide(id, impl, { forPlugin: (plugin, track) => … })` and wrap each registration in `track(…)`, so it goes away with the plugin that made it (`src/plugins/builtin/learn-path/learnPathService.ts`).
 - A plugin can offer a piece of its UI to others as a service: a component bound to its own context (`src/plugins/builtin/tuner/tunerService.ts`, used by the assistant's tuning step). The user handles `service.missing` (the provider may be switched off) instead of importing the other plugin.

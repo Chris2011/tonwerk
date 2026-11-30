@@ -11,8 +11,8 @@ import { faq } from './faq';
 import { searchHelp, type HelpDoc } from './helpSearch';
 
 /**
- * Ask the help a question in plain words: the best answers from the FAQ, the glossary, the tours and the commands,
- * each with its source and what to do next – open the answer, show the tour, run the command.
+ * Ask the help a question in plain words: the best answers from the FAQ, the guides, the glossary, the tours and the
+ * commands, each with its source and what to do next – open the answer, start the guide or tour, run the command.
  */
 const emit = defineEmits<{ done: [] }>();
 const { commands, tours, run } = useServices();
@@ -28,9 +28,9 @@ const docs = (): HelpDoc[] => [
   ...allTours
     .filter((tour) => tour.steps.length)
     .map((tour) => ({
-      kind: 'tour' as const,
+      kind: tour.title ? ('guide' as const) : ('tour' as const),
       id: tour.id,
-      title: tr(tour.steps[0]!.title),
+      title: tr(tour.title ?? tour.steps[0]!.title),
       text: tour.steps.map((s) => tr(s.text)).join(' '),
     })),
   ...commands
@@ -41,7 +41,7 @@ const docs = (): HelpDoc[] => [
 const answers = computed(() => searchHelp(question.value, docs()));
 const asked = computed(() => question.value.trim().length > 0);
 
-const TONES = { faq: 'primary', glossary: 'neutral', tour: 'success', command: 'neutral' } as const;
+const TONES = { faq: 'primary', guide: 'success', glossary: 'neutral', tour: 'success', command: 'neutral' } as const;
 /** A page of a plugin that may be switched off: only offered while it is there. */
 const hasPage = (path: string) => router.resolve(path).name !== 'not-found';
 
@@ -49,6 +49,9 @@ async function act(doc: HelpDoc): Promise<void> {
   emit('done');
   if (doc.kind === 'command') {
     await run(doc.id);
+  } else if (doc.kind === 'guide') {
+    // a guide opens the pages of its steps itself
+    tours.start(findTour(doc.id)!);
   } else if (doc.kind === 'tour') {
     const tour = findTour(doc.id)!;
     if (tour.route && tour.route !== route.path) {

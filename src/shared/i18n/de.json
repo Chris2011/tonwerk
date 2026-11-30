@@ -215,14 +215,17 @@
       "faq": "FAQ",
       "glossary": "Glossar",
       "tour": "Tour",
-      "command": "Befehl"
+      "command": "Befehl",
+      "guide": "Anleitung"
     },
     "actions": {
       "faq": "Antwort öffnen",
       "glossary": "Glossar öffnen",
       "tour": "Zeig’s mir",
-      "command": "Ausführen"
-    }
+      "command": "Ausführen",
+      "guide": "Anleitung starten"
+    },
+    "guides": "Anleitungen"
   },
   "latency": {
     "label": "Verzögerung",

@@ -49,7 +49,13 @@ const TODAY = {
         <p class="min-h-6 grow-0 text-sm" :class="TODAY[`${reached}`].tone">{{ t(TODAY[`${reached}`].key) }}</p>
         <div class="flex flex-wrap items-center gap-3">
           <span class="text-sm">{{ t('progress.goal') }}</span>
-          <TwSegmentedControl v-model="chosen" :options="goals" :label="t('progress.goal')" test-id-prefix="progress-goal" />
+          <TwSegmentedControl
+            v-model="chosen"
+            :options="goals"
+            :label="t('progress.goal')"
+            test-id-prefix="progress-goal"
+            data-tour="progress-goal"
+          />
         </div>
       </TwCard>
 

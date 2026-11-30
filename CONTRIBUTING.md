@@ -50,7 +50,7 @@ src/
 ├─ plugin-host/    plugin manager, host, context, plugin storage, plugins page
 ├─ toast/          toast messages
 ├─ pwa/            the installed app: service worker registration, offline-ready message, update banner (7.11)
-├─ tours/          guided tours: coach marks on a page's first visit (service `tours`)
+├─ tours/          guided tours: coach marks on a page's first visit (service `tours`); guides (how-tos) too
 ├─ formats/        song file formats plugins register, reading checked (service `formats`)
 ├─ help/           help dialog ("?"): the page's tour and the keyboard shortcuts
 ├─ glossary/       glossary registry and GlossaryTerm

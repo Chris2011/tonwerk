@@ -9,7 +9,7 @@ import type { Plugin as HostPlugin } from '@/plugin-host/host';
 import type { PluginContext } from '@/plugin-host/context';
 
 export { API_VERSION } from '@/plugin-host/context';
-export type { CommandInfo, PluginContext, PluginRoute } from '@/plugin-host/context';
+export type { CommandInfo, Guide, PluginContext, PluginRoute } from '@/plugin-host/context';
 export type { PluginManifest, PluginPermission } from '@/plugin-host/host';
 export type { PackageId } from '@/plugin-host/packages';
 export type { CommandSpec, JsonSchema } from '@/commands/registry';

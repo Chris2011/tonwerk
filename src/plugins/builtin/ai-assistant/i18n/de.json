@@ -210,6 +210,19 @@
         "question": "Kann der Assistent etwas in Tonwerk ändern?",
         "answer": "Ja, mit Tonwerks Befehlen – aber erst, wenn du „Ausführen“ geklickt hast. Alle Änderungen einer Antwort sind ein Rückgängig-Schritt; „Rückgängig“ im Chat nimmt sie zurück."
       }
+    },
+    "guides": {
+      "setUp": {
+        "title": "Den KI-Assistenten einrichten",
+        "start": {
+          "title": "Hier geht’s los",
+          "text": "Tippe auf „Einrichten“: ein Assistent führt dich durch. Du brauchst einen lokalen KI-Server wie Ollama auf diesem Computer."
+        },
+        "wizard": {
+          "title": "Vier Schritte",
+          "text": "Server wählen, Verbindung testen, Modell wählen oder installieren, fertig. Dann frag ihn alles über Musik."
+        }
+      }
     }
   },
   "errors": {

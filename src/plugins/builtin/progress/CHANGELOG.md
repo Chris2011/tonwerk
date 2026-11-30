@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- A guide in the help: “Set a daily goal”.
 - Answers in the FAQ (changing the daily goal).
 
 ## [1.0.1] – 2026-11-29 · Tonwerk 0.2.0

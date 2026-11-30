@@ -6,6 +6,10 @@ import type { Project } from '@/project/types';
 import type { PluginStorage } from './pluginStorage';
 import { glossary, registerTerm, type GlossaryEntry } from '@/glossary/glossary';
 import { faq, registerFaq, type FaqEntry } from '@/help/faq';
+import { registerTour, type Tour } from '@/tours/tours';
+
+/** A guide (a how-to): a tour with a name and no page of its own. */
+export type Guide = Required<Pick<Tour, 'id' | 'title' | 'steps'>>;
 import { registerHeaderItem, type HeaderItem } from '@/shell/headerItems';
 import { registerHomeTile, type HomeTile } from '@/home/homeTiles';
 import { registerSettingsSection, type SettingsSection } from '@/settings/settingsSections';
@@ -71,6 +75,11 @@ export interface PluginContext {
     registerFaq(entry: Omit<FaqEntry, 'pluginId' | 'pluginName'>): Disposable;
     /** All FAQ entries from all plugins, reactive (use it inside `computed`). */
     faq(): FaqEntry[];
+    /**
+     * Adds a guide (a how-to): a named tour whose steps point at controls, on their pages (`route`); listed in the help,
+     * never started by itself. It goes away with the plugin.
+     */
+    registerGuide(guide: Guide): Disposable;
   };
   i18n: {
     /** Merges messages for one locale; keys should live below the plugin id. */
@@ -159,6 +168,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
     help: {
       registerFaq: (entry) => track(registerFaq({ ...entry, pluginId: manifest.id, pluginName: manifest.name })),
       faq: () => [...faq.values()],
+      registerGuide: (guide) => track(registerTour(guide)),
     },
     i18n: {
       registerMessages: (locale, messages) => i18n.global.mergeLocaleMessage(locale, messages),

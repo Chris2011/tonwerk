@@ -33,6 +33,15 @@
         "question": "How do I change my daily goal?",
         "answer": "On the My progress page: choose 5, 10, 15 or 20 minutes a day."
       }
+    },
+    "guides": {
+      "setGoal": {
+        "title": "Set a daily goal",
+        "goal": {
+          "title": "Your daily goal",
+          "text": "Choose how many minutes you want to practise a day. The bar above fills up as you practise."
+        }
+      }
     }
   },
   "errors": {

@@ -59,6 +59,23 @@
         "question": "Where do I get songs?",
         "answer": "Tonwerk opens the files you have – your own, or freely licensed ones. It does not download songs from other websites."
       }
+    },
+    "guides": {
+      "addSong": {
+        "title": "Add a song and play it",
+        "add": {
+          "title": "Add a song",
+          "text": "Tap here and choose a song file – Guitar Pro, MusicXML, alphaTex or MIDI. You can also drop files on this page."
+        },
+        "play": {
+          "title": "Play it",
+          "text": "Every song in the list has a Play button: it opens the song in the tab player."
+        },
+        "player": {
+          "title": "In the player",
+          "text": "The big button plays and pauses; tap a bar to jump there. Pro mode adds speed, loops and the track list."
+        }
+      }
     }
   },
   "errors": {

@@ -75,11 +75,20 @@ const toggle = computed(() => TOGGLE[`${metronome.playing.value}`]);
           :label="t('metronome-ui.beatsPerBar')"
           test-id-prefix="metronome-beats"
         />
-        <TwButton variant="outline" data-testid="metronome-tap" @click="metronome.tap()">{{ t('metronome-ui.tap') }}</TwButton>
+        <TwButton variant="outline" data-testid="metronome-tap" data-tour="metronome-tap" @click="metronome.tap()">{{
+          t('metronome-ui.tap')
+        }}</TwButton>
         <TwToggle v-model="metronome.sound.value" :label="t('metronome-ui.sound')" data-testid="metronome-sound" />
       </div>
 
-      <TwButton size="lg" block :variant="toggle.variant" data-testid="metronome-toggle" @click="metronome.toggle()">
+      <TwButton
+        size="lg"
+        block
+        :variant="toggle.variant"
+        data-testid="metronome-toggle"
+        data-tour="metronome-toggle"
+        @click="metronome.toggle()"
+      >
         {{ t(toggle.label) }}
       </TwButton>
     </div>

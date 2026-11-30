@@ -215,14 +215,17 @@
       "faq": "FAQ",
       "glossary": "Glossary",
       "tour": "Tour",
-      "command": "Command"
+      "command": "Command",
+      "guide": "Guide"
     },
     "actions": {
       "faq": "Open the answer",
       "glossary": "Open the glossary",
       "tour": "Show me",
-      "command": "Do it"
-    }
+      "command": "Do it",
+      "guide": "Start the guide"
+    },
+    "guides": "Guides"
   },
   "latency": {
     "label": "Delay",

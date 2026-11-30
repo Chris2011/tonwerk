@@ -1,6 +1,6 @@
-/** Something the help can answer with: a FAQ entry, a glossary term, a tour or a command – already translated. */
+/** Something the help can answer with: a FAQ entry, a guide, a glossary term, a tour or a command – already translated. */
 export interface HelpDoc {
-  kind: 'faq' | 'glossary' | 'tour' | 'command';
+  kind: 'faq' | 'guide' | 'glossary' | 'tour' | 'command';
   id: string;
   title: string;
   text: string;
@@ -27,11 +27,11 @@ function stem(word: string): string {
   const ending = ENDINGS.find((e) => word.endsWith(e) && word.length - e.length >= 3);
   return ending ? word.slice(0, -ending.length) : word;
 }
-/** Earlier kinds win a tie: an answer beats a word explanation, which beats a tour or a command. */
-const KIND_ORDER = { faq: 0, glossary: 1, tour: 2, command: 3 } as const;
+/** Earlier kinds win a tie: an answer or a guide beats a word explanation, which beats a tour or a command. */
+const KIND_ORDER = { faq: 0, guide: 1, glossary: 2, tour: 3, command: 4 } as const;
 
 /**
- * The help without AI: a question in plain words is matched against FAQ, glossary, tours and commands. Each topic word
+ * The help without AI: a question in plain words is matched against FAQ, guides, glossary, tours and commands. Each topic word
  * (stop words left out) that starts a word of an entry counts – three times in its title, once in its text; the whole
  * question found as it is counts extra. Best first, at most `limit`.
  */

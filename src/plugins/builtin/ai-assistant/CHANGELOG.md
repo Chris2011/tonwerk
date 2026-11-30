@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- A guide in the help: “Set up the AI assistant”.
 - Answers in the FAQ (privacy, slow answers, changes in Tonwerk).
 - Chat with the model: answers stream in with a clock; thoughts of thinking models (Qwen3 …) are folded away; Stop
   ends an answer; the model knows it is Tonwerk's music assistant and answers in the app's language, with the last

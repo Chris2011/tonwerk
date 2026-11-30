@@ -35,7 +35,20 @@
     "faq": {
       "tempo": {
         "question": "Wie finde ich das Tempo eines Songs?",
-        "answer": "Tippe im Takt des Songs mindestens viermal auf den Tap-Knopf – das Metronom übernimmt das Tempo."
+        "answer": "Im Profi-Modus tippst du mindestens viermal im Takt des Songs auf den Tap-Knopf – das Metronom übernimmt das Tempo. Die Anleitung „Das Tempo eines Songs finden“ in der Hilfe zeigt, wo."
+      }
+    },
+    "guides": {
+      "findTempo": {
+        "title": "Das Tempo eines Songs finden",
+        "tap": {
+          "title": "Mittippen",
+          "text": "Spiel den Song ab und tippe mindestens viermal im Takt auf diesen Knopf – das Metronom übernimmt das Tempo. (Tap-Tempo gibt es im Profi-Modus: oben rechts umschalten.)"
+        },
+        "start": {
+          "title": "Anhören",
+          "text": "Starte das Metronom und vergleiche es mit dem Song."
+        }
       }
     }
   },

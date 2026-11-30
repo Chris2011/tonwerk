@@ -9,14 +9,21 @@ export interface TourStep {
   /** i18n keys (or plain text). */
   title: string;
   text: string;
+  /** The page this step is on; a guide goes there first (exact path). */
+  route?: string;
 }
 
-/** A short guided tour, provided as data by the core or a plugin. */
+/**
+ * A short guided tour, provided as data by the core or a plugin. A tour with a `title` is a guide (a how-to): it
+ * never starts by itself, the help lists it, and its steps may lead across pages.
+ */
 export interface Tour {
   /** Unique, below the owner's id: `tuner.intro`. */
   id: string;
   /** Starts by itself the first time this page opens (exact path). */
   route?: string;
+  /** The name of a guide, an i18n key: "Add a song and play it". */
+  title?: string;
   steps: TourStep[];
 }
 
@@ -27,6 +34,27 @@ export const registerTour = (tour: Tour): Disposable => contribute(tours, tour);
 export const toursFor = (path: string): Tour[] => tours.filter((t) => t.route === path);
 
 export const findTour = (id: string): Tour | undefined => tours.find((t) => t.id === id);
+
+/** The guides (tours with a title), for the help. */
+export const guides = (): Tour[] => tours.filter((t) => t.title);
+
+/** How long to wait for a page's elements before a step shows anyway (lazy pages render a moment later). */
+const WAIT_MS = 3000;
+
+/** Resolves once `selector` matches, or after WAIT_MS. */
+export function whenPresent(selector: string | undefined): Promise<void> {
+  const started = performance.now();
+  return new Promise((resolve) => {
+    const check = () => {
+      if (!selector || document.querySelector(selector) || performance.now() - started > WAIT_MS) {
+        resolve();
+      } else {
+        requestAnimationFrame(check);
+      }
+    };
+    check();
+  });
+}
 
 export interface ActiveTour {
   tour: Tour;

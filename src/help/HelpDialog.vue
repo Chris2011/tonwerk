@@ -6,7 +6,7 @@ import { useServices } from '@/app/services';
 import { formatKeybinding } from '@/commands/keybindings';
 import { tr } from '@/shared/i18n/i18n';
 import { TwButton, TwDialog, TwIconButton, TwShortcut } from '@/shared/ui';
-import { toursFor, type Tour } from '@/tours/tours';
+import { guides, toursFor, type Tour } from '@/tours/tours';
 import HelpSearch from './HelpSearch.vue';
 
 /** Help ("?" or the help button): a question field over everything the help knows, this page's tour, the keyboard shortcuts. */
@@ -15,6 +15,7 @@ const { t } = useI18n();
 const route = useRoute();
 
 const pageTours = computed(() => toursFor(route.path));
+const allGuides = computed(() => guides());
 const shortcuts = computed(() =>
   commands
     .list()
@@ -54,6 +55,15 @@ function startTour(tour: Tour): void {
           </TwButton>
         </div>
         <p v-else class="text-sm opacity-70">{{ t('help.noTour') }}</p>
+      </section>
+
+      <section v-if="allGuides.length" class="space-y-2">
+        <h3 class="text-sm font-medium opacity-70">{{ t('help.guides') }}</h3>
+        <div class="flex flex-wrap gap-2">
+          <TwButton v-for="guide in allGuides" :key="guide.id" size="sm" :data-testid="`help-guide-${guide.id}`" @click="startTour(guide)">
+            {{ tr(guide.title!) }}
+          </TwButton>
+        </div>
       </section>
 
       <section v-if="helpCommands.length" class="space-y-2">
