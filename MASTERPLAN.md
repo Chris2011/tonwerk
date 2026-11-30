@@ -1020,7 +1020,7 @@ things work.
 - [x] How-to guides: `ctx.help` steps that point at controls (coach marks, reusing the tour framework)
 - [x] Mascot: own design, name only after a web search, glTF/VRM with animations, licence in `NOTICE` – Taktilo, built
   in code with three.js instead of a model file
-- [ ] Plugin `avatar-guide`: three.js scene loaded on demand, speech bubble, states, off switch, reduced motion,
+- [x] Plugin `avatar-guide`: three.js scene loaded on demand, speech bubble, states, off switch, reduced motion,
   renders only while visible, pauses during audio work
 - [ ] Context help: knows the open page, explains AppErrors, offers a tour after failed attempts – never uninvited
 - [ ] With the AI assistant: answers from the local model with retrieval over glossary, FAQ and help (sources shown),
@@ -1046,6 +1046,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-30 – **Taktilo in the corner** (7.13): new extension point `ctx.ui.registerCornerItem` (`src/shell/
+  cornerItems.ts`, bottom right on every page, above the dock on phones). Taktilo sits there; a click opens his speech
+  bubble (hello while talking, then listening): ask a question (opens the help), meet him, switch him off (Escape and a
+  click outside close it). Off switch in the settings; never chosen = on in simple mode, off in pro mode (the onboarding
+  question from 7.13 is left out: the mode default covers it). The corner item is registered only while shown, so a
+  switched-off Taktilo never loads three.js. He stands still (`paused`) while the transport plays or the microphone is
+  open – new `MicrophoneInput.open`, also for plugins without the microphone permission.
 - 2026-11-30 – **Mascot Taktilo** (7.13): an eighth note come alive – note head as body (tilted, eyes, cheeks, mouth),
   stem and swaying flag, stubby arms and feet; concept sheet `docs/design/mascot-concept.svg` (+ PNG). Name chosen
   by the maintainer from web-checked candidates (Werki, Klangi, Takti – a SoundCloud duo –, Taktino, Achti, Taktilo;

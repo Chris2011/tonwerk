@@ -77,6 +77,9 @@ export function startInput(engine: AudioEngine, latencyStore: LatencyStore): Inp
         input: may('audio-input')
           ? input
           : {
+              get open() {
+                return input.open;
+              },
               permission: () => input.permission(),
               listDevices: () => input.listDevices(),
               onDevicesChanged: (listener) => input.onDevicesChanged(listener),

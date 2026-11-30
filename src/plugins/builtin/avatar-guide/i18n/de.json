@@ -9,7 +9,7 @@
       "pose": "Pose",
       "figure": "Taktilo, {pose}",
       "noWebGl": "Taktilo braucht WebGL, das dieser Browser nicht bietet.",
-      "about": "Bald sitzt Taktilo in einer Ecke, beantwortet deine Fragen aus FAQ und Glossar und zeigt dir, wo was ist. Er unterbricht dich nie ungefragt, und du kannst ihn ausschalten."
+      "about": "Taktilo sitzt unten rechts in der Ecke: Klick ihn an, wenn du Hilfe brauchst. Bald beantwortet er deine Fragen selbst und zeigt dir, wo was ist. Er unterbricht dich nie, und in den Einstellungen kannst du ihn ausschalten."
     },
     "poses": {
       "idle": "Wartet",
@@ -24,6 +24,18 @@
         "title": "Avatar",
         "text": "Eine Figur, die für jemanden steht – in Tonwerk Taktilo, der Begleiter, der Fragen beantwortet und dir alles zeigt."
       }
+    },
+    "corner": {
+      "open": "Taktilo – Hilfe öffnen",
+      "close": "Taktilos Sprechblase schließen",
+      "hello": "Hallo, ich bin Taktilo! Was kann ich für dich tun?",
+      "ask": "Frage stellen",
+      "off": "Taktilo ausschalten",
+      "offToast": "Taktilo ist aus. In den Einstellungen schaltest du ihn wieder ein."
+    },
+    "setting": {
+      "show": "Taktilo in der Ecke zeigen",
+      "hint": "Ein Klick auf ihn öffnet die Hilfe. Ohne ihn bleibt die Hilfe gleich (?)."
     }
   }
 }

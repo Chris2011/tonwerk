@@ -9,7 +9,7 @@
       "pose": "Pose",
       "figure": "Taktilo, {pose}",
       "noWebGl": "Taktilo needs WebGL, which this browser does not offer.",
-      "about": "Soon Taktilo will sit in a corner, answer your questions from the FAQ and the glossary, and show you where things are. He never interrupts you uninvited, and you can switch him off."
+      "about": "Taktilo sits in the bottom-right corner: click him for help. Soon he will answer your questions himself and show you where things are. He never interrupts you, and you can switch him off in the settings."
     },
     "poses": {
       "idle": "Waiting",
@@ -24,6 +24,18 @@
         "title": "Avatar",
         "text": "A figure that stands for someone – in Tonwerk, Taktilo, the guide who answers questions and shows you around."
       }
+    },
+    "corner": {
+      "open": "Taktilo – open help",
+      "close": "Close Taktilo's bubble",
+      "hello": "Hi, I'm Taktilo! What can I do for you?",
+      "ask": "Ask a question",
+      "off": "Switch Taktilo off",
+      "offToast": "Taktilo is off. Switch him back on in the settings."
+    },
+    "setting": {
+      "show": "Show Taktilo in the corner",
+      "hint": "A click on him opens the help. Without him, the help stays the same (?)."
     }
   }
 }

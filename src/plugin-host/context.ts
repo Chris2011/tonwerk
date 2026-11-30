@@ -10,6 +10,7 @@ import { registerTour, type Tour } from '@/tours/tours';
 
 /** A guide (a how-to): a tour with a name and no page of its own. */
 export type Guide = Required<Pick<Tour, 'id' | 'title' | 'steps'>>;
+import { registerCornerItem, type CornerItem } from '@/shell/cornerItems';
 import { registerHeaderItem, type HeaderItem } from '@/shell/headerItems';
 import { registerHomeTile, type HomeTile } from '@/home/homeTiles';
 import { registerSettingsSection, type SettingsSection } from '@/settings/settingsSections';
@@ -61,6 +62,8 @@ export interface PluginContext {
     registerSettingsSection(section: Omit<SettingsSection, 'pluginId'>): Disposable;
     /** Adds a compact control to the header (desktop width only, so also offer it in the settings). */
     registerHeaderItem(item: Omit<HeaderItem, 'pluginId'>): Disposable;
+    /** Adds something small to the bottom-right corner of every page (above the dock on phones), e.g. a guide. */
+    registerCornerItem(item: Omit<CornerItem, 'pluginId'>): Disposable;
     /** Opens a page; called during `activate` it waits until the app has opened its first page. */
     navigate(path: string): Promise<void>;
     toast(t: Omit<Toast, 'id'> & { timeoutMs?: number }): void;
@@ -154,6 +157,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
       registerSettingsSection: (section) =>
         track(registerSettingsSection({ ...section, id: `${manifest.id}.${section.id}`, pluginId: manifest.id })),
       registerHeaderItem: (item) => track(registerHeaderItem({ ...item, id: `${manifest.id}.${item.id}`, pluginId: manifest.id })),
+      registerCornerItem: (item) => track(registerCornerItem({ ...item, id: `${manifest.id}.${item.id}`, pluginId: manifest.id })),
       navigate: async (path) => {
         // From `activate` too (e.g. a first-run assistant): after the first navigation, or that one would win.
         await deps.router.isReady();

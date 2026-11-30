@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import HelpDialog from '@/help/HelpDialog.vue';
 import CommandPalette from '@/palette/CommandPalette.vue';
 import AppHeader from '@/shell/AppHeader.vue';
+import CornerItems from '@/shell/CornerItems.vue';
 import MobileDock from '@/shell/MobileDock.vue';
 import ToastHost from '@/toast/ToastHost.vue';
 import TourOverlay from '@/tours/TourOverlay.vue';
@@ -22,6 +23,7 @@ const { t } = useI18n();
       <RouterView />
     </main>
     <MobileDock />
+    <CornerItems />
     <CommandPalette />
     <HelpDialog />
     <TourOverlay />

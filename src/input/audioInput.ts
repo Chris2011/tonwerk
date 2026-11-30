@@ -33,6 +33,8 @@ export interface InputHandle extends Disposable {
 
 /** What plugins use of the input (the `input` service). */
 export interface MicrophoneInput {
+  /** Someone listens right now (tuner, analysis, play-along …) – e.g. to keep quiet while it does. */
+  readonly open: boolean;
   permission(): Promise<InputPermission>;
   listDevices(): Promise<InputDevice[]>;
   acquire(options?: AcquireOptions): Promise<InputHandle>;

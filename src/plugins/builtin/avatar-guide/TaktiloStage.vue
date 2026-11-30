@@ -6,9 +6,10 @@ import { createTaktilo, type Pose, type Taktilo } from './figure';
 
 /**
  * Taktilo on a small 3D stage: three.js draws him into a transparent canvas, lit softly from the front. He moves only
- * while the canvas is on screen; with "reduce motion" he stands still in his pose. Without WebGL the slot shows instead.
+ * while the canvas is on screen and not `paused`; with "reduce motion" he stands still in his pose. Without WebGL the slot
+ * shows instead.
  */
-const { pose, label } = defineProps<{ pose: Pose; label: string }>();
+const { pose, label, paused = false } = defineProps<{ pose: Pose; label: string; paused?: boolean }>();
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas');
 const failed = shallowRef(false);
 const visible = useElementVisibility(canvas);
@@ -49,7 +50,7 @@ watch(
   () => pose,
   (next) => {
     taktilo?.setPose(next);
-    if (motion.value === 'reduce') {
+    if (motion.value === 'reduce' || paused) {
       still();
     }
   },
@@ -71,7 +72,11 @@ const { pause, resume } = useRafFn(
   },
   { immediate: false },
 );
-watch([visible, motion], ([shown, wanted]) => (shown && wanted !== 'reduce' && !failed.value ? resume() : pause()), { immediate: true });
+watch(
+  [visible, motion, () => paused],
+  ([shown, wanted, held]) => (shown && wanted !== 'reduce' && !held && !failed.value ? resume() : pause()),
+  { immediate: true },
+);
 onBeforeUnmount(() => {
   pause();
   taktilo?.dispose();
