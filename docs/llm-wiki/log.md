@@ -8,6 +8,8 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-11-30: Plugins and commands: `ctx.help.search` – the AI assistant answers from the help and names its sources.
+- 2026-11-30: Plugins and commands: `ctx.ui.page()`, `ctx.ui.onToast`, `tours.forPage` – Taktilo's help for the open page and its errors.
 - 2026-11-30: Plugins and commands: `ctx.ui.registerCornerItem` (bottom-right corner of every page) – the guide Taktilo sits there.
 - 2026-11-30: Plugins and commands: `ctx.help.registerFaq` and `ctx.help.registerGuide` (guides are tours with a title, steps with a `route`) – the user asked for an FAQ and how-tos for the coming avatar guide.
 - 2026-11-29: UI and styling: `TwTextarea` (several lines, e.g. the AI chat's message field) – the chat needed one; raw `<textarea>` stays in the library.

@@ -1,7 +1,7 @@
 import { shallowRef, type ShallowRef } from 'vue';
-import { AppError, type CommandInfo, type Result } from '@/plugin-api';
+import { AppError, type CommandInfo, type HelpDoc, type Result } from '@/plugin-api';
 import { chat, splitThinking, type ChatMessage, type ToolCall, type ToolSpec } from './chat';
-import { newId, type Action, type ChatHistory, type ChatTurn } from './history';
+import { newId, type Action, type ChatHistory, type ChatTurn, type Source } from './history';
 import type { AiConfig } from './providers';
 
 /** How many earlier messages the model sees – more cost time and memory, fewer make it forget. */
@@ -10,6 +10,8 @@ const CONTEXT_TURNS = 12;
 const MAX_TOOL_ROUNDS = 4;
 /** A tool result longer than this is cut – a whole project would fill the model's memory. */
 const MAX_RESULT = 4000;
+/** Help texts given to the model with a question – its sources. */
+const SOURCES = 4;
 
 /** What the assistant may do in Tonwerk: its commands (as tools), run as one undo step, and undo that step. */
 export interface Actions {
@@ -20,6 +22,8 @@ export interface Actions {
   /** A fingerprint of the open project, to tell whether an undo would still undo the assistant's step. */
   fingerprint(): string;
   undo(): Promise<void>;
+  /** Tonwerk's help (FAQ, glossary, guides, commands) that may answer a question, best first. */
+  help(question: string, limit: number): HelpDoc[];
 }
 
 /** What the model is told about itself; the language is the app's, so it answers in it. Not shown in the UI. */
@@ -31,9 +35,16 @@ function systemPrompt(language: string): string {
     'answers short unless asked for more. Name notes with letters (C, D♯, B♭) and chords as usual (Am, G7, Cmaj7).',
     "Tonwerk's commands are your tools: use one only when the user asks you to change or look up something in Tonwerk.",
     'The user confirms every change before it runs. Afterwards say in one sentence what you did.',
+    "With a question come excerpts from Tonwerk's own help: for questions about Tonwerk, answer from them and say",
+    'nothing about features they do not mention; if they do not answer it, say so.',
     `Answer in ${language}.`,
   ].join(' ');
 }
+/** The help texts for a question, as the model reads them. */
+const helpMessage = (docs: readonly HelpDoc[]): ChatMessage => ({
+  role: 'system',
+  content: ["Tonwerk's help on this question:", ...docs.map((d, i) => `[${i + 1}] ${d.title}: ${d.text}`)].join('\n'),
+});
 /** "de" → "German": the language's English name, which every model understands. */
 const languageName = (locale: string) => new Intl.DisplayNames(['en'], { type: 'language' }).of(locale) ?? 'English';
 /** Clients accept only [A-Za-z0-9_-] in tool names: "metronome-ui.setTempo" → "metronome-ui_setTempo". */
@@ -133,10 +144,21 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
   }
 
   /** Streams one answer; asks for tools (up to MAX_TOOL_ROUNDS times), runs those that only read and answers on. */
-  async function respond(round: number): Promise<void> {
+  async function respond(round: number, docs: readonly HelpDoc[] = []): Promise<void> {
     const { specs, commands } = tools();
-    const messages: ChatMessage[] = [{ role: 'system', content: systemPrompt(languageName(locale())) }, ...context()];
-    const answer = push({ role: 'assistant', text: '', status: 'streaming', model: config.value.model });
+    const messages: ChatMessage[] = [
+      { role: 'system', content: systemPrompt(languageName(locale())) },
+      ...(docs.length ? [helpMessage(docs)] : []),
+      ...context(),
+    ];
+    const sources = docs.map(({ kind, id, title }): Source => ({ kind, id, title }));
+    const answer = push({
+      role: 'assistant',
+      text: '',
+      status: 'streaming',
+      model: config.value.model,
+      ...(sources.length ? { sources } : {}),
+    });
     abort = new AbortController();
     let raw = '';
     let thoughts = '';
@@ -213,7 +235,7 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
       }
       declineWaiting();
       push({ role: 'user', text });
-      await working(() => respond(0));
+      await working(() => respond(0, actions.help(text, SOURCES)));
     },
     /** The user's yes: runs the proposed commands (one undo step), then the model answers on. */
     async confirm(turn: ChatTurn): Promise<void> {

@@ -1022,8 +1022,8 @@ things work.
   in code with three.js instead of a model file
 - [x] Plugin `avatar-guide`: three.js scene loaded on demand, speech bubble, states, off switch, reduced motion,
   renders only while visible, pauses during audio work
-- [ ] Context help: knows the open page, explains AppErrors, offers a tour after failed attempts – never uninvited
-- [ ] With the AI assistant: answers from the local model with retrieval over glossary, FAQ and help (sources shown),
+- [x] Context help: knows the open page, explains AppErrors, offers a tour after failed attempts – never uninvited
+- [x] With the AI assistant: answers from the local model with retrieval over glossary, FAQ and help (sources shown),
   commands with preview, confirm and undo
 - [ ] Voice (opt-in): local speech output with lip sync; later speech input with local Whisper (WASM)
 - [ ] Tests (search ranking, guides, reduced motion), glossary terms (avatar, FAQ), docs and screenshots
@@ -1046,6 +1046,20 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-30 – **Taktilo with the AI assistant** (7.13): `ctx.help.search` gives plugins the help search without AI
+  (`src/help/helpDocs.ts`, shared with the help dialog). The assistant sends every question with the four best help
+  texts as an extra system message ("answer about Tonwerk from them, nothing beyond") and keeps them on the answer as
+  `sources` (shown under it; FAQ and glossary open). New command `ai-assistant.ask` (enabled while set up and free).
+  Taktilo's bubble shows a question field when that command can run and hands the question over; the answer, the
+  preview, the confirm and the one undo step are the assistant's chat – no second chat. With something in the corner
+  the page ends higher (`pb-52`/`sm:pb-36`), so its last controls scroll out from under it. Not done: Taktilo answering
+  inside his own bubble.
+- 2026-11-30 – **Context help** (7.13): Taktilo's bubble follows the open page (`ctx.ui.page()`: path and owning
+  plugin): its tour or a guide that starts there ("Show me this page", `tours.forPage`) and up to three questions from
+  the page plugin's FAQ (to `/faq#id`). Errors: `ctx.ui.onToast` sees every error toast (AppError texts included); he
+  then takes the thinking pose and an aria-label says so, but never opens by himself; a click shows the last error of
+  the past two minutes. Two errors on one page within that time = "failed attempts": the guide comes first. Logic in
+  `avatar-guide/pageHelp.ts` (unit-tested). Failed attempts inside lessons (wrong notes) are not errors and stay out.
 - 2026-11-30 – **Taktilo in the corner** (7.13): new extension point `ctx.ui.registerCornerItem` (`src/shell/
   cornerItems.ts`, bottom right on every page, above the dock on phones). Taktilo sits there; a click opens his speech
   bubble (hello while talking, then listening): ask a question (opens the help), meet him, switch him off (Escape and a

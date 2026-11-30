@@ -21,6 +21,10 @@ version, fixes and translations the patch version.
   quick searches, "small only"; an opened model lists its files per quantization with size and how fast it runs
   without a graphics card. Download through Ollama with progress (it goes on when the search is closed), then "Use".
   Only the search goes to the internet.
+- Answers from Tonwerk's own help: each question goes to the model with the best matching help texts (FAQ, glossary,
+  guides, commands); for questions about Tonwerk it answers from them, and the answer lists them as its sources (FAQ
+  answers and glossary terms open).
+- Others can ask it too (`ai-assistant.ask`): Taktilo hands questions over.
 
 ## [1.0.0] – 2026-11-29 · Tonwerk 0.2.0
 

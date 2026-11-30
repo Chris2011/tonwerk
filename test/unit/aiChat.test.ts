@@ -57,6 +57,14 @@ function fakeActions() {
     },
     fingerprint: () => JSON.stringify(project),
     undo: async () => void (project.bpm = 120),
+    // the help knows about tuning only
+    help: (question, limit) =>
+      question.includes('tune')
+        ? [
+            { kind: 'faq' as const, id: 'tuner.how', title: 'How do I tune?', text: 'Open the tuner and play a string.' },
+            { kind: 'glossary' as const, id: 'cent', title: 'Cent', text: 'A hundredth of a semitone.' },
+          ].slice(0, limit)
+        : [],
   };
   return { actions, ran, project };
 }
@@ -194,6 +202,26 @@ describe('AI chat history and conversation', () => {
     expect(history.current().turns.at(-1)).toMatchObject({ status: 'stopped' });
     const second = JSON.parse((vi.mocked(fetch).mock.calls[0]![1] as RequestInit).body as string).messages;
     expect(second.map((m: { role: string }) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
+    history.dispose();
+  });
+
+  it('gives the model the help texts for the question and keeps them as the answer’s sources', async () => {
+    const history = createHistory(memoryStorage());
+    await history.loaded;
+    const conversation = createConversation(shallowRef(ollama), history, () => 'en', noActions);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => stream(lines({ message: { content: 'Open the tuner.' } }))),
+    );
+    await conversation.send('How do I tune my guitar?');
+    const messages = JSON.parse((vi.mocked(fetch).mock.calls[0]![1] as RequestInit).body as string).messages;
+    expect(messages.map((m: { role: string }) => m.role)).toEqual(['system', 'system', 'user']);
+    expect(messages[1].content).toContain('[1] How do I tune?: Open the tuner and play a string.');
+    expect(messages[1].content).toContain('[2] Cent: A hundredth of a semitone.');
+    expect(history.current().turns.at(-1)!.sources).toEqual([
+      { kind: 'faq', id: 'tuner.how', title: 'How do I tune?' },
+      { kind: 'glossary', id: 'cent', title: 'Cent' },
+    ]);
     history.dispose();
   });
 

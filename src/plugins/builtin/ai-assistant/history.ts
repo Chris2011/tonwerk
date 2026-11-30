@@ -20,6 +20,16 @@ export interface ChatTurn {
   /** After its commands changed the project: a fingerprint of the project then – undo is offered while it matches. */
   changed?: string;
   undone?: boolean;
+  /** The help texts the model was given with the question (shown as its sources). */
+  sources?: Source[];
+}
+
+/** A help text an answer is based on: FAQ entry, glossary term, guide, tour or command. */
+export interface Source {
+  kind: 'faq' | 'guide' | 'glossary' | 'tour' | 'command';
+  id: string;
+  /** Translated when asked. */
+  title: string;
 }
 
 /** A command the assistant asked to run (a tool call): proposed, then done, failed or declined. */

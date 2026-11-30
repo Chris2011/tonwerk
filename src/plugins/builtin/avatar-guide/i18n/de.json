@@ -31,7 +31,14 @@
       "hello": "Hallo, ich bin Taktilo! Was kann ich für dich tun?",
       "ask": "Frage stellen",
       "off": "Taktilo ausschalten",
-      "offToast": "Taktilo ist aus. In den Einstellungen schaltest du ihn wieder ein."
+      "offToast": "Taktilo ist aus. In den Einstellungen schaltest du ihn wieder ein.",
+      "error": "Das hat nicht geklappt. Tonwerk hat gesagt:",
+      "struggling": "Das hat mehrmals nicht geklappt. Soll ich dir zeigen, wie diese Seite geht?",
+      "tour": "Zeig mir diese Seite",
+      "faq": "Oft gefragt hier",
+      "openError": "Taktilo – etwas ist schiefgegangen; öffnen, um es zu sehen",
+      "question": "Frag mich etwas …",
+      "send": "Fragen"
     },
     "setting": {
       "show": "Taktilo in der Ecke zeigen",

@@ -6,6 +6,8 @@ import type { Project } from '@/project/types';
 import type { PluginStorage } from './pluginStorage';
 import { glossary, registerTerm, type GlossaryEntry } from '@/glossary/glossary';
 import { faq, registerFaq, type FaqEntry } from '@/help/faq';
+import { helpDocs } from '@/help/helpDocs';
+import { searchHelp, type HelpDoc } from '@/help/helpSearch';
 import { registerTour, type Tour } from '@/tours/tours';
 
 /** A guide (a how-to): a tour with a name and no page of its own. */
@@ -14,7 +16,7 @@ import { registerCornerItem, type CornerItem } from '@/shell/cornerItems';
 import { registerHeaderItem, type HeaderItem } from '@/shell/headerItems';
 import { registerHomeTile, type HomeTile } from '@/home/homeTiles';
 import { registerSettingsSection, type SettingsSection } from '@/settings/settingsSections';
-import { toast, type Toast } from '@/toast/toasts';
+import { toast, toastShown, type Toast } from '@/toast/toasts';
 import { i18n, tr } from '@/shared/i18n/i18n';
 import type { PluginManifest } from './host';
 import { getService, provideService, type ProvideOptions, type ServiceId, type ServiceMap } from './serviceRegistry';
@@ -67,6 +69,10 @@ export interface PluginContext {
     /** Opens a page; called during `activate` it waits until the app has opened its first page. */
     navigate(path: string): Promise<void>;
     toast(t: Omit<Toast, 'id'> & { timeoutMs?: number }): void;
+    /** Called for every toast shown, from any part of the app (e.g. errors, to explain them on request). */
+    onToast(listener: (toast: Toast) => void): Disposable;
+    /** The page that is open, reactive: its path and the plugin it belongs to (none for core pages). */
+    page(): { path: string; pluginId?: string };
   };
   glossary: {
     registerTerm(term: GlossaryEntry): Disposable;
@@ -83,6 +89,11 @@ export interface PluginContext {
      * never started by itself. It goes away with the plugin.
      */
     registerGuide(guide: Guide): Disposable;
+    /**
+     * The help's best answers to a question in plain words – FAQ, glossary, guides, tours, commands – translated, best
+     * first (the help search without AI; e.g. as sources for an AI answer).
+     */
+    search(question: string, limit?: number): HelpDoc[];
   };
   i18n: {
     /** Merges messages for one locale; keys should live below the plugin id. */
@@ -164,6 +175,11 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
         await deps.router.push(path);
       },
       toast,
+      onToast: (listener) => track(toastShown.on(listener)),
+      page: () => {
+        const { path, meta } = deps.router.currentRoute.value;
+        return { path, pluginId: meta.pluginId as string | undefined };
+      },
     },
     glossary: {
       registerTerm: (term) => track(registerTerm(term)),
@@ -173,6 +189,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
       registerFaq: (entry) => track(registerFaq({ ...entry, pluginId: manifest.id, pluginName: manifest.name })),
       faq: () => [...faq.values()],
       registerGuide: (guide) => track(registerTour(guide)),
+      search: (question, limit) => searchHelp(question, helpDocs(deps.commands), limit),
     },
     i18n: {
       registerMessages: (locale, messages) => i18n.global.mergeLocaleMessage(locale, messages),

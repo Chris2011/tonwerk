@@ -82,13 +82,14 @@ test('the chat streams an answer with its thoughts folded, keeps the chat and fi
   await expect(page.getByTestId('ai-answer')).toContainText('Thoughts');
   // the model is told who it is and answers in the app's language
   expect(asked[0]![0]).toMatchObject({ role: 'system', content: expect.stringContaining('Answer in English') });
-  expect(asked[0]![1]).toEqual({ role: 'user', content: 'Which chords fit in C major?' });
+  // the help's texts on the question may come in between, as more system messages
+  expect(asked[0]!.at(-1)).toEqual({ role: 'user', content: 'Which chords fit in C major?' });
 
   // the second question comes with the first and its answer
   await page.getByTestId('ai-input').fill('And in G?');
   await page.getByTestId('ai-input').press('Enter');
   await expect(page.getByTestId('ai-answer')).toHaveCount(2);
-  expect(asked[1]!.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
+  expect(asked[1]!.map((m) => m.role).filter((role) => role !== 'system')).toEqual(['user', 'assistant', 'user']);
 
   await page.getByTestId('ai-new-chat').click();
   await expect(page.getByTestId('ai-answer')).toHaveCount(0);
@@ -194,4 +195,31 @@ test('the model search finds a GGUF model on Hugging Face, downloads it with Oll
   await page.getByTestId('ai-search-use').click();
   await expect(page.getByTestId('ai-search')).toBeHidden();
   await expect(page.getByTestId('ai-chat')).toContainText('hf.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M');
+});
+
+test('Taktilo hands a question to the assistant, whose answer names its sources from the help', async ({ page }) => {
+  await fakeOllama(page, ['qwen3:8b']);
+  const asked: { role: string; content: string }[][] = [];
+  await page.route(`${OLLAMA}/api/chat`, async (route) => {
+    asked.push((route.request().postDataJSON() as { messages: { role: string; content: string }[] }).messages);
+    await route.fulfill({
+      contentType: 'application/x-ndjson',
+      body: JSON.stringify({ message: { content: 'Open the tuner.' }, done: true }),
+    });
+  });
+  await page.goto('/ai-assistant');
+  await page.getByTestId('ai-set-up').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-start').click();
+
+  await page.goto('/');
+  await page.getByTestId('taktilo-button').click();
+  await page.getByTestId('taktilo-question').fill('How do I tune my guitar?');
+  await page.getByTestId('taktilo-question').press('Enter');
+  await expect(page).toHaveURL(/\/ai-assistant$/);
+  await expect(page.getByTestId('ai-answer-text')).toHaveText('Open the tuner.');
+  await expect(page.getByTestId('ai-sources')).toContainText('FAQ');
+  expect(asked[0]![1]).toMatchObject({ role: 'system', content: expect.stringContaining("Tonwerk's help on this question") });
 });

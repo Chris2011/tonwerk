@@ -136,7 +136,8 @@
       "noChats": "No chats yet.",
       "noMatches": "No chat matches.",
       "clearHistory": "Delete all chats",
-      "confirmClear": "Delete all chats with the assistant? This cannot be undone."
+      "confirmClear": "Delete all chats with the assistant? This cannot be undone.",
+      "sources": "Sources from the help:"
     },
     "undoLabel": "Changes by the AI assistant",
     "actions": {
@@ -223,7 +224,8 @@
           "text": "Choose the server, test the connection, pick or install a model, done. Then ask it anything about music."
         }
       }
-    }
+    },
+    "ask": "Ask the AI assistant"
   },
   "errors": {
     "ai-assistant": {

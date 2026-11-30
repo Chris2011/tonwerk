@@ -46,6 +46,7 @@ function actionsOf(ctx: PluginContext): Actions {
     },
     fingerprint: () => fingerprint(JSON.stringify(ctx.project.get())),
     undo: async () => void (await ctx.commands.execute('edit.undo')),
+    help: (question, limit) => ctx.help.search(question, limit),
   };
 }
 
@@ -114,6 +115,20 @@ export const aiAssistantPlugin: Plugin = {
       title: 'ai-assistant.open',
       category: 'app',
       run: () => ctx.ui.navigate('/ai-assistant'),
+    });
+    // for others too (Taktilo): ask in the chat; the answer streams in there, with its sources and any changes to confirm
+    ctx.commands.register<{ question: string }, void>({
+      id: 'ai-assistant.ask',
+      title: 'ai-assistant.ask',
+      palette: false,
+      remote: false,
+      description: 'Asks the AI assistant a question in its chat.',
+      params: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'] },
+      when: () => config.value.configured && !conversation.busy.value,
+      run: async (p) => {
+        await ctx.ui.navigate('/ai-assistant');
+        void conversation.send(p.question);
+      },
     });
   },
   deactivate() {

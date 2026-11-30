@@ -21,6 +21,8 @@ export { levelGain } from '@/shared/loudness';
 export type { Result } from '@/shared/errors';
 export type { GlossaryEntry } from '@/glossary/glossary';
 export type { FaqEntry } from '@/help/faq';
+export type { HelpDoc } from '@/help/helpSearch';
+export type { Tour, TourStep } from '@/tours/tours';
 export type { CornerItem } from '@/shell/cornerItems';
 export type { HeaderItem } from '@/shell/headerItems';
 export type { HomeTile } from '@/home/homeTiles';

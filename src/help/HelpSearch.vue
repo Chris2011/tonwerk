@@ -3,11 +3,9 @@ import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useServices } from '@/app/services';
-import { glossary } from '@/glossary/glossary';
-import { tr } from '@/shared/i18n/i18n';
 import { TwBadge, TwButton, TwInput } from '@/shared/ui';
-import { findTour, tours as allTours } from '@/tours/tours';
-import { faq } from './faq';
+import { findTour } from '@/tours/tours';
+import { helpDocs } from './helpDocs';
 import { searchHelp, type HelpDoc } from './helpSearch';
 
 /**
@@ -21,23 +19,7 @@ const route = useRoute();
 const router = useRouter();
 
 const question = shallowRef('');
-/** Everything the help can answer with, in the current language – read at each question, as commands come and go. */
-const docs = (): HelpDoc[] => [
-  ...[...faq.values()].map((e) => ({ kind: 'faq' as const, id: e.id, title: tr(e.question), text: tr(e.answer) })),
-  ...[...glossary.values()].map((e) => ({ kind: 'glossary' as const, id: e.id, title: tr(e.title), text: tr(e.text) })),
-  ...allTours
-    .filter((tour) => tour.steps.length)
-    .map((tour) => ({
-      kind: tour.title ? ('guide' as const) : ('tour' as const),
-      id: tour.id,
-      title: tr(tour.title ?? tour.steps[0]!.title),
-      text: tour.steps.map((s) => tr(s.text)).join(' '),
-    })),
-  ...commands
-    .list()
-    .filter((c) => c.palette !== false && commands.isEnabled(c.id))
-    .map((c) => ({ kind: 'command' as const, id: c.id, title: tr(c.title), text: c.description ?? '' })),
-];
+const docs = () => helpDocs(commands);
 const answers = computed(() => searchHelp(question.value, docs()));
 const asked = computed(() => question.value.trim().length > 0);
 

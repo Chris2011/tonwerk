@@ -2,13 +2,15 @@ import type { Router } from 'vue-router';
 import { provideService } from '@/plugin-host/serviceRegistry';
 import type { useSettings } from '@/settings/settingsStore';
 import type { Disposable } from '@/shared/events';
-import { findTour, registerTour, TourRunner, toursFor, whenPresent, type Tour } from './tours';
+import { findTour, registerTour, TourRunner, tours, toursFor, whenPresent, type Tour } from './tours';
 
 /** Tours for plugins: `ctx.services.get('tours')`. A plugin's tours go away when the plugin is switched off. */
 export interface ToursService {
   register(tour: Tour): Disposable;
   /** Starts a tour now (e.g. from a help button), seen or not. */
   start(id: string): void;
+  /** The tours of a page and the guides that start on it (exact path), e.g. to offer them again. */
+  forPage(path: string): Tour[];
 }
 
 export type { Tour, TourStep } from './tours';
@@ -46,6 +48,7 @@ export function startTours(router: Router, settings: ReturnType<typeof useSettin
 
   const service: ToursService = {
     register: registerTour,
+    forPage: (path) => tours.filter((t) => t.route === path || (t.title && t.steps[0]?.route === path)),
     start: (id) => {
       const tour = findTour(id);
       if (tour) {

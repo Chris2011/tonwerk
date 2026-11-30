@@ -44,3 +44,31 @@ test('pro mode starts without Taktilo in the corner', async ({ page }) => {
   await page.getByRole('radio', { name: /Pro/ }).first().check();
   await expect(page.getByTestId('taktilo-corner')).toHaveCount(0);
 });
+
+test('after errors Taktilo looks thoughtful, explains them on request and offers the page’s guide', async ({ page }) => {
+  await page.goto('/library');
+  const button = page.getByTestId('taktilo-button');
+  await expect(button).toHaveAttribute('aria-label', 'Taktilo – open help');
+  const addUnknownFile = async () => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByTestId('library-add').click();
+    await (await chooser).setFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not a song') });
+  };
+  await addUnknownFile();
+  // he never opens by himself, he only looks thoughtful
+  await expect(button).toHaveAttribute('aria-label', /something went wrong/);
+  await expect(page.getByTestId('taktilo-bubble')).toHaveCount(0);
+
+  await button.click();
+  await expect(page.getByTestId('taktilo-error')).toContainText('notes.txt');
+  await expect(page.getByTestId('taktilo-faq').first()).toBeVisible();
+  await expect(button).toHaveAttribute('aria-label', "Close Taktilo's bubble");
+  await page.keyboard.press('Escape');
+  await expect(button).toHaveAttribute('aria-label', 'Taktilo – open help');
+
+  await addUnknownFile();
+  await button.click();
+  await expect(page.getByTestId('taktilo-bubble')).toContainText('several times');
+  await page.getByTestId('taktilo-tour').click();
+  await expect(page.getByTestId('tour')).toBeVisible();
+});

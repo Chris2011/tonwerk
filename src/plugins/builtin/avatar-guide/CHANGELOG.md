@@ -14,3 +14,8 @@ version, fixes and translations the patch version.
 - He sits in the bottom-right corner of every page (above the dock on phones): a click opens his speech bubble – ask a
   question (opens the help), meet him, or switch him off. On in simple mode, off in pro mode, until you choose in the
   settings; switched off, three.js is not even loaded. While Tonwerk plays or listens he stands still.
+- He knows the open page: his bubble offers its guide ("Show me this page") and up to three questions from its FAQ.
+- After an error he looks thoughtful but stays quiet; a click shows what went wrong (for two minutes). After two errors
+  on the same page he offers the page's guide first.
+- With the AI assistant set up, his bubble has a question field: he hands the question to the assistant, which answers
+  in its chat from Tonwerk's help (sources shown) and asks before it changes anything (one undo step).

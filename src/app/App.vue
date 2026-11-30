@@ -9,8 +9,13 @@ import ToastHost from '@/toast/ToastHost.vue';
 import TourOverlay from '@/tours/TourOverlay.vue';
 import UpdateBanner from '@/pwa/UpdateBanner.vue';
 import { TwButton } from '@/shared/ui';
+import { cornerItems } from '@/shell/cornerItems';
+import { computed } from 'vue';
 
 const { t } = useI18n();
+// With something in the corner the page ends higher, so its last controls can always be scrolled out from under it.
+const BOTTOM = { true: 'pb-52 sm:pb-36', false: 'pb-24 sm:pb-16' } as const;
+const bottom = computed(() => BOTTOM[`${cornerItems.length > 0}`]);
 </script>
 
 <template>
@@ -19,7 +24,7 @@ const { t } = useI18n();
   </TwButton>
   <div class="flex min-h-dvh flex-col">
     <AppHeader />
-    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 sm:pb-16">
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 sm:px-6" :class="bottom">
       <RouterView />
     </main>
     <MobileDock />

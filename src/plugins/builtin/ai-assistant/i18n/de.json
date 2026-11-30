@@ -136,7 +136,8 @@
       "noChats": "Noch keine Chats.",
       "noMatches": "Kein Chat passt.",
       "clearHistory": "Alle Chats löschen",
-      "confirmClear": "Alle Chats mit dem Assistenten löschen? Das lässt sich nicht rückgängig machen."
+      "confirmClear": "Alle Chats mit dem Assistenten löschen? Das lässt sich nicht rückgängig machen.",
+      "sources": "Quellen aus der Hilfe:"
     },
     "undoLabel": "Änderungen vom KI-Assistenten",
     "actions": {
@@ -223,7 +224,8 @@
           "text": "Server wählen, Verbindung testen, Modell wählen oder installieren, fertig. Dann frag ihn alles über Musik."
         }
       }
-    }
+    },
+    "ask": "Den KI-Assistenten fragen"
   },
   "errors": {
     "ai-assistant": {

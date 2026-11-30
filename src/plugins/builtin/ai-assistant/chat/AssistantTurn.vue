@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import type { Conversation } from '../conversation';
 import type { ChatTurn } from '../history';
 import ActionList from './ActionList.vue';
+import AnswerSources from './AnswerSources.vue';
 import { clock, elapsed } from './time';
 
 /** An answer: time, model and duration, the thoughts folded, the text, the commands it asked for, and how it ended. */
@@ -27,6 +28,7 @@ const WORKING = { true: 'ai-assistant.chat.writing', false: 'ai-assistant.chat.t
     </details>
     <p v-if="turn.text" class="break-words whitespace-pre-wrap" data-testid="ai-answer-text">{{ turn.text }}</p>
     <ActionList v-if="turn.actions?.length" :turn="turn" :conversation="conversation" />
+    <AnswerSources v-if="turn.sources?.length && turn.status !== 'streaming'" :sources="turn.sources" />
     <p v-if="working" class="mt-1 text-sm opacity-70" role="status">
       <span class="animate-pulse">●●●</span> {{ t(WORKING[`${!!turn.text}`]) }}
     </p>

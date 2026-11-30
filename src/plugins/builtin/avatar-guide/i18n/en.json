@@ -31,7 +31,14 @@
       "hello": "Hi, I'm Taktilo! What can I do for you?",
       "ask": "Ask a question",
       "off": "Switch Taktilo off",
-      "offToast": "Taktilo is off. Switch him back on in the settings."
+      "offToast": "Taktilo is off. Switch him back on in the settings.",
+      "error": "That didn't work. Here is what Tonwerk said:",
+      "struggling": "That didn't work several times. Shall I show you how this page works?",
+      "tour": "Show me this page",
+      "faq": "Often asked here",
+      "openError": "Taktilo – something went wrong; open to see what",
+      "question": "Ask me anything …",
+      "send": "Ask"
     },
     "setting": {
       "show": "Show Taktilo in the corner",

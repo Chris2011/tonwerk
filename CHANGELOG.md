@@ -53,10 +53,14 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 - **Taktilo**, Tonwerk's guide – an eighth note come alive, in 3D, in six poses. He sits in the bottom-right corner;
   a click opens his speech bubble and from there the help. On in simple mode, off in pro mode; switch him on or off in
-  the settings. He stands still while Tonwerk plays or listens. Soon he will answer questions himself and show you
-  around. _(Taktilo 1.0.0)_
+  the settings. He stands still while Tonwerk plays or listens. He knows the page you are on – its guide and its
+  common questions – and after an error he looks thoughtful: click him and he shows what went wrong; after several
+  errors on a page he offers its guide first. He never opens by himself. With the AI assistant set up, ask him
+  anything: the assistant answers from Tonwerk's help and names its sources. _(Taktilo 1.0.0, AI assistant 1.1.0)_
 - Plugin API: `ctx.ui.registerCornerItem` puts something small into the bottom-right corner of every page (above the
-  dock on phones); the input service tells whether someone listens (`input.open`).
+  dock on phones); the input service tells whether someone listens (`input.open`); `ctx.ui.page()` (the open page and
+  its plugin), `ctx.ui.onToast` (every toast shown), `tours.forPage` (a page's tour and the guides that start there),
+  `ctx.help.search` (the help search without AI).
 - **Guides** in the help (?): step by step, pointing at the controls on their pages – add a song and play it, find
   the tempo of a song, set a daily goal, set up the AI assistant. The help search finds them too. _(Song library
   1.2.0, Metronome 1.0.2, My progress 1.0.2, AI assistant 1.1.0)_

@@ -1,5 +1,6 @@
 import { useTimeoutFn } from '@vueuse/core';
 import { reactive } from 'vue';
+import { Emitter } from '@/shared/events';
 
 export type ToastKind = 'info' | 'success' | 'error';
 
@@ -12,6 +13,8 @@ export interface Toast {
 }
 
 export const toasts = reactive<Toast[]>([]);
+/** Every toast as it is shown, e.g. for a guide that explains errors on request. */
+export const toastShown = new Emitter<Toast>();
 let toastId = 0;
 
 /** At most this many toasts at once; a new one pushes out the oldest. */
@@ -20,6 +23,7 @@ export const MAX_TOASTS = 3;
 export function toast(t: Omit<Toast, 'id'> & { timeoutMs?: number }): void {
   const entry: Toast = { id: ++toastId, kind: t.kind, text: t.text, params: t.params };
   toasts.push(entry);
+  toastShown.emit(entry);
   if (toasts.length > MAX_TOASTS) {
     toasts.splice(0, toasts.length - MAX_TOASTS);
   }
