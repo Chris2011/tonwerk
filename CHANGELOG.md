@@ -28,19 +28,20 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | 1.0.1 |
+| [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
+| [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
+| [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** |
+| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | **1.0.2** |
 | [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | 1.0.0 |
+| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** |
-| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | 1.0.1 |
-| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | 1.0.1 |
+| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** |
+| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** |
+| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** |
-| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | 1.0.0 |
+| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [AI assistant](src/plugins/builtin/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** |
 | [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** | **1.1.0** |
 | [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** | 1.0.0 | 1.0.0 |
@@ -49,6 +50,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **FAQ:** short answers to what people often ask – offline use, where your songs are kept, the tuner, slow
+  practice, the AI assistant … – searchable, in the help (?). _(FAQ 1.0.0; answers from Tuner 1.0.1, Metronome 1.0.2,
+  Fretboard 1.0.1, Learn an instrument 1.0.1, My progress 1.0.2, Getting started 1.0.1, Languages 1.0.2, Glossary
+  1.0.1 and more)_
 - **Chat with the AI assistant** about music: answers stream in, earlier chats are kept and searchable. It can also
   do things in Tonwerk – set the metronome, rename the project … –, but only after you said yes, and one click
   undoes it. More models are found on Hugging Face and downloaded with one click. _(AI assistant 1.1.0, Song library

@@ -31,6 +31,12 @@
         "title": "Tempo antippen",
         "text": "Tipp mindestens viermal im Takt eines Songs auf den Knopf: Das Metronom übernimmt sein Tempo."
       }
+    },
+    "faq": {
+      "tempo": {
+        "question": "Wie finde ich das Tempo eines Songs?",
+        "answer": "Tippe im Takt des Songs mindestens viermal auf den Tap-Knopf – das Metronom übernimmt das Tempo."
+      }
     }
   },
   "errors": {

@@ -20,6 +20,7 @@ export { toBase64 } from '@/shared/base64';
 export { levelGain } from '@/shared/loudness';
 export type { Result } from '@/shared/errors';
 export type { GlossaryEntry } from '@/glossary/glossary';
+export type { FaqEntry } from '@/help/faq';
 export type { HeaderItem } from '@/shell/headerItems';
 export type { HomeTile } from '@/home/homeTiles';
 export type { SettingsSection } from '@/settings/settingsSections';

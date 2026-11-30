@@ -196,6 +196,20 @@
       "download": "Herunterladen",
       "downloadTitle": "Mit Ollama herunterladen ({size})",
       "privacy": "Nur die Suche geht ins Internet. Heruntergeladene Modelle laufen komplett auf deinem Computer."
+    },
+    "faq": {
+      "local": {
+        "question": "Schickt der KI-Assistent meine Daten ins Internet?",
+        "answer": "Nein. Er spricht mit einem KI-Server auf deinem eigenen Computer (Ollama, LM Studio …). Nur die Modellsuche fragt bei Hugging Face, und Modelle werden von dort geladen."
+      },
+      "slow": {
+        "question": "Warum dauern die Antworten so lange?",
+        "answer": "Das Modell läuft auf deinem Computer. Ohne Grafikkarte antworten kleine Modelle (bis etwa 4 Milliarden Parameter, z. B. Qwen2.5 3B) viel schneller – „Modelle suchen“ mit „nur kleine“ zeigt sie."
+      },
+      "actions": {
+        "question": "Kann der Assistent etwas in Tonwerk ändern?",
+        "answer": "Ja, mit Tonwerks Befehlen – aber erst, wenn du „Ausführen“ geklickt hast. Alle Änderungen einer Antwort sind ein Rückgängig-Schritt; „Rückgängig“ im Chat nimmt sie zurück."
+      }
     }
   },
   "errors": {

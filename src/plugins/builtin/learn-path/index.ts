@@ -22,7 +22,7 @@ export const learnPathPlugin: Plugin = {
     id: 'learn-path',
     name: 'learn-path.name',
     description: 'learn-path.description',
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     // `play-note` listens through the microphone or a MIDI keyboard.
@@ -31,6 +31,9 @@ export const learnPathPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['how', 'input']) {
+      ctx.help.registerFaq({ id: `learn-path.${id}`, question: `learn-path.faq.${id}.question`, answer: `learn-path.faq.${id}.answer` });
+    }
     for (const term of ['path', 'waitMode', 'streak', 'xp', 'interval', 'scale', 'seventhChord', 'progression', 'sightReading']) {
       ctx.glossary.registerTerm({ id: `learn-${term}`, title: `learn-path.terms.${term}.title`, text: `learn-path.terms.${term}.text` });
     }

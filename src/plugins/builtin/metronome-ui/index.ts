@@ -14,13 +14,20 @@ export const metronomePlugin: Plugin = {
     id: 'metronome-ui',
     name: 'metronome-ui.name',
     description: 'metronome-ui.description',
-    version: '1.0.1',
+    version: '1.0.2',
     apiVersion: API_VERSION,
     builtin: true,
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['tempo']) {
+      ctx.help.registerFaq({
+        id: `metronome-ui.${id}`,
+        question: `metronome-ui.faq.${id}.question`,
+        answer: `metronome-ui.faq.${id}.answer`,
+      });
+    }
     const controller = createMetronomeController(ctx);
     metronome = controller;
     ctx.ui.registerRoute({

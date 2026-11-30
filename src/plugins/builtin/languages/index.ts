@@ -32,13 +32,16 @@ export const languagesPlugin: Plugin = {
     id: 'languages',
     name: 'languages.name',
     description: 'languages.description',
-    version: '1.0.1',
+    version: '1.0.2',
     apiVersion: API_VERSION,
     builtin: true,
   },
   async activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['change']) {
+      ctx.help.registerFaq({ id: `languages.${id}`, question: `languages.faq.${id}.question`, answer: `languages.faq.${id}.answer` });
+    }
 
     const apply = async (locale: string) => {
       if (!LANGUAGES.some((l) => l.code === locale)) {

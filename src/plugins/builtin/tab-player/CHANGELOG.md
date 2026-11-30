@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Answers in the FAQ (practising slowly, no sound).
 - The command `tab-player.state` – what the player is doing (song, playing, bar and second, speed, loop, count-in,
   metronome, tracks), for the remote API (`GET /api/player`) and the AI assistant.
 - The command `tab-player.screenshot` – a PNG of the sheet as it looks (with the music font), for the remote API

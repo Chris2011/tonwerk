@@ -171,6 +171,12 @@
         "open": "o = Saite leer anschlagen",
         "muted": "× = diese Saite nicht anschlagen"
       }
+    },
+    "faq": {
+      "again": {
+        "question": "Wie starte ich den Einstiegs-Assistenten noch einmal?",
+        "answer": "Öffne die Hilfe (? oben rechts) und wähle dort den Assistenten – oder such ihn in der Befehlsliste (Strg+K)."
+      }
     }
   }
 }

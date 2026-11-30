@@ -1,0 +1,42 @@
+{
+  "faq": {
+    "name": "FAQ",
+    "description": "Häufige Fragen zu Tonwerk und jedem Plugin, durchsuchbar.",
+    "open": "FAQ öffnen",
+    "page": {
+      "title": "Häufige Fragen",
+      "subtitle": "Kurze Antworten zu Tonwerk und seinen Teilen – such oder öffne eine Frage.",
+      "search": "Fragen durchsuchen",
+      "empty": "Keine Frage passt. Versuch ein anderes Wort – oder schau ins Glossar.",
+      "general": "Allgemein"
+    },
+    "terms": {
+      "faq": {
+        "title": "FAQ",
+        "text": "Häufig gestellte Fragen: kurze Antworten auf das, was viele wissen wollen. Tonwerks FAQ steht in der Hilfe (?)."
+      }
+    },
+    "questions": {
+      "offline": {
+        "question": "Funktioniert Tonwerk ohne Internet?",
+        "answer": "Ja. Öffne es einmal mit Internet (oder installiere es als App) – danach läuft es offline. Nur die Modellsuche des KI-Assistenten braucht Internet."
+      },
+      "data": {
+        "question": "Wo liegen meine Songs und Einstellungen?",
+        "answer": "Alles bleibt in diesem Browser auf diesem Gerät: Songs, Fortschritt, Einstellungen und Chats. Es gibt kein Konto, nichts wird hochgeladen. Löschst du die Website-Daten im Browser, sind sie weg."
+      },
+      "install": {
+        "question": "Wie installiere ich Tonwerk als App?",
+        "answer": "Chrome oder Edge: „Tonwerk installieren“ in der Adressleiste oder im Menü. iPad: in Safari Teilen → „Zum Home-Bildschirm“. Tonwerk hat dann ein eigenes Symbol und Fenster; eine neue Version fragt, bevor sie lädt."
+      },
+      "mode": {
+        "question": "Was ist der Unterschied zwischen Einfach und Profi?",
+        "answer": "Einfach zeigt, was du zum Start brauchst, und erklärt jedes Musikwort. Profi bringt mehr Werkzeuge und Einstellungen – eigene Stimmungen, Noten, Übungswerkzeuge und mehr. Umschalten jederzeit oben rechts."
+      },
+      "plugins": {
+        "question": "Kann ich Funktionen ausschalten?",
+        "answer": "Ja: auf der Seite Plugins, einzeln oder ein ganzes Instrumentenpaket auf einmal. Ein ausgeschaltetes Plugin verschwindet von Startseite und Menüs; deine Daten bleiben."
+      }
+    }
+  }
+}

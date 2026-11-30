@@ -196,6 +196,20 @@
       "download": "Download",
       "downloadTitle": "Download with Ollama ({size})",
       "privacy": "Only the search goes to the internet. Downloaded models run entirely on your computer."
+    },
+    "faq": {
+      "local": {
+        "question": "Does the AI assistant send my data to the internet?",
+        "answer": "No. It talks to an AI server on your own computer (Ollama, LM Studio …). Only the model search asks Hugging Face, and models are downloaded from there."
+      },
+      "slow": {
+        "question": "Why are the answers so slow?",
+        "answer": "The model runs on your computer. Without a graphics card, small models (up to about 4 billion parameters, e.g. Qwen2.5 3B) answer much faster – “Find models” with “small only” shows them."
+      },
+      "actions": {
+        "question": "Can the assistant change things in Tonwerk?",
+        "answer": "Yes, with Tonwerk's commands – but only after you clicked “Run”. All changes of one answer are one undo step; “Undo” in the chat takes them back."
+      }
     }
   },
   "errors": {

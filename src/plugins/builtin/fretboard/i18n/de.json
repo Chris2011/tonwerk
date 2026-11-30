@@ -8,6 +8,12 @@
     "term": {
       "title": "Griffbrett",
       "text": "Die Vorderseite des Gitarrenhalses mit den Bünden. Drückst du eine Saite hinter einem Bund herunter, klingt sie höher."
+    },
+    "faq": {
+      "left": {
+        "question": "Gibt es das Griffbrett für Linkshänder?",
+        "answer": "Ja: antworte im Einstiegs-Assistenten mit „links“ – dann wird das Griffbrett gespiegelt."
+      }
     }
   }
 }

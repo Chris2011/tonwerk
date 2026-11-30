@@ -27,7 +27,13 @@
     "xp": "{xp} points",
     "paths": "Learning paths",
     "noPaths": "No learning paths yet – they come with the instrument packages.",
-    "units": "{done} of {units} units"
+    "units": "{done} of {units} units",
+    "faq": {
+      "goal": {
+        "question": "How do I change my daily goal?",
+        "answer": "On the My progress page: choose 5, 10, 15 or 20 minutes a day."
+      }
+    }
   },
   "errors": {
     "progress": {

@@ -164,6 +164,16 @@
       "same": "Same level – one more round.",
       "next": "Next unit",
       "score": "{right} of {total} right at the first try"
+    },
+    "faq": {
+      "how": {
+        "question": "How do the lessons work?",
+        "answer": "Short units of a few minutes: read, hear and play notes, rhythm and chords. Points and a daily streak keep you going; with 90 % right you move up a level, and weak spots come back."
+      },
+      "input": {
+        "question": "How do I play the notes in a lesson?",
+        "answer": "On the screen keyboard, on a MIDI keyboard, or on your instrument into the microphone."
+      }
     }
   }
 }

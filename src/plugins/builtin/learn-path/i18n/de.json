@@ -164,6 +164,16 @@
       "same": "Gleiche Stufe – noch eine Runde.",
       "next": "Nächste Einheit",
       "score": "{right} von {total} beim ersten Versuch richtig"
+    },
+    "faq": {
+      "how": {
+        "question": "Wie funktionieren die Lektionen?",
+        "answer": "Kurze Einheiten von wenigen Minuten: Noten lesen, hören und spielen, Rhythmus und Akkorde. Punkte und eine Tagesserie halten dich dran; mit 90 % richtig geht es eine Stufe hoch, und Schwächen kommen wieder."
+      },
+      "input": {
+        "question": "Wie spiele ich die Noten in einer Lektion?",
+        "answer": "Auf der Bildschirmtastatur, mit einem MIDI-Keyboard oder auf deinem Instrument ins Mikrofon."
+      }
     }
   }
 }

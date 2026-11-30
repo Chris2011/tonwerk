@@ -122,6 +122,12 @@
         "title": "PWA (installierbare Web-App)",
         "text": "Eine Website, die du wie eine App installieren kannst: eigenes Symbol auf dem Startbildschirm, keine Browserleiste, und sie läuft auch ohne Internet. Tonwerk ist eine."
       }
+    },
+    "faq": {
+      "dotted": {
+        "question": "Was bedeuten die gepunktet unterstrichenen Wörter?",
+        "answer": "Sie stehen im Glossar: tippe eins an für eine einfache Erklärung. Die Glossar-Seite listet alle Wörter."
+      }
     }
   }
 }

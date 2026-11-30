@@ -49,7 +49,17 @@
       "other": "Other"
     },
     "list": "List songs",
-    "file": "Song file"
+    "file": "Song file",
+    "faq": {
+      "formats": {
+        "question": "Which files can I open?",
+        "answer": "Guitar Pro (3–7, GPX), MusicXML (.musicxml, .xml, .mxl), alphaTex and MIDI. Drop them on the library or use the button to add songs."
+      },
+      "where": {
+        "question": "Where do I get songs?",
+        "answer": "Tonwerk opens the files you have – your own, or freely licensed ones. It does not download songs from other websites."
+      }
+    }
   },
   "errors": {
     "library": {

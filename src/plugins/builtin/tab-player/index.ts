@@ -27,6 +27,9 @@ export const tabPlayerPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['slow', 'noSound']) {
+      ctx.help.registerFaq({ id: `tab-player.${id}`, question: `tab-player.faq.${id}.question`, answer: `tab-player.faq.${id}.answer` });
+    }
     for (const term of ['notation', 'staff', 'loop', 'countIn', 'solo', 'sharp']) {
       ctx.glossary.registerTerm({ id: term, title: `tab-player.terms.${term}.title`, text: `tab-player.terms.${term}.text` });
     }

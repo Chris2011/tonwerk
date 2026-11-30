@@ -3,6 +3,12 @@
 The plugin `metronome-ui`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.0.2] – Unreleased
+
+### Added
+
+- Answers in the FAQ (finding the tempo of a song).
+
 ## [1.0.1] – 2026-11-29 · Tonwerk 0.2.0
 
 ### Changed

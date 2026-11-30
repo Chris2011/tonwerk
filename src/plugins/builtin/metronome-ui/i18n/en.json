@@ -31,6 +31,12 @@
         "title": "Tap tempo",
         "text": "Tap the button in time with a song, four times or more: the metronome takes over its tempo."
       }
+    },
+    "faq": {
+      "tempo": {
+        "question": "How do I find the tempo of a song?",
+        "answer": "Tap the tap button in time with the song, four times or more – the metronome takes over its tempo."
+      }
     }
   },
   "errors": {

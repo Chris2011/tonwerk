@@ -68,6 +68,13 @@ export const aiAssistantPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['local', 'slow', 'actions']) {
+      ctx.help.registerFaq({
+        id: `ai-assistant.${id}`,
+        question: `ai-assistant.faq.${id}.question`,
+        answer: `ai-assistant.faq.${id}.answer`,
+      });
+    }
     for (const term of ['aiModel', 'quantization', 'gguf']) {
       ctx.glossary.registerTerm({ id: term, title: `ai-assistant.terms.${term}.title`, text: `ai-assistant.terms.${term}.text` });
     }

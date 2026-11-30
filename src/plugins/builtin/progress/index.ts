@@ -13,7 +13,7 @@ export const progressPlugin: Plugin = {
     id: 'progress',
     name: 'progress.name',
     description: 'progress.description',
-    version: '1.0.1',
+    version: '1.0.2',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['learn-path'],
@@ -21,6 +21,9 @@ export const progressPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['goal']) {
+      ctx.help.registerFaq({ id: `progress.${id}`, question: `progress.faq.${id}.question`, answer: `progress.faq.${id}.answer` });
+    }
     const goal = persisted<Goal>(ctx.storage, 'goal', DEFAULT_GOAL, (g) => (GOALS.includes(g) ? g : DEFAULT_GOAL));
     ctx.commands.register({
       id: 'progress.setGoal',

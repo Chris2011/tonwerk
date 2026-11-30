@@ -156,6 +156,16 @@
         "title": "More options",
         "text": "The gear holds the view options – pro mode adds more."
       }
+    },
+    "faq": {
+      "mic": {
+        "question": "The tuner does not react – what can I do?",
+        "answer": "Allow the microphone when the browser asks (or in the site settings of the browser). Play one string at a time, close to the microphone, and let it ring. With an audio interface, choose it as the input in pro mode."
+      },
+      "otherTuning": {
+        "question": "How do I tune to Drop D or another tuning?",
+        "answer": "Choose the instrument and the tuning above the headstock. In pro mode you can also make your own tuning and change the concert pitch (A4)."
+      }
     }
   }
 }

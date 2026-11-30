@@ -49,7 +49,17 @@
       "other": "Sonstige"
     },
     "list": "Songs auflisten",
-    "file": "Song-Datei"
+    "file": "Song-Datei",
+    "faq": {
+      "formats": {
+        "question": "Welche Dateien kann ich öffnen?",
+        "answer": "Guitar Pro (3–7, GPX), MusicXML (.musicxml, .xml, .mxl), alphaTex und MIDI. Zieh sie auf die Bibliothek oder nimm den Knopf zum Hinzufügen."
+      },
+      "where": {
+        "question": "Woher bekomme ich Songs?",
+        "answer": "Tonwerk öffnet die Dateien, die du hast – eigene oder frei lizenzierte. Es lädt keine Songs von anderen Websites."
+      }
+    }
   },
   "errors": {
     "library": {

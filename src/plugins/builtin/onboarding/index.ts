@@ -27,7 +27,7 @@ export const onboardingPlugin: Plugin = {
     id: 'onboarding',
     name: 'onboarding.name',
     description: 'onboarding.description',
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     // Level test and latency measurement.
@@ -36,6 +36,9 @@ export const onboardingPlugin: Plugin = {
   async activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['again']) {
+      ctx.help.registerFaq({ id: `onboarding.${id}`, question: `onboarding.faq.${id}.question`, answer: `onboarding.faq.${id}.answer` });
+    }
     const onboarding = createOnboarding(ctx, await loadProgress(ctx));
     ctx.services.provide('onboarding', { hand: () => onboarding.answers.value.hand });
     ctx.ui.registerRoute({ path: '/onboarding', component: () => import('./OnboardingView.vue'), props: { onboarding } });

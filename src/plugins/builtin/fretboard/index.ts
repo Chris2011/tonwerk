@@ -12,7 +12,7 @@ export const fretboardPlugin: Plugin = {
     id: 'fretboard',
     name: 'fretboard.name',
     description: 'fretboard.description',
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',
@@ -21,6 +21,9 @@ export const fretboardPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['left']) {
+      ctx.help.registerFaq({ id: `fretboard.${id}`, question: `fretboard.faq.${id}.question`, answer: `fretboard.faq.${id}.answer` });
+    }
     ctx.glossary.registerTerm({ id: 'fretboard', title: 'fretboard.term.title', text: 'fretboard.term.text' });
     /** The onboarding plugin may be switched off; then the neck is drawn right-handed. */
     const leftHanded = () => {

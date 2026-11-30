@@ -76,7 +76,17 @@
       }
     },
     "state": "Player state",
-    "screenshot": "Picture of the sheet"
+    "screenshot": "Picture of the sheet",
+    "faq": {
+      "slow": {
+        "question": "How do I practise a hard part slowly?",
+        "answer": "In pro mode: set the speed (25–150 %, the pitch stays), drag across the bars – or tap the first and the last bar – to loop them, and switch on the count-in or “+5 % each pass”."
+      },
+      "noSound": {
+        "question": "I hear no sound.",
+        "answer": "Check the volume of the device and that the track is not muted. On an iPhone or iPad the silent switch mutes sound from web pages. The first play loads the sounds, which can take a moment."
+      }
+    }
   },
   "errors": {
     "tab-player": {

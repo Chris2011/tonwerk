@@ -27,7 +27,13 @@
     "xp": "{xp} Punkte",
     "paths": "Lernpfade",
     "noPaths": "Noch keine Lernpfade – sie kommen mit den Instrumenten-Paketen.",
-    "units": "{done} von {units} Einheiten"
+    "units": "{done} von {units} Einheiten",
+    "faq": {
+      "goal": {
+        "question": "Wie ändere ich mein Tagesziel?",
+        "answer": "Auf der Seite Mein Fortschritt: wähle 5, 10, 15 oder 20 Minuten am Tag."
+      }
+    }
   },
   "errors": {
     "progress": {

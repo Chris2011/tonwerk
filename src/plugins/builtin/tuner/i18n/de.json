@@ -156,6 +156,16 @@
         "title": "Mehr Einstellungen",
         "text": "Hinter dem Zahnrad liegen die Ansichts-Optionen – im Profi-Modus noch mehr."
       }
+    },
+    "faq": {
+      "mic": {
+        "question": "Das Stimmgerät reagiert nicht – was tun?",
+        "answer": "Erlaube das Mikrofon, wenn der Browser fragt (oder in den Website-Einstellungen des Browsers). Spiel eine Saite nach der anderen nah am Mikrofon und lass sie klingen. Mit einem Audio-Interface wähle es im Profi-Modus als Eingang."
+      },
+      "otherTuning": {
+        "question": "Wie stimme ich auf Drop D oder eine andere Stimmung?",
+        "answer": "Wähle Instrument und Stimmung über der Kopfplatte. Im Profi-Modus kannst du auch eine eigene Stimmung anlegen und den Kammerton (A4) ändern."
+      }
     }
   }
 }

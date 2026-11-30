@@ -14,7 +14,7 @@ export const tunerPlugin: Plugin = {
     id: 'tuner',
     name: 'tuner.name',
     description: 'tuner.description',
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',
@@ -23,6 +23,9 @@ export const tunerPlugin: Plugin = {
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['mic', 'otherTuning']) {
+      ctx.help.registerFaq({ id: `tuner.${id}`, question: `tuner.faq.${id}.question`, answer: `tuner.faq.${id}.answer` });
+    }
     ctx.glossary.registerTerm({ id: 'cent', title: 'tuner.terms.cent.title', text: 'tuner.terms.cent.text' });
     ctx.glossary.registerTerm({ id: 'concert-pitch', title: 'tuner.terms.concertPitch.title', text: 'tuner.terms.concertPitch.text' });
     ctx.glossary.registerTerm({ id: 'strobe', title: 'tuner.terms.strobe.title', text: 'tuner.terms.strobe.text' });

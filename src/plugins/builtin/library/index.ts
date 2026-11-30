@@ -22,6 +22,9 @@ export const libraryPlugin: Plugin = {
   async activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['formats', 'where']) {
+      ctx.help.registerFaq({ id: `library.${id}`, question: `library.faq.${id}.question`, answer: `library.faq.${id}.answer` });
+    }
     const library = createSongLibrary(ctx.storage, ctx.services.get('formats'));
     await library.load();
 

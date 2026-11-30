@@ -171,6 +171,12 @@
         "open": "o = play the string open",
         "muted": "× = do not play this string"
       }
+    },
+    "faq": {
+      "again": {
+        "question": "How do I run the getting-started assistant again?",
+        "answer": "Open the help (? at the top right) and choose the assistant there – or find it in the command list (Ctrl+K)."
+      }
     }
   }
 }

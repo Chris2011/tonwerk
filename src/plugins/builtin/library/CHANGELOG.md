@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Answers in the FAQ (which files open, where to get songs).
 - The command `library.file` – a song's stored file (Base64 with name and type), for the remote API's download.
 - `library.list` and `library.file` are marked as only reading, so programs and the AI assistant run them without
   asking.

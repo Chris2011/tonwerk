@@ -76,7 +76,17 @@
       }
     },
     "state": "Player-Zustand",
-    "screenshot": "Bild des Notenblatts"
+    "screenshot": "Bild des Notenblatts",
+    "faq": {
+      "slow": {
+        "question": "Wie übe ich eine schwere Stelle langsam?",
+        "answer": "Im Profi-Modus: Tempo einstellen (25–150 %, die Tonhöhe bleibt), über die Takte ziehen – oder ersten und letzten Takt antippen – für eine Schleife, und Einzähler oder „+5 % pro Durchgang“ einschalten."
+      },
+      "noSound": {
+        "question": "Ich höre nichts.",
+        "answer": "Prüfe die Lautstärke des Geräts und ob die Spur stummgeschaltet ist. Auf iPhone oder iPad schaltet der Stummschalter Ton von Webseiten aus. Beim ersten Abspielen laden die Klänge, das kann einen Moment dauern."
+      }
+    }
   },
   "errors": {
     "tab-player": {

@@ -8,6 +8,12 @@
     "term": {
       "title": "Fretboard",
       "text": "The front of the guitar neck with the frets. Pressing a string down behind a fret makes it sound higher."
+    },
+    "faq": {
+      "left": {
+        "question": "Can the fretboard be shown for left-handed players?",
+        "answer": "Yes: answer “left-handed” in the getting-started assistant – the neck is then mirrored."
+      }
     }
   }
 }

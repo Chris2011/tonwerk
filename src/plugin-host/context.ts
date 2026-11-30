@@ -5,6 +5,7 @@ import { toDisposable, type Disposable } from '@/shared/events';
 import type { Project } from '@/project/types';
 import type { PluginStorage } from './pluginStorage';
 import { glossary, registerTerm, type GlossaryEntry } from '@/glossary/glossary';
+import { faq, registerFaq, type FaqEntry } from '@/help/faq';
 import { registerHeaderItem, type HeaderItem } from '@/shell/headerItems';
 import { registerHomeTile, type HomeTile } from '@/home/homeTiles';
 import { registerSettingsSection, type SettingsSection } from '@/settings/settingsSections';
@@ -64,6 +65,12 @@ export interface PluginContext {
     registerTerm(term: GlossaryEntry): Disposable;
     /** All terms from all plugins, reactive (use it inside `computed`). */
     all(): GlossaryEntry[];
+  };
+  help: {
+    /** Adds a question and its answer to the FAQ; it goes away with the plugin. Keys below the plugin id. */
+    registerFaq(entry: Omit<FaqEntry, 'pluginId' | 'pluginName'>): Disposable;
+    /** All FAQ entries from all plugins, reactive (use it inside `computed`). */
+    faq(): FaqEntry[];
   };
   i18n: {
     /** Merges messages for one locale; keys should live below the plugin id. */
@@ -148,6 +155,10 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
     glossary: {
       registerTerm: (term) => track(registerTerm(term)),
       all: () => [...glossary.values()],
+    },
+    help: {
+      registerFaq: (entry) => track(registerFaq({ ...entry, pluginId: manifest.id, pluginName: manifest.name })),
+      faq: () => [...faq.values()],
     },
     i18n: {
       registerMessages: (locale, messages) => i18n.global.mergeLocaleMessage(locale, messages),

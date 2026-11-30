@@ -1,0 +1,12 @@
+# Changelog – FAQ
+
+The plugin `faq`. Its version goes up only when the plugin itself changes: new features raise the minor version,
+fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- A page with frequently asked questions about Tonwerk and every plugin, grouped by plugin and searchable; an answer
+  opens on a click, a link with `#<id>` opens its question. In the help (?) and the command list.
+- Plugins add their questions with `ctx.help.registerFaq`, translated like the rest of the plugin.

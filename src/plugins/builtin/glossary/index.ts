@@ -41,13 +41,16 @@ export const glossaryPlugin: Plugin = {
     id: 'glossary',
     name: 'glossary.name',
     description: 'glossary.description',
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['dotted']) {
+      ctx.help.registerFaq({ id: `glossary.${id}`, question: `glossary.faq.${id}.question`, answer: `glossary.faq.${id}.answer` });
+    }
     for (const term of TERMS) {
       ctx.glossary.registerTerm({ id: term, title: `glossary.terms.${term}.title`, text: `glossary.terms.${term}.text` });
     }

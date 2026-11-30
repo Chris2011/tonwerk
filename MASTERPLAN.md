@@ -1014,7 +1014,7 @@ chat – pulled forward from P10/P11.
 ### Later: 3D avatar guide (7.13)
 Asked for by the maintainer: a 3D avatar that helps with questions, knows the FAQ and the glossary, and shows how
 things work.
-- [ ] FAQ: registry `ctx.help.registerFaq` (translated), an FAQ page with search, first entries for every plugin
+- [x] FAQ: registry `ctx.help.registerFaq` (translated), an FAQ page with search, first entries for every plugin
 - [ ] Help search without AI: one question field over glossary, FAQ, commands and tours; answer cards with source
   and actions ("Show me", "Open", "Do it")
 - [ ] How-to guides: `ctx.help` steps that point at controls (coach marks, reusing the tour framework)
@@ -1045,6 +1045,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-11-30 – **FAQ** (7.13, first step of the guide): core registry `src/help/faq.ts` like the glossary's, offered
+  as `ctx.help.registerFaq` / `ctx.help.faq()` (the host adds the plugin's id and name, for grouping). Plugin `faq`:
+  page `/faq` grouped by plugin (Tonwerk's own first), search over question and answer (a search opens the matches),
+  answers in `<details>`, anchor `#<id>` opens one; no home tile – the command `faq.open` has the category `help`, so
+  the help dialog lists it. Five questions about Tonwerk itself, 1–3 per plugin with something to see (tuner,
+  metronome, library, tab player, fretboard, learning, progress, onboarding, AI assistant, languages, glossary);
+  the format plugins, alphaTab, sounds and remote control have none yet (nothing users ask about them, or developers
+  only). Glossary term `faq`.
 - 2026-11-30 – **Screenshot for the remote API** (7.10), as in the reference ("Export › PNG" of the view, an image
   over MCP – no DOM-to-image library): `tab-player.screenshot` draws alphaTab's SVG parts onto a canvas; the music
   symbols are text in the Bravura web font (class `at`), which an SVG drawn as an image cannot fetch, so the font is

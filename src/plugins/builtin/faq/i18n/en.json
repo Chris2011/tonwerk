@@ -1,0 +1,42 @@
+{
+  "faq": {
+    "name": "FAQ",
+    "description": "Frequently asked questions about Tonwerk and every plugin, searchable.",
+    "open": "Open the FAQ",
+    "page": {
+      "title": "Frequently asked questions",
+      "subtitle": "Quick answers about Tonwerk and its parts – search, or open a question.",
+      "search": "Search questions",
+      "empty": "No question matches. Try another word – or look in the glossary.",
+      "general": "General"
+    },
+    "terms": {
+      "faq": {
+        "title": "FAQ",
+        "text": "Frequently asked questions: short answers to what people often want to know. Tonwerk's FAQ is in the help (?)."
+      }
+    },
+    "questions": {
+      "offline": {
+        "question": "Does Tonwerk work without internet?",
+        "answer": "Yes. Open it once with internet (or install it as an app) – after that it works offline. Only the model search of the AI assistant needs the internet."
+      },
+      "data": {
+        "question": "Where are my songs and settings kept?",
+        "answer": "Everything stays in this browser on this device: songs, progress, settings and chats. There is no account and nothing is uploaded. Deleting the browser's data for this site deletes them too."
+      },
+      "install": {
+        "question": "How do I install Tonwerk as an app?",
+        "answer": "Chrome or Edge: choose “Install Tonwerk” in the address bar or the menu. iPad: in Safari, Share → “Add to Home Screen”. Tonwerk then has its own icon and window; a new version asks before it loads."
+      },
+      "mode": {
+        "question": "What is the difference between simple and pro mode?",
+        "answer": "Simple mode shows what you need to start and explains every music word. Pro mode adds more tools and settings – own tunings, notation, practice tools and more. Switch at the top right at any time."
+      },
+      "plugins": {
+        "question": "Can I switch features off?",
+        "answer": "Yes: on the Plugins page, one by one or a whole instrument package at once. A switched-off plugin leaves the home page and the menus; your data stays."
+      }
+    }
+  }
+}

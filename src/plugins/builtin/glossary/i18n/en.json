@@ -122,6 +122,12 @@
         "title": "PWA (installable web app)",
         "text": "A website you can install like an app: its own icon on the home screen, no browser bar, and it keeps working without internet. Tonwerk is one."
       }
+    },
+    "faq": {
+      "dotted": {
+        "question": "What do the words with a dotted underline mean?",
+        "answer": "They are in the glossary: tap one for a plain explanation. The glossary page lists every word."
+      }
     }
   }
 }
