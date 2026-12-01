@@ -120,3 +120,22 @@ test('switched on, Taktilo reads his bubble aloud with a voice of the device, an
   await page.keyboard.press('Escape');
   expect(await cancelled()).toBeGreaterThan(before);
 });
+
+test('Taktilo moves, but stands still with "reduce motion"', async ({ page }) => {
+  const figure = page.getByTestId('taktilo-button');
+  /** Two pictures of him a moment apart: the same when he stands still. */
+  const still = async () => {
+    await page.waitForTimeout(300);
+    const first = await figure.screenshot();
+    await page.waitForTimeout(700);
+    return first.equals(await figure.screenshot());
+  };
+  await page.goto('/');
+  await expect(figure).toBeVisible();
+  expect(await still()).toBe(false);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(figure).toBeVisible();
+  expect(await still()).toBe(true);
+});

@@ -1027,7 +1027,7 @@ things work.
   commands with preview, confirm and undo
 - [x] Voice (opt-in): local speech output with lip sync
 - [ ] Speech input with a local Whisper model (WASM; model download only after the user's yes)
-- [ ] Tests (search ranking, guides, reduced motion), glossary terms (avatar, FAQ), docs and screenshots
+- [x] Tests (search ranking, guides, reduced motion), glossary terms (avatar, FAQ), docs and screenshots
 
 ### Later: procedural lessons (endless learning)
 Asked for by the maintainer, after P3: lessons generated from rules instead of written by hand, from beginner to
@@ -1047,6 +1047,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-01 – **Avatar guide wrapped up** (7.13): e2e test that Taktilo moves and stands still with reduced motion
+  (two pictures of him a moment apart); search ranking (`helpSearch.test.ts`), guides (`guides.spec.ts`) and the
+  glossary terms (avatar, FAQ) were already there. Screenshot `docs/screenshots/taktilo.png` (`npm run screenshots`,
+  test "Taktilo in the corner …"); his README describes the corner, the context help, the AI questions and the voice;
+  the root README lists Taktilo and the AI assistant (no longer under "Later"). Open in 7.13: speech input (Whisper).
+  The older README pictures were taken before Taktilo; taken again they show him in the corner.
 - 2026-12-01 – **Taktilo's voice** (7.13): opt-in in the settings (off by default). He reads his bubble aloud when it
   opens (hello, the error) with `speechSynthesis`, but only with a voice of this device (`localService`): Chrome's
   "Google" voices send the text to a server and are never used; without a local voice for the language the switch is

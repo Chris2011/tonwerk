@@ -117,3 +117,12 @@ test.describe('first start', () => {
     await shot(page, 'onboarding');
   });
 });
+
+test('Taktilo in the corner with his bubble', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/library');
+  await page.getByTestId('taktilo-button').click();
+  const corner = page.getByTestId('taktilo-corner');
+  await expect(page.getByTestId('taktilo-bubble')).toBeVisible();
+  await shot(corner, 'taktilo');
+});

@@ -22,3 +22,4 @@ version, fixes and translations the patch version.
 - His voice, if you switch it on in the settings: he reads his bubble aloud with a voice of your device only (the text
   never leaves it), his mouth moving with each word. Never while Tonwerk plays or listens; closing the bubble stops
   him.
+- His page in the docs, with a picture of him and his bubble.

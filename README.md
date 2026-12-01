@@ -59,6 +59,11 @@ and keeps your data on your own device.
 - **Help and tours** – a short tour the first time you open a page; <kbd>?</kbd> or the ? button shows it again,
   with all keyboard shortcuts and the **[FAQ](src/plugins/builtin/faq/README.md)**: short answers to what people often ask.
   Or type a question there – the help answers from the FAQ, the glossary, the tours and the commands.
+- **[Taktilo](src/plugins/builtin/avatar-guide/README.md)**, your guide – an eighth note come alive, in 3D, in the
+  corner of every page. Click him for help with the page you are on or with what just went wrong; he never
+  interrupts you. He can read his answers aloud and, with the AI assistant, take any question.
+- **AI assistant** – chat with an AI model that runs on your own computer (Ollama, LM Studio …): no account, nothing
+  goes to the internet. It answers from Tonwerk's help and can change things in Tonwerk after you say yes.
 
 <p align="center">
   <img src="docs/screenshots/tab-player.png" alt="The tab player with notation, tab, the track list and the fretboard" width="720">
@@ -72,7 +77,7 @@ and keeps your data on your own device.
 | 🎮 | **Play along** – play with your real guitar, keyboard, drums or voice and score points; karaoke included |
 | 🎛️ | **Make music** – record, build beats, mix and export |
 
-Later: a notation editor (visual and as text), live coding, an AI assistant that runs on your own computer, apps
+Later: a notation editor (visual and as text), live coding, speech input for Taktilo, apps
 for Windows, macOS, Linux, iPad and Android, and more. The full plan is in [MASTERPLAN.md](MASTERPLAN.md).
 
 ## Try it
