@@ -213,8 +213,10 @@ test('Taktilo hands a question to the assistant, whose answer names its sources 
   await page.getByTestId('ai-next').click();
   await page.getByTestId('ai-next').click();
   await page.getByTestId('ai-start').click();
+  await expect(page.getByTestId('ai-chat')).toBeVisible();
 
-  await page.goto('/');
+  // within the app: a reload right away could come before the settings are saved
+  await page.getByTestId('nav-home').click();
   await page.getByTestId('taktilo-button').click();
   await page.getByTestId('taktilo-question').fill('How do I tune my guitar?');
   await page.getByTestId('taktilo-question').press('Enter');

@@ -36,22 +36,32 @@ const VALID = [
   () => true,
 ];
 const valid = (index: number) => VALID[index]!();
-const canNext = computed(() => valid(step.value));
+/** A step change waits for the connection test: until then a second "Next" would go to the same step again. */
+const moving = shallowRef(false);
+const canNext = computed(() => !moving.value && valid(step.value));
 const canApply = computed(() => VALID.every((check) => check()));
 const done = (index: number) => index !== step.value && index < LAST && index <= furthest.value && valid(index);
 /** A step can be clicked once it was reached and every step before it is filled in. */
 const reachable = (index: number) => index <= furthest.value && Array.from({ length: index }, (_, before) => before).every(valid);
 
 async function goTo(index: number): Promise<void> {
-  if (index >= 2 && step.value < 2) {
-    if (isTesting() || (!models.value.length && !error.value)) {
-      await test();
-    }
-    // a model that is not listed stays while the server is offline
-    pickInstalledModel();
+  if (moving.value) {
+    return;
   }
-  step.value = index;
-  furthest.value = Math.max(furthest.value, index);
+  moving.value = true;
+  try {
+    if (index >= 2 && step.value < 2) {
+      if (isTesting() || (!models.value.length && !error.value)) {
+        await test();
+      }
+      // a model that is not listed stays while the server is offline
+      pickInstalledModel();
+    }
+    step.value = index;
+    furthest.value = Math.max(furthest.value, index);
+  } finally {
+    moving.value = false;
+  }
 }
 function finish(): void {
   config.value = { ...draft, model: draft.model.trim(), configured: true };
@@ -78,7 +88,9 @@ onMounted(() => {
         <component :is="STEPS[step]" />
       </div>
       <footer class="flex flex-wrap items-center gap-2 border-t border-base-300 p-4">
-        <TwButton v-if="step > 0" data-testid="ai-back" @click="goTo(step - 1)">{{ t('ai-assistant.wizard.back') }}</TwButton>
+        <TwButton v-if="step > 0" :disabled="moving" data-testid="ai-back" @click="goTo(step - 1)">{{
+          t('ai-assistant.wizard.back')
+        }}</TwButton>
         <span class="grow" />
         <TwButton v-if="wasConfigured && step < LAST" :disabled="!canApply" data-testid="ai-apply" @click="finish">
           {{ t('ai-assistant.wizard.apply') }}

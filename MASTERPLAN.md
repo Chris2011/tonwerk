@@ -1047,6 +1047,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-01 – **Flaky AI assistant e2e tests:** a real race in the set-up wizard – "Next" on the connection step
+  waits for the connection test, and a second "Next" meanwhile went to the model step again instead of on (the test
+  then waited for "Start" forever). "Next"/"Back" are now disabled while a step change is under way (`moving`). The
+  Taktilo test went home with a reload right after "Start", which could come before the settings were saved; it now
+  navigates within the app.
 - 2026-12-01 – **Avatar guide wrapped up** (7.13): e2e test that Taktilo moves and stands still with reduced motion
   (two pictures of him a moment apart); search ranking (`helpSearch.test.ts`), guides (`guides.spec.ts`) and the
   glossary terms (avatar, FAQ) were already there. Screenshot `docs/screenshots/taktilo.png` (`npm run screenshots`,

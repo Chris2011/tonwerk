@@ -81,6 +81,11 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   image; MCP clients also see which tools only read. _(Remote control 1.1.0, Tab player 1.1.0, Song
   library 1.2.0)_
 
+### Fixed
+
+- AI assistant set-up: a quick second "Next" while the connection is tested no longer gets stuck on the same step.
+  _(AI assistant 1.1.0)_
+
 ## [0.2.0] – 2026-11-29
 
 ### Added

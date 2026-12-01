@@ -26,6 +26,11 @@ version, fixes and translations the patch version.
   answers and glossary terms open).
 - Others can ask it too (`ai-assistant.ask`): Taktilo hands questions over.
 
+### Fixed
+
+- Set-up wizard: "Next" and "Back" wait while the connection is tested – a second "Next" in that moment no longer
+  lands on the same step again.
+
 ## [1.0.0] – 2026-11-29 · Tonwerk 0.2.0
 
 ### Added
