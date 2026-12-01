@@ -3,7 +3,7 @@ import { useDropZone, useFileDialog } from '@vueuse/core';
 import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
-import { TwAlert, TwButton, TwDialog, TwInput, TwPageHeader } from '@/shared/ui';
+import { TwAlert, TwButton, TwDialog, TwInput, TwPageHeader, TwTextarea } from '@/shared/ui';
 import { addSongs } from './addSongs';
 import SongCard from './SongCard.vue';
 import type { Song, SongLibrary } from './songLibrary';
@@ -36,6 +36,16 @@ const picker = useFileDialog({ multiple: true, reset: true });
 picker.onChange((files) => void add(files));
 const pick = () => picker.open({ accept: formats.accept() });
 
+// Pasted text (a chord sheet from a website or a chat) goes in as a text file – when a plugin reads text files.
+const canPaste = computed(() => !!formats.formatFor('pasted.txt'));
+const pasting = shallowRef(false);
+const pasted = shallowRef('');
+async function addPasted() {
+  pasting.value = false;
+  await add([new File([pasted.value], `${t('library.page.pastedFile')}.txt`, { type: 'text/plain' })]);
+  pasted.value = '';
+}
+
 const page = useTemplateRef<HTMLElement>('page');
 const { isOverDropZone } = useDropZone(page, { onDrop: (files) => void add(files) });
 
@@ -59,6 +69,7 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
     <TwPageHeader :title="t('library.page.title')" :subtitle="t('library.page.subtitle')" />
     <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
       <TwButton variant="primary" data-testid="library-add" data-tour="library-add" @click="pick">{{ t('library.page.add') }}</TwButton>
+      <TwButton v-if="canPaste" data-testid="library-paste" @click="pasting = true">{{ t('library.page.paste') }}</TwButton>
       <p class="text-sm opacity-70">{{ t('library.page.dropHint', { formats: formatNames }) }}</p>
     </div>
     <TwAlert v-if="library.songs.length && !library.openers.length" class="mb-6">{{ t('library.page.noPlayer') }}</TwAlert>
@@ -90,6 +101,26 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
     >
       <p class="font-display text-2xl font-semibold">{{ t('library.page.drop') }}</p>
     </div>
+
+    <TwDialog v-model:open="pasting" :label="t('library.page.pasteTitle')" :close-label="t('library.page.cancelPaste')">
+      <div class="space-y-4 p-6">
+        <h2 class="font-display text-xl font-semibold">{{ t('library.page.pasteTitle') }}</h2>
+        <p class="opacity-70">{{ t('library.page.pasteText') }}</p>
+        <TwTextarea
+          v-model="pasted"
+          :rows="10"
+          class="font-mono text-sm"
+          :aria-label="t('library.page.pasteTitle')"
+          data-testid="library-paste-text"
+        />
+        <div class="flex justify-end gap-2">
+          <TwButton @click="pasting = false">{{ t('library.page.cancelPaste') }}</TwButton>
+          <TwButton variant="primary" :disabled="!pasted.trim()" data-testid="library-paste-add" @click="addPasted">
+            {{ t('library.page.pasteAdd') }}
+          </TwButton>
+        </div>
+      </div>
+    </TwDialog>
 
     <TwDialog
       v-model:open="confirmOpen"

@@ -988,7 +988,7 @@ stage and setlists. Own parsers only; fixtures written by hand.
   from words, write back with ♯ or ♭, transpose, reduce to the triad (simplify)
 - [x] Format plugin `format-chordpro`: own reader and writer (`[C]` inline chords, title/artist/key/capo/tempo,
   chorus/verse/tab sections, comments) → a `Project` with a `ChordTrack`
-- [ ] Format plugin `format-texttab`: chords over lyrics and ASCII tabs from `.txt` and the clipboard – heuristics
+- [x] Format plugin `format-texttab`: chords over lyrics and ASCII tabs from `.txt` and the clipboard – heuristics
   for chord lines, `e|--3--|` blocks and section headings; "Paste" in the library
 - [ ] Plugin `chord-sheets` (replaces its placeholder): the sheet – lyrics with chords above, sections, tab blocks
   in a fixed-width font – opened from the library; simple and pro mode
@@ -1071,6 +1071,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-01 – **Format plugin `format-texttab`** (P4): own heuristics (`textTab.ts`). A line of only chords (checked
+  with `theory.isChord`; bars, "N.C.", "x2" allowed between them) goes over the lyrics line below, chords keep their
+  columns; `X|---` lines → tab; "[Chorus]", "Verse 1:", "Intro riff" → headings; "Capo 2" → `ChordTrack.capo`; a first
+  line set apart is the title ("Song – Artist"). No chords and no tabs → refused. Writer: chords over lyrics, reads back
+  the same. Library: "Paste text" dialog (a textarea, works without clipboard permission) adds the text as a `.txt` file
+  through `library.add`; shown only when a format reads `.txt`. Tab characters count as one column (shortcut).
 - 2026-12-01 – **Format plugin `format-chordpro`** (P4): own reader and writer (`chordPro.ts`, no library). `[C]` in
   the lyrics → chords anchored at character positions; `{title}`, `{artist}`/`{subtitle}`, `{key}` (→ `keyMap`, read
   with `theory.parseChord`), `{tempo}` (→ `tempoMap`), `{capo}` (→ new optional `ChordTrack.capo`); `start_of_*`

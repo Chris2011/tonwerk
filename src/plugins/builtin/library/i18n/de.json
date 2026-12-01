@@ -28,7 +28,13 @@
       "confirmTitle": "„{title}“ löschen?",
       "confirmText": "Die Song-Datei wird aus diesem Browser entfernt. Das lässt sich nicht rückgängig machen.",
       "confirm": "Löschen",
-      "cancel": "Behalten"
+      "cancel": "Behalten",
+      "paste": "Text einfügen",
+      "pasteTitle": "Akkord-Blatt einfügen",
+      "pasteText": "Füge Akkorde über dem Liedtext oder einen ASCII-Tab ein, z. B. von einer Webseite kopiert. Die erste Zeile darf den Titel nennen: „Song – Künstler“.",
+      "pasteAdd": "Hinzufügen",
+      "cancelPaste": "Abbrechen",
+      "pastedFile": "Eingefügter Song"
     },
     "instruments": {
       "guitar": "Gitarre",

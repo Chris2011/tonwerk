@@ -28,6 +28,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [ChordPro files](src/plugins/builtin/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** |
+| [Text tabs](src/plugins/builtin/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
@@ -52,6 +53,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Text tabs**: chord sheets as plain text (.txt) – chords over the lyrics, ASCII tabs, sections – go into the song
+  library; or paste one with "Paste text" on the songs page. _(Text tabs 1.0.0, Song library 1.2.0)_
 - **ChordPro** chord sheets (.cho, .chopro, .chordpro, .pro) go into the song library: lyrics with chords, sections,
   tabs, key and capo. Showing them as a chord sheet comes next. _(ChordPro files 1.0.0)_
 - **Taktilo**, Tonwerk's guide – an eighth note come alive, in 3D, in six poses. He sits in the bottom-right corner;

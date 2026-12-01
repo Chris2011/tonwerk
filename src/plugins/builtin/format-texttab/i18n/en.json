@@ -1,0 +1,7 @@
+{
+  "format-texttab": {
+    "name": "Text tabs",
+    "description": "Opens and saves chord sheets as plain text (.txt, or pasted): chords over the lyrics, ASCII tabs and sections.",
+    "format": "Text tab"
+  }
+}

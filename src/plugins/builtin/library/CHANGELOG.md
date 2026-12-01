@@ -7,6 +7,8 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- "Paste text": a chord sheet pasted as text (chords over lyrics, ASCII tabs) goes into the library – when the text
+  tab plugin is on.
 - A guide in the help: “Add a song and play it”.
 - Answers in the FAQ (which files open, where to get songs).
 - The command `library.file` – a song's stored file (Base64 with name and type), for the remote API's download.

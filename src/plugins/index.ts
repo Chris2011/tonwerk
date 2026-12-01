@@ -4,6 +4,7 @@ import { examplePlugin } from './builtin/example';
 import { alphaTexPlugin } from './builtin/format-alphatex';
 import { guitarProPlugin } from './builtin/format-guitarpro';
 import { chordProFormatPlugin } from './builtin/format-chordpro';
+import { textTabFormatPlugin } from './builtin/format-texttab';
 import { midiFormatPlugin } from './builtin/format-midi';
 import { musicXmlPlugin } from './builtin/format-musicxml';
 import { avatarGuidePlugin } from './builtin/avatar-guide';
@@ -42,6 +43,7 @@ export const builtinPlugins: Plugin[] = [
   alphaTexPlugin,
   midiFormatPlugin,
   chordProFormatPlugin,
+  textTabFormatPlugin,
   libraryPlugin,
   tabPlayerPlugin,
   fretboardPlugin,

@@ -28,7 +28,13 @@
       "confirmTitle": "Delete \"{title}\"?",
       "confirmText": "The song file is removed from this browser. This cannot be undone.",
       "confirm": "Delete",
-      "cancel": "Keep"
+      "cancel": "Keep",
+      "paste": "Paste text",
+      "pasteTitle": "Paste a chord sheet",
+      "pasteText": "Paste chords over lyrics or an ASCII tab, e.g. copied from a website. The first line may give the title: \"Song – Artist\".",
+      "pasteAdd": "Add",
+      "cancelPaste": "Cancel",
+      "pastedFile": "Pasted song"
     },
     "instruments": {
       "guitar": "Guitar",

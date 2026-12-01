@@ -1,0 +1,7 @@
+{
+  "format-texttab": {
+    "name": "Text-Tabs",
+    "description": "Öffnet und speichert Akkord-Blätter als reinen Text (.txt oder eingefügt): Akkorde über dem Liedtext, ASCII-Tabs und Abschnitte.",
+    "format": "Text-Tab"
+  }
+}
