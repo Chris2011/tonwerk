@@ -59,3 +59,25 @@ test('a pasted text tab goes into the library with its title', async ({ page }) 
   await expect(list.first()).toContainText('Paper Boats');
   await expect(list.first()).toContainText('The Fixture Band');
 });
+
+test('a chord sheet opens with its chords over the lyrics, not in the tab player', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles('test/fixtures/chordpro/lantern.cho');
+  const card = page.getByTestId('library-list').getByRole('listitem').first();
+  await expect(card.getByRole('button', { name: 'Play' })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Chords' }).click();
+
+  await expect(page).toHaveURL(/\/chord-sheets\/.+/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lantern on the Hill');
+  await expect(page.getByTestId('chord-sheet-capo')).toHaveText('Capo 2');
+  await expect(page.getByTestId('chord-sheet-key')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 2, name: 'Verse 1' })).toBeVisible();
+  await expect(page.getByTestId('chord-sheet-line').first()).toContainText('Light the lantern');
+  await expect(page.getByTestId('chord-sheet-chord').first()).toHaveText('Am');
+  await expect(page.getByTestId('chord-sheet-tab')).toContainText('e|-----0---------|');
+
+  await page.getByTestId('mode-pro').click();
+  await expect(page.getByTestId('chord-sheet-key')).toHaveText('Key: Am');
+});

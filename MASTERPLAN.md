@@ -990,7 +990,7 @@ stage and setlists. Own parsers only; fixtures written by hand.
   chorus/verse/tab sections, comments) → a `Project` with a `ChordTrack`
 - [x] Format plugin `format-texttab`: chords over lyrics and ASCII tabs from `.txt` and the clipboard – heuristics
   for chord lines, `e|--3--|` blocks and section headings; "Paste" in the library
-- [ ] Plugin `chord-sheets` (replaces its placeholder): the sheet – lyrics with chords above, sections, tab blocks
+- [x] Plugin `chord-sheets` (replaces its placeholder): the sheet – lyrics with chords above, sections, tab blocks
   in a fixed-width font – opened from the library; simple and pro mode
 - [ ] Transpose (♯/♭ selectable), capo with the "easiest shapes" suggestion, simplify – through commands, kept per
   song
@@ -1071,6 +1071,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-01 – **Plugin `chord-sheets`** (P4) replaces its placeholder. Library openers now name the track kinds they
+  show (`SongOpener.kinds`, `Song.kinds` kept on add; older songs get every opener), so a chord sheet gets "Chords" and
+  no "Play". The sheet: lyrics cut into pieces, each with the chord that starts over it (`segments`), as wrapping
+  columns – no fixed-width alignment, so it fits 375 px; tab lines that follow each other in one `<pre>` block
+  (`blocks`); headings, comments. Simple mode: capo; pro mode: key too. The home tile opens the library.
 - 2026-12-01 – **Format plugin `format-texttab`** (P4): own heuristics (`textTab.ts`). A line of only chords (checked
   with `theory.isChord`; bars, "N.C.", "x2" allowed between them) goes over the lyrics line below, chords keep their
   columns; `X|---` lines → tab; "[Chorus]", "Verse 1:", "Intro riff" → headings; "Capo 2" → `ChordTrack.capo`; a first

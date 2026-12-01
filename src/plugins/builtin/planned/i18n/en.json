@@ -2,10 +2,6 @@
   "planned": {
     "comingSoon": "Coming soon – arrives in phase {phase}.",
     "plugins": {
-      "chord-sheets": {
-        "name": "Chords & lyrics",
-        "text": "Chord sheets with autoscroll, transposing and chord diagrams."
-      },
       "play-along": {
         "name": "Play along",
         "text": "Guitar, drums, piano or your voice – play along and score points."

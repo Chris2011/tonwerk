@@ -1,0 +1,10 @@
+{
+  "chord-sheets": {
+    "name": "Chords & lyrics",
+    "description": "Shows chord sheets from the song library: the lyrics with their chords above, sections and tabs.",
+    "tile": "Chord sheets from your song library – add a ChordPro file or paste a text tab.",
+    "open": "Chords",
+    "capo": "Capo {fret}",
+    "key": "Key: {key}"
+  }
+}

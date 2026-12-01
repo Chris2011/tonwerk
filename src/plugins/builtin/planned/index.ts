@@ -17,7 +17,6 @@ interface PlannedFeature {
 }
 
 const PLANNED: PlannedFeature[] = [
-  { id: 'chord-sheets', icon: '🎼', color: '#d6409f', phase: '4', order: 40, package: 'riffwerk' },
   { id: 'play-along', icon: '🎮', color: '#e5484d', phase: '5', order: 50 },
   { id: 'studio', icon: '🎛️', color: '#8e4ec6', phase: '6', order: 60, package: 'studiowerk' },
 ];

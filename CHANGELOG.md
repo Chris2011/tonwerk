@@ -29,6 +29,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [ChordPro files](src/plugins/builtin/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** |
 | [Text tabs](src/plugins/builtin/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** |
+| [Chords & lyrics](src/plugins/builtin/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
@@ -53,12 +54,14 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Chords & lyrics**: a chord sheet from the song library opens with "Chords" – the lyrics with each chord over its
+  syllable, sections, tab blocks; the capo, and in pro mode the key. It wraps on a phone. _(Chords & lyrics 1.0.0)_
 - The song library offers only the players that can show a song – a chord sheet no longer gets the tab player's
   "Play". _(Song library 1.2.0, Tab player 1.1.0)_
 - **Text tabs**: chord sheets as plain text (.txt) – chords over the lyrics, ASCII tabs, sections – go into the song
   library; or paste one with "Paste text" on the songs page. _(Text tabs 1.0.0, Song library 1.2.0)_
 - **ChordPro** chord sheets (.cho, .chopro, .chordpro, .pro) go into the song library: lyrics with chords, sections,
-  tabs, key and capo. Showing them as a chord sheet comes next. _(ChordPro files 1.0.0)_
+  tabs, key and capo. _(ChordPro files 1.0.0)_
 - **Taktilo**, Tonwerk's guide – an eighth note come alive, in 3D, in six poses. He sits in the bottom-right corner;
   a click opens his speech bubble and from there the help. On in simple mode, off in pro mode; switch him on or off in
   the settings. He stands still while Tonwerk plays or listens. He knows the page you are on – its guide and its
