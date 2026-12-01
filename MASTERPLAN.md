@@ -986,7 +986,7 @@ autoscroll, the pedal turns pages. Order: chord symbols and the formats first, t
 stage and setlists. Own parsers only; fixtures written by hand.
 - [x] Chord symbols in `theory`: read root, suffix and slash bass ("F#m7b5", "Bbsus4", "C/G", "D6/9"), tell chords
   from words, write back with ♯ or ♭, transpose, reduce to the triad (simplify)
-- [ ] Format plugin `format-chordpro`: own reader and writer (`[C]` inline chords, title/artist/key/capo/tempo,
+- [x] Format plugin `format-chordpro`: own reader and writer (`[C]` inline chords, title/artist/key/capo/tempo,
   chorus/verse/tab sections, comments) → a `Project` with a `ChordTrack`
 - [ ] Format plugin `format-texttab`: chords over lyrics and ASCII tabs from `.txt` and the clipboard – heuristics
   for chord lines, `e|--3--|` blocks and section headings; "Paste" in the library
@@ -1071,6 +1071,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-01 – **Format plugin `format-chordpro`** (P4): own reader and writer (`chordPro.ts`, no library). `[C]` in
+  the lyrics → chords anchored at character positions; `{title}`, `{artist}`/`{subtitle}`, `{key}` (→ `keyMap`, read
+  with `theory.parseChord`), `{tempo}` (→ `tempoMap`), `{capo}` (→ new optional `ChordTrack.capo`); `start_of_*`
+  sections and `{chorus}` → heading lines, `{sot}`…`{eot}` → tab lines, `{c:}` and its variants → comments, `#` lines
+  and unknown directives skipped; short forms (`soc`, `sot` …). Text without directives and chords is refused
+  (`format.broken`). The writer gives back what the reader reads (round trip tested). Hand-written fixture
+  `test/fixtures/chordpro/lantern.cho` (own words). Glossary term "ChordPro". A chord song opens in the tab player
+  with its title only, until the `chord-sheets` plugin shows it.
 - 2026-12-01 – **P4 started: chord symbols** (7.4): P4 broken down into tasks (formats, sheet, tools, library, stage,
   setlists, acceptance). `src/theory/chordSymbols.ts` in the `theory` service: `parseChord` (root, suffix as written,
   slash bass, # b ♯ ♭ signs; "6/9" is no slash chord), `isChord` (for telling chord lines from lyrics – "Do", "Am I",

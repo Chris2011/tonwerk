@@ -1,0 +1,26 @@
+# Written for Tonwerk's tests – words and chords by the Tonwerk authors.
+{title: Lantern on the Hill}
+{artist: The Fixture Band}
+{key: Am}
+{capo: 2}
+{tempo: 96}
+
+{start_of_verse: Verse 1}
+[Am]Light the lantern [F]on the hill,
+[C]wind is cold and the [G]night is still.
+{end_of_verse}
+
+{start_of_chorus}
+[F]Carry it [G]home, [C]carry it [Am]slow,
+[Dm7]every step a [E7sus4]song we [E]know.
+{end_of_chorus}
+
+{c: Twice, quieter the second time}
+
+{start_of_tab: Intro riff}
+e|-----0---------|
+B|---1---1-------|
+G|-2-------2-----|
+{end_of_tab}
+
+{chorus}

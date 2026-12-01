@@ -27,6 +27,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [alphaTex files](src/plugins/builtin/format-alphatex/CHANGELOG.md) (`format-alphatex`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 |
+| [ChordPro files](src/plugins/builtin/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
@@ -51,6 +52,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **ChordPro** chord sheets (.cho, .chopro, .chordpro, .pro) go into the song library: lyrics with chords, sections,
+  tabs, key and capo. Showing them as a chord sheet comes next. _(ChordPro files 1.0.0)_
 - **Taktilo**, Tonwerk's guide – an eighth note come alive, in 3D, in six poses. He sits in the bottom-right corner;
   a click opens his speech bubble and from there the help. On in simple mode, off in pro mode; switch him on or off in
   the settings. He stands still while Tonwerk plays or listens. He knows the page you are on – its guide and its

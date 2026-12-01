@@ -184,6 +184,8 @@ export type TabTechnique =
 export interface ChordTrack extends TrackBase {
   kind: 'chords';
   lines: ChordSheetLine[];
+  /** The fret the capo sits on for these chords (0 or none: no capo). */
+  capo?: number;
 }
 
 export interface ChordSheetLine {

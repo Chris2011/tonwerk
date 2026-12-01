@@ -1,0 +1,13 @@
+{
+  "format-chordpro": {
+    "name": "ChordPro-Dateien",
+    "description": "Öffnet und speichert Akkord-Sheets im ChordPro-Format (.cho, .chopro, .chordpro, .pro): Text mit Akkorden, Abschnitte, Tabs, Tonart und Kapodaster.",
+    "format": "ChordPro",
+    "terms": {
+      "chordpro": {
+        "title": "ChordPro",
+        "text": "Ein einfaches Textformat für Akkord-Sheets: Die Akkorde stehen in eckigen Klammern mitten im Liedtext, etwa [Am]Hallo, und Zeilen in geschweiften Klammern nennen Titel, Tonart oder Refrain."
+      }
+    }
+  }
+}

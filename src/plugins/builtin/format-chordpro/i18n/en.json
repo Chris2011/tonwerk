@@ -1,0 +1,13 @@
+{
+  "format-chordpro": {
+    "name": "ChordPro files",
+    "description": "Opens and saves chord sheets in ChordPro (.cho, .chopro, .chordpro, .pro): lyrics with chords, sections, tabs, key and capo.",
+    "format": "ChordPro",
+    "terms": {
+      "chordpro": {
+        "title": "ChordPro",
+        "text": "A plain text format for chord sheets: the chords stand in square brackets right inside the lyrics, like [Am]Hello, and lines in curly brackets give the title, the key or the chorus."
+      }
+    }
+  }
+}
