@@ -59,6 +59,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   anything: the assistant answers from Tonwerk's help and names its sources. Switch on his voice in the settings and
   he reads his bubble aloud – with a voice of your device only, his mouth moving with the words. _(Taktilo 1.0.0, AI
   assistant 1.1.0)_
+- Plugin API: the `theory` service reads chord symbols ("F#m7b5", "C/G"), transposes and simplifies them – the
+  ground for chord sheets.
 - Plugin API: `ctx.ui.registerCornerItem` puts something small into the bottom-right corner of every page (above the
   dock on phones); the input service tells whether someone listens (`input.open`); `ctx.ui.page()` (the open page and
   its plugin), `ctx.ui.onToast` (every toast shown), `tours.forPage` (a page's tour and the guides that start there),

@@ -1,14 +1,16 @@
 import { provideService } from '@/plugin-host/serviceRegistry';
 import * as chords from './chords';
+import * as chordSymbols from './chordSymbols';
 import * as notes from './notes';
 import * as tunings from './tunings';
 
 /** Music theory for plugins: `ctx.services.get('theory')`. Pure functions, no state. */
-export const theory = { ...notes, ...tunings, ...chords };
+export const theory = { ...notes, ...tunings, ...chords, ...chordSymbols };
 export type Theory = typeof theory;
 export type { NearestNote, NoteName } from './notes';
 export type { NearestString, StringInstrument, Tuning, TuningId } from './tunings';
 export type { Chord, ChordQuality } from './chords';
+export type { ChordSymbol, Spelling, Triad } from './chordSymbols';
 
 declare module '@/plugin-api' {
   interface ServiceMap {
