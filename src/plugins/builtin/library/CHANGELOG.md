@@ -7,6 +7,8 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Openers name the kinds of tracks they show (`kinds`); a song gets a button only from the players that can show it.
+  The library keeps each song's track kinds when it is added (older songs keep every button).
 - "Paste text": a chord sheet pasted as text (chords over lyrics, ASCII tabs) goes into the library – when the text
   tab plugin is on.
 - A guide in the help: “Add a song and play it”.

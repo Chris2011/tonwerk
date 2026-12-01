@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Offered in the library only for songs with tab or notes – not for a bare chord sheet.
 - Answers in the FAQ (practising slowly, no sound).
 - The command `tab-player.state` – what the player is doing (song, playing, bar and second, speed, loop, count-in,
   metronome, tracks), for the remote API (`GET /api/player`) and the AI assistant.

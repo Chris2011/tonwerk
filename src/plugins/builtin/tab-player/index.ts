@@ -99,6 +99,7 @@ export const tabPlayerPlugin: Plugin = {
     ctx.services.get('library').registerOpener({
       id: 'tab-player',
       title: 'tab-player.open',
+      kinds: ['tab', 'instrument'],
       open: (song) => ctx.ui.navigate(`/tab-player/${song.id}`),
     });
     ctx.ui.registerRoute({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PluginStorage } from '@/plugin-api';
-import { createSongLibrary, instrumentsOf, MAX_FILE_BYTES } from '@/plugins/builtin/library/songLibrary';
+import { createSongLibrary, instrumentsOf, MAX_FILE_BYTES, openersFor } from '@/plugins/builtin/library/songLibrary';
 import { createProject, createTrack } from '@/project/schema';
 import type { Project } from '@/project/types';
 
@@ -79,6 +79,18 @@ describe('song library', () => {
     off.dispose();
     off.dispose();
     expect(library.openers).toEqual([]);
+  });
+
+  it('keeps the kinds of tracks and offers only the openers that show them', async () => {
+    const library = createSongLibrary(memoryStorage(), formats);
+    const added = await library.add(file('A.gp'));
+    expect(added.kinds).toEqual(['tab', 'instrument']);
+    const player = { id: 'player', title: 'Play', kinds: ['tab' as const], open: () => {} };
+    const sheets = { id: 'sheets', title: 'Chords', kinds: ['chords' as const], open: () => {} };
+    const any = { id: 'any', title: 'Any', open: () => {} };
+    expect(openersFor(added, [player, sheets, any]).map((o) => o.id)).toEqual(['player', 'any']);
+    // songs added before kinds were kept get every opener
+    expect(openersFor({ ...added, kinds: undefined }, [player, sheets]).map((o) => o.id)).toEqual(['player', 'sheets']);
   });
 
   it('names instrument families from General MIDI programs', () => {

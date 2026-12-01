@@ -53,6 +53,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- The song library offers only the players that can show a song – a chord sheet no longer gets the tab player's
+  "Play". _(Song library 1.2.0, Tab player 1.1.0)_
 - **Text tabs**: chord sheets as plain text (.txt) – chords over the lyrics, ASCII tabs, sections – go into the song
   library; or paste one with "Paste text" on the songs page. _(Text tabs 1.0.0, Song library 1.2.0)_
 - **ChordPro** chord sheets (.cho, .chopro, .chordpro, .pro) go into the song library: lyrics with chords, sections,

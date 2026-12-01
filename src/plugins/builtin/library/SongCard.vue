@@ -2,13 +2,14 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwBadge, TwButton, TwCard, TwIconButton } from '@/shared/ui';
-import type { Song, SongOpener } from './songLibrary';
+import { openersFor, type Song, type SongOpener } from './songLibrary';
 
 /** One song in the list: title, artist, instruments, dates; a button per opener and one to delete. */
 const { song, openers } = defineProps<{ song: Song; openers: readonly SongOpener[] }>();
 const emit = defineEmits<{ open: [opener: string]; remove: [] }>();
 const { t, locale } = useI18n();
 
+const offered = computed(() => openersFor(song, openers));
 const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value, { dateStyle: 'medium' });
 const when = computed(() =>
   song.openedAt ? t('library.page.openedOn', { date: date(song.openedAt) }) : t('library.page.addedOn', { date: date(song.addedAt) }),
@@ -32,7 +33,7 @@ const when = computed(() =>
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span class="text-sm opacity-60">{{ when }}</span>
       <div class="flex gap-2">
-        <TwButton v-for="opener in openers" :key="opener.id" size="sm" variant="primary" @click="emit('open', opener.id)">
+        <TwButton v-for="opener in offered" :key="opener.id" size="sm" variant="primary" @click="emit('open', opener.id)">
           {{ t(opener.title) }}
         </TwButton>
       </div>

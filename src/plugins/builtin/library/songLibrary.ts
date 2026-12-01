@@ -3,6 +3,8 @@ import { AppError, GM_DRUMS, gmFamily, type Disposable, type PluginStorage, type
 
 type SongFile = Parameters<ServiceMap['formats']['read']>[0];
 type StoredFile = { name: string; type: string; data: ArrayBuffer };
+/** What a track holds: `tab`, `instrument` (notes), `chords` (a chord sheet), `audio`. */
+export type TrackKind = Project['tracks'][number]['kind'];
 
 /** A song in the library: what the list shows. The file itself is stored next to it. */
 export interface Song {
@@ -11,6 +13,8 @@ export interface Song {
   artist?: string;
   /** Instrument families (`guitar`, `bass`, `drums`, `piano` …), for the list and its search. */
   instruments: string[];
+  /** The kinds of tracks in it, so only the openers that can show them are offered (missing for songs added before). */
+  kinds?: TrackKind[];
   fileName: string;
   size: number;
   /** ISO dates. */
@@ -23,6 +27,8 @@ export interface SongOpener {
   id: string;
   /** i18n key (or plain text) of the button, e.g. "Play". */
   title: string;
+  /** The kinds of tracks it shows; a song without any of them gets no button for it. Leave out to open every song. */
+  kinds?: TrackKind[];
   open(song: Song): void | Promise<void>;
 }
 
@@ -95,6 +101,7 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
         title: project.title,
         artist: project.artist,
         instruments: instrumentsOf(project),
+        kinds: [...new Set(project.tracks.map((t) => t.kind))],
         fileName: file.name,
         size: file.data.byteLength,
         addedAt: new Date().toISOString(),
@@ -136,3 +143,7 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
 }
 
 export type SongLibrary = ReturnType<typeof createSongLibrary>;
+
+/** The openers that can show this song: those for any of its track kinds (all of them for songs added before kinds were kept). */
+export const openersFor = (song: Song, openers: readonly SongOpener[]) =>
+  openers.filter((o) => !o.kinds || !song.kinds || o.kinds.some((k) => song.kinds!.includes(k)));
