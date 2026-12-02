@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import type { PluginContext, ServiceMap } from '@/plugin-api';
@@ -93,6 +93,28 @@ const majorIndex = computed(() => {
   return circle.findIndex((k) => theory.keyTonic(k) === theory.keyTonic(major));
 });
 const choose = (index: number, ring: 'outer' | 'inner') => go(ring === 'outer' ? circle[index]! : theory.relativeKey(circle[index]!));
+
+/** The key finder: tapped notes (pitch classes) → the keys that hold them, best fit first. */
+const picked = shallowRef<number[]>([]);
+const pickedKeys = computed(() => picked.value.map((pc) => 60 + pc));
+function pick(midi: number): void {
+  const pc = midi % 12;
+  picked.value = picked.value.includes(pc) ? picked.value.filter((p) => p !== pc) : [...picked.value, pc];
+  if (picked.value.includes(pc)) {
+    void sounds?.play('piano', midi, { duration: 0.8 });
+  }
+}
+/** The keys with the fewest picked notes outside – those that hold all of them, else the nearest. */
+const fits = computed(() => {
+  const all = theory.keysWithNotes(picked.value);
+  const best = all[0]?.outside.length ?? 0;
+  return all.filter((fit) => fit.outside.length === best).slice(0, 6);
+});
+/** A picked note, spelled as the best fitting key writes it (G♯ in A major, not A♭). */
+const pcName = (pc: number) => {
+  const inKey = fits.value[0] && theory.keyScale(fits.value[0].key).find((n) => n.pc === pc);
+  return note(inKey || theory.keyFor(pc, 'major'));
+};
 
 /** Recordings of the `sounds` plugin – no play buttons while it is switched off. */
 const sounds = (() => {
@@ -192,5 +214,34 @@ const shapes = (() => {
       :label="t('keys.page.circle')"
       @choose="choose"
     />
+
+    <h3 class="font-display mt-10 mb-1 text-xl font-semibold">{{ t('keys.finder.title') }}</h3>
+    <p class="mb-3 max-w-2xl opacity-70">{{ t('keys.finder.hint') }}</p>
+    <TwPianoKeyboard
+      class="mb-3 max-w-md"
+      :from="60"
+      :to="71"
+      :pressed="pickedKeys"
+      labels="c"
+      :label="t('keys.finder.piano')"
+      data-testid="finder-piano"
+      @note-on="pick"
+    />
+    <div class="mb-4 flex min-h-8 flex-wrap items-center gap-2">
+      <span data-testid="finder-picked">{{ t('keys.finder.picked', { notes: picked.map(pcName).join(' ') || '–' }) }}</span>
+      <TwButton v-if="picked.length" size="sm" variant="ghost" data-testid="finder-clear" @click="picked = []">
+        {{ t('keys.finder.clear') }}
+      </TwButton>
+    </div>
+    <ul v-if="picked.length" class="flex flex-wrap gap-2" data-testid="finder-keys">
+      <li v-for="fit in fits" :key="fit.key.letter + fit.key.accidental">
+        <TwButton variant="outline" data-testid="finder-key" @click="go(fit.key)">
+          {{ keyLabel(fit.key) }} / {{ keyLabel(theory.relativeKey(fit.key)) }}
+        </TwButton>
+      </li>
+    </ul>
+    <p v-if="picked.length && fits[0]?.outside.length" class="mt-2 opacity-70" data-testid="finder-outside">
+      {{ t('keys.finder.outside', { count: fits[0].outside.length }, fits[0].outside.length) }}
+    </p>
   </section>
 </template>

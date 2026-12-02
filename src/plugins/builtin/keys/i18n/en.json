@@ -87,6 +87,14 @@
         "title": "Circle of fifths",
         "text": "All twelve keys in a circle, each a fifth above the one before: C, G, D, A … – one ♯ more each step clockwise, one ♭ more anticlockwise. Keys next to each other share six of their seven notes, so a song moves easily between them; the chords of a key sit side by side."
       }
+    },
+    "finder": {
+      "title": "Which key fits?",
+      "hint": "Tap the notes you play or hear in a song. Below are the keys that hold all of them – tap one to see its notes and chords.",
+      "piano": "Notes to find a key for",
+      "picked": "Your notes: {notes}",
+      "clear": "Start again",
+      "outside": "No key holds all of them – these come closest, with one note outside. Maybe it was borrowed from another key. | No key holds all of them – these come closest, with {count} notes outside."
     }
   }
 }

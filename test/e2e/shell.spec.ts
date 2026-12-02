@@ -213,6 +213,27 @@ test('keys: a key shows its notes and chords, and the German names', async ({ pa
   await page.getByTestId('circle-inner-2').click();
   await expect(page.getByTestId('key-name')).toHaveText('B minor');
 
+  // the key finder: D E F# G# A fit only A major / F# minor (as in the maintainer's sheet)
+  const finder = page.getByTestId('finder-piano');
+  const tap = async (midi: number) => {
+    await finder.locator(`[data-midi="${midi}"]`).dispatchEvent('pointerdown');
+    await finder.locator(`[data-midi="${midi}"]`).dispatchEvent('pointerup');
+  };
+  for (const midi of [62, 64, 66, 68, 69]) {
+    await tap(midi);
+  }
+  await expect(page.getByTestId('finder-key')).toHaveText(['A major / F♯ minor']);
+  await expect(page.getByTestId('finder-outside')).toHaveCount(0);
+  await tap(65);
+  await expect(page.getByTestId('finder-outside')).toContainText('one note outside');
+  await page.getByTestId('finder-clear').click();
+  await tap(60);
+  await tap(64);
+  await tap(67);
+  await expect(page.getByTestId('finder-key')).toHaveText(['C major / A minor', 'G major / E minor', 'F major / D minor']);
+  await page.getByTestId('finder-key').nth(1).click();
+  await expect(page.getByTestId('key-name')).toHaveText('G major');
+
   // German: H and B, minor chords in lower case
   await page.getByTestId('locale-header').selectOption('de');
   await page.goto('/keys/Em');

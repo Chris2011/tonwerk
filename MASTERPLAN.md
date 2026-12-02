@@ -1005,7 +1005,7 @@ stage and setlists. Own parsers only; fixtures written by hand.
     and its chords (to hear; diagrams with the chord library on); the key is in the address
   - [x] The circle of fifths: majors outside, relative minors inside, ♯/♭ count; tap a key to choose it; the key's
     chords marked on it
-  - [ ] Key finder: tap the notes you play → the keys that hold them, best fit first
+  - [x] Key finder: tap the notes you play → the keys that hold them, best fit first
   - [ ] A guide to try it out: small tasks in the tool that tick themselves off
 - [ ] Stage mode: large text, screen kept on (Wake Lock), foot pedal (Bluetooth pedals send keys: Page Down, arrows,
   space) turns pages or scrolls
@@ -1081,6 +1081,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-02 – **Key finder** (P4, `keys`): one octave of `TwPianoKeyboard`, taps toggle pitch classes (`pressed`,
+  so `aria-pressed` says it), `keysWithNotes` → the keys with the fewest notes outside (≤ 6), each "major / relative
+  minor" opens it; a note on the outside count when none holds all. Picked notes spelled as the best key writes them.
+  E2E taps need pointerup too – the keyboard ignores a second pointerdown on a key still down. Task done.
 - 2026-12-02 – **Circle of fifths** (P4, `keys`): `CircleOfFifths.vue` – SVG, 24 segments as buttons (role, tabindex,
   Enter/Space), geometry in `circle.ts` (`segmentPath`, `labelAt`, `romanAt`: the six chords of a key are its major
   ±1 outside and inside). Chosen filled, in-key tinted with the degree, ♯/♭ count round the edge. Glossary +1. Note:

@@ -87,6 +87,14 @@
         "title": "Quintenzirkel",
         "text": "Alle zwölf Tonarten im Kreis, jede eine Quinte über der vorigen: C, G, D, A … – im Uhrzeigersinn je ein ♯ mehr, gegen den Uhrzeigersinn je ein ♭ mehr. Benachbarte Tonarten teilen sechs ihrer sieben Töne, darum wechselt ein Lied leicht zwischen ihnen; die Akkorde einer Tonart liegen nebeneinander."
       }
+    },
+    "finder": {
+      "title": "Welche Tonart passt?",
+      "hint": "Tippe die Töne an, die du in einem Lied spielst oder hörst. Darunter stehen die Tonarten, die alle enthalten – tippe eine an, um ihre Töne und Akkorde zu sehen.",
+      "piano": "Töne, zu denen eine Tonart gesucht wird",
+      "picked": "Deine Töne: {notes}",
+      "clear": "Neu anfangen",
+      "outside": "Keine Tonart enthält alle – diese kommen am nächsten, mit einem Ton außerhalb. Vielleicht ist er aus einer anderen Tonart geliehen. | Keine Tonart enthält alle – diese kommen am nächsten, mit {count} Tönen außerhalb."
     }
   }
 }
