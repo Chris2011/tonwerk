@@ -17,3 +17,5 @@ version, fixes and translations the patch version.
   way on to all of them in the library.
 - Autoscroll: the sheet scrolls by itself at a speed estimated from the song's tempo and length; slower or faster in
   steps of 10 %, kept per song (`speed` in `chord-sheets.setView`). A touch, the mouse wheel or a key pauses it.
+- Stage mode (`?stage=1`): large text, the tools out of the way, the screen kept on (Wake Lock); a foot pedal – or
+  Page Down, the arrow keys and space – turns pages forward and back, Escape leaves it.

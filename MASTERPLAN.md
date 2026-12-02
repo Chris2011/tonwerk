@@ -1007,7 +1007,7 @@ stage and setlists. Own parsers only; fixtures written by hand.
     chords marked on it
   - [x] Key finder: tap the notes you play → the keys that hold them, best fit first
   - [x] A guide to try it out: small tasks in the tool that tick themselves off
-- [ ] Stage mode: large text, screen kept on (Wake Lock), foot pedal (Bluetooth pedals send keys: Page Down, arrows,
+- [x] Stage mode: large text, screen kept on (Wake Lock), foot pedal (Bluetooth pedals send keys: Page Down, arrows,
   space) turns pages or scrolls
 - [ ] Plugin `setlists`: lists of songs in order, played through in stage mode; favourites, tags, full-text search,
   own notes per song
@@ -1081,6 +1081,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-02 – **Stage mode** (P4): `?stage=1` on the sheet (a setlist can open a song in it) – text 2xl/3xl,
+  headings in `em`, tools, song chords and key badge hidden. `useStage`: VueUse `useWakeLock` while on (released on
+  leave and unmount), keydown on window – PageDown/↓/→/space forward, PageUp/↑/← back by 80 % of the screen,
+  Escape leaves; fields, modifier keys and an open dialog keep their keys. A pedal key also pauses autoscroll. Not
+  done: fullscreen (the element would scroll instead of the window, autoscroll would need it). Task done.
 - 2026-12-02 – **Keys guide** (P4, `keys`): steps as data in `guide.ts` (id, `data-guide` target, `done(state)` on
   key, key signature and this visit's actions "G:scale", "G:chord:5", "finder"), texts in i18n. `KeysGuide.vue`: one
   task at a time, ticked off once done (stays ticked), Back / Show me / Next or Skip, progress bar, finish card, hide

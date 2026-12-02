@@ -45,6 +45,12 @@
       "slower": "Scroll slower",
       "faster": "Scroll faster",
       "value": "Scroll {percent} %"
+    },
+    "stage": {
+      "enter": "Stage mode",
+      "leave": "Leave stage mode",
+      "hint": "Pedal or arrow keys turn pages · Esc leaves",
+      "awake": "screen stays on"
     }
   }
 }

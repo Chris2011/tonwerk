@@ -45,6 +45,12 @@
       "slower": "Langsamer scrollen",
       "faster": "Schneller scrollen",
       "value": "Scroll {percent} %"
+    },
+    "stage": {
+      "enter": "Bühnenmodus",
+      "leave": "Bühnenmodus beenden",
+      "hint": "Pedal oder Pfeiltasten blättern · Esc beendet",
+      "awake": "Bildschirm bleibt an"
     }
   }
 }

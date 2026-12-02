@@ -1,23 +1,26 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { AppError, type PluginContext, type Project } from '@/plugin-api';
 import { TwAlert, TwBadge, TwButton, TwDialog, TwPageHeader } from '@/shared/ui';
 import { easiestCapo, keySpelling, shapeShift, shownChord, songSeconds, type SheetViews, type ViewChange } from './chordView';
 import SheetTools from './SheetTools.vue';
 import { useAutoscroll } from './useAutoscroll';
+import { useStage } from './useStage';
 import { blocks, segments, type ChordTrack } from './sheet';
 
 /**
  * One chord sheet from the library: headings, lyrics with each chord over the syllable it starts on (pieces that wrap
  * on small screens), comments, tab blocks in a fixed-width font. Above it the tools (transpose, capo, simplify; pro
- * mode: ♯/♭ and the key); the chords are shown as the shapes to play with the chosen capo. With the chord library on,
+ * mode: ♯/♭ and the key); the chords are shown as the shapes to play with the chosen capo. Stage mode makes the text
+ * large and hides the tools; the pedal turns pages. With the chord library on,
  * the song's chords stand as diagrams at the top and a tap on a chord shows its shapes.
  */
 const { ctx, views } = defineProps<{ ctx: PluginContext; views: SheetViews }>();
 const { t } = useI18n();
 const route = useRoute();
+const router = useRouter();
 const library = ctx.services.get('library');
 const theory = ctx.services.get('theory');
 const pro = computed(() => ctx.services.get('settings').mode() === 'pro');
@@ -77,6 +80,14 @@ const SCROLL = {
   true: { icon: '⏸', label: 'chord-sheets.scroll.pause' },
   false: { icon: '▶', label: 'chord-sheets.scroll.play' },
 } as const;
+/** Stage mode, in the address (`?stage=1`) so a setlist can open a song in it: large text, the tools out of the way,
+ * the screen kept on, the pedal turns pages. */
+const stage = computed(() => route.query.stage === '1');
+const setStage = (on: boolean) => void router.replace({ query: { ...route.query, stage: on ? '1' : undefined } });
+const { screenKeptOn } = useStage(stage, () => setStage(false));
+/** Text size per mode, full class names. */
+const LINES = { true: 'text-2xl leading-relaxed sm:text-3xl', false: 'max-w-3xl text-lg leading-snug' } as const;
+const TABS = { true: 'text-lg', false: 'text-sm' } as const;
 const change = (next: ViewChange) => void ctx.commands.execute('chord-sheets.setView', { song: songId.value, change: next });
 
 async function load(id: string): Promise<void> {
@@ -97,7 +108,7 @@ watch(songId, load, { immediate: true });
 
 /** Each kind of line, as data: its classes. */
 const LINE_CLASSES = {
-  heading: 'font-display mt-6 mb-1 text-lg font-semibold first:mt-0',
+  heading: 'font-display mt-6 mb-1 text-[1.1em] font-semibold first:mt-0',
   comment: 'italic opacity-70',
   lyrics: '',
   empty: 'h-4',
@@ -110,10 +121,18 @@ const LINE_CLASSES = {
     <TwPageHeader :title="song?.title ?? ''" :subtitle="song?.artist" />
     <TwAlert v-if="error" tone="error" data-testid="chord-sheet-error">{{ t(`errors.${error.code}`, error.params ?? {}) }}</TwAlert>
     <template v-else-if="song">
-      <TwBadge v-if="pro && key" class="mb-4" data-testid="chord-sheet-key">{{ t('chord-sheets.key', { key }) }}</TwBadge>
-      <SheetTools :view="view" :capo="capo" :suggested="suggested" :pro="pro" @change="change" />
+      <div class="mb-4 flex min-h-8 flex-wrap items-center gap-3">
+        <TwButton size="sm" :variant="stage ? 'primary' : 'outline'" data-testid="stage" :aria-pressed="stage" @click="setStage(!stage)">
+          🎤 {{ t(stage ? 'chord-sheets.stage.leave' : 'chord-sheets.stage.enter') }}
+        </TwButton>
+        <span v-if="stage" class="text-sm opacity-70" data-testid="stage-hint">
+          {{ t('chord-sheets.stage.hint') }}<template v-if="screenKeptOn"> · {{ t('chord-sheets.stage.awake') }}</template>
+        </span>
+        <TwBadge v-else-if="pro && key" data-testid="chord-sheet-key">{{ t('chord-sheets.key', { key }) }}</TwBadge>
+      </div>
+      <SheetTools v-if="!stage" :view="view" :capo="capo" :suggested="suggested" :pro="pro" @change="change" />
       <ul
-        v-if="shapes && songChords.length"
+        v-if="!stage && shapes && songChords.length"
         class="mb-6 flex flex-wrap gap-2"
         :aria-label="t('chord-sheets.songChords')"
         data-testid="song-chords"
@@ -125,11 +144,14 @@ const LINE_CLASSES = {
           </TwButton>
         </li>
       </ul>
-      <div class="max-w-3xl text-lg leading-snug" data-testid="chord-sheet-lines">
+      <div :class="LINES[`${stage}`]" data-testid="chord-sheet-lines">
         <template v-for="(block, i) in sheet" :key="i">
-          <pre v-if="block.kind === 'tab'" class="my-2 overflow-x-auto font-mono text-sm leading-tight" data-testid="chord-sheet-tab">{{
-            block.lines.join('\n')
-          }}</pre>
+          <pre
+            v-if="block.kind === 'tab'"
+            class="my-2 overflow-x-auto font-mono leading-tight"
+            :class="TABS[`${stage}`]"
+            data-testid="chord-sheet-tab"
+            >{{ block.lines.join('\n') }}</pre>
           <p v-else-if="block.line.chords.length" class="flex flex-wrap items-end" data-testid="chord-sheet-line">
             <span v-for="(piece, j) in segments(block.line)" :key="j" class="inline-flex flex-col">
               <TwButton

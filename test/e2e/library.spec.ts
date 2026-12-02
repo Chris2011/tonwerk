@@ -139,3 +139,32 @@ test('a chord sheet scrolls by itself; a touch pauses it, and its speed is kept'
   await page.reload();
   await expect(page.getByTestId('speed-value')).toHaveText('Scroll 110 %');
 });
+
+test('stage mode: large text without the tools, the pedal turns pages, Escape leaves it', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 500 });
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles('test/fixtures/chordpro/lantern.cho');
+  await page.getByTestId('library-list').getByRole('button', { name: 'Chords' }).click();
+  await expect(page.getByTestId('chord-sheet-tools')).toBeVisible();
+
+  await page.getByTestId('stage').click();
+  await expect(page).toHaveURL(/\?stage=1$/);
+  await expect(page.getByTestId('chord-sheet-tools')).toHaveCount(0);
+  await expect(page.getByTestId('stage-hint')).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('stage')).toHaveAttribute('aria-pressed', 'true');
+
+  // a Bluetooth pedal sends Page Down / arrow keys
+  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  const turned = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(turned);
+
+  await page.keyboard.press('Escape');
+  await expect(page).not.toHaveURL(/stage/);
+  await expect(page.getByTestId('chord-sheet-tools')).toBeVisible();
+});
