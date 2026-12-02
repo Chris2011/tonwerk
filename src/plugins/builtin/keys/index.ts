@@ -2,12 +2,12 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 
-const TERMS = ['key', 'degree', 'keySignature', 'relativeKey'] as const;
+const TERMS = ['key', 'degree', 'keySignature', 'relativeKey', 'circleOfFifths'] as const;
 
 /**
- * Keys (for everyone, every instrument): choose major or minor and the tonic, see the notes that belong to the key
- * with their degrees and the chords built on them – to hear, and as diagrams with the chord library on. The key is in
- * the address (`/keys/G`, `/keys/F%23m`), so it can be linked to.
+ * Keys (for everyone, every instrument): choose major or minor and the tonic – or tap it on the circle of fifths – and
+ * see the notes that belong to the key with their degrees and the chords built on them – to hear, and as diagrams with
+ * the chord library on. The key is in the address (`/keys/G`, `/keys/F%23m`), so it can be linked to.
  */
 export const keysPlugin: Plugin = {
   manifest: {

@@ -1003,7 +1003,7 @@ stage and setlists. Own parsers only; fixtures written by hand.
     signature, relative key, circle of fifths, which keys hold a set of notes
   - [x] The key tool: choose major/minor and the tonic → the scale's notes with their degrees (on a piano, to hear)
     and its chords (to hear; diagrams with the chord library on); the key is in the address
-  - [ ] The circle of fifths: majors outside, relative minors inside, ♯/♭ count; tap a key to choose it; the key's
+  - [x] The circle of fifths: majors outside, relative minors inside, ♯/♭ count; tap a key to choose it; the key's
     chords marked on it
   - [ ] Key finder: tap the notes you play → the keys that hold them, best fit first
   - [ ] A guide to try it out: small tasks in the tool that tick themselves off
@@ -1081,6 +1081,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-02 – **Circle of fifths** (P4, `keys`): `CircleOfFifths.vue` – SVG, 24 segments as buttons (role, tabindex,
+  Enter/Space), geometry in `circle.ts` (`segmentPath`, `labelAt`, `romanAt`: the six chords of a key are its major
+  ±1 outside and inside). Chosen filled, in-key tinted with the degree, ♯/♭ count round the edge. Glossary +1. Note:
+  `select-none` trips the daisyUI class check (`select`) – left out. Task done.
 - 2026-12-02 – **The key tool** (P4): plugin `keys` (no package, home tile, command `keys.open`), route
   `/keys/:key?` – the key lives in the address (more than seven ♯/♭ → C major). Mode and tonic, key signature, way to
   the relative key; the seven notes with degrees and on a piano, the chords per degree (Roman numerals, notes, ▶ with

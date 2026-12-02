@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import type { PluginContext, ServiceMap } from '@/plugin-api';
+import CircleOfFifths from './CircleOfFifths.vue';
 import { TwBadge, TwButton, TwCard, TwPageHeader, TwPianoKeyboard, TwSegmentedControl, TwSelect } from '@/shared/ui';
 
 type Theory = ServiceMap['theory'];
@@ -72,6 +73,26 @@ const chordKeys = (c: KeyChord) => {
   const root = 60 + c.root.pc;
   return c.pcs.map((pc) => above(root, pc));
 };
+
+/** The circle of fifths: its labels, and where the chosen key's major sits on it. */
+const circle = theory.CIRCLE_OF_FIFTHS;
+const shortName = (k: Key) => {
+  const root = note(k);
+  return t(`keys.triads.${k.mode}`, { root, lower: root.toLowerCase() });
+};
+const majors = computed(() => circle.map(shortName));
+const minors = computed(() => circle.map((k) => shortName(theory.relativeKey(k))));
+const signs = computed(() =>
+  circle.map((k) => {
+    const count = theory.keySignature(k);
+    return count > 0 ? `${count}♯` : count < 0 ? `${-count}♭` : '';
+  }),
+);
+const majorIndex = computed(() => {
+  const major = key.value.mode === 'major' ? key.value : relative.value;
+  return circle.findIndex((k) => theory.keyTonic(k) === theory.keyTonic(major));
+});
+const choose = (index: number, ring: 'outer' | 'inner') => go(ring === 'outer' ? circle[index]! : theory.relativeKey(circle[index]!));
 
 /** Recordings of the `sounds` plugin – no play buttons while it is switched off. */
 const sounds = (() => {
@@ -159,5 +180,17 @@ const shapes = (() => {
         </div>
       </TwCard>
     </ul>
+
+    <h3 class="font-display mt-10 mb-1 text-xl font-semibold">{{ t('keys.page.circle') }}</h3>
+    <p class="mb-3 max-w-2xl opacity-70">{{ t('keys.page.circleHint') }}</p>
+    <CircleOfFifths
+      :majors="majors"
+      :minors="minors"
+      :signatures="signs"
+      :major-index="majorIndex"
+      :mode="key.mode"
+      :label="t('keys.page.circle')"
+      @choose="choose"
+    />
   </section>
 </template>

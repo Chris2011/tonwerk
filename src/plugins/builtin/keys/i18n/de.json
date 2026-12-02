@@ -21,7 +21,9 @@
       "chords": "Die Akkorde von {key}",
       "chordsHint": "Ein Akkord auf jedem Ton der Tonart. Die wichtigsten stehen auf Stufe 1, 4 und 5 – viele Lieder brauchen nur diese.",
       "playChord": "{chord} anhören",
-      "allShapes": "Alle Griffe"
+      "allShapes": "Alle Griffe",
+      "circle": "Quintenzirkel",
+      "circleHint": "Tippe eine Tonart an, um sie zu wählen. Im Uhrzeigersinn liegt jede Tonart eine Quinte höher und hat ein ♯ mehr (oder ein ♭ weniger); die Zahl außen sagt, wie viele. Innen liegt zu jeder Dur-Tonart ihre Paralleltonart in Moll. Die Akkorde der gewählten Tonart sind eingefärbt – sie liegen nebeneinander, mit ihrer Stufe."
     },
     "modes": {
       "major": "Dur",
@@ -80,6 +82,10 @@
       "relativeKey": {
         "title": "Paralleltonart",
         "text": "Eine Dur- und eine Molltonart mit denselben Tönen, z. B. C-Dur und a-Moll. Der Moll-Grundton liegt drei Halbtöne unter dem Dur-Grundton."
+      },
+      "circleOfFifths": {
+        "title": "Quintenzirkel",
+        "text": "Alle zwölf Tonarten im Kreis, jede eine Quinte über der vorigen: C, G, D, A … – im Uhrzeigersinn je ein ♯ mehr, gegen den Uhrzeigersinn je ein ♭ mehr. Benachbarte Tonarten teilen sechs ihrer sieben Töne, darum wechselt ein Lied leicht zwischen ihnen; die Akkorde einer Tonart liegen nebeneinander."
       }
     }
   }

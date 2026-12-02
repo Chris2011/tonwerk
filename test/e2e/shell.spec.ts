@@ -80,7 +80,7 @@ test('the glossary is a plugin with a tile, a page and a search', async ({ page 
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
   // 26 basic terms from the glossary plugin + 4 from the tuner + 4 from learning + 2 from the metronome.
-  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(65);
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(66);
   await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
   await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
   await expect(page.getByTestId('glossary-list')).toContainText('Capo');
@@ -204,6 +204,14 @@ test('keys: a key shows its notes and chords, and the German names', async ({ pa
   await expect(page.getByTestId('key-signature')).toHaveText('2 ♭');
   await page.getByTestId('key-relative').click();
   await expect(page.getByTestId('key-name')).toHaveText('B♭ major');
+
+  // the circle of fifths: tap D outside, then B minor inside; the key's chords are tinted
+  await page.getByTestId('circle-outer-2').click();
+  await expect(page.getByTestId('key-name')).toHaveText('D major');
+  await expect(page.getByTestId('circle-outer-2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-testid^="circle-"][data-state="inKey"]')).toHaveCount(5);
+  await page.getByTestId('circle-inner-2').click();
+  await expect(page.getByTestId('key-name')).toHaveText('B minor');
 
   // German: H and B, minor chords in lower case
   await page.getByTestId('locale-header').selectOption('de');

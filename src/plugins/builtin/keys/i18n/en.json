@@ -21,7 +21,9 @@
       "chords": "The chords of {key}",
       "chordsHint": "A chord on each note of the key. The main ones are on degree 1, 4 and 5 – many songs need only those.",
       "playChord": "Play {chord}",
-      "allShapes": "All shapes"
+      "allShapes": "All shapes",
+      "circle": "Circle of fifths",
+      "circleHint": "Tap a key to choose it. Clockwise each key is a fifth higher and has one ♯ more (or one ♭ less); the number outside says how many. Inside each major sits its relative minor. The chords of the chosen key are tinted – they sit side by side, with their degree."
     },
     "modes": {
       "major": "Major",
@@ -80,6 +82,10 @@
       "relativeKey": {
         "title": "Relative key",
         "text": "A major and a minor key with the same notes, e.g. C major and A minor. The minor tonic is three semitones below the major one."
+      },
+      "circleOfFifths": {
+        "title": "Circle of fifths",
+        "text": "All twelve keys in a circle, each a fifth above the one before: C, G, D, A … – one ♯ more each step clockwise, one ♭ more anticlockwise. Keys next to each other share six of their seven notes, so a song moves easily between them; the chords of a key sit side by side."
       }
     }
   }
