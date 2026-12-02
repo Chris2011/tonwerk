@@ -1,4 +1,5 @@
-import { API_VERSION, type Plugin } from '@/plugin-api';
+import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
+import { checkedGuide, NEW_GUIDE } from './guide';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 
@@ -7,7 +8,7 @@ const TERMS = ['key', 'degree', 'keySignature', 'relativeKey', 'circleOfFifths']
 /**
  * Keys (for everyone, every instrument): choose major or minor and the tonic – or tap it on the circle of fifths – and
  * see the notes that belong to the key with their degrees and the chords built on them – to hear, and as diagrams with
- * the chord library on. The key is in the address (`/keys/G`, `/keys/F%23m`), so it can be linked to.
+ * the chord library on. A guide gives small tasks to try it out. The key is in the address (`/keys/G`, `/keys/F%23m`), so it can be linked to.
  */
 export const keysPlugin: Plugin = {
   manifest: {
@@ -24,7 +25,8 @@ export const keysPlugin: Plugin = {
     for (const term of TERMS) {
       ctx.glossary.registerTerm({ id: term, title: `keys.terms.${term}.title`, text: `keys.terms.${term}.text` });
     }
-    ctx.ui.registerRoute({ path: '/keys/:key?', component: () => import('./KeysView.vue'), props: { ctx } });
+    const guide = persisted(ctx.storage, 'guide', NEW_GUIDE, checkedGuide);
+    ctx.ui.registerRoute({ path: '/keys/:key?', component: () => import('./KeysView.vue'), props: { ctx, guide } });
     ctx.commands.register({
       id: 'keys.open',
       title: 'keys.open',

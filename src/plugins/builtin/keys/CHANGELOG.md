@@ -15,5 +15,9 @@ fixes and translations the patch version.
   to choose it. The chosen key's chords are tinted with their degree – they sit side by side.
 - Which key fits? Tap the notes you play or hear on a piano – the keys that hold them all come up (major with its
   relative minor), or the nearest ones with how many notes are outside; tap one to open it.
+- A guide to try it out: seven small tasks on the page – hear a scale, find the ♯ of G major, play the chord on
+  degree V, go to the relative minor, step round the circle of fifths, find three ♭, find a song's key – each
+  explained in a few lines and ticked off by itself once done; "Show me" scrolls to the place. Kept where you are;
+  can be hidden and started again.
 - The command `keys.open` (also for the remote API and the AI assistant).
 - Glossary: key, degree, key signature, relative key, circle of fifths.

@@ -241,3 +241,47 @@ test('keys: a key shows its notes and chords, and the German names', async ({ pa
   await expect(page.getByTestId('key-note')).toHaveText(['1E', '2Fis', '3G', '4A', '5H', '6C', '7D']);
   await expect(page.getByTestId('key-chord-name')).toHaveText(['e', 'fis°', 'G', 'a', 'h', 'C', 'D']);
 });
+
+test('keys: the guide walks through it task by task and remembers where you are', async ({ page }) => {
+  await page.goto('/keys');
+  const title = page.getByTestId('guide-title');
+  const task = page.getByTestId('guide-task');
+  const next = page.getByTestId('guide-next');
+  await expect(title).toHaveText('A key is a family of notes');
+  await expect(task).toHaveAttribute('data-done', 'false');
+  await expect(next).toHaveText('Skip');
+
+  await page.getByTestId('key-play-scale').click();
+  await expect(task).toHaveAttribute('data-done', 'true');
+  await expect(page.getByTestId('guide-done')).toBeVisible();
+  await next.click();
+
+  await page.getByTestId('key-tonic').selectOption({ label: 'G' });
+  await expect(task).toHaveAttribute('data-done', 'true');
+  await next.click();
+  await page.getByRole('button', { name: 'Play D', exact: true }).click();
+  await expect(task).toHaveAttribute('data-done', 'true');
+  await next.click();
+  await page.getByTestId('key-relative').click();
+  await expect(task).toHaveAttribute('data-done', 'true');
+  await next.click();
+  await page.getByTestId('circle-outer-2').click();
+  await expect(task).toHaveAttribute('data-done', 'true');
+  await next.click();
+  await page.getByTestId('circle-outer-9').click();
+  await expect(task).toHaveAttribute('data-done', 'true');
+  await next.click();
+
+  await expect(title).toHaveText('Which key is my song in?');
+  await page.reload();
+  await expect(title).toHaveText('Which key is my song in?');
+  await next.click();
+  await expect(title).toHaveText('You know your way round keys now');
+  await expect(page.getByTestId('guide')).toContainText('6 of 7 tasks done');
+
+  await page.getByTestId('guide-hide').click();
+  await expect(page.getByTestId('guide')).toHaveCount(0);
+  await page.getByTestId('guide-start').click();
+  await page.getByTestId('guide-again').click();
+  await expect(title).toHaveText('A key is a family of notes');
+});

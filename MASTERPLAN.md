@@ -1006,7 +1006,7 @@ stage and setlists. Own parsers only; fixtures written by hand.
   - [x] The circle of fifths: majors outside, relative minors inside, ♯/♭ count; tap a key to choose it; the key's
     chords marked on it
   - [x] Key finder: tap the notes you play → the keys that hold them, best fit first
-  - [ ] A guide to try it out: small tasks in the tool that tick themselves off
+  - [x] A guide to try it out: small tasks in the tool that tick themselves off
 - [ ] Stage mode: large text, screen kept on (Wake Lock), foot pedal (Bluetooth pedals send keys: Page Down, arrows,
   space) turns pages or scrolls
 - [ ] Plugin `setlists`: lists of songs in order, played through in stage mode; favourites, tags, full-text search,
@@ -1081,6 +1081,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-02 – **Keys guide** (P4, `keys`): steps as data in `guide.ts` (id, `data-guide` target, `done(state)` on
+  key, key signature and this visit's actions "G:scale", "G:chord:5", "finder"), texts in i18n. `KeysGuide.vue`: one
+  task at a time, ticked off once done (stays ticked), Back / Show me / Next or Skip, progress bar, finish card, hide
+  and start again; progress `persisted` (`checkedGuide` keeps it in range). All five keys tasks done.
 - 2026-12-02 – **Key finder** (P4, `keys`): one octave of `TwPianoKeyboard`, taps toggle pitch classes (`pressed`,
   so `aria-pressed` says it), `keysWithNotes` → the keys with the fewest notes outside (≤ 6), each "major / relative
   minor" opens it; a note on the outside count when none holds all. Picked notes spelled as the best key writes them.

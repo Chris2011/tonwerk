@@ -95,6 +95,60 @@
       "picked": "Your notes: {notes}",
       "clear": "Start again",
       "outside": "No key holds all of them – these come closest, with one note outside. Maybe it was borrowed from another key. | No key holds all of them – these come closest, with {count} notes outside."
+    },
+    "guide": {
+      "title": "Try it out",
+      "start": "Guide: try it out",
+      "step": "step {n} of {of}",
+      "progress": "Tasks done",
+      "hide": "Hide",
+      "back": "Back",
+      "show": "Show me",
+      "next": "Next",
+      "skip": "Skip",
+      "done": "Done!",
+      "again": "Start again",
+      "finished": {
+        "title": "You know your way round keys now",
+        "text": "{done} of {of} tasks done. Pick a song you like, find its key with the key finder – and play along using only the notes and chords of that key."
+      },
+      "steps": {
+        "listen": {
+          "title": "A key is a family of notes",
+          "text": "Songs don't use all twelve notes – mostly seven that belong together: a key. C major is the easiest: only the white keys, from C to C. Listen how the last note sounds like coming home – that is the tonic.",
+          "task": "Play the scale of C major (\"Play the scale\")."
+        },
+        "sharp": {
+          "title": "Same pattern, another start",
+          "text": "Every major key has the same steps: whole, whole, half, whole, whole, whole, half. Start on G and keep the pattern – then F becomes F♯, a black key. That one ♯ is G major's key signature.",
+          "task": "Choose G as the tonic and find the black key among its notes."
+        },
+        "chords": {
+          "title": "Chords from the key",
+          "text": "Stack every other note of the key – 1, 3, 5 – and you get its chords: one on every degree. Degrees 1, 4 and 5 (I, IV, V) are the big three: G, C and D in G major. Thousands of songs need nothing else.",
+          "task": "In G major, play the chord on degree V."
+        },
+        "minor": {
+          "title": "Major and minor share notes",
+          "text": "E minor uses exactly the notes of G major – it just feels at home on E, so it sounds darker. Each major key has such a relative minor, three semitones lower.",
+          "task": "Switch to the relative minor of G major (\"Same notes: …\")."
+        },
+        "circle": {
+          "title": "The circle of fifths",
+          "text": "Put all keys in a circle, each a fifth above the last: C, G, D, A … Every step clockwise adds one ♯. Neighbours share six of seven notes – that is why the chords of a key sit side by side on the circle.",
+          "task": "On the circle, tap the key one step clockwise from G."
+        },
+        "flats": {
+          "title": "The other way: flats",
+          "text": "Anticlockwise from C every step adds a ♭: F has one, B♭ two … The number outside the circle tells you how many – a quick way to read a key signature on sheet music.",
+          "task": "Find the major key with three ♭ and tap it."
+        },
+        "finder": {
+          "title": "Which key is my song in?",
+          "text": "Play or hum the notes of a song and tap them on the small piano. The key finder shows which keys hold them all. Then you know which notes and chords you can play along with.",
+          "task": "Tap a few notes and open one of the keys found."
+        }
+      }
     }
   }
 }

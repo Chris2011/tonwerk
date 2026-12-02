@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue';
+import { computed, shallowRef, type ShallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import type { PluginContext, ServiceMap } from '@/plugin-api';
 import CircleOfFifths from './CircleOfFifths.vue';
+import type { GuideProgress } from './guide';
+import KeysGuide from './KeysGuide.vue';
 import { TwBadge, TwButton, TwCard, TwPageHeader, TwPianoKeyboard, TwSegmentedControl, TwSelect } from '@/shared/ui';
 
 type Theory = ServiceMap['theory'];
@@ -16,7 +18,7 @@ type KeyChord = ReturnType<Theory['keyChords']>[number];
  * A key's notes and chords: choose major or minor and the tonic (or open `/keys/F%23m`). The notes with their degrees,
  * on a piano and to hear; the chords on each degree, to hear, with diagrams when the chord library is on.
  */
-const { ctx } = defineProps<{ ctx: PluginContext }>();
+const { ctx, guide } = defineProps<{ ctx: PluginContext; guide: ShallowRef<GuideProgress> }>();
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
@@ -124,13 +126,24 @@ const sounds = (() => {
     return undefined;
   }
 })();
+/** What was done on the page this visit, for the guide's tasks: "G:scale", "G:chord:5", "finder". */
+const actions = shallowRef<ReadonlySet<string>>(new Set());
+const record = (action: string) => (actions.value = new Set([...actions.value, action]));
+const guideState = computed(() => ({ key: theory.keyName(key.value), signature: signature.value, actions: actions.value }));
+const show = (target: string) =>
+  document.querySelector(`[data-guide="${target}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
 async function playScale(): Promise<void> {
+  record(`${theory.keyName(key.value)}:scale`);
   const engine = ctx.services.get('audio').engine;
   await engine.resume();
   const start = engine.context.currentTime + 0.05;
   scaleKeys.value.forEach((midi, i) => void sounds?.play('piano', midi, { at: start + i * 0.35, duration: 0.6 }));
 }
-const playChord = (c: KeyChord) => void sounds?.play('piano', chordKeys(c), { duration: 1.5 });
+function playChord(c: KeyChord): void {
+  record(`${theory.keyName(key.value)}:chord:${c.degree}`);
+  void sounds?.play('piano', chordKeys(c), { duration: 1.5 });
+}
 
 /** The chord library's diagrams – none when it is switched off. */
 const shapes = (() => {
@@ -145,12 +158,13 @@ const shapes = (() => {
 <template>
   <section data-testid="keys">
     <TwPageHeader :title="t('keys.page.title')" :subtitle="t('keys.page.subtitle')" />
-    <div class="mb-6 flex flex-wrap items-center gap-3">
+    <KeysGuide v-model="guide.value" :state="guideState" @show="show" />
+    <div class="mb-6 flex flex-wrap items-center gap-3" data-guide="controls">
       <TwSegmentedControl v-model="mode" :options="modeOptions" :label="t('keys.page.mode')" test-id-prefix="key-mode" />
       <TwSelect v-model="tonicChoice" :options="tonicOptions" :label="t('keys.page.tonic')" data-testid="key-tonic" />
     </div>
 
-    <div class="mb-8 flex flex-wrap items-center gap-3">
+    <div class="mb-8 flex flex-wrap items-center gap-3" data-guide="name">
       <h2 class="font-display text-3xl font-semibold" data-testid="key-name">{{ keyLabel(key) }}</h2>
       <TwBadge data-testid="key-signature">{{ signatureText }}</TwBadge>
       <TwButton variant="ghost" size="sm" data-testid="key-relative" @click="go(relative)">
@@ -158,7 +172,7 @@ const shapes = (() => {
       </TwButton>
     </div>
 
-    <h3 class="font-display mb-1 text-xl font-semibold">{{ t('keys.page.notes', { key: keyLabel(key) }) }}</h3>
+    <h3 class="font-display mb-1 text-xl font-semibold" data-guide="notes">{{ t('keys.page.notes', { key: keyLabel(key) }) }}</h3>
     <p class="mb-3 opacity-70">{{ t('keys.page.notesHint') }}</p>
     <ol class="mb-4 grid max-w-xl grid-cols-7 gap-1.5 sm:gap-2" data-testid="key-notes">
       <li
@@ -183,7 +197,7 @@ const shapes = (() => {
       data-testid="key-piano"
     />
 
-    <h3 class="font-display mb-1 text-xl font-semibold">{{ t('keys.page.chords', { key: keyLabel(key) }) }}</h3>
+    <h3 class="font-display mb-1 text-xl font-semibold" data-guide="chords">{{ t('keys.page.chords', { key: keyLabel(key) }) }}</h3>
     <p class="mb-3 opacity-70">{{ t('keys.page.chordsHint') }}</p>
     <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" data-testid="key-chords">
       <TwCard v-for="c in chords" :key="c.degree" as="li" class="items-center text-center" data-testid="key-chord">
@@ -203,7 +217,7 @@ const shapes = (() => {
       </TwCard>
     </ul>
 
-    <h3 class="font-display mt-10 mb-1 text-xl font-semibold">{{ t('keys.page.circle') }}</h3>
+    <h3 class="font-display mt-10 mb-1 text-xl font-semibold" data-guide="circle">{{ t('keys.page.circle') }}</h3>
     <p class="mb-3 max-w-2xl opacity-70">{{ t('keys.page.circleHint') }}</p>
     <CircleOfFifths
       :majors="majors"
@@ -215,7 +229,7 @@ const shapes = (() => {
       @choose="choose"
     />
 
-    <h3 class="font-display mt-10 mb-1 text-xl font-semibold">{{ t('keys.finder.title') }}</h3>
+    <h3 class="font-display mt-10 mb-1 text-xl font-semibold" data-guide="finder">{{ t('keys.finder.title') }}</h3>
     <p class="mb-3 max-w-2xl opacity-70">{{ t('keys.finder.hint') }}</p>
     <TwPianoKeyboard
       class="mb-3 max-w-md"
@@ -235,7 +249,7 @@ const shapes = (() => {
     </div>
     <ul v-if="picked.length" class="flex flex-wrap gap-2" data-testid="finder-keys">
       <li v-for="fit in fits" :key="fit.key.letter + fit.key.accidental">
-        <TwButton variant="outline" data-testid="finder-key" @click="go(fit.key)">
+        <TwButton variant="outline" data-testid="finder-key" @click="(record('finder'), go(fit.key))">
           {{ keyLabel(fit.key) }} / {{ keyLabel(theory.relativeKey(fit.key)) }}
         </TwButton>
       </li>

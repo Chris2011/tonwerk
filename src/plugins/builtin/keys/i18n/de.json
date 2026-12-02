@@ -95,6 +95,60 @@
       "picked": "Deine Töne: {notes}",
       "clear": "Neu anfangen",
       "outside": "Keine Tonart enthält alle – diese kommen am nächsten, mit einem Ton außerhalb. Vielleicht ist er aus einer anderen Tonart geliehen. | Keine Tonart enthält alle – diese kommen am nächsten, mit {count} Tönen außerhalb."
+    },
+    "guide": {
+      "title": "Zum Mitmachen",
+      "start": "Anleitung zum Mitmachen",
+      "step": "Schritt {n} von {of}",
+      "progress": "Erledigte Aufgaben",
+      "hide": "Ausblenden",
+      "back": "Zurück",
+      "show": "Zeig mir wo",
+      "next": "Weiter",
+      "skip": "Überspringen",
+      "done": "Geschafft!",
+      "again": "Von vorn",
+      "finished": {
+        "title": "Jetzt kennst du dich mit Tonarten aus",
+        "text": "{done} von {of} Aufgaben geschafft. Nimm ein Lied, das du magst, finde mit dem Tonart-Finder seine Tonart – und spiel mit, nur mit den Tönen und Akkorden dieser Tonart."
+      },
+      "steps": {
+        "listen": {
+          "title": "Eine Tonart ist eine Familie von Tönen",
+          "text": "Lieder nutzen nicht alle zwölf Töne – meist sieben, die zusammengehören: eine Tonart. C-Dur ist die einfachste: nur die weißen Tasten, von C bis C. Hör hin, wie der letzte Ton nach Ankommen klingt – das ist der Grundton.",
+          "task": "Spiel die Tonleiter von C-Dur ab („Tonleiter anhören“)."
+        },
+        "sharp": {
+          "title": "Gleiches Muster, anderer Anfang",
+          "text": "Jede Dur-Tonart hat dieselben Schritte: ganz, ganz, halb, ganz, ganz, ganz, halb. Fang auf G an und behalte das Muster – dann wird aus F ein Fis, eine schwarze Taste. Dieses eine ♯ ist das Vorzeichen von G-Dur.",
+          "task": "Wähle G als Grundton und such die schwarze Taste unter seinen Tönen."
+        },
+        "chords": {
+          "title": "Akkorde aus der Tonart",
+          "text": "Nimm aus der Tonart jeden zweiten Ton – 1, 3, 5 – und du hast ihre Akkorde: einen auf jeder Stufe. Stufe 1, 4 und 5 (I, IV, V) sind die großen drei: G, C und D in G-Dur. Tausende Lieder brauchen nichts anderes.",
+          "task": "Spiel in G-Dur den Akkord auf Stufe V ab."
+        },
+        "minor": {
+          "title": "Dur und Moll teilen sich Töne",
+          "text": "e-Moll nutzt genau die Töne von G-Dur – es fühlt sich nur auf E zu Hause, darum klingt es dunkler. Jede Dur-Tonart hat so eine Paralleltonart in Moll, drei Halbtöne tiefer.",
+          "task": "Wechsle zur Paralleltonart von G-Dur („Gleiche Töne: …“)."
+        },
+        "circle": {
+          "title": "Der Quintenzirkel",
+          "text": "Stell alle Tonarten im Kreis auf, jede eine Quinte über der vorigen: C, G, D, A … Jeder Schritt im Uhrzeigersinn bringt ein ♯ dazu. Nachbarn teilen sechs von sieben Tönen – darum liegen die Akkorde einer Tonart im Zirkel nebeneinander.",
+          "task": "Tippe im Zirkel die Tonart einen Schritt im Uhrzeigersinn nach G an."
+        },
+        "flats": {
+          "title": "Andersherum: die ♭",
+          "text": "Gegen den Uhrzeigersinn bringt jeder Schritt ab C ein ♭ dazu: F hat eins, B zwei … Die Zahl außen am Zirkel sagt, wie viele – so liest du Vorzeichen in Noten auf einen Blick.",
+          "task": "Such die Dur-Tonart mit drei ♭ und tippe sie an."
+        },
+        "finder": {
+          "title": "In welcher Tonart ist mein Lied?",
+          "text": "Spiel oder summ die Töne eines Liedes und tippe sie auf dem kleinen Klavier an. Der Tonart-Finder zeigt, welche Tonarten alle enthalten. Dann weißt du, mit welchen Tönen und Akkorden du mitspielen kannst.",
+          "task": "Tippe ein paar Töne an und öffne eine der gefundenen Tonarten."
+        }
+      }
     }
   }
 }

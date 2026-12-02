@@ -58,7 +58,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 - **Keys**: which notes and chords go together? Pick major or minor and the tonic and see the key's notes with
   their degrees and its chords – each to hear, the chords as diagrams too. Or tap it on the circle of fifths, which
-  shows the key's chords side by side. Not sure which key a song is in? Tap its notes and see which keys fit.
+  shows the key's chords side by side. Not sure which key a song is in? Tap its notes and see which keys fit. New
+  to keys? A guide explains them in seven small tasks you do right on the page.
   German writes the notes the German way (H, B, Fis). _(Keys 1.0.0)_
 - **Chord library**: look up how to play any chord – its shapes as chord diagrams, the easiest first, for guitar,
   ukulele and bass (also left-handed), and its notes on a piano. The shapes are worked out from the chord's notes, not
