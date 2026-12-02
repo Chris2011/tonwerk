@@ -11,3 +11,5 @@ version, fixes and translations the patch version.
   diagrams, the easiest first: generated for guitar, ukulele and bass (no chord tables), with barres and the fret
   they start at; mirrored for left-handed players. Its notes on a piano below.
 - Glossary: chord diagram.
+- The service `chordLibrary` for other plugins: a chord's easiest shapes as diagrams on the chosen instrument (the
+  chord sheet shows them).

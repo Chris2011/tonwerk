@@ -6,7 +6,7 @@ import type { PluginContext } from '@/plugin-api';
 import { TwCard, TwPageHeader, TwPianoKeyboard, TwSegmentedControl, TwSelect } from '@/shared/ui';
 import ChordDiagram from './ChordDiagram.vue';
 import { diagramOf } from './diagram';
-import { INSTRUMENTS, ROOTS, TYPES, type Instrument } from './library';
+import { INSTRUMENTS, ROOTS, stringsOf, TYPES, type Instrument } from './library';
 
 /**
  * The chord dictionary: pick a root and a kind of chord (or open `/chord-library/Am7`), see its generated shapes for
@@ -41,7 +41,7 @@ const rootOptions = ROOTS.map((name) => ({ value: name, label: name }));
 const typeOptions = computed(() => TYPES.map((suffix) => ({ value: suffix, label: `${root.value}${suffix}` })));
 const instrumentOptions = computed(() => INSTRUMENTS.map(({ id }) => ({ value: id, label: t(`chord-library.instruments.${id}`) })));
 
-const strings = computed(() => theory.findTuning(INSTRUMENTS.find((i) => i.id === instrument.value)!.tuning)!.strings);
+const strings = computed(() => stringsOf(instrument.value, theory));
 const shapes = computed(() => theory.voicings(chord.value, strings.value));
 const name = (fret: number | null) => (fret === null ? 'x' : String(fret));
 

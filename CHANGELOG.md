@@ -57,7 +57,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 - **Chord library**: look up how to play any chord – its shapes as chord diagrams, the easiest first, for guitar,
   ukulele and bass (also left-handed), and its notes on a piano. The shapes are worked out from the chord's notes, not
-  taken from tables. _(Chord library 1.0.0)_
+  taken from tables. In a chord sheet the song's chords stand as diagrams at the top; tap a chord to see its shapes.
+  _(Chord library 1.0.0, Chords & lyrics 1.0.0)_
 - **Chords & lyrics**: a chord sheet from the song library opens with "Chords" – the lyrics with each chord over its
   syllable, sections, tab blocks. It wraps on a phone. Transpose it, pick a capo – or take the suggested one with the
   easiest shapes –, switch to simple chords; pro mode adds ♯/♭ and the key. Kept per song. _(Chords & lyrics 1.0.0)_

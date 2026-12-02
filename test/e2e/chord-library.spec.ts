@@ -20,3 +20,23 @@ test('the chord library shows generated shapes, for each instrument, and the not
   await page.reload();
   await expect(page.getByTestId('chord-instrument-ukulele')).toHaveAttribute('aria-checked', 'true');
 });
+
+test('a chord sheet shows its chords as diagrams, and a tap on a chord shows its shapes', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles('test/fixtures/chordpro/lantern.cho');
+  await page.getByTestId('library-list').getByRole('button', { name: 'Chords' }).click();
+
+  const top = page.getByTestId('song-chords').getByRole('listitem');
+  await expect(top).toHaveCount(7);
+  await expect(top.first()).toContainText('Am');
+  await expect(top.first().getByRole('img')).toHaveAccessibleName('Am, strings from low to high: x 0 2 2 1 0');
+
+  await page.getByTestId('chord-sheet-chord').filter({ hasText: /^F$/ }).first().click();
+  const dialog = page.getByTestId('chord-dialog');
+  await expect(dialog.getByRole('heading')).toHaveText('F');
+  await expect(dialog.getByRole('img').first()).toHaveAccessibleName('F, strings from low to high: 1 3 3 2 1 1');
+  await dialog.getByTestId('chord-dialog-library').click();
+  await expect(page).toHaveURL(/\/chord-library\/F$/);
+});

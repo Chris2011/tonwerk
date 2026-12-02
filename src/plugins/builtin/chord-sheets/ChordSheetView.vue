@@ -3,7 +3,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { AppError, type PluginContext, type Project } from '@/plugin-api';
-import { TwAlert, TwBadge, TwPageHeader } from '@/shared/ui';
+import { TwAlert, TwBadge, TwButton, TwDialog, TwPageHeader } from '@/shared/ui';
 import { easiestCapo, keySpelling, shapeShift, shownChord, type SheetViews, type ViewChange } from './chordView';
 import SheetTools from './SheetTools.vue';
 import { blocks, segments, type ChordTrack } from './sheet';
@@ -11,7 +11,8 @@ import { blocks, segments, type ChordTrack } from './sheet';
 /**
  * One chord sheet from the library: headings, lyrics with each chord over the syllable it starts on (pieces that wrap
  * on small screens), comments, tab blocks in a fixed-width font. Above it the tools (transpose, capo, simplify; pro
- * mode: ♯/♭ and the key); the chords are shown as the shapes to play with the chosen capo.
+ * mode: ♯/♭ and the key); the chords are shown as the shapes to play with the chosen capo. With the chord library on,
+ * the song's chords stand as diagrams at the top and a tap on a chord shows its shapes.
  */
 const { ctx, views } = defineProps<{ ctx: PluginContext; views: SheetViews }>();
 const { t } = useI18n();
@@ -54,6 +55,18 @@ const key = computed(() => {
   const minor = first.mode === 'minor';
   return theory.chordSymbol({ root, suffix: minor ? 'm' : '', spelling: view.value.spelling ?? keySpelling(root, minor) });
 });
+/** The chord library's diagrams – none when it is switched off. */
+const shapes = (() => {
+  try {
+    return ctx.services.get('chordLibrary').shapes;
+  } catch {
+    return undefined;
+  }
+})();
+/** The song's chords as shown, each once, in the order they come. */
+const songChords = computed(() => [...new Set(track.value?.lines.flatMap((l) => l.chords.map((c) => chord(c.chord))) ?? [])]);
+const picked = shallowRef<string>();
+const dialogOpen = computed({ get: () => !!picked.value, set: (open) => !open && (picked.value = undefined) });
 const change = (next: ViewChange) => void ctx.commands.execute('chord-sheets.setView', { song: songId.value, change: next });
 
 async function load(id: string): Promise<void> {
@@ -89,6 +102,19 @@ const LINE_CLASSES = {
     <template v-else-if="song">
       <TwBadge v-if="pro && key" class="mb-4" data-testid="chord-sheet-key">{{ t('chord-sheets.key', { key }) }}</TwBadge>
       <SheetTools :view="view" :capo="capo" :suggested="suggested" :pro="pro" @change="change" />
+      <ul
+        v-if="shapes && songChords.length"
+        class="mb-6 flex flex-wrap gap-2"
+        :aria-label="t('chord-sheets.songChords')"
+        data-testid="song-chords"
+      >
+        <li v-for="name in songChords" :key="name" class="w-16 sm:w-20">
+          <TwButton variant="bare" class="flex w-full flex-col items-center" @click="picked = name">
+            <span class="font-semibold">{{ name }}</span>
+            <component :is="shapes" :chord="name" :limit="1" />
+          </TwButton>
+        </li>
+      </ul>
       <div class="max-w-3xl text-lg leading-snug" data-testid="chord-sheet-lines">
         <template v-for="(block, i) in sheet" :key="i">
           <pre v-if="block.kind === 'tab'" class="my-2 overflow-x-auto font-mono text-sm leading-tight" data-testid="chord-sheet-tab">{{
@@ -96,7 +122,15 @@ const LINE_CLASSES = {
           }}</pre>
           <p v-else-if="block.line.chords.length" class="flex flex-wrap items-end" data-testid="chord-sheet-line">
             <span v-for="(piece, j) in segments(block.line)" :key="j" class="inline-flex flex-col">
-              <span class="text-primary pe-2 font-semibold" data-testid="chord-sheet-chord">{{
+              <TwButton
+                v-if="piece.chord && shapes"
+                variant="bare"
+                class="text-primary pe-2 text-start font-semibold hover:underline"
+                data-testid="chord-sheet-chord"
+                @click="picked = chord(piece.chord)"
+                >{{ chord(piece.chord) }}</TwButton
+              >
+              <span v-else class="text-primary pe-2 font-semibold" data-testid="chord-sheet-chord">{{
                 piece.chord ? chord(piece.chord) : '&nbsp;'
               }}</span>
               <span class="whitespace-pre-wrap">{{ piece.text || '&nbsp;' }}</span>
@@ -111,6 +145,18 @@ const LINE_CLASSES = {
           >
         </template>
       </div>
+      <TwDialog v-if="shapes" v-model:open="dialogOpen" :label="picked ?? ''" :close-label="t('chord-sheets.close')">
+        <div class="space-y-4 p-6" data-testid="chord-dialog">
+          <h2 class="font-display text-2xl font-semibold">{{ picked }}</h2>
+          <component :is="shapes" v-if="picked" :chord="picked" :limit="3" />
+          <div class="flex justify-end gap-2">
+            <TwButton :to="`/chord-library/${encodeURIComponent(picked ?? '')}`" data-testid="chord-dialog-library">
+              {{ t('chord-sheets.allShapes') }}
+            </TwButton>
+            <TwButton variant="primary" @click="picked = undefined">{{ t('chord-sheets.close') }}</TwButton>
+          </div>
+        </div>
+      </TwDialog>
     </template>
   </section>
 </template>

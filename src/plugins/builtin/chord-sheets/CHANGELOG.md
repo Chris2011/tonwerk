@@ -13,3 +13,5 @@ version, fixes and translations the patch version.
   "simple chords" (plain triads); pro mode adds ♯ or ♭ for black keys and shows the key. Kept per song, changed through
   the command `chord-sheets.setView` (also for the remote API and the AI assistant).
 - Glossary: transpose, triad.
+- With the chord library on: the song's chords as diagrams at the top, and a tap on a chord shows its shapes, with a
+  way on to all of them in the library.

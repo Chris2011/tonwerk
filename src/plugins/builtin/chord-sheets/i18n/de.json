@@ -34,6 +34,9 @@
         "title": "Dreiklang",
         "text": "Ein Akkord aus drei Tönen – die Grundform eines Akkords. „Einfache Akkorde“ macht aus Am7 oder Cmaj9 die Dreiklänge Am und C, die leichter zu greifen sind."
       }
-    }
+    },
+    "songChords": "Die Akkorde dieses Songs",
+    "close": "Schließen",
+    "allShapes": "Alle Griffe"
   }
 }

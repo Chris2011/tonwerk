@@ -34,6 +34,9 @@
         "title": "Triad",
         "text": "A chord of three notes – the plain form of a chord. \"Simple chords\" turns Am7 or Cmaj9 into their triads Am and C, which are easier to play."
       }
-    }
+    },
+    "songChords": "The chords of this song",
+    "close": "Close",
+    "allShapes": "All shapes"
   }
 }

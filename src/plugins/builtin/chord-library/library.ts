@@ -9,3 +9,7 @@ export const INSTRUMENTS = [
   { id: 'bass', tuning: 'bass-4' },
 ] as const;
 export type Instrument = (typeof INSTRUMENTS)[number]['id'];
+
+/** The strings of an instrument's tuning, low to high as played. */
+export const stringsOf = (instrument: Instrument, theory: { findTuning(id: string): { strings: readonly number[] } | undefined }) =>
+  theory.findTuning(INSTRUMENTS.find((i) => i.id === instrument)!.tuning)!.strings;
