@@ -4,7 +4,36 @@
     "description": "Shows chord sheets from the song library: the lyrics with their chords above, sections and tabs.",
     "tile": "Chord sheets from your song library – add a ChordPro file or paste a text tab.",
     "open": "Chords",
-    "capo": "Capo {fret}",
-    "key": "Key: {key}"
+    "key": "Key: {key}",
+    "setView": "Change how a chord sheet is shown",
+    "transpose": {
+      "label": "Transpose",
+      "down": "Down a semitone",
+      "up": "Up a semitone",
+      "value": "Transpose {semitones}"
+    },
+    "capo": {
+      "label": "Capo",
+      "none": "No capo",
+      "fret": "Capo {fret}",
+      "suggest": "Easiest shapes: {capo}"
+    },
+    "simplify": "Simple chords",
+    "spelling": {
+      "label": "Black keys as",
+      "auto": "As written",
+      "sharp": "♯",
+      "flat": "♭"
+    },
+    "terms": {
+      "transpose": {
+        "title": "Transpose",
+        "text": "Moving a whole song higher or lower, so it suits your voice: every chord moves by the same number of semitones."
+      },
+      "triad": {
+        "title": "Triad",
+        "text": "A chord of three notes – the plain form of a chord. \"Simple chords\" turns Am7 or Cmaj9 into their triads Am and C, which are easier to play."
+      }
+    }
   }
 }

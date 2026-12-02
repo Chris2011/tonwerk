@@ -71,7 +71,7 @@ test('a chord sheet opens with its chords over the lyrics, not in the tab player
 
   await expect(page).toHaveURL(/\/chord-sheets\/.+/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lantern on the Hill');
-  await expect(page.getByTestId('chord-sheet-capo')).toHaveText('Capo 2');
+  await expect(page.getByTestId('capo-select')).toHaveValue('2');
   await expect(page.getByTestId('chord-sheet-key')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 2, name: 'Verse 1' })).toBeVisible();
   await expect(page.getByTestId('chord-sheet-line').first()).toContainText('Light the lantern');
@@ -80,4 +80,35 @@ test('a chord sheet opens with its chords over the lyrics, not in the tab player
 
   await page.getByTestId('mode-pro').click();
   await expect(page.getByTestId('chord-sheet-key')).toHaveText('Key: Am');
+});
+
+test('a chord sheet transposes, suggests the easiest capo, simplifies – and keeps it for the song', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles('test/fixtures/chordpro/lantern.cho');
+  await page.getByTestId('library-list').getByRole('button', { name: 'Chords' }).click();
+  const chords = page.getByTestId('chord-sheet-chord');
+  await expect(chords.first()).toHaveText('Am');
+  await expect(page.getByTestId('capo-suggest')).toBeHidden();
+
+  // up a semitone: Am becomes B♭m (spelled as that key has it); capo 3 gives the old shapes back
+  await page.getByTestId('transpose-up').click();
+  await expect(page.getByTestId('transpose-value')).toHaveText('Transpose +1');
+  await expect(chords.first()).toHaveText('Bbm');
+  await page.getByTestId('capo-suggest').click();
+  await expect(page.getByTestId('capo-select')).toHaveValue('3');
+  await expect(chords.first()).toHaveText('Am');
+
+  await expect(page.getByTestId('chord-sheet-lines')).toContainText('Dm7');
+  await page.getByTestId('simplify').click();
+  await expect(page.getByTestId('chord-sheet-lines')).not.toContainText('Dm7');
+
+  await page.reload();
+  await expect(page.getByTestId('transpose-value')).toHaveText('Transpose +1');
+  await expect(page.getByTestId('capo-select')).toHaveValue('3');
+  await page.getByTestId('mode-pro').click();
+  await expect(page.getByTestId('chord-sheet-key')).toHaveText('Key: Bbm');
+  await page.getByTestId('spelling-sharp').click();
+  await expect(page.getByTestId('chord-sheet-key')).toHaveText('Key: A#m');
 });

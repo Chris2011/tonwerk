@@ -4,7 +4,36 @@
     "description": "Zeigt Akkord-Blätter aus der Song-Bibliothek: den Liedtext mit den Akkorden darüber, Abschnitte und Tabs.",
     "tile": "Akkord-Blätter aus deiner Song-Bibliothek – füge eine ChordPro-Datei hinzu oder einen Text-Tab ein.",
     "open": "Akkorde",
-    "capo": "Kapo {fret}",
-    "key": "Tonart: {key}"
+    "key": "Tonart: {key}",
+    "setView": "Darstellung eines Akkord-Blatts ändern",
+    "transpose": {
+      "label": "Transponieren",
+      "down": "Einen Halbton tiefer",
+      "up": "Einen Halbton höher",
+      "value": "Transponiert {semitones}"
+    },
+    "capo": {
+      "label": "Kapo",
+      "none": "Kein Kapo",
+      "fret": "Kapo {fret}",
+      "suggest": "Leichteste Griffe: {capo}"
+    },
+    "simplify": "Einfache Akkorde",
+    "spelling": {
+      "label": "Schwarze Tasten als",
+      "auto": "Wie notiert",
+      "sharp": "♯",
+      "flat": "♭"
+    },
+    "terms": {
+      "transpose": {
+        "title": "Transponieren",
+        "text": "Einen ganzen Song höher oder tiefer setzen, damit er zu deiner Stimme passt: Jeder Akkord rückt um gleich viele Halbtöne."
+      },
+      "triad": {
+        "title": "Dreiklang",
+        "text": "Ein Akkord aus drei Tönen – die Grundform eines Akkords. „Einfache Akkorde“ macht aus Am7 oder Cmaj9 die Dreiklänge Am und C, die leichter zu greifen sind."
+      }
+    }
   }
 }

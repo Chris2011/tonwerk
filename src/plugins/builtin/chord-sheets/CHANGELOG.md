@@ -9,4 +9,7 @@ version, fixes and translations the patch version.
 
 - Opens songs with a chord track (ChordPro, text tabs) from the song library as a chord sheet: headings, lyrics with
   each chord over the syllable it starts on (they wrap on small screens), comments, tab blocks in a fixed-width font.
-- Shows the capo; pro mode shows the key too.
+- Transpose up and down, the capo (with the suggestion "easiest shapes": the capo with the most open chords) and
+  "simple chords" (plain triads); pro mode adds ♯ or ♭ for black keys and shows the key. Kept per song, changed through
+  the command `chord-sheets.setView` (also for the remote API and the AI assistant).
+- Glossary: transpose, triad.
