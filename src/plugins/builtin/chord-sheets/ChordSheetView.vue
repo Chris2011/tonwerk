@@ -84,7 +84,32 @@ const SCROLL = {
  * the screen kept on, the pedal turns pages. */
 const stage = computed(() => route.query.stage === '1');
 const setStage = (on: boolean) => void router.replace({ query: { ...route.query, stage: on ? '1' : undefined } });
-const { screenKeptOn } = useStage(stage, () => setStage(false));
+/** The setlist this song is played from (`?setlist=<id>&at=<index>`) – none without the setlists plugin. */
+const setlists = (() => {
+  try {
+    return ctx.services.get('setlists');
+  } catch {
+    return undefined;
+  }
+})();
+const place = computed(() => {
+  const list = route.query.setlist;
+  return typeof list === 'string' ? setlists?.place(list, Number(route.query.at)) : undefined;
+});
+const titleOf = (id?: string) => (id ? library.songs().find((s) => s.id === id)?.title : undefined);
+const goTo = (index: number) => {
+  const address = place.value && setlists?.playAddress(place.value.list.id, index);
+  if (address) {
+    void router.push(address);
+  }
+};
+const stageSongs = computed(() => ({
+  next: place.value?.next ? () => goTo(place.value!.index + 1) : undefined,
+  previous: place.value?.previous ? () => goTo(place.value!.index - 1) : undefined,
+}));
+const { screenKeptOn } = useStage(stage, () => setStage(false), stageSongs);
+// a new song starts at its top
+watch(songId, () => window.scrollTo({ top: 0 }));
 /** Text size per mode, full class names. */
 const LINES = { true: 'text-2xl leading-relaxed sm:text-3xl', false: 'max-w-3xl text-lg leading-snug' } as const;
 const TABS = { true: 'text-lg', false: 'text-sm' } as const;
@@ -128,6 +153,9 @@ const LINE_CLASSES = {
         <span v-if="stage" class="text-sm opacity-70" data-testid="stage-hint">
           {{ t('chord-sheets.stage.hint') }}<template v-if="screenKeptOn"> · {{ t('chord-sheets.stage.awake') }}</template>
         </span>
+        <TwBadge v-if="place" tone="primary" data-testid="setlist-place">
+          {{ t('chord-sheets.setlist.place', { list: place.list.name, n: place.index + 1, of: place.list.songs.length }) }}
+        </TwBadge>
         <TwBadge v-else-if="pro && key" data-testid="chord-sheet-key">{{ t('chord-sheets.key', { key }) }}</TwBadge>
       </div>
       <SheetTools v-if="!stage" :view="view" :capo="capo" :suggested="suggested" :pro="pro" @change="change" />
@@ -177,6 +205,15 @@ const LINE_CLASSES = {
           >
         </template>
       </div>
+      <nav v-if="place" class="mt-10 mb-24 flex flex-wrap gap-3" :aria-label="t('chord-sheets.setlist.nav')" data-testid="setlist-nav">
+        <TwButton v-if="place.previous" data-testid="setlist-previous" @click="goTo(place.index - 1)">
+          ← {{ titleOf(place.previous) ?? t('chord-sheets.setlist.previous') }}
+        </TwButton>
+        <TwButton v-if="place.next" variant="primary" class="ms-auto" data-testid="setlist-next" @click="goTo(place.index + 1)">
+          {{ t('chord-sheets.setlist.next', { title: titleOf(place.next) ?? '' }) }} →
+        </TwButton>
+        <span v-else class="ms-auto opacity-70" data-testid="setlist-end">{{ t('chord-sheets.setlist.end') }}</span>
+      </nav>
       <div class="fixed bottom-20 left-3 z-20 sm:bottom-4 sm:left-4">
         <TwButton
           variant="primary"

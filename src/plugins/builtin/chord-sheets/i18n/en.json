@@ -51,6 +51,13 @@
       "leave": "Leave stage mode",
       "hint": "Pedal or arrow keys turn pages · Esc leaves",
       "awake": "screen stays on"
+    },
+    "setlist": {
+      "place": "{list} · song {n} of {of}",
+      "nav": "Setlist",
+      "previous": "Previous song",
+      "next": "Next: {title}",
+      "end": "End of the setlist"
     }
   }
 }

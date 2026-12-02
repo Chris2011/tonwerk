@@ -1,0 +1,54 @@
+{
+  "setlists": {
+    "name": "Setlists",
+    "description": "Chord sheets in the order of a gig or a practice session, played through on stage.",
+    "tile": "Put your songs in order for a gig – and play them through on stage.",
+    "open": "Open setlists",
+    "create": "Create a setlist",
+    "rename": "Rename a setlist",
+    "setSongs": "Set the songs of a setlist",
+    "remove": "Delete a setlist",
+    "play": "Play a setlist",
+    "list": "List the setlists",
+    "page": {
+      "title": "Setlists",
+      "subtitle": "Songs in the order you play them. On stage, the pedal goes on to the next one.",
+      "newName": "Name of a new setlist, e.g. Friday gig",
+      "create": "Create",
+      "count": "No songs | 1 song | {count} songs",
+      "play": "Play",
+      "delete": "Delete",
+      "empty": "No setlists yet. Give one a name above.",
+      "deleteTitle": "Delete the setlist?",
+      "deleteText": "\"{name}\" goes away; its songs stay in the library.",
+      "cancel": "Cancel",
+      "removed": "Deleted \"{name}\"",
+      "listSubtitle": "Add chord sheets, put them in order, then play.",
+      "name": "Name",
+      "save": "Save",
+      "gone": "This song is no longer in the library",
+      "playFrom": "Play from here",
+      "up": "Move up",
+      "down": "Move down",
+      "takeOut": "Take out",
+      "noSongs": "No songs yet – add chord sheets below.",
+      "addLabel": "Chord sheet to add",
+      "add": "Add",
+      "noSheets": "There are no chord sheets in the library yet.",
+      "toLibrary": "To the library",
+      "all": "All setlists"
+    },
+    "terms": {
+      "setlist": {
+        "title": "Setlist",
+        "text": "The songs of a gig or a practice session in the order you play them. In Tonwerk you play a setlist through in stage mode, one chord sheet after the other."
+      }
+    },
+    "errors": {
+      "setlists": {
+        "missing": "This setlist does not exist (any more).",
+        "noName": "A setlist needs a name."
+      }
+    }
+  }
+}

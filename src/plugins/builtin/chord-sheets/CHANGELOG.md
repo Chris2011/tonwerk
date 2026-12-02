@@ -19,3 +19,5 @@ version, fixes and translations the patch version.
   steps of 10 %, kept per song (`speed` in `chord-sheets.setView`). A touch, the mouse wheel or a key pauses it.
 - Stage mode (`?stage=1`): large text, the tools out of the way, the screen kept on (Wake Lock); a foot pedal – or
   Page Down, the arrow keys and space – turns pages forward and back, Escape leaves it.
+- Played from a setlist: where the song stands in it, the previous and the next song at the end; the pedal goes on
+  to the next song past the end and back to the previous one before the start.

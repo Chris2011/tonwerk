@@ -51,6 +51,13 @@
       "leave": "Bühnenmodus beenden",
       "hint": "Pedal oder Pfeiltasten blättern · Esc beendet",
       "awake": "Bildschirm bleibt an"
+    },
+    "setlist": {
+      "place": "{list} · Lied {n} von {of}",
+      "nav": "Setliste",
+      "previous": "Voriges Lied",
+      "next": "Weiter: {title}",
+      "end": "Ende der Setliste"
     }
   }
 }

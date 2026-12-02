@@ -32,6 +32,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Chords & lyrics](src/plugins/builtin/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** |
 | [Chord library](src/plugins/builtin/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** |
 | [Keys](src/plugins/builtin/keys/CHANGELOG.md) (`keys`) | – | – | **1.0.0** |
+| [Setlists](src/plugins/builtin/setlists/CHANGELOG.md) (`setlists`) | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
@@ -56,6 +57,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Setlists**: put chord sheets in the order of a gig and play them through on stage – the foot pedal goes on
+  to the next song at the end of one. _(Setlists 1.0.0, Chords & lyrics 1.0.0)_
 - **Keys**: which notes and chords go together? Pick major or minor and the tonic and see the key's notes with
   their degrees and its chords – each to hear, the chords as diagrams too. Or tap it on the circle of fifths, which
   shows the key's chords side by side. Not sure which key a song is in? Tap its notes and see which keys fit. New

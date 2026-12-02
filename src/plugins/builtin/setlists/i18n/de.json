@@ -1,0 +1,54 @@
+{
+  "setlists": {
+    "name": "Setlisten",
+    "description": "Akkord-Blätter in der Reihenfolge eines Auftritts oder einer Probe, auf der Bühne durchgespielt.",
+    "tile": "Bring deine Lieder für den Auftritt in Reihenfolge – und spiel sie auf der Bühne durch.",
+    "open": "Setlisten öffnen",
+    "create": "Setliste anlegen",
+    "rename": "Setliste umbenennen",
+    "setSongs": "Lieder einer Setliste festlegen",
+    "remove": "Setliste löschen",
+    "play": "Setliste spielen",
+    "list": "Setlisten auflisten",
+    "page": {
+      "title": "Setlisten",
+      "subtitle": "Lieder in der Reihenfolge, in der du sie spielst. Auf der Bühne geht das Pedal zum nächsten.",
+      "newName": "Name einer neuen Setliste, z. B. Auftritt Freitag",
+      "create": "Anlegen",
+      "count": "Keine Lieder | 1 Lied | {count} Lieder",
+      "play": "Spielen",
+      "delete": "Löschen",
+      "empty": "Noch keine Setlisten. Gib oben einer einen Namen.",
+      "deleteTitle": "Setliste löschen?",
+      "deleteText": "„{name}“ verschwindet; ihre Lieder bleiben in der Bibliothek.",
+      "cancel": "Abbrechen",
+      "removed": "„{name}“ gelöscht",
+      "listSubtitle": "Füge Akkord-Blätter hinzu, bring sie in Reihenfolge, dann spiel.",
+      "name": "Name",
+      "save": "Speichern",
+      "gone": "Dieses Lied ist nicht mehr in der Bibliothek",
+      "playFrom": "Ab hier spielen",
+      "up": "Nach oben",
+      "down": "Nach unten",
+      "takeOut": "Herausnehmen",
+      "noSongs": "Noch keine Lieder – füge unten Akkord-Blätter hinzu.",
+      "addLabel": "Akkord-Blatt zum Hinzufügen",
+      "add": "Hinzufügen",
+      "noSheets": "In der Bibliothek sind noch keine Akkord-Blätter.",
+      "toLibrary": "Zur Bibliothek",
+      "all": "Alle Setlisten"
+    },
+    "terms": {
+      "setlist": {
+        "title": "Setliste",
+        "text": "Die Lieder eines Auftritts oder einer Probe in der Reihenfolge, in der du sie spielst. In Tonwerk spielst du eine Setliste im Bühnenmodus durch, ein Akkord-Blatt nach dem anderen."
+      }
+    },
+    "errors": {
+      "setlists": {
+        "missing": "Diese Setliste gibt es nicht (mehr).",
+        "noName": "Eine Setliste braucht einen Namen."
+      }
+    }
+  }
+}

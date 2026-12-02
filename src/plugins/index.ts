@@ -8,6 +8,7 @@ import { textTabFormatPlugin } from './builtin/format-texttab';
 import { chordSheetsPlugin } from './builtin/chord-sheets';
 import { chordLibraryPlugin } from './builtin/chord-library';
 import { keysPlugin } from './builtin/keys';
+import { setlistsPlugin } from './builtin/setlists';
 import { midiFormatPlugin } from './builtin/format-midi';
 import { musicXmlPlugin } from './builtin/format-musicxml';
 import { avatarGuidePlugin } from './builtin/avatar-guide';
@@ -50,6 +51,7 @@ export const builtinPlugins: Plugin[] = [
   libraryPlugin,
   tabPlayerPlugin,
   chordSheetsPlugin,
+  setlistsPlugin,
   chordLibraryPlugin,
   keysPlugin,
   fretboardPlugin,

@@ -7,11 +7,18 @@ const BACK = ['PageUp', 'ArrowUp', 'ArrowLeft'];
 /** How much of the screen one page turn moves: the last lines stay in sight to read on. */
 const PAGE = 0.8;
 
+/** What the pedal does past the end or before the start of a song – in a setlist: the next or the previous song. */
+export interface StageSongs {
+  next?: () => void;
+  previous?: () => void;
+}
+
 /**
  * Stage mode while `on` is true: the screen stays on (Wake Lock, taken again when the page comes back), the pedal
- * turns pages forward and back, Escape ends it (`exit`). Typing in a field and an open dialog are left alone.
+ * turns pages forward and back – at the end of a song on to the next one when there is one (`songs`) –, Escape ends it
+ * (`exit`). Typing in a field and an open dialog are left alone.
  */
-export function useStage(on: MaybeRefOrGetter<boolean>, exit: () => void) {
+export function useStage(on: MaybeRefOrGetter<boolean>, exit: () => void, songs: MaybeRefOrGetter<StageSongs> = {}) {
   const wakeLock = useWakeLock();
   watch(
     () => toValue(on),
@@ -40,6 +47,12 @@ export function useStage(on: MaybeRefOrGetter<boolean>, exit: () => void) {
     const direction = FORWARD.includes(event.key) ? 1 : BACK.includes(event.key) ? -1 : 0;
     if (direction) {
       event.preventDefault();
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const turn = direction > 0 ? atEnd && toValue(songs).next : window.scrollY <= 0 && toValue(songs).previous;
+      if (turn) {
+        turn();
+        return;
+      }
       window.scrollBy({ top: direction * window.innerHeight * PAGE, behavior: 'smooth' });
     }
   });

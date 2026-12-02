@@ -1009,8 +1009,9 @@ stage and setlists. Own parsers only; fixtures written by hand.
   - [x] A guide to try it out: small tasks in the tool that tick themselves off
 - [x] Stage mode: large text, screen kept on (Wake Lock), foot pedal (Bluetooth pedals send keys: Page Down, arrows,
   space) turns pages or scrolls
-- [ ] Plugin `setlists`: lists of songs in order, played through in stage mode; favourites, tags, full-text search,
-  own notes per song
+- Plugin `setlists`:
+  - [x] Lists of songs in order, played through in stage mode (the pedal goes on to the next song)
+  - [ ] Favourites, tags, full-text search, own notes per song
 - [ ] Acceptance (8): text tab pasted → transposed, autoscroll, the pedal turns pages (Playwright)
 
 ### P5 – P12
@@ -1081,6 +1082,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **Setlists, part 1** (P4): plugin `setlists` (no package, `dependsOn: library`, home tile) – lists in
+  plugin storage (`persisted`, `checkedLists`), commands create/rename/setSongs/remove/play/list, views `/setlists`
+  and `/setlists/:id` (add chord sheets only, ↑/↓/✕, play from any song). Service `setlists` (`place`,
+  `playAddress`): `chord-sheets` reads `?setlist=&at=` (caught when off) – a badge "list · song n of m", previous /
+  next at the end; `useStage` takes `next`/`previous`: the pedal past the end goes on, before the start goes back.
+  A new song starts at the top. Glossary +1.
 - 2026-12-02 – **Stage mode** (P4): `?stage=1` on the sheet (a setlist can open a song in it) – text 2xl/3xl,
   headings in `em`, tools, song chords and key badge hidden. `useStage`: VueUse `useWakeLock` while on (released on
   leave and unmount), keydown on window – PageDown/↓/→/space forward, PageUp/↑/← back by 80 % of the screen,

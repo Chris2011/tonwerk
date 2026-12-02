@@ -168,3 +168,43 @@ test('stage mode: large text without the tools, the pedal turns pages, Escape le
   await expect(page).not.toHaveURL(/stage/);
   await expect(page.getByTestId('chord-sheet-tools')).toBeVisible();
 });
+
+test('a setlist: chord sheets in order, played through on stage – the pedal goes on to the next song', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles('test/fixtures/chordpro/lantern.cho');
+  await page.getByTestId('library-paste').click();
+  await page.getByTestId('library-paste-text').fill('Paper Boats – The Fixture Band\n\nG        D\nFold the page in two\n');
+  await page.getByTestId('library-paste-add').click();
+  await expect(page.getByTestId('library-list').getByRole('listitem')).toHaveCount(2);
+
+  await page.goto('/');
+  await page.getByTestId('tile-setlists.open').click();
+  await page.getByTestId('setlist-name').fill('Friday gig');
+  await page.getByTestId('setlist-create').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Friday gig');
+  await page.getByTestId('setlist-pick').selectOption({ label: 'Lantern on the Hill – The Fixture Band' });
+  await page.getByTestId('setlist-add').click();
+  await page.getByTestId('setlist-pick').selectOption({ label: 'Paper Boats – The Fixture Band' });
+  await page.getByTestId('setlist-add').click();
+  const songs = page.getByTestId('setlist-song');
+  await expect(songs).toHaveCount(2);
+  await songs.last().getByTestId('song-up').click();
+  await expect(songs.first()).toContainText('Paper Boats');
+  await page.reload();
+  await expect(songs.first()).toContainText('Paper Boats');
+
+  await page.getByTestId('setlist-play').click();
+  await expect(page).toHaveURL(/\/chord-sheets\/.+\?stage=1&setlist=.+&at=0$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Paper Boats');
+  await expect(page.getByTestId('setlist-place')).toHaveText('Friday gig · song 1 of 2');
+  // the short song fits on the screen: the pedal goes straight on to the next one
+  await page.keyboard.press('PageDown');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lantern on the Hill');
+  await expect(page.getByTestId('setlist-place')).toHaveText('Friday gig · song 2 of 2');
+  await expect(page.getByTestId('setlist-end')).toBeVisible();
+  await page.getByTestId('setlist-previous').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Paper Boats');
+  await expect(page.getByTestId('setlist-next')).toHaveText('Next: Lantern on the Hill →');
+});
