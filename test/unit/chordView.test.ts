@@ -7,6 +7,7 @@ import {
   keySpelling,
   shapeShift,
   shownChord,
+  songSeconds,
 } from '@/plugins/builtin/chord-sheets/chordView';
 import { parseChord, simplifyChord, transposeChord, triadOf } from '@/theory/chordSymbols';
 
@@ -43,8 +44,24 @@ describe('chord sheet view', () => {
     expect(easiestCapo([], DEFAULT_VIEW, 0, theory)).toBe(0);
   });
 
+  it('estimates how long a song lasts, for autoscroll', () => {
+    const chords = { type: 'lyrics', chords: [{}] };
+    const words = { type: 'lyrics', chords: [] };
+    const heading = { type: 'heading', chords: [] };
+    // 4 lines with chords × 2 bars × 4 beats at 120 bpm = 16 s; words-only lines half, headings nothing
+    expect(songSeconds([chords, chords, chords, chords], 120)).toBe(16);
+    expect(songSeconds([chords, words, words, heading], 120)).toBe(8);
+    expect(songSeconds([], 100)).toBe(4.8);
+    expect(songSeconds([chords])).toBe(4.8);
+  });
+
   it('keeps views in range and per song in the storage', async () => {
-    expect(checkedView({ transpose: 14, capo: -3, spelling: 'auto' })).toEqual({ transpose: 11, capo: 0, simplify: false });
+    expect(checkedView({ transpose: 14, capo: -3, spelling: 'auto', speed: 400 })).toEqual({
+      transpose: 11,
+      capo: 0,
+      simplify: false,
+      speed: 200,
+    });
     const data = new Map<string, unknown>();
     const storage = {
       get: async <T>(key: string, fallback: T) => (data.get(key) as T) ?? fallback,
@@ -53,11 +70,11 @@ describe('chord sheet view', () => {
     const views = createSheetViews(storage);
     await views.set('a', { transpose: 3, spelling: 'flat' });
     await views.set('a', { simplify: true });
-    expect(views.get('a')).toEqual({ transpose: 3, spelling: 'flat', simplify: true });
+    expect(views.get('a')).toEqual({ transpose: 3, spelling: 'flat', simplify: true, speed: 100 });
     expect(views.get('b')).toEqual(DEFAULT_VIEW);
     await views.set('a', { spelling: 'auto' });
     const again = createSheetViews(storage);
     await again.load('a');
-    expect(again.get('a')).toEqual({ transpose: 3, simplify: true });
+    expect(again.get('a')).toEqual({ transpose: 3, simplify: true, speed: 100 });
   });
 });

@@ -112,3 +112,30 @@ test('a chord sheet transposes, suggests the easiest capo, simplifies – and ke
   await page.getByTestId('spelling-sharp').click();
   await expect(page.getByTestId('chord-sheet-key')).toHaveText('Key: A#m');
 });
+
+test('a chord sheet scrolls by itself; a touch pauses it, and its speed is kept', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 500 });
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles('test/fixtures/chordpro/lantern.cho');
+  await page.getByTestId('library-list').getByRole('button', { name: 'Chords' }).click();
+  await expect(page.getByTestId('chord-sheet-lines')).toBeVisible();
+
+  const scroll = page.getByTestId('autoscroll');
+  await scroll.click();
+  await expect(scroll).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(20);
+  // a touch on the sheet pauses it
+  await page.getByTestId('chord-sheet-lines').dispatchEvent('pointerdown');
+  await expect(scroll).toHaveAttribute('aria-pressed', 'false');
+  const stopped = await page.evaluate(() => window.scrollY);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.scrollY)).toBe(stopped);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByTestId('speed-up').click();
+  await expect(page.getByTestId('speed-value')).toHaveText('Scroll 110 %');
+  await page.reload();
+  await expect(page.getByTestId('speed-value')).toHaveText('Scroll 110 %');
+});

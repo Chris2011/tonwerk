@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { AppError, type PluginContext, type Project } from '@/plugin-api';
 import { TwAlert, TwBadge, TwButton, TwDialog, TwPageHeader } from '@/shared/ui';
-import { easiestCapo, keySpelling, shapeShift, shownChord, type SheetViews, type ViewChange } from './chordView';
+import { easiestCapo, keySpelling, shapeShift, shownChord, songSeconds, type SheetViews, type ViewChange } from './chordView';
 import SheetTools from './SheetTools.vue';
+import { useAutoscroll } from './useAutoscroll';
 import { blocks, segments, type ChordTrack } from './sheet';
 
 /**
@@ -67,6 +68,15 @@ const shapes = (() => {
 const songChords = computed(() => [...new Set(track.value?.lines.flatMap((l) => l.chords.map((c) => chord(c.chord))) ?? [])]);
 const picked = shallowRef<string>();
 const dialogOpen = computed({ get: () => !!picked.value, set: (open) => !open && (picked.value = undefined) });
+/** Autoscroll: the estimated length at the song's tempo, sped up or slowed down by the view's speed. */
+const seconds = computed(() => songSeconds(track.value?.lines ?? [], song.value?.tempoMap[0]?.bpm) / (view.value.speed / 100));
+const autoscroll = useAutoscroll(seconds);
+watch(songId, autoscroll.stop);
+/** The button's look and words per state, so its size stays. */
+const SCROLL = {
+  true: { icon: '⏸', label: 'chord-sheets.scroll.pause' },
+  false: { icon: '▶', label: 'chord-sheets.scroll.play' },
+} as const;
 const change = (next: ViewChange) => void ctx.commands.execute('chord-sheets.setView', { song: songId.value, change: next });
 
 async function load(id: string): Promise<void> {
@@ -144,6 +154,19 @@ const LINE_CLASSES = {
             >{{ block.line.text }}</component
           >
         </template>
+      </div>
+      <div class="fixed bottom-20 left-3 z-20 sm:bottom-4 sm:left-4">
+        <TwButton
+          variant="primary"
+          class="min-w-36 shadow-lg"
+          data-autoscroll
+          data-testid="autoscroll"
+          :aria-pressed="autoscroll.playing.value"
+          @click="autoscroll.toggle"
+        >
+          <span aria-hidden="true">{{ SCROLL[`${autoscroll.playing.value}`].icon }}</span>
+          {{ t(SCROLL[`${autoscroll.playing.value}`].label) }}
+        </TwButton>
       </div>
       <TwDialog v-if="shapes" v-model:open="dialogOpen" :label="picked ?? ''" :close-label="t('chord-sheets.close')">
         <div class="space-y-4 p-6" data-testid="chord-dialog">

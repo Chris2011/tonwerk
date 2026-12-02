@@ -37,6 +37,14 @@
     },
     "songChords": "Die Akkorde dieses Songs",
     "close": "Schließen",
-    "allShapes": "Alle Griffe"
+    "allShapes": "Alle Griffe",
+    "scroll": {
+      "play": "Autoscroll",
+      "pause": "Pause",
+      "speed": "Scroll-Tempo",
+      "slower": "Langsamer scrollen",
+      "faster": "Schneller scrollen",
+      "value": "Scroll {percent} %"
+    }
   }
 }

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwButton, TwIconButton, TwSegmentedControl, TwSelect, TwToggle } from '@/shared/ui';
-import { MAX_CAPO, type SheetView, type Spelling, type ViewChange } from './chordView';
+import { MAX_CAPO, SPEEDS, type SheetView, type Spelling, type ViewChange } from './chordView';
 
 /**
  * The sheet's tools: transpose down and up, the capo with the easiest-shapes suggestion, simplify; pro mode adds ♯/♭.
@@ -58,6 +58,29 @@ const SUGGESTION = { true: 'invisible', false: '' } as const;
       >
         {{ t('chord-sheets.capo.suggest', { capo: capoName(suggested) }) }}
       </TwButton>
+    </div>
+    <div class="flex items-center gap-1" role="group" :aria-label="t('chord-sheets.scroll.speed')">
+      <TwIconButton
+        size="sm"
+        :label="t('chord-sheets.scroll.slower')"
+        :disabled="view.speed <= SPEEDS.min"
+        data-testid="speed-down"
+        @click="emit('change', { speed: view.speed - SPEEDS.step })"
+      >
+        −
+      </TwIconButton>
+      <span class="min-w-24 text-center text-sm tabular-nums" aria-live="polite" data-testid="speed-value">
+        {{ t('chord-sheets.scroll.value', { percent: view.speed }) }}
+      </span>
+      <TwIconButton
+        size="sm"
+        :label="t('chord-sheets.scroll.faster')"
+        :disabled="view.speed >= SPEEDS.max"
+        data-testid="speed-up"
+        @click="emit('change', { speed: view.speed + SPEEDS.step })"
+      >
+        +
+      </TwIconButton>
     </div>
     <TwToggle v-model="simplify" :label="t('chord-sheets.simplify')" data-testid="simplify" />
     <TwSegmentedControl

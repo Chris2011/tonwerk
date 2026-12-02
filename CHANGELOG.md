@@ -61,7 +61,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Chord library 1.0.0, Chords & lyrics 1.0.0)_
 - **Chords & lyrics**: a chord sheet from the song library opens with "Chords" – the lyrics with each chord over its
   syllable, sections, tab blocks. It wraps on a phone. Transpose it, pick a capo – or take the suggested one with the
-  easiest shapes –, switch to simple chords; pro mode adds ♯/♭ and the key. Kept per song. _(Chords & lyrics 1.0.0)_
+  easiest shapes –, switch to simple chords; pro mode adds ♯/♭ and the key. Autoscroll runs at the song's pace – faster or slower as
+  you like; a touch pauses it. Kept per song. _(Chords & lyrics 1.0.0)_
 - The song library offers only the players that can show a song – a chord sheet no longer gets the tab player's
   "Play". _(Song library 1.2.0, Tab player 1.1.0)_
 - **Text tabs**: chord sheets as plain text (.txt) – chords over the lyrics, ASCII tabs, sections – go into the song

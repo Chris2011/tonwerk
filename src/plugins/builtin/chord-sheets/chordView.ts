@@ -14,10 +14,25 @@ export interface SheetView {
   spelling?: Spelling;
   /** Chords as their plain triads ("Am7" → "Am"). */
   simplify: boolean;
+  /** Autoscroll speed in percent of the estimate, 50 … 200. */
+  speed: number;
 }
 /** A change to a view; `spelling: 'auto'` goes back to the spelling as written. */
 export type ViewChange = Partial<Omit<SheetView, 'spelling'>> & { spelling?: Spelling | 'auto' };
-export const DEFAULT_VIEW: SheetView = { transpose: 0, simplify: false };
+export const DEFAULT_VIEW: SheetView = { transpose: 0, simplify: false, speed: 100 };
+export const SPEEDS = { min: 50, max: 200, step: 10 } as const;
+/** Bars a line with chords usually takes, and the tempo when the song names none. */
+const BARS_PER_LINE = 2;
+const DEFAULT_BPM = 100;
+
+/**
+ * How long the song lasts, estimated for autoscroll: every line with chords two bars of four beats at its tempo. Lines
+ * without chords (lyrics only, tabs) count half.
+ */
+export function songSeconds(lines: readonly { chords: readonly unknown[]; type: string }[], bpm = DEFAULT_BPM): number {
+  const counted = lines.reduce((sum, l) => sum + (l.chords.length ? 1 : l.type === 'lyrics' || l.type === 'tab' ? 0.5 : 0), 0);
+  return (Math.max(1, counted) * BARS_PER_LINE * 4 * 60) / bpm;
+}
 export const MAX_CAPO = 11;
 /** The capos the suggestion looks at: higher ones make the strings too short to be easy. */
 const SUGGESTED_CAPOS = 8;
@@ -67,12 +82,19 @@ export function easiestCapo(chords: readonly string[], view: SheetView, songCapo
   return best.capo;
 }
 
-/** Keeps a view in range: transpose -11 … 11, capo 0 … 11. */
+/** Keeps a view in range: transpose -11 … 11, capo 0 … 11, speed 50 … 200. */
 export function checkedView(view: ViewChange): SheetView {
   const transpose = Math.max(-11, Math.min(11, Math.round(view.transpose ?? 0)));
   const capo = view.capo === undefined ? undefined : Math.max(0, Math.min(MAX_CAPO, Math.round(view.capo)));
   const spelling = view.spelling === 'sharp' || view.spelling === 'flat' ? view.spelling : undefined;
-  return { transpose, simplify: !!view.simplify, ...(capo === undefined ? {} : { capo }), ...(spelling ? { spelling } : {}) };
+  const speed = Math.max(SPEEDS.min, Math.min(SPEEDS.max, Math.round(view.speed ?? DEFAULT_VIEW.speed)));
+  return {
+    transpose,
+    simplify: !!view.simplify,
+    speed,
+    ...(capo === undefined ? {} : { capo }),
+    ...(spelling ? { spelling } : {}),
+  };
 }
 
 /** Each song's view, kept in the plugin's storage under `view:<song id>`; read once per song. */

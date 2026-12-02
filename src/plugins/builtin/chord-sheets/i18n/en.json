@@ -37,6 +37,14 @@
     },
     "songChords": "The chords of this song",
     "close": "Close",
-    "allShapes": "All shapes"
+    "allShapes": "All shapes",
+    "scroll": {
+      "play": "Autoscroll",
+      "pause": "Pause",
+      "speed": "Autoscroll speed",
+      "slower": "Scroll slower",
+      "faster": "Scroll faster",
+      "value": "Scroll {percent} %"
+    }
   }
 }

@@ -15,3 +15,5 @@ version, fixes and translations the patch version.
 - Glossary: transpose, triad.
 - With the chord library on: the song's chords as diagrams at the top, and a tap on a chord shows its shapes, with a
   way on to all of them in the library.
+- Autoscroll: the sheet scrolls by itself at a speed estimated from the song's tempo and length; slower or faster in
+  steps of 10 %, kept per song (`speed` in `chord-sheets.setView`). A touch, the mouse wheel or a key pauses it.

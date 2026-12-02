@@ -31,7 +31,7 @@ export const chordSheetsPlugin: Plugin = {
       title: 'chord-sheets.setView',
       palette: false,
       description:
-        'Changes how a chord sheet is shown, kept for the song: transpose (semitones, -11 to 11), capo (fret), spelling of black keys (sharp, flat or auto = as written), simplify (chords as plain triads).',
+        'Changes how a chord sheet is shown, kept for the song: transpose (semitones, -11 to 11), capo (fret), spelling of black keys (sharp, flat or auto = as written), simplify (chords as plain triads), speed (autoscroll, percent).',
       params: {
         type: 'object',
         properties: {
@@ -43,6 +43,7 @@ export const chordSheetsPlugin: Plugin = {
               capo: { type: 'integer', minimum: 0, maximum: MAX_CAPO },
               spelling: { type: 'string', enum: ['sharp', 'flat', 'auto'] },
               simplify: { type: 'boolean' },
+              speed: { type: 'integer', minimum: 50, maximum: 200, description: 'Autoscroll speed in percent of the estimate' },
             },
           },
         },
