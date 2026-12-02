@@ -31,6 +31,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Text tabs](src/plugins/builtin/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** |
 | [Chords & lyrics](src/plugins/builtin/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** |
 | [Chord library](src/plugins/builtin/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** |
+| [Keys](src/plugins/builtin/keys/CHANGELOG.md) (`keys`) | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
@@ -55,6 +56,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Keys**: which notes and chords go together? Pick major or minor and the tonic and see the key's notes with
+  their degrees and its chords – each to hear, the chords as diagrams too. German writes the notes the German way
+  (H, B, Fis). _(Keys 1.0.0)_
 - **Chord library**: look up how to play any chord – its shapes as chord diagrams, the easiest first, for guitar,
   ukulele and bass (also left-handed), and its notes on a piano. The shapes are worked out from the chord's notes, not
   taken from tables. In a chord sheet the song's chords stand as diagrams at the top; tap a chord to see its shapes.

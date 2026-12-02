@@ -4,7 +4,7 @@ test('home shows the planned areas and explains them', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would you like to do today?');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(11);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(12);
   await page.getByTestId('tile-play-along.open').click();
   await expect(page.getByTestId('toast').first()).toContainText('phase 5');
 });
@@ -36,7 +36,7 @@ test('plugins have their own page, and switching persists', async ({ page }) => 
   await page.reload();
   await expect(page.getByTestId('plugin-tuner')).toContainText('Turned off');
   await page.goto('/');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(10);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(11);
   await expect(page.getByTestId('tile-tuner.open')).toHaveCount(0);
 });
 
@@ -80,7 +80,7 @@ test('the glossary is a plugin with a tile, a page and a search', async ({ page 
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
   // 26 basic terms from the glossary plugin + 4 from the tuner + 4 from learning + 2 from the metronome.
-  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(61);
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(65);
   await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
   await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
   await expect(page.getByTestId('glossary-list')).toContainText('Capo');
@@ -183,4 +183,32 @@ test('an explanation is never cut off by the card around it (the metronome’s B
     return r.left >= 0 && r.right <= window.innerWidth && el.contains(hit);
   });
   expect(onTop).toBe(true);
+});
+
+test('keys: a key shows its notes and chords, and the German names', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('tile-keys.open').click();
+  await expect(page).toHaveURL(/\/keys$/);
+  await expect(page.getByTestId('key-name')).toHaveText('C major');
+  await expect(page.getByTestId('key-signature')).toHaveText('No ♯ or ♭');
+
+  await page.getByTestId('key-tonic').selectOption({ label: 'F♯' });
+  await expect(page).toHaveURL(/\/keys\/F%23$/);
+  await expect(page.getByTestId('key-signature')).toHaveText('6 ♯');
+  await expect(page.getByTestId('key-note')).toHaveText(['1F♯', '2G♯', '3A♯', '4B', '5C♯', '6D♯', '7E♯']);
+
+  await page.goto('/keys/G');
+  await expect(page.getByTestId('key-chord-name')).toHaveText(['G', 'Am', 'Bm', 'C', 'D', 'Em', 'F♯dim']);
+  await page.getByTestId('key-mode-minor').click();
+  await expect(page.getByTestId('key-name')).toHaveText('G minor');
+  await expect(page.getByTestId('key-signature')).toHaveText('2 ♭');
+  await page.getByTestId('key-relative').click();
+  await expect(page.getByTestId('key-name')).toHaveText('B♭ major');
+
+  // German: H and B, minor chords in lower case
+  await page.getByTestId('locale-header').selectOption('de');
+  await page.goto('/keys/Em');
+  await expect(page.getByTestId('key-name')).toHaveText('e-Moll');
+  await expect(page.getByTestId('key-note')).toHaveText(['1E', '2Fis', '3G', '4A', '5H', '6C', '7D']);
+  await expect(page.getByTestId('key-chord-name')).toHaveText(['e', 'fis°', 'G', 'a', 'h', 'C', 'D']);
 });

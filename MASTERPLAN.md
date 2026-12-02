@@ -1001,7 +1001,7 @@ stage and setlists. Own parsers only; fixtures written by hand.
 - Asked for by the maintainer – keys and the circle of fifths (plugin `keys`, for everyone):
   - [x] Keys in `theory`: scales spelled with each letter once, the triads on each degree (Roman numerals), key
     signature, relative key, circle of fifths, which keys hold a set of notes
-  - [ ] The key tool: choose major/minor and the tonic → the scale's notes with their degrees (on a piano, to hear)
+  - [x] The key tool: choose major/minor and the tonic → the scale's notes with their degrees (on a piano, to hear)
     and its chords (to hear; diagrams with the chord library on); the key is in the address
   - [ ] The circle of fifths: majors outside, relative minors inside, ♯/♭ count; tap a key to choose it; the key's
     chords marked on it
@@ -1081,6 +1081,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-02 – **The key tool** (P4): plugin `keys` (no package, home tile, command `keys.open`), route
+  `/keys/:key?` – the key lives in the address (more than seven ♯/♭ → C major). Mode and tonic, key signature, way to
+  the relative key; the seven notes with degrees and on a piano, the chords per degree (Roman numerals, notes, ▶ with
+  `sounds`, diagrams with `chordLibrary` – both caught when off). Note names from i18n: German H/B/Fis/Es, minor
+  chords in lower case like the maintainer's sheet. Glossary +4 (key, degree, key signature, relative key). Task done.
 - 2026-12-02 – **Keys in theory** (asked for by the maintainer, P4): `src/theory/keys.ts` – `parseKey`/`keyName`
   ("F#m"), `keyFor` (usual spelling: F♯ major, E♭ minor at the tie), `keyScale` (each letter once, accidentals as the
   smallest move from the letter), `keyChords` (Roman numerals, dim), `keySignature`, `relativeKey`, `CIRCLE_OF_FIFTHS`,

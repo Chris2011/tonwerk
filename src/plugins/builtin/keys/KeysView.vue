@@ -1,0 +1,163 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
+import type { PluginContext, ServiceMap } from '@/plugin-api';
+import { TwBadge, TwButton, TwCard, TwPageHeader, TwPianoKeyboard, TwSegmentedControl, TwSelect } from '@/shared/ui';
+
+type Theory = ServiceMap['theory'];
+type Key = ReturnType<Theory['keyFor']>;
+type KeyMode = Key['mode'];
+type ScaleNote = ReturnType<Theory['keyScale']>[number];
+type KeyChord = ReturnType<Theory['keyChords']>[number];
+
+/**
+ * A key's notes and chords: choose major or minor and the tonic (or open `/keys/F%23m`). The notes with their degrees,
+ * on a piano and to hear; the chords on each degree, to hear, with diagrams when the chord library is on.
+ */
+const { ctx } = defineProps<{ ctx: PluginContext }>();
+const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
+const theory = ctx.services.get('theory');
+
+/** The key comes from the address; C major when there is none (or one spelled with more than seven ♯ or ♭). */
+const key = computed(() => {
+  const parsed = theory.parseKey(String(route.params.key ?? ''));
+  return parsed && Math.abs(theory.keySignature(parsed)) <= 7 ? parsed : theory.keyFor(0, 'major');
+});
+const go = (next: Key) => void router.replace(`/keys/${encodeURIComponent(theory.keyName(next))}`);
+const tonic = computed(() => theory.keyTonic(key.value));
+const mode = computed({ get: () => key.value.mode, set: (next: KeyMode) => go(theory.keyFor(tonic.value, next)) });
+const tonicChoice = computed({
+  get: () => String(tonic.value),
+  set: (pc: string) => go(theory.keyFor(Number(pc), key.value.mode)),
+});
+
+/** Note names as the language writes them: "F♯"/"Fis", "B♭"/"B", "B"/"H". */
+const note = (n: Pick<ScaleNote, 'letter' | 'accidental'>) =>
+  t(`keys.notes.${n.letter}${n.accidental > 0 ? 's' : n.accidental < 0 ? 'b' : ''}`);
+const keyLabel = (k: Key) => {
+  const root = note(k);
+  return t(`keys.keyName.${k.mode}`, { root, lower: root.toLowerCase() });
+};
+const chordLabel = (c: KeyChord) => {
+  const root = note(c.root);
+  return t(`keys.triads.${c.triad}`, { root, lower: root.toLowerCase() });
+};
+
+const modeOptions = computed(() => (['major', 'minor'] as const).map((value) => ({ value, label: t(`keys.modes.${value}`) })));
+const tonicOptions = computed(() =>
+  Array.from({ length: 12 }, (_, pc) => ({ value: String(pc), label: note(theory.keyFor(pc, key.value.mode)) })),
+);
+const relative = computed(() => theory.relativeKey(key.value));
+const signature = computed(() => theory.keySignature(key.value));
+const signatureText = computed(() =>
+  signature.value > 0
+    ? t('keys.page.sharps', { count: signature.value })
+    : signature.value < 0
+      ? t('keys.page.flats', { count: -signature.value })
+      : t('keys.page.noSignature'),
+);
+
+const scale = computed(() => theory.keyScale(key.value));
+const chords = computed(() => theory.keyChords(key.value));
+/** A pitch class as a key from middle C up, above `from`. */
+const above = (from: number, pc: number) => from + ((pc - from + 120) % 12);
+const scaleKeys = computed(() => {
+  const home = 60 + tonic.value;
+  return [...scale.value.map((n) => above(home, n.pc)), home + 12];
+});
+const chordKeys = (c: KeyChord) => {
+  const root = 60 + c.root.pc;
+  return c.pcs.map((pc) => above(root, pc));
+};
+
+/** Recordings of the `sounds` plugin – no play buttons while it is switched off. */
+const sounds = (() => {
+  try {
+    return ctx.services.get('sounds');
+  } catch {
+    return undefined;
+  }
+})();
+async function playScale(): Promise<void> {
+  const engine = ctx.services.get('audio').engine;
+  await engine.resume();
+  const start = engine.context.currentTime + 0.05;
+  scaleKeys.value.forEach((midi, i) => void sounds?.play('piano', midi, { at: start + i * 0.35, duration: 0.6 }));
+}
+const playChord = (c: KeyChord) => void sounds?.play('piano', chordKeys(c), { duration: 1.5 });
+
+/** The chord library's diagrams – none when it is switched off. */
+const shapes = (() => {
+  try {
+    return ctx.services.get('chordLibrary').shapes;
+  } catch {
+    return undefined;
+  }
+})();
+</script>
+
+<template>
+  <section data-testid="keys">
+    <TwPageHeader :title="t('keys.page.title')" :subtitle="t('keys.page.subtitle')" />
+    <div class="mb-6 flex flex-wrap items-center gap-3">
+      <TwSegmentedControl v-model="mode" :options="modeOptions" :label="t('keys.page.mode')" test-id-prefix="key-mode" />
+      <TwSelect v-model="tonicChoice" :options="tonicOptions" :label="t('keys.page.tonic')" data-testid="key-tonic" />
+    </div>
+
+    <div class="mb-8 flex flex-wrap items-center gap-3">
+      <h2 class="font-display text-3xl font-semibold" data-testid="key-name">{{ keyLabel(key) }}</h2>
+      <TwBadge data-testid="key-signature">{{ signatureText }}</TwBadge>
+      <TwButton variant="ghost" size="sm" data-testid="key-relative" @click="go(relative)">
+        {{ t('keys.page.relative', { key: keyLabel(relative) }) }}
+      </TwButton>
+    </div>
+
+    <h3 class="font-display mb-1 text-xl font-semibold">{{ t('keys.page.notes', { key: keyLabel(key) }) }}</h3>
+    <p class="mb-3 opacity-70">{{ t('keys.page.notesHint') }}</p>
+    <ol class="mb-4 grid max-w-xl grid-cols-7 gap-1.5 sm:gap-2" data-testid="key-notes">
+      <li
+        v-for="n in scale"
+        :key="n.degree"
+        class="rounded-box border-base-300 bg-base-100 flex flex-col items-center border py-2"
+        :aria-label="`${t('keys.page.degree', { degree: n.degree })}: ${note(n)}`"
+        data-testid="key-note"
+      >
+        <span class="text-xs opacity-60">{{ n.degree }}</span>
+        <span class="text-lg font-semibold">{{ note(n) }}</span>
+      </li>
+    </ol>
+    <TwButton v-if="sounds" class="mb-4" data-testid="key-play-scale" @click="playScale">▶ {{ t('keys.page.playScale') }}</TwButton>
+    <TwPianoKeyboard
+      class="mb-10 max-w-xl"
+      :from="60"
+      :to="84"
+      :marked="scaleKeys"
+      labels="c"
+      :label="t('keys.page.piano', { key: keyLabel(key) })"
+      data-testid="key-piano"
+    />
+
+    <h3 class="font-display mb-1 text-xl font-semibold">{{ t('keys.page.chords', { key: keyLabel(key) }) }}</h3>
+    <p class="mb-3 opacity-70">{{ t('keys.page.chordsHint') }}</p>
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7" data-testid="key-chords">
+      <TwCard v-for="c in chords" :key="c.degree" as="li" class="items-center text-center" data-testid="key-chord">
+        <span class="font-display text-sm opacity-60">{{ c.roman }}</span>
+        <span class="text-2xl font-semibold" data-testid="key-chord-name">{{ chordLabel(c) }}</span>
+        <span class="text-sm opacity-70">{{ t(`keys.triadNames.${c.triad}`) }}</span>
+        <span class="text-sm opacity-70">{{ c.pcs.map((pc) => note(scale.find((n) => n.pc === pc)!)).join(' ') }}</span>
+        <component :is="shapes" v-if="shapes" :chord="c.symbol" :limit="1" />
+        <div class="flex flex-wrap justify-center gap-1">
+          <TwButton v-if="sounds" size="sm" :aria-label="t('keys.page.playChord', { chord: chordLabel(c) })" @click="playChord(c)"
+            >▶</TwButton
+          >
+          <TwButton v-if="shapes" size="sm" variant="ghost" :to="`/chord-library/${encodeURIComponent(c.symbol)}`">
+            {{ t('keys.page.allShapes') }}
+          </TwButton>
+        </div>
+      </TwCard>
+    </ul>
+  </section>
+</template>

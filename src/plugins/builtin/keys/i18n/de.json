@@ -1,0 +1,86 @@
+{
+  "keys": {
+    "name": "Tonarten",
+    "description": "Die Töne und Akkorde einer Tonart – welche Töne und Akkorde gut zusammen klingen – für jedes Instrument.",
+    "tile": "Welche Töne und Akkorde passen zusammen? Wähle eine Tonart und sieh – und hör – sie.",
+    "open": "Tonarten öffnen",
+    "page": {
+      "title": "Tonarten",
+      "subtitle": "Wähle eine Tonart: diese Töne und Akkorde klingen gut zusammen.",
+      "mode": "Dur oder Moll",
+      "tonic": "Grundton",
+      "relative": "Gleiche Töne: {key}",
+      "noSignature": "Keine ♯ oder ♭",
+      "sharps": "{count} ♯",
+      "flats": "{count} ♭",
+      "notes": "Die Töne von {key}",
+      "notesHint": "Spiel diese Töne in beliebiger Reihenfolge – sie passen alle. Der Grundton (1) klingt nach Zuhause.",
+      "degree": "Stufe {degree}",
+      "piano": "{key} auf dem Klavier",
+      "playScale": "Tonleiter anhören",
+      "chords": "Die Akkorde von {key}",
+      "chordsHint": "Ein Akkord auf jedem Ton der Tonart. Die wichtigsten stehen auf Stufe 1, 4 und 5 – viele Lieder brauchen nur diese.",
+      "playChord": "{chord} anhören",
+      "allShapes": "Alle Griffe"
+    },
+    "modes": {
+      "major": "Dur",
+      "minor": "Moll"
+    },
+    "keyName": {
+      "major": "{root}-Dur",
+      "minor": "{lower}-Moll"
+    },
+    "triads": {
+      "major": "{root}",
+      "minor": "{lower}",
+      "diminished": "{lower}°"
+    },
+    "triadNames": {
+      "major": "Dur",
+      "minor": "Moll",
+      "diminished": "vermindert"
+    },
+    "notes": {
+      "C": "C",
+      "Cs": "Cis",
+      "Cb": "Ces",
+      "D": "D",
+      "Ds": "Dis",
+      "Db": "Des",
+      "E": "E",
+      "Es": "Eis",
+      "Eb": "Es",
+      "F": "F",
+      "Fs": "Fis",
+      "Fb": "Fes",
+      "G": "G",
+      "Gs": "Gis",
+      "Gb": "Ges",
+      "A": "A",
+      "As": "Ais",
+      "Ab": "As",
+      "B": "H",
+      "Bs": "His",
+      "Bb": "B"
+    },
+    "terms": {
+      "key": {
+        "title": "Tonart",
+        "text": "Die sieben Töne, die ein Lied vor allem nutzt, benannt nach seinem Heimatton (dem Grundton) und Dur oder Moll – z. B. G-Dur. Töne und Akkorde aus der Tonart klingen gut zusammen."
+      },
+      "degree": {
+        "title": "Stufe",
+        "text": "Der Platz eines Tons in seiner Tonart, vom Grundton aus gezählt: 1 ist der Grundton, 5 der fünfte Ton. Akkorde bekommen die Zahl ihres Grundtons als römische Ziffer: I, IV, V."
+      },
+      "keySignature": {
+        "title": "Vorzeichen",
+        "text": "Die ♯ oder ♭ am Anfang jeder Notenzeile: Sie sagen, welche Töne der Tonart erhöht oder erniedrigt sind. G-Dur hat ein ♯ (Fis), F-Dur ein ♭ (B)."
+      },
+      "relativeKey": {
+        "title": "Paralleltonart",
+        "text": "Eine Dur- und eine Molltonart mit denselben Tönen, z. B. C-Dur und a-Moll. Der Moll-Grundton liegt drei Halbtöne unter dem Dur-Grundton."
+      }
+    }
+  }
+}

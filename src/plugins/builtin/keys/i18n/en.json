@@ -1,0 +1,86 @@
+{
+  "keys": {
+    "name": "Keys",
+    "description": "A key's notes and chords – which notes and chords sound good together – for every instrument.",
+    "tile": "Which notes and chords go together? Pick a key and see – and hear – them.",
+    "open": "Open keys",
+    "page": {
+      "title": "Keys",
+      "subtitle": "Pick a key: these notes and chords sound good together.",
+      "mode": "Major or minor",
+      "tonic": "Tonic",
+      "relative": "Same notes: {key}",
+      "noSignature": "No ♯ or ♭",
+      "sharps": "{count} ♯",
+      "flats": "{count} ♭",
+      "notes": "The notes of {key}",
+      "notesHint": "Play these notes in any order – they all fit. The tonic (1) sounds like home.",
+      "degree": "Degree {degree}",
+      "piano": "{key} on the piano",
+      "playScale": "Play the scale",
+      "chords": "The chords of {key}",
+      "chordsHint": "A chord on each note of the key. The main ones are on degree 1, 4 and 5 – many songs need only those.",
+      "playChord": "Play {chord}",
+      "allShapes": "All shapes"
+    },
+    "modes": {
+      "major": "Major",
+      "minor": "Minor"
+    },
+    "keyName": {
+      "major": "{root} major",
+      "minor": "{root} minor"
+    },
+    "triads": {
+      "major": "{root}",
+      "minor": "{root}m",
+      "diminished": "{root}dim"
+    },
+    "triadNames": {
+      "major": "major",
+      "minor": "minor",
+      "diminished": "diminished"
+    },
+    "notes": {
+      "C": "C",
+      "Cs": "C♯",
+      "Cb": "C♭",
+      "D": "D",
+      "Ds": "D♯",
+      "Db": "D♭",
+      "E": "E",
+      "Es": "E♯",
+      "Eb": "E♭",
+      "F": "F",
+      "Fs": "F♯",
+      "Fb": "F♭",
+      "G": "G",
+      "Gs": "G♯",
+      "Gb": "G♭",
+      "A": "A",
+      "As": "A♯",
+      "Ab": "A♭",
+      "B": "B",
+      "Bs": "B♯",
+      "Bb": "B♭"
+    },
+    "terms": {
+      "key": {
+        "title": "Key",
+        "text": "The set of seven notes a song mostly uses, named after its home note (the tonic) and major or minor – e.g. G major. Notes and chords from the key sound good together."
+      },
+      "degree": {
+        "title": "Degree",
+        "text": "A note's place in its key, counted from the tonic: 1 is the tonic, 5 the fifth note. Chords get the number of their root, in Roman numerals: I, IV, V."
+      },
+      "keySignature": {
+        "title": "Key signature",
+        "text": "The ♯ or ♭ at the start of each line of music: they say which notes of the key are black keys. G major has one ♯ (F♯), F major one ♭ (B♭)."
+      },
+      "relativeKey": {
+        "title": "Relative key",
+        "text": "A major and a minor key with the same notes, e.g. C major and A minor. The minor tonic is three semitones below the major one."
+      }
+    }
+  }
+}
