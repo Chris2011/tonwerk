@@ -1,0 +1,13 @@
+# Changelog – Chord library
+
+The plugin `chord-library`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- Look up any chord – pick a root and a kind of chord, or open `/chord-library/Am7` – and see its shapes as chord
+  diagrams, the easiest first: generated for guitar, ukulele and bass (no chord tables), with barres and the fret
+  they start at; mirrored for left-handed players. Its notes on a piano below.
+- Glossary: chord diagram.

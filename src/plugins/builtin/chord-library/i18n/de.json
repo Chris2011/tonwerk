@@ -1,0 +1,29 @@
+{
+  "chord-library": {
+    "name": "Akkord-Lexikon",
+    "description": "Die Griffe jedes Akkords für Gitarre, Ukulele und Bass als Griffbilder – auch für Linkshänder – und seine Töne auf dem Klavier.",
+    "tile": "Schlag nach, wie man einen Akkord greift – auf Gitarre, Ukulele, Bass oder Klavier.",
+    "page": {
+      "title": "Akkord-Lexikon",
+      "subtitle": "Wähle einen Akkord und sieh, wie du ihn greifst. Der leichteste Griff kommt zuerst.",
+      "root": "Grundton",
+      "type": "Akkord",
+      "instrument": "Instrument",
+      "notes": "Töne: {notes}",
+      "shape": "{chord}, Saiten von tief nach hoch: {frets}",
+      "noShape": "Für diesen Akkord gibt es auf diesem Instrument keinen spielbaren Griff.",
+      "piano": "Auf dem Klavier"
+    },
+    "instruments": {
+      "guitar": "Gitarre",
+      "ukulele": "Ukulele",
+      "bass": "Bass"
+    },
+    "terms": {
+      "chordDiagram": {
+        "title": "Griffbild",
+        "text": "Ein Bild des Halses von vorn: Die senkrechten Linien sind die Saiten, die Punkte zeigen, wo deine Finger hinkommen. × heißt: Saite nicht spielen, ○: leer anschlagen; eine Zahl links sagt, in welchem Bund das Bild beginnt."
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "chord-library": {
+    "name": "Chord library",
+    "description": "Every chord's shapes for guitar, ukulele and bass as diagrams – also left-handed – and its notes on a piano.",
+    "tile": "Look up how to play a chord – on guitar, ukulele, bass or piano.",
+    "page": {
+      "title": "Chord library",
+      "subtitle": "Pick a chord and see how to play it. The easiest shape comes first.",
+      "root": "Root",
+      "type": "Chord",
+      "instrument": "Instrument",
+      "notes": "Notes: {notes}",
+      "shape": "{chord}, strings from low to high: {frets}",
+      "noShape": "No playable shape for this chord on this instrument.",
+      "piano": "On the piano"
+    },
+    "instruments": {
+      "guitar": "Guitar",
+      "ukulele": "Ukulele",
+      "bass": "Bass"
+    },
+    "terms": {
+      "chordDiagram": {
+        "title": "Chord diagram",
+        "text": "A picture of the neck from the front: the upright lines are the strings, the dots show where your fingers go. × means don't play that string, ○ means play it open; a number on the left says at which fret the picture starts."
+      }
+    }
+  }
+}

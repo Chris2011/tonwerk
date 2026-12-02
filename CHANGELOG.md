@@ -30,6 +30,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [ChordPro files](src/plugins/builtin/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** |
 | [Text tabs](src/plugins/builtin/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** |
 | [Chords & lyrics](src/plugins/builtin/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** |
+| [Chord library](src/plugins/builtin/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
@@ -54,6 +55,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Chord library**: look up how to play any chord – its shapes as chord diagrams, the easiest first, for guitar,
+  ukulele and bass (also left-handed), and its notes on a piano. The shapes are worked out from the chord's notes, not
+  taken from tables. _(Chord library 1.0.0)_
 - **Chords & lyrics**: a chord sheet from the song library opens with "Chords" – the lyrics with each chord over its
   syllable, sections, tab blocks. It wraps on a phone. Transpose it, pick a capo – or take the suggested one with the
   easiest shapes –, switch to simple chords; pro mode adds ♯/♭ and the key. Kept per song. _(Chords & lyrics 1.0.0)_

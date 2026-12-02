@@ -6,6 +6,7 @@ import { guitarProPlugin } from './builtin/format-guitarpro';
 import { chordProFormatPlugin } from './builtin/format-chordpro';
 import { textTabFormatPlugin } from './builtin/format-texttab';
 import { chordSheetsPlugin } from './builtin/chord-sheets';
+import { chordLibraryPlugin } from './builtin/chord-library';
 import { midiFormatPlugin } from './builtin/format-midi';
 import { musicXmlPlugin } from './builtin/format-musicxml';
 import { avatarGuidePlugin } from './builtin/avatar-guide';
@@ -48,6 +49,7 @@ export const builtinPlugins: Plugin[] = [
   libraryPlugin,
   tabPlayerPlugin,
   chordSheetsPlugin,
+  chordLibraryPlugin,
   fretboardPlugin,
   learnPathPlugin,
   learnPianoPlugin,

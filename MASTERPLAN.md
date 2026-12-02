@@ -1071,6 +1071,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-02 – **Chord library, part 1** (P4): `theory/voicings.ts` – `chordTones` (suffix → intervals: triad, 6, 7,
+  maj7, 9/11/13, add, sus, dim7, m7b5, altered fifths and tensions; the fifth optional) and `voicings` (brute force per
+  4-fret window: chord tones only, required tones, bass lowest except re-entrant tunings, which play all strings; mutes
+  only on the bass side; ≤ 4 fingers, a barre on the lowest fret unless an open string lies under it; open strings
+  only at the nut; cost: position, span, fingers, mutes, open strings not between fretted ones; easiest per position).
+  Gives the classic shapes (x32010, 320003, x24432, 133211; ukulele 0003, 2000). Plugin `chord-library`: page
+  `/chord-library/:chord?` (root and kind selects, guitar/ukulele/bass kept), SVG diagrams (`diagramOf`: x/o, rows from
+  the start fret, barre; mirrored when the onboarding says left-handed), chord notes on `TwPianoKeyboard`. Next: a tap
+  on a chord in a sheet opens its diagram; the song's chords at the top.
 - 2026-12-01 – **Transpose, capo, simplify** (P4, `chord-sheets/chordView.ts`): a view per song (`transpose`, `capo`,
   `spelling`, `simplify`) in the plugin storage, changed only through `chord-sheets.setView`. Shapes shown =
   written + song capo + transpose − chosen capo. Spelling "auto" follows the key the shapes are in (flat keys F, B♭,
