@@ -16,11 +16,14 @@ export interface SheetView {
   simplify: boolean;
   /** Autoscroll speed in percent of the estimate, 50 … 200. */
   speed: number;
+  /** The player's own note on the song ("Capo 2, count in four bars"); missing = none. */
+  note?: string;
 }
 /** A change to a view; `spelling: 'auto'` goes back to the spelling as written. */
 export type ViewChange = Partial<Omit<SheetView, 'spelling'>> & { spelling?: Spelling | 'auto' };
 export const DEFAULT_VIEW: SheetView = { transpose: 0, simplify: false, speed: 100 };
 export const SPEEDS = { min: 50, max: 200, step: 10 } as const;
+export const MAX_NOTE = 1000;
 /** Bars a line with chords usually takes, and the tempo when the song names none. */
 const BARS_PER_LINE = 2;
 const DEFAULT_BPM = 100;
@@ -82,18 +85,20 @@ export function easiestCapo(chords: readonly string[], view: SheetView, songCapo
   return best.capo;
 }
 
-/** Keeps a view in range: transpose -11 … 11, capo 0 … 11, speed 50 … 200. */
+/** Keeps a view in range: transpose -11 … 11, capo 0 … 11, speed 50 … 200, a note of at most 1000 characters. */
 export function checkedView(view: ViewChange): SheetView {
   const transpose = Math.max(-11, Math.min(11, Math.round(view.transpose ?? 0)));
   const capo = view.capo === undefined ? undefined : Math.max(0, Math.min(MAX_CAPO, Math.round(view.capo)));
   const spelling = view.spelling === 'sharp' || view.spelling === 'flat' ? view.spelling : undefined;
   const speed = Math.max(SPEEDS.min, Math.min(SPEEDS.max, Math.round(view.speed ?? DEFAULT_VIEW.speed)));
+  const note = typeof view.note === 'string' ? view.note.trim().slice(0, MAX_NOTE) : '';
   return {
     transpose,
     simplify: !!view.simplify,
     speed,
     ...(capo === undefined ? {} : { capo }),
     ...(spelling ? { spelling } : {}),
+    ...(note ? { note } : {}),
   };
 }
 

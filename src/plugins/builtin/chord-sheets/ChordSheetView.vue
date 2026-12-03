@@ -3,7 +3,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { AppError, type PluginContext, type Project } from '@/plugin-api';
-import { TwAlert, TwBadge, TwButton, TwDialog, TwPageHeader } from '@/shared/ui';
+import { TwAlert, TwBadge, TwButton, TwDialog, TwPageHeader, TwTextarea } from '@/shared/ui';
 import { easiestCapo, keySpelling, shapeShift, shownChord, songSeconds, type SheetViews, type ViewChange } from './chordView';
 import SheetTools from './SheetTools.vue';
 import { useAutoscroll } from './useAutoscroll';
@@ -113,6 +113,19 @@ watch(songId, () => window.scrollTo({ top: 0 }));
 /** Text size per mode, full class names. */
 const LINES = { true: 'text-2xl leading-relaxed sm:text-3xl', false: 'max-w-3xl text-lg leading-snug' } as const;
 const TABS = { true: 'text-lg', false: 'text-sm' } as const;
+const NOTE_SIZES = { true: 'text-xl', false: '' } as const;
+/** The player's own note on the song: shown above the sheet, written in place. */
+const writing = shallowRef(false);
+const noteText = shallowRef('');
+function writeNote(): void {
+  noteText.value = view.value.note ?? '';
+  writing.value = true;
+}
+function saveNote(): void {
+  writing.value = false;
+  change({ note: noteText.value });
+}
+watch(songId, () => (writing.value = false));
 const change = (next: ViewChange) => void ctx.commands.execute('chord-sheets.setView', { song: songId.value, change: next });
 
 async function load(id: string): Promise<void> {
@@ -153,11 +166,36 @@ const LINE_CLASSES = {
         <span v-if="stage" class="text-sm opacity-70" data-testid="stage-hint">
           {{ t('chord-sheets.stage.hint') }}<template v-if="screenKeptOn"> · {{ t('chord-sheets.stage.awake') }}</template>
         </span>
+        <TwButton v-if="!stage && !writing" size="sm" variant="ghost" data-testid="note-edit" @click="writeNote">
+          📝 {{ t(view.note ? 'chord-sheets.note.edit' : 'chord-sheets.note.add') }}
+        </TwButton>
         <TwBadge v-if="place" tone="primary" data-testid="setlist-place">
           {{ t('chord-sheets.setlist.place', { list: place.list.name, n: place.index + 1, of: place.list.songs.length }) }}
         </TwBadge>
         <TwBadge v-else-if="pro && key" data-testid="chord-sheet-key">{{ t('chord-sheets.key', { key }) }}</TwBadge>
       </div>
+      <form v-if="writing" class="mb-6 max-w-3xl space-y-2" @submit.prevent="saveNote">
+        <TwTextarea
+          v-model="noteText"
+          :rows="3"
+          :maxlength="1000"
+          :aria-label="t('chord-sheets.note.label')"
+          :placeholder="t('chord-sheets.note.example')"
+          data-testid="note-text"
+        />
+        <div class="flex gap-2">
+          <TwButton type="submit" size="sm" variant="primary" data-testid="note-save">{{ t('chord-sheets.note.save') }}</TwButton>
+          <TwButton type="button" size="sm" variant="ghost" @click="writing = false">{{ t('chord-sheets.close') }}</TwButton>
+        </div>
+      </form>
+      <p
+        v-else-if="view.note"
+        class="rounded-box border-warning/40 bg-warning/10 mb-6 max-w-3xl border p-3 whitespace-pre-wrap"
+        :class="NOTE_SIZES[`${stage}`]"
+        data-testid="sheet-note"
+      >
+        📝 {{ view.note }}
+      </p>
       <SheetTools v-if="!stage" :view="view" :capo="capo" :suggested="suggested" :pro="pro" @change="change" />
       <ul
         v-if="!stage && shapes && songChords.length"

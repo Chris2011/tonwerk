@@ -58,6 +58,13 @@
       "previous": "Voriges Lied",
       "next": "Weiter: {title}",
       "end": "Ende der Setliste"
+    },
+    "note": {
+      "add": "Notiz schreiben",
+      "edit": "Notiz ändern",
+      "label": "Deine Notiz zu diesem Lied",
+      "example": "z. B. Kapo 2 · vier Takte einzählen · in der Bridge langsamer",
+      "save": "Notiz speichern"
     }
   }
 }

@@ -57,6 +57,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Song library**: star your favourite songs, give them tags, and search the lyrics of chord sheets. A chord sheet
+  keeps your own note for the song – on stage too. _(Song library 1.2.0, Chords & lyrics 1.0.0)_
 - **Setlists**: put chord sheets in the order of a gig and play them through on stage – the foot pedal goes on
   to the next song at the end of one. _(Setlists 1.0.0, Chords & lyrics 1.0.0)_
 - **Keys**: which notes and chords go together? Pick major or minor and the tonic and see the key's notes with

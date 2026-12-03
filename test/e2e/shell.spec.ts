@@ -80,7 +80,7 @@ test('the glossary is a plugin with a tile, a page and a search', async ({ page 
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
   // 26 basic terms from the glossary plugin + 4 from the tuner + 4 from learning + 2 from the metronome.
-  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(67);
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(68);
   await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
   await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
   await expect(page.getByTestId('glossary-list')).toContainText('Capo');

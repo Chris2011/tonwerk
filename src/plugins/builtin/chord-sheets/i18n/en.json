@@ -58,6 +58,13 @@
       "previous": "Previous song",
       "next": "Next: {title}",
       "end": "End of the setlist"
+    },
+    "note": {
+      "add": "Add a note",
+      "edit": "Edit the note",
+      "label": "Your note on this song",
+      "example": "e.g. Capo 2 · count in four bars · slow down in the bridge",
+      "save": "Save note"
     }
   }
 }

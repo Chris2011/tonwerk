@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PluginStorage } from '@/plugin-api';
-import { createSongLibrary, instrumentsOf, MAX_FILE_BYTES, openersFor } from '@/plugins/builtin/library/songLibrary';
+import { cleanTags, createSongLibrary, instrumentsOf, MAX_FILE_BYTES, openersFor, songText } from '@/plugins/builtin/library/songLibrary';
 import { createProject, createTrack } from '@/project/schema';
 import type { Project } from '@/project/types';
 
@@ -100,5 +100,36 @@ describe('song library', () => {
       return track.kind === 'instrument' ? { ...track, instrument: { gmProgram } } : track;
     });
     expect(instrumentsOf(project)).toEqual(['piano', 'bass', 'pipe', 'guitar']);
+  });
+
+  it('keeps a star and tags per song, cleaned up', async () => {
+    const storage = memoryStorage();
+    const library = createSongLibrary(storage, formats);
+    const added = await library.add(file('A.gp'));
+    await library.update(added.id, { favourite: true, tags: [' Gig ', 'gig', 'slow', ''] });
+    expect(library.songs[0]).toMatchObject({ favourite: true, tags: ['Gig', 'slow'] });
+    await library.update(added.id, { favourite: false });
+    expect(library.songs[0]).toMatchObject({ favourite: false, tags: ['Gig', 'slow'] });
+    await expect(library.update('nope', { favourite: true })).rejects.toMatchObject({ code: 'library.missing' });
+    expect(cleanTags(Array.from({ length: 20 }, (_, i) => `t${i}`))).toHaveLength(12);
+  });
+
+  it('keeps the lyrics of a chord sheet for the search – also for songs added before', async () => {
+    const sheet = createProject('Sheet');
+    const chords = createTrack('chords', 'Chords');
+    if (chords.kind === 'chords') {
+      chords.lines = [{ type: 'lyrics', text: 'Light the lantern', chords: [{ at: 0, chord: 'Am' }] }];
+    }
+    sheet.tracks = [chords];
+    expect(songText(sheet)).toBe('Light the lantern Am');
+
+    const storage = memoryStorage();
+    const library = createSongLibrary(storage, { read: async () => sheet });
+    const added = await library.add(file('S.cho'));
+    expect(added.text).toBe('Light the lantern Am');
+    // an older song without text gets it read once
+    library.songs.splice(0, 1, { ...added, text: undefined });
+    await library.readMissingTexts();
+    expect(library.songs[0]!.text).toBe('Light the lantern Am');
   });
 });

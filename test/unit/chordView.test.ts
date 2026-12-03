@@ -77,4 +77,10 @@ describe('chord sheet view', () => {
     await again.load('a');
     expect(again.get('a')).toEqual({ transpose: 3, simplify: true, speed: 100 });
   });
+
+  it('keeps an own note per song, trimmed and not too long', () => {
+    expect(checkedView({ note: '  Capo 2  ' }).note).toBe('Capo 2');
+    expect(checkedView({ note: '   ' })).not.toHaveProperty('note');
+    expect(checkedView({ note: 'x'.repeat(2000) }).note).toHaveLength(1000);
+  });
 });

@@ -4,13 +4,22 @@ import { useI18n } from 'vue-i18n';
 import { TwBadge, TwButton, TwCard, TwIconButton } from '@/shared/ui';
 import { openersFor, type Song, type SongOpener } from './songLibrary';
 
-/** One song in the list: title, artist, instruments, dates; a button per opener and one to delete. */
+/**
+ * One song in the list: title, artist, instruments, its tags, dates; a star, a button per opener, one to edit the tags
+ * and one to delete. A tap on a tag filters the list by it.
+ */
 const { song, openers } = defineProps<{ song: Song; openers: readonly SongOpener[] }>();
-const emit = defineEmits<{ open: [opener: string]; remove: [] }>();
+const emit = defineEmits<{ open: [opener: string]; remove: []; favourite: [on: boolean]; editTags: []; tag: [tag: string] }>();
 const { t, locale } = useI18n();
 
 const offered = computed(() => openersFor(song, openers));
 const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value, { dateStyle: 'medium' });
+/** The star per state: icon and words, so its size stays. */
+const STAR = {
+  true: { icon: '★', label: 'library.page.unstar', class: 'text-warning' },
+  false: { icon: '☆', label: 'library.page.star', class: 'opacity-50' },
+} as const;
+const star = computed(() => STAR[`${!!song.favourite}`]);
 const when = computed(() =>
   song.openedAt ? t('library.page.openedOn', { date: date(song.openedAt) }) : t('library.page.addedOn', { date: date(song.addedAt) }),
 );
@@ -23,12 +32,36 @@ const when = computed(() =>
         <h2 class="font-display truncate text-lg font-semibold">{{ song.title }}</h2>
         <p class="truncate opacity-70">{{ song.artist || song.fileName }}</p>
       </div>
+      <TwIconButton
+        size="sm"
+        :class="star.class"
+        :label="t(star.label, { title: song.title })"
+        :aria-pressed="!!song.favourite"
+        data-testid="song-star"
+        @click="emit('favourite', !song.favourite)"
+      >
+        {{ star.icon }}
+      </TwIconButton>
       <TwIconButton size="sm" :label="t('library.page.delete', { title: song.title })" data-testid="song-delete" @click="emit('remove')">
         🗑️
       </TwIconButton>
     </div>
     <div class="flex flex-wrap gap-1">
       <TwBadge v-for="instrument in song.instruments" :key="instrument">{{ t(`library.instruments.${instrument}`) }}</TwBadge>
+      <TwButton
+        v-for="tag in song.tags"
+        :key="tag"
+        size="xs"
+        variant="outline"
+        :title="t('library.page.filterTag', { tag })"
+        data-testid="song-tag"
+        @click="emit('tag', tag)"
+      >
+        #{{ tag }}
+      </TwButton>
+      <TwButton size="xs" variant="ghost" data-testid="song-tags" @click="emit('editTags')">
+        {{ t(song.tags?.length ? 'library.page.editTags' : 'library.page.addTags') }}
+      </TwButton>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span class="text-sm opacity-60">{{ when }}</span>

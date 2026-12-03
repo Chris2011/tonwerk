@@ -7,6 +7,10 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- A star for favourite songs and own tags ("gig", "to learn"), with filters for both; a tap on a tag shows every
+  song with it. Commands `library.setFavourite` and `library.setTags`. Glossary: tag.
+- The search finds the lyrics of chord sheets too (kept when a song is added, read once for older songs) and tags;
+  every word must be found.
 - Openers name the kinds of tracks they show (`kinds`); a song gets a button only from the players that can show it.
   The library keeps each song's track kinds when it is added (older songs keep every button).
 - "Paste text": a chord sheet pasted as text (chords over lyrics, ASCII tabs) goes into the library – when the text

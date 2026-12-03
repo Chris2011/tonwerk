@@ -1011,7 +1011,7 @@ stage and setlists. Own parsers only; fixtures written by hand.
   space) turns pages or scrolls
 - Plugin `setlists`:
   - [x] Lists of songs in order, played through in stage mode (the pedal goes on to the next song)
-  - [ ] Favourites, tags, full-text search, own notes per song
+  - [x] Favourites, tags, full-text search, own notes per song
 - [ ] Acceptance (8): text tab pasted → transposed, autoscroll, the pedal turns pages (Playwright)
 
 ### P5 – P12
@@ -1082,6 +1082,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **Setlists, part 2** (P4): favourites, tags and search went to `library` (it owns the song data):
+  `Song.favourite`, `Song.tags` (`cleanTags`: trimmed, once each, ≤ 12), `update` + commands `library.setFavourite`,
+  `library.setTags`; `Song.text` = a chord sheet's lines and chords, kept on add, `readMissingTexts` once for older
+  songs; `library.list` leaves it out. The search wants every word (title, artist, instruments, tags, lyrics); filters
+  "only starred" and tag chips. Own note per song in `chord-sheets` as `SheetView.note` (≤ 1000, via `setView`),
+  above the sheet, large on stage. Glossary +1 (tag). Task done.
 - 2026-12-03 – **Setlists, part 1** (P4): plugin `setlists` (no package, `dependsOn: library`, home tile) – lists in
   plugin storage (`persisted`, `checkedLists`), commands create/rename/setSongs/remove/play/list, views `/setlists`
   and `/setlists/:id` (add chord sheets only, ↑/↓/✕, play from any song). Service `setlists` (`place`,

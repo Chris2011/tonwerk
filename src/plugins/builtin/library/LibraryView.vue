@@ -3,7 +3,7 @@ import { useDropZone, useFileDialog } from '@vueuse/core';
 import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
-import { TwAlert, TwButton, TwDialog, TwInput, TwPageHeader, TwTextarea } from '@/shared/ui';
+import { TwAlert, TwButton, TwDialog, TwInput, TwPageHeader, TwTextarea, TwToggle } from '@/shared/ui';
 import { addSongs } from './addSongs';
 import SongCard from './SongCard.vue';
 import type { Song, SongLibrary } from './songLibrary';
@@ -13,12 +13,26 @@ const { t } = useI18n();
 const formats = ctx.services.get('formats');
 
 const query = shallowRef('');
+const onlyFavourites = shallowRef(false);
+const tagFilter = shallowRef<string>();
+/** Every tag in the library, each once, for the filter. */
+const allTags = computed(() => [...new Set(library.songs.flatMap((s) => s.tags ?? []))].sort((a, b) => a.localeCompare(b)));
+/** Search: title, artist, file name, instruments, tags and the lyrics of chord sheets – every word must be found. */
 const songs = computed(() => {
-  const q = query.value.trim().toLowerCase();
+  const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const text = (song: Song) =>
-    [song.title, song.artist, song.fileName, ...song.instruments.map((i) => t(`library.instruments.${i}`))].join(' ').toLowerCase();
-  return library.songs.filter((song) => !q || text(song).includes(q));
+    [song.title, song.artist, song.fileName, ...song.instruments.map((i) => t(`library.instruments.${i}`)), ...(song.tags ?? []), song.text]
+      .join(' ')
+      .toLowerCase();
+  return library.songs.filter(
+    (song) =>
+      (!onlyFavourites.value || song.favourite) &&
+      (!tagFilter.value || song.tags?.includes(tagFilter.value)) &&
+      words.every((word) => text(song).includes(word)),
+  );
 });
+const filtered = computed(() => !!query.value.trim() || onlyFavourites.value || !!tagFilter.value);
+const toggleTag = (tag: string) => (tagFilter.value = tagFilter.value === tag ? undefined : tag);
 const formatNames = computed(() =>
   [
     ...new Set(
@@ -61,6 +75,27 @@ async function remove() {
       : { kind: 'error', text: `errors.${result.error.code}`, params: result.error.params },
   );
 }
+async function run(id: string, params: unknown): Promise<void> {
+  const result = await ctx.commands.execute(id, params);
+  if (!result.ok) {
+    ctx.ui.toast({ kind: 'error', text: `errors.${result.error.code}`, params: result.error.params });
+  }
+}
+const setFavourite = (song: Song, favourite: boolean) => void run('library.setFavourite', { id: song.id, favourite });
+
+/** The tags dialog: a song's tags as one line, separated by commas. */
+const tagging = shallowRef<Song>();
+const tagsText = shallowRef('');
+const tagsOpen = computed({ get: () => !!tagging.value, set: (open) => !open && (tagging.value = undefined) });
+function editTags(song: Song): void {
+  tagging.value = song;
+  tagsText.value = (song.tags ?? []).join(', ');
+}
+async function saveTags(): Promise<void> {
+  const song = tagging.value!;
+  tagging.value = undefined;
+  await run('library.setTags', { id: song.id, tags: tagsText.value.split(',') });
+}
 const open = (song: Song, opener: string) => void ctx.commands.execute('library.openSong', { id: song.id, opener });
 </script>
 
@@ -80,7 +115,22 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
       class="mb-6 max-w-md"
       :placeholder="t('library.page.search')"
       :aria-label="t('library.page.search')"
+      data-testid="library-search"
     />
+    <div v-if="library.songs.length" class="mb-6 flex flex-wrap items-center gap-2" data-testid="library-filters">
+      <TwToggle v-model="onlyFavourites" :label="t('library.page.onlyFavourites')" data-testid="library-favourites" />
+      <TwButton
+        v-for="tag in allTags"
+        :key="tag"
+        size="xs"
+        :variant="tagFilter === tag ? 'primary' : 'outline'"
+        :aria-pressed="tagFilter === tag"
+        data-testid="library-tag"
+        @click="toggleTag(tag)"
+      >
+        #{{ tag }}
+      </TwButton>
+    </div>
     <ul class="grid gap-3 sm:grid-cols-2" data-testid="library-list" data-tour="library-list">
       <SongCard
         v-for="song in songs"
@@ -89,10 +139,13 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
         :openers="library.openers"
         @open="open(song, $event)"
         @remove="doomed = song"
+        @favourite="setFavourite(song, $event)"
+        @edit-tags="editTags(song)"
+        @tag="toggleTag"
       />
     </ul>
     <p v-if="!library.songs.length" class="opacity-70">{{ t('library.page.empty') }}</p>
-    <p v-else-if="!songs.length" class="opacity-70">{{ t('library.page.noMatch', { query }) }}</p>
+    <p v-else-if="!songs.length && filtered" class="opacity-70">{{ t('library.page.noMatchFilters') }}</p>
 
     <!-- Over the page, not in its flow, so nothing moves while a file is dragged across. -->
     <div
@@ -101,6 +154,23 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
     >
       <p class="font-display text-2xl font-semibold">{{ t('library.page.drop') }}</p>
     </div>
+
+    <TwDialog v-model:open="tagsOpen" :label="t('library.page.tagsTitle')" :close-label="t('library.page.cancelTags')">
+      <form class="space-y-4 p-6" @submit.prevent="saveTags">
+        <h2 class="font-display text-xl font-semibold">{{ t('library.page.tagsTitle') }}</h2>
+        <p class="opacity-70">{{ t('library.page.tagsText', { title: tagging?.title ?? '' }) }}</p>
+        <TwInput
+          v-model="tagsText"
+          :aria-label="t('library.page.tagsTitle')"
+          :placeholder="t('library.page.tagsExample')"
+          data-testid="song-tags-text"
+        />
+        <div class="flex justify-end gap-2">
+          <TwButton type="button" @click="tagging = undefined">{{ t('library.page.cancelTags') }}</TwButton>
+          <TwButton type="submit" variant="primary" data-testid="song-tags-save">{{ t('library.page.saveTags') }}</TwButton>
+        </div>
+      </form>
+    </TwDialog>
 
     <TwDialog v-model:open="pasting" :label="t('library.page.pasteTitle')" :close-label="t('library.page.cancelPaste')">
       <div class="space-y-4 p-6">

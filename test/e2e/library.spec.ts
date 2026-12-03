@@ -17,7 +17,7 @@ test('the song library keeps added songs, finds them and deletes them', async ({
 
   await page.reload();
   await expect(list).toHaveCount(2);
-  await page.getByRole('searchbox', { name: 'Search title, artist, instrument' }).fill('flute');
+  await page.getByRole('searchbox', { name: 'Search title, artist, tag, lyrics' }).fill('flute');
   await expect(list).toHaveCount(1);
   await expect(list.first()).toContainText('Fixture Melody');
 
@@ -207,4 +207,56 @@ test('a setlist: chord sheets in order, played through on stage – the pedal go
   await page.getByTestId('setlist-previous').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Paper Boats');
   await expect(page.getByTestId('setlist-next')).toHaveText('Next: Lantern on the Hill →');
+});
+
+test('songs get a star and tags, and the search finds words of the lyrics', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles(['test/fixtures/chordpro/lantern.cho', 'test/fixtures/guitarpro/riff.gp']);
+  const list = page.getByTestId('library-list').getByRole('listitem');
+  await expect(list).toHaveCount(2);
+  const lantern = list.filter({ hasText: 'Lantern on the Hill' });
+
+  // the lyrics are searched too
+  const search = page.getByTestId('library-search');
+  await search.fill('light lantern');
+  await expect(list).toHaveCount(1);
+  await expect(list.first()).toContainText('Lantern on the Hill');
+  await search.fill('');
+
+  await lantern.getByTestId('song-star').click();
+  await expect(lantern.getByTestId('song-star')).toHaveAttribute('aria-pressed', 'true');
+  await lantern.getByTestId('song-tags').click();
+  await page.getByTestId('song-tags-text').fill('gig, slow');
+  await page.getByTestId('song-tags-save').click();
+  await expect(lantern.getByTestId('song-tag')).toHaveText(['#gig', '#slow']);
+
+  await page.reload();
+  await page.getByTestId('library-favourites').check();
+  await expect(list).toHaveCount(1);
+  await page.getByTestId('library-favourites').uncheck();
+  await expect(list).toHaveCount(2);
+  await page.getByTestId('library-tag').filter({ hasText: '#gig' }).click();
+  await expect(list).toHaveCount(1);
+  await search.fill('slow');
+  await expect(list.first()).toContainText('Lantern on the Hill');
+});
+
+test('an own note on a chord sheet stays with the song and shows on stage', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles('test/fixtures/chordpro/lantern.cho');
+  await page.getByTestId('library-list').getByRole('button', { name: 'Chords' }).click();
+
+  await page.getByTestId('note-edit').click();
+  await page.getByTestId('note-text').fill('Count in four bars');
+  await page.getByTestId('note-save').click();
+  await expect(page.getByTestId('sheet-note')).toHaveText('📝 Count in four bars');
+  await page.reload();
+  await expect(page.getByTestId('sheet-note')).toHaveText('📝 Count in four bars');
+  await page.getByTestId('stage').click();
+  await expect(page.getByTestId('sheet-note')).toBeVisible();
+  await expect(page.getByTestId('note-edit')).toHaveCount(0);
 });

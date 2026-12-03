@@ -22,6 +22,7 @@ export const libraryPlugin: Plugin = {
   async activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    ctx.glossary.registerTerm({ id: 'tag', title: 'library.terms.tag.title', text: 'library.terms.tag.text' });
     ctx.help.registerGuide({
       id: 'library.addSong',
       title: 'library.guides.addSong.title',
@@ -46,6 +47,8 @@ export const libraryPlugin: Plugin = {
     }
     const library = createSongLibrary(ctx.storage, ctx.services.get('formats'));
     await library.load();
+    // songs added before the lyrics were kept get them now, once, in the background
+    void library.readMissingTexts();
 
     const service: LibraryService = {
       songs: () => library.songs,
@@ -63,9 +66,31 @@ export const libraryPlugin: Plugin = {
       id: 'library.list',
       title: 'library.list',
       palette: false,
-      description: 'The songs in the library: title, artist, instruments, file name, when added and opened.',
+      description: 'The songs in the library: title, artist, instruments, file name, when added and opened, star and tags.',
       readOnly: true,
-      run: () => library.songs,
+      // without the lyrics kept for the search: they would make the answer long
+      run: () => library.songs.map(({ text: _text, ...song }) => song),
+    });
+    const songId = { type: 'string', description: 'Song id' } as const;
+    ctx.commands.register<{ id: string; favourite: boolean }, void>({
+      id: 'library.setFavourite',
+      title: 'library.setFavourite',
+      palette: false,
+      description: 'Marks a song with a star, or takes the star away.',
+      params: { type: 'object', properties: { id: songId, favourite: { type: 'boolean' } }, required: ['id', 'favourite'] },
+      run: ({ id, favourite }) => library.update(id, { favourite }),
+    });
+    ctx.commands.register<{ id: string; tags: string[] }, void>({
+      id: 'library.setTags',
+      title: 'library.setTags',
+      palette: false,
+      description: 'Sets the tags of a song (own words such as "gig" or "to learn"; at most twelve).',
+      params: {
+        type: 'object',
+        properties: { id: songId, tags: { type: 'array', items: { type: 'string' } } },
+        required: ['id', 'tags'],
+      },
+      run: ({ id, tags }) => library.update(id, { tags }),
     });
     ctx.commands.register<{ file: File }, string>({
       id: 'library.add',

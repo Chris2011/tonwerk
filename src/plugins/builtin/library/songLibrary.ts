@@ -20,7 +20,33 @@ export interface Song {
   /** ISO dates. */
   addedAt: string;
   openedAt?: string;
+  /** Marked with a star, to find it fast. */
+  favourite?: boolean;
+  /** Own words to sort songs by ("gig", "slow", "to learn"). */
+  tags?: string[];
+  /** The lyrics (and chord names) of its chord sheet, for the search; "" when it has none, missing for songs not read yet. */
+  text?: string;
 }
+
+/** What a user changes on a song in the list. */
+export type SongChange = Pick<Song, 'favourite' | 'tags'>;
+const MAX_TAGS = 12;
+const MAX_TAG = 30;
+/** Tags as kept: trimmed, short, each once (case ignored), at most twelve. */
+export const cleanTags = (tags: readonly unknown[]) => {
+  const seen = new Set<string>();
+  return tags
+    .map((tag) => String(tag).trim().slice(0, MAX_TAG))
+    .filter((tag) => tag && !seen.has(tag.toLowerCase()) && seen.add(tag.toLowerCase()))
+    .slice(0, MAX_TAGS);
+};
+/** Searchable text of a song: its chord sheets' lines, chord names too; capped, songs are short. */
+const MAX_TEXT = 20_000;
+export const songText = (project: Project) =>
+  project.tracks
+    .flatMap((t) => (t.kind === 'chords' ? t.lines.map((l) => [l.text, ...l.chords.map((c) => c.chord)].join(' ')) : []))
+    .join(' ')
+    .slice(0, MAX_TEXT);
 
 /** A plugin that can open a song (the tab player …). The library shows one button per opener. */
 export interface SongOpener {
@@ -102,6 +128,7 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
         artist: project.artist,
         instruments: instrumentsOf(project),
         kinds: [...new Set(project.tracks.map((t) => t.kind))],
+        text: songText(project),
         fileName: file.name,
         size: file.data.byteLength,
         addedAt: new Date().toISOString(),
@@ -119,6 +146,41 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
       songs.splice(index, 1);
       await save();
       await storage.delete(fileKey(id));
+    },
+    /** Sets a song's star or tags. */
+    async update(id: string, change: SongChange) {
+      const index = songs.findIndex((s) => s.id === id);
+      if (index < 0) {
+        throw new AppError('library.missing', `No song "${id}"`, { id });
+      }
+      const next = { ...songs[index]! };
+      if (change.favourite !== undefined) {
+        next.favourite = !!change.favourite;
+      }
+      if (change.tags !== undefined) {
+        next.tags = cleanTags(change.tags);
+      }
+      songs.splice(index, 1, next);
+      await save();
+    },
+    /** Reads the lyrics of songs added before they were kept, once each, for the search. */
+    async readMissingTexts() {
+      let changed = false;
+      for (const song of [...songs]) {
+        if (song.text !== undefined) {
+          continue;
+        }
+        const file = await storage.get<StoredFile | undefined>(fileKey(song.id), undefined);
+        const text = file ? await formats.read(file).then(songText, () => '') : '';
+        const index = songs.findIndex((s) => s.id === song.id);
+        if (index >= 0) {
+          songs.splice(index, 1, { ...songs[index]!, text });
+          changed = true;
+        }
+      }
+      if (changed) {
+        await save();
+      }
     },
     async markOpened(id: string) {
       const index = songs.findIndex((s) => s.id === id);

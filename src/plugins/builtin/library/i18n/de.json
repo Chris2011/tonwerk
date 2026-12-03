@@ -16,9 +16,8 @@
       "add": "Songs hinzufügen",
       "drop": "Song-Dateien hier ablegen",
       "dropHint": "oder Dateien irgendwo auf diese Seite ziehen. Öffnet: {formats}",
-      "search": "Titel, Künstler, Instrument suchen",
+      "search": "Titel, Interpret, Tag, Liedtext suchen",
       "empty": "Noch keine Songs. Füge eine Guitar-Pro-, MusicXML- oder MIDI-Datei hinzu.",
-      "noMatch": "Kein Song passt zu „{query}“.",
       "added": "„{title}“ hinzugefügt.",
       "removed": "„{title}“ gelöscht.",
       "addedOn": "Hinzugefügt {date}",
@@ -34,7 +33,19 @@
       "pasteText": "Füge Akkorde über dem Liedtext oder einen ASCII-Tab ein, z. B. von einer Webseite kopiert. Die erste Zeile darf den Titel nennen: „Song – Künstler“.",
       "pasteAdd": "Hinzufügen",
       "cancelPaste": "Abbrechen",
-      "pastedFile": "Eingefügter Song"
+      "pastedFile": "Eingefügter Song",
+      "noMatchFilters": "Kein Lied passt zu Suche und Filtern.",
+      "star": "„{title}“ als Favorit markieren",
+      "unstar": "„{title}“ nicht mehr als Favorit",
+      "onlyFavourites": "Nur Favoriten",
+      "filterTag": "Nur Lieder mit {tag}",
+      "addTags": "+ Tags",
+      "editTags": "Tags ändern",
+      "tagsTitle": "Tags",
+      "tagsText": "Eigene Stichwörter für „{title}“, mit Kommas getrennt – um deine Lieder zu finden und zu sortieren.",
+      "tagsExample": "z. B. Auftritt, langsam, üben",
+      "saveTags": "Speichern",
+      "cancelTags": "Abbrechen"
     },
     "instruments": {
       "guitar": "Gitarre",
@@ -81,6 +92,14 @@
           "title": "Im Player",
           "text": "Der große Knopf spielt und pausiert; tippe auf einen Takt, um dorthin zu springen. Im Profi-Modus kommen Tempo, Schleifen und die Spurliste dazu."
         }
+      }
+    },
+    "setFavourite": "Lied als Favorit markieren",
+    "setTags": "Tags eines Liedes festlegen",
+    "terms": {
+      "tag": {
+        "title": "Tag",
+        "text": "Ein eigenes Stichwort, das du einem Lied gibst, um es wiederzufinden, z. B. „Auftritt“ oder „üben“. Ein Lied kann mehrere haben; tippe eins an, um alle Lieder damit zu sehen."
       }
     }
   },

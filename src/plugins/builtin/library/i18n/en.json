@@ -16,9 +16,8 @@
       "add": "Add songs",
       "drop": "Drop song files here",
       "dropHint": "or drop files anywhere on this page. Opens: {formats}",
-      "search": "Search title, artist, instrument",
+      "search": "Search title, artist, tag, lyrics",
       "empty": "No songs yet. Add a Guitar Pro, MusicXML or MIDI file.",
-      "noMatch": "No song matches \"{query}\".",
       "added": "Added \"{title}\".",
       "removed": "Deleted \"{title}\".",
       "addedOn": "Added {date}",
@@ -34,7 +33,19 @@
       "pasteText": "Paste chords over lyrics or an ASCII tab, e.g. copied from a website. The first line may give the title: \"Song – Artist\".",
       "pasteAdd": "Add",
       "cancelPaste": "Cancel",
-      "pastedFile": "Pasted song"
+      "pastedFile": "Pasted song",
+      "noMatchFilters": "No song matches the search and filters.",
+      "star": "Star \"{title}\"",
+      "unstar": "Take the star from \"{title}\"",
+      "onlyFavourites": "Only starred",
+      "filterTag": "Only songs tagged {tag}",
+      "addTags": "+ Tags",
+      "editTags": "Edit tags",
+      "tagsTitle": "Tags",
+      "tagsText": "Own words for \"{title}\", separated by commas – to find and sort your songs.",
+      "tagsExample": "e.g. gig, slow, to learn",
+      "saveTags": "Save",
+      "cancelTags": "Cancel"
     },
     "instruments": {
       "guitar": "Guitar",
@@ -81,6 +92,14 @@
           "title": "In the player",
           "text": "The big button plays and pauses; tap a bar to jump there. Pro mode adds speed, loops and the track list."
         }
+      }
+    },
+    "setFavourite": "Star a song",
+    "setTags": "Set the tags of a song",
+    "terms": {
+      "tag": {
+        "title": "Tag",
+        "text": "An own word you give a song to find it again, e.g. \"gig\" or \"to learn\". A song can have several; tap one to see every song with it."
       }
     }
   },
