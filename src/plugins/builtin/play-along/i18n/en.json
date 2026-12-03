@@ -22,7 +22,13 @@
         "loading": "The backing is loading …",
         "off": "Without backing: the other tracks cannot be played here.",
         "ready": "The backing is ready."
-      }
+      },
+      "view": "View",
+      "views": {
+        "falling": "Falling notes",
+        "score": "Score"
+      },
+      "score": "The score of the track you play, with a cursor"
     },
     "result": {
       "stars": "{stars} of 3 stars",

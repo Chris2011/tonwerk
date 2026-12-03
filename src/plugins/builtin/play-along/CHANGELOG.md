@@ -15,6 +15,7 @@ features raise the minor version, fixes and translations the patch version.
 - Play along with a song from the library ("Play along"): pick a track, the input and the difficulty; the notes
   fall towards the hit line and turn green (hit), yellow (wrong) or grey (missed); the input's own keys or pads below.
   The other tracks play as the backing (alphaTab's SoundFont synth), each heard or muted; the notes follow it.
+  Or the score of the played track, with a cursor that follows the backing; the chosen view is kept.
   A run ends with points, stars, hits, wrong notes, misses, the longest streak and the bars to practise.
 - The service `playAlong`: instrument adapters register with it; an adapter may bring controls to play on (a screen
   keyboard, pads), shown by the view.

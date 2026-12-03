@@ -14,8 +14,9 @@ export function scoreIndexes(project: Project, fromProject: boolean): Map<string
 }
 
 /**
- * The backing of a run (ADR-005): the song played by alphaTab's SoundFont synth, like the tab player. It renders into
- * `element` (the score view shows it later); it reports its position for the song clock.
+ * The backing of a run (ADR-005): the song played by alphaTab's SoundFont synth, like the tab player. It renders the
+ * played track into `element` – the score view, with a cursor that follows the playing – and reports its position
+ * for the song clock.
  */
 export function useBacking(ctx: PluginContext) {
   const ready = shallowRef(false);
@@ -33,27 +34,53 @@ export function useBacking(ctx: PluginContext) {
     }
   }
 
-  async function load(element: HTMLElement, file: SongFile, project: Project): Promise<void> {
+  const trackOf = (id: string) => score?.tracks[indexes.get(id) ?? -1];
+  async function load(
+    where: { sheet: HTMLElement; scroller: HTMLElement },
+    file: SongFile,
+    project: Project,
+    played: string,
+  ): Promise<void> {
     const alphaTabService = ctx.services.get('alphaTab');
     const read = await alphaTabService.readScore(file).catch(() => undefined);
     score = read ?? (await alphaTabService.projectToScore(project));
     indexes = scoreIndexes(project, !read);
     const alphaTab = await import('@coderline/alphatab');
     const base = import.meta.env.BASE_URL;
-    api = new alphaTab.AlphaTabApi(element, {
+    api = new alphaTab.AlphaTabApi(where.sheet, {
       core: { fontDirectory: `${base}font/` },
-      player: { playerMode: 'EnabledSynthesizer', soundFont: `${base}soundfont/sonivox.sf3` },
+      // title and artist are in the page header already
+      notation: {
+        elements: new Map([
+          ['ScoreTitle', false],
+          ['ScoreArtist', false],
+        ]),
+      },
+      player: {
+        playerMode: 'EnabledSynthesizer',
+        soundFont: `${base}soundfont/sonivox.sf3`,
+        enableCursor: true,
+        scrollElement: where.scroller,
+      },
     });
     api.playerReady.on(() => {
       ready.value = true;
       applyMutes();
     });
-    api.renderScore(score);
+    const shown = trackOf(played);
+    api.renderScore(score, shown ? [shown.index] : undefined);
   }
 
   return {
     ready,
     load,
+    /** Shows this track (project track id) in the score. */
+    show(id: string) {
+      const track = trackOf(id);
+      if (api && track) {
+        api.renderTracks([track]);
+      }
+    },
     /** Mutes the tracks given (by project track id), lets every other one sound. */
     mute(tracks: ReadonlySet<string>) {
       muted = tracks;

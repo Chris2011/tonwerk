@@ -37,4 +37,12 @@ test('play along on the screen keyboard: the notes fall, a note on time is a hit
   await expect(result.getByTestId('result-hits')).toHaveText(/^1 /);
   await expect(result.getByTestId('result-missed')).toHaveText('1');
   await expect(page.getByTestId('play-keys-screen')).toHaveCount(0);
+
+  // the score of the played track instead of the falling notes – kept after a reload
+  await page.getByTestId('play-along-view-score').click();
+  await expect(page.getByTestId('falling-notes')).toBeHidden();
+  await expect(page.getByTestId('play-along-score').locator('svg').first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('play-along-view-score')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('falling-notes')).toBeHidden();
 });

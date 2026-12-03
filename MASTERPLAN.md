@@ -1028,7 +1028,7 @@ songs only; detection fixtures self-made.
   matching (hit, early/late with the time, wrong note), hit windows easy ±200 / medium ±120 / hard ±70 ms, points,
   streaks, a rating per section; pure functions with unit tests
 - [x] Adapter `play-keys` (Tastenwerk): MIDI keyboard (exact, chords), screen keyboard; the first adapter end to end
-- [ ] Play-along view: falling notes (piano) and the score with a cursor; each track played / heard / muted (backing
+- [x] Play-along view: falling notes (piano) and the score with a cursor; each track played / heard / muted (backing
   through the SoundFont synth); opened from the library ("Play along")
 - [ ] Practice tools: tempo 25–100 %, loop a section, count-in, metronome, wait mode (the song waits for the right
   note); kept per song
@@ -1133,6 +1133,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **Play-along view, part 3: score with cursor** (P5) – the view task is done. `ScoreSheet` is the box
+  alphaTab renders into (the played track only, `renderTracks` when it changes; cursor on, `scrollElement` the box,
+  same height as the falling notes so switching moves nothing). View switch falling notes / score, kept in the plugin's
+  storage (`views.ts`); the score only with a backing. alphaTab's cursor moves only while the page is visible (rAF).
 - 2026-12-03 – **Play-along view, part 2: backing** (P5): `backing.ts` plays the song with alphaTab's player (as the
   tab player: `readScore`, else `projectToScore`; `scoreIndexes` maps project tracks to score tracks) into a hidden
   sheet – the score view will show it. `backingClock`: 1.5 s lead-in on the page clock, held at 0 until alphaTab

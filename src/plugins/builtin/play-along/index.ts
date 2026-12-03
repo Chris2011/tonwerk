@@ -1,7 +1,8 @@
-import { API_VERSION, type Disposable, type Plugin } from '@/plugin-api';
+import { API_VERSION, persisted, type Disposable, type Plugin } from '@/plugin-api';
 import { createAdapters, type PlayAdapter } from './adapters';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { VIEWS, type View } from './views';
 
 export type { AdapterSession, PlayAdapter, PlayedInput } from './adapters';
 export type { Drum } from './engine/targets';
@@ -38,6 +39,7 @@ export const playAlongPlugin: Plugin = {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     const adapters = createAdapters();
+    const view = persisted<View>(ctx.storage, 'view', 'falling', (v) => (VIEWS.includes(v) ? v : 'falling'));
     const service: PlayAlongService = { registerAdapter: adapters.register, adapters: () => adapters.list };
     ctx.services.provide('playAlong', service, {
       // a plugin's adapters are withdrawn with the plugin
@@ -58,6 +60,6 @@ export const playAlongPlugin: Plugin = {
       kinds: ['tab', 'instrument'],
       open: (song) => ctx.ui.navigate(`/play-along/${song.id}`),
     });
-    ctx.ui.registerRoute({ path: '/play-along/:id', component: () => import('./PlayAlongView.vue'), props: { ctx, adapters } });
+    ctx.ui.registerRoute({ path: '/play-along/:id', component: () => import('./PlayAlongView.vue'), props: { ctx, adapters, view } });
   },
 };

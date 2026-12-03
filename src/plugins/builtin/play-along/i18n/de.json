@@ -22,7 +22,13 @@
         "loading": "Die Begleitung lädt …",
         "off": "Ohne Begleitung: Die anderen Spuren lassen sich hier nicht abspielen.",
         "ready": "Die Begleitung ist bereit."
-      }
+      },
+      "view": "Ansicht",
+      "views": {
+        "falling": "Fallende Noten",
+        "score": "Notenbild"
+      },
+      "score": "Die Noten deiner Spur, mit Cursor"
     },
     "result": {
       "stars": "{stars} von 3 Sternen",

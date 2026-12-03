@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRafFn } from '@vueuse/core';
-import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch, type ShallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { AppError, type PluginContext, type Project } from '@/plugin-api';
@@ -12,15 +12,22 @@ import type { RunSummary } from './engine/score';
 import { laneOf, targetsOf } from './engine/targets';
 import FallingNotes from './FallingNotes.vue';
 import RunResult from './RunResult.vue';
+import ScoreSheet from './ScoreSheet.vue';
 import { backingClock, createRun, pageClock, type Run, type SongClock } from './session';
 import TrackRoles, { type Role } from './TrackRoles.vue';
+import type { View } from './views';
 
 /**
  * Play along with one track of a song (ADR-005): pick the track and how you play it, the notes fall, every one is
  * judged as you play, and a run ends with its score. The other tracks play along as the backing (heard or muted);
  * the song clock follows it – or runs on the page clock while it cannot play.
  */
-const { ctx, adapters } = defineProps<{ ctx: PluginContext; adapters: ReturnType<typeof createAdapters> }>();
+const { ctx, adapters, view } = defineProps<{
+  ctx: PluginContext;
+  adapters: ReturnType<typeof createAdapters>;
+  /** Falling notes or the score; kept. */
+  view: ShallowRef<View>;
+}>();
 const { t } = useI18n();
 const route = useRoute();
 const library = ctx.services.get('library');
@@ -33,7 +40,7 @@ const noBacking = shallowRef(false);
 /** Said under the tracks: loading, without a backing, or nothing (its room is kept, so nothing jumps). */
 const backingNote = computed(() => (backing.ready.value ? 'ready' : noBacking.value ? 'off' : 'loading'));
 const NOTE_LOOKS = { ready: 'invisible', off: '', loading: '' } as const;
-const sheet = useTemplateRef<HTMLElement>('sheet');
+const score = useTemplateRef<InstanceType<typeof ScoreSheet>>('score');
 watch(
   song,
   async (s) => {
@@ -46,9 +53,12 @@ watch(
       .read(file)
       .catch(() => ((failed.value = true), undefined));
     await nextTick();
-    if (project.value && sheet.value) {
+    const where = { sheet: score.value?.sheet, scroller: score.value?.scroller };
+    if (project.value && where.sheet && where.scroller) {
       // without it the run still works, on the page clock
-      await backing.load(sheet.value, file, project.value).catch(() => (noBacking.value = true));
+      await backing
+        .load({ sheet: where.sheet, scroller: where.scroller }, file, project.value, trackId.value)
+        .catch(() => (noBacking.value = true));
     }
   },
   { immediate: true },
@@ -66,6 +76,15 @@ const trackId = shallowRef('');
 watch(tracks, (all) => (trackId.value = all[0]?.value ?? ''), { immediate: true });
 /** What every other track does in the backing; the played one is always muted. */
 const roles = shallowRef<Record<string, Role>>({});
+watch(trackId, (id) => backing.show(id));
+/** The score needs the backing: without it only the falling notes. */
+const views = computed(() =>
+  (backing.ready.value ? (['falling', 'score'] as const) : (['falling'] as const)).map((v) => ({
+    value: v,
+    label: t(`play-along.page.views.${v}`),
+  })),
+);
+const shown = computed<View>(() => (backing.ready.value ? view.value : 'falling'));
 watch([roles, trackId], () =>
   backing.mute(new Set([trackId.value, ...Object.keys(roles.value).filter((id) => roles.value[id] === 'muted')])),
 );
@@ -164,6 +183,13 @@ onBeforeUnmount(stop);
           <TwSelect v-model="adapterId" :options="inputs" :label="t('play-along.page.input')" data-testid="play-along-input" />
           <TwSegmentedControl v-model="difficulty" :options="difficulties" :label="t('play-along.page.difficulty')" />
         </fieldset>
+        <TwSegmentedControl
+          :model-value="shown"
+          :options="views"
+          :label="t('play-along.page.view')"
+          test-id-prefix="play-along-view"
+          @update:model-value="view.value = $event"
+        />
         <TwButton v-if="!running" variant="primary" data-testid="play-along-start" @click="start"
           >▶ {{ t('play-along.page.start') }}</TwButton
         >
@@ -178,7 +204,15 @@ onBeforeUnmount(stop);
       <p class="mb-2 text-sm opacity-70" :class="NOTE_LOOKS[backingNote]" :data-backing="backingNote" data-testid="play-along-backing">
         {{ t(`play-along.page.backing.${backingNote}`) }}
       </p>
-      <FallingNotes :targets="targets" :outcomes="run?.outcomes ?? new Map()" :now="now" :from="range.from" :to="range.to" />
+      <FallingNotes
+        v-show="shown === 'falling'"
+        :targets="targets"
+        :outcomes="run?.outcomes ?? new Map()"
+        :now="now"
+        :from="range.from"
+        :to="range.to"
+      />
+      <ScoreSheet ref="score" :shown="shown === 'score'" />
       <component
         :is="adapter.controls"
         v-if="running && adapter?.controls"
@@ -189,7 +223,5 @@ onBeforeUnmount(stop);
       />
       <RunResult v-if="summary" :summary="summary" class="mt-4" />
     </template>
-    <!-- alphaTab renders the song here for its player; the score view will show it -->
-    <div ref="sheet" class="h-0 overflow-hidden" aria-hidden="true" />
   </section>
 </template>
