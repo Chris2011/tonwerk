@@ -12,4 +12,5 @@ features raise the minor version, fixes and translations the patch version.
   a wrong note, a miss, an extra note; hit windows easy ±200 ms, medium ±120 ms, hard ±70 ms at any tempo; chords as
   played chords or note by note. A run's summary: points with a streak bonus, accuracy, stars per section, the bars
   with the most mistakes and the timing of every hit.
-- The service `playAlong`: instrument adapters register with it.
+- The service `playAlong`: instrument adapters register with it; an adapter may bring controls to play on (a screen
+  keyboard, pads), shown by the view.

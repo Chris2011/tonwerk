@@ -1,0 +1,8 @@
+{
+  "play-keys": {
+    "name": "Keys for play-along",
+    "description": "Play along on a MIDI keyboard or on the screen keyboard.",
+    "midi": "MIDI keyboard",
+    "screen": "Screen keyboard"
+  }
+}

@@ -1,4 +1,4 @@
-import { shallowReactive } from 'vue';
+import { shallowReactive, type Component } from 'vue';
 import type { Disposable } from '@/plugin-api';
 import type { Played } from './engine/match';
 
@@ -22,6 +22,11 @@ export interface PlayAdapter {
   lanes: string[];
   /** Starts listening (call from a click: it may ask for the microphone or MIDI). */
   start(report: (input: PlayedInput) => void): Promise<AdapterSession>;
+  /**
+   * Controls the player plays on, shown by the play-along view while the adapter runs (a screen keyboard, drum pads);
+   * the view passes the same `report` as to `start`.
+   */
+  controls?: Component;
 }
 
 /** The adapters registered so far, in the order they came. */

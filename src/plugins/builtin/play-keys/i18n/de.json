@@ -1,0 +1,8 @@
+{
+  "play-keys": {
+    "name": "Tasten zum Mitspielen",
+    "description": "Spiel mit auf einem MIDI-Keyboard oder auf der Bildschirm-Tastatur.",
+    "midi": "MIDI-Keyboard",
+    "screen": "Bildschirm-Tastatur"
+  }
+}

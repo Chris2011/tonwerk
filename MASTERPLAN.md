@@ -1027,7 +1027,7 @@ songs only; detection fixtures self-made.
 - [x] Plugin `play-along` (replaces its placeholder), the engine: target events from a `Project` per track,
   matching (hit, early/late with the time, wrong note), hit windows easy ±200 / medium ±120 / hard ±70 ms, points,
   streaks, a rating per section; pure functions with unit tests
-- [ ] Adapter `play-keys` (Tastenwerk): MIDI keyboard (exact, chords), screen keyboard; the first adapter end to end
+- [x] Adapter `play-keys` (Tastenwerk): MIDI keyboard (exact, chords), screen keyboard; the first adapter end to end
 - [ ] Play-along view: falling notes (piano) and the score with a cursor; each track played / heard / muted (backing
   through the SoundFont synth); opened from the library ("Play along")
 - [ ] Practice tools: tempo 25–100 %, loop a section, count-in, metronome, wait mode (the song waits for the right
@@ -1133,6 +1133,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **play-keys** (P5, Tastenwerk): two adapters – `play-keys.midi` (`input.midi`, note-ons only, time −
+  output latency) and `play-keys.screen` (no session; its `controls` – a screen keyboard – report presses with
+  `performance.now()` − output latency). `PlayAdapter.controls` added for adapters that bring something to play on.
+  Lanes piano, organ, synth; `permissions: ['midi']`, `dependsOn: ['play-along']`. Test end to end: a C major chord
+  key by key over fake MIDI → one hit in the engine. Task done.
 - 2026-12-03 – **Play-along engine** (P5): plugin `play-along` replaces its placeholder (tile still "coming" until
   the view). `engine/timeline.ts` (ticks → song ms by the tempo map, bars by the meter map), `engine/targets.ts`
   (per track: notes, chords = notes starting together, GM drums → kick/snare/hi-hat/tom/cymbal; tab: tuning + capo +
