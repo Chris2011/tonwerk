@@ -32,7 +32,7 @@ export const playAlongPlugin: Plugin = {
     version: '1.0.0',
     apiVersion: API_VERSION,
     builtin: true,
-    dependsOn: ['library'],
+    dependsOn: ['library', 'alphatab'],
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);

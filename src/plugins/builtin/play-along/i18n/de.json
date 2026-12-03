@@ -5,7 +5,7 @@
     "tile": "Gitarre, Schlagzeug, Klavier oder deine Stimme – spiel mit und sammle Punkte.",
     "open": "Mitspielen",
     "page": {
-      "subtitle": "Spur wählen und womit du spielst – die Noten fallen, jede zählt.",
+      "subtitle": "Spur wählen und womit du spielst – die anderen Spuren spielen mit, die Noten fallen, jede zählt.",
       "library": "Bibliothek",
       "missing": "Dieses Lied ist nicht in der Bibliothek oder lässt sich nicht lesen.",
       "noTracks": "In diesem Lied kann noch nichts mitgespielt werden: schalte eine Eingabe für seine Instrumente ein (zum Beispiel Tasten zum Mitspielen).",
@@ -17,7 +17,12 @@
       "hard": "Schwer",
       "start": "Start",
       "stop": "Stopp",
-      "falling": "Fallende Noten: Sie erreichen die Linie unten, wenn sie dran sind"
+      "falling": "Fallende Noten: Sie erreichen die Linie unten, wenn sie dran sind",
+      "backing": {
+        "loading": "Die Begleitung lädt …",
+        "off": "Ohne Begleitung: Die anderen Spuren lassen sich hier nicht abspielen.",
+        "ready": "Die Begleitung ist bereit."
+      }
     },
     "result": {
       "stars": "{stars} von 3 Sternen",
@@ -29,6 +34,13 @@
       "streak": "Längste Serie",
       "practise": "Übe diese Takte:",
       "bar": "Takt {bar} ({mistakes} Fehler)"
+    },
+    "roles": {
+      "title": "Spuren",
+      "played": "Du spielst",
+      "heard": "Hören",
+      "muted": "Stumm",
+      "of": "{track} in der Begleitung"
     }
   }
 }

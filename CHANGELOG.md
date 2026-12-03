@@ -61,8 +61,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 - **Play along** with a song from the library: pick a piano track and play it on a MIDI keyboard or the screen
   keyboard. The notes fall towards a line; each one turns green when you hit it in time, yellow for a wrong note,
-  grey when missed. Easy, medium or hard says how exact you must be. At the end: points, stars, what you hit and the
-  bars to practise. No backing sound yet. _(Play along 1.0.0, Keys for play-along 1.0.0)_
+  grey when missed. Easy, medium or hard says how exact you must be. The other tracks play along as the backing –
+  hear or mute each one. At the end: points, stars, what you hit and the bars to practise.
+  _(Play along 1.0.0, Keys for play-along 1.0.0)_
 - **Song library**: star your favourite songs, give them tags, and search the lyrics of chord sheets. A chord sheet
   keeps your own note for the song – on stage too. _(Song library 1.2.0, Chords & lyrics 1.0.0)_
 - **Setlists**: put chord sheets in the order of a gig and play them through on stage – the foot pedal goes on

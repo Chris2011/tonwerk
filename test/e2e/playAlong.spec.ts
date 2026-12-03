@@ -14,14 +14,22 @@ test('play along on the screen keyboard: the notes fall, a note on time is a hit
 
   await page.getByTestId('play-along-input').selectOption('play-keys.screen');
   await page.getByRole('radio', { name: 'Easy' }).click();
-  // start, and press C4 when it is due: 1.5 s of notes falling in first
+  await expect(page.getByTestId('play-along-roles')).toContainText('You play');
+  await expect(page.getByTestId('play-along-backing')).toHaveAttribute('data-backing', 'ready');
+  // start, and press C4 when it reaches the hit line (after the lead-in, once the backing plays)
   await page.evaluate(() => {
     (document.querySelector('[data-testid=play-along-start]') as HTMLElement).click();
-    setTimeout(() => {
+    const layer = document.querySelector<HTMLElement>('[data-testid=falling-notes] > div')!;
+    const watch = () => {
+      if (parseFloat(layer.style.transform.replace('translateY(', '')) < 0) {
+        requestAnimationFrame(watch);
+        return;
+      }
       const key = document.querySelector('[data-testid=play-keys-screen] [data-midi="60"]')!;
       key.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       key.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
-    }, 1500);
+    };
+    requestAnimationFrame(watch);
   });
   await expect(page.getByTestId('play-keys-screen')).toBeVisible();
   const result = page.getByTestId('play-along-result');

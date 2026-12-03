@@ -1133,6 +1133,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **Play-along view, part 2: backing** (P5): `backing.ts` plays the song with alphaTab's player (as the
+  tab player: `readScore`, else `projectToScore`; `scoreIndexes` maps project tracks to score tracks) into a hidden
+  sheet – the score view will show it. `backingClock`: 1.5 s lead-in on the page clock, held at 0 until alphaTab
+  reports its position, then its reports interpolated with the page clock (reports within 40 ms ignored: no jitter);
+  without a backing (load failed) the page clock as before. Tracks: the played one muted, every other heard or muted
+  (`TrackRoles`). `play-along` now depends on `alphatab`; own `THIRD-PARTY-NOTICES.md`. Not checked: whether
+  alphaTab's `currentTime` is song time at a slower tempo (comes with the practice tools).
 - 2026-12-03 – **Play-along view, part 1** (P5): route `/play-along/:id`, opened from the library ("Play along",
   tab and note tracks; the tile now leads to the library). Pick a track (one with a lane an adapter plays), the input
   and the difficulty; falling notes (DOM: one layer moves, the bars line up with `pianoKeys` – now exported by

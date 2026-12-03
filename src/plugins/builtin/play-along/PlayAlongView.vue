@@ -1,21 +1,24 @@
 <script setup lang="ts">
 import { useRafFn } from '@vueuse/core';
-import { computed, onBeforeUnmount, shallowRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { AppError, type PluginContext, type Project } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwSelect } from '@/shared/ui';
 import type { AdapterSession, createAdapters, PlayedInput } from './adapters';
+import { useBacking } from './backing';
 import type { Difficulty } from './engine/match';
 import type { RunSummary } from './engine/score';
 import { laneOf, targetsOf } from './engine/targets';
 import FallingNotes from './FallingNotes.vue';
 import RunResult from './RunResult.vue';
-import { createRun, pageClock, type Run } from './session';
+import { backingClock, createRun, pageClock, type Run, type SongClock } from './session';
+import TrackRoles, { type Role } from './TrackRoles.vue';
 
 /**
  * Play along with one track of a song (ADR-005): pick the track and how you play it, the notes fall, every one is
- * judged as you play, and a run ends with its score. No backing yet – the song clock runs on the page clock.
+ * judged as you play, and a run ends with its score. The other tracks play along as the backing (heard or muted);
+ * the song clock follows it – or runs on the page clock while it cannot play.
  */
 const { ctx, adapters } = defineProps<{ ctx: PluginContext; adapters: ReturnType<typeof createAdapters> }>();
 const { t } = useI18n();
@@ -25,19 +28,32 @@ const library = ctx.services.get('library');
 const song = computed(() => library.songs().find((s) => s.id === route.params.id));
 const project = shallowRef<Project>();
 const failed = shallowRef(false);
+const backing = useBacking(ctx);
+const noBacking = shallowRef(false);
+/** Said under the tracks: loading, without a backing, or nothing (its room is kept, so nothing jumps). */
+const backingNote = computed(() => (backing.ready.value ? 'ready' : noBacking.value ? 'off' : 'loading'));
+const NOTE_LOOKS = { ready: 'invisible', off: '', loading: '' } as const;
+const sheet = useTemplateRef<HTMLElement>('sheet');
 watch(
   song,
   async (s) => {
     const file = s && (await library.file(s.id));
-    if (file) {
-      project.value = await ctx.services
-        .get('formats')
-        .read(file)
-        .catch(() => ((failed.value = true), undefined));
+    if (!file) {
+      return;
+    }
+    project.value = await ctx.services
+      .get('formats')
+      .read(file)
+      .catch(() => ((failed.value = true), undefined));
+    await nextTick();
+    if (project.value && sheet.value) {
+      // without it the run still works, on the page clock
+      await backing.load(sheet.value, file, project.value).catch(() => (noBacking.value = true));
     }
   },
   { immediate: true },
 );
+onBeforeUnmount(backing.destroy);
 
 /** The tracks that can be played: a lane, notes, and an adapter for the lane. */
 const tracks = computed(() =>
@@ -48,6 +64,11 @@ const tracks = computed(() =>
 );
 const trackId = shallowRef('');
 watch(tracks, (all) => (trackId.value = all[0]?.value ?? ''), { immediate: true });
+/** What every other track does in the backing; the played one is always muted. */
+const roles = shallowRef<Record<string, Role>>({});
+watch([roles, trackId], () =>
+  backing.mute(new Set([trackId.value, ...Object.keys(roles.value).filter((id) => roles.value[id] === 'muted')])),
+);
 const lane = computed(() => tracks.value.find((tr) => tr.value === trackId.value)?.lane ?? '');
 const targets = computed(() => (project.value && trackId.value ? targetsOf(project.value, trackId.value) : []));
 
@@ -76,12 +97,19 @@ const running = shallowRef(false);
 const now = shallowRef(-LEAD_MS);
 const summary = shallowRef<RunSummary>();
 let session: AdapterSession | undefined;
-let clock = pageClock(-LEAD_MS);
+let clock: SongClock = pageClock(-LEAD_MS);
+/** The backing's clock while it plays this run; it starts the backing once the lead-in is over. */
+let follow: ReturnType<typeof backingClock> | undefined;
+let backingStarted = false;
 const report = (input: PlayedInput) => running.value && run.value?.input(input);
 
 const frames = useRafFn(
   () => {
     const page = performance.now();
+    if (follow && !backingStarted && follow.due(page)) {
+      backingStarted = true;
+      backing.play(follow.sync);
+    }
     now.value = clock.songTime(page);
     if (running.value && run.value?.tick(page)) {
       summary.value = run.value.summary();
@@ -104,9 +132,12 @@ async function start(): Promise<void> {
     });
     return;
   }
-  clock = pageClock(-LEAD_MS);
+  follow = backing.ready.value ? backingClock(LEAD_MS) : undefined;
+  backingStarted = false;
+  const own = follow ?? pageClock(-LEAD_MS);
+  clock = own;
   run.value = createRun(targets.value, { difficulty: difficulty.value }, clock);
-  clock.start(performance.now());
+  own.start(performance.now());
   running.value = true;
   frames.resume();
 }
@@ -114,6 +145,7 @@ function stop(): void {
   frames.pause();
   session?.stop();
   session = undefined;
+  backing.stop();
   running.value = false;
 }
 onBeforeUnmount(stop);
@@ -137,6 +169,15 @@ onBeforeUnmount(stop);
         >
         <TwButton v-else data-testid="play-along-stop" @click="stop">■ {{ t('play-along.page.stop') }}</TwButton>
       </div>
+      <TrackRoles
+        v-model="roles"
+        :tracks="project.tracks.map((tr) => ({ id: tr.id, name: tr.name }))"
+        :played="trackId"
+        class="mb-4 max-w-xl"
+      />
+      <p class="mb-2 text-sm opacity-70" :class="NOTE_LOOKS[backingNote]" :data-backing="backingNote" data-testid="play-along-backing">
+        {{ t(`play-along.page.backing.${backingNote}`) }}
+      </p>
       <FallingNotes :targets="targets" :outcomes="run?.outcomes ?? new Map()" :now="now" :from="range.from" :to="range.to" />
       <component
         :is="adapter.controls"
@@ -148,5 +189,7 @@ onBeforeUnmount(stop);
       />
       <RunResult v-if="summary" :summary="summary" class="mt-4" />
     </template>
+    <!-- alphaTab renders the song here for its player; the score view will show it -->
+    <div ref="sheet" class="h-0 overflow-hidden" aria-hidden="true" />
   </section>
 </template>

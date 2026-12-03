@@ -32,6 +32,32 @@ export function pageClock(from: number, rate = 1) {
 }
 export type PageClock = ReturnType<typeof pageClock>;
 
+/** A position report this close to where the clock already is changes nothing – so the notes do not jitter. */
+const SYNC_TOLERANCE_MS = 40;
+
+/**
+ * The song clock of a run with a backing (ADR-005): a lead-in of `leadMs` on the page clock, held at 0 until the
+ * backing reports where it is; from then on song time follows those reports, interpolated with the page clock between
+ * them.
+ */
+export function backingClock(leadMs: number, rate = 1) {
+  const lead = pageClock(-leadMs, rate);
+  let anchor: { song: number; page: number } | undefined;
+  const songTime = (pageMs: number) => (anchor ? anchor.song + (pageMs - anchor.page) * rate : Math.min(lead.songTime(pageMs), 0));
+  return {
+    songTime,
+    start: lead.start,
+    /** True once the lead-in is over: time to start the backing. */
+    due: (pageMs: number) => lead.songTime(pageMs) >= 0,
+    /** The backing is at song time `songMs` at page time `pageMs`. */
+    sync(songMs: number, pageMs: number) {
+      if (!anchor || Math.abs(songTime(pageMs) - songMs) > SYNC_TOLERANCE_MS) {
+        anchor = { song: songMs, page: pageMs };
+      }
+    },
+  };
+}
+
 /**
  * One run through a track: played input (page clock, delay already off) goes through the song clock to the matcher;
  * `tick` ends the targets whose window has passed. Outcomes by target, reactive, for the view.

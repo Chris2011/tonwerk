@@ -5,7 +5,7 @@
     "tile": "Guitar, drums, piano or your voice – play along and score points.",
     "open": "Play along",
     "page": {
-      "subtitle": "Pick a track and how you play it – the notes fall, every one counts.",
+      "subtitle": "Pick a track and how you play it – the other tracks play along, the notes fall, every one counts.",
       "library": "Library",
       "missing": "This song is not in the library, or it cannot be read.",
       "noTracks": "Nothing in this song can be played along yet: switch on an input for its instruments (for example keys for play-along).",
@@ -17,7 +17,12 @@
       "hard": "Hard",
       "start": "Start",
       "stop": "Stop",
-      "falling": "Falling notes: they reach the line at the bottom when it is time to play them"
+      "falling": "Falling notes: they reach the line at the bottom when it is time to play them",
+      "backing": {
+        "loading": "The backing is loading …",
+        "off": "Without backing: the other tracks cannot be played here.",
+        "ready": "The backing is ready."
+      }
     },
     "result": {
       "stars": "{stars} of 3 stars",
@@ -29,6 +34,13 @@
       "streak": "Longest streak",
       "practise": "Practise these bars:",
       "bar": "bar {bar} ({mistakes} mistakes)"
+    },
+    "roles": {
+      "title": "Tracks",
+      "played": "You play",
+      "heard": "Heard",
+      "muted": "Muted",
+      "of": "{track} in the backing"
     }
   }
 }

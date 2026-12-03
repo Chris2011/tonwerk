@@ -3,7 +3,8 @@ import { judgeRun, type MatchOptions, type Played } from '@/plugins/builtin/play
 import { summarize } from '@/plugins/builtin/play-along/engine/score';
 import { laneOf, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
 import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
-import { createRun, pageClock } from '@/plugins/builtin/play-along/session';
+import { scoreIndexes } from '@/plugins/builtin/play-along/backing';
+import { backingClock, createRun, pageClock } from '@/plugins/builtin/play-along/session';
 import { createProject, createTrack } from '@/project/schema';
 import { GM_DRUMS, PPQ, type Project } from '@/project/types';
 
@@ -197,5 +198,35 @@ describe('play-along session', () => {
     expect(run.tick(13_100)).toBe(false);
     expect(run.tick(13_200)).toBe(true);
     expect(run.summary()).toMatchObject({ hits: 1, missed: 1 });
+  });
+
+  it('follows the backing: a lead-in held at 0 until it reports, then its reports, smoothed against jitter', () => {
+    const clock = backingClock(1500);
+    clock.start(1000);
+    expect(clock.songTime(2000)).toBe(-500);
+    expect(clock.due(2400)).toBe(false);
+    expect(clock.due(2500)).toBe(true);
+    // the backing is slow to start: the clock waits at 0
+    expect(clock.songTime(2700)).toBe(0);
+    clock.sync(0, 2800);
+    expect(clock.songTime(3000)).toBe(200);
+    // a report 20 ms off is jitter and ignored; 100 ms off moves the clock
+    clock.sync(180, 3000);
+    expect(clock.songTime(3000)).toBe(200);
+    clock.sync(300, 3000);
+    expect(clock.songTime(3100)).toBe(400);
+  });
+
+  it('finds each track in the score alphaTab plays', () => {
+    const project = withNotes([[0, 60]]);
+    const tab = createTrack('tab', 'Guitar');
+    project.tracks = [tab, ...project.tracks];
+    const [guitar, keys] = project.tracks.map((t) => t.id);
+    expect([...scoreIndexes(project, false)]).toEqual([
+      [guitar, 0],
+      [keys, 1],
+    ]);
+    // a score made from the project (MIDI) has only the instrument tracks
+    expect([...scoreIndexes(project, true)]).toEqual([[keys, 0]]);
   });
 });
