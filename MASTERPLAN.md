@@ -1012,7 +1012,7 @@ stage and setlists. Own parsers only; fixtures written by hand.
 - Plugin `setlists`:
   - [x] Lists of songs in order, played through in stage mode (the pedal goes on to the next song)
   - [x] Favourites, tags, full-text search, own notes per song
-- [ ] Acceptance (8): text tab pasted → transposed, autoscroll, the pedal turns pages (Playwright)
+- [x] Acceptance (8): text tab pasted → transposed, autoscroll, the pedal turns pages (Playwright)
 
 ### P5 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
@@ -1082,6 +1082,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **P4 acceptance** (8): `test/e2e/chordSheets.acceptance.spec.ts` on the production build, offline,
+  375 × 667 – a text tab (own song: tab block, verses, chorus) written to the clipboard and pasted with Ctrl/Cmd+V,
+  added, opened; transposed +2 (G → A, F♯m appears, kept after a reload); autoscroll moves and a touch pauses it;
+  stage mode, Page Down twice and Page Up turn the pages. Matches `(pwa|acceptance).spec.ts`, so it runs in
+  `chrome-prod`. All P4 tasks done.
 - 2026-12-03 – **Setlists, part 2** (P4): favourites, tags and search went to `library` (it owns the song data):
   `Song.favourite`, `Song.tags` (`cleanTags`: trimmed, once each, ≤ 12), `update` + commands `library.setFavourite`,
   `library.setTags`; `Song.text` = a chord sheet's lines and chords, kept on add, `readMissingTexts` once for older
