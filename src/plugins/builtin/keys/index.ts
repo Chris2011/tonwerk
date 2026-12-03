@@ -40,7 +40,7 @@ export const keysPlugin: Plugin = {
     });
     ctx.ui.registerHomeTile({
       id: 'open',
-      icon: '🎼',
+      icon: '🎶',
       color: '#8e4ec6',
       order: 44,
       title: 'keys.name',

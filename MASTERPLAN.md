@@ -166,20 +166,20 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 |---|---|---|
 | `glossary` | Basic music terms, glossary page with search, home tile; other plugins add terms | P0 ✅ |
 | `tuner` | Tuner | P1 ✅ |
-| `onboarding` | First-run wizard + tour content | P2 |
+| `onboarding` | First-run wizard + tour content | P2 ✅ |
 | `metronome-ui` | Metronome panel (the click itself is core) | P2 ✅ |
-| `tab-player` | alphaTab view, track list, solo/mute/hide, tempo, loop | P3 |
-| `format-guitarpro` | GP3/GP4/GP5/GPX/GP7-8 import (alphaTab), GP7 export | P3 |
-| `format-musicxml` | MusicXML `.musicxml`/`.xml`/`.mxl` import/export | P3 |
-| `format-midi` | Standard MIDI File `.mid`/`.midi` import/export | P3 |
-| `format-alphatex` | alphaTex text format | P3 |
-| `fretboard` | Fretboard view that follows playback | P3 |
-| `chord-sheets` | Chord sheets: display, transpose, capo, autoscroll, simplify | P4 |
-| `format-chordpro` | ChordPro `.cho`/`.chopro`/`.chordpro`/`.pro` | P4 |
-| `format-texttab` | ASCII tabs and "chords over lyrics" from the clipboard/`.txt` | P4 |
-| `chord-library` | Chord dictionary with generated diagrams | P4 |
-| `keys` | Keys and the circle of fifths: a key's notes and chords, which keys fit some notes, a guide to try it out | P4 |
-| `setlists` | Setlists, foot pedal control | P4 |
+| `tab-player` | alphaTab view, track list, solo/mute/hide, tempo, loop | P3 ✅ |
+| `format-guitarpro` | GP3/GP4/GP5/GPX/GP7-8 import (alphaTab), GP7 export | P3 ✅ |
+| `format-musicxml` | MusicXML `.musicxml`/`.xml`/`.mxl` import/export | P3 ✅ |
+| `format-midi` | Standard MIDI File `.mid`/`.midi` import/export | P3 ✅ |
+| `format-alphatex` | alphaTex text format | P3 ✅ |
+| `fretboard` | Fretboard view that follows playback | P3 ✅ |
+| `chord-sheets` | Chord sheets: display, transpose, capo, autoscroll, simplify | P4 ✅ |
+| `format-chordpro` | ChordPro `.cho`/`.chopro`/`.chordpro`/`.pro` | P4 ✅ |
+| `format-texttab` | ASCII tabs and "chords over lyrics" from the clipboard/`.txt` | P4 ✅ |
+| `chord-library` | Chord dictionary with generated diagrams | P4 ✅ |
+| `keys` | Keys and the circle of fifths: a key's notes and chords, which keys fit some notes, a guide to try it out | P4 ✅ |
+| `setlists` | Setlists, foot pedal control | P4 ✅ |
 | `play-along` | Play-along engine for all instruments: play/hear/mute per track, band mode, wait mode, highway/falling notes/score | P5 |
 | `play-guitar`, `play-bass` | Instrument adapters guitar/bass (Riffwerk) | P5 |
 | `play-drums` | Instrument adapter drums: e-drums via MIDI, microphone, pads (Taktwerk) | P5 |
@@ -188,8 +188,8 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `play-other` | Generic monophonic adapter (wind, strings …) | P5 |
 | `chord-trainer` | Chord change trainer, single chord test | P5 |
 | `lessons` | Learning path with lessons | P5 |
-| `learn-path` | Learning game for every instrument in small bites: learn notes, listen, rhythm, play the song yourself at the end; XP, streak, repetition; skill paths (7.5c) | P2 (keyboard + guitar), P5 (drums, voice, play-along engine) |
-| `progress` | Practice coach (7.5c): daily workout, goals, weekly challenges, progress overview per instrument and skill, practice history | P2 (daily goal, overview), P5 (workouts, challenges) |
+| `learn-path` | Learning game for every instrument in small bites: learn notes, listen, rhythm, play the song yourself at the end; XP, streak, repetition; skill paths (7.5c) | P2 ✅ (keyboard + guitar), P5 (drums, voice, play-along engine) |
+| `progress` | Practice coach (7.5c): daily workout, goals, weekly challenges, progress overview per instrument and skill, practice history | P2 ✅ (daily goal, overview), P5 (workouts, challenges) |
 | `arrangements` | Generates easier versions of a song in levels 1–5 (root notes → simple chords → full part) for practice and play-along (7.5c) | P5 |
 | `format-karaoke` | LRC, MIDI karaoke `.kar`, UltraStar `.txt` | P5 |
 | `languages` | Language choice (English, German): picker in header and settings, follows the browser language on first start. Translations live with each plugin (`i18n/de.json`) | P0 ✅ (pulled forward) |
@@ -219,11 +219,11 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
-| `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 |
+| `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward); Tauri/Node bridge open |
 | `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
-| `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 |
-| `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 |
+| `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward); songs/beats/notation from text open |
+| `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 ✅ |
 | `source-*` | Source plugins for freely licensed song libraries | P8+ |
 
 Until a feature ships, `src/plugins/builtin/planned/` registers a placeholder core plugin with the same id
@@ -902,7 +902,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] `LICENSE`, `NOTICE`, `docs/wiki/credits-and-legal.md`, `docs/adr/001-core-vs-plugin.md`, `README.md` (users), `CONTRIBUTING.md` (developers)
 - [x] Core plugins `glossary`, `languages` (DE/EN) and placeholder plugins for planned features, `example` (reference, dev only); unit and E2E tests
 
-### P1 Audio core + tuner (first Riffwerk plugin)
+### P1 Audio core + tuner (first Riffwerk plugin) ✅ code (2026-11-22) – the two checks by the maintainer are open
 - [x] Manifest field `package`; the plugins page (`/plugins`) groups plugins by package; switch a package as a whole
 - [x] `audio/`: context lifecycle (resume after a gesture), transport, master, metronome click
 - [x] `input/`: devices, permissions, raw signal without filters, level meter
@@ -924,7 +924,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] Tuner: strobe view (pro mode)
 - [x] Metronome and transport are not reachable from the UI yet → moved to `metronome-ui` in P2 (commands + panel)
 
-### P2 Wizard + learning game
+### P2 Wizard + learning game ✅ (2026-11-26)
 - [x] Plugin `metronome-ui`: page + home tile, start/stop, tempo (buttons, slider, tap tempo), beats per bar,
   beat lights in time with the audio clock, commands for the palette; choices in plugin storage
 - [x] Tour framework (core `tours/`, service): steps as data, coach marks the first time an area opens,
@@ -944,7 +944,7 @@ Legend: `[ ]` open · `[~]` in progress · `[x]` done
 - [x] Acceptance: 7.2 – a new user gets from start to "E minor recognised" without help; 7.5b – unit 1 on
   MIDI keyboard and on-screen keyboard
 
-### P3 Tab player
+### P3 Tab player ✅ (2026-11-28)
 Goal (7.3): open a song file, see tab and notation, hear it, hide/mute/solo tracks, practise a loop slower – offline.
 Order: the engine and the data first, then the player, then the practice tools, then offline.
 - [x] ADR: alphaTab as the notation engine – unmodified npm dependency (MPL-2.0), loaded lazily by plugins only,
@@ -980,7 +980,7 @@ Order: the engine and the data first, then the player, then the practice tools, 
 - [x] Acceptance (7.3): GP5, GPX, GP7, MusicXML and MIDI fixtures open, a track hidden, a loop played – with the
   network off (Playwright `context.setOffline`)
 
-### P4 Chord sheets
+### P4 Chord sheets ✅ (2026-12-03)
 Goal (7.4): a chord sheet from a file or the clipboard, shown with its chords, transposed, with diagrams, scrolling by
 itself – and on stage, a foot pedal turns the pages. Acceptance (8): text tab from the clipboard → transposed,
 autoscroll, the pedal turns pages. Order: chord symbols and the formats first, then the sheet, then its tools, then
@@ -1029,7 +1029,7 @@ enough plugins.
 - [ ] (when there are enough plugins) Plugins as packages of their own, plugin releases (`<id>-v<version>`), catalog
   `plugins/index.json` + community list, plugin portal on GitHub Pages, "Discover" on the plugins page
 
-### Next: remote control and an AI chat (7.10)
+### Next: remote control and an AI chat (7.10) ✅ (2026-11-29)
 Asked for by the maintainer: REST APIs shown with Swagger, an MCP server, and a plugin to connect local models with a
 chat – pulled forward from P10/P11.
 - [x] Bridge: a Vite dev-server plugin with a WebSocket to the open app ("use this tab"), Host/origin checks, token
@@ -1064,7 +1064,7 @@ things work.
 - [ ] Speech input with a local Whisper model (WASM; model download only after the user's yes)
 - [x] Tests (search ranking, guides, reduced motion), glossary terms (avatar, FAQ), docs and screenshots
 
-### Later: procedural lessons (endless learning)
+### Later: procedural lessons (endless learning) ✅ (2026-11-29)
 Asked for by the maintainer, after P3: lessons generated from rules instead of written by hand, from beginner to
 advanced, adapting to the player – so there is always a next unit. Hand-written units stay as the red thread.
 - [x] Curriculum as data per instrument: skills with levels – beginner (C–G treble, open strings, higher/lower,
@@ -1082,6 +1082,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **Ticked off what is built**: status headers P2, P3, P4, remote control + AI chat and procedural
+  lessons marked ✅ with their dates (from the log), P1 ✅ for the code with the maintainer's two checks still open;
+  plugin table: P2–P4 plugins, `remote-api`, `ai-assistant`, `avatar-guide` and the P2 part of `learn-path` and
+  `progress` ✅. Still open: recordings and the iPad test (maintainer), Whisper speech input, desktop installers
+  (P12), plugins as packages.
 - 2026-12-03 – **P4 acceptance** (8): `test/e2e/chordSheets.acceptance.spec.ts` on the production build, offline,
   375 × 667 – a text tab (own song: tab block, verses, chorus) written to the clipboard and pasted with Ctrl/Cmd+V,
   added, opened; transposed +2 (G → A, F♯m appears, kept after a reload); autoscroll moves and a touch pauses it;
