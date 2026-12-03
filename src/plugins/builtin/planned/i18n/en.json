@@ -2,10 +2,6 @@
   "planned": {
     "comingSoon": "Coming soon – arrives in phase {phase}.",
     "plugins": {
-      "play-along": {
-        "name": "Play along",
-        "text": "Guitar, drums, piano or your voice – play along and score points."
-      },
       "studio": {
         "name": "Make music",
         "text": "Record, build beats, mix and export."

@@ -1,0 +1,15 @@
+# Changelog – Play along
+
+The plugin `play-along` (it replaces its placeholder). Its version goes up only when the plugin itself changes: new
+features raise the minor version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- The play-along engine (ADR-005): a song's track as targets in song time – notes, chords (notes that start
+  together), drum hits by the General MIDI drum map –, judged against what is played: a hit with how early or late,
+  a wrong note, a miss, an extra note; hit windows easy ±200 ms, medium ±120 ms, hard ±70 ms at any tempo; chords as
+  played chords or note by note. A run's summary: points with a streak bonus, accuracy, stars per section, the bars
+  with the most mistakes and the timing of every hit.
+- The service `playAlong`: instrument adapters register with it.

@@ -1014,7 +1014,58 @@ stage and setlists. Own parsers only; fixtures written by hand.
   - [x] Favourites, tags, full-text search, own notes per song
 - [x] Acceptance (8): text tab pasted → transposed, autoscroll, the pedal turns pages (Playwright)
 
-### P5 – P12
+### P5 Play-along + learning game
+Goal (7.5, 7.5b, 7.5c): play a song with your real instrument and get feedback on every note – guitar and bass by
+microphone, piano by MIDI or the screen keyboard, drums by e-drums, pads or microphone, voice as karaoke – alone or as
+a band, at your level; the learning game and the practice coach build on it. Acceptance (8): the values from 7.5 and
+7.5c; the same song playable with guitar, MIDI keyboard, e-drums and voice. Order: the engine with the exact input
+first (MIDI, screen keys), then its view and practice tools, then the microphone (guitar, bass), feedback and
+difficulty, then drums, voice and the band, then the learning game and the coach on top. Own game design and own
+songs only; detection fixtures self-made.
+- [x] ADR: play-along timing (audio clock, target events, hit windows, latency from the calibration) and the
+  adapter interface (an adapter turns an input into events: note, chord, hit, pitch curve)
+- [x] Plugin `play-along` (replaces its placeholder), the engine: target events from a `Project` per track,
+  matching (hit, early/late with the time, wrong note), hit windows easy ±200 / medium ±120 / hard ±70 ms, points,
+  streaks, a rating per section; pure functions with unit tests
+- [ ] Adapter `play-keys` (Tastenwerk): MIDI keyboard (exact, chords), screen keyboard; the first adapter end to end
+- [ ] Play-along view: falling notes (piano) and the score with a cursor; each track played / heard / muted (backing
+  through the SoundFont synth); opened from the library ("Play along")
+- [ ] Practice tools: tempo 25–100 %, loop a section, count-in, metronome, wait mode (the song waits for the right
+  note); kept per song
+- [ ] Onset detection in `analysis/` (worklet: spectral flux), tested with generated and plucked fixtures
+- [ ] Adapter `play-guitar` (Riffwerk): single notes (pitch + onset, octave tolerated for beginners), chords (chroma
+  against templates, threshold per difficulty); note highway view (strings as lanes, fret numbers on the notes) and
+  "tab scrolls from right to left"
+- [ ] Adapter `play-bass`: single notes in the low range (larger analysis window), highway with four/five strings
+- [ ] Real-time feedback per note in every view (hit, wrong pitch, early/late with ms); after a run: accuracy, a
+  timing chart, the bars with the most mistakes and "practise these bars" (loop + slower)
+- [ ] Plugin `arrangements`: levels 1–5 generated from a song (root notes → melody notes → simple/power chords → full
+  chords → original); pick a level, or Tonwerk raises it after a good run
+- [ ] Plugin `chord-trainer`: single chord test ("Play a G"), 60-second chord change challenge, free play "which
+  chord was that?"
+- [ ] Recorded chord fixtures (maintainer): Em, Am, C, G, D, clean and slightly sloppy, own recordings →
+  `test/fixtures/recordings/`; detection ≥ 90 % (unit test)
+- [ ] Adapter `play-drums` (Taktwerk): e-drums via MIDI (GM drum map), pads (keys and touch), microphone (hits,
+  rough kick/snare/cymbal from onset + spectrum); drum lanes view
+- [ ] Plugin `format-karaoke`: own readers for LRC, MIDI karaoke `.kar` and UltraStar `.txt` (notes and
+  syllables); own fixtures
+- [ ] Adapter `play-vocals` (Stimmwerk): karaoke – live pitch line against the melody (octave does not count),
+  scrolling lyrics, points for pitch and timing; duet with two inputs
+- [ ] Adapter `play-other`: generic monophonic (wind, strings) by microphone or MIDI
+- [ ] Band mode: several players at once (e.g. guitar by microphone, piano and drums by MIDI), a lane and points each
+- [ ] `learn-path` on the engine: the song at the end of a unit plays in the play-along view (backing, wait mode);
+  units for drums and voice; skill paths (guitar melody / chords / rhythm / technique / theory, piano right hand /
+  left hand / chords / reading) with a check at the end of each level
+- [ ] Guitar chord path (`lessons` as content of `learn-path`): holding the guitar → first strings → Em → Am → C → G
+  → D → changes → strumming → first song; each lesson a short text, an animated chord shape and an exercise with
+  detection
+- [ ] `progress`: daily workout (warm-up, new exercise, weak spots, one song), weekly challenge with a score to beat
+  (local), overview per instrument and path (level, accuracy over time, minutes, strongest and weakest skills)
+- [ ] Acceptance (8, 7.5c): a beginner completes level 1 of the chord path with feedback (simulated input); "practise
+  these bars" loops exactly the worst bars; the same song in levels 1, 3 and 5; the same song played with guitar
+  (fixture audio), MIDI keyboard, e-drums (MIDI) and voice (Playwright)
+
+### P6 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Next after P3: builds and releases (7.12)
@@ -1082,6 +1133,25 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **Play-along engine** (P5): plugin `play-along` replaces its placeholder (tile still "coming" until
+  the view). `engine/timeline.ts` (ticks → song ms by the tempo map, bars by the meter map), `engine/targets.ts`
+  (per track: notes, chords = notes starting together, GM drums → kick/snare/hi-hat/tom/cymbal; tab: tuning + capo +
+  fret, ties and dead notes left out; `laneOf`), `engine/match.ts` (`createMatcher`: nearest open target of the same
+  kind in the window, wrong tries keep it open, `advance` ends passed ones as wrong/missed, chords as chords or note by
+  note, windows × rate; `judgeRun` for whole runs), `engine/score.ts` (`summarize`: 100/50 points × streak 1–4,
+  stars per section at 60/80/95 %, worst bars, offsets). Service `playAlong.registerAdapter` (withdrawn with the
+  plugin). Task done.
+- 2026-12-03 – **ADR-005 play-along** (P5): song time (ms as written) is the engine's only time; a `SongClock`
+  (alphaTab's position, or the audio clock via `getOutputTimestamp`) maps page time to it; adapters report on the page
+  clock with their delay taken off (MIDI/screen: output latency; microphone: measured round trip + half the analysis
+  window); `play-along` offers `registerAdapter`, adapters are plugins; targets from the `Project`; matching (hit with
+  offset, wrong, extra, miss; windows 200/120/70 ms in played time, a third = perfect) and the wait mode in the
+  engine; results as data. Task done.
+- 2026-12-03 – **P5 planned**: 7.5, 7.5b, 7.5c and the P5 row broken into 20 tasks – ADR, engine, `play-keys` first
+  (exact input), view and practice tools, onset detection, `play-guitar`/`-bass`, feedback and "practise these bars",
+  `arrangements`, `chord-trainer`, chord recordings (maintainer), `play-drums`, `format-karaoke`, `play-vocals`,
+  `play-other`, band mode, `learn-path` on the engine, the guitar chord path, `progress`, acceptance. Already there to
+  build on: pitch tracker, chroma chord guess, MIDI input, latency calibration, the learning game's wait mode.
 - 2026-12-03 – **Ticked off what is built**: status headers P2, P3, P4, remote control + AI chat and procedural
   lessons marked ✅ with their dates (from the log), P1 ✅ for the code with the maintainer's two checks still open;
   plugin table: P2–P4 plugins, `remote-api`, `ai-assistant`, `avatar-guide` and the P2 part of `learn-path` and

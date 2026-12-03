@@ -33,6 +33,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Chord library](src/plugins/builtin/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** |
 | [Keys](src/plugins/builtin/keys/CHANGELOG.md) (`keys`) | – | – | **1.0.0** |
 | [Setlists](src/plugins/builtin/setlists/CHANGELOG.md) (`setlists`) | – | – | **1.0.0** |
+| [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |

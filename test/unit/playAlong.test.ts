@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest';
+import { judgeRun, type MatchOptions, type Played } from '@/plugins/builtin/play-along/engine/match';
+import { summarize } from '@/plugins/builtin/play-along/engine/score';
+import { laneOf, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
+import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
+import { createProject, createTrack } from '@/project/schema';
+import { GM_DRUMS, PPQ, type Project } from '@/project/types';
+
+/** A project at 120 BPM (a quarter = 500 ms) with one instrument track of these notes (tick, pitch). */
+function withNotes(notes: [tick: number, pitch: number][], drums = false): Project {
+  const project = createProject('Test');
+  const track = createTrack('instrument', 'Keys');
+  if (track.kind === 'instrument') {
+    track.instrument = drums ? { instrumentId: GM_DRUMS } : { gmProgram: 0 };
+    track.clips = [
+      {
+        id: 'c',
+        startTick: 0,
+        lengthTicks: PPQ * 16,
+        notes: notes.map(([tick, pitch]) => ({ tick, pitch, durationTicks: PPQ, velocity: 90 })),
+      },
+    ];
+  }
+  project.tracks = [track];
+  return project;
+}
+const note = (time: number, pitch: number): Played => ({ kind: 'note', time, pitch });
+const results = (targets: Target[], played: Played[], options: MatchOptions = { difficulty: 'medium' }) =>
+  judgeRun(targets, played, options).outcomes.map((o) => (o.result === 'hit' ? `hit${o.offset}` : o.result));
+
+describe('play-along engine', () => {
+  it('turns ticks into song time through the tempo map, and finds the bar', () => {
+    const project = createProject('T');
+    project.tempoMap = [
+      { tick: 0, bpm: 120 },
+      { tick: PPQ * 4, bpm: 60 },
+    ];
+    project.meterMap = [
+      { bar: 0, numerator: 4, denominator: 4 },
+      { bar: 2, numerator: 3, denominator: 4 },
+    ];
+    const timeline = timelineOf(project);
+    expect(timeline.ms(PPQ)).toBe(500);
+    expect(timeline.ms(PPQ * 5)).toBe(3000);
+    expect(timeline.bar(PPQ * 7)).toBe(1);
+    expect(timeline.bar(PPQ * 8)).toBe(2);
+    expect(timeline.bar(PPQ * 11)).toBe(3);
+  });
+
+  it('makes targets: single notes, chords from notes that start together, drums by the GM map', () => {
+    const keys = withNotes([
+      [0, 60],
+      [PPQ, 64],
+      [PPQ, 67],
+      [PPQ, 60],
+    ]);
+    expect(laneOf(keys.tracks[0]!)).toBe('piano');
+    const targets = targetsOf(keys, keys.tracks[0]!.id);
+    expect(targets).toMatchObject([
+      { id: 0, kind: 'note', pitch: 60, time: 0, duration: 500, bar: 0 },
+      { id: 1, kind: 'chord', pitches: [60, 64, 67], time: 500 },
+    ]);
+    const drums = withNotes(
+      [
+        [0, 36],
+        [0, 42],
+        [PPQ, 38],
+        [PPQ, 81],
+      ],
+      true,
+    );
+    expect(targetsOf(drums, drums.tracks[0]!.id).map((t) => (t.kind === 'hit' ? `${t.time}:${t.drum}` : ''))).toEqual([
+      '0:kick',
+      '0:hihat',
+      '500:snare',
+    ]);
+  });
+
+  it('reads tab tracks: tuning, capo and fret; ties and dead notes are not played again', () => {
+    const project = createProject('Tab');
+    const tab = createTrack('tab', 'Guitar');
+    if (tab.kind === 'tab') {
+      tab.capo = 2;
+      tab.measures = [
+        {
+          beats: [
+            { duration: 4, dots: 0, rest: false, notes: [{ string: 0, fret: 3 }] },
+            { duration: 4, dots: 1, rest: false, notes: [{ string: 0, fret: 3, techniques: [{ type: 'tie' }] }] },
+            { duration: 8, dots: 0, rest: false, notes: [{ string: 5, fret: 0 }] },
+          ],
+        },
+      ];
+    }
+    project.tracks = [tab];
+    expect(targetsOf(project, tab.id).map((t) => (t.kind === 'note' ? `${t.time}:${t.pitch}` : ''))).toEqual(['0:45', '1250:66']);
+  });
+
+  it('judges hits with their offset, wrong notes, misses and extras in the hit window', () => {
+    const project = withNotes([
+      [0, 60],
+      [PPQ, 62],
+      [PPQ * 2, 64],
+      [PPQ * 3, 65],
+    ]);
+    const targets = targetsOf(project, project.tracks[0]!.id);
+    const played = [note(30, 60), note(480, 61), note(1100, 64), note(1300, 70)];
+    expect(results(targets, played)).toEqual(['hit30', 'wrong', 'hit100', 'missed']);
+    // the note at 1300 ms is near no target (window ±120 ms): an extra
+    expect(judgeRun(targets, played, { difficulty: 'medium' }).extras).toBe(1);
+    // a wrong try can still be put right inside the window
+    expect(results(targets.slice(0, 1), [note(-40, 61), note(20, 60)])).toEqual(['hit20']);
+    // the easy window is wider, the hard one narrower
+    expect(results(targets.slice(2, 3), [note(1150, 64)], { difficulty: 'hard' })).toEqual(['missed']);
+    expect(results(targets.slice(2, 3), [note(1150, 64)], { difficulty: 'easy' })).toEqual(['hit150']);
+  });
+
+  it('keeps the windows in played time at a slower tempo, and can ignore the octave', () => {
+    const project = withNotes([[0, 60]]);
+    const own = targetsOf(project, project.tracks[0]!.id);
+    // at half tempo song time runs half as fast: 120 ms played = 60 ms of song
+    expect(judgeRun(own, [note(80, 60)], { difficulty: 'medium', rate: 0.5 }).outcomes[0]!.result).toBe('missed');
+    expect(judgeRun(own, [note(50, 60)], { difficulty: 'medium', rate: 0.5 }).outcomes[0]!.result).toBe('hit');
+    expect(judgeRun(own, [note(0, 72)], { difficulty: 'easy', anyOctave: true }).outcomes[0]!.result).toBe('hit');
+  });
+
+  it('takes a chord played as a chord, or most of its notes one by one, and drums by drum', () => {
+    const keys = withNotes([
+      [0, 60],
+      [0, 64],
+      [0, 67],
+      [PPQ * 2, 57],
+      [PPQ * 2, 60],
+      [PPQ * 2, 64],
+    ]);
+    const targets = targetsOf(keys, keys.tracks[0]!.id);
+    expect(results(targets, [{ kind: 'chord', time: 10, pitchClasses: [0, 4, 7] }, note(990, 57), note(1010, 64), note(1020, 72)])).toEqual(
+      ['hit10', 'hit20'],
+    );
+    expect(results(targets.slice(0, 1), [{ kind: 'chord', time: 0, pitchClasses: [0, 3, 7] }])).toEqual(['wrong']);
+    const drums = withNotes([[0, 38]], true);
+    expect(results(targetsOf(drums, drums.tracks[0]!.id), [{ kind: 'hit', time: 5, drum: 'snare' }])).toEqual(['hit5']);
+  });
+
+  it('sums a run up: points with streaks, stars per section, the worst bars, the timing', () => {
+    const project = withNotes(Array.from({ length: 24 }, (_, i) => [i * PPQ, 60] as [number, number]));
+    project.sections = [
+      { id: 'verse', name: 'Verse', startTick: 0, endTick: PPQ * 12 },
+      { id: 'chorus', name: 'Chorus', startTick: PPQ * 12, endTick: PPQ * 24 },
+    ];
+    const targets = targetsOf(project, project.tracks[0]!.id);
+    // the verse all perfect; in the chorus (bars 3–5) the last two of bar 5 missed
+    const played = targets.slice(0, 22).map((t) => note(t.time + (t.id < 12 ? 0 : 60), 60));
+    const { outcomes } = judgeRun(targets, played, { difficulty: 'medium' });
+    const summary = summarize(targets, outcomes);
+    expect(summary).toMatchObject({ hits: 22, perfect: 12, missed: 2, wrong: 0, longestStreak: 22 });
+    expect(summary.accuracy).toBeCloseTo(22 / 24);
+    // 10 × 100, then ×2: 2 × 200 + 8 × 100 (good) + ×3: 2 × 150
+    expect(summary.points).toBe(1000 + 400 + 800 + 300);
+    expect(summary.sections).toEqual([
+      { section: 'verse', accuracy: 1, stars: 3 },
+      { section: 'chorus', accuracy: 10 / 12, stars: 2 },
+    ]);
+    expect(summary.worstBars).toEqual([{ bar: 5, mistakes: 2 }]);
+    expect(summary.offsets.slice(10, 14)).toEqual([0, 0, 60, 60]);
+  });
+});

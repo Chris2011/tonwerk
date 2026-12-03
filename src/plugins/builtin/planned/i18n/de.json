@@ -2,10 +2,6 @@
   "planned": {
     "comingSoon": "Kommt bald – in Phase {phase}.",
     "plugins": {
-      "play-along": {
-        "name": "Mitspielen",
-        "text": "Gitarre, Schlagzeug, Klavier oder deine Stimme – spiel mit und sammle Punkte."
-      },
       "studio": {
         "name": "Musik machen",
         "text": "Aufnehmen, Beats bauen, mischen und exportieren."

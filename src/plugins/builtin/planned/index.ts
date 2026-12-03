@@ -16,10 +16,7 @@ interface PlannedFeature {
   package?: PackageId;
 }
 
-const PLANNED: PlannedFeature[] = [
-  { id: 'play-along', icon: '🎮', color: '#e5484d', phase: '5', order: 50 },
-  { id: 'studio', icon: '🎛️', color: '#8e4ec6', phase: '6', order: 60, package: 'studiowerk' },
-];
+const PLANNED: PlannedFeature[] = [{ id: 'studio', icon: '🎛️', color: '#8e4ec6', phase: '6', order: 60, package: 'studiowerk' }];
 
 function plannedPlugin(feature: PlannedFeature): Plugin {
   const key = `planned.plugins.${feature.id}`;
