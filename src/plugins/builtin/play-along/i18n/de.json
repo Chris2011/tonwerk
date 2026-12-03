@@ -2,6 +2,33 @@
   "play-along": {
     "name": "Mitspielen",
     "description": "Spiel ein Lied mit deinem echten Instrument und sieh Ton für Ton, ob du triffst – für jedes Instrument.",
-    "tile": "Gitarre, Schlagzeug, Klavier oder deine Stimme – spiel mit und sammle Punkte."
+    "tile": "Gitarre, Schlagzeug, Klavier oder deine Stimme – spiel mit und sammle Punkte.",
+    "open": "Mitspielen",
+    "page": {
+      "subtitle": "Spur wählen und womit du spielst – die Noten fallen, jede zählt.",
+      "library": "Bibliothek",
+      "missing": "Dieses Lied ist nicht in der Bibliothek oder lässt sich nicht lesen.",
+      "noTracks": "In diesem Lied kann noch nichts mitgespielt werden: schalte eine Eingabe für seine Instrumente ein (zum Beispiel Tasten zum Mitspielen).",
+      "track": "Spur",
+      "input": "Gespielt mit",
+      "difficulty": "Schwierigkeit",
+      "easy": "Leicht",
+      "medium": "Mittel",
+      "hard": "Schwer",
+      "start": "Start",
+      "stop": "Stopp",
+      "falling": "Fallende Noten: Sie erreichen die Linie unten, wenn sie dran sind"
+    },
+    "result": {
+      "stars": "{stars} von 3 Sternen",
+      "points": "Punkte",
+      "accuracy": "Getroffen",
+      "hits": "Treffer (perfekt)",
+      "wrong": "Falsche Töne",
+      "missed": "Verpasst",
+      "streak": "Längste Serie",
+      "practise": "Übe diese Takte:",
+      "bar": "Takt {bar} ({mistakes} Fehler)"
+    }
   }
 }

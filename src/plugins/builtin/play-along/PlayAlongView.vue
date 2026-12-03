@@ -1,0 +1,152 @@
+<script setup lang="ts">
+import { useRafFn } from '@vueuse/core';
+import { computed, onBeforeUnmount, shallowRef, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
+import { AppError, type PluginContext, type Project } from '@/plugin-api';
+import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwSelect } from '@/shared/ui';
+import type { AdapterSession, createAdapters, PlayedInput } from './adapters';
+import type { Difficulty } from './engine/match';
+import type { RunSummary } from './engine/score';
+import { laneOf, targetsOf } from './engine/targets';
+import FallingNotes from './FallingNotes.vue';
+import RunResult from './RunResult.vue';
+import { createRun, pageClock, type Run } from './session';
+
+/**
+ * Play along with one track of a song (ADR-005): pick the track and how you play it, the notes fall, every one is
+ * judged as you play, and a run ends with its score. No backing yet – the song clock runs on the page clock.
+ */
+const { ctx, adapters } = defineProps<{ ctx: PluginContext; adapters: ReturnType<typeof createAdapters> }>();
+const { t } = useI18n();
+const route = useRoute();
+const library = ctx.services.get('library');
+
+const song = computed(() => library.songs().find((s) => s.id === route.params.id));
+const project = shallowRef<Project>();
+const failed = shallowRef(false);
+watch(
+  song,
+  async (s) => {
+    const file = s && (await library.file(s.id));
+    if (file) {
+      project.value = await ctx.services
+        .get('formats')
+        .read(file)
+        .catch(() => ((failed.value = true), undefined));
+    }
+  },
+  { immediate: true },
+);
+
+/** The tracks that can be played: a lane, notes, and an adapter for the lane. */
+const tracks = computed(() =>
+  (project.value?.tracks ?? []).flatMap((track) => {
+    const lane = laneOf(track);
+    return lane && adapters.forLane(lane).length ? [{ value: track.id, label: track.name, lane }] : [];
+  }),
+);
+const trackId = shallowRef('');
+watch(tracks, (all) => (trackId.value = all[0]?.value ?? ''), { immediate: true });
+const lane = computed(() => tracks.value.find((tr) => tr.value === trackId.value)?.lane ?? '');
+const targets = computed(() => (project.value && trackId.value ? targetsOf(project.value, trackId.value) : []));
+
+const inputs = computed(() => adapters.forLane(lane.value).map((a) => ({ value: a.id, label: t(a.title) })));
+const adapterId = shallowRef('');
+watch(inputs, (all) => (adapterId.value = all.find((a) => a.value === adapterId.value)?.value ?? all[0]?.value ?? ''), {
+  immediate: true,
+});
+const adapter = computed(() => adapters.list.find((a) => a.id === adapterId.value));
+
+const difficulty = shallowRef<Difficulty>('medium');
+const difficulties = computed(() => (['easy', 'medium', 'hard'] as const).map((d) => ({ value: d, label: t(`play-along.page.${d}`) })));
+
+/** The keys shown: the track's range, whole octaves, at least two. */
+const range = computed(() => {
+  const pitches = targets.value.flatMap((tg) => (tg.kind === 'note' ? [tg.pitch] : tg.kind === 'chord' ? tg.pitches : []));
+  const low = Math.floor(Math.min(60, ...pitches) / 12) * 12;
+  const high = Math.max(low + 23, Math.ceil((Math.max(...pitches, 60) + 1) / 12) * 12 - 1);
+  return { from: low, to: high };
+});
+
+/** Notes come in from the top for this long before the first one is due. */
+const LEAD_MS = 1500;
+const run = shallowRef<Run>();
+const running = shallowRef(false);
+const now = shallowRef(-LEAD_MS);
+const summary = shallowRef<RunSummary>();
+let session: AdapterSession | undefined;
+let clock = pageClock(-LEAD_MS);
+const report = (input: PlayedInput) => running.value && run.value?.input(input);
+
+const frames = useRafFn(
+  () => {
+    const page = performance.now();
+    now.value = clock.songTime(page);
+    if (running.value && run.value?.tick(page)) {
+      summary.value = run.value.summary();
+      stop();
+    }
+  },
+  { immediate: false },
+);
+
+async function start(): Promise<void> {
+  summary.value = undefined;
+  try {
+    session = await adapter.value!.start(report);
+  } catch (error) {
+    const known = error instanceof AppError ? error : undefined;
+    ctx.ui.toast({
+      kind: 'error',
+      text: known ? `errors.${known.code}` : 'errors.unknown',
+      params: known?.params ?? { detail: String(error) },
+    });
+    return;
+  }
+  clock = pageClock(-LEAD_MS);
+  run.value = createRun(targets.value, { difficulty: difficulty.value }, clock);
+  clock.start(performance.now());
+  running.value = true;
+  frames.resume();
+}
+function stop(): void {
+  frames.pause();
+  session?.stop();
+  session = undefined;
+  running.value = false;
+}
+onBeforeUnmount(stop);
+</script>
+
+<template>
+  <section data-testid="play-along">
+    <TwButton size="sm" variant="ghost" class="mb-2" to="/library">← {{ t('play-along.page.library') }}</TwButton>
+    <TwPageHeader :title="song?.title ?? t('play-along.name')" :subtitle="t('play-along.page.subtitle')" />
+    <TwAlert v-if="!song || failed" tone="error">{{ t('play-along.page.missing') }}</TwAlert>
+    <TwAlert v-else-if="project && !tracks.length" tone="info">{{ t('play-along.page.noTracks') }}</TwAlert>
+    <template v-else-if="project">
+      <div class="mb-4 flex flex-wrap items-center gap-3">
+        <fieldset class="contents" :disabled="running">
+          <TwSelect v-model="trackId" :options="tracks" :label="t('play-along.page.track')" data-testid="play-along-track" />
+          <TwSelect v-model="adapterId" :options="inputs" :label="t('play-along.page.input')" data-testid="play-along-input" />
+          <TwSegmentedControl v-model="difficulty" :options="difficulties" :label="t('play-along.page.difficulty')" />
+        </fieldset>
+        <TwButton v-if="!running" variant="primary" data-testid="play-along-start" @click="start"
+          >▶ {{ t('play-along.page.start') }}</TwButton
+        >
+        <TwButton v-else data-testid="play-along-stop" @click="stop">■ {{ t('play-along.page.stop') }}</TwButton>
+      </div>
+      <FallingNotes :targets="targets" :outcomes="run?.outcomes ?? new Map()" :now="now" :from="range.from" :to="range.to" />
+      <component
+        :is="adapter.controls"
+        v-if="running && adapter?.controls"
+        :report="report"
+        :from="range.from"
+        :to="range.to"
+        class="mt-1"
+      />
+      <RunResult v-if="summary" :summary="summary" class="mt-4" />
+    </template>
+  </section>
+</template>

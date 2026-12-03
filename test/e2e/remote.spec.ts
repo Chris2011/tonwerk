@@ -93,7 +93,7 @@ test('programs read what the player does and download a song file from the libra
   expect(Buffer.compare(await file.body(), readFileSync('test/fixtures/guitarpro/riff.gp'))).toBe(0);
   expect((await request.get('/api/library/nope/file')).status()).toBe(400);
 
-  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 15_000 });
   await expect(async () => {
     const state = (await (await request.get('/api/player')).json()).value;

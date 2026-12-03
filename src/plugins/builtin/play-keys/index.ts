@@ -36,7 +36,11 @@ export const playKeysPlugin: Plugin = {
       start: async () => ({ stop: () => {} }),
       controls: defineComponent({
         props: { report: { type: Function, required: true } },
-        setup: (props) => () => h(ScreenKeys, { report: props.report as never, latencyMs }),
+        // `from` / `to` come through, so the keys line up with the falling notes
+        setup:
+          (props, { attrs }) =>
+          () =>
+            h(ScreenKeys, { ...attrs, report: props.report as never, latencyMs }),
       }),
     });
   },

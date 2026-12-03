@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+
+/** Two piano notes at 80 BPM (a quarter = 750 ms), as alphaTex; our own. */
+const SONG = String.raw`\title "Two Notes" \tempo 80 \track "Piano" \instrument 0 \staff {score} C4.4 D4.4 r.2`;
+
+test('play along on the screen keyboard: the notes fall, a note on time is a hit, the run ends with its score', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles({ name: 'two-notes.atex', mimeType: '', buffer: Buffer.from(SONG) });
+  await page.getByTestId('library-list').getByRole('listitem').first().getByRole('button', { name: 'Play along' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Two Notes');
+  await expect(page.getByTestId('falling-note')).toHaveCount(2);
+
+  await page.getByTestId('play-along-input').selectOption('play-keys.screen');
+  await page.getByRole('radio', { name: 'Easy' }).click();
+  // start, and press C4 when it is due: 1.5 s of notes falling in first
+  await page.evaluate(() => {
+    (document.querySelector('[data-testid=play-along-start]') as HTMLElement).click();
+    setTimeout(() => {
+      const key = document.querySelector('[data-testid=play-keys-screen] [data-midi="60"]')!;
+      key.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      key.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    }, 1500);
+  });
+  await expect(page.getByTestId('play-keys-screen')).toBeVisible();
+  const result = page.getByTestId('play-along-result');
+  await expect(result).toBeVisible({ timeout: 10_000 });
+  await expect(result.getByTestId('result-hits')).toHaveText(/^1 /);
+  await expect(result.getByTestId('result-missed')).toHaveText('1');
+  await expect(page.getByTestId('play-keys-screen')).toHaveCount(0);
+});

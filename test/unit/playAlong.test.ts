@@ -3,6 +3,7 @@ import { judgeRun, type MatchOptions, type Played } from '@/plugins/builtin/play
 import { summarize } from '@/plugins/builtin/play-along/engine/score';
 import { laneOf, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
 import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
+import { createRun, pageClock } from '@/plugins/builtin/play-along/session';
 import { createProject, createTrack } from '@/project/schema';
 import { GM_DRUMS, PPQ, type Project } from '@/project/types';
 
@@ -162,5 +163,39 @@ describe('play-along engine', () => {
     ]);
     expect(summary.worstBars).toEqual([{ bar: 5, mistakes: 2 }]);
     expect(summary.offsets.slice(10, 14)).toEqual([0, 0, 60, 60]);
+  });
+});
+
+describe('play-along session', () => {
+  it('runs song time on the page clock at a rate, and stands still while paused', () => {
+    const clock = pageClock(-2000, 0.5);
+    expect(clock.songTime(1000)).toBe(-2000);
+    clock.start(1000);
+    expect(clock.songTime(3000)).toBe(-1000);
+    clock.pause(5000);
+    expect(clock.running()).toBe(false);
+    expect(clock.songTime(9000)).toBe(0);
+    clock.start(9000);
+    expect(clock.songTime(9100)).toBe(50);
+  });
+
+  it('judges input on the page clock through the song clock, ends what has passed and knows when the run is over', () => {
+    const project = withNotes([
+      [0, 60],
+      [PPQ, 62],
+    ]);
+    const targets = targetsOf(project, project.tracks[0]!.id);
+    const clock = pageClock(-2000);
+    const run = createRun(targets, { difficulty: 'medium' }, clock);
+    clock.start(10_000);
+    // song time 0 is page time 12 000; played 40 ms late
+    run.input(note(12_040, 60));
+    expect(run.outcomes.get(0)).toMatchObject({ result: 'hit', offset: 40 });
+    expect(run.tick(12_700)).toBe(false);
+    expect(run.outcomes.get(1)).toMatchObject({ result: 'missed' });
+    // the last note ends at 1000 ms, its window 120 ms later
+    expect(run.tick(13_100)).toBe(false);
+    expect(run.tick(13_200)).toBe(true);
+    expect(run.summary()).toMatchObject({ hits: 1, missed: 1 });
   });
 });

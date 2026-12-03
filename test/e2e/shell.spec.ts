@@ -5,8 +5,8 @@ test('home shows the planned areas and explains them', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would you like to do today?');
   await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(13);
-  await page.getByTestId('tile-play-along.open').click();
-  await expect(page.getByTestId('toast').first()).toContainText('phase 5');
+  await page.getByTestId('tile-studio.open').click();
+  await expect(page.getByTestId('toast').first()).toContainText('phase 6');
 });
 
 test('the command palette is there in simple mode too, and runs plugin commands', async ({ page }) => {

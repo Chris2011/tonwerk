@@ -12,5 +12,8 @@ features raise the minor version, fixes and translations the patch version.
   a wrong note, a miss, an extra note; hit windows easy ±200 ms, medium ±120 ms, hard ±70 ms at any tempo; chords as
   played chords or note by note. A run's summary: points with a streak bonus, accuracy, stars per section, the bars
   with the most mistakes and the timing of every hit.
+- Play along with a song from the library ("Play along"): pick a track, the input and the difficulty; the notes
+  fall towards the hit line and turn green (hit), yellow (wrong) or grey (missed); the input's own keys or pads below.
+  A run ends with points, stars, hits, wrong notes, misses, the longest streak and the bars to practise.
 - The service `playAlong`: instrument adapters register with it; an adapter may bring controls to play on (a screen
   keyboard, pads), shown by the view.

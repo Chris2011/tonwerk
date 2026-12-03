@@ -1,0 +1,62 @@
+import { shallowReactive } from 'vue';
+import { createMatcher, HIT_WINDOWS, type MatchOptions, type Outcome } from './engine/match';
+import { summarize } from './engine/score';
+import type { Target } from './engine/targets';
+import type { PlayedInput } from './adapters';
+
+/** Turns page time (`performance.now()`, ms) into song time (ADR-005). Whatever plays the song implements it. */
+export interface SongClock {
+  songTime(pageMs: number): number;
+}
+
+/**
+ * The song clock for a run without a backing: song time runs on the page clock from `from` at `rate` (1 = as written)
+ * while started, and stands still while paused.
+ */
+export function pageClock(from: number, rate = 1) {
+  let songAt = from;
+  /** Page time it was started at; undefined while paused. */
+  let pageAt: number | undefined;
+  const songTime = (pageMs: number) => (pageAt === undefined ? songAt : songAt + (pageMs - pageAt) * rate);
+  return {
+    songTime,
+    start(pageMs: number) {
+      pageAt ??= pageMs;
+    },
+    pause(pageMs: number) {
+      songAt = songTime(pageMs);
+      pageAt = undefined;
+    },
+    running: () => pageAt !== undefined,
+  };
+}
+export type PageClock = ReturnType<typeof pageClock>;
+
+/**
+ * One run through a track: played input (page clock, delay already off) goes through the song clock to the matcher;
+ * `tick` ends the targets whose window has passed. Outcomes by target, reactive, for the view.
+ */
+export function createRun(targets: readonly Target[], options: MatchOptions, clock: SongClock) {
+  const matcher = createMatcher(targets, options);
+  const outcomes = shallowReactive(new Map<number, Outcome>());
+  const keep = (outcome: Outcome | undefined) => outcome && outcomes.set(outcome.target, outcome);
+  const last = targets.at(-1);
+  /** Song time after which nothing is left to judge. */
+  const end = last ? last.time + last.duration + HIT_WINDOWS[options.difficulty] * (options.rate ?? 1) : 0;
+  return {
+    outcomes,
+    input(played: PlayedInput) {
+      const time = clock.songTime(played.time);
+      matcher.advance(time).forEach(keep);
+      keep(matcher.play({ ...played, time }));
+    },
+    /** Ends what has passed by page time `pageMs`; true once the run is over. */
+    tick(pageMs: number): boolean {
+      const now = clock.songTime(pageMs);
+      matcher.advance(now).forEach(keep);
+      return now > end;
+    },
+    summary: () => summarize(targets, matcher.outcomes()),
+  };
+}
+export type Run = ReturnType<typeof createRun>;

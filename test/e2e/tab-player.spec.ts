@@ -10,7 +10,7 @@ async function addSongs(page: Page, files: string[]) {
 
 test('a song from the library opens in the tab player, plays and pauses', async ({ page }) => {
   await addSongs(page, ['test/fixtures/guitarpro/riff.gp']);
-  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page).toHaveURL(/\/tab-player\/.+/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fixture Riff');
   await expect(page.getByTestId('tab-player-sheet').locator('svg').first()).toBeVisible({ timeout: 15_000 });
@@ -31,7 +31,7 @@ test('a song from the library opens in the tab player, plays and pauses', async 
 
 test('a MIDI song shows as notation and plays', async ({ page }) => {
   await addSongs(page, ['test/fixtures/midi/riff.mid']);
-  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('tab-player-error')).toHaveCount(0);
   await expect(page.getByTestId('tab-player-sheet').locator('svg').first()).toBeVisible({ timeout: 15_000 });
   const play = page.getByTestId('tab-player-play');
@@ -42,7 +42,7 @@ test('a MIDI song shows as notation and plays', async ({ page }) => {
 
 test('pro mode lists the tracks: hiding one is kept per song, the last visible one stays', async ({ page }) => {
   await addSongs(page, ['test/fixtures/alphatex/band.atex']);
-  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('track-list')).toHaveCount(0);
   await page.getByTestId('mode-pro').click();
 
@@ -69,7 +69,7 @@ test('pro mode lists the tracks: hiding one is kept per song, the last visible o
 
 test('pro mode practice tools: a slower tempo, and a loop set by tapping two bars', async ({ page }) => {
   await addSongs(page, ['test/fixtures/guitarpro/riff.gp']);
-  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('practice')).toHaveCount(0);
   await page.getByTestId('mode-pro').click();
 
@@ -91,7 +91,7 @@ test('pro mode practice tools: a slower tempo, and a loop set by tapping two bar
 
 test('lines are named at the start of each system; pro mode adds note names to the tab', async ({ page }) => {
   await addSongs(page, ['test/fixtures/guitarpro/riff.gp']);
-  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play', exact: true }).click();
   const labels = page.getByTestId('sheet-labels');
   await expect(labels.locator('[data-kind="line"]')).toHaveText(['E', 'B', 'G', 'D', 'A', 'E']);
   await expect(labels.locator('[data-kind="note"]')).toHaveCount(0);
@@ -105,7 +105,7 @@ test('lines are named at the start of each system; pro mode adds note names to t
 
 test('the fretboard under the player shows the notes as they sound', async ({ page }) => {
   await addSongs(page, ['test/fixtures/guitarpro/riff.gp']);
-  await page.getByTestId('library-list').getByRole('button', { name: 'Play' }).click();
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play', exact: true }).click();
   const fretboard = page.getByTestId('fretboard');
   await expect(fretboard.getByRole('img', { name: 'Fretboard, nothing playing' })).toBeVisible();
 

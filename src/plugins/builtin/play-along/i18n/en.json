@@ -2,6 +2,33 @@
   "play-along": {
     "name": "Play along",
     "description": "Play a song with your real instrument and see, note by note, whether you hit it – for every instrument.",
-    "tile": "Guitar, drums, piano or your voice – play along and score points."
+    "tile": "Guitar, drums, piano or your voice – play along and score points.",
+    "open": "Play along",
+    "page": {
+      "subtitle": "Pick a track and how you play it – the notes fall, every one counts.",
+      "library": "Library",
+      "missing": "This song is not in the library, or it cannot be read.",
+      "noTracks": "Nothing in this song can be played along yet: switch on an input for its instruments (for example keys for play-along).",
+      "track": "Track",
+      "input": "Played with",
+      "difficulty": "Difficulty",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "start": "Start",
+      "stop": "Stop",
+      "falling": "Falling notes: they reach the line at the bottom when it is time to play them"
+    },
+    "result": {
+      "stars": "{stars} of 3 stars",
+      "points": "Points",
+      "accuracy": "Hit",
+      "hits": "Hits (perfect)",
+      "wrong": "Wrong notes",
+      "missed": "Missed",
+      "streak": "Longest streak",
+      "practise": "Practise these bars:",
+      "bar": "bar {bar} ({mistakes} mistakes)"
+    }
   }
 }

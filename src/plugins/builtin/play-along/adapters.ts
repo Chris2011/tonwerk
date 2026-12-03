@@ -24,7 +24,7 @@ export interface PlayAdapter {
   start(report: (input: PlayedInput) => void): Promise<AdapterSession>;
   /**
    * Controls the player plays on, shown by the play-along view while the adapter runs (a screen keyboard, drum pads);
-   * the view passes the same `report` as to `start`.
+   * the view passes the same `report` as to `start`, and `from` / `to`: the MIDI notes its falling notes show.
    */
   controls?: Component;
 }

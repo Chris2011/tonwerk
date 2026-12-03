@@ -1133,6 +1133,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **Play-along view, part 1** (P5): route `/play-along/:id`, opened from the library ("Play along",
+  tab and note tracks; the tile now leads to the library). Pick a track (one with a lane an adapter plays), the input
+  and the difficulty; falling notes (DOM: one layer moves, the bars line up with `pianoKeys` – now exported by
+  `@/shared/ui`), the adapter's `controls` below with the same `from`/`to`, the result under the field (so nothing
+  jumps). `session.ts`: `pageClock` (song clock on the page clock, rate, pause) and `createRun` (input → song time →
+  matcher, `tick` ends what passed). No backing yet: next the SoundFont backing with played/heard/muted tracks, then
+  the score with a cursor.
 - 2026-12-03 – **play-keys** (P5, Tastenwerk): two adapters – `play-keys.midi` (`input.midi`, note-ons only, time −
   output latency) and `play-keys.screen` (no session; its `controls` – a screen keyboard – report presses with
   `performance.now()` − output latency). `PlayAdapter.controls` added for adapters that bring something to play on.

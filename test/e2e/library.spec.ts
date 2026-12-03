@@ -66,7 +66,7 @@ test('a chord sheet opens with its chords over the lyrics, not in the tab player
   await page.getByTestId('library-add').click();
   await (await chooser).setFiles('test/fixtures/chordpro/lantern.cho');
   const card = page.getByTestId('library-list').getByRole('listitem').first();
-  await expect(card.getByRole('button', { name: 'Play' })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Play', exact: true })).toHaveCount(0);
   await card.getByRole('button', { name: 'Chords' }).click();
 
   await expect(page).toHaveURL(/\/chord-sheets\/.+/);

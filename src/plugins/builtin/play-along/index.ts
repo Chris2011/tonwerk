@@ -22,7 +22,7 @@ declare module '@/plugin-api' {
 /**
  * Play-along for every instrument (MASTERPLAN 7.5, ADR-005): the engine turns a song's tracks into targets in song
  * time and judges what instrument adapters report – hit (early or late), wrong, missed – and scores a run. The view
- * comes next; until then its tile says it is coming.
+ * opens a song from the library: pick a track and an input, the notes fall, a run ends with its score.
  */
 export const playAlongPlugin: Plugin = {
   manifest: {
@@ -32,6 +32,7 @@ export const playAlongPlugin: Plugin = {
     version: '1.0.0',
     apiVersion: API_VERSION,
     builtin: true,
+    dependsOn: ['library'],
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
@@ -49,7 +50,14 @@ export const playAlongPlugin: Plugin = {
       order: 50,
       title: 'play-along.name',
       description: 'play-along.tile',
-      comingSoon: { phase: '5' },
+      to: '/library',
     });
+    ctx.services.get('library').registerOpener({
+      id: 'play-along',
+      title: 'play-along.open',
+      kinds: ['tab', 'instrument'],
+      open: (song) => ctx.ui.navigate(`/play-along/${song.id}`),
+    });
+    ctx.ui.registerRoute({ path: '/play-along/:id', component: () => import('./PlayAlongView.vue'), props: { ctx, adapters } });
   },
 };
