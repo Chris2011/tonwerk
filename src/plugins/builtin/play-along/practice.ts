@@ -4,12 +4,20 @@ export const SPEED = { min: 0.25, max: 1, step: 0.05 } as const;
 /** The practice tools of one song; kept per song. */
 export interface Practice {
   speed: number;
+  /** Bars played over and over (zero-based, `to` included) while `on`. */
+  loop: { on: boolean; from: number; to: number };
 }
-export const DEFAULT_PRACTICE: Practice = { speed: 1 };
+export const DEFAULT_PRACTICE: Practice = { speed: 1, loop: { on: false, from: 0, to: 0 } };
+
+const bar = (value: unknown) => (Number.isInteger(value) && (value as number) >= 0 ? (value as number) : 0);
 
 /** A stored value made safe: unknown or out-of-range fields fall back, the speed snaps to its steps. */
 export function checkedPractice(stored: Partial<Practice> | undefined): Practice {
   const speed = Number(stored?.speed);
   const snapped = Math.round(Math.round(speed / SPEED.step) * SPEED.step * 100) / 100;
-  return { speed: Number.isFinite(speed) ? Math.min(SPEED.max, Math.max(SPEED.min, snapped)) : DEFAULT_PRACTICE.speed };
+  const from = bar(stored?.loop?.from);
+  return {
+    speed: Number.isFinite(speed) ? Math.min(SPEED.max, Math.max(SPEED.min, snapped)) : DEFAULT_PRACTICE.speed,
+    loop: { on: stored?.loop?.on === true, from, to: Math.max(from, bar(stored?.loop?.to)) },
+  };
 }

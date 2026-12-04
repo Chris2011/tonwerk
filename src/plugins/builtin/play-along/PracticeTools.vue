@@ -1,16 +1,30 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwRange } from '@/shared/ui';
+import { TwRange, TwSelect, TwToggle } from '@/shared/ui';
 import { SPEED, type Practice } from './practice';
 
-/** The practice tools of a run: its speed. Kept per song by the view. */
+/** The practice tools of a run: its speed and a loop over bars. Kept per song by the view. */
+const { bars } = defineProps<{ /** How many bars the song has. */ bars: number }>();
 const practice = defineModel<Practice>({ required: true });
 const { t } = useI18n();
 const percent = computed({
   get: () => Math.round(practice.value.speed * 100),
   set: (value: number) => (practice.value = { ...practice.value, speed: value / 100 }),
 });
+const loop = computed(() => practice.value.loop);
+const setLoop = (change: Partial<Practice['loop']>) => (practice.value = { ...practice.value, loop: { ...loop.value, ...change } });
+const looping = computed({ get: () => loop.value.on, set: (on: boolean) => setLoop({ on }) });
+// the range stays a range: moving one end past the other takes it along
+const from = computed({
+  get: () => String(loop.value.from),
+  set: (bar: string) => setLoop({ from: Number(bar), to: Math.max(Number(bar), loop.value.to) }),
+});
+const to = computed({
+  get: () => String(loop.value.to),
+  set: (bar: string) => setLoop({ to: Number(bar), from: Math.min(Number(bar), loop.value.from) }),
+});
+const options = computed(() => Array.from({ length: bars }, (_, bar) => ({ value: String(bar), label: String(bar + 1) })));
 </script>
 
 <template>
@@ -23,5 +37,11 @@ const percent = computed({
       :step="SPEED.step * 100"
       :label="t('play-along.practice.speedLabel')"
     />
+  </div>
+  <div class="flex items-center gap-2" data-testid="play-along-loop">
+    <TwToggle v-model="looping" :label="t('play-along.practice.loop')" data-testid="play-along-loop-on" />
+    <TwSelect v-model="from" size="sm" :options="options" :label="t('play-along.practice.from')" data-testid="play-along-loop-from" />
+    <span class="text-sm">–</span>
+    <TwSelect v-model="to" size="sm" :options="options" :label="t('play-along.practice.to')" data-testid="play-along-loop-to" />
   </div>
 </template>

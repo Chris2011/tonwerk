@@ -1133,6 +1133,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-04 – **Practice tools, part 2: loop** (P5): a switch and the bars "from – to" (zero-based in `practice.loop`,
+  kept per song with the tempo). A looped run starts its lead-in towards the first bar (`backingClock(lead, rate,
+  from)`, `timeline.barStart`); the backing loops by itself (alphaTab's `playbackRange` + `isLooping`, from the
+  score's master bars), the page clock is put back by the view. A pass ends when song time jumps back by more than
+  half the loop: `run.finish()` ends what is still open, its summary shows ("n passes done"), a new run judges the
+  next pass. alphaTab reports the song's start once before it reaches the loop – reports before `from` are ignored.
+  Not yet: count-in, metronome, wait mode.
 - 2026-12-03 – **Practice tools, part 1: tempo** (P5): `play-along` runs at 25–100 % (steps of 5 %), set under the
   difficulty and kept per song (`practice:<song id>` in the plugin's storage, `checkedPractice` cleans a stored value).
   The song clock (lead-in too) and the hit windows run at that rate; the backing gets alphaTab's `playbackSpeed`.

@@ -9,6 +9,8 @@ export interface Timeline {
   ms(tick: number): number;
   /** Zero-based bar of a tick. */
   bar(tick: number): number;
+  /** First tick of a zero-based bar. */
+  barStart(bar: number): number;
 }
 
 const DEFAULT_BPM = 120;
@@ -50,6 +52,17 @@ export function timelineOf(project: Pick<Project, 'ppq' | 'tempoMap' | 'meterMap
         at = end;
       }
       return bar;
+    },
+    barStart(bar) {
+      let at = 0;
+      for (let i = 0; i < meters.length; i++) {
+        const next = meters[i + 1];
+        if (!next || bar < next.bar) {
+          return at + (bar - meters[i]!.bar) * barTicks(meters[i]!);
+        }
+        at += (next.bar - meters[i]!.bar) * barTicks(meters[i]!);
+      }
+      return at;
     },
   };
 }

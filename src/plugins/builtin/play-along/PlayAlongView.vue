@@ -7,9 +7,10 @@ import { AppError, persisted, type PluginContext, type Project } from '@/plugin-
 import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwSelect } from '@/shared/ui';
 import type { AdapterSession, createAdapters, PlayedInput } from './adapters';
 import { useBacking } from './backing';
-import type { Difficulty } from './engine/match';
+import type { Difficulty, MatchOptions } from './engine/match';
 import type { RunSummary } from './engine/score';
-import { laneOf, targetsOf } from './engine/targets';
+import { laneOf, targetsOf, type Target } from './engine/targets';
+import { timelineOf } from './engine/timeline';
 import FallingNotes from './FallingNotes.vue';
 import { checkedPractice, DEFAULT_PRACTICE, type Practice } from './practice';
 import PracticeTools from './PracticeTools.vue';
@@ -104,6 +105,17 @@ const difficulty = shallowRef<Difficulty>('medium');
 const difficulties = computed(() => (['easy', 'medium', 'hard'] as const).map((d) => ({ value: d, label: t(`play-along.page.${d}`) })));
 // shortcut: read for the song the view opened with; fine while a new song always means a new view (from the library)
 const practice = persisted<Practice>(ctx.storage, `practice:${String(route.params.id)}`, DEFAULT_PRACTICE, checkedPractice);
+const bars = computed(() => (targets.value.at(-1)?.bar ?? 0) + 1);
+/** The looped bars in song time, or undefined without a loop. */
+const section = computed(() => {
+  const { on, from, to } = practice.value.loop;
+  if (!on || !project.value) {
+    return undefined;
+  }
+  const timeline = timelineOf(project.value);
+  const last = Math.min(to, bars.value - 1);
+  return { from, to: last, start: timeline.ms(timeline.barStart(from)), end: timeline.ms(timeline.barStart(last + 1)) };
+});
 
 /** The keys shown: the track's range, whole octaves, at least two. */
 const range = computed(() => {
@@ -119,8 +131,14 @@ const run = shallowRef<Run>();
 const running = shallowRef(false);
 const now = shallowRef(-LEAD_MS);
 const summary = shallowRef<RunSummary>();
+/** Loop passes done in this run. */
+const passes = shallowRef(0);
 let session: AdapterSession | undefined;
 let clock: SongClock = pageClock(-LEAD_MS);
+/** The run asks this one, so a loop can swap the clock under it. */
+const songClock: SongClock = { songTime: (page) => clock.songTime(page) };
+/** What a run (or each loop pass) is made of; set at the start. */
+let pass: { targets: Target[]; options: MatchOptions; loop?: { start: number; end: number } } | undefined;
 /** The backing's clock while it plays this run; it starts the backing once the lead-in is over. */
 let follow: ReturnType<typeof backingClock> | undefined;
 let backingStarted = false;
@@ -131,12 +149,33 @@ const frames = useRafFn(
     const page = performance.now();
     if (follow && !backingStarted && follow.due(page)) {
       backingStarted = true;
-      backing.play(practice.value.speed, follow.sync);
+      backing.play(practice.value.speed, follow.sync, section.value);
     }
+    const before = now.value;
     now.value = clock.songTime(page);
-    if (running.value && run.value?.tick(page)) {
-      summary.value = run.value.summary();
-      stop();
+    const loop = pass?.loop;
+    if (!running.value || !run.value || !pass) {
+      return;
+    }
+    const over = run.value.tick(page);
+    if (!loop) {
+      if (over) {
+        summary.value = run.value.summary();
+        stop();
+      }
+      return;
+    }
+    // the backing loops by itself (its time jumps back); the page clock is put back here
+    if (!follow && now.value >= loop.end) {
+      const again = pageClock(loop.start, practice.value.speed);
+      again.start(page);
+      clock = again;
+      now.value = loop.start;
+    }
+    if (now.value < before - (loop.end - loop.start) / 2) {
+      summary.value = run.value.finish();
+      passes.value++;
+      run.value = createRun(pass.targets, pass.options, songClock);
     }
   },
   { immediate: false },
@@ -156,12 +195,22 @@ async function start(): Promise<void> {
     return;
   }
   const rate = practice.value.speed;
-  follow = backing.ready.value ? backingClock(LEAD_MS, rate) : undefined;
+  const loop = section.value;
+  const from = loop?.start ?? 0;
+  follow = backing.ready.value ? backingClock(LEAD_MS, rate, from) : undefined;
   backingStarted = false;
-  const own = follow ?? pageClock(-LEAD_MS, rate);
+  const own = follow ?? pageClock(from - LEAD_MS, rate);
   clock = own;
-  run.value = createRun(targets.value, { difficulty: difficulty.value, rate }, clock);
+  pass = {
+    targets: loop ? targets.value.filter((tg) => tg.bar >= loop.from && tg.bar <= loop.to) : targets.value,
+    options: { difficulty: difficulty.value, rate },
+    loop,
+  };
+  passes.value = 0;
+  run.value = createRun(pass.targets, pass.options, songClock);
   own.start(performance.now());
+  // from here, not from where the last run stopped (a jump back would count as a loop pass)
+  now.value = own.songTime(performance.now());
   running.value = true;
   frames.resume();
 }
@@ -187,7 +236,7 @@ onBeforeUnmount(stop);
           <TwSelect v-model="trackId" :options="tracks" :label="t('play-along.page.track')" data-testid="play-along-track" />
           <TwSelect v-model="adapterId" :options="inputs" :label="t('play-along.page.input')" data-testid="play-along-input" />
           <TwSegmentedControl v-model="difficulty" :options="difficulties" :label="t('play-along.page.difficulty')" />
-          <PracticeTools v-model="practice" />
+          <PracticeTools v-model="practice" :bars="bars" />
         </fieldset>
         <TwSegmentedControl
           :model-value="shown"
@@ -227,6 +276,7 @@ onBeforeUnmount(stop);
         :to="range.to"
         class="mt-1"
       />
+      <p v-if="passes" class="mt-4 text-sm" data-testid="play-along-passes">{{ t('play-along.practice.passes', passes) }}</p>
       <RunResult v-if="summary" :summary="summary" class="mt-4" />
     </template>
   </section>

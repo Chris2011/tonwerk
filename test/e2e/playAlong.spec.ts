@@ -49,3 +49,21 @@ test('play along on the screen keyboard: the notes fall, a note on time is a hit
   await expect(page.getByTestId('falling-notes')).toBeHidden();
   await expect(page.getByTestId('play-along-speed')).toHaveText('Tempo 50 %');
 });
+
+test('loop a bar: it comes round again, each pass gets its result', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles({ name: 'two-notes.atex', mimeType: '', buffer: Buffer.from(SONG) });
+  await page.getByTestId('library-list').getByRole('listitem').first().getByRole('button', { name: 'Play along' }).click();
+  await page.getByTestId('play-along-input').selectOption('play-keys.screen');
+  await expect(page.getByTestId('play-along-backing')).toHaveAttribute('data-backing', 'ready');
+  await page.getByRole('switch', { name: 'Loop' }).check();
+  await page.getByTestId('play-along-start').click();
+  await expect(page.getByTestId('play-along-passes')).toHaveText(/^1 pass done/, { timeout: 10_000 });
+  await expect(page.getByTestId('play-along-result').getByTestId('result-missed')).toHaveText('2');
+  await expect(page.getByTestId('play-along-stop')).toBeVisible();
+  await page.getByTestId('play-along-stop').click();
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Loop' })).toBeChecked();
+});

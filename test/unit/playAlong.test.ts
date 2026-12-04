@@ -48,6 +48,7 @@ describe('play-along engine', () => {
     expect(timeline.bar(PPQ * 7)).toBe(1);
     expect(timeline.bar(PPQ * 8)).toBe(2);
     expect(timeline.bar(PPQ * 11)).toBe(3);
+    expect([0, 1, 2, 3].map(timeline.barStart)).toEqual([0, PPQ * 4, PPQ * 8, PPQ * 11]);
   });
 
   it('makes targets: single notes, chords from notes that start together, drums by the GM map', () => {
@@ -201,6 +202,16 @@ describe('play-along session', () => {
     expect(run.summary()).toMatchObject({ hits: 1, missed: 1 });
   });
 
+  it('finishes a loop pass early: what is still open counts as missed', () => {
+    const project = withNotes([
+      [0, 60],
+      [PPQ * 2, 62],
+    ]);
+    const run = createRun(targetsOf(project, project.tracks[0]!.id), { difficulty: 'medium' }, pageClock(0));
+    run.input(note(0, 60));
+    expect(run.finish()).toMatchObject({ hits: 1, missed: 1 });
+  });
+
   it('follows the backing: a lead-in held at 0 until it reports, then its reports, smoothed against jitter', () => {
     const clock = backingClock(1500);
     clock.start(1000);
@@ -227,12 +238,30 @@ describe('play-along session', () => {
     expect(clock.songTime(4000)).toBe(500);
   });
 
+  it('starts a loop at its first bar: the lead-in counts to there, held there until the backing reports', () => {
+    const clock = backingClock(1500, 1, 4000);
+    clock.start(0);
+    expect(clock.songTime(500)).toBe(3000);
+    expect(clock.due(1500)).toBe(true);
+    expect(clock.songTime(1700)).toBe(4000);
+    // a report from before the loop (alphaTab's first, from the song's start) is ignored
+    clock.sync(0, 1600);
+    expect(clock.songTime(1700)).toBe(4000);
+    clock.sync(4000, 1700);
+    expect(clock.songTime(1800)).toBe(4100);
+  });
+
+  it('keeps a stored loop a range of bars', () => {
+    expect(checkedPractice({ loop: { on: true, from: 3, to: 1 } }).loop).toEqual({ on: true, from: 3, to: 3 });
+    expect(checkedPractice({ loop: { on: 'yes' as unknown as boolean, from: -1, to: 2.5 } }).loop).toEqual({ on: false, from: 0, to: 0 });
+  });
+
   it('keeps a stored speed in its range and steps', () => {
-    expect(checkedPractice(undefined)).toEqual({ speed: 1 });
-    expect(checkedPractice({ speed: 0.62 })).toEqual({ speed: 0.6 });
-    expect(checkedPractice({ speed: 0.1 })).toEqual({ speed: 0.25 });
-    expect(checkedPractice({ speed: 1.5 })).toEqual({ speed: 1 });
-    expect(checkedPractice({ speed: 'fast' as unknown as number })).toEqual({ speed: 1 });
+    expect(checkedPractice(undefined).speed).toBe(1);
+    expect(checkedPractice({ speed: 0.62 }).speed).toBe(0.6);
+    expect(checkedPractice({ speed: 0.1 }).speed).toBe(0.25);
+    expect(checkedPractice({ speed: 1.5 }).speed).toBe(1);
+    expect(checkedPractice({ speed: 'fast' as unknown as number }).speed).toBe(1);
   });
 
   it('finds each track in the score alphaTab plays', () => {

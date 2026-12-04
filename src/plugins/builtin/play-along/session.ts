@@ -1,6 +1,6 @@
 import { shallowReactive } from 'vue';
 import { createMatcher, HIT_WINDOWS, type MatchOptions, type Outcome } from './engine/match';
-import { summarize } from './engine/score';
+import { summarize, type RunSummary } from './engine/score';
 import type { Target } from './engine/targets';
 import type { PlayedInput } from './adapters';
 
@@ -36,21 +36,25 @@ export type PageClock = ReturnType<typeof pageClock>;
 const SYNC_TOLERANCE_MS = 40;
 
 /**
- * The song clock of a run with a backing (ADR-005): a lead-in of `leadMs` on the page clock, held at 0 until the
+ * The song clock of a run with a backing (ADR-005): a lead-in of `leadMs` on the page clock, held at `from` until the
  * backing reports where it is; from then on song time follows those reports, interpolated with the page clock between
  * them.
  */
-export function backingClock(leadMs: number, rate = 1) {
-  const lead = pageClock(-leadMs, rate);
+export function backingClock(leadMs: number, rate = 1, from = 0) {
+  const lead = pageClock(from - leadMs, rate);
   let anchor: { song: number; page: number } | undefined;
-  const songTime = (pageMs: number) => (anchor ? anchor.song + (pageMs - anchor.page) * rate : Math.min(lead.songTime(pageMs), 0));
+  const songTime = (pageMs: number) => (anchor ? anchor.song + (pageMs - anchor.page) * rate : Math.min(lead.songTime(pageMs), from));
   return {
     songTime,
     start: lead.start,
     /** True once the lead-in is over: time to start the backing. */
-    due: (pageMs: number) => lead.songTime(pageMs) >= 0,
+    due: (pageMs: number) => lead.songTime(pageMs) >= from,
     /** The backing is at song time `songMs` at page time `pageMs`. */
     sync(songMs: number, pageMs: number) {
+      // alphaTab reports the song's start once before it gets to `from`
+      if (songMs < from - SYNC_TOLERANCE_MS) {
+        return;
+      }
       if (!anchor || Math.abs(songTime(pageMs) - songMs) > SYNC_TOLERANCE_MS) {
         anchor = { song: songMs, page: pageMs };
       }
@@ -83,6 +87,11 @@ export function createRun(targets: readonly Target[], options: MatchOptions, clo
       return now > end;
     },
     summary: () => summarize(targets, matcher.outcomes()),
+    /** Ends every target still open (a loop pass is over) and returns the summary. */
+    finish(): RunSummary {
+      matcher.advance(Infinity).forEach(keep);
+      return summarize(targets, matcher.outcomes());
+    },
   };
 }
 export type Run = ReturnType<typeof createRun>;

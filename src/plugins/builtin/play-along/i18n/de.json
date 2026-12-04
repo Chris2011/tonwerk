@@ -50,7 +50,11 @@
     },
     "practice": {
       "speed": "Tempo {percent} %",
-      "speedLabel": "Tempo des Durchgangs"
+      "speedLabel": "Tempo des Durchgangs",
+      "loop": "Schleife",
+      "from": "Schleife ab Takt",
+      "to": "Schleife bis Takt",
+      "passes": "{n} Durchgang geschafft – das Ergebnis des letzten: | {n} Durchgänge geschafft – das Ergebnis des letzten:"
     }
   }
 }

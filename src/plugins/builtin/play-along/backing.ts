@@ -87,14 +87,20 @@ export function useBacking(ctx: PluginContext) {
       applyMutes();
     },
     /**
-     * Starts from the beginning at `speed` (1 = as written); `onPosition` gets the song time (ms) with the page time it
-     * arrived at.
+     * Starts at `speed` (1 = as written) from the beginning, or plays `bars` (zero-based, `to` included) over and over;
+     * `onPosition` gets the song time (ms) with the page time it arrived at.
      */
-    play(speed: number, onPosition: (songMs: number, pageMs: number) => void) {
+    play(speed: number, onPosition: (songMs: number, pageMs: number) => void, bars?: { from: number; to: number }) {
       if (!api) {
         return;
       }
       api.playbackSpeed = speed;
+      const masterBars = score?.masterBars ?? [];
+      const first = bars && masterBars[bars.from];
+      const last = bars && masterBars[Math.min(bars.to, masterBars.length - 1)];
+      api.isLooping = !!(first && last);
+      api.playbackRange = first && last ? { startTick: first.start, endTick: last.start + last.calculateDuration() } : null;
+      api.tickPosition = first?.start ?? 0;
       // alphaTab reports playing time (song time / speed), not song time
       stopListening = api.playerPositionChanged.on((e) => onPosition(e.currentTime * speed, performance.now()));
       api.play();
