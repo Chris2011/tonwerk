@@ -56,7 +56,8 @@
       "to": "Schleife bis Takt",
       "passes": "{n} Durchgang geschafft – das Ergebnis des letzten: | {n} Durchgänge geschafft – das Ergebnis des letzten:",
       "countIn": "Einzähler",
-      "metronome": "Metronom"
+      "metronome": "Metronom",
+      "wait": "Auf jede Note warten"
     }
   }
 }

@@ -4,11 +4,11 @@ import { useI18n } from 'vue-i18n';
 import { TwRange, TwSelect, TwToggle } from '@/shared/ui';
 import { SPEED, type Practice } from './practice';
 
-/** The practice tools of a run: its speed, a loop over bars, count-in and metronome. Kept per song by the view. */
+/** The practice tools of a run: its speed, a loop over bars, count-in, metronome and the wait mode. Kept per song by the view. */
 const { bars, clicks } = defineProps<{
   /** How many bars the song has. */
   bars: number;
-  /** Count-in and metronome come from the backing: off without it. */
+  /** Count-in and metronome come from the backing: off without it (and in the wait mode, which plays none). */
   clicks: boolean;
 }>();
 const practice = defineModel<Practice>({ required: true });
@@ -37,6 +37,10 @@ const metronome = computed({
   get: () => practice.value.metronome,
   set: (on: boolean) => (practice.value = { ...practice.value, metronome: on }),
 });
+const wait = computed({
+  get: () => practice.value.wait,
+  set: (on: boolean) => (practice.value = { ...practice.value, wait: on }),
+});
 const options = computed(() => Array.from({ length: bars }, (_, bar) => ({ value: String(bar), label: String(bar + 1) })));
 </script>
 
@@ -57,6 +61,12 @@ const options = computed(() => Array.from({ length: bars }, (_, bar) => ({ value
     <span class="text-sm">–</span>
     <TwSelect v-model="to" size="sm" :options="options" :label="t('play-along.practice.to')" data-testid="play-along-loop-to" />
   </div>
-  <TwToggle v-model="countIn" :disabled="!clicks" :label="t('play-along.practice.countIn')" data-testid="play-along-count-in" />
-  <TwToggle v-model="metronome" :disabled="!clicks" :label="t('play-along.practice.metronome')" data-testid="play-along-metronome" />
+  <TwToggle v-model="wait" :label="t('play-along.practice.wait')" data-testid="play-along-wait" />
+  <TwToggle v-model="countIn" :disabled="!clicks || wait" :label="t('play-along.practice.countIn')" data-testid="play-along-count-in" />
+  <TwToggle
+    v-model="metronome"
+    :disabled="!clicks || wait"
+    :label="t('play-along.practice.metronome')"
+    data-testid="play-along-metronome"
+  />
 </template>

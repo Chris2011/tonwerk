@@ -16,7 +16,7 @@ import { checkedPractice, DEFAULT_PRACTICE, type Practice } from './practice';
 import PracticeTools from './PracticeTools.vue';
 import RunResult from './RunResult.vue';
 import ScoreSheet from './ScoreSheet.vue';
-import { backingClock, createRun, pageClock, type Run, type SongClock } from './session';
+import { backingClock, createRun, pageClock, type Run, type SongClock, waitingClock } from './session';
 import TrackRoles, { type Role } from './TrackRoles.vue';
 import type { View } from './views';
 
@@ -151,6 +151,9 @@ let pass: { targets: Target[]; options: MatchOptions; loop?: { start: number; en
 let follow: ReturnType<typeof backingClock> | undefined;
 let backingStarted = false;
 const report = (input: PlayedInput) => running.value && run.value?.input(input);
+/** The song clock without the backing from song time `at`: the page clock, or – in the wait mode – one that waits for each note. */
+const ownClock = (at: number) =>
+  practice.value.wait ? waitingClock(at, practice.value.speed, () => run.value?.waitingFor()) : pageClock(at, practice.value.speed);
 
 const frames = useRafFn(
   () => {
@@ -175,7 +178,7 @@ const frames = useRafFn(
     }
     // the backing loops by itself (its time jumps back); the page clock is put back here
     if (!follow && now.value >= loop.end) {
-      const again = pageClock(loop.start, practice.value.speed);
+      const again = ownClock(loop.start);
       again.start(page);
       clock = again;
       now.value = loop.start;
@@ -205,10 +208,12 @@ async function start(): Promise<void> {
   const rate = practice.value.speed;
   const loop = section.value;
   const from = loop?.start ?? 0;
-  const countIn = backing.ready.value && practice.value.countIn ? countInMs(loop?.from ?? 0) : 0;
-  follow = backing.ready.value ? backingClock(Math.max(LEAD_MS, countIn), rate, from, countIn) : undefined;
+  // the wait mode stops the song at every note: the backing could not follow, so it stays silent
+  const withBacking = backing.ready.value && !practice.value.wait;
+  const countIn = withBacking && practice.value.countIn ? countInMs(loop?.from ?? 0) : 0;
+  follow = withBacking ? backingClock(Math.max(LEAD_MS, countIn), rate, from, countIn) : undefined;
   backingStarted = false;
-  const own = follow ?? pageClock(from - LEAD_MS, rate);
+  const own = follow ?? ownClock(from - LEAD_MS);
   clock = own;
   pass = {
     targets: loop ? targets.value.filter((tg) => tg.bar >= loop.from && tg.bar <= loop.to) : targets.value,

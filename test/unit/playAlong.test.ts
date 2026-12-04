@@ -5,7 +5,7 @@ import { laneOf, targetsOf, type Target } from '@/plugins/builtin/play-along/eng
 import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
 import { scoreIndexes } from '@/plugins/builtin/play-along/backing';
 import { checkedPractice } from '@/plugins/builtin/play-along/practice';
-import { backingClock, createRun, pageClock } from '@/plugins/builtin/play-along/session';
+import { backingClock, createRun, pageClock, waitingClock } from '@/plugins/builtin/play-along/session';
 import { createProject, createTrack } from '@/project/schema';
 import { GM_DRUMS, PPQ, type Project } from '@/project/types';
 
@@ -212,6 +212,32 @@ describe('play-along session', () => {
     expect(run.finish()).toMatchObject({ hits: 1, missed: 1 });
   });
 
+  it('waits for each note in the wait mode: the song stands at it until it is played, then goes on from there', () => {
+    const project = withNotes([
+      [0, 60],
+      [PPQ, 62],
+    ]);
+    const targets = targetsOf(project, project.tracks[0]!.id);
+    // the clock asks the run, made right after it
+    const clock = waitingClock(-1000, 0.5, () => run.waitingFor());
+    const run = createRun(targets, { difficulty: 'hard', rate: 0.5 }, clock);
+    clock.start(0);
+    expect(clock.songTime(1000)).toBe(-500);
+    // held at the first note however long it takes; nothing is missed
+    expect(run.tick(9000)).toBe(false);
+    expect(clock.songTime(9000)).toBe(0);
+    run.input(note(9500, 62));
+    expect(run.outcomes.size).toBe(0);
+    run.input(note(9600, 60));
+    expect(run.outcomes.get(0)).toMatchObject({ result: 'hit', offset: 0, perfect: true });
+    // on from 0, not from where the page clock got to; held again at the next note (500 ms of song time later)
+    expect(clock.songTime(10_100)).toBe(250);
+    expect(clock.songTime(20_000)).toBe(500);
+    run.input(note(20_100, 62));
+    expect(clock.songTime(22_100)).toBe(1500);
+    expect(run.summary()).toMatchObject({ hits: 2, missed: 0, wrong: 0 });
+  });
+
   it('follows the backing: a lead-in held at 0 until it reports, then its reports, smoothed against jitter', () => {
     const clock = backingClock(1500);
     clock.start(1000);
@@ -268,7 +294,7 @@ describe('play-along session', () => {
   });
 
   it('keeps a stored speed in its range and steps', () => {
-    expect(checkedPractice(undefined)).toMatchObject({ speed: 1, countIn: false, metronome: false });
+    expect(checkedPractice(undefined)).toMatchObject({ speed: 1, countIn: false, metronome: false, wait: false });
     expect(checkedPractice({ speed: 0.62 }).speed).toBe(0.6);
     expect(checkedPractice({ speed: 0.1 }).speed).toBe(0.25);
     expect(checkedPractice({ speed: 1.5 }).speed).toBe(1);

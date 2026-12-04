@@ -1030,7 +1030,7 @@ songs only; detection fixtures self-made.
 - [x] Adapter `play-keys` (Tastenwerk): MIDI keyboard (exact, chords), screen keyboard; the first adapter end to end
 - [x] Play-along view: falling notes (piano) and the score with a cursor; each track played / heard / muted (backing
   through the SoundFont synth); opened from the library ("Play along")
-- [ ] Practice tools: tempo 25–100 %, loop a section, count-in, metronome, wait mode (the song waits for the right
+- [x] Practice tools: tempo 25–100 %, loop a section, count-in, metronome, wait mode (the song waits for the right
   note); kept per song
 - [ ] Onset detection in `analysis/` (worklet: spectral flux), tested with generated and plucked fixtures
 - [ ] Adapter `play-guitar` (Riffwerk): single notes (pitch + onset, octave tolerated for beginners), chords (chroma
@@ -1133,6 +1133,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-04 – **Practice tools, part 4: wait mode** (P5), the task done: a switch "Wait for each note", kept per
+  song. `waitingClock` is the page clock held at the next target still open (`matcher.waitingFor()`) until it is
+  played – then on from there, not from where the page clock got to; a note played while it waits is a hit with
+  offset 0, nothing is missed. The backing stays silent in the wait mode (alphaTab could not follow a song that
+  stops at every note), so count-in and metronome are off too; a backing that waits along is for later. Works with
+  the loop and the tempo.
 - 2026-12-04 – **Practice tools, part 3: count-in and metronome** (P5): two switches, kept per song; only with the
   backing (alphaTab's `countInVolume` / `metronomeVolume`, as in the tab player), off without it. alphaTab counts in
   one bar at the tempo where it starts and reports nothing meanwhile, so the backing starts that bar earlier

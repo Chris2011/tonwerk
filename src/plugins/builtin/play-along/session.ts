@@ -32,6 +32,34 @@ export function pageClock(from: number, rate = 1) {
 }
 export type PageClock = ReturnType<typeof pageClock>;
 
+/**
+ * The song clock of the wait mode: the page clock from `from` at `rate`, standing still at the time of the next target
+ * still to play (`next`) until it is played – then it goes on from there.
+ */
+export function waitingClock(from: number, rate: number, next: () => number | undefined) {
+  let songAt = from;
+  let pageAt: number | undefined;
+  return {
+    songTime(pageMs: number): number {
+      if (pageAt === undefined) {
+        return songAt;
+      }
+      const at = songAt + (pageMs - pageAt) * rate;
+      const due = next();
+      if (due === undefined || at < due) {
+        return at;
+      }
+      // held: it goes on from the target, not from where the page clock got to meanwhile
+      songAt = Math.max(songAt, due);
+      pageAt = pageMs;
+      return songAt;
+    },
+    start(pageMs: number) {
+      pageAt ??= pageMs;
+    },
+  };
+}
+
 /** A position report this close to where the clock already is changes nothing – so the notes do not jitter. */
 const SYNC_TOLERANCE_MS = 40;
 
@@ -87,6 +115,8 @@ export function createRun(targets: readonly Target[], options: MatchOptions, clo
       return now > end;
     },
     summary: () => summarize(targets, matcher.outcomes()),
+    /** Song time of the next target still to play (the wait mode holds the song there). */
+    waitingFor: () => matcher.waitingFor()?.time,
     /** Ends every target still open (a loop pass is over) and returns the summary. */
     finish(): RunSummary {
       matcher.advance(Infinity).forEach(keep);

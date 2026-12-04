@@ -56,7 +56,8 @@
       "to": "Loop to bar",
       "passes": "{n} pass done – the result of the last one: | {n} passes done – the result of the last one:",
       "countIn": "Count-in",
-      "metronome": "Metronome"
+      "metronome": "Metronome",
+      "wait": "Wait for each note"
     }
   }
 }

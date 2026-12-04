@@ -69,3 +69,31 @@ test('loop a bar: it comes round again, each pass gets its result', async ({ pag
   await expect(page.getByRole('switch', { name: 'Loop' })).toBeChecked();
   await expect(page.getByRole('switch', { name: 'Metronome' })).toBeChecked();
 });
+
+test('wait mode: the song waits at each note until it is played', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles({ name: 'two-notes.atex', mimeType: '', buffer: Buffer.from(SONG) });
+  await page.getByTestId('library-list').getByRole('listitem').first().getByRole('button', { name: 'Play along' }).click();
+  await page.getByTestId('play-along-input').selectOption('play-keys.screen');
+  await page.getByRole('switch', { name: 'Wait for each note' }).check();
+  await expect(page.getByRole('switch', { name: 'Count-in' })).toBeDisabled();
+  await page.getByTestId('play-along-start').click();
+  // well past the lead-in and both notes: still waiting, nothing missed
+  await page.waitForTimeout(3000);
+  await expect(page.getByTestId('play-along-stop')).toBeVisible();
+  const press = (midi: number) =>
+    page.locator(`[data-testid=play-keys-screen] [data-midi="${midi}"]`).evaluate((key) => {
+      key.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      key.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    });
+  await press(60);
+  // the song goes on to D4 (750 ms later) and waits there
+  await page.waitForTimeout(1500);
+  await press(62);
+  const result = page.getByTestId('play-along-result');
+  await expect(result).toBeVisible({ timeout: 10_000 });
+  await expect(result.getByTestId('result-hits')).toHaveText(/^2 /);
+  await expect(result.getByTestId('result-missed')).toHaveText('0');
+});
