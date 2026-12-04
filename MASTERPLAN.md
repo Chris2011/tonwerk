@@ -1133,6 +1133,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-04 – **Practice tools, part 3: count-in and metronome** (P5): two switches, kept per song; only with the
+  backing (alphaTab's `countInVolume` / `metronomeVolume`, as in the tab player), off without it. alphaTab counts in
+  one bar at the tempo where it starts and reports nothing meanwhile, so the backing starts that bar earlier
+  (`backingClock(…, countInMs)`, the lead-in at least that long) and the notes keep falling while it counts. It does
+  report "0" once as it starts: reports before the lead-in is over are ignored. In the browser the clock then waits
+  about 0.5 s at the first note for alphaTab (a hidden pane, so measured coarsely). Not yet: wait mode.
 - 2026-12-04 – **Practice tools, part 2: loop** (P5): a switch and the bars "from – to" (zero-based in `practice.loop`,
   kept per song with the tempo). A looped run starts its lead-in towards the first bar (`backingClock(lead, rate,
   from)`, `timeline.barStart`); the backing loops by itself (alphaTab's `playbackRange` + `isLooping`, from the

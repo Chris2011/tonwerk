@@ -54,7 +54,9 @@
       "loop": "Loop",
       "from": "Loop from bar",
       "to": "Loop to bar",
-      "passes": "{n} pass done – the result of the last one: | {n} passes done – the result of the last one:"
+      "passes": "{n} pass done – the result of the last one: | {n} passes done – the result of the last one:",
+      "countIn": "Count-in",
+      "metronome": "Metronome"
     }
   }
 }

@@ -64,6 +64,8 @@ test('loop a bar: it comes round again, each pass gets its result', async ({ pag
   await expect(page.getByTestId('play-along-result').getByTestId('result-missed')).toHaveText('2');
   await expect(page.getByTestId('play-along-stop')).toBeVisible();
   await page.getByTestId('play-along-stop').click();
+  await page.getByRole('switch', { name: 'Metronome' }).check();
   await page.reload();
   await expect(page.getByRole('switch', { name: 'Loop' })).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Metronome' })).toBeChecked();
 });

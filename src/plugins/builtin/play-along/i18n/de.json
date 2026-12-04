@@ -54,7 +54,9 @@
       "loop": "Schleife",
       "from": "Schleife ab Takt",
       "to": "Schleife bis Takt",
-      "passes": "{n} Durchgang geschafft – das Ergebnis des letzten: | {n} Durchgänge geschafft – das Ergebnis des letzten:"
+      "passes": "{n} Durchgang geschafft – das Ergebnis des letzten: | {n} Durchgänge geschafft – das Ergebnis des letzten:",
+      "countIn": "Einzähler",
+      "metronome": "Metronom"
     }
   }
 }

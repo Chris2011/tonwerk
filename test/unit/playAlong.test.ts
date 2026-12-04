@@ -251,13 +251,24 @@ describe('play-along session', () => {
     expect(clock.songTime(1800)).toBe(4100);
   });
 
+  it('starts the backing a count-in earlier: the notes keep falling while it counts', () => {
+    const clock = backingClock(2000, 1, 0, 2000);
+    clock.start(0);
+    expect(clock.due(0)).toBe(true);
+    // alphaTab says "0" once as it starts counting in: too early, ignored
+    clock.sync(0, 10);
+    expect(clock.songTime(1000)).toBe(-1000);
+    clock.sync(0, 2010);
+    expect(clock.songTime(2110)).toBe(100);
+  });
+
   it('keeps a stored loop a range of bars', () => {
     expect(checkedPractice({ loop: { on: true, from: 3, to: 1 } }).loop).toEqual({ on: true, from: 3, to: 3 });
     expect(checkedPractice({ loop: { on: 'yes' as unknown as boolean, from: -1, to: 2.5 } }).loop).toEqual({ on: false, from: 0, to: 0 });
   });
 
   it('keeps a stored speed in its range and steps', () => {
-    expect(checkedPractice(undefined).speed).toBe(1);
+    expect(checkedPractice(undefined)).toMatchObject({ speed: 1, countIn: false, metronome: false });
     expect(checkedPractice({ speed: 0.62 }).speed).toBe(0.6);
     expect(checkedPractice({ speed: 0.1 }).speed).toBe(0.25);
     expect(checkedPractice({ speed: 1.5 }).speed).toBe(1);

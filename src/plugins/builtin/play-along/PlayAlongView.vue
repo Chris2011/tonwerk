@@ -106,6 +106,14 @@ const difficulties = computed(() => (['easy', 'medium', 'hard'] as const).map((d
 // shortcut: read for the song the view opened with; fine while a new song always means a new view (from the library)
 const practice = persisted<Practice>(ctx.storage, `practice:${String(route.params.id)}`, DEFAULT_PRACTICE, checkedPractice);
 const bars = computed(() => (targets.value.at(-1)?.bar ?? 0) + 1);
+/** alphaTab counts in one bar at the tempo of the bar it starts in: as long as that bar (song time). */
+function countInMs(bar: number): number {
+  if (!project.value) {
+    return 0;
+  }
+  const timeline = timelineOf(project.value);
+  return timeline.ms(timeline.barStart(bar + 1)) - timeline.ms(timeline.barStart(bar));
+}
 /** The looped bars in song time, or undefined without a loop. */
 const section = computed(() => {
   const { on, from, to } = practice.value.loop;
@@ -149,7 +157,7 @@ const frames = useRafFn(
     const page = performance.now();
     if (follow && !backingStarted && follow.due(page)) {
       backingStarted = true;
-      backing.play(practice.value.speed, follow.sync, section.value);
+      backing.play(follow.sync, { ...practice.value, bars: section.value });
     }
     const before = now.value;
     now.value = clock.songTime(page);
@@ -197,7 +205,8 @@ async function start(): Promise<void> {
   const rate = practice.value.speed;
   const loop = section.value;
   const from = loop?.start ?? 0;
-  follow = backing.ready.value ? backingClock(LEAD_MS, rate, from) : undefined;
+  const countIn = backing.ready.value && practice.value.countIn ? countInMs(loop?.from ?? 0) : 0;
+  follow = backing.ready.value ? backingClock(Math.max(LEAD_MS, countIn), rate, from, countIn) : undefined;
   backingStarted = false;
   const own = follow ?? pageClock(from - LEAD_MS, rate);
   clock = own;
@@ -236,7 +245,7 @@ onBeforeUnmount(stop);
           <TwSelect v-model="trackId" :options="tracks" :label="t('play-along.page.track')" data-testid="play-along-track" />
           <TwSelect v-model="adapterId" :options="inputs" :label="t('play-along.page.input')" data-testid="play-along-input" />
           <TwSegmentedControl v-model="difficulty" :options="difficulties" :label="t('play-along.page.difficulty')" />
-          <PracticeTools v-model="practice" :bars="bars" />
+          <PracticeTools v-model="practice" :bars="bars" :clicks="backing.ready.value" />
         </fieldset>
         <TwSegmentedControl
           :model-value="shown"

@@ -88,13 +88,19 @@ export function useBacking(ctx: PluginContext) {
     },
     /**
      * Starts at `speed` (1 = as written) from the beginning, or plays `bars` (zero-based, `to` included) over and over;
-     * `onPosition` gets the song time (ms) with the page time it arrived at.
+     * with a bar of count-in clicks first and the metronome if asked. `onPosition` gets the song time (ms) with the
+     * page time it arrived at.
      */
-    play(speed: number, onPosition: (songMs: number, pageMs: number) => void, bars?: { from: number; to: number }) {
+    play(
+      onPosition: (songMs: number, pageMs: number) => void,
+      { speed, bars, countIn, metronome }: { speed: number; bars?: { from: number; to: number }; countIn: boolean; metronome: boolean },
+    ) {
       if (!api) {
         return;
       }
       api.playbackSpeed = speed;
+      api.countInVolume = countIn ? 1 : 0;
+      api.metronomeVolume = metronome ? 1 : 0;
       const masterBars = score?.masterBars ?? [];
       const first = bars && masterBars[bars.from];
       const last = bars && masterBars[Math.min(bars.to, masterBars.length - 1)];

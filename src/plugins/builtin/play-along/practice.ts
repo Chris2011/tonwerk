@@ -6,8 +6,12 @@ export interface Practice {
   speed: number;
   /** Bars played over and over (zero-based, `to` included) while `on`. */
   loop: { on: boolean; from: number; to: number };
+  /** A bar of clicks before the backing starts. */
+  countIn: boolean;
+  /** Clicks on every beat while the backing plays. */
+  metronome: boolean;
 }
-export const DEFAULT_PRACTICE: Practice = { speed: 1, loop: { on: false, from: 0, to: 0 } };
+export const DEFAULT_PRACTICE: Practice = { speed: 1, loop: { on: false, from: 0, to: 0 }, countIn: false, metronome: false };
 
 const bar = (value: unknown) => (Number.isInteger(value) && (value as number) >= 0 ? (value as number) : 0);
 
@@ -19,5 +23,7 @@ export function checkedPractice(stored: Partial<Practice> | undefined): Practice
   return {
     speed: Number.isFinite(speed) ? Math.min(SPEED.max, Math.max(SPEED.min, snapped)) : DEFAULT_PRACTICE.speed,
     loop: { on: stored?.loop?.on === true, from, to: Math.max(from, bar(stored?.loop?.to)) },
+    countIn: stored?.countIn === true,
+    metronome: stored?.metronome === true,
   };
 }

@@ -4,8 +4,13 @@ import { useI18n } from 'vue-i18n';
 import { TwRange, TwSelect, TwToggle } from '@/shared/ui';
 import { SPEED, type Practice } from './practice';
 
-/** The practice tools of a run: its speed and a loop over bars. Kept per song by the view. */
-const { bars } = defineProps<{ /** How many bars the song has. */ bars: number }>();
+/** The practice tools of a run: its speed, a loop over bars, count-in and metronome. Kept per song by the view. */
+const { bars, clicks } = defineProps<{
+  /** How many bars the song has. */
+  bars: number;
+  /** Count-in and metronome come from the backing: off without it. */
+  clicks: boolean;
+}>();
 const practice = defineModel<Practice>({ required: true });
 const { t } = useI18n();
 const percent = computed({
@@ -23,6 +28,14 @@ const from = computed({
 const to = computed({
   get: () => String(loop.value.to),
   set: (bar: string) => setLoop({ to: Number(bar), from: Math.min(Number(bar), loop.value.from) }),
+});
+const countIn = computed({
+  get: () => practice.value.countIn,
+  set: (on: boolean) => (practice.value = { ...practice.value, countIn: on }),
+});
+const metronome = computed({
+  get: () => practice.value.metronome,
+  set: (on: boolean) => (practice.value = { ...practice.value, metronome: on }),
 });
 const options = computed(() => Array.from({ length: bars }, (_, bar) => ({ value: String(bar), label: String(bar + 1) })));
 </script>
@@ -44,4 +57,6 @@ const options = computed(() => Array.from({ length: bars }, (_, bar) => ({ value
     <span class="text-sm">–</span>
     <TwSelect v-model="to" size="sm" :options="options" :label="t('play-along.practice.to')" data-testid="play-along-loop-to" />
   </div>
+  <TwToggle v-model="countIn" :disabled="!clicks" :label="t('play-along.practice.countIn')" data-testid="play-along-count-in" />
+  <TwToggle v-model="metronome" :disabled="!clicks" :label="t('play-along.practice.metronome')" data-testid="play-along-metronome" />
 </template>

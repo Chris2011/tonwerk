@@ -38,9 +38,9 @@ const SYNC_TOLERANCE_MS = 40;
 /**
  * The song clock of a run with a backing (ADR-005): a lead-in of `leadMs` on the page clock, held at `from` until the
  * backing reports where it is; from then on song time follows those reports, interpolated with the page clock between
- * them.
+ * them. A count-in of `countInMs` (song time) starts the backing that much earlier – it says nothing while it counts.
  */
-export function backingClock(leadMs: number, rate = 1, from = 0) {
+export function backingClock(leadMs: number, rate = 1, from = 0, countInMs = 0) {
   const lead = pageClock(from - leadMs, rate);
   let anchor: { song: number; page: number } | undefined;
   const songTime = (pageMs: number) => (anchor ? anchor.song + (pageMs - anchor.page) * rate : Math.min(lead.songTime(pageMs), from));
@@ -48,11 +48,11 @@ export function backingClock(leadMs: number, rate = 1, from = 0) {
     songTime,
     start: lead.start,
     /** True once the lead-in is over: time to start the backing. */
-    due: (pageMs: number) => lead.songTime(pageMs) >= from,
+    due: (pageMs: number) => lead.songTime(pageMs) >= from - countInMs,
     /** The backing is at song time `songMs` at page time `pageMs`. */
     sync(songMs: number, pageMs: number) {
-      // alphaTab reports the song's start once before it gets to `from`
-      if (songMs < from - SYNC_TOLERANCE_MS) {
+      // alphaTab reports the song's start once as it starts – before `from`, and before a count-in is over
+      if (songMs < from - SYNC_TOLERANCE_MS || lead.songTime(pageMs) < from - SYNC_TOLERANCE_MS) {
         return;
       }
       if (!anchor || Math.abs(songTime(pageMs) - songMs) > SYNC_TOLERANCE_MS) {
