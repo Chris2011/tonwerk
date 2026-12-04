@@ -47,6 +47,10 @@
       "heard": "Hören",
       "muted": "Stumm",
       "of": "{track} in der Begleitung"
+    },
+    "practice": {
+      "speed": "Tempo {percent} %",
+      "speedLabel": "Tempo des Durchgangs"
     }
   }
 }

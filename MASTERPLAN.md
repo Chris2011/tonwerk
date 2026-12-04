@@ -1133,6 +1133,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-03 – **Practice tools, part 1: tempo** (P5): `play-along` runs at 25–100 % (steps of 5 %), set under the
+  difficulty and kept per song (`practice:<song id>` in the plugin's storage, `checkedPractice` cleans a stored value).
+  The song clock (lead-in too) and the hit windows run at that rate; the backing gets alphaTab's `playbackSpeed`.
+  Checked in alphaTab's source and the browser: `playerPositionChanged.currentTime` is playing time (song time /
+  speed), so the backing reports `currentTime * speed`; at 50 % and 25 % the notes follow the backing without jumps.
+  Next: loop a section, count-in, metronome, wait mode.
 - 2026-12-03 – **Play-along view, part 3: score with cursor** (P5) – the view task is done. `ScoreSheet` is the box
   alphaTab renders into (the played track only, `renderTracks` when it changes; cursor on, `scrollElement` the box,
   same height as the falling notes so switching moves nothing). View switch falling notes / score, kept in the plugin's

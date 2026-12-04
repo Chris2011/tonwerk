@@ -47,6 +47,10 @@
       "heard": "Heard",
       "muted": "Muted",
       "of": "{track} in the backing"
+    },
+    "practice": {
+      "speed": "Tempo {percent} %",
+      "speedLabel": "Tempo of the run"
     }
   }
 }

@@ -4,6 +4,7 @@ import { summarize } from '@/plugins/builtin/play-along/engine/score';
 import { laneOf, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
 import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
 import { scoreIndexes } from '@/plugins/builtin/play-along/backing';
+import { checkedPractice } from '@/plugins/builtin/play-along/practice';
 import { backingClock, createRun, pageClock } from '@/plugins/builtin/play-along/session';
 import { createProject, createTrack } from '@/project/schema';
 import { GM_DRUMS, PPQ, type Project } from '@/project/types';
@@ -215,6 +216,23 @@ describe('play-along session', () => {
     expect(clock.songTime(3000)).toBe(200);
     clock.sync(300, 3000);
     expect(clock.songTime(3100)).toBe(400);
+  });
+
+  it('runs slower at a lower speed: the lead-in and the time between reports stretch', () => {
+    const clock = backingClock(1500, 0.5);
+    clock.start(0);
+    expect(clock.due(2900)).toBe(false);
+    expect(clock.due(3000)).toBe(true);
+    clock.sync(0, 3000);
+    expect(clock.songTime(4000)).toBe(500);
+  });
+
+  it('keeps a stored speed in its range and steps', () => {
+    expect(checkedPractice(undefined)).toEqual({ speed: 1 });
+    expect(checkedPractice({ speed: 0.62 })).toEqual({ speed: 0.6 });
+    expect(checkedPractice({ speed: 0.1 })).toEqual({ speed: 0.25 });
+    expect(checkedPractice({ speed: 1.5 })).toEqual({ speed: 1 });
+    expect(checkedPractice({ speed: 'fast' as unknown as number })).toEqual({ speed: 1 });
   });
 
   it('finds each track in the score alphaTab plays', () => {

@@ -86,13 +86,17 @@ export function useBacking(ctx: PluginContext) {
       muted = tracks;
       applyMutes();
     },
-    /** Starts from the beginning; `onPosition` gets the song time (ms) with the page time it arrived at. */
-    play(onPosition: (songMs: number, pageMs: number) => void) {
+    /**
+     * Starts from the beginning at `speed` (1 = as written); `onPosition` gets the song time (ms) with the page time it
+     * arrived at.
+     */
+    play(speed: number, onPosition: (songMs: number, pageMs: number) => void) {
       if (!api) {
         return;
       }
-      // shortcut: assumes alphaTab reports song time as written; check once the tempo can be changed
-      stopListening = api.playerPositionChanged.on((e) => onPosition(e.currentTime, performance.now()));
+      api.playbackSpeed = speed;
+      // alphaTab reports playing time (song time / speed), not song time
+      stopListening = api.playerPositionChanged.on((e) => onPosition(e.currentTime * speed, performance.now()));
       api.play();
     },
     stop() {

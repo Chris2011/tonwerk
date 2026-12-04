@@ -3,7 +3,7 @@ import { useRafFn } from '@vueuse/core';
 import { computed, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch, type ShallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { AppError, type PluginContext, type Project } from '@/plugin-api';
+import { AppError, persisted, type PluginContext, type Project } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwSelect } from '@/shared/ui';
 import type { AdapterSession, createAdapters, PlayedInput } from './adapters';
 import { useBacking } from './backing';
@@ -11,6 +11,8 @@ import type { Difficulty } from './engine/match';
 import type { RunSummary } from './engine/score';
 import { laneOf, targetsOf } from './engine/targets';
 import FallingNotes from './FallingNotes.vue';
+import { checkedPractice, DEFAULT_PRACTICE, type Practice } from './practice';
+import PracticeTools from './PracticeTools.vue';
 import RunResult from './RunResult.vue';
 import ScoreSheet from './ScoreSheet.vue';
 import { backingClock, createRun, pageClock, type Run, type SongClock } from './session';
@@ -100,6 +102,8 @@ const adapter = computed(() => adapters.list.find((a) => a.id === adapterId.valu
 
 const difficulty = shallowRef<Difficulty>('medium');
 const difficulties = computed(() => (['easy', 'medium', 'hard'] as const).map((d) => ({ value: d, label: t(`play-along.page.${d}`) })));
+// shortcut: read for the song the view opened with; fine while a new song always means a new view (from the library)
+const practice = persisted<Practice>(ctx.storage, `practice:${String(route.params.id)}`, DEFAULT_PRACTICE, checkedPractice);
 
 /** The keys shown: the track's range, whole octaves, at least two. */
 const range = computed(() => {
@@ -127,7 +131,7 @@ const frames = useRafFn(
     const page = performance.now();
     if (follow && !backingStarted && follow.due(page)) {
       backingStarted = true;
-      backing.play(follow.sync);
+      backing.play(practice.value.speed, follow.sync);
     }
     now.value = clock.songTime(page);
     if (running.value && run.value?.tick(page)) {
@@ -151,11 +155,12 @@ async function start(): Promise<void> {
     });
     return;
   }
-  follow = backing.ready.value ? backingClock(LEAD_MS) : undefined;
+  const rate = practice.value.speed;
+  follow = backing.ready.value ? backingClock(LEAD_MS, rate) : undefined;
   backingStarted = false;
-  const own = follow ?? pageClock(-LEAD_MS);
+  const own = follow ?? pageClock(-LEAD_MS, rate);
   clock = own;
-  run.value = createRun(targets.value, { difficulty: difficulty.value }, clock);
+  run.value = createRun(targets.value, { difficulty: difficulty.value, rate }, clock);
   own.start(performance.now());
   running.value = true;
   frames.resume();
@@ -182,6 +187,7 @@ onBeforeUnmount(stop);
           <TwSelect v-model="trackId" :options="tracks" :label="t('play-along.page.track')" data-testid="play-along-track" />
           <TwSelect v-model="adapterId" :options="inputs" :label="t('play-along.page.input')" data-testid="play-along-input" />
           <TwSegmentedControl v-model="difficulty" :options="difficulties" :label="t('play-along.page.difficulty')" />
+          <PracticeTools v-model="practice" />
         </fieldset>
         <TwSegmentedControl
           :model-value="shown"
