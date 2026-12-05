@@ -31,6 +31,14 @@ test('play along on the guitar by microphone: the song waits for each A, the plu
   await page.getByTestId('library-list').getByRole('listitem').first().getByRole('button', { name: 'Play along' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Open A');
   await expect(page.getByTestId('play-along-input')).toHaveValue('play-guitar.microphone');
+  // the note highway: one lane per string, the open A string's fret on each note
+  await expect(page.getByTestId('play-along-view-falling')).toHaveText('Note highway');
+  const notes = page.getByTestId('note-highway').getByTestId('highway-note');
+  await expect(notes).toHaveCount(3);
+  for (const note of await notes.all()) {
+    await expect(note).toHaveText('0');
+    await expect(note).toHaveAttribute('data-string', '1');
+  }
   // the wait mode: whenever the file's plucks come, the song waits for them
   await page.getByRole('switch', { name: 'Wait for each note' }).check();
   await page.getByTestId('play-along-start').click();

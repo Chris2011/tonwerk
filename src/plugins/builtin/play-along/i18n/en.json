@@ -18,6 +18,7 @@
       "start": "Start",
       "stop": "Stop",
       "falling": "Falling notes: they reach the line at the bottom when it is time to play them",
+      "highway": "The note highway: one lane per string, the notes come down it with their fret and reach the line when it is time to play them",
       "backing": {
         "loading": "The backing is loading …",
         "off": "Without backing: the other tracks cannot be played here.",
@@ -26,7 +27,8 @@
       "view": "View",
       "views": {
         "falling": "Falling notes",
-        "score": "Score"
+        "score": "Score",
+        "highway": "Note highway"
       },
       "score": "The score of the track you play, with a cursor"
     },
@@ -63,6 +65,10 @@
       "waitMode": {
         "title": "Wait mode",
         "text": "The song stops at each note and waits until you play it right – no hurry, nothing missed. Good for learning a part note by note."
+      },
+      "highway": {
+        "title": "Note highway",
+        "text": "A road with one lane per string. The notes come down it towards you with the fret to press written on them, and reach the line at the bottom when it is time to play."
       }
     }
   }

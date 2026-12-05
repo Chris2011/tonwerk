@@ -1133,6 +1133,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-05 – **Adapter `play-guitar`, part 2: note highway** (P5): `NoteHighway.vue` in play-along – one lane per
+  string (lowest left, names at the hit line), a DOM road tilted back with CSS perspective (`rotateX(50deg)`, three
+  times the box long), the notes standing up on it (counter-rotated, `preserve-3d`) with their fret, sustain tails,
+  coloured by outcome; three.js not needed for this. Targets of tab tracks keep `frets` (string, fret as written);
+  other tracks are placed by `placeOnStrings` (highest pitch onto the highest free string it fits: open position;
+  shortcut: no hand position across notes). Tuning from the tab track, else the lane's standard (guitar-6, bass-4).
+  The notes view shows the highway for guitar and bass lanes ("Note highway"), falling notes otherwise – no new view
+  value. Glossary: note highway. Checked at 1280 px and 375 px. Seen: the piano E2E test that times a key press by
+  rAF can fail under parallel load (passes alone 9/9). Not yet: "tab scrolls from right to left".
 - 2026-12-05 – **Adapter `play-guitar`, part 1: detection** (P5): a plugin (Riffwerk) with the adapter "Guitar
   (microphone)" for guitar lanes. `createGuitarListener` makes every onset one event at its time: the first two pitch
   windows after it decide – a clear pitch (clarity ≥ 0.95) in the guitar's range is a note; else the first chroma

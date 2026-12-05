@@ -12,6 +12,7 @@ import type { RunSummary } from './engine/score';
 import { laneOf, targetsOf, type Target } from './engine/targets';
 import { timelineOf } from './engine/timeline';
 import FallingNotes from './FallingNotes.vue';
+import NoteHighway from './NoteHighway.vue';
 import { checkedPractice, DEFAULT_PRACTICE, type Practice } from './practice';
 import PracticeTools from './PracticeTools.vue';
 import RunResult from './RunResult.vue';
@@ -34,6 +35,7 @@ const { ctx, adapters, view } = defineProps<{
 const { t } = useI18n();
 const route = useRoute();
 const library = ctx.services.get('library');
+const theory = ctx.services.get('theory');
 
 const song = computed(() => library.songs().find((s) => s.id === route.params.id));
 const project = shallowRef<Project>();
@@ -80,11 +82,11 @@ watch(tracks, (all) => (trackId.value = all[0]?.value ?? ''), { immediate: true 
 /** What every other track does in the backing; the played one is always muted. */
 const roles = shallowRef<Record<string, Role>>({});
 watch(trackId, (id) => backing.show(id));
-/** The score needs the backing: without it only the falling notes. */
+/** The score needs the backing: without it only the notes – falling ones, or the highway for strings. */
 const views = computed(() =>
   (backing.ready.value ? (['falling', 'score'] as const) : (['falling'] as const)).map((v) => ({
     value: v,
-    label: t(`play-along.page.views.${v}`),
+    label: t(`play-along.page.views.${v === 'falling' && strings.value ? 'highway' : v}`),
   })),
 );
 const shown = computed<View>(() => (backing.ready.value ? view.value : 'falling'));
@@ -92,6 +94,15 @@ watch([roles, trackId], () =>
   backing.mute(new Set([trackId.value, ...Object.keys(roles.value).filter((id) => roles.value[id] === 'muted')])),
 );
 const lane = computed(() => tracks.value.find((tr) => tr.value === trackId.value)?.lane ?? '');
+/** Stringed lanes get the note highway: the strings of the tab track, else the standard tuning of the lane. */
+const strings = computed(() => {
+  if (lane.value !== 'guitar' && lane.value !== 'bass') {
+    return undefined;
+  }
+  const track = project.value?.tracks.find((tr) => tr.id === trackId.value);
+  const tuning = track?.kind === 'tab' ? track.tuning : (theory.tuningsOf(lane.value === 'bass' ? 'bass-4' : 'guitar-6')[0]?.strings ?? []);
+  return { tuning, names: tuning.map((midi) => theory.noteName(midi).replace(/-?\d+$/, '')) };
+});
 const targets = computed(() => (project.value && trackId.value ? targetsOf(project.value, trackId.value) : []));
 
 const inputs = computed(() => adapters.forLane(lane.value).map((a) => ({ value: a.id, label: t(a.title) })));
@@ -273,7 +284,17 @@ onBeforeUnmount(stop);
       <p class="mb-2 text-sm opacity-70" :class="NOTE_LOOKS[backingNote]" :data-backing="backingNote" data-testid="play-along-backing">
         {{ t(`play-along.page.backing.${backingNote}`) }}
       </p>
+      <NoteHighway
+        v-if="strings"
+        v-show="shown === 'falling'"
+        :targets="targets"
+        :outcomes="run?.outcomes ?? new Map()"
+        :now="now"
+        :tuning="strings.tuning"
+        :names="strings.names"
+      />
       <FallingNotes
+        v-else
         v-show="shown === 'falling'"
         :targets="targets"
         :outcomes="run?.outcomes ?? new Map()"

@@ -39,6 +39,7 @@ export const playAlongPlugin: Plugin = {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     ctx.glossary.registerTerm({ id: 'wait-mode', title: 'play-along.terms.waitMode.title', text: 'play-along.terms.waitMode.text' });
+    ctx.glossary.registerTerm({ id: 'note-highway', title: 'play-along.terms.highway.title', text: 'play-along.terms.highway.text' });
     const adapters = createAdapters();
     const view = persisted<View>(ctx.storage, 'view', 'falling', (v) => (VIEWS.includes(v) ? v : 'falling'));
     const service: PlayAlongService = { registerAdapter: adapters.register, adapters: () => adapters.list };

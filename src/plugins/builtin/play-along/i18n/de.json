@@ -18,6 +18,7 @@
       "start": "Start",
       "stop": "Stopp",
       "falling": "Fallende Noten: Sie erreichen die Linie unten, wenn sie dran sind",
+      "highway": "Die Notenautobahn: eine Spur pro Saite, die Noten kommen mit ihrem Bund darauf herunter und erreichen die Linie, wenn sie dran sind",
       "backing": {
         "loading": "Die Begleitung lädt …",
         "off": "Ohne Begleitung: Die anderen Spuren lassen sich hier nicht abspielen.",
@@ -26,7 +27,8 @@
       "view": "Ansicht",
       "views": {
         "falling": "Fallende Noten",
-        "score": "Notenbild"
+        "score": "Notenbild",
+        "highway": "Notenautobahn"
       },
       "score": "Die Noten deiner Spur, mit Cursor"
     },
@@ -63,6 +65,10 @@
       "waitMode": {
         "title": "Warte-Modus",
         "text": "Der Song bleibt an jeder Note stehen und wartet, bis du sie richtig spielst – ohne Eile, nichts wird verpasst. Gut, um eine Stimme Note für Note zu lernen."
+      },
+      "highway": {
+        "title": "Notenautobahn",
+        "text": "Eine Straße mit einer Spur pro Saite. Die Noten kommen darauf auf dich zu, der zu greifende Bund steht drauf, und sie erreichen die Linie unten, wenn sie dran sind."
       }
     }
   }

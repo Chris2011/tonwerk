@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { judgeRun, type MatchOptions, type Played } from '@/plugins/builtin/play-along/engine/match';
 import { summarize } from '@/plugins/builtin/play-along/engine/score';
-import { laneOf, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
+import { laneOf, placeOnStrings, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
 import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
 import { scoreIndexes } from '@/plugins/builtin/play-along/backing';
 import { checkedPractice } from '@/plugins/builtin/play-along/practice';
@@ -97,6 +97,24 @@ describe('play-along engine', () => {
     }
     project.tracks = [tab];
     expect(targetsOf(project, tab.id).map((t) => (t.kind === 'note' ? `${t.time}:${t.pitch}` : ''))).toEqual(['0:45', '1250:66']);
+    // where the tab plays them, for the note highway (the fret as written, above the capo)
+    expect(targetsOf(project, tab.id).map((t) => t.frets)).toEqual([[{ string: 0, fret: 3 }], [{ string: 5, fret: 0 }]]);
+  });
+
+  it('places notes without a tab on strings as a beginner plays them: low frets, one note per string', () => {
+    const guitar = [40, 45, 50, 55, 59, 64];
+    expect(placeOnStrings([52], guitar)).toEqual([{ string: 2, fret: 2 }]);
+    expect(placeOnStrings([69], guitar)).toEqual([{ string: 5, fret: 5 }]);
+    // open E minor, highest first onto the highest string
+    expect(placeOnStrings([40, 47, 52, 55, 59, 64], guitar)).toEqual(
+      [5, 4, 3, 2, 1, 0].map((string) => ({ string, fret: [0, 2, 2, 0, 0, 0][string] })),
+    );
+    // two notes the same string would take: the lower moves down a string; below the lowest string nothing
+    expect(placeOnStrings([64, 65], guitar)).toEqual([
+      { string: 5, fret: 1 },
+      { string: 4, fret: 5 },
+    ]);
+    expect(placeOnStrings([30], guitar)).toEqual([]);
   });
 
   it('judges hits with their offset, wrong notes, misses and extras in the hit window', () => {

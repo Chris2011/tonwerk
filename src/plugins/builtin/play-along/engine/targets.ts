@@ -30,6 +30,12 @@ const GM_DRUM: Record<number, Drum> = {
 };
 export const drumOf = (note: number): Drum | undefined => GM_DRUM[note];
 
+/** Where a note is played on a stringed instrument: zero-based string (lowest first, as in the model) and fret. */
+export interface Fret {
+  string: number;
+  fret: number;
+}
+
 /** What the player has to play, in song time. */
 export type Target = {
   /** Its place in the list, 0 … n-1. */
@@ -40,6 +46,8 @@ export type Target = {
   bar: number;
   /** The section it lies in (intro, verse …), if the song has sections. */
   section?: string;
+  /** Where its notes are played, as written in a tab track; other tracks leave it to the view (`placeOnStrings`). */
+  frets?: Fret[];
 } & ({ kind: 'note'; pitch: number } | { kind: 'chord'; pitches: number[] } | { kind: 'hit'; drum: Drum });
 
 /** What a track is played with: its instrument family (`guitar`, `piano` …), `drums`, or undefined (nothing to play). */
@@ -54,8 +62,13 @@ export function laneOf(track: Track): string | undefined {
   return undefined;
 }
 
-/** Notes of a track on the tick line: `pitch` is the MIDI note (or the drum note). Ties and dead notes are left out. */
-function notesOf(track: Track, ppq: number): { tick: number; duration: number; pitch: number }[] {
+type TrackNote = { tick: number; duration: number; pitch: number; place?: Fret };
+
+/**
+ * Notes of a track on the tick line: `pitch` is the MIDI note (or the drum note), `place` where a tab plays it. Ties and
+ * dead notes are left out.
+ */
+function notesOf(track: Track, ppq: number): TrackNote[] {
   if (track.kind === 'instrument') {
     return track.clips.flatMap((clip) =>
       clip.notes.map((n) => ({ tick: clip.startTick + n.tick, duration: n.durationTicks, pitch: n.pitch })),
@@ -64,7 +77,7 @@ function notesOf(track: Track, ppq: number): { tick: number; duration: number; p
   if (track.kind !== 'tab') {
     return [];
   }
-  const notes: { tick: number; duration: number; pitch: number }[] = [];
+  const notes: TrackNote[] = [];
   let tick = 0;
   for (const measure of track.measures) {
     for (const beat of measure.beats) {
@@ -73,7 +86,12 @@ function notesOf(track: Track, ppq: number): { tick: number; duration: number; p
         for (const note of beat.notes) {
           const skipped = note.techniques?.some((t) => t.type === 'tie' || t.type === 'dead');
           if (!skipped) {
-            notes.push({ tick, duration: length, pitch: track.tuning[note.string]! + track.capo + note.fret });
+            notes.push({
+              tick,
+              duration: length,
+              pitch: track.tuning[note.string]! + track.capo + note.fret,
+              place: { string: note.string, fret: note.fret },
+            });
           }
         }
       }
@@ -94,7 +112,7 @@ export function targetsOf(project: Project, trackId: string): Target[] {
   }
   const timeline = timelineOf(project);
   const drums = laneOf(track) === 'drums';
-  const byTick = new Map<number, { duration: number; pitch: number }[]>();
+  const byTick = new Map<number, TrackNote[]>();
   for (const note of notesOf(track, project.ppq)) {
     byTick.set(note.tick, [...(byTick.get(note.tick) ?? []), note]);
   }
@@ -105,7 +123,14 @@ export function targetsOf(project: Project, trackId: string): Target[] {
     const notes = byTick.get(tick)!;
     const time = timeline.ms(tick);
     const longest = Math.max(...notes.map((n) => n.duration));
-    const base = { time, duration: timeline.ms(tick + longest) - time, bar: timeline.bar(tick), section: sectionAt(tick) };
+    const places = notes.flatMap((n) => n.place ?? []);
+    const base = {
+      time,
+      duration: timeline.ms(tick + longest) - time,
+      bar: timeline.bar(tick),
+      section: sectionAt(tick),
+      ...(places.length ? { frets: places } : {}),
+    };
     if (drums) {
       const hits = [...new Set(notes.flatMap((n) => drumOf(n.pitch) ?? []))];
       targets.push(...hits.map((drum) => ({ ...base, kind: 'hit' as const, drum })));
@@ -115,4 +140,24 @@ export function targetsOf(project: Project, trackId: string): Target[] {
     }
   }
   return targets.map((target, id) => ({ ...target, id }) as Target);
+}
+
+/**
+ * Where a stringed instrument plays these pitches when nothing says so (a MIDI track): the highest pitch on the highest
+ * free string it fits on, and so on down – low frets, open strings, as a beginner plays. A pitch that fits no free
+ * string is left out.
+ * shortcut: string by string, no hand position across notes; a real fingering would keep the hand where it is
+ */
+export function placeOnStrings(pitches: readonly number[], tuning: readonly number[], frets = 19): Fret[] {
+  const free = new Set(tuning.keys());
+  return [...pitches]
+    .sort((a, b) => b - a)
+    .flatMap((pitch) => {
+      const string = [...free].reverse().find((s) => pitch - tuning[s]! >= 0 && pitch - tuning[s]! <= frets);
+      if (string === undefined) {
+        return [];
+      }
+      free.delete(string);
+      return [{ string, fret: pitch - tuning[string]! }];
+    });
 }

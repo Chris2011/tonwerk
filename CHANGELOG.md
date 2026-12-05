@@ -61,7 +61,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Added
 
 - **Play along** with a song from the library: pick a piano track and play it on a MIDI keyboard or the screen
-  keyboard – or a guitar track on your guitar: the microphone hears your notes and chords. The notes fall towards a line; each one turns green when you hit it in time, yellow for a wrong note,
+  keyboard – or a guitar track on your guitar: the microphone hears your notes and chords, and they come down a
+  note highway, one lane per string, the fret on each note. The notes fall towards a line; each one turns green when you hit it in time, yellow for a wrong note,
   grey when missed. Easy, medium or hard says how exact you must be. The other tracks play along as the backing –
   hear or mute each one. Prefer to read? Switch to the score of your track, with a cursor that runs along. Too
   fast? Slow the song down to as little as 25 %, loop the bars you want to practise – each pass gets its result –,
