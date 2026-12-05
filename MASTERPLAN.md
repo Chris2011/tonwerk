@@ -1032,7 +1032,7 @@ songs only; detection fixtures self-made.
   through the SoundFont synth); opened from the library ("Play along")
 - [x] Practice tools: tempo 25–100 %, loop a section, count-in, metronome, wait mode (the song waits for the right
   note); kept per song
-- [ ] Onset detection in `analysis/` (worklet: spectral flux), tested with generated and plucked fixtures
+- [x] Onset detection in `analysis/` (worklet: spectral flux), tested with generated and plucked fixtures
 - [ ] Adapter `play-guitar` (Riffwerk): single notes (pitch + onset, octave tolerated for beginners), chords (chroma
   against templates, threshold per difficulty); note highway view (strings as lanes, fret numbers on the notes) and
   "tab scrolls from right to left"
@@ -1133,6 +1133,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-05 – **Onset detection** (P5): `createOnsetDetector` in `src/analysis/onset.ts` – spectral flux of log
+  magnitudes up to 5 kHz, each frame (1024) against the one a whole frame back (with overlapping frames an attack
+  spreads its growth over small steps and a soft note drowns in the hiss), threshold `0.05 + 1.5 × mean` of the last
+  16 frames, peak picking, 50 ms gap (a strum is one onset), a level gate. Hop 256 (about 5 ms); 0.02 ms per render
+  quantum. Worklet `tonwerk-onset`, service `analysis.onsets` → `{ time (audio clock, s), strength }`. Unit tests
+  with generated plucks (low/high, the same note again while it rings, sixteenths at 120 BPM with a soft one, a
+  phone's hiss, a strum, nothing in noise/steady tone/swell/silence; within 6 ms); E2E through the real worklet
+  (within 10 ms). In Chrome the input has no channels while nothing sounds and blocks get skipped: time from the
+  block's `currentFrame`. Thresholds tuned on generated fixtures only – retune with own recordings.
 - 2026-12-04 – **Practice tools, part 4: wait mode** (P5), the task done: a switch "Wait for each note", kept per
   song. `waitingClock` is the page clock held at the next target still open (`matcher.waitingFor()`) until it is
   played – then on from there, not from where the page clock got to; a note played while it waits is a hit with

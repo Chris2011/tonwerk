@@ -5,6 +5,8 @@ import { ChordTracker, recognizeChord } from './chroma';
 // oxlint-disable-next-line import/default
 import chromaProcessorUrl from './chromaProcessor.worklet.ts?worker&url';
 // oxlint-disable-next-line import/default
+import onsetProcessorUrl from './onsetProcessor.worklet.ts?worker&url';
+// oxlint-disable-next-line import/default
 import pitchProcessorUrl from './pitchProcessor.worklet.ts?worker&url';
 import type { PitchEstimate } from './pitchTracker';
 import { PitchTracker, type TrackerOptions } from './pitchTracker';
@@ -14,6 +16,12 @@ import { SharedWorklet } from './sharedWorklet';
 export interface ChromaFrame {
   chroma: number[];
   rms: number;
+}
+
+/** A note (or a strum, a hit) starting: on the audio clock (s, ADR-005), with how hard, roughly. */
+export interface OnsetEvent {
+  time: number;
+  strength: number;
 }
 
 /** The analysis service for plugins: `ctx.services.get('analysis')`. */
@@ -28,6 +36,8 @@ export interface AnalysisService {
   recognizeChord: typeof recognizeChord;
   /** Counts a chord once it wins several analyses in a row; one per consumer. */
   createChordTracker(needed?: number): ChordTracker;
+  /** Every onset of a source as it is found (spectral flux), about 20 ms after it sounded. */
+  onsets: SharedWorklet<OnsetEvent>;
 }
 
 export type { PitchEstimate, TrackerOptions } from './pitchTracker';
@@ -39,7 +49,7 @@ declare module '@/plugin-api' {
   }
 }
 
-/** Offers pitch and chord analysis as a service; each worklet loads on its first `listen()`. */
+/** Offers pitch, chord and onset analysis as a service; each worklet loads on its first `listen()`. */
 export function startAnalysis(engine: AudioEngine): AnalysisService {
   const service: AnalysisService = {
     pitch: new SharedWorklet<PitchEstimate>(engine, pitchProcessorUrl, 'tonwerk-pitch'),
@@ -47,6 +57,7 @@ export function startAnalysis(engine: AudioEngine): AnalysisService {
     chroma: new SharedWorklet<ChromaFrame>(engine, chromaProcessorUrl, 'tonwerk-chroma'),
     recognizeChord,
     createChordTracker: (needed) => new ChordTracker(needed),
+    onsets: new SharedWorklet<OnsetEvent>(engine, onsetProcessorUrl, 'tonwerk-onset'),
   };
   provideService('analysis', service);
   return service;

@@ -58,6 +58,12 @@
       "countIn": "Count-in",
       "metronome": "Metronome",
       "wait": "Wait for each note"
+    },
+    "terms": {
+      "waitMode": {
+        "title": "Wait mode",
+        "text": "The song stops at each note and waits until you play it right – no hurry, nothing missed. Good for learning a part note by note."
+      }
     }
   }
 }

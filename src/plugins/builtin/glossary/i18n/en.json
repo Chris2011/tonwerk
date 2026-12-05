@@ -121,6 +121,14 @@
       "pwa": {
         "title": "PWA (installable web app)",
         "text": "A website you can install like an app: its own icon on the home screen, no browser bar, and it keeps working without internet. Tonwerk is one."
+      },
+      "onset": {
+        "title": "Onset",
+        "text": "The moment a note starts – when you pluck a string, strike a key or hit a drum. The app listens for onsets to know when you played, not only what."
+      },
+      "spectralFlux": {
+        "title": "Spectral flux",
+        "text": "How the app hears an onset: it splits the sound into its many pitches many times a second and watches for a sudden rise. A new note adds sound at its pitches – even while an old one still rings."
       }
     },
     "faq": {

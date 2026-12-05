@@ -19,7 +19,7 @@ features raise the minor version, fixes and translations the patch version.
   Practice tools, kept per song: the tempo of a run, 25–100 % (the backing slows down, its pitch stays; hit windows
   feel the same); a loop over bars – the backing comes round again, each pass is judged on its own; a bar of
   count-in and the metronome click (with the backing); the wait mode – the song stands at each note until it is
-  played (on the page clock, without the backing).
+  played (on the page clock, without the backing); "wait mode" in the glossary.
   A run ends with points, stars, hits, wrong notes, misses, the longest streak and the bars to practise.
 - The service `playAlong`: instrument adapters register with it; an adapter may bring controls to play on (a screen
   keyboard, pads), shown by the view.

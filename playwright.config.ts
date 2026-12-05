@@ -15,7 +15,7 @@ const APP = 5198;
 const DEV = 5199;
 /** The production build, for the installed app: only there the service worker is registered. */
 const PROD = 5196;
-const NEEDS_DEV_SERVER = /(chords|latency|soundSamples)\.spec\.ts$/;
+const NEEDS_DEV_SERVER = /(chords|latency|onsets|soundSamples)\.spec\.ts$/;
 /** The remote API sends each request to the tab that said hello last: alone, after the other dev server specs. */
 const REMOTE = /remote\.spec\.ts$/;
 const NEEDS_PRODUCTION = /(pwa|acceptance)\.spec\.ts$/;

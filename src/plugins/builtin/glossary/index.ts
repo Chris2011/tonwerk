@@ -30,6 +30,8 @@ const TERMS = [
   'soundFont',
   'pwa',
   'adr',
+  'onset',
+  'spectralFlux',
 ] as const;
 
 /**

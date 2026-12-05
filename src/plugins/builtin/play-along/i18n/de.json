@@ -58,6 +58,12 @@
       "countIn": "Einzähler",
       "metronome": "Metronom",
       "wait": "Auf jede Note warten"
+    },
+    "terms": {
+      "waitMode": {
+        "title": "Warte-Modus",
+        "text": "Der Song bleibt an jeder Note stehen und wartet, bis du sie richtig spielst – ohne Eile, nichts wird verpasst. Gut, um eine Stimme Note für Note zu lernen."
+      }
     }
   }
 }

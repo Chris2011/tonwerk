@@ -121,6 +121,14 @@
       "pwa": {
         "title": "PWA (installierbare Web-App)",
         "text": "Eine Website, die du wie eine App installieren kannst: eigenes Symbol auf dem Startbildschirm, keine Browserleiste, und sie läuft auch ohne Internet. Tonwerk ist eine."
+      },
+      "onset": {
+        "title": "Einsatz (Onset)",
+        "text": "Der Moment, in dem ein Ton beginnt – wenn du eine Saite zupfst, eine Taste drückst oder eine Trommel schlägst. Die App achtet auf Einsätze, um zu wissen, wann du gespielt hast, nicht nur was."
+      },
+      "spectralFlux": {
+        "title": "Spektraler Fluss (spectral flux)",
+        "text": "So hört die App einen Einsatz: Sie zerlegt den Klang viele Male pro Sekunde in seine Tonhöhen und achtet auf ein plötzliches Mehr. Ein neuer Ton bringt Klang bei seinen Tonhöhen – auch wenn ein alter noch klingt."
       }
     },
     "faq": {
