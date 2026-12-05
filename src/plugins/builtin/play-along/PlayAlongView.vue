@@ -217,7 +217,7 @@ async function start(): Promise<void> {
   clock = own;
   pass = {
     targets: loop ? targets.value.filter((tg) => tg.bar >= loop.from && tg.bar <= loop.to) : targets.value,
-    options: { difficulty: difficulty.value, rate },
+    options: { difficulty: difficulty.value, rate, anyOctave: adapter.value?.anyOctaveOn?.includes(difficulty.value) },
     loop,
   };
   passes.value = 0;

@@ -32,6 +32,8 @@ const TERMS = [
   'adr',
   'onset',
   'spectralFlux',
+  'pitch',
+  'chroma',
 ] as const;
 
 /**

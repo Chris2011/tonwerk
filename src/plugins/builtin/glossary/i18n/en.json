@@ -129,6 +129,14 @@
       "spectralFlux": {
         "title": "Spectral flux",
         "text": "How the app hears an onset: it splits the sound into its many pitches many times a second and watches for a sudden rise. A new note adds sound at its pitches – even while an old one still rings."
+      },
+      "pitch": {
+        "title": "Pitch",
+        "text": "How high or low a note sounds. The app hears it as a frequency (how many times a second the string swings) and names the note."
+      },
+      "chroma": {
+        "title": "Chroma",
+        "text": "The sound folded onto the twelve note names, C to B, whatever the octave. A chord shows as a few strong names – so the app can tell an E minor from an E major."
       }
     },
     "faq": {

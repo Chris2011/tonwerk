@@ -8,7 +8,7 @@ version, fixes and translations the patch version.
 ### Added
 
 - Answers in the FAQ (the dotted words).
-- Terms: onset and spectral flux – how the app hears when a note starts.
+- Terms: onset and spectral flux – how the app hears when a note starts –, pitch and chroma.
 
 ## [1.0.0] – 2026-11-29 · Tonwerk 0.1.0
 

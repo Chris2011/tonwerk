@@ -1,0 +1,7 @@
+{
+  "play-guitar": {
+    "name": "Guitar for play-along",
+    "description": "Play along on your guitar: the microphone hears your notes and chords.",
+    "microphone": "Guitar (microphone)"
+  }
+}

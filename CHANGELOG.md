@@ -35,6 +35,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Setlists](src/plugins/builtin/setlists/CHANGELOG.md) (`setlists`) | – | – | **1.0.0** |
 | [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | **1.0.0** |
 | [Keys for play-along](src/plugins/builtin/play-keys/CHANGELOG.md) (`play-keys`) | – | – | **1.0.0** |
+| [Guitar for play-along](src/plugins/builtin/play-guitar/CHANGELOG.md) (`play-guitar`) | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
@@ -60,13 +61,13 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Added
 
 - **Play along** with a song from the library: pick a piano track and play it on a MIDI keyboard or the screen
-  keyboard. The notes fall towards a line; each one turns green when you hit it in time, yellow for a wrong note,
+  keyboard – or a guitar track on your guitar: the microphone hears your notes and chords. The notes fall towards a line; each one turns green when you hit it in time, yellow for a wrong note,
   grey when missed. Easy, medium or hard says how exact you must be. The other tracks play along as the backing –
   hear or mute each one. Prefer to read? Switch to the score of your track, with a cursor that runs along. Too
   fast? Slow the song down to as little as 25 %, loop the bars you want to practise – each pass gets its result –,
   with a count-in and the metronome if you like, or let the song wait at each note until you play it; kept for
   each song. At the end: points, stars, what you hit and the bars to practise.
-  _(Play along 1.0.0, Keys for play-along 1.0.0)_
+  _(Play along 1.0.0, Keys for play-along 1.0.0, Guitar for play-along 1.0.0)_
 - **Song library**: star your favourite songs, give them tags, and search the lyrics of chord sheets. A chord sheet
   keeps your own note for the song – on stage too. _(Song library 1.2.0, Chords & lyrics 1.0.0)_
 - **Setlists**: put chord sheets in the order of a gig and play them through on stage – the foot pedal goes on

@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-05: Plugins and commands: pitch/chroma frames with `time`, `analysis.windows`, play-along adapters with `anyOctaveOn` – `play-guitar` places pitch and chroma after each onset.
 - 2026-12-05: Plugins and commands: `analysis.onsets`, and worklet timing from `currentFrame` per block – counting samples from the start put onsets 34–77 ms early in Chrome.
 - 2026-11-30: Plugins and commands: `ctx.help.search` – the AI assistant answers from the help and names its sources.
 - 2026-11-30: Plugins and commands: `ctx.ui.page()`, `ctx.ui.onToast`, `tours.forPage` – Taktilo's help for the open page and its errors.

@@ -4,6 +4,8 @@ export interface PitchEstimate {
   clarity: number;
   /** Level of the block (RMS, 0 … 1). */
   rms: number;
+  /** Audio clock (s) at the end of the window it was found in (ADR-005). */
+  time: number;
 }
 
 export interface TrackerOptions {

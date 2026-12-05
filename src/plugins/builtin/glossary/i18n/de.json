@@ -129,6 +129,14 @@
       "spectralFlux": {
         "title": "Spektraler Fluss (spectral flux)",
         "text": "So hört die App einen Einsatz: Sie zerlegt den Klang viele Male pro Sekunde in seine Tonhöhen und achtet auf ein plötzliches Mehr. Ein neuer Ton bringt Klang bei seinen Tonhöhen – auch wenn ein alter noch klingt."
+      },
+      "pitch": {
+        "title": "Tonhöhe (pitch)",
+        "text": "Wie hoch oder tief ein Ton klingt. Die App hört sie als Frequenz (wie oft die Saite pro Sekunde schwingt) und nennt den Ton."
+      },
+      "chroma": {
+        "title": "Chroma",
+        "text": "Der Klang auf die zwölf Tonnamen C bis H gelegt, egal in welcher Oktave. Ein Akkord zeigt sich als wenige starke Namen – so unterscheidet die App e-Moll von E-Dur."
       }
     },
     "faq": {

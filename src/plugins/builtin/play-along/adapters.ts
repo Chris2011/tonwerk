@@ -1,6 +1,6 @@
 import { shallowReactive, type Component } from 'vue';
 import type { Disposable } from '@/plugin-api';
-import type { Played } from './engine/match';
+import type { Difficulty, Played } from './engine/match';
 
 /** A played event as an adapter reports it: on the page clock (`performance.now()`, ms), its delay taken off (ADR-005). */
 export type PlayedInput = Played;
@@ -20,6 +20,8 @@ export interface PlayAdapter {
   title: string;
   /** The lanes it can play: instrument families (`piano`, `guitar`, `bass` …), `drums`, `voice`. */
   lanes: string[];
+  /** At these difficulties a note counts in any octave: detection by ear is not sure of the octave (beginners). */
+  anyOctaveOn?: Difficulty[];
   /** Starts listening (call from a click: it may ask for the microphone or MIDI). */
   start(report: (input: PlayedInput) => void): Promise<AdapterSession>;
   /**

@@ -226,6 +226,9 @@ describe('play-along session', () => {
     // held at the first note however long it takes; nothing is missed
     expect(run.tick(9000)).toBe(false);
     expect(clock.songTime(9000)).toBe(0);
+    // reported late (a microphone): played after it began to wait, so right at the note
+    expect(clock.songTime(2500)).toBe(0);
+    expect(clock.songTime(1000)).toBe(-500);
     run.input(note(9500, 62));
     expect(run.outcomes.size).toBe(0);
     run.input(note(9600, 60));

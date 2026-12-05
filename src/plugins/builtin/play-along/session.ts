@@ -39,20 +39,33 @@ export type PageClock = ReturnType<typeof pageClock>;
 export function waitingClock(from: number, rate: number, next: () => number | undefined) {
   let songAt = from;
   let pageAt: number | undefined;
+  /** Where it stands and since when (page time): whatever is played from then on is played right at the note. */
+  let held: { song: number; page: number } | undefined;
+  /** The latest page time asked about: the note was played by then. */
+  let latest = -Infinity;
   return {
     songTime(pageMs: number): number {
       if (pageAt === undefined) {
         return songAt;
       }
-      const at = songAt + (pageMs - pageAt) * rate;
       const due = next();
-      if (due === undefined || at < due) {
-        return at;
+      if (held && held.song !== due) {
+        // played: on from the note, not from where the page clock got to meanwhile
+        songAt = held.song;
+        pageAt = Math.max(latest, held.page);
+        held = undefined;
       }
-      // held: it goes on from the target, not from where the page clock got to meanwhile
-      songAt = Math.max(songAt, due);
-      pageAt = pageMs;
-      return songAt;
+      latest = Math.max(latest, pageMs);
+      const at = songAt + (pageMs - pageAt) * rate;
+      if (held) {
+        // a microphone reports late: a note played while it waited still counts as at the note
+        return pageMs >= held.page ? held.song : at;
+      }
+      if (due !== undefined && due >= songAt && at >= due) {
+        held = { song: due, page: pageAt + (due - songAt) / rate };
+        return due;
+      }
+      return at;
     },
     start(pageMs: number) {
       pageAt ??= pageMs;

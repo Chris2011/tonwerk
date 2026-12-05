@@ -1,0 +1,7 @@
+{
+  "play-guitar": {
+    "name": "Gitarre zum Mitspielen",
+    "description": "Spiel auf deiner Gitarre mit: Das Mikrofon hört deine Töne und Akkorde.",
+    "microphone": "Gitarre (Mikrofon)"
+  }
+}

@@ -1133,6 +1133,18 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-05 – **Adapter `play-guitar`, part 1: detection** (P5): a plugin (Riffwerk) with the adapter "Guitar
+  (microphone)" for guitar lanes. `createGuitarListener` makes every onset one event at its time: the first two pitch
+  windows after it decide – a clear pitch (clarity ≥ 0.95) in the guitar's range is a note; else the first chroma
+  window (a quarter of it may lie before the strum) names a major or minor chord. Measured with generated plucks: a
+  single note's chroma looks like a major chord (0.84), so the pitch decides; a chord's pitch is unclear or a common
+  undertone below the low E. Pitch and chroma frames now carry `time` (audio clock, end of window) and
+  `analysis.windows` their sizes. Time = onset, minus the measured round trip (else the browser's output latency).
+  On easy any octave counts (`anyOctaveOn`). The wait mode now counts a note reported late (the microphone, about
+  130 ms) as played at the note it waits for. Shortcuts: notes ringing into each other read as a chord (one pitch at
+  a time); standard tuning (a single low D in drop D is a chord). Unit tests through the real analyses offline (single
+  notes E2–B4, Em/Am/C/G/D, eighths at 120 BPM, hiss); E2E with a WAV as Chrome's fake microphone (wait mode, three A
+  strings hit). Not yet: tested with a real guitar; the highway and "tab scrolls" views. Glossary: pitch, chroma.
 - 2026-12-05 – **Onset detection** (P5): `createOnsetDetector` in `src/analysis/onset.ts` – spectral flux of log
   magnitudes up to 5 kHz, each frame (1024) against the one a whole frame back (with overlapping frames an attack
   spreads its growth over small steps and a soft note drowns in the hiss), threshold `0.05 + 1.5 × mean` of the last

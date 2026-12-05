@@ -1,9 +1,10 @@
 /**
  * Audio worklet processor: collects the input into a sliding window and runs the pitch detector every
- * `hopSize` samples, posting `{ frequency, clarity, rms }` to the main thread. Loaded with `?worker&url`,
+ * `hopSize` samples, posting `{ frequency, clarity, rms, time }` to the main thread. Loaded with `?worker&url`,
  * so Vite bundles the detector into this file.
  */
 import { createPitchDetector, type PitchOptions } from './pitch';
+import { ANALYSIS_WINDOWS } from './windows';
 
 // The worklet global scope is not part of the DOM typings.
 declare abstract class AudioWorkletProcessor {
@@ -12,6 +13,7 @@ declare abstract class AudioWorkletProcessor {
 }
 declare function registerProcessor(name: string, processor: new (options: { processorOptions?: unknown }) => AudioWorkletProcessor): void;
 declare const sampleRate: number;
+declare const currentFrame: number;
 
 export interface PitchProcessorOptions extends PitchOptions {
   windowSize?: number;
@@ -27,7 +29,11 @@ class PitchProcessor extends AudioWorkletProcessor {
 
   constructor(options: { processorOptions?: unknown }) {
     super(options);
-    const { windowSize = 4096, hopSize = 2048, ...pitch } = (options.processorOptions ?? {}) as PitchProcessorOptions;
+    const {
+      windowSize = ANALYSIS_WINDOWS.pitch.size,
+      hopSize = ANALYSIS_WINDOWS.pitch.hop,
+      ...pitch
+    } = (options.processorOptions ?? {}) as PitchProcessorOptions;
     this.window = new Float32Array(windowSize);
     this.hop = hopSize;
     this.detect = createPitchDetector(windowSize, sampleRate, pitch);
@@ -50,9 +56,16 @@ class PitchProcessor extends AudioWorkletProcessor {
         sum += w[i]! * w[i]!;
       }
       const pitch = this.detect(w);
+      const estimate = {
+        frequency: pitch?.frequency ?? null,
+        clarity: pitch?.clarity ?? 0,
+        rms: Math.sqrt(sum / w.length),
+        // the window ends with this block (the audio clock, not a count: the browser may skip blocks)
+        time: (currentFrame + block.length) / sampleRate,
+      };
       // MessagePort.postMessage has no target origin; the rule is meant for window.postMessage.
       // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      this.port.postMessage({ frequency: pitch?.frequency ?? null, clarity: pitch?.clarity ?? 0, rms: Math.sqrt(sum / w.length) });
+      this.port.postMessage(estimate);
     }
     return true;
   }

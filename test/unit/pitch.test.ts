@@ -55,7 +55,7 @@ describe('pitch detection (YIN)', () => {
 });
 
 describe('PitchTracker', () => {
-  const at = (frequency: number | null, rms = 0.1, clarity = 0.95) => ({ frequency, rms, clarity });
+  const at = (frequency: number | null, rms = 0.1, clarity = 0.95) => ({ frequency, rms, clarity, time: 0 });
 
   it('smooths with a median and ignores outliers', () => {
     const tracker = new PitchTracker({ size: 5 });
@@ -132,7 +132,7 @@ describe('SharedWorklet (pitch, chroma …)', () => {
     expect(ctx.audioWorklet.addModule).toHaveBeenCalledTimes(1);
     expect(createNode).toHaveBeenCalledTimes(1);
 
-    ports[0]!.onmessage!({ data: { frequency: 440, clarity: 1, rms: 0.1 } } as MessageEvent);
+    ports[0]!.onmessage!({ data: { frequency: 440, clarity: 1, rms: 0.1, time: 0 } } as MessageEvent);
     expect(a).toHaveLength(1);
     expect(b).toHaveLength(1);
 

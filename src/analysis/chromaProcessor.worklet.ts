@@ -1,9 +1,10 @@
 /**
  * Audio worklet processor: collects the input into a sliding window of 8192 samples (enough to tell low notes
- * apart) and posts a chroma about 12 times a second, with the block's level. Loaded with `?worker&url`, so Vite
+ * apart) and posts a chroma about 12 times a second, with the block's level and the audio-clock time its window ends. Loaded with `?worker&url`, so Vite
  * bundles the chroma code into this file.
  */
 import { createChroma } from './chroma';
+import { ANALYSIS_WINDOWS } from './windows';
 
 // The worklet global scope is not part of the DOM typings.
 declare abstract class AudioWorkletProcessor {
@@ -11,9 +12,9 @@ declare abstract class AudioWorkletProcessor {
 }
 declare function registerProcessor(name: string, processor: new () => AudioWorkletProcessor): void;
 declare const sampleRate: number;
+declare const currentFrame: number;
 
-const WINDOW = 8192;
-const HOP = 4096;
+const { size: WINDOW, hop: HOP } = ANALYSIS_WINDOWS.chroma;
 
 class ChromaProcessor extends AudioWorkletProcessor {
   private readonly window = new Float32Array(WINDOW);
@@ -37,9 +38,15 @@ class ChromaProcessor extends AudioWorkletProcessor {
       for (let i = 0; i < w.length; i++) {
         sum += w[i]! * w[i]!;
       }
+      const frame = {
+        chroma: Array.from(this.chroma(w)),
+        rms: Math.sqrt(sum / w.length),
+        // the window ends with this block (the audio clock, not a count: the browser may skip blocks)
+        time: (currentFrame + block.length) / sampleRate,
+      };
       // MessagePort.postMessage has no target origin; the rule is meant for window.postMessage.
       // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      this.port.postMessage({ chroma: Array.from(this.chroma(w)), rms: Math.sqrt(sum / w.length) });
+      this.port.postMessage(frame);
     }
     return true;
   }

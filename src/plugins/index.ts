@@ -11,6 +11,7 @@ import { keysPlugin } from './builtin/keys';
 import { setlistsPlugin } from './builtin/setlists';
 import { playAlongPlugin } from './builtin/play-along';
 import { playKeysPlugin } from './builtin/play-keys';
+import { playGuitarPlugin } from './builtin/play-guitar';
 import { midiFormatPlugin } from './builtin/format-midi';
 import { musicXmlPlugin } from './builtin/format-musicxml';
 import { avatarGuidePlugin } from './builtin/avatar-guide';
@@ -63,6 +64,7 @@ export const builtinPlugins: Plugin[] = [
   progressPlugin,
   playAlongPlugin,
   playKeysPlugin,
+  playGuitarPlugin,
   aiAssistantPlugin,
   ...plannedPlugins,
   glossaryPlugin,
