@@ -8,7 +8,11 @@ import { TwButton } from '@/shared/ui';
 
 /** One package (or the shared plugins) on the plugins page; a package can be switched as a whole. */
 const { group, showDetails = false } = defineProps<{ group: PluginGroup; showDetails?: boolean }>();
-const emit = defineEmits<{ toggle: [id: string, enabled: boolean]; togglePackage: [pkg: PackageId, enabled: boolean] }>();
+const emit = defineEmits<{
+  toggle: [id: string, enabled: boolean];
+  togglePackage: [pkg: PackageId, enabled: boolean];
+  remove: [id: string];
+}>();
 const { t } = useI18n();
 const headingId = useId();
 
@@ -33,6 +37,7 @@ const anyActive = computed(() => group.plugins.some((p) => p.state === 'active')
         :plugin="p"
         :show-details="showDetails"
         @toggle="(id, enabled) => emit('toggle', id, enabled)"
+        @remove="(id) => emit('remove', id)"
       />
     </ul>
   </section>

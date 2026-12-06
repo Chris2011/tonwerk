@@ -10,7 +10,7 @@ export interface PluginGroup {
   plugins: PluginInfo[];
 }
 
-/** Live list of plugins, grouped by package; switching goes through the `plugins.*` commands. */
+/** Live list of plugins, grouped by package; switching, installing and removing go through the `plugins.*` commands. */
 export function usePluginList() {
   const { plugins, run } = useServices();
   const list = shallowRef(plugins.list());
@@ -26,6 +26,8 @@ export function usePluginList() {
 
   const setEnabled = (id: string, enabled: boolean) => run('plugins.setEnabled', { id, enabled });
   const setPackageEnabled = (pkg: PackageId, enabled: boolean) => run('plugins.setPackageEnabled', { package: pkg, enabled });
+  const install = (url: string) => run('plugins.install', { url });
+  const uninstall = (id: string) => run('plugins.uninstall', { id });
 
-  return { plugins: shallowReadonly(list), groups, setEnabled, setPackageEnabled };
+  return { plugins: shallowReadonly(list), groups, setEnabled, setPackageEnabled, install, uninstall };
 }

@@ -7,7 +7,7 @@ import { TwBadge, TwButton, TwCard, TwIcon } from '@/shared/ui';
 import pluginIcon from './plugin-icon.svg';
 
 const { plugin, showDetails = false } = defineProps<{ plugin: PluginInfo; showDetails?: boolean }>();
-const emit = defineEmits<{ toggle: [id: string, enabled: boolean] }>();
+const emit = defineEmits<{ toggle: [id: string, enabled: boolean]; remove: [id: string] }>();
 const { t } = useI18n();
 
 const STATE_TONE: Record<PluginState, 'success' | 'neutral' | 'error'> = {
@@ -40,6 +40,9 @@ const active = computed(() => plugin.state === 'active');
       </div>
       <TwButton :variant="active ? 'default' : 'primary'" @click="emit('toggle', plugin.manifest.id, !active)">
         {{ active ? t('plugins.disable') : t('plugins.enable') }}
+      </TwButton>
+      <TwButton v-if="!plugin.manifest.builtin" variant="ghost" data-testid="plugin-remove" @click="emit('remove', plugin.manifest.id)">
+        {{ t('plugins.remove') }}
       </TwButton>
     </div>
   </TwCard>

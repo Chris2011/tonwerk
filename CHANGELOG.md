@@ -61,6 +61,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Plugins from an address**: paste a plugin's address on the plugins page – Tonwerk shows its name, version
+  and what it uses before anything runs, installs it once you agree and keeps it, so it works offline too. Remove it
+  there again.
 - **Plugin portal**: a website with every plugin of Tonwerk – what it does, its package, version and screenshot, what
   it uses (microphone, MIDI) and which plugins it needs; with a search, in English and German.
 - **Play along** with a song from the library: pick a piano track and play it on a MIDI keyboard or the screen

@@ -7,8 +7,10 @@ import type { TonwerkDb } from '@/shared/storage/db';
 import { toast } from '@/toast/toasts';
 import { API_VERSION, createPluginContext, type PluginContext } from './context';
 import { PluginHost, type Plugin } from './host';
+import { createInstalledPackages } from './installedPackages';
 import { registerPluginCommands } from './pluginCommands';
 import { createPluginStorage } from './pluginStorage';
+import { toAppError } from '@/shared/errors';
 
 export interface PluginManagerDeps {
   plugins: Plugin<PluginContext>[];
@@ -20,8 +22,9 @@ export interface PluginManagerDeps {
 }
 
 /**
- * Creates the plugin host, registers the plugins and their commands, keeps the list of switched-off
- * plugins in the settings and activates everything. Plugins add routes, so call it before the router resolves.
+ * Creates the plugin host, registers the plugins – the app's and the packages installed from outside – and their
+ * commands, keeps the list of switched-off plugins in the settings and activates everything. Plugins add routes, so
+ * call it before the router resolves.
  */
 export async function startPlugins({ plugins: list, commands, router, db, settings, getProject }: PluginManagerDeps) {
   const plugins = new PluginHost<PluginContext>({
@@ -38,13 +41,17 @@ export async function startPlugins({ plugins: list, commands, router, db, settin
       console.error('[tonwerk] plugin rejected', error);
     }
   }
+  const packages = createInstalledPackages(db, plugins);
+  await packages.start((id, error) =>
+    toast({ kind: 'error', text: 'errors.pluginFailed', params: { id, detail: errorText(toAppError(error, 'plugin.loadFailed')) } }),
+  );
   plugins.changed.on(() => {
     settings.disabledPlugins = plugins
       .list()
       .filter((p) => p.state === 'disabled')
       .map((p) => p.manifest.id);
   });
-  registerPluginCommands(commands, router, plugins);
+  registerPluginCommands(commands, router, plugins, packages);
   await plugins.activateAll();
   return plugins;
 }

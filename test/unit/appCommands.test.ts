@@ -4,9 +4,11 @@ import { createRouter, createMemoryHistory } from 'vue-router';
 import { CommandRegistry } from '@/commands/registry';
 import type { PluginContext } from '@/plugin-host/context';
 import { PluginHost } from '@/plugin-host/host';
+import { createInstalledPackages } from '@/plugin-host/installedPackages';
 import { registerPluginCommands } from '@/plugin-host/pluginCommands';
 import { registerSettingsCommands } from '@/settings/settingsCommands';
 import { useSettings } from '@/settings/settingsStore';
+import { TonwerkDb } from '@/shared/storage/db';
 
 function setup() {
   const commands = new CommandRegistry();
@@ -15,7 +17,7 @@ function setup() {
   plugins.register({ manifest: { id: 'demo', name: 'Demo', version: '1.0.0', apiVersion: 1 }, activate: () => undefined });
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:p(.*)*', component: {} }] });
   registerSettingsCommands(commands, router, settings);
-  registerPluginCommands(commands, router, plugins);
+  registerPluginCommands(commands, router, plugins, createInstalledPackages(new TonwerkDb('test-app-commands'), plugins));
   return { commands, settings, plugins };
 }
 

@@ -65,6 +65,8 @@
     "openPlugins": "Open plugins",
     "pluginsSetEnabled": "Turn plugin on or off",
     "pluginsSetPackageEnabled": "Turn package on or off",
+    "pluginsInstall": "Install plugin",
+    "pluginsUninstall": "Remove plugin",
     "help": "Show help",
     "measureLatency": "Measure audio latency",
     "update": "Load the new version",
@@ -103,7 +105,13 @@
       "cycle": "Extensions depend on each other in a circle: {chain}",
       "activateFailed": "Start failed: {detail}",
       "notFound": "There is no plugin “{id}”.",
-      "packageNotFound": "There is no package “{package}”."
+      "packageNotFound": "There is no package “{package}”.",
+      "invalidAddress": "“{address}” is not a web address.",
+      "download": "{address} could not be loaded ({detail}).",
+      "invalidPackage": "There is no Tonwerk plugin at {address}.",
+      "loadFailed": "The plugin “{id}” could not be loaded: {detail}",
+      "taken": "Tonwerk has a plugin “{id}” of its own already.",
+      "notInstalled": "“{id}” is part of Tonwerk and cannot be removed – turn it off instead."
     },
     "project": {
       "invalid": "The project file is damaged or unknown.",
@@ -156,6 +164,32 @@
     },
     "empty": "No plugins installed.",
     "community": "Community plugin",
+    "remove": "Remove",
+    "permission": {
+      "audio-input": "Microphone",
+      "midi": "MIDI devices",
+      "network": "Internet",
+      "storage": "Storage",
+      "clipboard": "Clipboard"
+    },
+    "install": {
+      "title": "Plugin from an address",
+      "hint": "Paste the address of a plugin – the plugin portal gives it to you. Tonwerk keeps it, so it works offline too.",
+      "address": "Address of the plugin",
+      "placeholder": "https://…/plugins/<name>/latest/",
+      "check": "Check",
+      "confirmTitle": "Install this plugin?",
+      "name": "Name",
+      "version": "Version",
+      "update": "{from} → {to}",
+      "from": "From",
+      "permissions": "Uses",
+      "nothing": "nothing",
+      "warning": "A plugin from outside runs with all the rights of Tonwerk: it can read and change your songs. Install only plugins you trust.",
+      "cancel": "Cancel",
+      "do": "Install",
+      "doUpdate": "Update"
+    },
     "packageEnable": "Turn all on",
     "packageDisable": "Turn all off",
     "packages": {

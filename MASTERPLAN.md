@@ -1136,6 +1136,20 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-06 – **Plugin packages from outside, part 2: the plugins page** (7.12): "Plugin from an address" – Check
+  reads package.json and shows name, version (an update: old → new), address, permissions and the warning that a
+  plugin from outside has all the rights of Tonwerk; Install runs `plugins.install`. Plugins from outside get a Remove
+  button (`plugins.uninstall`). Tried with a hand-written package served by the portal's dev server: its page runs on
+  the app's Vue, vue-i18n and UI library, comes back after a reload from IndexedDB, and Remove takes away card, route
+  and files. E2E `pluginInstall.spec.ts` serves a package with `page.route` (runs in CI).
+- 2026-12-06 – **Plugin packages from outside, part 1: the loader** (7.12, ADR-006): a package is a folder at an
+  address (`package.json` with `tonwerk: { id, main, permissions }`, one ES module, maybe `style.css` and `icon.svg`).
+  `readPackage` checks package.json before anything runs; installed packages are kept in the new table
+  `pluginPackages` and start offline. Their imports of `vue`, `vue-i18n`, `vue-router`, `@/plugin-api` and
+  `@/shared/ui` are pointed at shims of the app's own modules (`linkShared`, a global register) – an import map cannot
+  be added once the page runs. The package's word holds: its id, version and permissions; never built-in; an update
+  replaces the old version only once it loaded. Commands `plugins.install` and `plugins.uninstall`, not for programs
+  or the AI assistant. Next: the plugins page (install from an address, remove), then the build of a package.
 - 2026-12-06 – **Plugin icons** (7.12, first of the steps towards plugins from outside): every plugin has an
   `icon.svg` (one colour, 24 × 24, lines) in its manifest (`icon`); `TwIcon` draws it as a mask in the theme's colour
   – only the shape counts and nothing in the file runs, safe for plugins of others; without one the general plugin

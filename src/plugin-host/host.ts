@@ -165,6 +165,16 @@ export class PluginHost<C> {
     this.changed.emit();
   }
 
+  /** Switches a plugin off and forgets it (a package that is removed or replaced). */
+  async unregister(id: string): Promise<void> {
+    if (!this.records.has(id)) {
+      return;
+    }
+    await this.deactivate(id);
+    this.records.delete(id);
+    this.changed.emit();
+  }
+
   async setEnabled(id: string, enabled: boolean): Promise<void> {
     const record = this.records.get(id);
     if (!record) {

@@ -63,6 +63,7 @@ ctx.commands.register({
 - MIDI: `const { midi } = ctx.services.get('input')`; `midi.supported()` is false in Safari/iPad – offer `TwPianoKeyboard` there; `await midi.connect()` from a click, then `midi.onNote((n) => …)`. Declare `permissions: ['midi']`.
 - Timing: judge a player's timing against `ctx.services.get('input').latency.ms()` (round trip speaker → microphone in ms, null until measured); `latency.measure()` measures it from a click handler.
 - Schedule musical events on the audio clock with `audio.transport.beat.on(({ time }) => …)`, not with timers: the transport announces every beat ahead with its exact time (`src/audio/transport.ts`).
+- Plugin packages from outside ([ADR-006](../adr/006-plugin-packages.md)) are one ES module that keeps its imports of `vue`, `vue-i18n`, `vue-router`, `@/plugin-api` and `@/shared/ui` – the app points them at its own modules when it loads the package. Everything a package may use from the app is what those export: a change there is a change of `API_VERSION`.
 
 ## Extending the plugin API
 
