@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { judgeRun, type MatchOptions, type Played } from '@/plugins/builtin/play-along/engine/match';
 import { summarize } from '@/plugins/builtin/play-along/engine/score';
 import { laneOf, placeOnStrings, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
+import { stringNotes } from '@/plugins/builtin/play-along/stringNotes';
 import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
 import { scoreIndexes } from '@/plugins/builtin/play-along/backing';
 import { checkedPractice } from '@/plugins/builtin/play-along/practice';
@@ -115,6 +116,20 @@ describe('play-along engine', () => {
       { string: 4, fret: 5 },
     ]);
     expect(placeOnStrings([30], guitar)).toEqual([]);
+  });
+
+  it('puts every note on its string for the highway and the tab: as written, else placed; strings it lacks dropped', () => {
+    const bass = [28, 33, 38, 43];
+    const at = { time: 0, duration: 500, bar: 0 };
+    const notes = stringNotes(
+      [
+        { ...at, id: 0, kind: 'note', pitch: 45, frets: [{ string: 1, fret: 12 }] },
+        { ...at, id: 1, kind: 'chord', pitches: [28, 35] },
+        { ...at, id: 2, kind: 'note', pitch: 64, frets: [{ string: 5, fret: 0 }] },
+      ],
+      bass,
+    );
+    expect(notes.map((n) => `${n.target}:${n.string}/${n.fret}`)).toEqual(['0:1/12', '1:1/2', '1:0/0']);
   });
 
   it('judges hits with their offset, wrong notes, misses and extras in the hit window', () => {

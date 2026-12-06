@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { Outcome } from './engine/match';
-import { placeOnStrings, type Target } from './engine/targets';
+import type { Target } from './engine/targets';
+import { NOTE_LOOKS, stringNotes } from './stringNotes';
 
 /**
  * The note highway (guitar, bass): one lane per string, lowest on the left, tilted away like a road. Every note comes
@@ -24,23 +25,8 @@ const { t } = useI18n();
 /** One second of song is this many pixels long (the road is tilted, so it looks shorter). */
 const PX_PER_MS = 0.15;
 const lane = (string: number) => `${((string + 0.5) / tuning.length) * 100}%`;
-/** Every note on its string: as the tab writes it, else placed like a beginner plays it. */
-const gems = computed(() =>
-  targets.flatMap((target) => {
-    const pitches = target.kind === 'note' ? [target.pitch] : target.kind === 'chord' ? target.pitches : [];
-    const frets = target.frets ?? placeOnStrings(pitches, tuning);
-    return frets
-      .filter((f) => f.string < tuning.length)
-      .map((f) => ({ id: `${target.id}-${f.string}`, target: target.id, ...f, time: target.time, duration: target.duration }));
-  }),
-);
-const LOOKS = {
-  open: 'bg-info text-info-content',
-  hit: 'bg-success text-success-content',
-  wrong: 'bg-warning text-warning-content',
-  missed: 'bg-base-content/20 text-base-content/60',
-} as const;
-const look = (target: number) => LOOKS[outcomes.get(target)?.result ?? 'open'];
+const gems = computed(() => stringNotes(targets, tuning));
+const look = (target: number) => NOTE_LOOKS[outcomes.get(target)?.result ?? 'open'];
 </script>
 
 <template>

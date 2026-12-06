@@ -17,7 +17,7 @@ features raise the minor version, fixes and translations the patch version.
   The other tracks play as the backing (alphaTab's SoundFont synth), each heard or muted; the notes follow it.
   Or the score of the played track, with a cursor that follows the backing; the chosen view is kept. Guitar and bass
   get the note highway instead of falling notes: one lane per string, tilted away, each note with its fret – as the
-  tab writes it, else placed in open position.
+  tab writes it, else placed in open position – or the tab, scrolling from right to left towards a line.
   Practice tools, kept per song: the tempo of a run, 25–100 % (the backing slows down, its pitch stays; hit windows
   feel the same); a loop over bars – the backing comes round again, each pass is judged on its own; a bar of
   count-in and the metronome click (with the backing); the wait mode – the song stands at each note until it is

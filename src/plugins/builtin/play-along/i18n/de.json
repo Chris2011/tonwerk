@@ -19,6 +19,7 @@
       "stop": "Stopp",
       "falling": "Fallende Noten: Sie erreichen die Linie unten, wenn sie dran sind",
       "highway": "Die Notenautobahn: eine Spur pro Saite, die Noten kommen mit ihrem Bund darauf herunter und erreichen die Linie, wenn sie dran sind",
+      "tab": "Die Tabulatur deiner Spur, sie läuft von rechts nach links: Jeder Bund erreicht die Linie, wenn er dran ist",
       "backing": {
         "loading": "Die Begleitung lädt …",
         "off": "Ohne Begleitung: Die anderen Spuren lassen sich hier nicht abspielen.",
@@ -27,8 +28,9 @@
       "view": "Ansicht",
       "views": {
         "falling": "Fallende Noten",
-        "score": "Notenbild",
-        "highway": "Notenautobahn"
+        "highway": "Notenautobahn",
+        "tab": "Tab",
+        "score": "Notenbild"
       },
       "score": "Die Noten deiner Spur, mit Cursor"
     },

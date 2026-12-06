@@ -12,6 +12,7 @@ import type { RunSummary } from './engine/score';
 import { laneOf, targetsOf, type Target } from './engine/targets';
 import { timelineOf } from './engine/timeline';
 import FallingNotes from './FallingNotes.vue';
+import TabScroll from './TabScroll.vue';
 import NoteHighway from './NoteHighway.vue';
 import { checkedPractice, DEFAULT_PRACTICE, type Practice } from './practice';
 import PracticeTools from './PracticeTools.vue';
@@ -19,7 +20,7 @@ import RunResult from './RunResult.vue';
 import ScoreSheet from './ScoreSheet.vue';
 import { backingClock, createRun, pageClock, type Run, type SongClock, waitingClock } from './session';
 import TrackRoles, { type Role } from './TrackRoles.vue';
-import type { View } from './views';
+import { VIEWS, type View } from './views';
 
 /**
  * Play along with one track of a song (ADR-005): pick the track and how you play it, the notes fall, every one is
@@ -82,14 +83,14 @@ watch(tracks, (all) => (trackId.value = all[0]?.value ?? ''), { immediate: true 
 /** What every other track does in the backing; the played one is always muted. */
 const roles = shallowRef<Record<string, Role>>({});
 watch(trackId, (id) => backing.show(id));
-/** The score needs the backing: without it only the notes – falling ones, or the highway for strings. */
+/** The notes – falling ones, or the highway for strings –, the tab for strings, the score (it needs the backing). */
 const views = computed(() =>
-  (backing.ready.value ? (['falling', 'score'] as const) : (['falling'] as const)).map((v) => ({
+  VIEWS.filter((v) => (v !== 'tab' || strings.value) && (v !== 'score' || backing.ready.value)).map((v) => ({
     value: v,
     label: t(`play-along.page.views.${v === 'falling' && strings.value ? 'highway' : v}`),
   })),
 );
-const shown = computed<View>(() => (backing.ready.value ? view.value : 'falling'));
+const shown = computed<View>(() => (views.value.some((v) => v.value === view.value) ? view.value : 'falling'));
 watch([roles, trackId], () =>
   backing.mute(new Set([trackId.value, ...Object.keys(roles.value).filter((id) => roles.value[id] === 'muted')])),
 );
@@ -293,8 +294,17 @@ onBeforeUnmount(stop);
         :tuning="strings.tuning"
         :names="strings.names"
       />
+      <TabScroll
+        v-if="strings"
+        v-show="shown === 'tab'"
+        :targets="targets"
+        :outcomes="run?.outcomes ?? new Map()"
+        :now="now"
+        :tuning="strings.tuning"
+        :names="strings.names"
+      />
       <FallingNotes
-        v-else
+        v-if="!strings"
         v-show="shown === 'falling'"
         :targets="targets"
         :outcomes="run?.outcomes ?? new Map()"

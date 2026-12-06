@@ -19,6 +19,7 @@
       "stop": "Stop",
       "falling": "Falling notes: they reach the line at the bottom when it is time to play them",
       "highway": "The note highway: one lane per string, the notes come down it with their fret and reach the line when it is time to play them",
+      "tab": "The tab of the track you play, scrolling from right to left: each fret reaches the line when it is time to play it",
       "backing": {
         "loading": "The backing is loading …",
         "off": "Without backing: the other tracks cannot be played here.",
@@ -27,8 +28,9 @@
       "view": "View",
       "views": {
         "falling": "Falling notes",
-        "score": "Score",
-        "highway": "Note highway"
+        "highway": "Note highway",
+        "tab": "Tab",
+        "score": "Score"
       },
       "score": "The score of the track you play, with a cursor"
     },

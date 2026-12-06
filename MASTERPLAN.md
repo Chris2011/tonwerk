@@ -1033,7 +1033,7 @@ songs only; detection fixtures self-made.
 - [x] Practice tools: tempo 25–100 %, loop a section, count-in, metronome, wait mode (the song waits for the right
   note); kept per song
 - [x] Onset detection in `analysis/` (worklet: spectral flux), tested with generated and plucked fixtures
-- [ ] Adapter `play-guitar` (Riffwerk): single notes (pitch + onset, octave tolerated for beginners), chords (chroma
+- [x] Adapter `play-guitar` (Riffwerk): single notes (pitch + onset, octave tolerated for beginners), chords (chroma
   against templates, threshold per difficulty); note highway view (strings as lanes, fret numbers on the notes) and
   "tab scrolls from right to left"
 - [ ] Adapter `play-bass`: single notes in the low range (larger analysis window), highway with four/five strings
@@ -1133,6 +1133,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-06 – **Adapter `play-guitar`, part 3: tab scrolling from right to left** (P5), the task done: `TabScroll.vue`
+  – one line per string, the highest on top as in a tab, names on the left, the hit line a fifth in (the notes just
+  played stay in sight), each fret on its string with a sustain line. A view of its own, `tab`, offered for guitar
+  and bass lanes only; a stored view the track cannot show falls back to the notes. The highway and the tab share
+  `stringNotes` (string and fret per note) and `NOTE_LOOKS`. Checked at 1280 px and 375 px. Still open from the task's
+  detail: tested with a real guitar; difficulty-dependent chord threshold (chords take the fixed 0.8 for now).
 - 2026-12-05 – **Adapter `play-guitar`, part 2: note highway** (P5): `NoteHighway.vue` in play-along – one lane per
   string (lowest left, names at the hit line), a DOM road tilted back with CSS perspective (`rotateX(50deg)`, three
   times the box long), the notes standing up on it (counter-rotated, `preserve-3d`) with their fret, sustain tails,

@@ -14,6 +14,8 @@ test('play along on the screen keyboard: the notes fall, a note on time is a hit
 
   await page.getByTestId('play-along-input').selectOption('play-keys.screen');
   await page.getByRole('radio', { name: 'Easy' }).click();
+  // keys: falling notes, no tab
+  await expect(page.getByTestId('play-along-view-tab')).toHaveCount(0);
   await expect(page.getByTestId('play-along-roles')).toContainText('You play');
   await expect(page.getByTestId('play-along-backing')).toHaveAttribute('data-backing', 'ready');
   // start, and press C4 when it reaches the hit line (after the lead-in, once the backing plays)

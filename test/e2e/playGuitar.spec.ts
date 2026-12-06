@@ -39,6 +39,13 @@ test('play along on the guitar by microphone: the song waits for each A, the plu
     await expect(note).toHaveText('0');
     await expect(note).toHaveAttribute('data-string', '1');
   }
+  // or the tab scrolling from right to left: the same frets on the A string
+  await page.getByTestId('play-along-view-tab').click();
+  await expect(page.getByTestId('note-highway')).toBeHidden();
+  const tab = page.getByTestId('tab-scroll').getByTestId('tab-note');
+  await expect(tab).toHaveCount(3);
+  await expect(tab.first()).toHaveText('0');
+  await expect(tab.first()).toHaveAttribute('data-string', '1');
   // the wait mode: whenever the file's plucks come, the song waits for them
   await page.getByRole('switch', { name: 'Wait for each note' }).check();
   await page.getByTestId('play-along-start').click();
