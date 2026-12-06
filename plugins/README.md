@@ -4,8 +4,9 @@ Plugins that live **apart from the app**: each one is a package of its own, buil
 Tonwerk from a zip or from the plugin catalog (MASTERPLAN 7.12). The plugins shipped with the app live in
 [`src/plugins/builtin/`](../src/plugins/builtin) instead.
 
-There are no packages yet – the first ones come when the app can load plugins from outside (plugin portal). This is
-the shape they will have:
+There are no packages yet – the first ones come when the app can load plugins from outside. The plugin portal on
+GitHub Pages (`portal/`, CONTRIBUTING.md › Releases) lists the built-in plugins for now. This is the shape packages
+will have:
 
 ```
 plugins/<id>/

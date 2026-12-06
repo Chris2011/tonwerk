@@ -1,0 +1,5 @@
+/* The app's theme, fonts and base rules – the portal looks like Tonwerk. */
+@import '../../src/app/styles.css';
+
+/* Tailwind looks for class names below the portal only: the UI library's come from src/. */
+@source '../../src/shared/ui';

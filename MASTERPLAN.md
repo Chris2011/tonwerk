@@ -1077,8 +1077,10 @@ enough plugins.
 - [x] Release workflow: a new version in `package.json` with its changelog section → draft release with the web
   build → publish (tag `v<version>`); the web app deployed to GitHub Pages
 - [ ] (P12) Desktop installers in the release (Tauri: Windows, macOS universal, Linux) with the updater; mobile builds
-- [ ] (when there are enough plugins) Plugins as packages of their own, plugin releases (`<id>-v<version>`), catalog
-  `plugins/index.json` + community list, plugin portal on GitHub Pages, "Discover" on the plugins page
+- [x] Plugin portal on GitHub Pages, first step: a catalog of the built-in plugins (`scripts/plugin-catalog.mjs` →
+  `plugins/index.json`), the portal (`portal/`) and its workflow (`plugin-pages.yml`, variable `PLUGIN_PAGE`)
+- [ ] (when there are enough plugins) Plugins as packages of their own, plugin releases (`<id>-v<version>`), the
+  community list in the catalog, the app loading plugins from outside ("Discover" on the plugins page, SHA-256 check)
 
 ### Next: remote control and an AI chat (7.10) ✅ (2026-11-29)
 Asked for by the maintainer: REST APIs shown with Swagger, an MCP server, and a plugin to connect local models with a
@@ -1133,6 +1135,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-06 – **Plugin portal on GitHub Pages, first step** (7.12): `scripts/plugin-catalog.mjs` writes
+  `plugins/index.json` from the built-in plugins – manifest read as text (id, version, package, permissions,
+  dependencies), name and description in English and German from their messages, the screenshot from the README –
+  and `test/unit/pluginCatalog.test.ts` checks it against the plugins the app loads. The portal (`portal/`) is a
+  second Vite build in the same package (no packages of its own): the app's theme and `@/shared/ui`, a card per plugin
+  by package with a search, a page per plugin, English and German, hash routes for a static site. Workflow
+  `plugin-pages.yml` deploys it on pushes that touch plugins or the portal when `PLUGIN_PAGE` is `true`; it and the
+  app's Pages job (`DEPLOY_PAGES`) share the one Pages site of the repository. Left: plugin packages, releases,
+  community list, loading plugins from outside.
 - 2026-12-06 – **Adapter `play-guitar`, part 3: tab scrolling from right to left** (P5), the task done: `TabScroll.vue`
   – one line per string, the highest on top as in a tab, names on the left, the hit line a fifth in (the notes just
   played stay in sight), each fret on its string with a sustain line. A view of its own, `tab`, offered for guitar

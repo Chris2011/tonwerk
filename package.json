@@ -14,10 +14,10 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
-    "lint": "oxlint src test scripts",
-    "lint:fix": "oxlint --fix src test scripts",
-    "format": "oxfmt src test scripts",
-    "format:check": "oxfmt --check src test scripts",
+    "lint": "oxlint src test scripts portal",
+    "lint:fix": "oxlint --fix src test scripts portal",
+    "format": "oxfmt src test scripts portal",
+    "format:check": "oxfmt --check src test scripts portal",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -26,14 +26,16 @@
     "prepare": "husky",
     "wiki:lint": "node .claude/skills/llm-wiki/lint.mjs",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "portal": "node scripts/plugin-catalog.mjs portal/public && vite --config portal/vite.config.ts",
+    "portal:build": "node scripts/plugin-catalog.mjs portal/public && vite build --config portal/vite.config.ts"
   },
   "lint-staged": {
-    "{src,test,scripts}/**/*.{js,mjs,ts,vue}": [
+    "{src,test,scripts,portal}/**/*.{js,mjs,ts,vue}": [
       "oxlint --fix",
       "oxfmt --no-error-on-unmatched-pattern"
     ],
-    "{src,test,scripts}/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
+    "{src,test,scripts,portal}/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
   },
   "dependencies": {
     "@coderline/alphatab": "1.9.0",

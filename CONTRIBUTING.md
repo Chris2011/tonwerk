@@ -28,6 +28,7 @@ Then open <http://localhost:5173>. `npm install` also activates the pre-commit h
 | `node scripts/build-app-icons.mjs` | Renders the app icons in `public/icons/` from `src/shell/logo.svg` (with Playwright's Chrome) – run it after changing the logo |
 | `npm run bump -- <name>=<level>` | Raises the versions of the app and of the plugins a change touches, with their changelogs (see Releases) |
 | `npm run screenshots` | Takes the pictures of the README and the plugin pages into `docs/screenshots/` (production build, light theme; `test/screenshots/`). Run it after visible changes |
+| `npm run portal` / `npm run portal:build` | The plugin portal (`portal/`, port 5197) with a fresh catalog of the built-in plugins / its static build in `dist-portal/` (see Releases › Plugin portal) |
 | `npm run storybook` / `npm run build-storybook` | Storybook of the `Tw*` UI library on port 6006 / static build in `storybook-static/` |
 | `node scripts/fetch-sound-samples.mjs` | Fetches the instrument samples of the `sounds` plugin again (`src/plugins/builtin/sounds/samples/`); then measure the string samples and update `OFFSETS` in `src/plugins/builtin/sounds/sampleSets.ts` – `test/e2e/soundSamples.spec.ts` tells you when it does not match |
 | `node scripts/build-logo.mjs` | Regenerates the logo `src/shell/logo.svg` (header logo and favicon) |
@@ -69,10 +70,12 @@ test/fixtures/     generated test signals (sine, plucked string, noise); self-ma
 .storybook/        Storybook config; stories live next to their component (`src/shared/ui/*.stories.ts`)
 test/e2e/          Playwright
 plugins/<id>/      plugin packages of their own (later, see plugins/README.md)
+portal/            the plugin portal on GitHub Pages: a small Vite + Vue site on src/shared/ui
 test/screenshots/  Playwright run that takes the pictures in docs/screenshots/ (npm run screenshots)
 docs/adr/          architecture decisions
 docs/llm-wiki/     code rules (for people and AI agents)
-scripts/           build-logo.mjs, build-app-icons.mjs, fetch-sound-samples.mjs, make-format-fixtures.mjs
+scripts/           build-logo.mjs, build-app-icons.mjs, fetch-sound-samples.mjs, make-format-fixtures.mjs,
+                   plugin-catalog.mjs
 docs/wiki/         user documentation: credits-and-legal.md
 docs/screenshots/  pictures for README.md and the plugin pages (src/plugins/builtin/<id>/README.md)
 ```
@@ -229,3 +232,12 @@ GitHub Pages once: Settings › Pages › Source "GitHub Actions", and the repos
 (Settings › Secrets and variables › Actions › Variables). The app then runs under `/<repository>/`; `BASE_PATH`
 sets that path for the build (`BASE_PATH=/tonwerk/ npx vite build`), and router, manifest, service worker and the
 player's font and SoundFont follow it.
+
+### Plugin portal
+
+The portal ([`portal/`](portal)) lists every plugin with its version, package, screenshot (the first picture of its
+`README.md`), what it uses and needs. `scripts/plugin-catalog.mjs` writes its catalog `plugins/index.json` from the
+built-in plugins; `test/unit/pluginCatalog.test.ts` keeps it in step with the plugins the app loads. The workflow
+`plugin-pages.yml` builds and deploys it on every push to `main` that touches a plugin or the portal, when the
+repository variable `PLUGIN_PAGE` is `true` (Pages source "GitHub Actions"). `APP_URL`, if set, adds an "Open
+Tonwerk" button. A repository has one Pages site: set either `PLUGIN_PAGE` or `DEPLOY_PAGES`, not both.

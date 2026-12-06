@@ -60,6 +60,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Plugin portal**: a website with every plugin of Tonwerk – what it does, its package, version and screenshot, what
+  it uses (microphone, MIDI) and which plugins it needs; with a search, in English and German.
 - **Play along** with a song from the library: pick a piano track and play it on a MIDI keyboard or the screen
   keyboard – or a guitar track on your guitar: the microphone hears your notes and chords, and they come down a
   note highway, one lane per string, the fret on each note – or along the tab, scrolling from right to left. The notes fall towards a line; each one turns green when you hit it in time, yellow for a wrong note,

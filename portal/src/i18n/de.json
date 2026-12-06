@@ -1,0 +1,31 @@
+{
+  "portal": {
+    "title": "Tonwerk-Plugins",
+    "openApp": "Tonwerk öffnen",
+    "loading": "Plugins werden geladen …",
+    "failed": "Die Plugin-Liste konnte nicht geladen werden. Versuch es später noch einmal.",
+    "footer": "Die Plugins von Tonwerk {version}. Jedes lässt sich in der App unter Plugins ein- und ausschalten.",
+    "version": "Version {version}",
+    "language": { "label": "Sprache", "en": "English", "de": "Deutsch" },
+    "list": {
+      "title": "Plugins",
+      "subtitle": "Alles, was Tonwerk kann, kommt aus einem Plugin – {count} Stück, nach Instrumenten-Paket geordnet.",
+      "search": "Plugins durchsuchen",
+      "none": "Kein Plugin passt zu deiner Suche."
+    },
+    "page": {
+      "back": "Alle Plugins",
+      "unknown": "Es gibt kein Plugin „{id}“.",
+      "screenshot": "Bildschirmfoto von {name}",
+      "version": "Version",
+      "package": "Paket",
+      "permissions": "Nutzt",
+      "needs": "Braucht",
+      "nothing": "nichts",
+      "builtin": "Kommt mit der App: kein Download, unter Plugins ein- oder ausschalten.",
+      "readme": "Mehr lesen",
+      "changelog": "Was sich geändert hat"
+    },
+    "permissions": { "audio-input": "Mikrofon", "midi": "MIDI-Geräte" }
+  }
+}
