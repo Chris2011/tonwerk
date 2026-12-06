@@ -18,6 +18,8 @@ export interface CatalogPlugin {
   readme: boolean;
   /** Path on the site, or null. */
   screenshot: string | null;
+  /** Path of its icon (SVG) on the site. */
+  icon: string;
 }
 
 export interface CatalogPackage {

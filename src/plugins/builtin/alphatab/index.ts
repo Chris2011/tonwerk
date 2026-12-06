@@ -2,6 +2,7 @@ import type { model } from '@coderline/alphatab';
 import { API_VERSION, type Plugin, type Project } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { projectToScore } from './projectToScore';
 import { readScore } from './readScore';
 import { scoreToProject } from './scoreToProject';
@@ -34,7 +35,8 @@ export const alphaTabPlugin: Plugin = {
     id: 'alphatab',
     name: 'alphatab.name',
     description: 'alphatab.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
   },

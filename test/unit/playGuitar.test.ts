@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createChroma, recognizeChord } from '@/analysis/chroma';
 import { createOnsetDetector } from '@/analysis/onset';
 import { createPitchDetector } from '@/analysis/pitch';
-import { createGuitarListener, type Heard } from '@/plugins/builtin/play-guitar/listener';
+import { createGuitarListener, LOWEST_BASS_NOTE, type Heard } from '@/plugins/builtin/play-guitar/listener';
 import { pluckedString, SAMPLE_RATE, whiteNoise } from '../fixtures/signals';
 
 const PITCH = { window: 4096, hop: 2048 };
@@ -26,13 +26,16 @@ function guitar(length: number, plucks: { at: number; notes: number[] }[], dampe
   return out;
 }
 
-/** What the guitar listener hears in a signal, through the same analyses the worklets run, block by block. */
-function listen(signal: Float32Array): Heard[] {
+/**
+ * What the listener hears in a signal, through the same analyses the worklets run, block by block – as the guitar's,
+ * or as the bass' (notes only, down to B0).
+ */
+function listen(signal: Float32Array, instrument: 'guitar' | 'bass' = 'guitar'): Heard[] {
   const heard: Heard[] = [];
   const listener = createGuitarListener({
     pitchWindowS: PITCH.window / SAMPLE_RATE,
     chromaWindowS: CHROMA.window / SAMPLE_RATE,
-    recognizeChord,
+    ...(instrument === 'guitar' ? { recognizeChord } : { lowestNote: LOWEST_BASS_NOTE }),
     heard: (event) => heard.push(event),
   });
   const onsets = createOnsetDetector(SAMPLE_RATE);
@@ -111,5 +114,35 @@ describe('play-guitar listener', () => {
 
   it('hears nothing in hiss', () => {
     expect(listen(whiteNoise(samples(2000), 0.02))).toEqual([]);
+  });
+});
+
+describe('play-guitar listener for the bass', () => {
+  it('hears single notes – the low B of a five-string to the G string – with their pitch, at their onset', () => {
+    const notes = [23, 28, 33, 38, 43, 50];
+    const heard = listen(
+      guitar(
+        3700,
+        notes.map((midi, k) => ({ at: 300 + k * 550, notes: [midi] })),
+        true,
+      ),
+      'bass',
+    );
+    expect(heard.map((h) => (h.kind === 'note' ? h.pitch : h.kind))).toEqual(notes);
+    heard.forEach((h, k) => expect(Math.abs(at(h) - (300 + k * 550))).toBeLessThanOrEqual(8));
+  });
+
+  it('keeps up with eighths at 120 BPM on the E string, the same note again', () => {
+    const notes = [28, 28, 31, 33, 35, 28];
+    const plucks = notes.map((midi, k) => ({ at: 300 + k * 250, notes: [midi] }));
+    expect(listen(guitar(2200, plucks, true), 'bass').map((h) => (h.kind === 'note' ? h.pitch : h.kind))).toEqual(notes);
+  });
+
+  it('hears no chords: a strum without one clear pitch is no note', () => {
+    expect(listen(guitar(1500, [{ at: 300, notes: [40, 47, 52, 55, 59, 64] }]), 'bass')).toEqual([]);
+  });
+
+  it('hears nothing in hiss', () => {
+    expect(listen(whiteNoise(samples(2000), 0.02), 'bass')).toEqual([]);
   });
 });

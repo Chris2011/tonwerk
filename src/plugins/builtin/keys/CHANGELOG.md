@@ -21,3 +21,4 @@ fixes and translations the patch version.
   can be hidden and started again.
 - The command `keys.open` (also for the remote API and the AI assistant).
 - Glossary: key, degree, key signature, relative key, circle of fifths.
+- An icon of its own, on the plugins page and in the plugin portal.

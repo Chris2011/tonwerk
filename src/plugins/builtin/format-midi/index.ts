@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { readMidi } from './readMidi';
 
 /** Teaches Tonwerk Standard MIDI Files with a reader of its own – alphaTab only writes MIDI. */
@@ -9,7 +10,8 @@ export const midiFormatPlugin: Plugin = {
     id: 'format-midi',
     name: 'format-midi.name',
     description: 'format-midi.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
   },

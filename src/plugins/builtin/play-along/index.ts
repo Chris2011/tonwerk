@@ -2,6 +2,7 @@ import { API_VERSION, persisted, type Disposable, type Plugin } from '@/plugin-a
 import { createAdapters, type PlayAdapter } from './adapters';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { VIEWS, type View } from './views';
 
 export type { AdapterSession, PlayAdapter, PlayedInput } from './adapters';
@@ -30,6 +31,7 @@ export const playAlongPlugin: Plugin = {
     id: 'play-along',
     name: 'play-along.name',
     description: 'play-along.description',
+    icon,
     version: '1.0.0',
     apiVersion: API_VERSION,
     builtin: true,

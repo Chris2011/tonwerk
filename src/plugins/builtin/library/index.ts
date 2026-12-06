@@ -1,6 +1,7 @@
 import { API_VERSION, AppError, toBase64, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { receiveLaunchedFiles } from './addSongs';
 import { createSongLibrary, type LibraryService } from './songLibrary';
 
@@ -15,7 +16,8 @@ export const libraryPlugin: Plugin = {
     id: 'library',
     name: 'library.name',
     description: 'library.description',
-    version: '1.2.0',
+    icon,
+    version: '1.3.0',
     apiVersion: API_VERSION,
     builtin: true,
   },

@@ -7,6 +7,7 @@ import RhythmExercise from './RhythmExercise.vue';
 import SongExercise from './SongExercise.vue';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { createLearner } from './learner';
 import { createLearnPathService, learnPathOptions } from './learnPathService';
 import { withContext } from './withContext';
@@ -22,7 +23,8 @@ export const learnPathPlugin: Plugin = {
     id: 'learn-path',
     name: 'learn-path.name',
     description: 'learn-path.description',
-    version: '1.0.1',
+    icon,
+    version: '1.0.2',
     apiVersion: API_VERSION,
     builtin: true,
     // `play-note` listens through the microphone or a MIDI keyboard.

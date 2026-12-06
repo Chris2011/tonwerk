@@ -2,6 +2,7 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import { createSheetViews, MAX_CAPO, type ViewChange } from './chordView';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 
 /**
  * Chord sheets: a song with a chord track (ChordPro, text tab) opens from the library as a sheet – the lyrics with
@@ -13,7 +14,8 @@ export const chordSheetsPlugin: Plugin = {
     id: 'chord-sheets',
     name: 'chord-sheets.name',
     description: 'chord-sheets.description',
-    version: '1.0.0',
+    icon,
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

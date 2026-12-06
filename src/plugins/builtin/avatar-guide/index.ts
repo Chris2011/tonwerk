@@ -6,6 +6,7 @@ import { createGuide } from './guide';
 let stop: (() => void) | undefined;
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 
 /**
  * Taktilo, Tonwerk's guide (MASTERPLAN 7.13): an eighth note come alive, in 3D (three.js, loaded with its page only).
@@ -17,7 +18,8 @@ export const avatarGuidePlugin: Plugin = {
     id: 'avatar-guide',
     name: 'avatar-guide.name',
     description: 'avatar-guide.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
   },

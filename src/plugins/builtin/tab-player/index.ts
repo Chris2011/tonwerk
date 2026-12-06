@@ -1,6 +1,7 @@
 import { API_VERSION, AppError, persisted, toBase64, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { DISPLAYS, LAYOUTS, type Display, type Layout } from './playerSettings';
 import { createPanels, type TabPlayerService } from './playerPanels';
 import { createPlayerState } from './playerState';
@@ -18,7 +19,8 @@ export const tabPlayerPlugin: Plugin = {
     id: 'tab-player',
     name: 'tab-player.name',
     description: 'tab-player.description',
-    version: '1.1.0',
+    icon,
+    version: '1.1.1',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

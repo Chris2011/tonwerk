@@ -2,6 +2,7 @@ import { defineAsyncComponent } from 'vue';
 import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 
 export interface Language {
   code: string;
@@ -32,7 +33,8 @@ export const languagesPlugin: Plugin = {
     id: 'languages',
     name: 'languages.name',
     description: 'languages.description',
-    version: '1.0.2',
+    icon,
+    version: '1.0.3',
     apiVersion: API_VERSION,
     builtin: true,
   },

@@ -2,7 +2,8 @@
 // The repository defaults to GITHUB_REPOSITORY (set in GitHub Actions): the portal links to its files there.
 // Writes <site>/plugins/index.json – every plugin shipped with the app, with its version, package, permissions,
 // dependencies, and name and description in English and German – and copies each plugin's screenshot (the first
-// picture in its README.md) to <site>/plugins/<id>/screenshot.<ext>. The plugin portal (portal/) shows it.
+// picture in its README.md) to <site>/plugins/<id>/screenshot.<ext> and its icon (icon.svg; without one the general
+// plugin icon) to <site>/plugins/<id>/icon.svg. The plugin portal (portal/) shows it.
 //
 // The manifests are read as text, not run: they import Vue files and the app. test/unit/pluginCatalog.test.ts
 // checks the result against the plugins the app really loads.
@@ -10,6 +11,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFi
 import { dirname, extname, join, resolve } from 'node:path';
 
 const PLUGINS = 'src/plugins/builtin';
+/** The icon of a plugin without one of its own. */
+const PLUGIN_ICON = 'src/plugin-host/plugin-icon.svg';
 /** Not in the catalog: the template for plugin authors and the remote API (both development only), placeholders. */
 const SKIP = new Set(['example', 'remote-api', 'planned']);
 const LANGUAGES = ['en', 'de'];
@@ -46,6 +49,7 @@ export function readPlugins(root = '.') {
         dependsOn: list(manifest, 'dependsOn'),
         folder: `${PLUGINS}/${name}`,
         readme: existsSync(readme),
+        icon: existsSync(join(dir, 'icon.svg')) ? `${PLUGINS}/${name}/icon.svg` : PLUGIN_ICON,
         screenshot: picture ? join(PLUGINS, name, picture).replaceAll('\\', '/') : undefined,
       };
     })
@@ -70,15 +74,17 @@ export function readPackages(root = '.') {
 /** Writes the catalog and the screenshots into `site`. */
 export function build(site, repository = '', root = '.') {
   const app = json(join(root, 'package.json'));
-  const plugins = readPlugins(root).map(({ screenshot, ...plugin }) => {
-    if (!screenshot) {
-      return { ...plugin, screenshot: null };
-    }
-    const target = `plugins/${plugin.id}/screenshot${extname(screenshot)}`;
-    mkdirSync(dirname(join(site, target)), { recursive: true });
-    copyFileSync(join(root, screenshot), join(site, target));
-    return { ...plugin, screenshot: target };
-  });
+  /** Copies a file of the repository to the site; returns its path there. */
+  const copy = (from, to) => {
+    mkdirSync(dirname(join(site, to)), { recursive: true });
+    copyFileSync(join(root, from), join(site, to));
+    return to;
+  };
+  const plugins = readPlugins(root).map(({ screenshot, icon, ...plugin }) => ({
+    ...plugin,
+    icon: copy(icon, `plugins/${plugin.id}/icon.svg`),
+    screenshot: screenshot ? copy(screenshot, `plugins/${plugin.id}/screenshot${extname(screenshot)}`) : null,
+  }));
   mkdirSync(join(site, 'plugins'), { recursive: true });
   const catalog = { app: app.version, repository, packages: readPackages(root), plugins };
   writeFileSync(join(site, 'plugins/index.json'), `${JSON.stringify(catalog, null, 2)}\n`);

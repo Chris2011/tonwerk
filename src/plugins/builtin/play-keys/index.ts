@@ -2,6 +2,7 @@ import { defineComponent, h } from 'vue';
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { heardLate, KEY_LANES, midiAdapter } from './keys';
 import ScreenKeys from './ScreenKeys.vue';
 
@@ -15,6 +16,7 @@ export const playKeysPlugin: Plugin = {
     id: 'play-keys',
     name: 'play-keys.name',
     description: 'play-keys.description',
+    icon,
     version: '1.0.0',
     apiVersion: API_VERSION,
     builtin: true,

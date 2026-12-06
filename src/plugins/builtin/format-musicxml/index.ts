@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 
 /** Teaches Tonwerk MusicXML (plain and compressed `.mxl`); alphaTab reads them (ADR-004). */
 export const musicXmlPlugin: Plugin = {
@@ -8,7 +9,8 @@ export const musicXmlPlugin: Plugin = {
     id: 'format-musicxml',
     name: 'format-musicxml.name',
     description: 'format-musicxml.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],

@@ -3,7 +3,7 @@
 The plugin `library`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.0] – Unreleased
+## [1.3.0] – Unreleased
 
 ### Added
 
@@ -11,6 +11,15 @@ version, fixes and translations the patch version.
   song with it. Commands `library.setFavourite` and `library.setTags`. Glossary: tag.
 - The search finds the lyrics of chord sheets too (kept when a song is added, read once for older songs) and tags;
   every word must be found.
+
+### Changed
+
+- An icon of its own, on the plugins page and in the plugin portal.
+
+## [1.2.0] – 2026-12-02 · Tonwerk 0.3.0
+
+### Added
+
 - Openers name the kinds of tracks they show (`kinds`); a song gets a button only from the players that can show it.
   The library keeps each song's track kinds when it is added (older songs keep every button).
 - "Paste text": a chord sheet pasted as text (chords over lyrics, ASCII tabs) goes into the library – when the text

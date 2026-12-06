@@ -37,6 +37,7 @@ const groups = computed(() =>
       <li v-for="plugin in group.plugins" :key="plugin.id" class="flex">
         <TwCardButton
           :title="plugin.name[language]"
+          :icon-src="plugin.icon"
           :description="plugin.description[language]"
           :meta="t('portal.version', { version: plugin.version })"
           :to="`/plugins/${plugin.id}`"

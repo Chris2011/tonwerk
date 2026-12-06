@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { createTunerService } from './tunerService';
 import { TUNER_TOUR } from './tunerTour';
 
@@ -14,7 +15,8 @@ export const tunerPlugin: Plugin = {
     id: 'tuner',
     name: 'tuner.name',
     description: 'tuner.description',
-    version: '1.0.1',
+    icon,
+    version: '1.0.2',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

@@ -14,3 +14,4 @@ fixes and translations the patch version.
   `setlists.list` (also for the remote API and the AI assistant).
 - The service `setlists` for other plugins: where a song stands in a list and the address that plays it.
 - Glossary: setlist.
+- An icon of its own, on the plugins page and in the plugin portal.

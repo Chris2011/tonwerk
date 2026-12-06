@@ -1,4 +1,4 @@
-# Changelog – Guitar for play-along
+# Changelog – Guitar and bass for play-along
 
 The plugin `play-guitar` (Riffwerk). Its version goes up only when the plugin itself changes: new features raise the
 minor version, fixes and translations the patch version.
@@ -11,3 +11,6 @@ minor version, fixes and translations the patch version.
   counts) or, when no single pitch is clear, a chord (major and minor, from the chroma). Its time is the onset, with
   the measured latency taken off – or what the browser reports without a measurement. Notes that ring into each
   other read as a chord for now.
+- The bass, too: single notes down to the low B of a five-string; the highway and the tab show its four or five
+  strings.
+- An icon of its own, on the plugins page and in the plugin portal.

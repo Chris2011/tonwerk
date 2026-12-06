@@ -2,6 +2,7 @@ import { defineAsyncComponent } from 'vue';
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 
 /**
  * The fretboard under the tab player (Riffwerk): the notes sounding now, on a guitar or bass neck in the song's
@@ -12,7 +13,8 @@ export const fretboardPlugin: Plugin = {
     id: 'fretboard',
     name: 'fretboard.name',
     description: 'fretboard.description',
-    version: '1.0.1',
+    icon,
+    version: '1.0.2',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

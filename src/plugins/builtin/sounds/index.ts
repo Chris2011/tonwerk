@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { createSoundsService } from './soundsService';
 
 /**
@@ -13,7 +14,8 @@ export const soundsPlugin: Plugin = {
     id: 'sounds',
     name: 'sounds.name',
     description: 'sounds.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
   },

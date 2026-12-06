@@ -15,71 +15,84 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.3.0](#030--unreleased) | – | Chat with your local AI model, which can also act in Tonwerk, and a model search |
+| [0.4.0](#040--unreleased) | – | Play along on keys, guitar and bass, setlists, keys, and a plugin portal with icons |
+| [0.3.0](#030--2026-12-02) | 2026-12-02 | Chat with your local AI model, which can also act in Tonwerk, and a model search |
 | [0.2.0](#020--2026-11-29) | 2026-11-29 | Remote control through REST and MCP, and an AI assistant with your own local model |
 | [0.1.0](#010--2026-11-29)    | 2026-11-29 | Tuner, metronome, lessons, a song library and a tab player – installable and offline |
 
 Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
 
-| Plugin | 0.1.0 | 0.2.0 | 0.3.0 |
-| ----------------------------------------------------------------------------------- | --------- | --- | --- |
-| [Song files (alphaTab)](src/plugins/builtin/alphatab/CHANGELOG.md) (`alphatab`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [alphaTex files](src/plugins/builtin/format-alphatex/CHANGELOG.md) (`format-alphatex`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [ChordPro files](src/plugins/builtin/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** |
-| [Text tabs](src/plugins/builtin/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** |
-| [Chords & lyrics](src/plugins/builtin/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** |
-| [Chord library](src/plugins/builtin/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** |
-| [Keys](src/plugins/builtin/keys/CHANGELOG.md) (`keys`) | – | – | **1.0.0** |
-| [Setlists](src/plugins/builtin/setlists/CHANGELOG.md) (`setlists`) | – | – | **1.0.0** |
-| [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | **1.0.0** |
-| [Keys for play-along](src/plugins/builtin/play-keys/CHANGELOG.md) (`play-keys`) | – | – | **1.0.0** |
-| [Guitar for play-along](src/plugins/builtin/play-guitar/CHANGELOG.md) (`play-guitar`) | – | – | **1.0.0** |
-| [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** |
-| [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** |
-| [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** |
-| [Taktilo](src/plugins/builtin/avatar-guide/CHANGELOG.md) (`avatar-guide`) | – | – | **1.0.0** |
-| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | **1.0.2** |
-| [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** |
-| [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** |
-| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** |
-| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** |
-| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** |
-| [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** |
-| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** |
-| [AI assistant](src/plugins/builtin/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** |
-| [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** | **1.1.0** |
-| [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** | 1.0.0 | 1.0.0 |
+| Plugin | 0.1.0 | 0.2.0 | 0.3.0 | 0.4.0 |
+| ----------------------------------------------------------------------------------- | --------- | --- | --- | --- |
+| [Song files (alphaTab)](src/plugins/builtin/alphatab/CHANGELOG.md) (`alphatab`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
+| [alphaTex files](src/plugins/builtin/format-alphatex/CHANGELOG.md) (`format-alphatex`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
+| [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
+| [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
+| [ChordPro files](src/plugins/builtin/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** | **1.0.1** |
+| [Text tabs](src/plugins/builtin/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** | **1.0.1** |
+| [Chords & lyrics](src/plugins/builtin/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** |
+| [Chord library](src/plugins/builtin/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** |
+| [Keys](src/plugins/builtin/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** |
+| [Setlists](src/plugins/builtin/setlists/CHANGELOG.md) (`setlists`) | – | – | – | **1.0.0** |
+| [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | – | **1.0.0** |
+| [Keys for play-along](src/plugins/builtin/play-keys/CHANGELOG.md) (`play-keys`) | – | – | – | **1.0.0** |
+| [Guitar and bass for play-along](src/plugins/builtin/play-guitar/CHANGELOG.md) (`play-guitar`) | – | – | – | **1.0.0** |
+| [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
+| [Fretboard](src/plugins/builtin/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
+| [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
+| [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** | **1.0.1** |
+| [Taktilo](src/plugins/builtin/avatar-guide/CHANGELOG.md) (`avatar-guide`) | – | – | **1.0.0** | **1.0.1** |
+| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** |
+| [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
+| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
+| [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
+| [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** |
+| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** |
+| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
+| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** |
+| [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
+| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** |
+| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
+| [AI assistant](src/plugins/builtin/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** | **1.1.1** |
+| [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** | **1.1.0** | **1.1.1** |
+| [Example plugin](src/plugins/builtin/example/CHANGELOG.md) (`example`, dev builds only) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
 
-## [0.3.0] – Unreleased
+## [0.4.0] – Unreleased
 
 ### Added
 
 - **Plugin portal**: a website with every plugin of Tonwerk – what it does, its package, version and screenshot, what
   it uses (microphone, MIDI) and which plugins it needs; with a search, in English and German.
 - **Play along** with a song from the library: pick a piano track and play it on a MIDI keyboard or the screen
-  keyboard – or a guitar track on your guitar: the microphone hears your notes and chords, and they come down a
-  note highway, one lane per string, the fret on each note – or along the tab, scrolling from right to left. The notes fall towards a line; each one turns green when you hit it in time, yellow for a wrong note,
+  keyboard – or a guitar track on your guitar, a bass track on your bass: the microphone hears your notes (and the
+  guitar's chords), and they come down a note highway, one lane per string, the fret on each note – or along the tab, scrolling from right to left. The notes fall towards a line; each one turns green when you hit it in time, yellow for a wrong note,
   grey when missed. Easy, medium or hard says how exact you must be. The other tracks play along as the backing –
   hear or mute each one. Prefer to read? Switch to the score of your track, with a cursor that runs along. Too
   fast? Slow the song down to as little as 25 %, loop the bars you want to practise – each pass gets its result –,
   with a count-in and the metronome if you like, or let the song wait at each note until you play it; kept for
   each song. At the end: points, stars, what you hit and the bars to practise.
-  _(Play along 1.0.0, Keys for play-along 1.0.0, Guitar for play-along 1.0.0)_
+  _(Play along 1.0.0, Keys for play-along 1.0.0, Guitar and bass for play-along 1.0.0)_
 - **Song library**: star your favourite songs, give them tags, and search the lyrics of chord sheets. A chord sheet
-  keeps your own note for the song – on stage too. _(Song library 1.2.0, Chords & lyrics 1.0.0)_
+  keeps your own note for the song – on stage too. _(Song library 1.3.0, Chords & lyrics 1.1.0)_
 - **Setlists**: put chord sheets in the order of a gig and play them through on stage – the foot pedal goes on
-  to the next song at the end of one. _(Setlists 1.0.0, Chords & lyrics 1.0.0)_
+  to the next song at the end of one. _(Setlists 1.0.0, Chords & lyrics 1.1.0)_
 - **Keys**: which notes and chords go together? Pick major or minor and the tonic and see the key's notes with
   their degrees and its chords – each to hear, the chords as diagrams too. Or tap it on the circle of fifths, which
   shows the key's chords side by side. Not sure which key a song is in? Tap its notes and see which keys fit. New
   to keys? A guide explains them in seven small tasks you do right on the page.
   German writes the notes the German way (H, B, Fis). _(Keys 1.0.0)_
+- **Chords & lyrics on stage**: large text, the screen stays on and a foot pedal turns the pages. _(Chords & lyrics
+  1.1.0)_
+
+### Changed
+
+- Every plugin has an icon of its own, on the plugins page and in the plugin portal. _(new patch or minor version of
+  every plugin released in 0.3.0)_
+
+## [0.3.0] – 2026-12-02
+
+### Added
+
 - **Chord library**: look up how to play any chord – its shapes as chord diagrams, the easiest first, for guitar,
   ukulele and bass (also left-handed), and its notes on a piano. The shapes are worked out from the chord's notes, not
   taken from tables. In a chord sheet the song's chords stand as diagrams at the top; tap a chord to see its shapes.
@@ -87,8 +100,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Chords & lyrics**: a chord sheet from the song library opens with "Chords" – the lyrics with each chord over its
   syllable, sections, tab blocks. It wraps on a phone. Transpose it, pick a capo – or take the suggested one with the
   easiest shapes –, switch to simple chords; pro mode adds ♯/♭ and the key. Autoscroll runs at the song's pace – faster or slower as
-  you like; a touch pauses it. Kept per song. On stage: large text, the screen stays on and a foot pedal turns
-  the pages. _(Chords & lyrics 1.0.0)_
+  you like; a touch pauses it. Kept per song. _(Chords & lyrics 1.0.0)_
 - The song library offers only the players that can show a song – a chord sheet no longer gets the tab player's
   "Play". _(Song library 1.2.0, Tab player 1.1.0)_
 - **Text tabs**: chord sheets as plain text (.txt) – chords over the lyrics, ASCII tabs, sections – go into the song

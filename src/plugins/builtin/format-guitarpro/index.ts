@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 
 /** Teaches Tonwerk Guitar Pro 3–5, GPX (Guitar Pro 6) and GP (Guitar Pro 7/8); alphaTab reads them (ADR-004). */
 export const guitarProPlugin: Plugin = {
@@ -8,7 +9,8 @@ export const guitarProPlugin: Plugin = {
     id: 'format-guitarpro',
     name: 'format-guitarpro.name',
     description: 'format-guitarpro.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],

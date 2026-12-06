@@ -13,6 +13,11 @@ export interface PluginManifest {
   /** Plugin API version the plugin was built against. */
   apiVersion: number;
   description?: string;
+  /**
+   * Address of its icon: an SVG in one colour on a 24 × 24 grid, drawn as a mask in the theme's colour (nothing in it
+   * runs). None = the general plugin icon.
+   */
+  icon?: string;
   permissions?: PluginPermission[];
   dependsOn?: string[];
   builtin?: boolean;

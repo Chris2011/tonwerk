@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import curriculum from './curriculum.json';
 import path from './path.json';
 
@@ -13,7 +14,8 @@ export const learnPianoPlugin: Plugin = {
     id: 'learn-piano',
     name: 'learn-piano.name',
     description: 'learn-piano.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'tastenwerk',

@@ -111,9 +111,10 @@ Copy `src/plugins/builtin/example/`, then:
 
 ```ts
 import { API_VERSION, type Plugin } from '@/plugin-api';
+import icon from './icon.svg';
 
 export const myPlugin: Plugin = {
-  manifest: { id: 'my-plugin', name: 'My plugin', version: '0.1.0', apiVersion: API_VERSION },
+  manifest: { id: 'my-plugin', name: 'My plugin', version: '0.1.0', apiVersion: API_VERSION, icon },
   activate(ctx) {
     ctx.commands.register({ id: 'my-plugin.hello', title: 'Say hello', run: () => ctx.ui.toast({ kind: 'info', text: 'Hello!' }) });
     ctx.ui.registerHomeTile({ id: 'hello', icon: '👋', title: 'Hello', command: 'my-plugin.hello' });
@@ -121,7 +122,9 @@ export const myPlugin: Plugin = {
 };
 ```
 
-Register it in `src/plugins/index.ts`. Everything a plugin registers is removed automatically when it is
+Its icon, `icon.svg`, is one colour on a 24 × 24 grid – lines (`stroke-width="2"`, round ends) like the other
+plugins' –, shown as a mask in the theme's colour, so only its shape counts; without one the plugin gets the general
+plugin icon. Register it in `src/plugins/index.ts`. Everything a plugin registers is removed automatically when it is
 switched off. Details: [Plugins and commands](docs/llm-wiki/plugins-and-commands.md).
 
 ## Before you open a pull request

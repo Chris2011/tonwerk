@@ -2,6 +2,7 @@ import { defineAsyncComponent } from 'vue';
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import type { Hand } from './answers';
 import { createOnboarding, loadProgress } from './onboarding';
 
@@ -27,7 +28,8 @@ export const onboardingPlugin: Plugin = {
     id: 'onboarding',
     name: 'onboarding.name',
     description: 'onboarding.description',
-    version: '1.0.1',
+    icon,
+    version: '1.0.2',
     apiVersion: API_VERSION,
     builtin: true,
     // Level test and latency measurement.

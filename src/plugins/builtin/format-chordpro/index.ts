@@ -2,6 +2,7 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import { readChordPro, writeChordPro } from './chordPro';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 
 /** Teaches Tonwerk ChordPro chord sheets (`.cho`, `.chopro`, `.chordpro`, `.pro`) with a reader and writer of its own. */
 export const chordProFormatPlugin: Plugin = {
@@ -9,7 +10,8 @@ export const chordProFormatPlugin: Plugin = {
     id: 'format-chordpro',
     name: 'format-chordpro.name',
     description: 'format-chordpro.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
   },

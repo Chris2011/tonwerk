@@ -1036,7 +1036,8 @@ songs only; detection fixtures self-made.
 - [x] Adapter `play-guitar` (Riffwerk): single notes (pitch + onset, octave tolerated for beginners), chords (chroma
   against templates, threshold per difficulty); note highway view (strings as lanes, fret numbers on the notes) and
   "tab scrolls from right to left"
-- [ ] Adapter `play-bass`: single notes in the low range (larger analysis window), highway with four/five strings
+- [x] Adapter for the bass (in `play-guitar`, the same listener): single notes in the low range, highway with
+  four/five strings
 - [ ] Real-time feedback per note in every view (hit, wrong pitch, early/late with ms); after a run: accuracy, a
   timing chart, the bars with the most mistakes and "practise these bars" (loop + slower)
 - [ ] Plugin `arrangements`: levels 1–5 generated from a song (root notes → melody notes → simple/power chords → full
@@ -1135,6 +1136,23 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-06 – **Plugin icons** (7.12, first of the steps towards plugins from outside): every plugin has an
+  `icon.svg` (one colour, 24 × 24, lines) in its manifest (`icon`); `TwIcon` draws it as a mask in the theme's colour
+  – only the shape counts and nothing in the file runs, safe for plugins of others; without one the general plugin
+  icon (`src/plugin-host/plugin-icon.svg`). Shown on the plugins page and in the portal (the catalog copies them).
+  Vite inlines small SVGs as data addresses with `'` in them: the address goes into `url()` as a quoted CSS string.
+  **Versions put right**: v0.3.0 was released on 2026-12-02 (CI → release), yet everything after it had gone into
+  "0.3.0 – Unreleased". Now 0.3.0 is dated with what it held at its tag; play-along, setlists, keys, the portal, the
+  bass and the icons are 0.4.0; every plugin released in 0.3.0 has a new version (the icon; chord sheets and the
+  library minor for their newer features). Check `git tag` before writing changelog entries.
+- 2026-12-06 – **Adapter for the bass** (P5), the task done – a second adapter of `play-guitar` (`play-guitar.bass`,
+  lane `bass`), not a plugin of its own: plugins share code only through services, and the listener is the same. The
+  listener takes `lowestNote` (the bass down to B0) and works without `recognizeChord` (notes only, no chroma
+  listened to; an onset without a clear pitch is dropped). No larger analysis window: measured with generated plucks,
+  YIN on the 4096-sample window finds B0 … D3 with a clarity of 0.99–1.0 already, and the listener hears eighths at
+  120 BPM on the E string (`test/unit/playGuitar.test.ts`). E2E `playBass.spec.ts`: a fake microphone with low E
+  plucks, four lanes, wait mode, 3 hits. The plugin is now "Guitar and bass for play-along". Not tried with a real
+  bass – retune with recordings (a real low B has a weak fundamental).
 - 2026-12-06 – **Plugin portal on GitHub Pages, first step** (7.12): `scripts/plugin-catalog.mjs` writes
   `plugins/index.json` from the built-in plugins – manifest read as text (id, version, package, permissions,
   dependencies), name and description in English and German from their messages, the screenshot from the README –

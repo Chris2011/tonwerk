@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue';
 import TwButton from './TwButton.vue';
+import TwIcon from './TwIcon.vue';
 
 /**
  * Clickable card with a fixed layout: icon, title, description and a small meta line.
@@ -11,6 +12,7 @@ import TwButton from './TwButton.vue';
 const {
   title,
   icon,
+  iconSrc,
   description,
   meta,
   accent,
@@ -21,6 +23,8 @@ const {
   title: string;
   /** Emoji or short symbol, decorative. */
   icon?: string;
+  /** … or an SVG icon's address (TwIcon), in the theme's primary colour. */
+  iconSrc?: string;
   description?: string;
   /** Small uppercase footer line, e.g. a status. */
   meta?: string;
@@ -51,7 +55,8 @@ const describedBy = computed(() => [description && `${id}-desc`, meta && `${id}-
   >
     <span v-if="accent" class="absolute inset-y-0 left-0 w-1.5" :style="{ background: accent }" aria-hidden="true" />
     <span class="card-body w-full items-start gap-1 p-5">
-      <span v-if="icon" class="text-4xl" aria-hidden="true">{{ icon }}</span>
+      <TwIcon v-if="iconSrc" :src="iconSrc" size="lg" class="text-primary" />
+      <span v-else-if="icon" class="text-4xl" aria-hidden="true">{{ icon }}</span>
       <span :id="`${id}-title`" class="mt-2 block font-display text-xl font-semibold">{{ title }}</span>
       <span v-if="description" :id="`${id}-desc`" class="block opacity-70">{{ description }}</span>
       <span v-if="meta" :id="`${id}-meta`" class="mt-auto block pt-3 text-xs font-medium tracking-wide uppercase opacity-70">{{

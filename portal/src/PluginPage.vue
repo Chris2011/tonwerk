@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwBadge, TwButton, TwCard, TwPageHeader } from '@/shared/ui';
+import { TwBadge, TwButton, TwCard, TwIcon, TwPageHeader } from '@/shared/ui';
 import { sourceUrl, type Catalog, type Language } from './catalog';
 
 /** One plugin: its screenshot, package, version, what it may use and needs, and its files on GitHub. */
@@ -31,7 +31,11 @@ const links = computed(() => {
   <TwButton variant="ghost" size="sm" to="/" class="mb-4">← {{ t('portal.page.back') }}</TwButton>
   <p v-if="!plugin" class="opacity-70">{{ t('portal.page.unknown', { id }) }}</p>
   <article v-else data-testid="portal-page" :data-plugin="plugin.id">
-    <TwPageHeader :title="plugin.name[language]" :subtitle="plugin.description[language]" />
+    <TwPageHeader :title="plugin.name[language]" :subtitle="plugin.description[language]">
+      <template #title>
+        <span class="flex items-center gap-3"><TwIcon :src="plugin.icon" size="lg" class="text-primary" />{{ plugin.name[language] }}</span>
+      </template>
+    </TwPageHeader>
     <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
       <img
         v-if="plugin.screenshot"

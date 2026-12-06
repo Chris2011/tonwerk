@@ -14,6 +14,7 @@ plugins/<id>/
 │                       { "id": "<id>", "name": "…", "main": "plugin.js", "minAppVersion": "x.y.z" }
 ├─ CHANGELOG.md         the plugin's own versions (Keep a Changelog), "## [x.y.z] – YYYY-MM-DD · Tonwerk a.b.c"
 ├─ README.md            for users: what it does, a screenshot
+├─ icon.svg             its icon: one colour, 24 × 24, lines (CONTRIBUTING.md › Writing a plugin)
 ├─ THIRD-PARTY-NOTICES.md  when it bundles a library
 ├─ src/                 the plugin; imports from the app only `@/plugin-api` and `@/shared/ui`
 ├─ tsconfig.json

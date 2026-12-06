@@ -2,6 +2,7 @@ import { defineAsyncComponent, defineComponent, h, type Component } from 'vue';
 import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { INSTRUMENTS, type Instrument } from './library';
 
 /** The chord library for other plugins: `ctx.services.get('chordLibrary')` (it may be switched off – catch that). */
@@ -27,7 +28,8 @@ export const chordLibraryPlugin: Plugin = {
     id: 'chord-library',
     name: 'chord-library.name',
     description: 'chord-library.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

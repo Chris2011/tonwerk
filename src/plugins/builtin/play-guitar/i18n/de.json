@@ -1,7 +1,8 @@
 {
   "play-guitar": {
-    "name": "Gitarre zum Mitspielen",
-    "description": "Spiel auf deiner Gitarre mit: Das Mikrofon hört deine Töne und Akkorde.",
-    "microphone": "Gitarre (Mikrofon)"
+    "name": "Gitarre und Bass zum Mitspielen",
+    "description": "Spiel auf deiner Gitarre oder deinem Bass mit: Das Mikrofon hört deine Töne – und auf der Gitarre Akkorde.",
+    "microphone": "Gitarre (Mikrofon)",
+    "bass": "Bass (Mikrofon)"
   }
 }

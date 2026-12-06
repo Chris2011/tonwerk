@@ -3,6 +3,7 @@ import { API_VERSION, type Plugin, type Result } from '@/plugin-api';
 import { createActivity } from './activity';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { EVENTS, LIST, type BridgeRequest, type BridgeResponse } from './protocol';
 
 /** Listeners of the active plugin, removed when it is switched off. */
@@ -21,7 +22,8 @@ export const remoteApiPlugin: Plugin = {
     id: 'remote-api',
     name: 'remote-api.name',
     description: 'remote-api.description',
-    version: '1.1.0',
+    icon,
+    version: '1.1.1',
     apiVersion: API_VERSION,
     builtin: true,
   },

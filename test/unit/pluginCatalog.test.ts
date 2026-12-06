@@ -15,6 +15,7 @@ interface Entry {
   permissions: string[];
   dependsOn: string[];
   screenshot: string | null;
+  icon: string;
 }
 
 /** `scripts/plugin-catalog.mjs` reads the manifests as text: what it finds must be what the app loads. */
@@ -40,13 +41,23 @@ describe('plugin catalog', () => {
     );
   });
 
-  it('has a name and description in every language, and the screenshots', () => {
+  it('gives every plugin of the app an icon of its own (placeholders show the general one)', () => {
+    const without = builtinPlugins
+      .filter(({ manifest }) => manifest.version !== '0.0.0' && !manifest.icon)
+      .map(({ manifest }) => manifest.id);
+    expect(without).toEqual([]);
+  });
+
+  it('has a name and description in every language, the icons and the screenshots', () => {
     for (const plugin of catalog.plugins) {
       expect([plugin.name.en, plugin.name.de, plugin.description.en, plugin.description.de].every(Boolean), plugin.id).toBe(true);
     }
     expect(catalog.packages.map(({ id }) => id)).toContain('riffwerk');
     const tuner = catalog.plugins.find(({ id }) => id === 'tuner')!;
     expect(readFileSync(join(site, tuner.screenshot!)).length).toBeGreaterThan(0);
+    for (const plugin of catalog.plugins) {
+      expect(readFileSync(join(site, plugin.icon), 'utf8'), plugin.id).toContain('<svg');
+    }
     expect(JSON.parse(readFileSync(join(site, 'plugins/index.json'), 'utf8')).repository).toBe('owner/tonwerk');
   });
 });

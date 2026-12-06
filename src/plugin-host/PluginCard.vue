@@ -3,7 +3,8 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { errorText, tr } from '@/shared/i18n/i18n';
 import type { PluginInfo, PluginState } from './host';
-import { TwBadge, TwButton, TwCard } from '@/shared/ui';
+import { TwBadge, TwButton, TwCard, TwIcon } from '@/shared/ui';
+import pluginIcon from './plugin-icon.svg';
 
 const { plugin, showDetails = false } = defineProps<{ plugin: PluginInfo; showDetails?: boolean }>();
 const emit = defineEmits<{ toggle: [id: string, enabled: boolean] }>();
@@ -22,6 +23,7 @@ const active = computed(() => plugin.state === 'active');
 <template>
   <TwCard as="li" :data-testid="`plugin-${plugin.manifest.id}`">
     <div class="flex flex-wrap items-center gap-3">
+      <TwIcon :src="plugin.manifest.icon ?? pluginIcon" size="lg" class="text-primary" />
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="font-medium">{{ tr(plugin.manifest.name) }}</h3>

@@ -1,6 +1,7 @@
 import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { BPM_RANGE, createMetronomeController, type MetronomeController } from './metronomeController';
 
 let metronome: MetronomeController | undefined;
@@ -14,7 +15,8 @@ export const metronomePlugin: Plugin = {
     id: 'metronome-ui',
     name: 'metronome-ui.name',
     description: 'metronome-ui.description',
-    version: '1.0.2',
+    icon,
+    version: '1.0.3',
     apiVersion: API_VERSION,
     builtin: true,
   },

@@ -1,6 +1,7 @@
 import { API_VERSION, AppError, persisted, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { DEFAULT_GOAL, GOALS, type Goal } from './week';
 
 /**
@@ -13,7 +14,8 @@ export const progressPlugin: Plugin = {
     id: 'progress',
     name: 'progress.name',
     description: 'progress.description',
-    version: '1.0.2',
+    icon,
+    version: '1.0.3',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['learn-path'],

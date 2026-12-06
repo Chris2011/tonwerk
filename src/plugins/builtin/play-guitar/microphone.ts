@@ -1,18 +1,25 @@
 import type { PluginContext, ServiceMap } from '@/plugin-api';
-import { createGuitarListener } from './listener';
+import { createGuitarListener, LOWEST_BASS_NOTE, LOWEST_NOTE } from './listener';
 
 type PlayAdapter = Parameters<ServiceMap['playAlong']['registerAdapter']>[0];
 
+/** What differs between the instruments: the bass plays single notes, lower, and needs no chroma. */
+const INSTRUMENTS = {
+  guitar: { id: 'play-guitar.microphone', lowestNote: LOWEST_NOTE, chords: true },
+  bass: { id: 'play-guitar.bass', lowestNote: LOWEST_BASS_NOTE, chords: false },
+} as const;
+
 /**
- * The guitar by microphone (or an interface): onsets, pitch and chroma of the shared analysis turn into notes and
- * chords. Their time is the onset on the audio clock, put on the page clock with the round trip taken off (ADR-005) –
- * the measured one, else what the browser says about its output.
+ * The guitar or the bass by microphone (or an interface): onsets, pitch and – for the guitar's chords – chroma of the
+ * shared analysis turn into notes and chords. Their time is the onset on the audio clock, put on the page clock with
+ * the round trip taken off (ADR-005) – the measured one, else what the browser says about its output.
  */
-export function microphoneAdapter(ctx: PluginContext): PlayAdapter {
+export function microphoneAdapter(ctx: PluginContext, instrument: keyof typeof INSTRUMENTS): PlayAdapter {
+  const { id, lowestNote, chords } = INSTRUMENTS[instrument];
   return {
-    id: 'play-guitar.microphone',
-    title: 'play-guitar.microphone',
-    lanes: ['guitar'],
+    id,
+    title: id,
+    lanes: [instrument],
     anyOctaveOn: ['easy'],
     async start(report) {
       const { input, latency } = ctx.services.get('input');
@@ -25,13 +32,14 @@ export function microphoneAdapter(ctx: PluginContext): PlayAdapter {
       const listener = createGuitarListener({
         pitchWindowS: analysis.windows.pitch.size / context.sampleRate,
         chromaWindowS: analysis.windows.chroma.size / context.sampleRate,
-        recognizeChord: (chroma) => analysis.recognizeChord(chroma),
+        recognizeChord: chords ? (chroma) => analysis.recognizeChord(chroma) : undefined,
+        lowestNote,
         heard: (event) => report({ ...event, time: performance.now() - (context.currentTime - event.time) * 1000 - lateMs() }),
       });
       const listening = await Promise.all([
         analysis.onsets.listen(handle.source, listener.onset),
         analysis.pitch.listen(handle.source, listener.pitch),
-        analysis.chroma.listen(handle.source, listener.chroma),
+        ...(chords ? [analysis.chroma.listen(handle.source, listener.chroma)] : []),
       ]).catch((error: unknown) => {
         handle.dispose();
         throw error;

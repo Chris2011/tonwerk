@@ -3,7 +3,13 @@
 The plugin `faq`. Its version goes up only when the plugin itself changes: new features raise the minor version,
 fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.0.1] – Unreleased
+
+### Changed
+
+- An icon of its own, on the plugins page and in the plugin portal.
+
+## [1.0.0] – 2026-12-02 · Tonwerk 0.3.0
 
 ### Added
 

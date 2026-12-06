@@ -1,7 +1,8 @@
 {
   "play-guitar": {
-    "name": "Guitar for play-along",
-    "description": "Play along on your guitar: the microphone hears your notes and chords.",
-    "microphone": "Guitar (microphone)"
+    "name": "Guitar and bass for play-along",
+    "description": "Play along on your guitar or bass: the microphone hears your notes – and chords on the guitar.",
+    "microphone": "Guitar (microphone)",
+    "bass": "Bass (microphone)"
   }
 }

@@ -27,3 +27,4 @@ features raise the minor version, fixes and translations the patch version.
 - The service `playAlong`: instrument adapters register with it (and may let a note count in any octave on some
   difficulties); an adapter may bring controls to play on (a screen
   keyboard, pads), shown by the view.
+- An icon of its own, on the plugins page and in the plugin portal.

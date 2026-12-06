@@ -13,6 +13,7 @@ export { default as TwChoiceCard } from './TwChoiceCard.vue';
 export { default as TwDialog } from './TwDialog.vue';
 export { default as TwDock } from './TwDock.vue';
 export type { DockItem } from './TwDock.vue';
+export { default as TwIcon } from './TwIcon.vue';
 export { default as TwIconButton } from './TwIconButton.vue';
 export { default as TwInfoTip } from './TwInfoTip.vue';
 export { default as TwInput } from './TwInput.vue';

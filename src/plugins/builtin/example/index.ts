@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 
 /**
  * Reference plugin for plugin authors (loaded in dev builds only). Shows the basics – translations, a command,
@@ -12,7 +13,8 @@ export const examplePlugin: Plugin = {
     id: 'example',
     name: 'example.name',
     description: 'example.description',
-    version: '1.0.0',
+    icon,
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['learn-path'],

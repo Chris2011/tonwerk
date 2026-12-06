@@ -1,6 +1,7 @@
 import { API_VERSION, persisted, type AppError, type Plugin, type PluginContext, type Result } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 import { createConversation, type Actions } from './conversation';
 import { createHistory } from './history';
 import { DEFAULT_CONFIG, cancelDownload, downloads, normalizeConfig } from './providers';
@@ -62,7 +63,8 @@ export const aiAssistantPlugin: Plugin = {
     id: 'ai-assistant',
     name: 'ai-assistant.name',
     description: 'ai-assistant.description',
-    version: '1.1.0',
+    icon,
+    version: '1.1.1',
     apiVersion: API_VERSION,
     builtin: true,
   },

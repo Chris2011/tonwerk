@@ -2,6 +2,7 @@ import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
 import { checkedGuide, NEW_GUIDE } from './guide';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import icon from './icon.svg';
 
 const TERMS = ['key', 'degree', 'keySignature', 'relativeKey', 'circleOfFifths'] as const;
 
@@ -15,6 +16,7 @@ export const keysPlugin: Plugin = {
     id: 'keys',
     name: 'keys.name',
     description: 'keys.description',
+    icon,
     version: '1.0.0',
     apiVersion: API_VERSION,
     builtin: true,
