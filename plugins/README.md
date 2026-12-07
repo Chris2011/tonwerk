@@ -6,7 +6,7 @@ plugins shipped with the app live in [`src/plugins/builtin/`](../src/plugins/bui
 
 The packages: [`example/`](example) – the reference for plugin authors, loaded as a built-in plugin by the app's
 development builds; copy it to start a package – and chord sheets, setlists, their formats (ChordPro, text tabs),
-the chord library, keys, the fretboard and the AI assistant, installed from the plugin portal (the production build leaves them out,
+the chord library, keys, the fretboard, the chord trainer and the AI assistant, installed from the plugin portal (the production build leaves them out,
 every other build bundles them: `src/plugins/index.ts`). Plugins of others are listed in
 [`community.json`](community.json): `{ "id", "name", "description", "url" (https, the package folder), "author",
 "homepage" }`, names and descriptions as `{ "en", "de" }` or one text. The layout:

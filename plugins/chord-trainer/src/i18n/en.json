@@ -1,0 +1,46 @@
+{
+  "chord-trainer": {
+    "name": "Chord trainer",
+    "description": "Practise guitar chords with the microphone: play the chord it asks for, change between two as fast as you can, or see which chord you play.",
+    "tile": "Play the chord it asks for – or change between two for a minute.",
+    "open": "Open the chord trainer",
+    "page": {
+      "title": "Chord trainer",
+      "subtitle": "Strum a chord on your guitar – the microphone hears which one it is.",
+      "listen": "Listen",
+      "stop": "Stop listening",
+      "listening": "Listening … strum a chord.",
+      "heard": "Heard: {chord}",
+      "noMicrophone": "The microphone could not be opened. Allow it in the browser and try again."
+    },
+    "mode": {
+      "label": "Exercise",
+      "test": "Chord test",
+      "change": "Chord changes",
+      "free": "Free play"
+    },
+    "test": {
+      "play": "Play {chord}",
+      "right": "Right: {count}",
+      "time": "last one in {seconds} s",
+      "skip": "Another chord"
+    },
+    "change": {
+      "first": "First chord",
+      "second": "Second chord",
+      "start": "Start – {seconds} s",
+      "count": "Changes: {count}",
+      "left": "{seconds} s left",
+      "best": "Your best with these two: {count}"
+    },
+    "free": {
+      "hint": "Strum any chord: its name and how to play it show up here."
+    },
+    "terms": {
+      "change": {
+        "title": "Chord change",
+        "text": "Going from one chord to the next while you play. Changing quickly and cleanly is what makes songs sound smooth – it gets easier with practice."
+      }
+    }
+  }
+}

@@ -1042,7 +1042,7 @@ songs only; detection fixtures self-made.
   timing chart, the bars with the most mistakes and "practise these bars" (loop + slower)
 - [x] Arrangements: levels 1–5 generated from a song (root notes → melody notes → simple/power chords → full
   chords → original); pick a level, or Tonwerk raises it after a good run – in `play-along`, not a plugin of its own
-- [ ] Plugin `chord-trainer`: single chord test ("Play a G"), 60-second chord change challenge, free play "which
+- [x] Plugin `chord-trainer`: single chord test ("Play a G"), 60-second chord change challenge, free play "which
   chord was that?"
 - [ ] Recorded chord fixtures (maintainer): Em, Am, C, G, D, clean and slightly sloppy, own recordings →
   `test/fixtures/recordings/`; detection ≥ 90 % (unit test)
@@ -1141,6 +1141,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-07 – **Chord trainer** (P5), the task done: a plugin package `plugins/chord-trainer/` (Riffwerk, microphone),
+  installed from the portal, bundled in the other builds. Chord test (a random beginner chord – Em Am C G D E A Dm,
+  never the same twice – counts when heard, with the time it took), a 60-second chord change challenge (every change
+  between the two counts, `createChangeCounter`; the best per pair kept in the plugin's storage) and free play.
+  Listens like the onboarding (chroma, the tracker that wants a chord a few analyses in a row; copied, plugins share
+  no code). The chord library's diagrams when it is there (optional service). Glossary: chord change. Shortcut: major
+  and minor triads only – what the chord analysis knows. Tried: the page, its three modes and diagrams, 375 px; not with
+  a real guitar. E2E with a fake microphone playing E minor (CI).
 - 2026-12-07 – **Arrangements: levels of the played part** (P5), the task done – in `play-along`
   (`engine/arrangement.ts`, `arrange(targets, level)`), not a plugin of its own: a level only changes what the engine
   judges, a plugin would have needed a service for one function. 1 one note a bar (the lowest of the bar's first

@@ -33,6 +33,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** |
 | [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** |
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** |
+| [Chord trainer](plugins/chord-trainer/CHANGELOG.md) (`chord-trainer`) | – | – | – | **1.0.0** |
 | [Setlists](plugins/setlists/CHANGELOG.md) (`setlists`) | – | – | – | **1.0.0** |
 | [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | – | **1.0.0** |
 | [Keys for play-along](src/plugins/builtin/play-keys/CHANGELOG.md) (`play-keys`) | – | – | – | **1.0.0** |
@@ -64,6 +65,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Plugins from an address**: paste a plugin's address on the plugins page – Tonwerk shows its name, version
   and what it uses before anything runs, installs it once you agree and keeps it, so it works offline too. Remove it
   there again.
+- **Chord trainer** (from the plugin portal): play the chord it asks for, change between two chords for a minute –
+  your best is kept –, or strum freely and see which chord it hears. _(Chord trainer 1.0.0)_
 - **Plugin portal**: a website with the plugins to add to Tonwerk – each card with its picture (or its icon), what
   it does, its package and version and a button that copies its address; its page with what it uses (microphone,
   MIDI) and which plugins it needs; with a search, in English and German.

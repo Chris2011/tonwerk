@@ -8,6 +8,7 @@ import { textTabFormatPlugin } from '../../plugins/format-texttab/src';
 import { chordSheetsPlugin } from '../../plugins/chord-sheets/src';
 import { chordLibraryPlugin } from '../../plugins/chord-library/src';
 import { keysPlugin } from '../../plugins/keys/src';
+import { chordTrainerPlugin } from '../../plugins/chord-trainer/src';
 import { setlistsPlugin } from '../../plugins/setlists/src';
 import { playAlongPlugin } from './builtin/play-along';
 import { playKeysPlugin } from './builtin/play-keys';
@@ -38,7 +39,7 @@ import { aiAssistantPlugin } from '../../plugins/ai-assistant/src';
  * `languages` comes first, so the UI language is set before the others show anything.
  *
  * The plugin packages (`plugins/<id>/`, ADR-006) – chord sheets, setlists, their formats, the chord library, keys,
- * the fretboard and the AI assistant – are installed from the plugin portal in the app people use (the production build). Every other
+ * the fretboard, the chord trainer and the AI assistant – are installed from the plugin portal in the app people use (the production build). Every other
  * build bundles them as if installed: the dev server, the E2E tests and the screenshots use them. The example plugin
  * only in development (the dev server and the E2E tests' build).
  */
@@ -58,7 +59,7 @@ export const builtinPlugins: Plugin[] = [
   ...(BUNDLE_PACKAGES ? [chordProFormatPlugin, textTabFormatPlugin] : []),
   libraryPlugin,
   tabPlayerPlugin,
-  ...(BUNDLE_PACKAGES ? [chordSheetsPlugin, setlistsPlugin, chordLibraryPlugin, keysPlugin, fretboardPlugin] : []),
+  ...(BUNDLE_PACKAGES ? [chordSheetsPlugin, setlistsPlugin, chordLibraryPlugin, keysPlugin, chordTrainerPlugin, fretboardPlugin] : []),
   learnPathPlugin,
   learnPianoPlugin,
   learnGuitarPlugin,

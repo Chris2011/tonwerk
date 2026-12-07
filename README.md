@@ -57,7 +57,8 @@ and keeps your data on your own device.
   one by one or a whole instrument package (Riffwerk for guitar, bass and ukulele …) at once.
 - **More from the [plugin portal](https://chris2011.github.io/tonwerk/)** – copy a plugin's address and paste it on
   the Plugins page: **[Chords & lyrics](plugins/chord-sheets/README.md)** with **[setlists](plugins/setlists/README.md)**,
-  ChordPro and text tabs, the **[chord library](plugins/chord-library/README.md)**, **[keys](plugins/keys/README.md)**
+  ChordPro and text tabs, the **[chord library](plugins/chord-library/README.md)**, the
+  **[chord trainer](plugins/chord-trainer/README.md)**, **[keys](plugins/keys/README.md)**,
   the **[fretboard](plugins/fretboard/README.md)** under the tab player and the
   **[AI assistant](plugins/ai-assistant/README.md)** with your own local model. Tonwerk keeps them, so they work offline
   too.

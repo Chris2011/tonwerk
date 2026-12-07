@@ -1,0 +1,14 @@
+{
+  "name": "Chord trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Practise guitar chords with the microphone: play the chord it asks for, change between two as fast as you can, or see which chord you play.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "chord-trainer",
+    "main": "plugin.js",
+    "permissions": [
+      "audio-input"
+    ]
+  }
+}

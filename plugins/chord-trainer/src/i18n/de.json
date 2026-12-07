@@ -1,0 +1,46 @@
+{
+  "chord-trainer": {
+    "name": "Akkord-Trainer",
+    "description": "Übe Gitarrenakkorde mit dem Mikrofon: Spiel den Akkord, den er verlangt, wechsle so schnell du kannst zwischen zwei Akkorden, oder sieh, welchen du spielst.",
+    "tile": "Spiel den verlangten Akkord – oder wechsle eine Minute lang zwischen zwei.",
+    "open": "Akkord-Trainer öffnen",
+    "page": {
+      "title": "Akkord-Trainer",
+      "subtitle": "Schlag einen Akkord auf deiner Gitarre an – das Mikrofon hört, welcher es ist.",
+      "listen": "Zuhören",
+      "stop": "Nicht mehr zuhören",
+      "listening": "Ich höre zu … schlag einen Akkord an.",
+      "heard": "Gehört: {chord}",
+      "noMicrophone": "Das Mikrofon ließ sich nicht öffnen. Erlaube es im Browser und versuch es noch einmal."
+    },
+    "mode": {
+      "label": "Übung",
+      "test": "Akkord-Test",
+      "change": "Akkordwechsel",
+      "free": "Frei spielen"
+    },
+    "test": {
+      "play": "Spiel {chord}",
+      "right": "Richtig: {count}",
+      "time": "der letzte in {seconds} s",
+      "skip": "Anderer Akkord"
+    },
+    "change": {
+      "first": "Erster Akkord",
+      "second": "Zweiter Akkord",
+      "start": "Los – {seconds} s",
+      "count": "Wechsel: {count}",
+      "left": "noch {seconds} s",
+      "best": "Dein Bestes mit diesen beiden: {count}"
+    },
+    "free": {
+      "hint": "Schlag irgendeinen Akkord an: Hier erscheinen sein Name und wie man ihn greift."
+    },
+    "terms": {
+      "change": {
+        "title": "Akkordwechsel",
+        "text": "Der Wechsel von einem Akkord zum nächsten beim Spielen. Schnell und sauber zu wechseln macht, dass Lieder rund klingen – mit Übung wird es leichter."
+      }
+    }
+  }
+}
