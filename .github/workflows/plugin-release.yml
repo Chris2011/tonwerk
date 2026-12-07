@@ -1,0 +1,179 @@
+# Releases of the plugin packages in plugins/ and the plugin portal on GitHub Pages (MASTERPLAN 7.12, ADR-006) – after
+# every push to main whose checks (workflow CI) are green, or by hand ("Run workflow").
+#
+#   plan      every package whose version (plugins/<id>/package.json) has no tag <id>-v<version> yet
+#   release   builds each of them (`npm run plugins:build -- <id>`) and releases it on its own: <id>-<version>.zip
+#             (the installable folder) and its SHA-256, the notes from the version's section of its CHANGELOG.md;
+#             never marked "latest" – that stays the app's release
+#   pages     the newest release of every package, unpacked under plugins/<id>/<version>/ and plugins/<id>/latest/
+#             (the address to install from), the catalog plugins/index.json (these packages and the community plugins
+#             of plugins/community.json) and the plugin portal (portal/) – only when the repository variable PLUGIN_PAGE
+#             is "true" (Settings › Pages › Source: GitHub Actions); APP_URL, if set, is the app's address behind the
+#             portal's "Install" buttons
+#
+# Versions are raised with `npm run bump -- <id>=<level>` (CONTRIBUTING.md › Releases); nothing here commits. A
+# repository has one Pages site: this one and the app's (release.yml, DEPLOY_PAGES) replace each other.
+#
+# Actions are pinned to commit SHAs; the comment behind each one names the release.
+
+name: Plugin release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-release
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 22
+  # the commit CI checked (a run started by hand takes the newest one)
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  plan:
+    name: Packages to release
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Versions and tags
+        id: plan
+        run: |
+          packages='[]'
+          for manifest in plugins/*/package.json; do
+            id="$(node -p "require('./$manifest').tonwerk?.id ?? ''")"
+            version="$(node -p "require('./$manifest').version")"
+            [ -z "$id" ] && continue
+            tag="$id-v$version"
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+              continue
+            fi
+            if ! grep -q -F "## [$version]" "$(dirname "$manifest")/CHANGELOG.md"; then
+              echo "::error::$(dirname "$manifest")/CHANGELOG.md has no section for $version (npm run bump writes it)."
+              exit 1
+            fi
+            echo "::notice::Releasing $tag."
+            packages="$(node -e "
+              const list = JSON.parse(process.argv[1]);
+              list.push({ folder: process.argv[2], id: process.argv[3], version: process.argv[4], tag: process.argv[5] });
+              console.log(JSON.stringify(list));
+            " "$packages" "$(dirname "$manifest")" "$id" "$version" "$tag")"
+          done
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "any=$([ "$packages" = '[]' ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Release ${{ matrix.package.tag }}
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      # CI has checked this commit already: build only
+      - run: npm ci --no-audit --no-fund
+      - run: npm run plugins:build -- "${{ matrix.package.id }}"
+
+      - name: Pack and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FOLDER: ${{ matrix.package.folder }}
+          ID: ${{ matrix.package.id }}
+          VERSION: ${{ matrix.package.version }}
+          TAG: ${{ matrix.package.tag }}
+        run: |
+          file="$ID-$VERSION.zip"
+          (cd "$FOLDER/dist" && zip -qr "$RUNNER_TEMP/$file" .)
+          (cd "$RUNNER_TEMP" && sha256sum "$file" > "$file.sha256")
+          # the version's section of the package's changelog, without leading blank lines
+          awk -v version="$VERSION" '
+            index($0, "## [" version "]") == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' "$FOLDER/CHANGELOG.md" | sed -e '/./,$!d' > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$RUNNER_TEMP/$file" "$RUNNER_TEMP/$file.sha256" \
+            --target "$SHA" \
+            --title "$(node -p "require('./$FOLDER/package.json').name") $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest=false
+
+  pages:
+    name: Plugin portal on GitHub Pages
+    needs: [plan, release]
+    # also when nothing new was released (a changed portal or community list)
+    if: always() && vars.PLUGIN_PAGE == 'true' && needs.plan.result == 'success' && needs.release.result != 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: The newest release of every package, unpacked
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName,isDraft \
+            --jq '.[] | select(.isDraft | not) | .tagName' | node scripts/plugin-catalog.mjs newest > newest.txt
+          while read -r id version; do
+            [ -z "$id" ] && continue
+            gh release download "$id-v$version" --repo "$GITHUB_REPOSITORY" --pattern "$id-$version.zip" --dir downloads
+            mkdir -p "site/plugins/$id/$version"
+            unzip -q "downloads/$id-$version.zip" -d "site/plugins/$id/$version"
+            cp -r "site/plugins/$id/$version" "site/plugins/$id/latest"
+          done < newest.txt
+
+      # the catalog of the unpacked packages and the community plugins, then the portal around it
+      - name: Catalog and portal
+        env:
+          VITE_APP_URL: ${{ vars.APP_URL }}
+        run: |
+          node scripts/plugin-catalog.mjs site
+          npx vite build --config portal/vite.config.ts --outDir ../site --emptyOutDir false
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

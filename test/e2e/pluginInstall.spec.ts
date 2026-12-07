@@ -40,7 +40,7 @@ test('a plugin from an address: shown before it runs, installed, kept after a re
   await page.getByTestId('plugin-install-confirm-button').click();
 
   const card = page.getByTestId('plugin-hello');
-  await expect(card).toContainText('Community plugin');
+  await expect(card).toContainText('Installed plugin');
   await expect(card).toContainText('Active');
 
   // its page runs on the app's Vue and UI library – and comes back after a reload, from the browser
@@ -53,6 +53,13 @@ test('a plugin from an address: shown before it runs, installed, kept after a re
   await expect(page.getByTestId('plugin-hello')).toHaveCount(0);
   await page.goto('/hello');
   await expect(page.getByTestId('hello-count')).toHaveCount(0);
+});
+
+test("the portal's install link opens the question – nothing installs by itself", async ({ page }) => {
+  await page.goto(`/plugins?install=${encodeURIComponent(BASE)}`);
+  await expect(page.getByTestId('plugin-install-confirm')).toContainText('Hello');
+  await expect(page).toHaveURL(/\/plugins$/);
+  await expect(page.getByTestId('plugin-hello')).toHaveCount(0);
 });
 
 test('an address without a plugin package is refused, nothing runs', async ({ page }) => {

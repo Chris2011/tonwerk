@@ -168,7 +168,13 @@ for (const [folder, level] of wanted) {
   const source = read(index);
   let text = read(path);
   const now = /version: '([^']+)'/.exec(source)[1];
-  const [newest, previous] = headings(text);
+  let [newest, previous] = headings(text);
+  // a package's release is its own tag <id>-v<version>: once it exists, its heading gets the date and a new one opens
+  if (manifest && newest && unreleased(newest) && git('tag', '--list', `${folder}-v${now}`)) {
+    const date = git('log', '-1', '--format=%cs', `${folder}-v${now}`) || new Date().toISOString().slice(0, 10);
+    text = text.replace(newest.line, `## [${now}] – ${date}`);
+    [newest, previous] = headings(text);
+  }
   let version;
   if (newest && unreleased(newest)) {
     // still open: raise it from the last released version

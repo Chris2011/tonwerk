@@ -151,9 +151,9 @@
   },
   "plugins": {
     "title": "Plugins",
-    "subtitle": "Fast alles in Tonwerk ist ein Plugin. Core-Plugins gehören zu Tonwerk, Community-Plugins kommen von anderen. Hier schaltest du sie ein und aus.",
+    "subtitle": "Fast alles in Tonwerk ist ein Plugin. Core-Plugins gehören zu Tonwerk, weitere kommen aus dem Plugin-Portal. Hier schaltest du sie ein und aus.",
     "builtin": "Core-Plugin",
-    "community": "Community-Plugin",
+    "installed": "Installiertes Plugin",
     "remove": "Entfernen",
     "permission": {
       "audio-input": "Mikrofon",

@@ -31,8 +31,11 @@ no addresses an import map could point at; and a running page cannot add an impo
 
 ## Consequences
 
-- A package runs with the same rights as the app: the portal and the plugins page say so; the catalog's SHA-256 of
-  each release lets the app check that the file is the one the portal lists (the plugin releases, MASTERPLAN 7.12).
+- A package runs with the same rights as the app: the portal and the plugins page say so. Each release has its
+  SHA-256 next to the zip; the app does not check it yet when it installs from an address (shortcut: a check against
+  the catalog once plugins of others are listed).
+- The packages of this repository are released on their own (`<id>-v<version>`) and offered on GitHub Pages; the
+  production build leaves them out, every other build bundles them as if installed (dev server, tests, screenshots).
 - The plugin API is the contract: what `@/plugin-api` and `@/shared/ui` export may only change with `API_VERSION`.
 - Styles: the app's CSS holds only the classes found in the app's sources. A package that uses classes of its own
   brings them in `style.css`.

@@ -4,12 +4,16 @@
     "openApp": "Tonwerk öffnen",
     "loading": "Plugins werden geladen …",
     "failed": "Die Plugin-Liste konnte nicht geladen werden. Versuch es später noch einmal.",
-    "footer": "Die Plugins von Tonwerk {version}. Jedes lässt sich in der App unter Plugins ein- und ausschalten.",
+    "footer": "Plugins für Tonwerk {version}.",
     "version": "Version {version}",
-    "language": { "label": "Sprache", "en": "English", "de": "Deutsch" },
+    "language": {
+      "label": "Sprache",
+      "en": "English",
+      "de": "Deutsch"
+    },
     "list": {
       "title": "Plugins",
-      "subtitle": "Alles, was Tonwerk kann, kommt aus einem Plugin – {count} Stück, nach Instrumenten-Paket geordnet.",
+      "subtitle": "Plugins für Tonwerk – {count} Stück, nach Instrumenten-Paket geordnet.",
       "search": "Plugins durchsuchen",
       "none": "Kein Plugin passt zu deiner Suche."
     },
@@ -22,10 +26,20 @@
       "permissions": "Nutzt",
       "needs": "Braucht",
       "nothing": "nichts",
-      "builtin": "Kommt mit der App: kein Download, unter Plugins ein- oder ausschalten.",
       "readme": "Mehr lesen",
-      "changelog": "Was sich geändert hat"
+      "changelog": "Was sich geändert hat",
+      "author": "Von",
+      "community": "Ein Plugin von jemand anderem, nicht von Tonwerk geprüft: Installiere nur Plugins, denen du vertraust."
     },
-    "permissions": { "audio-input": "Mikrofon", "midi": "MIDI-Geräte" }
+    "permissions": {
+      "audio-input": "Mikrofon",
+      "midi": "MIDI-Geräte"
+    },
+    "install": {
+      "howTo": "Zum Installieren die Adresse kopieren und in Tonwerk unter Plugins › „Plugin aus einer Adresse“ einfügen. Tonwerk zeigt, was es ist, bevor etwas läuft.",
+      "copy": "Adresse kopieren",
+      "copied": "Kopiert",
+      "open": "In Tonwerk installieren"
+    }
   }
 }

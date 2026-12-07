@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwBadge, TwButton, TwCard, TwIcon, TwPageHeader } from '@/shared/ui';
-import { sourceUrl, type Catalog, type Language } from './catalog';
+import { sourceUrl, installAddress, type Catalog, type Language } from './catalog';
+import InstallActions from './InstallActions.vue';
 
 /** One plugin: its screenshot, package, version, what it may use and needs, and its files on GitHub. */
 const { catalog, id, language } = defineProps<{ catalog: Catalog; id: string; language: Language }>();
@@ -41,12 +42,18 @@ const links = computed(() => {
         v-if="plugin.screenshot"
         :src="plugin.screenshot"
         :alt="t('portal.page.screenshot', { name: plugin.name[language] })"
-        class="rounded-box border-base-300 w-full border"
+        class="rounded-box border-base-300 max-h-[36rem] w-full border object-cover object-top"
       />
       <TwCard as="section" :class="{ 'lg:col-span-2': !plugin.screenshot }">
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-          <dt class="opacity-70">{{ t('portal.page.version') }}</dt>
-          <dd>{{ plugin.version }}</dd>
+          <template v-if="plugin.version">
+            <dt class="opacity-70">{{ t('portal.page.version') }}</dt>
+            <dd>{{ plugin.version }}</dd>
+          </template>
+          <template v-if="plugin.author">
+            <dt class="opacity-70">{{ t('portal.page.author') }}</dt>
+            <dd>{{ plugin.author }}</dd>
+          </template>
           <dt class="opacity-70">{{ t('portal.page.package') }}</dt>
           <dd>{{ pkg?.name[language] ?? plugin.package }}</dd>
           <dt class="opacity-70">{{ t('portal.page.permissions') }}</dt>
@@ -62,7 +69,10 @@ const links = computed(() => {
             <span v-if="!needs.length">{{ t('portal.page.nothing') }}</span>
           </dd>
         </dl>
-        <p class="text-sm opacity-70">{{ t('portal.page.builtin') }}</p>
+        <p class="text-sm opacity-70">{{ t('portal.install.howTo') }}</p>
+        <code class="rounded-box bg-base-200 block p-2 text-sm break-all" data-testid="portal-address">{{ installAddress(plugin) }}</code>
+        <InstallActions :plugin="plugin" size="md" />
+        <p v-if="plugin.source === 'community'" class="text-sm opacity-70">{{ t('portal.page.community') }}</p>
         <div v-if="links.length" class="flex flex-wrap gap-2">
           <TwButton v-for="link in links" :key="link.href" size="sm" variant="outline" :href="link.href">{{ link.label }}</TwButton>
         </div>

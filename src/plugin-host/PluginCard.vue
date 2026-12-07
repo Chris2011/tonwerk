@@ -29,7 +29,7 @@ const active = computed(() => plugin.state === 'active');
           <h3 class="font-medium">{{ tr(plugin.manifest.name) }}</h3>
           <TwBadge :tone="STATE_TONE[plugin.state]">{{ t(`plugins.state.${plugin.state}`) }}</TwBadge>
           <TwBadge :tone="plugin.manifest.builtin ? 'primary' : 'neutral'">{{
-            t(plugin.manifest.builtin ? 'plugins.builtin' : 'plugins.community')
+            t(plugin.manifest.builtin ? 'plugins.builtin' : 'plugins.installed')
           }}</TwBadge>
         </div>
         <p v-if="plugin.manifest.description" class="text-sm opacity-70">{{ tr(plugin.manifest.description) }}</p>

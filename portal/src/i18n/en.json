@@ -4,12 +4,16 @@
     "openApp": "Open Tonwerk",
     "loading": "Loading the plugins …",
     "failed": "The plugin list could not be loaded. Try again later.",
-    "footer": "The plugins of Tonwerk {version}. Each one can be switched on and off in the app under Plugins.",
+    "footer": "Plugins for Tonwerk {version}.",
     "version": "Version {version}",
-    "language": { "label": "Language", "en": "English", "de": "Deutsch" },
+    "language": {
+      "label": "Language",
+      "en": "English",
+      "de": "Deutsch"
+    },
     "list": {
       "title": "Plugins",
-      "subtitle": "Everything Tonwerk can do comes from a plugin – {count} of them, grouped by instrument package.",
+      "subtitle": "Plugins to add to Tonwerk – {count} of them, by instrument package.",
       "search": "Search plugins",
       "none": "No plugin matches your search."
     },
@@ -22,10 +26,20 @@
       "permissions": "Uses",
       "needs": "Needs",
       "nothing": "nothing",
-      "builtin": "Comes with the app: no download, switch it on or off under Plugins.",
       "readme": "Read more",
-      "changelog": "What changed"
+      "changelog": "What changed",
+      "author": "By",
+      "community": "A plugin of someone else, not checked by Tonwerk: install only plugins you trust."
     },
-    "permissions": { "audio-input": "Microphone", "midi": "MIDI devices" }
+    "permissions": {
+      "audio-input": "Microphone",
+      "midi": "MIDI devices"
+    },
+    "install": {
+      "howTo": "To install one, copy its address and paste it in Tonwerk under Plugins › “Plugin from an address”. Tonwerk shows what it is before anything runs.",
+      "copy": "Copy address",
+      "copied": "Copied",
+      "open": "Install in Tonwerk"
+    }
   }
 }

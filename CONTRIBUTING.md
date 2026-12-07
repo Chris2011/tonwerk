@@ -240,9 +240,22 @@ player's font and SoundFont follow it.
 
 ### Plugin portal
 
-The portal ([`portal/`](portal)) lists every plugin with its version, package, screenshot (the first picture of its
-`README.md`), what it uses and needs. `scripts/plugin-catalog.mjs` writes its catalog `plugins/index.json` from the
-built-in plugins; `test/unit/pluginCatalog.test.ts` keeps it in step with the plugins the app loads. The workflow
-`plugin-pages.yml` builds and deploys it on every push to `main` that touches a plugin or the portal, when the
-repository variable `PLUGIN_PAGE` is `true` (Pages source "GitHub Actions"). `APP_URL`, if set, adds an "Open
-Tonwerk" button. A repository has one Pages site: set either `PLUGIN_PAGE` or `DEPLOY_PAGES`, not both.
+The plugin packages in [`plugins/`](plugins) are released on their own and installed from the plugin portal
+([ADR-006](docs/adr/006-plugin-packages.md)). The production build leaves them out; every other build bundles them as
+if installed (`src/plugins/index.ts`: the dev server, the E2E tests – `--mode acceptance` for the installed app's
+tests – and `npm run screenshots`).
+
+- **Release:** raise a package's version with `npm run bump -- <id>=<level>` and write its changelog entry. After the
+  push and green CI, the workflow `plugin-release.yml` releases every package whose version has no tag
+  `<id>-v<version>` yet: `<id>-<version>.zip` (the installable folder) and its SHA-256, the notes from its changelog.
+  The next `bump` of that package dates the released section.
+- **Portal:** the same workflow unpacks the newest release of every package on GitHub Pages
+  (`plugins/<id>/latest/` is the address to install from), writes the catalog `plugins/index.json` with
+  `scripts/plugin-catalog.mjs` – these packages and the community plugins of `plugins/community.json` (id, name, an
+  https address of the package folder; checked by `test/unit/pluginCatalog.test.ts`) – and puts the portal
+  ([`portal/`](portal)) around it: a card per plugin with its picture, icon and a "Copy address" button. Only when the
+  repository variable `PLUGIN_PAGE` is `true` (Pages source "GitHub Actions"). `APP_URL`, if set, adds "Install in
+  Tonwerk": it opens `<app>/plugins?install=<address>`, where Tonwerk asks before it installs. A repository has one
+  Pages site: set either `PLUGIN_PAGE` or `DEPLOY_PAGES`, not both.
+- **Locally:** `npm run portal` builds the packages and shows the portal with them (port 5197); install one in the app
+  with its address there.

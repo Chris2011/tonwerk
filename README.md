@@ -40,8 +40,8 @@ and keeps your data on your own device.
   by title, artist or instrument.
 - **[Tab player](src/plugins/builtin/tab-player/README.md)** – tab, notation or both, played with a cursor that follows the
   music. Slow it down, loop the hard bars, hide or mute tracks, and read the name of every line and note.
-- **[Fretboard](plugins/fretboard/README.md)** – the notes sounding now on a guitar or bass neck under the player,
-  mirrored for left-handed players.
+- **[Play along](src/plugins/builtin/play-along/README.md)** – play a song from the library on a MIDI keyboard, the
+  screen keyboard, your guitar or bass, and see note by note whether you hit it.
 - **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points
   and a daily streak; **[My progress](src/plugins/builtin/progress/README.md)** shows your daily goal and how far you got.
 - **[Getting started](src/plugins/builtin/onboarding/README.md)** – a short assistant on the first start sets Tonwerk up for
@@ -55,6 +55,11 @@ and keeps your data on your own device.
 - **Light and dark** appearance, or follow your device.
 - **Plugins** – almost everything in Tonwerk is a plugin you can switch on and off on the Plugins page,
   one by one or a whole instrument package (Riffwerk for guitar, bass and ukulele …) at once.
+- **More from the [plugin portal](https://chris2011.github.io/tonwerk/)** – copy a plugin's address and paste it on
+  the Plugins page: **[Chords & lyrics](plugins/chord-sheets/README.md)** with **[setlists](plugins/setlists/README.md)**,
+  ChordPro and text tabs, the **[chord library](plugins/chord-library/README.md)**, **[keys](plugins/keys/README.md)**
+  and the **[fretboard](plugins/fretboard/README.md)** under the tab player. Tonwerk keeps them, so they work offline
+  too.
 - **Command list** – press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want to do.
 - **Help and tours** – a short tour the first time you open a page; <kbd>?</kbd> or the ? button shows it again,
   with all keyboard shortcuts and the **[FAQ](src/plugins/builtin/faq/README.md)**: short answers to what people often ask.
@@ -73,8 +78,7 @@ and keeps your data on your own device.
 
 | | Feature |
 |---|---|
-| 🎼 | **Chords & lyrics** – chord sheets with autoscroll, transposing and chord diagrams |
-| 🎮 | **Play along** – play with your real guitar, keyboard, drums or voice and score points; karaoke included |
+| 🎮 | **Play along** on drums and with your voice – karaoke included – and as a band |
 | 🎛️ | **Make music** – record, build beats, mix and export |
 
 Later: a notation editor (visual and as text), live coding, speech input for Taktilo, apps

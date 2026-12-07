@@ -36,11 +36,14 @@ import { aiAssistantPlugin } from './builtin/ai-assistant';
 /**
  * Core plugins shipped with Tonwerk, in activation order. Every home tile comes from one of them.
  * `languages` comes first, so the UI language is set before the others show anything.
- * Some come from plugin packages of their own (`plugins/<id>/`, ADR-006): chord sheets, setlists, their formats, the
- * chord library, keys and the fretboard ship with the app until the plugin catalog offers them (MASTERPLAN 7.12);
- * the example plugin only outside production builds (dev server, and the development build of the E2E tests).
- * shortcut: packages bundled here, not installed – drop them from this list once their releases are in the catalog.
+ *
+ * The plugin packages (`plugins/<id>/`, ADR-006) – chord sheets, setlists, their formats, the chord library, keys and
+ * the fretboard – are installed from the plugin portal in the app people use (the production build). Every other
+ * build bundles them as if installed: the dev server, the E2E tests and the screenshots use them. The example plugin
+ * only in development (the dev server and the E2E tests' build).
  */
+const BUNDLE_PACKAGES = import.meta.env.MODE !== 'production';
+
 export const builtinPlugins: Plugin[] = [
   languagesPlugin,
   onboardingPlugin,
@@ -52,15 +55,10 @@ export const builtinPlugins: Plugin[] = [
   musicXmlPlugin,
   alphaTexPlugin,
   midiFormatPlugin,
-  chordProFormatPlugin,
-  textTabFormatPlugin,
+  ...(BUNDLE_PACKAGES ? [chordProFormatPlugin, textTabFormatPlugin] : []),
   libraryPlugin,
   tabPlayerPlugin,
-  chordSheetsPlugin,
-  setlistsPlugin,
-  chordLibraryPlugin,
-  keysPlugin,
-  fretboardPlugin,
+  ...(BUNDLE_PACKAGES ? [chordSheetsPlugin, setlistsPlugin, chordLibraryPlugin, keysPlugin, fretboardPlugin] : []),
   learnPathPlugin,
   learnPianoPlugin,
   learnGuitarPlugin,
@@ -73,7 +71,7 @@ export const builtinPlugins: Plugin[] = [
   glossaryPlugin,
   faqPlugin,
   avatarGuidePlugin,
-  ...(import.meta.env.MODE === 'production' ? [] : [examplePlugin]),
+  ...(import.meta.env.MODE === 'development' ? [examplePlugin] : []),
   // the remote API needs the dev server (its bridge): development only
   ...(import.meta.env.DEV ? [remoteApiPlugin] : []),
 ];

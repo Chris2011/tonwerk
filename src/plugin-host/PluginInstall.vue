@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue';
+import { computed, onMounted, ref, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
 import { toAppError, type AppError } from '@/shared/errors';
 import { errorText } from '@/shared/i18n/i18n';
 import { TwAlert, TwBadge, TwButton, TwDialog, TwInput } from '@/shared/ui';
@@ -9,7 +10,8 @@ import { usePluginList } from './usePluginList';
 
 /**
  * Installs a plugin package from its address (ADR-006): reads its package.json – nothing runs yet –, shows what it is
- * and what it may use, and installs it only once the user agreed.
+ * and what it may use, and installs it only once the user agreed. The plugin portal links here with the address
+ * (`/plugins?install=<address>`): the same check and question, nothing installs by itself.
  */
 const { t } = useI18n();
 const { plugins, install } = usePluginList();
@@ -33,6 +35,18 @@ async function check() {
     busy.value = false;
   }
 }
+
+// from the portal's "Install in Tonwerk": take the address, check it, and drop it from the address bar
+const route = useRoute();
+const router = useRouter();
+onMounted(() => {
+  const given = route.query.install;
+  if (typeof given === 'string' && given) {
+    address.value = given;
+    void router.replace({ query: {} });
+    void check();
+  }
+});
 
 async function confirm() {
   const url = preview.value!.url;

@@ -121,6 +121,20 @@ describe('npm run bump', { timeout: 30_000 }, () => {
     expect(file('plugins/pkg/CHANGELOG.md')).toMatch(/^## \[1\.1\.0\] – Unreleased$/m);
   });
 
+  it('a plugin package released on its own (tag <id>-v<version>): dates that version and opens the next', () => {
+    repository();
+    put('plugins/pkg/package.json', `${JSON.stringify({ name: 'Pkg', version: '1.0.0', tonwerk: { id: 'pkg' } }, null, 2)}\n`);
+    put('plugins/pkg/src/index.ts', "export const pkg = { version: '1.0.0' };\n");
+    put('plugins/pkg/CHANGELOG.md', '# Changelog – Pkg\n\n## [1.0.0] – Unreleased\n\n- First.\n');
+    git('add', '.');
+    git('commit', '-q', '-m', 'pkg');
+    git('tag', 'pkg-v1.0.0');
+    bump('pkg=patch');
+    expect(JSON.parse(file('plugins/pkg/package.json')).version).toBe('1.0.1');
+    expect(file('plugins/pkg/CHANGELOG.md')).toMatch(/^## \[1\.0\.0\] – \d{4}-\d{2}-\d{2}$/m);
+    expect(file('plugins/pkg/CHANGELOG.md')).toMatch(/^## \[1\.0\.1\] – Unreleased$/m);
+  });
+
   it('refuses unknown names and levels', () => {
     repository();
     expect(() => bump('nope=minor')).toThrow();

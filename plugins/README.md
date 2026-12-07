@@ -6,8 +6,10 @@ plugins shipped with the app live in [`src/plugins/builtin/`](../src/plugins/bui
 
 The packages: [`example/`](example) – the reference for plugin authors, loaded as a built-in plugin by the app's
 development builds; copy it to start a package – and chord sheets, setlists, their formats (ChordPro, text tabs),
-the chord library, keys and the fretboard, which the app still ships until the plugin catalog offers them
-(`src/plugins/index.ts`). The layout:
+the chord library, keys and the fretboard, installed from the plugin portal (the production build leaves them out,
+every other build bundles them: `src/plugins/index.ts`). Plugins of others are listed in
+[`community.json`](community.json): `{ "id", "name", "description", "url" (https, the package folder), "author",
+"homepage" }`, names and descriptions as `{ "en", "de" }` or one text. The layout:
 
 ```
 plugins/<id>/
@@ -29,5 +31,5 @@ raises the version in `package.json` and the manifest together.
 shortcut: a package's own Tailwind classes are found because the app's build scans the whole repository; a package
 from elsewhere has to bring its styles in `style.css` – a Tailwind build per package when the first one needs it.
 
-Each package will be released on its own: a new version with a dated section in its changelog becomes the release
+Each package is released on its own (CONTRIBUTING.md › Releases): a new version without its tag becomes the release
 `<id>-v<x.y.z>` with `<id>-<x.y.z>.zip` and its SHA-256, and lands in the catalog on GitHub Pages.

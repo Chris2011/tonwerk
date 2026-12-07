@@ -51,7 +51,8 @@ export default defineConfig({
       timeout: 180_000,
     },
     {
-      command: `npx vite build --outDir dist-pwa && npx vite preview --outDir dist-pwa --port ${PROD} --strictPort`,
+      // mode acceptance: a production build that bundles the plugin packages (src/plugins/index.ts)
+      command: `npx vite build --mode acceptance --outDir dist-pwa && npx vite preview --outDir dist-pwa --port ${PROD} --strictPort`,
       url: `http://localhost:${PROD}`,
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,

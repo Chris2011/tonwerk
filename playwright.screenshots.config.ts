@@ -40,7 +40,8 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: `npx vite build --outDir dist-shots && npx vite preview --outDir dist-shots --port ${PORT} --strictPort`,
+    // mode screenshots: a production build that bundles the plugin packages (src/plugins/index.ts)
+    command: `npx vite build --mode screenshots --outDir dist-shots && npx vite preview --outDir dist-shots --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 180_000,

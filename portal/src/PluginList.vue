@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwCardButton, TwIcon, TwInput, TwPageHeader } from '@/shared/ui';
 import type { Catalog, Language } from './catalog';
+import InstallActions from './InstallActions.vue';
 
 /** Every plugin as a card, by package, with a search over names and descriptions. */
 const { catalog, language } = defineProps<{ catalog: Catalog; language: Language }>();
@@ -25,6 +26,7 @@ const groups = computed(() =>
 
 <template>
   <TwPageHeader :title="t('portal.list.title')" :subtitle="t('portal.list.subtitle', { count: catalog.plugins.length })" />
+  <p class="mb-4 max-w-2xl">{{ t('portal.install.howTo') }}</p>
   <label class="mb-8 block max-w-md">
     <span class="sr-only">{{ t('portal.list.search') }}</span>
     <TwInput v-model="query" type="search" :placeholder="t('portal.list.search')" data-testid="portal-search" />
@@ -34,12 +36,12 @@ const groups = computed(() =>
     <h2 class="font-display text-2xl font-semibold">{{ group.name[language] }}</h2>
     <p class="mb-4 opacity-70">{{ group.text[language] }}</p>
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <li v-for="plugin in group.plugins" :key="plugin.id" class="flex">
+      <li v-for="plugin in group.plugins" :key="plugin.id" class="flex flex-col gap-2">
         <TwCardButton
           :title="plugin.name[language]"
           :icon-src="plugin.icon"
           :description="plugin.description[language]"
-          :meta="t('portal.version', { version: plugin.version })"
+          :meta="plugin.version ? t('portal.version', { version: plugin.version }) : plugin.author"
           :to="`/plugins/${plugin.id}`"
           data-testid="portal-plugin"
         >
@@ -57,6 +59,7 @@ const groups = computed(() =>
             </span>
           </template>
         </TwCardButton>
+        <InstallActions :plugin="plugin" />
       </li>
     </ul>
   </section>

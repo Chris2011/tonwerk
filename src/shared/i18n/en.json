@@ -151,7 +151,7 @@
   },
   "plugins": {
     "title": "Plugins",
-    "subtitle": "Almost everything in Tonwerk is a plugin. Core plugins ship with Tonwerk, community plugins come from others. Switch them on and off here.",
+    "subtitle": "Almost everything in Tonwerk is a plugin. Core plugins ship with Tonwerk, more come from the plugin portal. Switch them on and off here.",
     "builtin": "Core plugin",
     "version": "Version {version}",
     "enable": "Turn on",
@@ -163,7 +163,7 @@
       "error": "Error"
     },
     "empty": "No plugins installed.",
-    "community": "Community plugin",
+    "installed": "Installed plugin",
     "remove": "Remove",
     "permission": {
       "audio-input": "Microphone",

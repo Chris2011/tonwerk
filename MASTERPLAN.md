@@ -1080,9 +1080,12 @@ enough plugins.
 - [ ] (P12) Desktop installers in the release (Tauri: Windows, macOS universal, Linux) with the updater; mobile builds
 - [x] Plugin portal on GitHub Pages, first step: a catalog of the built-in plugins (`scripts/plugin-catalog.mjs` →
   `plugins/index.json`), the portal (`portal/`) and its workflow (`plugin-pages.yml`, variable `PLUGIN_PAGE`)
-- [ ] (when there are enough plugins) Plugins as packages of their own (moved: chord sheets, setlists, ChordPro, text
-  tabs, chord library, keys, fretboard, example; left: the AI assistant), plugin releases (`<id>-v<version>`), the
-  community list in the catalog, the app loading plugins from outside ("Discover" on the plugins page, SHA-256 check)
+- [x] Plugins as packages of their own (chord sheets, setlists, ChordPro, text tabs, chord library, keys, fretboard,
+  example), plugin releases (`<id>-v<version>`, `plugin-release.yml`), the catalog of packages + community list on
+  GitHub Pages, the portal's "Copy address" / "Install in Tonwerk", the app installing from an address
+  (`/plugins?install=`); the production build leaves the packages out
+- [ ] The AI assistant as a package (its dev-server proxy into the app first); the app checking a release's SHA-256
+  against the catalog; a Tailwind build per package (packages of others bring `style.css`)
 
 ### Next: remote control and an AI chat (7.10) ✅ (2026-11-29)
 Asked for by the maintainer: REST APIs shown with Swagger, an MCP server, and a plugin to connect local models with a
@@ -1137,6 +1140,18 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-07 – **Plugin releases and the portal of plugins to install** (7.12, step 4): `plugin-release.yml` (after
+  green CI on main) releases every package whose version has no tag `<id>-v<version>` – the built folder as
+  `<id>-<version>.zip` with its SHA-256, the notes from its changelog, never "latest" – and, with `PLUGIN_PAGE`, puts
+  the newest release of each on Pages (`plugins/<id>/<version>/` and `latest/`), the catalog of these packages and
+  `plugins/community.json` (checked: id, name, https address) and the portal around it; `plugin-pages.yml` is gone.
+  The portal lists only plugins to install: "Copy address" on every card, the address on its page, and with
+  `APP_URL` "Install in Tonwerk" → `/plugins?install=<address>`, where the app asks first. The production build drops
+  the packages (`BUNDLE_PACKAGES`); dev server, E2E (`--mode development`, the installed-app tests `--mode
+  acceptance`) and screenshots (`--mode screenshots`) bundle them; the example only in development. `bump` dates a
+  package's section once its tag exists. Tried: production build without packages, the packages built and served by
+  the portal, chord library installed through the `?install=` link, keys and chord sheets by address – diagrams, pages
+  and styles work, removed again. The plugins page calls them "Installed plugin". README: the plugins to add.
 - 2026-12-07 – **Extras as plugin packages** (7.12, step 3): chord sheets, setlists, ChordPro and text tabs, the chord
   library, keys and the fretboard moved to `plugins/<id>/` (code in `src/`, default export, `package.json` with
   their permissions) and build into installable folders (8 packages, 4–37 KB each, only the shared imports left).
