@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import type { ReadableStream as WebReadableStream } from 'node:stream/web';
 import type { Plugin } from 'vite';
-import { checkRequest } from '../../../../shared/requestGuard';
+import { checkRequest } from '../shared/requestGuard';
 
 /** Request headers that stay here: the browser's own, the target, and cookies of this app. */
 const DROPPED = new Set(['host', 'origin', 'referer', 'connection', 'content-length', 'cookie', 'x-ai-target']);
@@ -9,7 +9,8 @@ const DROPPED = new Set(['host', 'origin', 'referer', 'connection', 'content-len
 const DROPPED_ANSWER = new Set(['content-encoding', 'content-length', 'transfer-encoding', 'set-cookie']);
 
 /**
- * The AI proxy (development only): forwards a request of the AI assistant to the local AI server named in
+ * The AI proxy of the dev server (development only): forwards a request of the AI assistant plugin
+ * (plugins/ai-assistant) to the local AI server named in
  * `x-ai-target`, for servers that send no CORS headers (LM Studio without CORS, own servers). Ollama's streams
  * (application/x-ndjson) go out as server-sent events, since web filters such as Sophos hold the former back until
  * they are complete. Only this computer and the app itself may use it (requestGuard).

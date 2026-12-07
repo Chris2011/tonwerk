@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { activeParams, modelDetail, paramsFromName, searchModels, speedClass } from '@/plugins/builtin/ai-assistant/search/hfSearch';
+import { activeParams, modelDetail, paramsFromName, searchModels, speedClass } from '../../plugins/ai-assistant/src/search/hfSearch';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 afterEach(() => vi.unstubAllGlobals());

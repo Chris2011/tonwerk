@@ -31,14 +31,14 @@ import { metronomePlugin } from './builtin/metronome-ui';
 import { onboardingPlugin } from './builtin/onboarding';
 import { tunerPlugin } from './builtin/tuner';
 import { remoteApiPlugin } from './builtin/remote-api';
-import { aiAssistantPlugin } from './builtin/ai-assistant';
+import { aiAssistantPlugin } from '../../plugins/ai-assistant/src';
 
 /**
  * Core plugins shipped with Tonwerk, in activation order. Every home tile comes from one of them.
  * `languages` comes first, so the UI language is set before the others show anything.
  *
- * The plugin packages (`plugins/<id>/`, ADR-006) – chord sheets, setlists, their formats, the chord library, keys and
- * the fretboard – are installed from the plugin portal in the app people use (the production build). Every other
+ * The plugin packages (`plugins/<id>/`, ADR-006) – chord sheets, setlists, their formats, the chord library, keys,
+ * the fretboard and the AI assistant – are installed from the plugin portal in the app people use (the production build). Every other
  * build bundles them as if installed: the dev server, the E2E tests and the screenshots use them. The example plugin
  * only in development (the dev server and the E2E tests' build).
  */
@@ -66,7 +66,7 @@ export const builtinPlugins: Plugin[] = [
   playAlongPlugin,
   playKeysPlugin,
   playGuitarPlugin,
-  aiAssistantPlugin,
+  ...(BUNDLE_PACKAGES ? [aiAssistantPlugin] : []),
   ...plannedPlugins,
   glossaryPlugin,
   faqPlugin,

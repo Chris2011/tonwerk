@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MODEL_PRESETS, presetVariants } from '@/plugins/builtin/ai-assistant/presets';
+import { MODEL_PRESETS, presetVariants } from '../../plugins/ai-assistant/src/presets';
 import {
   DEFAULT_CONFIG,
   downloads,
@@ -10,7 +10,7 @@ import {
   quantFromName,
   startDownload,
   type AiConfig,
-} from '@/plugins/builtin/ai-assistant/providers';
+} from '../../plugins/ai-assistant/src/providers';
 
 const ollama: AiConfig = { ...DEFAULT_CONFIG, model: 'qwen3:8b', configured: true };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });

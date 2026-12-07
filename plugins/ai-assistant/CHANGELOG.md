@@ -8,6 +8,8 @@ version, fixes and translations the patch version.
 ### Changed
 
 - An icon of its own, on the plugins page and in the plugin portal.
+- A plugin package of its own (`plugins/ai-assistant/`, ADR-006). Installed from the plugin portal – the app no
+  longer ships it; the dev server's proxy for local AI servers without CORS stays in the app.
 
 ## [1.1.0] – 2026-12-02 · Tonwerk 0.3.0
 

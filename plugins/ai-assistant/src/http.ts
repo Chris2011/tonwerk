@@ -3,7 +3,8 @@ import type { AiConfig } from './providers';
 
 /**
  * The dev server forwards requests the browser may not send itself (a server without CORS headers) – `/__ai_proxy`,
- * development only (server/proxy.ts).
+ * development only (the app's src/devServer/aiProxy.ts). A built package never uses it: `import.meta.env.DEV` is false
+ * there.
  */
 const proxyFetch = (url: string, init: RequestInit) => {
   const headers = new Headers(init.headers);

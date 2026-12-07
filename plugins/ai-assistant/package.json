@@ -1,0 +1,12 @@
+{
+  "name": "AI assistant",
+  "version": "1.1.1",
+  "private": true,
+  "description": "A local AI model of your own (Ollama, LM Studio …) to chat with about music – set up with a wizard; everything stays on this computer.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "ai-assistant",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

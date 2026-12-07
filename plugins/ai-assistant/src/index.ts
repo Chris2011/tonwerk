@@ -1,7 +1,7 @@
 import { API_VERSION, persisted, type AppError, type Plugin, type PluginContext, type Result } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import icon from './icon.svg';
+import icon from '../icon.svg';
 import { createConversation, type Actions } from './conversation';
 import { createHistory } from './history';
 import { DEFAULT_CONFIG, cancelDownload, downloads, normalizeConfig } from './providers';
@@ -139,3 +139,6 @@ export const aiAssistantPlugin: Plugin = {
     Object.keys(downloads).forEach(cancelDownload);
   },
 };
+
+/** A package's plugin is its default export. */
+export default aiAssistantPlugin;

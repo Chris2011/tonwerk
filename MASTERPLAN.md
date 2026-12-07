@@ -1084,7 +1084,8 @@ enough plugins.
   example), plugin releases (`<id>-v<version>`, `plugin-release.yml`), the catalog of packages + community list on
   GitHub Pages, the portal's "Copy address" / "Install in Tonwerk", the app installing from an address
   (`/plugins?install=`); the production build leaves the packages out
-- [ ] The AI assistant as a package (its dev-server proxy into the app first); the app checking a release's SHA-256
+- [x] The AI assistant as a package (its dev-server proxy moved into the app: `src/devServer/aiProxy.ts`)
+- [ ] The app checking a release's SHA-256
   against the catalog; a Tailwind build per package (packages of others bring `style.css`)
 
 ### Next: remote control and an AI chat (7.10) ✅ (2026-11-29)
@@ -1140,6 +1141,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-07 – **The AI assistant as a plugin package** (7.12): its dev-server proxy for local AI servers without CORS
+  is the dev server's, not the plugin's – moved to `src/devServer/aiProxy.ts` (`/__ai_proxy` unchanged; vite.config
+  loads it). The plugin moved to `plugins/ai-assistant/`; the bundled source still uses the proxy in development, a
+  built package never does (`import.meta.env.DEV` is false there) and talks to the model directly, as the production
+  app always did. The production build leaves it out; dev, tests and screenshots bundle it.
 - 2026-12-07 – **Plugin releases and the portal of plugins to install** (7.12, step 4): `plugin-release.yml` (after
   green CI on main) releases every package whose version has no tag `<id>-v<version>` – the built folder as
   `<id>-<version>.zip` with its SHA-256, the notes from its changelog, never "latest" – and, with `PLUGIN_PAGE`, puts

@@ -53,7 +53,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
 | [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** |
 | [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
-| [AI assistant](src/plugins/builtin/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** | **1.1.1** |
+| [AI assistant](plugins/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** | **1.1.1** |
 | [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** | **1.1.0** | **1.1.1** |
 | [Example plugin](plugins/example/CHANGELOG.md) (`example`, a plugin package; dev builds only) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
 
@@ -90,8 +90,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Changed
 
-- **Plugins to install**: chords & lyrics, setlists, ChordPro and text tabs, the chord library, keys and the
-  fretboard are no longer part of every Tonwerk – add the ones you want from the plugin portal: copy a plugin's
+- **Plugins to install**: chords & lyrics, setlists, ChordPro and text tabs, the chord library, keys, the
+  fretboard and the AI assistant are no longer part of every Tonwerk – add the ones you want from the plugin portal: copy a plugin's
   address and paste it on the Plugins page, or tap “Install in Tonwerk”. Each has releases of its own.
 - Every plugin has an icon of its own, on the plugins page and in the plugin portal. _(new patch or minor version of
   every plugin released in 0.3.0)_

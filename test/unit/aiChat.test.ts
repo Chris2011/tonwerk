@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
 import { type CommandInfo, type PluginStorage, type Result } from '@/plugin-api';
-import { chat, splitThinking, type Delta } from '@/plugins/builtin/ai-assistant/chat';
-import { createConversation, type Actions } from '@/plugins/builtin/ai-assistant/conversation';
-import { createHistory, groupByDay, type ChatSession } from '@/plugins/builtin/ai-assistant/history';
-import { DEFAULT_CONFIG, type AiConfig } from '@/plugins/builtin/ai-assistant/providers';
+import { chat, splitThinking, type Delta } from '../../plugins/ai-assistant/src/chat';
+import { createConversation, type Actions } from '../../plugins/ai-assistant/src/conversation';
+import { createHistory, groupByDay, type ChatSession } from '../../plugins/ai-assistant/src/history';
+import { DEFAULT_CONFIG, type AiConfig } from '../../plugins/ai-assistant/src/providers';
 
 const ollama: AiConfig = { ...DEFAULT_CONFIG, model: 'qwen3:8b', configured: true };
 const lmStudio: AiConfig = { ...ollama, provider: 'lmstudio', baseUrl: 'http://localhost:1234/v1' };

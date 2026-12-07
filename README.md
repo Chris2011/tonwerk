@@ -58,7 +58,8 @@ and keeps your data on your own device.
 - **More from the [plugin portal](https://chris2011.github.io/tonwerk/)** – copy a plugin's address and paste it on
   the Plugins page: **[Chords & lyrics](plugins/chord-sheets/README.md)** with **[setlists](plugins/setlists/README.md)**,
   ChordPro and text tabs, the **[chord library](plugins/chord-library/README.md)**, **[keys](plugins/keys/README.md)**
-  and the **[fretboard](plugins/fretboard/README.md)** under the tab player. Tonwerk keeps them, so they work offline
+  the **[fretboard](plugins/fretboard/README.md)** under the tab player and the
+  **[AI assistant](plugins/ai-assistant/README.md)** with your own local model. Tonwerk keeps them, so they work offline
   too.
 - **Command list** – press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want to do.
 - **Help and tours** – a short tour the first time you open a page; <kbd>?</kbd> or the ? button shows it again,

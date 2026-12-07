@@ -199,7 +199,7 @@ Only this computer may call it (Host header, origin); from another computer (`np
 
 The plugin `ai-assistant` talks to a local AI server straight from the browser. Servers without CORS headers (LM
 Studio with CORS off, own servers) are reached in development through the dev server's proxy `/__ai_proxy`
-(`src/plugins/builtin/ai-assistant/server/proxy.ts`, same request guard as the remote API). Ollama allows
+(`src/devServer/aiProxy.ts`, same request guard as the remote API). Ollama allows
 `localhost` origins by itself; the installed app on another origin needs `OLLAMA_ORIGINS`.
 
 The assistant uses the same commands as the remote API as tools (function calls). Commands with `readOnly: true` run
