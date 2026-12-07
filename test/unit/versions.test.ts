@@ -35,6 +35,6 @@ describe('versions', () => {
 
   it('every plugin has its row in the plugin table of CHANGELOG.md', () => {
     const changelog = read('CHANGELOG.md');
-    expect(plugins.filter((folder) => !changelog.includes(`(\`${folder}\``))).toEqual([]);
+    expect([...plugins, ...packages].filter((folder) => !changelog.includes(`(\`${folder}\``))).toEqual([]);
   });
 });

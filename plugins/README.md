@@ -4,8 +4,10 @@ Plugins that live **apart from the app**: each one is a package of its own, buil
 Tonwerk from its address (Plugins › "Plugin from an address", [ADR-006](../docs/adr/006-plugin-packages.md)). The
 plugins shipped with the app live in [`src/plugins/builtin/`](../src/plugins/builtin) instead.
 
-The first package is [`example/`](example) – the reference for plugin authors, which the app's development builds
-also load as a built-in plugin. Copy it to start a package:
+The packages: [`example/`](example) – the reference for plugin authors, loaded as a built-in plugin by the app's
+development builds; copy it to start a package – and chord sheets, setlists, their formats (ChordPro, text tabs),
+the chord library, keys and the fretboard, which the app still ships until the plugin catalog offers them
+(`src/plugins/index.ts`). The layout:
 
 ```
 plugins/<id>/

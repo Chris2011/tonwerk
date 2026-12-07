@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readChordPro, writeChordPro } from '@/plugins/builtin/format-chordpro/chordPro';
+import { readChordPro, writeChordPro } from '../../plugins/format-chordpro/src/chordPro';
 import { createProject, createTrack } from '@/project/schema';
 import { parseChord } from '@/theory/chordSymbols';
 

@@ -2,7 +2,7 @@ import { defineAsyncComponent, defineComponent, h, type Component } from 'vue';
 import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import icon from './icon.svg';
+import icon from '../icon.svg';
 import { INSTRUMENTS, type Instrument } from './library';
 
 /** The chord library for other plugins: `ctx.services.get('chordLibrary')` (it may be switched off – catch that). */
@@ -75,3 +75,6 @@ export const chordLibraryPlugin: Plugin = {
     });
   },
 };
+
+/** A package's plugin is its default export. */
+export default chordLibraryPlugin;

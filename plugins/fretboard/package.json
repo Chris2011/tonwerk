@@ -1,0 +1,12 @@
+{
+  "name": "Fretboard",
+  "version": "1.0.2",
+  "private": true,
+  "description": "Shows the notes being played on a guitar or bass neck under the tab player.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "fretboard",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

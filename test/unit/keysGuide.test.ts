@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkedGuide, GUIDE_STEPS, type GuideState } from '@/plugins/builtin/keys/guide';
+import { checkedGuide, GUIDE_STEPS, type GuideState } from '../../plugins/keys/src/guide';
 
 const state = (key: string, signature = 0, actions: string[] = []): GuideState => ({ key, signature, actions: new Set(actions) });
 const done = (id: string, s: GuideState) => GUIDE_STEPS.find((step) => step.id === id)!.done(s);

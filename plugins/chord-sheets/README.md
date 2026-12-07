@@ -1,6 +1,6 @@
 # Chords & lyrics
 
-![A chord sheet: the lyrics with each chord over its syllable, sections and the tools to transpose and scroll](../../../../docs/screenshots/chord-sheets.png)
+![A chord sheet: the lyrics with each chord over its syllable, sections and the tools to transpose and scroll](../../docs/screenshots/chord-sheets.png)
 
 A chord sheet from the song library – ChordPro or plain text – shows the lyrics with each chord over its syllable,
 its sections and tabs. Transpose it, let it scroll by itself, or go on stage: large text, the screen stays on and a

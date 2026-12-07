@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readTextTab, writeTextTab } from '@/plugins/builtin/format-texttab/textTab';
+import { readTextTab, writeTextTab } from '../../plugins/format-texttab/src/textTab';
 import { createProject, createTrack } from '@/project/schema';
 import { isChord } from '@/theory/chordSymbols';
 

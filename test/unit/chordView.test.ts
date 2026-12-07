@@ -8,7 +8,7 @@ import {
   shapeShift,
   shownChord,
   songSeconds,
-} from '@/plugins/builtin/chord-sheets/chordView';
+} from '../../plugins/chord-sheets/src/chordView';
 import { parseChord, simplifyChord, transposeChord, triadOf } from '@/theory/chordSymbols';
 
 const theory = { parseChord, simplifyChord, transposeChord, triadOf };

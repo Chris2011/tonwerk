@@ -1,6 +1,6 @@
 # Fretboard
 
-![A guitar fretboard with the note A on the fifth fret of the low E string](../../../../docs/screenshots/fretboard.png)
+![A guitar fretboard with the note A on the fifth fret of the low E string](../../docs/screenshots/fretboard.png)
 
 Under the tab player: the notes sounding now on a guitar or bass neck, in the song's tuning, each with its name.
 Open strings show beside the nut.

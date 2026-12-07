@@ -1,0 +1,12 @@
+{
+  "name": "Keys",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A key's notes and chords – which notes and chords sound good together – for every instrument.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "keys",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

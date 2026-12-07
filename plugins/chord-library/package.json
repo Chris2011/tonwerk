@@ -1,0 +1,12 @@
+{
+  "name": "Chord library",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Every chord's shapes for guitar, ukulele and bass as diagrams – also left-handed – and its notes on a piano.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "chord-library",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

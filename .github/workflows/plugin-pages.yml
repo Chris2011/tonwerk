@@ -16,6 +16,7 @@ on:
       - main
     paths:
       - 'src/plugins/builtin/**'
+      - 'plugins/**'
       - 'src/shared/i18n/**'
       - 'src/shared/ui/**'
       - 'src/app/styles.css'

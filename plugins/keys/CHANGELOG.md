@@ -22,3 +22,5 @@ fixes and translations the patch version.
 - The command `keys.open` (also for the remote API and the AI assistant).
 - Glossary: key, degree, key signature, relative key, circle of fifths.
 - An icon of its own, on the plugins page and in the plugin portal.
+- A plugin package of its own (`plugins/keys/`, ADR-006): `npm run plugins:build` makes it an installable folder;
+  the app still ships it until the plugin catalog offers it.

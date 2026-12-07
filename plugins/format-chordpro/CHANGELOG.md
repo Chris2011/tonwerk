@@ -8,6 +8,8 @@ version, fixes and translations the patch version.
 ### Changed
 
 - An icon of its own, on the plugins page and in the plugin portal.
+- A plugin package of its own (`plugins/format-chordpro/`, ADR-006): `npm run plugins:build` makes it an installable folder;
+  the app still ships it until the plugin catalog offers it.
 
 ## [1.0.0] – 2026-12-02 · Tonwerk 0.3.0
 

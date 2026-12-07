@@ -1,0 +1,12 @@
+{
+  "name": "Chords & lyrics",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Shows chord sheets from the song library: the lyrics with their chords above, sections and tabs.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "chord-sheets",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

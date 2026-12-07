@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { romanAt, segmentPath } from '@/plugins/builtin/keys/circle';
+import { romanAt, segmentPath } from '../../plugins/keys/src/circle';
 
 describe('circle of fifths', () => {
   it('marks the chords of a key next to it, with their degrees', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diagramOf } from '@/plugins/builtin/chord-library/diagram';
+import { diagramOf } from '../../plugins/chord-library/src/diagram';
 
 describe('chord diagram', () => {
   it('draws open shapes at the nut, with x and o', () => {

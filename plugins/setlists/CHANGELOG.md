@@ -15,3 +15,5 @@ fixes and translations the patch version.
 - The service `setlists` for other plugins: where a song stands in a list and the address that plays it.
 - Glossary: setlist.
 - An icon of its own, on the plugins page and in the plugin portal.
+- A plugin package of its own (`plugins/setlists/`, ADR-006): `npm run plugins:build` makes it an installable folder;
+  the app still ships it until the plugin catalog offers it.

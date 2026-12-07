@@ -1080,7 +1080,8 @@ enough plugins.
 - [ ] (P12) Desktop installers in the release (Tauri: Windows, macOS universal, Linux) with the updater; mobile builds
 - [x] Plugin portal on GitHub Pages, first step: a catalog of the built-in plugins (`scripts/plugin-catalog.mjs` →
   `plugins/index.json`), the portal (`portal/`) and its workflow (`plugin-pages.yml`, variable `PLUGIN_PAGE`)
-- [ ] (when there are enough plugins) Plugins as packages of their own, plugin releases (`<id>-v<version>`), the
+- [ ] (when there are enough plugins) Plugins as packages of their own (moved: chord sheets, setlists, ChordPro, text
+  tabs, chord library, keys, fretboard, example; left: the AI assistant), plugin releases (`<id>-v<version>`), the
   community list in the catalog, the app loading plugins from outside ("Discover" on the plugins page, SHA-256 check)
 
 ### Next: remote control and an AI chat (7.10) ✅ (2026-11-29)
@@ -1136,6 +1137,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-07 – **Extras as plugin packages** (7.12, step 3): chord sheets, setlists, ChordPro and text tabs, the chord
+  library, keys and the fretboard moved to `plugins/<id>/` (code in `src/`, default export, `package.json` with
+  their permissions) and build into installable folders (8 packages, 4–37 KB each, only the shared imports left).
+  The app still ships them (`src/plugins/index.ts`, shortcut until the catalog offers their releases) – nothing
+  changes for users yet. The AI assistant stays built in: its dev-server proxy (`vite.config.ts`) uses app code;
+  it first has to move into the app. The catalog reads both folders; the translation, UI and boundary tests cover
+  `plugins/` (the translation test also the portal); unit tests import the packages' files directly. Next (step
+  4): releases per package, the catalog of packages and the portal's install link – then the app drops them.
 - 2026-12-07 – **Plugin packages from outside, part 3: the build** (7.12, ADR-006): `scripts/build-plugins.mjs`
   (`npm run plugins:build [-- <id>]`, Vite's API, no node_modules per package) builds each `plugins/<id>/` into
   `dist/`: `plugin.js` as one ES module (pages inlined, `codeSplitting: false`) with the shared imports kept,

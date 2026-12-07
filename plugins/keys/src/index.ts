@@ -2,7 +2,7 @@ import { API_VERSION, persisted, type Plugin } from '@/plugin-api';
 import { checkedGuide, NEW_GUIDE } from './guide';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import icon from './icon.svg';
+import icon from '../icon.svg';
 
 const TERMS = ['key', 'degree', 'keySignature', 'relativeKey', 'circleOfFifths'] as const;
 
@@ -51,3 +51,6 @@ export const keysPlugin: Plugin = {
     });
   },
 };
+
+/** A package's plugin is its default export. */
+export default keysPlugin;

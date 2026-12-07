@@ -2,7 +2,7 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import { readChordPro, writeChordPro } from './chordPro';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import icon from './icon.svg';
+import icon from '../icon.svg';
 
 /** Teaches Tonwerk ChordPro chord sheets (`.cho`, `.chopro`, `.chordpro`, `.pro`) with a reader and writer of its own. */
 export const chordProFormatPlugin: Plugin = {
@@ -36,3 +36,6 @@ export const chordProFormatPlugin: Plugin = {
     });
   },
 };
+
+/** A package's plugin is its default export. */
+export default chordProFormatPlugin;

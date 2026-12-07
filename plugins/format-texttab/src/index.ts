@@ -1,7 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import icon from './icon.svg';
+import icon from '../icon.svg';
 import { readTextTab, writeTextTab } from './textTab';
 
 /** Teaches Tonwerk plain text tabs (`.txt`): chords over lyrics, ASCII tabs and section headings, read by heuristics. */
@@ -37,3 +37,6 @@ export const textTabFormatPlugin: Plugin = {
     });
   },
 };
+
+/** A package's plugin is its default export. */
+export default textTabFormatPlugin;

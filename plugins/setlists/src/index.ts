@@ -1,7 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import icon from './icon.svg';
+import icon from '../icon.svg';
 import { createSetlists, type SetlistPlace } from './setlists';
 
 /** Setlists for other plugins: `ctx.services.get('setlists')` (it may be switched off – catch that). */
@@ -113,3 +113,6 @@ export const setlistsPlugin: Plugin = {
     });
   },
 };
+
+/** A package's plugin is its default export. */
+export default setlistsPlugin;

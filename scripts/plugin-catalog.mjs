@@ -11,10 +11,12 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFi
 import { dirname, extname, join, resolve } from 'node:path';
 
 const PLUGINS = 'src/plugins/builtin';
+/** The plugin packages: their code in src/, README and icon next to it. */
+const PACKAGES = 'plugins';
 /** The icon of a plugin without one of its own. */
 const PLUGIN_ICON = 'src/plugin-host/plugin-icon.svg';
-/** Not in the catalog: the remote API (development only) and the placeholders of planned features. */
-const SKIP = new Set(['remote-api', 'planned']);
+/** Not in the catalog: the remote API and the example (development only), the placeholders of planned features. */
+const SKIP = new Set(['remote-api', 'example', 'planned']);
 const LANGUAGES = ['en', 'de'];
 
 // Windows checkouts may have CRLF line ends (core.autocrlf)
@@ -26,16 +28,25 @@ const field = (manifest, name) => new RegExp(`\\b${name}: '([^']+)'`).exec(manif
 const list = (manifest, name) =>
   [...(new RegExp(`\\b${name}: \\[([^\\]]*)\\]`).exec(manifest)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
 
-/** One catalog entry per plugin folder, sorted by id; the screenshot as its path in the repository. */
+/** The plugin folders: built-in ones (code, README and icon in one folder) and packages (code in src/). */
+function folders(root) {
+  const dirs = (path) => readdirSync(join(root, path), { withFileTypes: true }).filter((e) => e.isDirectory() && !SKIP.has(e.name));
+  return [
+    ...dirs(PLUGINS).map(({ name }) => ({ folder: `${PLUGINS}/${name}`, code: `${PLUGINS}/${name}` })),
+    ...dirs(PACKAGES)
+      .filter(({ name }) => existsSync(join(root, PACKAGES, name, 'package.json')))
+      .map(({ name }) => ({ folder: `${PACKAGES}/${name}`, code: `${PACKAGES}/${name}/src` })),
+  ];
+}
+
+/** One catalog entry per plugin, sorted by id; the screenshot as its path in the repository. */
 export function readPlugins(root = '.') {
-  const folder = join(root, PLUGINS);
-  return readdirSync(folder, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !SKIP.has(entry.name))
-    .map(({ name }) => {
-      const dir = join(folder, name);
-      const index = read(join(dir, 'index.ts'));
+  return folders(root)
+    .map(({ folder, code }) => {
+      const dir = join(root, folder);
+      const index = read(join(root, code, 'index.ts'));
       const manifest = /manifest: \{([\s\S]*?)\n {2}\}/.exec(index)?.[1] ?? '';
-      const messages = Object.fromEntries(LANGUAGES.map((language) => [language, json(join(dir, 'i18n', `${language}.json`))]));
+      const messages = Object.fromEntries(LANGUAGES.map((language) => [language, json(join(root, code, 'i18n', `${language}.json`))]));
       const text = (key) => Object.fromEntries(LANGUAGES.map((language) => [language, lookup(messages[language], key) ?? '']));
       const readme = join(dir, 'README.md');
       const picture = existsSync(readme) ? /!\[[^\]]*\]\(([^)]+)\)/.exec(read(readme))?.[1] : undefined;
@@ -47,10 +58,10 @@ export function readPlugins(root = '.') {
         description: text(field(manifest, 'description')),
         permissions: list(manifest, 'permissions'),
         dependsOn: list(manifest, 'dependsOn'),
-        folder: `${PLUGINS}/${name}`,
+        folder,
         readme: existsSync(readme),
-        icon: existsSync(join(dir, 'icon.svg')) ? `${PLUGINS}/${name}/icon.svg` : PLUGIN_ICON,
-        screenshot: picture ? join(PLUGINS, name, picture).replaceAll('\\', '/') : undefined,
+        icon: existsSync(join(dir, 'icon.svg')) ? `${folder}/icon.svg` : PLUGIN_ICON,
+        screenshot: picture ? join(folder, picture).replaceAll('\\', '/') : undefined,
       };
     })
     .sort((a, b) => a.id.localeCompare(b.id));

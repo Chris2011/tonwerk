@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fretboardLayout } from '@/plugins/builtin/fretboard/fretboardLayout';
+import { fretboardLayout } from '../../plugins/fretboard/src/fretboardLayout';
 import { createPanels, fretRange, soundingNotes } from '@/plugins/builtin/tab-player/playerPanels';
 
 const beat = (staff: unknown, notes: [string: number, fret: number, isDead?: boolean][]) => ({

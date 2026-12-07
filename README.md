@@ -40,7 +40,7 @@ and keeps your data on your own device.
   by title, artist or instrument.
 - **[Tab player](src/plugins/builtin/tab-player/README.md)** – tab, notation or both, played with a cursor that follows the
   music. Slow it down, loop the hard bars, hide or mute tracks, and read the name of every line and note.
-- **[Fretboard](src/plugins/builtin/fretboard/README.md)** – the notes sounding now on a guitar or bass neck under the player,
+- **[Fretboard](plugins/fretboard/README.md)** – the notes sounding now on a guitar or bass neck under the player,
   mirrored for left-handed players.
 - **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points
   and a daily streak; **[My progress](src/plugins/builtin/progress/README.md)** shows your daily goal and how far you got.

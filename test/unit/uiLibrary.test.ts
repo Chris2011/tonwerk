@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
  * This guard keeps it that way (see docs/llm-wiki/ui-and-styling.md).
  */
 const SRC = join(__dirname, '../../src');
+/** The plugin packages follow the same rule. */
+const PLUGINS = join(__dirname, '../../plugins');
 const DAISY_CLASS = /class="[^"]*\b(btn|card|badge|kbd|menu|alert|radio|input|join|dock|modal|toggle|select|tabs?)(-[\w-]+)?\b/;
 const RAW_ELEMENT = /<(button|input|kbd|select|textarea)\b/;
 
@@ -22,7 +24,7 @@ function vueFiles(dir: string): string[] {
 
 describe('UI library usage', () => {
   it('no raw controls or daisyUI classes outside src/shared/ui', () => {
-    const offenders = vueFiles(SRC).flatMap((file) =>
+    const offenders = [...vueFiles(SRC), ...vueFiles(PLUGINS)].flatMap((file) =>
       readFileSync(file, 'utf8')
         .split('\n')
         .map((line, i) => ({ line, at: `${relative(SRC, file)}:${i + 1}` }))

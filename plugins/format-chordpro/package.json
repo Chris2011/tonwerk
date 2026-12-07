@@ -1,0 +1,12 @@
+{
+  "name": "ChordPro files",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Opens and saves chord sheets in ChordPro (.cho, .chopro, .chordpro, .pro): lyrics with chords, sections, tabs, key and capo.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "format-chordpro",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkedLists, createSetlists, moved } from '@/plugins/builtin/setlists/setlists';
+import { checkedLists, createSetlists, moved } from '../../plugins/setlists/src/setlists';
 
 const memory = () => {
   const data = new Map<string, unknown>();

@@ -23,6 +23,7 @@ describe('plugin catalog', () => {
   const site = mkdtempSync(join(tmpdir(), 'tonwerk-catalog-'));
   afterAll(() => rmSync(site, { recursive: true, force: true }));
   const catalog = build(site, 'owner/tonwerk') as { plugins: Entry[]; packages: { id: string }[] };
+  // the example and the remote API are for development only
   const listed = builtinPlugins.filter(({ manifest }) => !['example', 'remote-api'].includes(manifest.id) && manifest.version !== '0.0.0');
 
   it('lists every plugin the app ships, with its manifest', () => {

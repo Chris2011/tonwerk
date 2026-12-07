@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocks, segments } from '@/plugins/builtin/chord-sheets/sheet';
+import { blocks, segments } from '../../plugins/chord-sheets/src/sheet';
 
 const lyrics = (text: string, chords: { at: number; chord: string }[]) => ({ type: 'lyrics' as const, text, chords });
 const tab = (text: string) => ({ type: 'tab' as const, text, chords: [] });
