@@ -20,3 +20,6 @@ dist-pages/
 # The plugin portal: its catalog (npm run portal) and its build
 portal/public/
 dist-portal/
+
+# Built plugin packages
+plugins/*/dist/

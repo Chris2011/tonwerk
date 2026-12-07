@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
  * Package by feature (docs/llm-wiki/project-conventions.md):
  * - `src/shared/` is generic and imports no feature,
  * - the UI library `src/shared/ui/` imports nothing from the app, not even other shared code,
- * - plugins import from the app only through `@/plugin-api` and `@/shared/ui`,
+ * - plugins – built-in ones and the packages in plugins/ – import from the app only through `@/plugin-api` and
+ *   `@/shared/ui`, and a package nothing outside its own folder,
  * - features never import plugins,
  * - the old layer folders do not come back, and barrels exist only at public boundaries.
  */
@@ -39,6 +40,12 @@ const FEATURES = readdirSync(SRC, { withFileTypes: true })
 describe('import boundaries', () => {
   it('plugins use only @/plugin-api and @/shared/ui from the app', () => {
     expect(violations('plugins', (spec) => !spec.startsWith('@/') || spec === '@/plugin-api' || spec === '@/shared/ui')).toEqual([]);
+  });
+
+  it('plugin packages use only @/plugin-api and @/shared/ui from the app, and nothing outside their folder', () => {
+    const own = (spec: string) => !spec.startsWith('@/') || spec === '@/plugin-api' || spec === '@/shared/ui';
+    // from plugins/<id>/src/…: `../` is the package's own folder, `../../` already outside it
+    expect(violations('../plugins', (spec) => own(spec) && !spec.startsWith('../../'))).toEqual([]);
   });
 
   it('shared code imports no feature', () => {

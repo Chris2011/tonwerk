@@ -1136,6 +1136,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-07 – **Plugin packages from outside, part 3: the build** (7.12, ADR-006): `scripts/build-plugins.mjs`
+  (`npm run plugins:build [-- <id>]`, Vite's API, no node_modules per package) builds each `plugins/<id>/` into
+  `dist/`: `plugin.js` as one ES module (pages inlined, `codeSplitting: false`) with the shared imports kept,
+  `package.json` with the "tonwerk" field, icon, README, changelog. The example plugin moved to `plugins/example/` –
+  the first package and the template; the development builds still load it as built-in, so the E2E tests that use
+  it stay. Tried: built, served by the portal's dev server, installed into the production build: page, command,
+  storage, toast and its German texts work. `bump` raises a package's package.json and manifest together; tests for
+  both, the boundary test covers `plugins/`, CI builds the packages. Left: a Tailwind build per package (packages of
+  others bring `style.css`), the releases and the catalog of packages (step 4).
 - 2026-12-07 – **Portal cards with pictures**: every card shows its plugin's screenshot across the top (the top of
   it), or – for a plugin without a page of its own (formats, sounds) – its icon large; the icon also stands before
   the name (`TwCardButton`: slot `cover`, `iconSrc` next to the title). New screenshots and READMEs for keys, chord

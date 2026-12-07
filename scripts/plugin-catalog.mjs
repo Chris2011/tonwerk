@@ -13,8 +13,8 @@ import { dirname, extname, join, resolve } from 'node:path';
 const PLUGINS = 'src/plugins/builtin';
 /** The icon of a plugin without one of its own. */
 const PLUGIN_ICON = 'src/plugin-host/plugin-icon.svg';
-/** Not in the catalog: the template for plugin authors and the remote API (both development only), placeholders. */
-const SKIP = new Set(['example', 'remote-api', 'planned']);
+/** Not in the catalog: the remote API (development only) and the placeholders of planned features. */
+const SKIP = new Set(['remote-api', 'planned']);
 const LANGUAGES = ['en', 'de'];
 
 // Windows checkouts may have CRLF line ends (core.autocrlf)

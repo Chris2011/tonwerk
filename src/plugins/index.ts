@@ -1,6 +1,6 @@
 import type { Plugin } from '@/plugin-api';
 import { alphaTabPlugin } from './builtin/alphatab';
-import { examplePlugin } from './builtin/example';
+import { examplePlugin } from '../../plugins/example/src';
 import { alphaTexPlugin } from './builtin/format-alphatex';
 import { guitarProPlugin } from './builtin/format-guitarpro';
 import { chordProFormatPlugin } from './builtin/format-chordpro';
@@ -36,7 +36,8 @@ import { aiAssistantPlugin } from './builtin/ai-assistant';
 /**
  * Core plugins shipped with Tonwerk, in activation order. Every home tile comes from one of them.
  * `languages` comes first, so the UI language is set before the others show anything.
- * The example plugin only ships outside production builds (dev server, and the development build of the E2E tests).
+ * The example plugin – a package of its own in plugins/example/ – only ships outside production builds (dev server, and
+ * the development build of the E2E tests).
  */
 export const builtinPlugins: Plugin[] = [
   languagesPlugin,

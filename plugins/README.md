@@ -1,25 +1,31 @@
 # Plugin packages
 
 Plugins that live **apart from the app**: each one is a package of its own, built on its own and installed into
-Tonwerk from a zip or from the plugin catalog (MASTERPLAN 7.12). The plugins shipped with the app live in
-[`src/plugins/builtin/`](../src/plugins/builtin) instead.
+Tonwerk from its address (Plugins › "Plugin from an address", [ADR-006](../docs/adr/006-plugin-packages.md)). The
+plugins shipped with the app live in [`src/plugins/builtin/`](../src/plugins/builtin) instead.
 
-There are no packages yet – the first ones come when the app can load plugins from outside. The plugin portal on
-GitHub Pages (`portal/`, CONTRIBUTING.md › Releases) lists the built-in plugins for now. This is the shape packages
-will have:
+The first package is [`example/`](example) – the reference for plugin authors, which the app's development builds
+also load as a built-in plugin. Copy it to start a package:
 
 ```
 plugins/<id>/
-├─ package.json         name, version, scripts (build, typecheck, lint, format), and a "tonwerk" field:
-│                       { "id": "<id>", "name": "…", "main": "plugin.js", "minAppVersion": "x.y.z" }
-├─ CHANGELOG.md         the plugin's own versions (Keep a Changelog), "## [x.y.z] – YYYY-MM-DD · Tonwerk a.b.c"
+├─ package.json         name, version, description, license and the "tonwerk" field:
+│                       { "id": "<id>", "main": "plugin.js", "permissions": ["midi", …] }
+├─ CHANGELOG.md         the plugin's own versions (Keep a Changelog)
 ├─ README.md            for users: what it does, a screenshot
 ├─ icon.svg             its icon: one colour, 24 × 24, lines (CONTRIBUTING.md › Writing a plugin)
 ├─ THIRD-PARTY-NOTICES.md  when it bundles a library
-├─ src/                 the plugin; imports from the app only `@/plugin-api` and `@/shared/ui`
-├─ tsconfig.json
-└─ vite.config.ts       library build into dist/ (plus dist/package.json with the "tonwerk" field)
+└─ src/index.ts         the plugin, its default export; imports from the app only `@/plugin-api` and `@/shared/ui`
 ```
 
-Each package is released on its own: a new version with a dated section in its changelog becomes the release
+`npm run plugins:build` (or `npm run plugins:build -- <id>`) builds each into `plugins/<id>/dist/`: `plugin.js` – one
+ES module whose imports of `vue`, `vue-i18n`, `vue-router`, `@/plugin-api` and `@/shared/ui` the app points at its
+own modules –, `package.json`, `icon.svg`, `README.md` and `CHANGELOG.md`. Put that folder online and install it
+with its address. Packages build with the app's packages (no `node_modules` of their own); `npm run bump -- <id>=…`
+raises the version in `package.json` and the manifest together.
+
+shortcut: a package's own Tailwind classes are found because the app's build scans the whole repository; a package
+from elsewhere has to bring its styles in `style.css` – a Tailwind build per package when the first one needs it.
+
+Each package will be released on its own: a new version with a dated section in its changelog becomes the release
 `<id>-v<x.y.z>` with `<id>-<x.y.z>.zip` and its SHA-256, and lands in the catalog on GitHub Pages.

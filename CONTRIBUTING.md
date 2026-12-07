@@ -107,7 +107,9 @@ Guard tests enforce several of these: `test/unit/boundaries.test.ts`, `test/unit
 
 ## Writing a plugin
 
-Copy `src/plugins/builtin/example/`, then:
+A plugin of the app goes to `src/plugins/builtin/<id>/` (copy a small one, e.g. `faq/`); a plugin package of its
+own – installed from its address – to `plugins/<id>/` (copy [`plugins/example/`](plugins/example), see
+[plugins/README.md](plugins/README.md)). The manifest:
 
 ```ts
 import { API_VERSION, type Plugin } from '@/plugin-api';

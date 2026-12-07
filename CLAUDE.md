@@ -24,7 +24,7 @@ Code rules (clean code, KISS, DRY, YAGNI, SOLID, Vue, UI, accessibility, testing
 - Licences and credits: `LICENSE` (Apache-2.0) and `NOTICE` (bundled assets with their licence, runtime libraries), credits and legal notice in `docs/wiki/credits-and-legal.md`. A plugin that bundles a library gets its own hand-written `THIRD-PARTY-NOTICES.md`, copied into its build. New runtime library or bundled asset → update `NOTICE` and the credits. No code from GPL/AGPL projects.
 - Architecture decisions as short ADRs in `docs/adr/`.
 - Microphone always with `echoCancellation`, `noiseSuppression`, `autoGainControl` = `false`.
-- New plugins follow the template `src/plugins/builtin/example/` (with a `CHANGELOG.md`, version 1.0.0, and an `icon.svg`) and are registered in `src/plugins/index.ts`. Plugin packages of their own go to `plugins/<id>/` (see `plugins/README.md`).
+- New plugins of the app go to `src/plugins/builtin/<id>/` (with a `CHANGELOG.md`, version 1.0.0, and an `icon.svg`) and are registered in `src/plugins/index.ts`. Plugin packages of their own go to `plugins/<id>/` – the template is `plugins/example/` (see `plugins/README.md`).
 - Errors are values: commands throw `AppError` with a code; the user text lives under `errors.<code>` in `src/shared/i18n/en.json`.
 - UI only from `src/shared/ui/` (`Tw*`) and daisyUI theme colours, no hex colours in components. Outside `src/shared/ui/` no raw `<button>`/`<input>` and no daisyUI classes (test `test/unit/uiLibrary.test.ts`). Small components, one job per component.
 - The UI changes app state only through commands (`run(...)`), never directly in a store.

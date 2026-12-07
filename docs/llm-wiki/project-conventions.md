@@ -34,7 +34,7 @@ Rules:
 - `src/shared/` holds only what has no feature of its own and is used by several features. It never imports a feature. When a "shared" type only one feature uses, move it into that feature.
 - The UI library `src/shared/ui/` imports nothing from the app, not even other shared code.
 - Features may import each other's public files (`@/settings/settingsStore`). Within a feature, import relatively (`./homeTiles`).
-- Features never import plugins. Plugins talk to the app only through `PluginContext`, imported from `@/plugin-api` (`src/plugin-api.ts`). Plugin views get the context as a prop (`props: { ctx }` in `registerRoute`, see `src/plugins/builtin/example/ExampleView.vue`), never `useServices()`.
+- Features never import plugins. Plugins talk to the app only through `PluginContext`, imported from `@/plugin-api` (`src/plugin-api.ts`). Plugin views get the context as a prop (`props: { ctx }` in `registerRoute`, see `plugins/example/src/ExampleView.vue`), never `useServices()`.
 - Feature code that the bootstrap imports must not import `src/app/startApp.ts`; use `src/app/services.ts`.
 
 `test/unit/boundaries.test.ts` enforces these import rules and that no layer folders come back.

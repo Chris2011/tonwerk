@@ -1,0 +1,12 @@
+{
+  "name": "Example plugin",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Reference plugin for plugin authors: translations, a command, a page, plugin storage and a small learning path.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "example",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

@@ -1,5 +1,6 @@
 // Raises the versions for a change (CONTRIBUTING.md › Releases): `npm run bump -- <name>=<level> …`
-//   name   `app`, or the id of a built-in plugin (src/plugins/builtin/<id>/)
+//   name   `app`, the id of a built-in plugin (src/plugins/builtin/<id>/) or of a plugin package (plugins/<id>/ – its
+//          package.json too; packages are released on their own, so an app release never dates their changelogs)
 //   level  major | minor | patch – new features minor, fixes and translations patch
 // e.g. `npm run bump -- tab-player=minor fretboard=patch` (the app follows with the highest level given).
 //
@@ -51,6 +52,17 @@ const anchor = (version, rest) =>
     .replace(/[^a-z0-9 -]/g, '')
     .replaceAll(' ', '-')}`;
 
+/** Where a plugin's files are: a built-in plugin, or a plugin package; null for an unknown id. */
+const locate = (name) => {
+  if (existsSync(`${PLUGINS}/${name}/CHANGELOG.md`)) {
+    return { changelog: `${PLUGINS}/${name}/CHANGELOG.md`, index: `${PLUGINS}/${name}/index.ts` };
+  }
+  if (existsSync(`plugins/${name}/package.json`) && existsSync(`plugins/${name}/CHANGELOG.md`)) {
+    return { changelog: `plugins/${name}/CHANGELOG.md`, index: `plugins/${name}/src/index.ts`, manifest: `plugins/${name}/package.json` };
+  }
+  return null;
+};
+
 const plugins = () => readdirSync(PLUGINS).filter((f) => f !== 'planned' && existsSync(`${PLUGINS}/${f}/CHANGELOG.md`));
 
 /** Changes the rows of the plugin table ("| Plugin | …" up to the next blank line): `edit(cells, kind)` per line. */
@@ -75,7 +87,7 @@ function editPluginTable(text, edit) {
 const wanted = new Map();
 for (const arg of process.argv.slice(2)) {
   const [name, level = 'patch'] = arg.split('=');
-  if (!LEVELS.includes(level) || (name !== 'app' && !existsSync(`${PLUGINS}/${name}/CHANGELOG.md`))) {
+  if (!LEVELS.includes(level) || (name !== 'app' && !locate(name))) {
     console.error(`Unknown "${arg}": use app=<level> or <plugin id>=<level>, level major | minor | patch.`);
     process.exit(1);
   }
@@ -152,8 +164,7 @@ for (const [folder, level] of wanted) {
   if (folder === 'app') {
     continue;
   }
-  const index = `${PLUGINS}/${folder}/index.ts`;
-  const path = `${PLUGINS}/${folder}/CHANGELOG.md`;
+  const { index, changelog: path, manifest } = locate(folder);
   const source = read(index);
   let text = read(path);
   const now = /version: '([^']+)'/.exec(source)[1];
@@ -168,6 +179,9 @@ for (const [folder, level] of wanted) {
     text = insertSection(text, `## [${version}] – Unreleased`);
   }
   write(index, source.replace(`version: '${now}'`, `version: '${version}'`));
+  if (manifest) {
+    write(manifest, read(manifest).replace(`"version": "${now}"`, `"version": "${version}"`));
+  }
   write(path, text);
   // its cell in the newest column of the plugin table: the new version, bold
   changelog = editPluginTable(changelog, (cells, kind) =>

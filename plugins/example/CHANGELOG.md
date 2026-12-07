@@ -8,6 +8,8 @@ version, fixes and translations the patch version.
 ### Changed
 
 - An icon of its own, on the plugins page and in the plugin portal.
+- A plugin package of its own (`plugins/example/`): `npm run plugins:build` makes it an installable folder; the
+  app's development builds still load it as a built-in plugin.
 
 ## [1.0.0] – 2026-11-29 · Tonwerk 0.1.0
 

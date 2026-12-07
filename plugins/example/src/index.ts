@@ -1,12 +1,13 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
-import icon from './icon.svg';
+import icon from '../icon.svg';
 
 /**
- * Reference plugin for plugin authors (loaded in dev builds only). Shows the basics – translations, a command,
- * a page, plugin storage – and how content reaches another plugin through its service (a small learning path).
- * Copy this folder to start a new plugin.
+ * Reference plugin for plugin authors – a plugin package of its own (`plugins/example/`, built with
+ * `npm run plugins:build`), which the app's development builds also load as a built-in plugin. Shows the basics –
+ * translations, a command, a page, plugin storage – and how content reaches another plugin through its service (a
+ * small learning path). Copy this folder to start a new plugin package.
  */
 export const examplePlugin: Plugin = {
   manifest: {
@@ -73,3 +74,6 @@ export const examplePlugin: Plugin = {
     ctx.commands.register({ id: 'example.open', title: 'example.open', category: 'app', run: () => ctx.ui.navigate('/example') });
   },
 };
+
+/** A package's plugin is its default export. */
+export default examplePlugin;

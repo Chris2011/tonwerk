@@ -1,6 +1,6 @@
 ---
 title: Plugins and commands
-sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, src/plugins/builtin/example/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md, docs/adr/003-service-registry.md, src/plugin-host/serviceRegistry.ts, src/audio/startAudio.ts, src/input/startInput.ts, src/analysis/startAnalysis.ts, src/plugins/builtin/tuner/index.ts]
+sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, plugins/example/src/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md, docs/adr/003-service-registry.md, src/plugin-host/serviceRegistry.ts, src/audio/startAudio.ts, src/input/startInput.ts, src/analysis/startAnalysis.ts, src/plugins/builtin/tuner/index.ts]
 updated: 2026-12-05
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 ## Start a plugin
 
-1. Copy `src/plugins/builtin/example/` to `src/plugins/builtin/<id>/`.
+1. A plugin of the app: copy the folder of a small built-in plugin (e.g. `src/plugins/builtin/faq/`) to `src/plugins/builtin/<id>/`. A plugin package: copy `plugins/example/` to `plugins/<id>/` (plugins/README.md).
 2. Import only from `@/plugin-api` (`Plugin`, `PluginContext`, `API_VERSION`, `AppError` …) and `@/shared/ui`. Set the manifest: `id`, `name` and `description` as i18n keys, `version` (semver), `apiVersion: API_VERSION`, `builtin: true` for shipped plugins.
 3. Register it in `src/plugins/index.ts`.
 

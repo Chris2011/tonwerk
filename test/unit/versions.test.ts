@@ -25,6 +25,14 @@ describe('versions', () => {
     expect(newest(read(`${ROOT}/${folder}/CHANGELOG.md`))).toBe(manifest);
   });
 
+  // plugin packages (plugins/<id>/): package.json, the manifest in src/index.ts and the changelog agree
+  const packages = readdirSync('plugins').filter((folder) => existsSync(`plugins/${folder}/package.json`));
+  it.each(packages)('package %s: package.json, its manifest and its changelog agree', (folder) => {
+    const { version } = JSON.parse(read(`plugins/${folder}/package.json`));
+    expect(/version: '([^']+)'/.exec(read(`plugins/${folder}/src/index.ts`))?.[1]).toBe(version);
+    expect(newest(read(`plugins/${folder}/CHANGELOG.md`))).toBe(version);
+  });
+
   it('every plugin has its row in the plugin table of CHANGELOG.md', () => {
     const changelog = read('CHANGELOG.md');
     expect(plugins.filter((folder) => !changelog.includes(`(\`${folder}\``))).toEqual([]);

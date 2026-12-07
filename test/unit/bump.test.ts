@@ -110,6 +110,17 @@ describe('npm run bump', { timeout: 30_000 }, () => {
     expect(changelog).toContain('(`fresh`) | **1.0.0** | **1.0.0** |');
   });
 
+  it('a plugin package: raises the version in its package.json and its manifest', () => {
+    repository();
+    put('plugins/pkg/package.json', `${JSON.stringify({ name: 'Pkg', version: '1.0.0', tonwerk: { id: 'pkg' } }, null, 2)}\n`);
+    put('plugins/pkg/src/index.ts', "export const pkg = { version: '1.0.0' };\n");
+    put('plugins/pkg/CHANGELOG.md', '# Changelog – Pkg\n\n## [1.0.0] – 2026-12-01 · Tonwerk 0.1.0\n\n- First.\n');
+    bump('pkg=minor');
+    expect(JSON.parse(file('plugins/pkg/package.json')).version).toBe('1.1.0');
+    expect(file('plugins/pkg/src/index.ts')).toContain("version: '1.1.0'");
+    expect(file('plugins/pkg/CHANGELOG.md')).toMatch(/^## \[1\.1\.0\] – Unreleased$/m);
+  });
+
   it('refuses unknown names and levels', () => {
     repository();
     expect(() => bump('nope=minor')).toThrow();
