@@ -106,3 +106,18 @@ test('wait mode: the song waits at each note until it is played', async ({ page 
   await expect(result.getByTestId('result-hits')).toHaveText(/^2 /);
   await expect(result.getByTestId('result-missed')).toHaveText('0');
 });
+
+test('levels of the part: level 1 plays one note a bar, kept for the song', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles({ name: 'two-notes.atex', mimeType: '', buffer: Buffer.from(SONG) });
+  await page.getByTestId('library-list').getByRole('listitem').first().getByRole('button', { name: 'Play along' }).click();
+  const notes = page.getByTestId('falling-notes').locator('[data-target]');
+  await expect(notes).toHaveCount(2);
+  await page.getByTestId('play-along-level-1').click();
+  await expect(notes).toHaveCount(1);
+  await page.reload();
+  await expect(page.getByTestId('play-along-level-1')).toHaveAttribute('aria-checked', 'true');
+  await expect(notes).toHaveCount(1);
+});

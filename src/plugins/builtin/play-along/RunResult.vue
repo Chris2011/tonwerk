@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwButton, TwCard } from '@/shared/ui';
+import { LEVEL_UP_ACCURACY, ORIGINAL, type Level } from './engine/arrangement';
 import type { RunSummary } from './engine/score';
 import TimingChart from './TimingChart.vue';
 
@@ -9,8 +10,10 @@ import TimingChart from './TimingChart.vue';
  * The score of a finished run: points, accuracy, stars, how early or late the hits were, what went wrong and the bars to
  * practise – one tap loops the worst ones, slower.
  */
-const { summary } = defineProps<{ summary: RunSummary }>();
-const emit = defineEmits<{ practise: [bar: number] }>();
+const { summary, level } = defineProps<{ summary: RunSummary; level: Level }>();
+const emit = defineEmits<{ practise: [bar: number]; levelUp: [] }>();
+/** A good run below the part as written offers the next level. */
+const canLevelUp = computed(() => level < ORIGINAL && summary.accuracy >= LEVEL_UP_ACCURACY);
 const { t } = useI18n();
 
 const STAR_LOOKS = { true: 'text-warning', false: 'opacity-25' } as const;
@@ -37,6 +40,9 @@ const figures = computed(() => [
         <dd class="font-semibold tabular-nums" :data-testid="`result-${figure.id}`">{{ figure.value }}</dd>
       </div>
     </dl>
+    <TwButton v-if="canLevelUp" variant="primary" class="self-start" data-testid="result-level-up" @click="emit('levelUp')">
+      {{ t('play-along.result.levelUp', { level: level + 1 }) }}
+    </TwButton>
     <TimingChart v-if="summary.offsets.length" :offsets="summary.offsets" />
     <div v-if="summary.worstBars.length" class="mt-2 flex flex-wrap items-center gap-3">
       <p class="text-sm">

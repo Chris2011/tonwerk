@@ -7,6 +7,7 @@ import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
 import { scoreIndexes } from '@/plugins/builtin/play-along/backing';
 import { checkedPractice, DEFAULT_PRACTICE, practiseBars } from '@/plugins/builtin/play-along/practice';
 import { meanOffset, timingBins } from '@/plugins/builtin/play-along/engine/timing';
+import { arrange } from '@/plugins/builtin/play-along/engine/arrangement';
 import { backingClock, createRun, pageClock, waitingClock } from '@/plugins/builtin/play-along/session';
 import { createProject, createTrack } from '@/project/schema';
 import { GM_DRUMS, PPQ, type Project } from '@/project/types';
@@ -371,5 +372,40 @@ describe('play-along feedback after a run', () => {
     const practice = { ...DEFAULT_PRACTICE, metronome: true };
     expect(practiseBars(practice, 4, 12)).toEqual({ ...practice, speed: 0.75, loop: { on: true, from: 4, to: 5 } });
     expect(practiseBars({ ...practice, speed: 0.4 }, 11, 12)).toMatchObject({ speed: 0.25, loop: { from: 11, to: 11 } });
+  });
+});
+
+describe('play-along arrangements', () => {
+  // two bars of a strummed guitar part: E major (with its fifth B), then A with a high A on top, then a single note
+  const part: Target[] = [
+    { id: 0, time: 0, duration: 500, bar: 0, kind: 'chord', pitches: [40, 47, 52, 56, 59, 64], frets: [{ string: 0, fret: 0 }] },
+    { id: 1, time: 500, duration: 500, bar: 0, kind: 'chord', pitches: [45, 52, 57, 61, 69] },
+    { id: 2, time: 1000, duration: 500, bar: 1, kind: 'note', pitch: 52 },
+    { id: 3, time: 1500, duration: 500, bar: 1, kind: 'hit', drum: 'kick' },
+  ];
+  const sound = (targets: Target[]) => targets.map((t) => (t.kind === 'note' ? t.pitch : t.kind === 'chord' ? t.pitches : t.drum));
+
+  it('level 1: one note a bar, the lowest of its first target', () => {
+    expect(sound(arrange(part, 1))).toEqual([40, 52, 'kick']);
+  });
+
+  it('level 2: every target as its highest note – the melody', () => {
+    expect(sound(arrange(part, 2))).toEqual([64, 69, 52, 'kick']);
+  });
+
+  it('level 3: power chords – the root and its fifth where the chord has it', () => {
+    expect(sound(arrange(part, 3))).toEqual([[40, 47], [45, 52], 52, 'kick']);
+  });
+
+  it('level 4: chords of at most three notes; level 5: the part as written', () => {
+    expect(sound(arrange(part, 4))).toEqual([[40, 47, 52], [45, 52, 57], 52, 'kick']);
+    expect(arrange(part, 5)).toEqual(part);
+  });
+
+  it('numbers the targets again and drops the written frets of changed chords', () => {
+    const easy = arrange(part, 1);
+    expect(easy.map((t) => t.id)).toEqual([0, 1, 2]);
+    expect(easy[0]).not.toHaveProperty('frets');
+    expect(easy.map((t) => t.time)).toEqual([0, 1000, 1500]);
   });
 });

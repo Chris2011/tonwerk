@@ -44,7 +44,8 @@
       "streak": "Longest streak",
       "practise": "Practise these bars:",
       "bar": "bar {bar} ({mistakes} mistakes)",
-      "practiseButton": "Practise bar {bar} slower"
+      "practiseButton": "Practise bar {bar} slower",
+      "levelUp": "Go on with level {level}"
     },
     "roles": {
       "title": "Tracks",
@@ -62,7 +63,15 @@
       "passes": "{n} pass done – the result of the last one: | {n} passes done – the result of the last one:",
       "countIn": "Count-in",
       "metronome": "Metronome",
-      "wait": "Wait for each note"
+      "wait": "Wait for each note",
+      "level": "Level of your part",
+      "levels": {
+        "1": "Level 1: one note a bar",
+        "2": "Level 2: the melody, one note at a time",
+        "3": "Level 3: power chords – root and fifth",
+        "4": "Level 4: chords of three notes",
+        "5": "Level 5: as written"
+      }
     },
     "terms": {
       "waitMode": {
@@ -76,6 +85,10 @@
       "timing": {
         "title": "Timing",
         "text": "How exactly on time you play a note: early, late or dead on. Tonwerk measures it in milliseconds (ms) – a thousandth of a second; around 20 ms is hard to hear."
+      },
+      "level": {
+        "title": "Level (of a part)",
+        "text": "How much of your part you play along: level 1 is one note a bar, level 5 the part as written – the levels between make it a little harder each time. Tonwerk makes them from the song itself."
       }
     },
     "feedback": {

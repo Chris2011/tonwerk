@@ -32,3 +32,5 @@ features raise the minor version, fixes and translations the patch version.
   note or missed.
 - After a run: a timing chart (how early or late the hits were, in steps of 20 ms, and on average) and "Practise bar
   … slower" – it loops the bar with the most mistakes and the next, 25 % slower. Glossary: timing.
+- Levels of your part, made from the song itself: 1 one note a bar, 2 the melody, 3 power chords, 4 chords of
+  three notes, 5 as written – kept for each song; a run of 90 % or more offers the next level. Glossary: level.

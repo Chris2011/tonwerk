@@ -10,6 +10,7 @@ import { useBacking } from './backing';
 import type { Difficulty, MatchOptions } from './engine/match';
 import type { RunSummary } from './engine/score';
 import { laneOf, targetsOf, type Target } from './engine/targets';
+import { arrange, ORIGINAL, type Level } from './engine/arrangement';
 import { timelineOf } from './engine/timeline';
 import FallingNotes from './FallingNotes.vue';
 import TabScroll from './TabScroll.vue';
@@ -105,7 +106,10 @@ const strings = computed(() => {
   const tuning = track?.kind === 'tab' ? track.tuning : (theory.tuningsOf(lane.value === 'bass' ? 'bass-4' : 'guitar-6')[0]?.strings ?? []);
   return { tuning, names: tuning.map((midi) => theory.noteName(midi).replace(/-?\d+$/, '')) };
 });
-const targets = computed(() => (project.value && trackId.value ? targetsOf(project.value, trackId.value) : []));
+/** The played part at the chosen arrangement level. */
+const targets = computed(() =>
+  project.value && trackId.value ? arrange(targetsOf(project.value, trackId.value), practice.value.level) : [],
+);
 
 const inputs = computed(() => adapters.forLane(lane.value).map((a) => ({ value: a.id, label: t(a.title) })));
 const adapterId = shallowRef('');
@@ -246,6 +250,11 @@ function practise(bar: number): void {
   practice.value = practiseBars(practice.value, bar, bars.value);
   summary.value = undefined;
 }
+/** After a good run: the next arrangement level; the next start plays it. */
+function levelUp(): void {
+  practice.value = { ...practice.value, level: Math.min(ORIGINAL, practice.value.level + 1) as Level };
+  summary.value = undefined;
+}
 function stop(): void {
   frames.pause();
   session?.stop();
@@ -329,7 +338,7 @@ onBeforeUnmount(stop);
         class="mt-1"
       />
       <p v-if="passes" class="mt-4 text-sm" data-testid="play-along-passes">{{ t('play-along.practice.passes', passes) }}</p>
-      <RunResult v-if="summary" :summary="summary" class="mt-4" @practise="practise" />
+      <RunResult v-if="summary" :summary="summary" :level="practice.level" class="mt-4" @practise="practise" @level-up="levelUp" />
     </template>
   </section>
 </template>

@@ -44,7 +44,8 @@
       "streak": "Längste Serie",
       "practise": "Übe diese Takte:",
       "bar": "Takt {bar} ({mistakes} Fehler)",
-      "practiseButton": "Takt {bar} langsamer üben"
+      "practiseButton": "Takt {bar} langsamer üben",
+      "levelUp": "Weiter mit Stufe {level}"
     },
     "roles": {
       "title": "Spuren",
@@ -62,7 +63,15 @@
       "passes": "{n} Durchgang geschafft – das Ergebnis des letzten: | {n} Durchgänge geschafft – das Ergebnis des letzten:",
       "countIn": "Einzähler",
       "metronome": "Metronom",
-      "wait": "Auf jede Note warten"
+      "wait": "Auf jede Note warten",
+      "level": "Stufe deiner Spur",
+      "levels": {
+        "1": "Stufe 1: ein Ton pro Takt",
+        "2": "Stufe 2: die Melodie, ein Ton nach dem anderen",
+        "3": "Stufe 3: Power-Chords – Grundton und Quinte",
+        "4": "Stufe 4: Akkorde aus drei Tönen",
+        "5": "Stufe 5: wie geschrieben"
+      }
     },
     "terms": {
       "waitMode": {
@@ -76,6 +85,10 @@
       "timing": {
         "title": "Timing",
         "text": "Wie genau du einen Ton zur richtigen Zeit spielst: zu früh, zu spät oder genau. Tonwerk misst es in Millisekunden (ms) – Tausendstel Sekunden; um 20 ms hört man kaum."
+      },
+      "level": {
+        "title": "Stufe (einer Spur)",
+        "text": "Wie viel deiner Spur du mitspielst: Stufe 1 ist ein Ton pro Takt, Stufe 5 die Spur wie geschrieben – dazwischen wird es jedes Mal ein wenig schwerer. Tonwerk macht die Stufen aus dem Song selbst."
       }
     },
     "feedback": {

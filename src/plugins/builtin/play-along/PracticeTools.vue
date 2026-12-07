@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwRange, TwSelect, TwToggle } from '@/shared/ui';
+import { TwRange, TwSegmentedControl, TwSelect, TwToggle } from '@/shared/ui';
+import { LEVELS, type Level } from './engine/arrangement';
 import { SPEED, type Practice } from './practice';
 
-/** The practice tools of a run: its speed, a loop over bars, count-in, metronome and the wait mode. Kept per song by the view. */
+/**
+ * The practice tools of a run: the arrangement level, its speed, a loop over bars, count-in, metronome and the wait
+ * mode. Kept per song by the view.
+ */
 const { bars, clicks } = defineProps<{
   /** How many bars the song has. */
   bars: number;
@@ -41,10 +45,18 @@ const wait = computed({
   get: () => practice.value.wait,
   set: (on: boolean) => (practice.value = { ...practice.value, wait: on }),
 });
+const level = computed({
+  get: () => String(practice.value.level),
+  set: (value: string) => (practice.value = { ...practice.value, level: Number(value) as Level }),
+});
+const levels = computed(() =>
+  LEVELS.map((value) => ({ value: String(value), label: String(value), title: t(`play-along.practice.levels.${value}`) })),
+);
 const options = computed(() => Array.from({ length: bars }, (_, bar) => ({ value: String(bar), label: String(bar + 1) })));
 </script>
 
 <template>
+  <TwSegmentedControl v-model="level" :options="levels" :label="t('play-along.practice.level')" test-id-prefix="play-along-level" />
   <div class="flex w-64 items-center gap-3" data-testid="play-along-practice">
     <span class="w-24 shrink-0 text-sm tabular-nums" data-testid="play-along-speed">{{ t('play-along.practice.speed', { percent }) }}</span>
     <TwRange

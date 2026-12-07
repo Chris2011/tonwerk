@@ -1040,8 +1040,8 @@ songs only; detection fixtures self-made.
   four/five strings
 - [x] Real-time feedback per note in every view (hit, wrong pitch, early/late with ms); after a run: accuracy, a
   timing chart, the bars with the most mistakes and "practise these bars" (loop + slower)
-- [ ] Plugin `arrangements`: levels 1–5 generated from a song (root notes → melody notes → simple/power chords → full
-  chords → original); pick a level, or Tonwerk raises it after a good run
+- [x] Arrangements: levels 1–5 generated from a song (root notes → melody notes → simple/power chords → full
+  chords → original); pick a level, or Tonwerk raises it after a good run – in `play-along`, not a plugin of its own
 - [ ] Plugin `chord-trainer`: single chord test ("Play a G"), 60-second chord change challenge, free play "which
   chord was that?"
 - [ ] Recorded chord fixtures (maintainer): Em, Am, C, G, D, clean and slightly sloppy, own recordings →
@@ -1141,6 +1141,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-07 – **Arrangements: levels of the played part** (P5), the task done – in `play-along`
+  (`engine/arrangement.ts`, `arrange(targets, level)`), not a plugin of its own: a level only changes what the engine
+  judges, a plugin would have needed a service for one function. 1 one note a bar (the lowest of the bar's first
+  target), 2 every target's highest note (the melody), 3 power chords (root and the fifth where the chord has it), 4
+  chords of at most three notes, 5 as written; drum hits unchanged on every level (shortcut until play-drums); written
+  frets dropped where the notes change. The level is a practice tool kept per song (`Practice.level`); a run of 90 %
+  or more below level 5 offers "Go on with level n". Glossary: level of a part. Tried: a strummed guitar part shows
+  2 / 5 / 7 / 9 / 14 notes on the highway for levels 1–5; 375 px. E2E in playAlong.spec (CI).
 - 2026-12-07 – **Real-time feedback and the run's timing** (P5), the task done: `HitFeedback.vue` over every view
   (falling notes, highway, tab, score) shows the last note judged – dead on (perfect), "Hit · 23 ms early/late", wrong
   note, missed – as a status (polite to screen readers), always as tall as a badge so nothing jumps; the notes keep
