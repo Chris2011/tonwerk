@@ -39,6 +39,13 @@ test('play along on the screen keyboard: the notes fall, a note on time is a hit
   await expect(result.getByTestId('result-hits')).toHaveText(/^1 /);
   await expect(result.getByTestId('result-missed')).toHaveText('1');
   await expect(page.getByTestId('play-keys-screen')).toHaveCount(0);
+  // as it happened: the last note judged; after the run: the timing of the hit and the bar to practise, slower
+  await expect(page.getByTestId('play-along-feedback')).toHaveAttribute('data-result', 'missed');
+  await expect(result.getByTestId('timing-chart').locator('[data-count="1"]')).toHaveCount(1);
+  await result.getByTestId('result-practise').click();
+  await expect(result).toHaveCount(0);
+  await expect(page.getByTestId('play-along-speed')).toHaveText('Tempo 75 %');
+  await expect(page.getByRole('switch', { name: 'Loop' })).toBeChecked();
 
   // the score of the played track instead of the falling notes, and a slower tempo – kept after a reload
   await page.getByTestId('play-along-view-score').click();

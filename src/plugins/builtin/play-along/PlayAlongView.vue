@@ -14,9 +14,10 @@ import { timelineOf } from './engine/timeline';
 import FallingNotes from './FallingNotes.vue';
 import TabScroll from './TabScroll.vue';
 import NoteHighway from './NoteHighway.vue';
-import { checkedPractice, DEFAULT_PRACTICE, type Practice } from './practice';
+import { checkedPractice, DEFAULT_PRACTICE, practiseBars, type Practice } from './practice';
 import PracticeTools from './PracticeTools.vue';
 import RunResult from './RunResult.vue';
+import HitFeedback from './HitFeedback.vue';
 import ScoreSheet from './ScoreSheet.vue';
 import { backingClock, createRun, pageClock, type Run, type SongClock, waitingClock } from './session';
 import TrackRoles, { type Role } from './TrackRoles.vue';
@@ -240,6 +241,11 @@ async function start(): Promise<void> {
   running.value = true;
   frames.resume();
 }
+/** "Practise these bars": the worst bar and the next in a loop, slower; the next start plays them. */
+function practise(bar: number): void {
+  practice.value = practiseBars(practice.value, bar, bars.value);
+  summary.value = undefined;
+}
 function stop(): void {
   frames.pause();
   session?.stop();
@@ -285,6 +291,7 @@ onBeforeUnmount(stop);
       <p class="mb-2 text-sm opacity-70" :class="NOTE_LOOKS[backingNote]" :data-backing="backingNote" data-testid="play-along-backing">
         {{ t(`play-along.page.backing.${backingNote}`) }}
       </p>
+      <HitFeedback :outcomes="run?.outcomes ?? new Map()" class="mb-2" />
       <NoteHighway
         v-if="strings"
         v-show="shown === 'falling'"
@@ -322,7 +329,7 @@ onBeforeUnmount(stop);
         class="mt-1"
       />
       <p v-if="passes" class="mt-4 text-sm" data-testid="play-along-passes">{{ t('play-along.practice.passes', passes) }}</p>
-      <RunResult v-if="summary" :summary="summary" class="mt-4" />
+      <RunResult v-if="summary" :summary="summary" class="mt-4" @practise="practise" />
     </template>
   </section>
 </template>

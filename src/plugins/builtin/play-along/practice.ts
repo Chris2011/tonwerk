@@ -30,3 +30,16 @@ export function checkedPractice(stored: Partial<Practice> | undefined): Practice
     wait: stored?.wait === true,
   };
 }
+
+/** "Practise these bars" makes the song this much slower (never below SPEED.min). */
+export const PRACTISE_SLOWER = 0.25;
+
+/**
+ * The practice tools for "practise these bars" after a run: loop the bar with the most mistakes and the next one (the
+ * last bar alone at the end of the song), slower – the other tools stay as they were.
+ */
+export function practiseBars(practice: Practice, worstBar: number, bars: number): Practice {
+  const from = Math.max(0, Math.min(worstBar, bars - 1));
+  const speed = Math.max(SPEED.min, Math.round((practice.speed - PRACTISE_SLOWER) * 100) / 100);
+  return { ...practice, speed, loop: { on: true, from, to: Math.min(from + 1, bars - 1) } };
+}

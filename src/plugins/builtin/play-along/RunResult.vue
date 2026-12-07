@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwCard } from '@/shared/ui';
+import { TwButton, TwCard } from '@/shared/ui';
 import type { RunSummary } from './engine/score';
+import TimingChart from './TimingChart.vue';
 
-/** The score of a finished run: points, accuracy, stars, what went wrong and the bars to practise. */
+/**
+ * The score of a finished run: points, accuracy, stars, how early or late the hits were, what went wrong and the bars to
+ * practise – one tap loops the worst ones, slower.
+ */
 const { summary } = defineProps<{ summary: RunSummary }>();
+const emit = defineEmits<{ practise: [bar: number] }>();
 const { t } = useI18n();
 
 const STAR_LOOKS = { true: 'text-warning', false: 'opacity-25' } as const;
@@ -32,14 +37,20 @@ const figures = computed(() => [
         <dd class="font-semibold tabular-nums" :data-testid="`result-${figure.id}`">{{ figure.value }}</dd>
       </div>
     </dl>
-    <p v-if="summary.worstBars.length" class="mt-2 text-sm">
-      {{ t('play-along.result.practise') }}
-      {{
-        summary.worstBars
-          .slice(0, 3)
-          .map((b) => t('play-along.result.bar', { bar: b.bar + 1, mistakes: b.mistakes }))
-          .join(', ')
-      }}
-    </p>
+    <TimingChart v-if="summary.offsets.length" :offsets="summary.offsets" />
+    <div v-if="summary.worstBars.length" class="mt-2 flex flex-wrap items-center gap-3">
+      <p class="text-sm">
+        {{ t('play-along.result.practise') }}
+        {{
+          summary.worstBars
+            .slice(0, 3)
+            .map((b) => t('play-along.result.bar', { bar: b.bar + 1, mistakes: b.mistakes }))
+            .join(', ')
+        }}
+      </p>
+      <TwButton size="sm" variant="primary" data-testid="result-practise" @click="emit('practise', summary.worstBars[0]!.bar)">
+        {{ t('play-along.result.practiseButton', { bar: summary.worstBars[0]!.bar + 1 }) }}
+      </TwButton>
+    </div>
   </TwCard>
 </template>

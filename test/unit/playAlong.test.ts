@@ -5,7 +5,8 @@ import { laneOf, placeOnStrings, targetsOf, type Target } from '@/plugins/builti
 import { stringNotes } from '@/plugins/builtin/play-along/stringNotes';
 import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
 import { scoreIndexes } from '@/plugins/builtin/play-along/backing';
-import { checkedPractice } from '@/plugins/builtin/play-along/practice';
+import { checkedPractice, DEFAULT_PRACTICE, practiseBars } from '@/plugins/builtin/play-along/practice';
+import { meanOffset, timingBins } from '@/plugins/builtin/play-along/engine/timing';
 import { backingClock, createRun, pageClock, waitingClock } from '@/plugins/builtin/play-along/session';
 import { createProject, createTrack } from '@/project/schema';
 import { GM_DRUMS, PPQ, type Project } from '@/project/types';
@@ -348,5 +349,27 @@ describe('play-along session', () => {
     ]);
     // a score made from the project (MIDI) has only the instrument tracks
     expect([...scoreIndexes(project, true)]).toEqual([[keys, 0]]);
+  });
+});
+
+describe('play-along feedback after a run', () => {
+  it('sorts the hits into 20 ms bins from 200 ms early to 200 ms late; further out counts at the edges', () => {
+    // each bin is its middle ±10 ms
+    const bins = timingBins([-200, -195, -12, 0, 9, 11, 45, 260]);
+    expect(bins).toHaveLength(21);
+    expect(bins[0]).toEqual({ at: -200, count: 2 });
+    expect(bins.find((b) => b.at === -20)?.count).toBe(1);
+    expect(bins.find((b) => b.at === 0)).toEqual({ at: 0, count: 2 });
+    expect(bins.find((b) => b.at === 20)?.count).toBe(1);
+    expect(bins.find((b) => b.at === 40)?.count).toBe(1);
+    expect(bins.at(-1)).toEqual({ at: 200, count: 1 });
+    expect(meanOffset([-30, 10, 50])).toBe(10);
+    expect(meanOffset([])).toBe(0);
+  });
+
+  it('"practise these bars": loops the worst bar and the next, 25 % slower, never below 25 %', () => {
+    const practice = { ...DEFAULT_PRACTICE, metronome: true };
+    expect(practiseBars(practice, 4, 12)).toEqual({ ...practice, speed: 0.75, loop: { on: true, from: 4, to: 5 } });
+    expect(practiseBars({ ...practice, speed: 0.4 }, 11, 12)).toMatchObject({ speed: 0.25, loop: { from: 11, to: 11 } });
   });
 });

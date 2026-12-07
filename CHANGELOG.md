@@ -74,7 +74,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   hear or mute each one. Prefer to read? Switch to the score of your track, with a cursor that runs along. Too
   fast? Slow the song down to as little as 25 %, loop the bars you want to practise – each pass gets its result –,
   with a count-in and the metronome if you like, or let the song wait at each note until you play it; kept for
-  each song. At the end: points, stars, what you hit and the bars to practise.
+  each song. As you play, it tells you how early or late each note was. At the end: points, stars, a timing
+  chart and the bars to practise – one tap loops the worst one, slower.
   _(Play along 1.0.0, Keys for play-along 1.0.0, Guitar and bass for play-along 1.0.0)_
 - **Song library**: star your favourite songs, give them tags, and search the lyrics of chord sheets. A chord sheet
   keeps your own note for the song – on stage too. _(Song library 1.3.0, Chords & lyrics 1.1.0)_

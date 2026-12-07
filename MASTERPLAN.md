@@ -1038,7 +1038,7 @@ songs only; detection fixtures self-made.
   "tab scrolls from right to left"
 - [x] Adapter for the bass (in `play-guitar`, the same listener): single notes in the low range, highway with
   four/five strings
-- [ ] Real-time feedback per note in every view (hit, wrong pitch, early/late with ms); after a run: accuracy, a
+- [x] Real-time feedback per note in every view (hit, wrong pitch, early/late with ms); after a run: accuracy, a
   timing chart, the bars with the most mistakes and "practise these bars" (loop + slower)
 - [ ] Plugin `arrangements`: levels 1–5 generated from a song (root notes → melody notes → simple/power chords → full
   chords → original); pick a level, or Tonwerk raises it after a good run
@@ -1141,6 +1141,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-07 – **Real-time feedback and the run's timing** (P5), the task done: `HitFeedback.vue` over every view
+  (falling notes, highway, tab, score) shows the last note judged – dead on (perfect), "Hit · 23 ms early/late", wrong
+  note, missed – as a status (polite to screen readers), always as tall as a badge so nothing jumps; the notes keep
+  their colours per outcome. After a run `TimingChart.vue`: a histogram of the hits' offsets (`engine/timing.ts`, bins
+  of 20 ms from −200 to +200 ms, outer bins catch the rest), the mean in words, one series in the theme's primary, a
+  hover text per column, a sentence for screen readers – a div, not a figure (daisyUI centres figures in cards in a
+  row). "Practise bar n slower" (`practiseBars`): loops the worst bar and the next, 25 % slower (never below 25 %).
+  Glossary: timing. Tried on the screen keyboard: wrong and missed notes and hits show as they happen, the chart and
+  the button after the run, the loop and 75 % set; at 375 px. E2E in playAlong.spec (CI).
 - 2026-12-07 – **The AI assistant as a plugin package** (7.12): its dev-server proxy for local AI servers without CORS
   is the dev server's, not the plugin's – moved to `src/devServer/aiProxy.ts` (`/__ai_proxy` unchanged; vite.config
   loads it). The plugin moved to `plugins/ai-assistant/`; the bundled source still uses the proxy in development, a

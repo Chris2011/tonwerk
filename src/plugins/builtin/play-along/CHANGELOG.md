@@ -28,3 +28,7 @@ features raise the minor version, fixes and translations the patch version.
   difficulties); an adapter may bring controls to play on (a screen
   keyboard, pads), shown by the view.
 - An icon of its own, on the plugins page and in the plugin portal.
+- As you play, over every view (the score too): the last note judged – dead on, how many ms early or late, a wrong
+  note or missed.
+- After a run: a timing chart (how early or late the hits were, in steps of 20 ms, and on average) and "Practise bar
+  … slower" – it loops the bar with the most mistakes and the next, 25 % slower. Glossary: timing.

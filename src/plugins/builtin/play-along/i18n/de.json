@@ -43,7 +43,8 @@
       "missed": "Verpasst",
       "streak": "Längste Serie",
       "practise": "Übe diese Takte:",
-      "bar": "Takt {bar} ({mistakes} Fehler)"
+      "bar": "Takt {bar} ({mistakes} Fehler)",
+      "practiseButton": "Takt {bar} langsamer üben"
     },
     "roles": {
       "title": "Spuren",
@@ -71,7 +72,29 @@
       "highway": {
         "title": "Notenautobahn",
         "text": "Eine Straße mit einer Spur pro Saite. Die Noten kommen darauf auf dich zu, der zu greifende Bund steht drauf, und sie erreichen die Linie unten, wenn sie dran sind."
+      },
+      "timing": {
+        "title": "Timing",
+        "text": "Wie genau du einen Ton zur richtigen Zeit spielst: zu früh, zu spät oder genau. Tonwerk misst es in Millisekunden (ms) – Tausendstel Sekunden; um 20 ms hört man kaum."
       }
+    },
+    "feedback": {
+      "perfect": "Genau getroffen",
+      "early": "Getroffen · {ms} ms zu früh",
+      "late": "Getroffen · {ms} ms zu spät",
+      "wrong": "Falscher Ton",
+      "missed": "Verpasst"
+    },
+    "timing": {
+      "title": "Timing",
+      "onTime": "im Schnitt genau",
+      "meanEarly": "im Schnitt {ms} ms zu früh",
+      "meanLate": "im Schnitt {ms} ms zu spät",
+      "bin": "{at} ms: {count} Treffer",
+      "summary": "Timing von {total} Treffern: {early} zu früh, {late} zu spät, {mean}.",
+      "early": "{ms} ms zu früh",
+      "middle": "genau",
+      "late": "{ms} ms zu spät"
     }
   }
 }
