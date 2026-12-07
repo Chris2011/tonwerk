@@ -23,7 +23,7 @@ const {
   title: string;
   /** Emoji or short symbol, decorative. */
   icon?: string;
-  /** … or an SVG icon's address (TwIcon), in the theme's primary colour. */
+  /** … or an SVG icon's address (TwIcon), in the theme's primary colour, next to the title. */
   iconSrc?: string;
   description?: string;
   /** Small uppercase footer line, e.g. a status. */
@@ -54,10 +54,13 @@ const describedBy = computed(() => [description && `${id}-desc`, meta && `${id}-
     :aria-describedby="describedBy"
   >
     <span v-if="accent" class="absolute inset-y-0 left-0 w-1.5" :style="{ background: accent }" aria-hidden="true" />
+    <!-- a picture across the top (only <img>/<span> inside: the card is a button or link) -->
+    <slot name="cover" />
     <span class="card-body w-full items-start gap-1 p-5">
-      <TwIcon v-if="iconSrc" :src="iconSrc" size="lg" class="text-primary" />
-      <span v-else-if="icon" class="text-4xl" aria-hidden="true">{{ icon }}</span>
-      <span :id="`${id}-title`" class="mt-2 block font-display text-xl font-semibold">{{ title }}</span>
+      <span v-if="icon && !iconSrc" class="text-4xl" aria-hidden="true">{{ icon }}</span>
+      <span :id="`${id}-title`" class="mt-2 flex items-center gap-2 font-display text-xl font-semibold">
+        <TwIcon v-if="iconSrc" :src="iconSrc" class="text-primary" />{{ title }}
+      </span>
       <span v-if="description" :id="`${id}-desc`" class="block opacity-70">{{ description }}</span>
       <span v-if="meta" :id="`${id}-meta`" class="mt-auto block pt-3 text-xs font-medium tracking-wide uppercase opacity-70">{{
         meta

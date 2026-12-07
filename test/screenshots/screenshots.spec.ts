@@ -107,6 +107,67 @@ test('settings with the language choice', async ({ page }) => {
   await shot(page, 'settings');
 });
 
+/** A song as alphaTex, added through the library's file picker; our own. */
+async function addText(page: Page, name: string, text: string) {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles({ name, mimeType: '', buffer: Buffer.from(text) });
+  await expect(page.getByTestId('library-list').getByRole('listitem')).toHaveCount(1);
+  await page.reload();
+}
+
+test('keys', async ({ page }) => {
+  await page.goto('/keys/G');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await shot(page, 'keys');
+});
+
+test('chord library', async ({ page }) => {
+  await page.goto('/chord-library/Am');
+  await expect(page.getByTestId('chord-shapes').getByRole('img').first()).toBeVisible();
+  await shot(page, 'chord-library');
+});
+
+test('chord sheet', async ({ page }) => {
+  await addSongs(page, ['test/fixtures/chordpro/lantern.cho']);
+  await page.getByTestId('library-list').getByRole('listitem').first().getByRole('button', { name: 'Chords' }).click();
+  await expect(page.getByTestId('chord-sheet-lines')).toBeVisible();
+  await shot(page, 'chord-sheets');
+});
+
+test('play along on the keys', async ({ page }) => {
+  const song = String.raw`\title "Morning Walk" \tempo 90 \track "Piano" \instrument 0 \staff {score} C4.4 E4.4 G4.4 E4.4 | D4.4 F4.4 A4.4 F4.4 | E4.4 G4.4 C5.2`;
+  await addText(page, 'morning-walk.atex', song);
+  await page.getByTestId('library-list').getByRole('listitem').first().getByRole('button', { name: 'Play along' }).click();
+  await expect(page.getByTestId('play-along-start')).toBeEnabled({ timeout: 20_000 });
+  // on the screen keyboard, a moment after the start: the notes on their way down
+  await page.getByTestId('play-along-input').selectOption('play-keys.screen');
+  await page.getByTestId('play-along-start').click();
+  await page.waitForTimeout(1500);
+  await shot(page, 'play-along');
+});
+
+test('play along on the guitar: the note highway', async ({ page }) => {
+  const song = String.raw`\title "Open Strings" \tempo 90 \track "Guitar" \instrument 25 \staff {tabs} 0.6.4 3.6.4 0.5.4 2.5.4 | 0.4.4 2.4.4 0.3.4 2.3.4 | 0.2.4 1.2.4 0.1.2`;
+  await addText(page, 'open-strings.atex', song);
+  await page.getByTestId('library-list').getByRole('listitem').first().getByRole('button', { name: 'Play along' }).click();
+  await expect(page.getByTestId('note-highway').getByTestId('highway-note').first()).toBeVisible({ timeout: 20_000 });
+  await shot(page, 'play-guitar');
+});
+
+test('AI assistant', async ({ page }) => {
+  await page.goto('/ai-assistant');
+  await expect(page.getByTestId('ai-set-up')).toBeVisible();
+  await shot(page, 'ai-assistant');
+});
+
+test('FAQ', async ({ page }) => {
+  await page.goto('/faq');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await shot(page, 'faq');
+});
+
 test.describe('first start', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 

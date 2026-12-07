@@ -1136,6 +1136,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-07 – **Portal cards with pictures**: every card shows its plugin's screenshot across the top (the top of
+  it), or – for a plugin without a page of its own (formats, sounds) – its icon large; the icon also stands before
+  the name (`TwCardButton`: slot `cover`, `iconSrc` next to the title). New screenshots and READMEs for keys, chord
+  library, chord sheets, play-along (screen keyboard, a moment after the start), guitar and bass (note highway), keys
+  for play-along, the AI assistant, the FAQ and piano lessons – 20 of 30 plugins now have a picture.
 - 2026-12-06 – **Plugin packages from outside, part 2: the plugins page** (7.12): "Plugin from an address" – Check
   reads package.json and shows name, version (an update: old → new), address, permissions and the warning that a
   plugin from outside has all the rights of Tonwerk; Install runs `plugins.install`. Plugins from outside get a Remove

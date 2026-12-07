@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwCardButton, TwInput, TwPageHeader } from '@/shared/ui';
+import { TwCardButton, TwIcon, TwInput, TwPageHeader } from '@/shared/ui';
 import type { Catalog, Language } from './catalog';
 
 /** Every plugin as a card, by package, with a search over names and descriptions. */
@@ -42,7 +42,21 @@ const groups = computed(() =>
           :meta="t('portal.version', { version: plugin.version })"
           :to="`/plugins/${plugin.id}`"
           data-testid="portal-plugin"
-        />
+        >
+          <!-- its screenshot, or – for a plugin without a page of its own – its icon, large -->
+          <template #cover>
+            <img
+              v-if="plugin.screenshot"
+              :src="plugin.screenshot"
+              alt=""
+              loading="lazy"
+              class="border-base-300 aspect-video w-full border-b object-cover object-top"
+            />
+            <span v-else class="border-base-300 bg-base-200 text-primary flex aspect-video w-full items-center justify-center border-b">
+              <TwIcon :src="plugin.icon" size="xl" />
+            </span>
+          </template>
+        </TwCardButton>
       </li>
     </ul>
   </section>
