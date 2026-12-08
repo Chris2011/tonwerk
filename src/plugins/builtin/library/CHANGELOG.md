@@ -3,7 +3,7 @@
 The plugin `library`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.3.0] – Unreleased
+## [1.3.0] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Added
 

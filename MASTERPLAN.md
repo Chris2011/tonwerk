@@ -1144,6 +1144,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-09 – **Plugin portal cards** (0.4.1): all cards equally tall, "Copy address" inside the card. A button may not
+  sit inside a link, so the library got `TwLinkCard`: a card (`div`) whose title link stretches over it (`after:` layer,
+  `z-1` – above the dimmed text, which `opacity` lifts into a layer of its own), its `actions` slot above that
+  (`z-10`); the title one line, the description three (`line-clamp-3`, room for three lines kept), the card fills its
+  grid cell, the actions at the bottom; keyboard focus rings the whole card. Checked in the browser, desktop and 375 px.
 - 2026-12-08 – **CI green again** (no release since v0.3.0: CI on main was red since 2026-12-06). Fixed: the
   play-along service listened to the microphone and MIDI with its own context – play-along never asked, so singing,
   other instruments and MIDI keys by service failed with "did not ask for the microphone"; the adapter plugin now

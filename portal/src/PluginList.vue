@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwCardButton, TwIcon, TwInput, TwPageHeader } from '@/shared/ui';
+import { TwIcon, TwInput, TwLinkCard, TwPageHeader } from '@/shared/ui';
 import type { Catalog, Language } from './catalog';
 import InstallActions from './InstallActions.vue';
 
@@ -36,8 +36,8 @@ const groups = computed(() =>
     <h2 class="font-display text-2xl font-semibold">{{ group.name[language] }}</h2>
     <p class="mb-4 opacity-70">{{ group.text[language] }}</p>
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <li v-for="plugin in group.plugins" :key="plugin.id" class="flex flex-col gap-2">
-        <TwCardButton
+      <li v-for="plugin in group.plugins" :key="plugin.id">
+        <TwLinkCard
           :title="plugin.name[language]"
           :icon-src="plugin.icon"
           :description="plugin.description[language]"
@@ -58,8 +58,10 @@ const groups = computed(() =>
               <TwIcon :src="plugin.icon" size="xl" />
             </span>
           </template>
-        </TwCardButton>
-        <InstallActions :plugin="plugin" />
+          <template #actions>
+            <InstallActions :plugin="plugin" />
+          </template>
+        </TwLinkCard>
       </li>
     </ul>
   </section>

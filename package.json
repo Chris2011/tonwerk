@@ -2,7 +2,7 @@
   "name": "tonwerk",
   "private": true,
   "license": "Apache-2.0",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "One music program for everything in the browser – tune, learn, play along, notate and record any instrument.",
   "type": "module",
   "engines": {

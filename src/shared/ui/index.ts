@@ -8,6 +8,7 @@ export { default as TwBadge } from './TwBadge.vue';
 export { default as TwButton } from './TwButton.vue';
 export { default as TwCard } from './TwCard.vue';
 export { default as TwCardButton } from './TwCardButton.vue';
+export { default as TwLinkCard } from './TwLinkCard.vue';
 export { default as TwCheckCard } from './TwCheckCard.vue';
 export { default as TwChoiceCard } from './TwChoiceCard.vue';
 export { default as TwDialog } from './TwDialog.vue';

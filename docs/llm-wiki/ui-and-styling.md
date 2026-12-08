@@ -27,6 +27,7 @@ Tailwind CSS 4 with **daisyUI 5** (CSS only, no JavaScript) and a small own libr
 | `TwDock` | phone bottom navigation from a list of items |
 | `TwCard` | bordered surface for content; `as` is `div`, `li`, `section` or `article` |
 | `TwCardButton` | clickable card with a fixed layout from props: `title`, `icon`, `description`, `meta`, `accent`, `muted`; `to`/`href` make it a link; no slot |
+| `TwLinkCard` | card that opens a page and has buttons of its own: `title`, `iconSrc`, `description`, `meta`, `to`; slots `cover` and `actions`; the title link stretches over the card, the actions sit above it; equally tall cards (one line of title, three of description) |
 | `TwAlert` | message boxes with `tone`; used by the toasts |
 | `TwBadge` | small status labels with `tone` |
 | `TwInfoTip` | inline word with an explanation on tap/hover (the glossary uses it) |

@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-09: UI and styling: `TwLinkCard` for a card with its own buttons – a button may not sit inside a link, so the title link stretches over the card (user: the copy button belongs inside the card, cards of one size).
 - 2026-12-08: Plugins and commands: a service acting for another plugin (microphone, MIDI) takes that plugin's `ctx` – its permissions, not the service's.
 - 2026-12-08: Plugins and commands: `playAlong.open` plays a song handed over as a project – lessons need no library entry.
 - 2026-12-08: Plugins and commands: adapters name their input and honour the source chosen – the band mode keeps players apart.
