@@ -1,0 +1,16 @@
+{
+  "play-drums": {
+    "name": "Schlagzeug zum Mitspielen",
+    "description": "Spiel mit auf E-Drums über MIDI oder auf Pads am Bildschirm – getippt oder mit der Tastatur angeschlagen.",
+    "midi": "E-Drums (MIDI)",
+    "pads": "Pads (Bildschirm und Tasten)",
+    "space": "Leertaste",
+    "terms": {
+      "kit": {
+        "title": "Schlagzeug",
+        "text": "Die Teile eines Schlagzeugs, wie Mitspielen sie zeigt: die Bass-Trommel (Kick, mit dem Fuß gespielt), die Snare (der scharfe Knall), die Hi-Hat (zwei Becken, die ticken), die Toms (tiefere Trommeln für Fills) und die Becken (Crash und Ride)."
+      }
+    },
+    "microphone": "Schlagzeug (Mikrofon)"
+  }
+}

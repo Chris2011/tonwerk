@@ -4,7 +4,11 @@ import type { Drum, Target } from './targets';
 export type Played =
   | { kind: 'note'; time: number; pitch: number }
   | { kind: 'chord'; time: number; pitchClasses: number[] }
-  | { kind: 'hit'; time: number; drum: Drum };
+  /** `rough`: only told apart by its sound (a microphone) – kick, snare or cymbal, see ROUGH_DRUM. */
+  | { kind: 'hit'; time: number; drum: Drum; rough?: boolean };
+
+/** What a rough hit can tell: a tom sounds like a snare, a hi-hat like a cymbal. */
+export const ROUGH_DRUM: Record<Drum, Drum> = { kick: 'kick', snare: 'snare', tom: 'snare', hihat: 'cymbal', cymbal: 'cymbal' };
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 /** Hit windows in played time (ms either side): the player feels them the same at any tempo. */
@@ -18,6 +22,8 @@ export interface MatchOptions {
   rate?: number;
   /** A note counts in any octave (beginners). */
   anyOctave?: boolean;
+  /** A hit counts on any drum: only its timing matters (a microphone on easy). */
+  anyDrum?: boolean;
 }
 
 /** How a target ended: hit (with how early or late, ms of song time; `perfect` inside a third of the window), played wrong, or missed. */
@@ -72,7 +78,11 @@ export function createMatcher(targets: readonly Target[], options: MatchOptions)
     play(played: Played): Outcome | undefined {
       const candidates = near(played.time);
       if (played.kind === 'hit') {
-        const right = candidates.find((t) => t.kind === 'hit' && t.drum === played.drum);
+        const right = candidates.find(
+          (t) =>
+            t.kind === 'hit' &&
+            (options.anyDrum || t.drum === played.drum || (played.rough === true && ROUGH_DRUM[t.drum] === played.drum)),
+        );
         if (right) {
           return hit(right, played.time);
         }

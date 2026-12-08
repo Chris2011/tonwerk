@@ -13,6 +13,7 @@ import { laneOf, targetsOf, type Target } from './engine/targets';
 import { arrange, ORIGINAL, type Level } from './engine/arrangement';
 import { timelineOf } from './engine/timeline';
 import FallingNotes from './FallingNotes.vue';
+import DrumLanes from './DrumLanes.vue';
 import TabScroll from './TabScroll.vue';
 import NoteHighway from './NoteHighway.vue';
 import { checkedPractice, DEFAULT_PRACTICE, practiseBars, type Practice } from './practice';
@@ -89,7 +90,7 @@ watch(trackId, (id) => backing.show(id));
 const views = computed(() =>
   VIEWS.filter((v) => (v !== 'tab' || strings.value) && (v !== 'score' || backing.ready.value)).map((v) => ({
     value: v,
-    label: t(`play-along.page.views.${v === 'falling' && strings.value ? 'highway' : v}`),
+    label: t(`play-along.page.views.${v === 'falling' && strings.value ? 'highway' : v === 'falling' && drums.value ? 'drums' : v}`),
   })),
 );
 const shown = computed<View>(() => (views.value.some((v) => v.value === view.value) ? view.value : 'falling'));
@@ -106,6 +107,8 @@ const strings = computed(() => {
   const tuning = track?.kind === 'tab' ? track.tuning : (theory.tuningsOf(lane.value === 'bass' ? 'bass-4' : 'guitar-6')[0]?.strings ?? []);
   return { tuning, names: tuning.map((midi) => theory.noteName(midi).replace(/-?\d+$/, '')) };
 });
+/** A drum part gets drum lanes. */
+const drums = computed(() => lane.value === 'drums');
 /** The played part at the chosen arrangement level. */
 const targets = computed(() =>
   project.value && trackId.value ? arrange(targetsOf(project.value, trackId.value), practice.value.level) : [],
@@ -234,7 +237,12 @@ async function start(): Promise<void> {
   clock = own;
   pass = {
     targets: loop ? targets.value.filter((tg) => tg.bar >= loop.from && tg.bar <= loop.to) : targets.value,
-    options: { difficulty: difficulty.value, rate, anyOctave: adapter.value?.anyOctaveOn?.includes(difficulty.value) },
+    options: {
+      difficulty: difficulty.value,
+      rate,
+      anyOctave: adapter.value?.anyOctaveOn?.includes(difficulty.value),
+      anyDrum: adapter.value?.anyDrumOn?.includes(difficulty.value),
+    },
     loop,
   };
   passes.value = 0;
@@ -319,8 +327,9 @@ onBeforeUnmount(stop);
         :tuning="strings.tuning"
         :names="strings.names"
       />
+      <DrumLanes v-if="drums" v-show="shown === 'falling'" :targets="targets" :outcomes="run?.outcomes ?? new Map()" :now="now" />
       <FallingNotes
-        v-if="!strings"
+        v-if="!strings && !drums"
         v-show="shown === 'falling'"
         :targets="targets"
         :outcomes="run?.outcomes ?? new Map()"

@@ -7,7 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
-- Terms: onset and spectral flux – how the app hears when a note starts –, pitch and chroma.
+- Terms: onset and spectral flux – how the app hears when a note starts –, pitch and chroma, spectral centroid.
 
 ### Changed
 

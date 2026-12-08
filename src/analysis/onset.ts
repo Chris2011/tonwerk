@@ -26,6 +26,11 @@ export interface Onset {
   sample: number;
   /** Its spectral flux: how hard the attack was, roughly. */
   strength: number;
+  /**
+   * The spectral centroid of the attack (Hz): where its energy sits – low for a kick drum, in the middle for a snare,
+   * high for cymbals.
+   */
+  centroid: number;
 }
 
 /** Partials above this say little about a new note. */
@@ -64,11 +69,11 @@ export function createOnsetDetector(sampleRate: number, options: OnsetOptions = 
   let seen = 0;
   let frames = 0;
   /** The last frame's flux and where it was: a peak is known one frame later. */
-  let last = { flux: 0, before: 0, threshold: Infinity, sample: 0, loud: false };
+  let last = { flux: 0, before: 0, threshold: Infinity, sample: 0, loud: false, centroid: 0 };
   let lastOnset = -Infinity;
 
-  /** The flux of the frame ending now; keeps its log spectrum for the next one. */
-  function flux(): { value: number; rms: number } {
+  /** The flux of the frame ending now and its spectral centroid; keeps its log spectrum for the next one. */
+  function flux(): { value: number; rms: number; centroid: number } {
     let sum = 0;
     for (let i = 0; i < frameSize; i++) {
       const sample = ring[(pos + i) % frameSize]!;
@@ -86,22 +91,38 @@ export function createOnsetDetector(sampleRate: number, options: OnsetOptions = 
       growth += Math.max(0, level - spectrum[bin]!);
       spectrum[bin] = level;
     }
-    return { value: growth / bins, rms: Math.sqrt(sum / frameSize) };
+    // the centroid over the whole spectrum: cymbals live far above the bins the flux looks at
+    let weighted = 0;
+    let total = 0;
+    for (let bin = 1; bin < frameSize / 2; bin++) {
+      const magnitude = Math.sqrt(re[bin]! * re[bin]! + im[bin]! * im[bin]!);
+      weighted += magnitude * bin;
+      total += magnitude;
+    }
+    const centroid = total > 0 ? ((weighted / total) * sampleRate) / frameSize : 0;
+    return { value: growth / bins, rms: Math.sqrt(sum / frameSize), centroid };
   }
 
   /** Looks at the frame ending at sample `end`; returns the onset found one frame back, if any. */
   function step(end: number): Onset | undefined {
-    const { value, rms } = flux();
+    const { value, rms, centroid } = flux();
     const average = history.reduce((a, b) => a + b, 0) / Math.min(HISTORY, Math.max(1, frames));
     let found: Onset | undefined;
     // the last frame is a peak: above the frame before and after, above the threshold, loud enough, not too soon
     if (last.loud && last.flux > last.before && last.flux >= value && last.flux > last.threshold && last.sample - lastOnset >= minGap) {
-      found = { sample: last.sample, strength: last.flux };
+      found = { sample: last.sample, strength: last.flux, centroid: last.centroid };
       lastOnset = last.sample;
     }
     // the first frames have nothing a frame back: whatever sounds as the stream starts is no onset
     const threshold = frames < lag ? Infinity : minFlux + sensitivity * average;
-    last = { flux: value, before: last.flux, threshold, sample: Math.round(end - frameSize * (1 - ATTACK_SHARE)), loud: rms >= minRms };
+    last = {
+      flux: value,
+      before: last.flux,
+      threshold,
+      sample: Math.round(end - frameSize * (1 - ATTACK_SHARE)),
+      loud: rms >= minRms,
+      centroid,
+    };
     history[frames % HISTORY] = value;
     frames++;
     return found;

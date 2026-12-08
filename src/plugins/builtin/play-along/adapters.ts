@@ -22,6 +22,8 @@ export interface PlayAdapter {
   lanes: string[];
   /** At these difficulties a note counts in any octave: detection by ear is not sure of the octave (beginners). */
   anyOctaveOn?: Difficulty[];
+  /** At these difficulties a hit counts on any drum – only its timing (detection by ear tells drums apart roughly). */
+  anyDrumOn?: Difficulty[];
   /** Starts listening (call from a click: it may ask for the microphone or MIDI). */
   start(report: (input: PlayedInput) => void): Promise<AdapterSession>;
   /**

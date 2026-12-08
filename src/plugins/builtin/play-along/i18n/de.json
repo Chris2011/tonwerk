@@ -30,9 +30,11 @@
         "falling": "Fallende Noten",
         "highway": "Notenautobahn",
         "tab": "Tab",
-        "score": "Notenbild"
+        "score": "Notenbild",
+        "drums": "Schlagzeug-Spuren"
       },
-      "score": "Die Noten deiner Spur, mit Cursor"
+      "score": "Die Noten deiner Spur, mit Cursor",
+      "drums": "Schlagzeug-Spuren: Die Schläge fallen in der Spur ihrer Trommel und erreichen die Linie unten, wenn sie dran sind."
     },
     "result": {
       "stars": "{stars} von 3 Sternen",
@@ -108,6 +110,13 @@
       "early": "{ms} ms zu früh",
       "middle": "genau",
       "late": "{ms} ms zu spät"
+    },
+    "drums": {
+      "kick": "Bass",
+      "snare": "Snare",
+      "hihat": "Hi-Hat",
+      "tom": "Tom",
+      "cymbal": "Becken"
     }
   }
 }

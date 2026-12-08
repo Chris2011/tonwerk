@@ -8,6 +8,8 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-08: Plugins and commands: onsets carry their spectral centroid – drums by microphone tell kick, snare and cymbal apart by it.
+- 2026-12-08: Plugins and commands: drum adapters take the drums and the GM drum map from the play-along service – one map, not one per adapter.
 - 2026-12-07: Plugins and commands: plugin packages live in `plugins/<id>/` – `plugins/example/` is the template, `npm run plugins:build` makes them installable; built-in plugins start from a small built-in one.
 - 2026-12-06: Plugins and commands: plugin packages from outside share the app's `vue`, `vue-i18n`, `vue-router`, `@/plugin-api` and `@/shared/ui` (ADR-006) – Vue's reactivity only works with the app's own instance.
 - 2026-12-05: Plugins and commands: pitch/chroma frames with `time`, `analysis.windows`, play-along adapters with `anyOctaveOn` – `play-guitar` places pitch and chroma after each onset.

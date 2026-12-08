@@ -29,6 +29,8 @@ const GM_DRUM: Record<number, Drum> = {
   59: 'cymbal',
 };
 export const drumOf = (note: number): Drum | undefined => GM_DRUM[note];
+/** The drums in the order of their lanes: from the foot (kick) up to the cymbals. */
+export const DRUMS: readonly Drum[] = ['kick', 'snare', 'hihat', 'tom', 'cymbal'];
 
 /** Where a note is played on a stringed instrument: zero-based string (lowest first, as in the model) and fret. */
 export interface Fret {

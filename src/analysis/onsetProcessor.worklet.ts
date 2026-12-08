@@ -1,6 +1,6 @@
 /**
  * Audio worklet processor: runs the onset detector over the input and posts every onset as it is found –
- * `{ time, strength }`, `time` on the audio clock (s, ADR-005). Loaded with `?worker&url`, so Vite bundles the
+ * `{ time, strength, centroid }`, `time` on the audio clock (s, ADR-005). Loaded with `?worker&url`, so Vite bundles the
  * detector into this file.
  */
 import { createOnsetDetector } from './onset';
@@ -29,9 +29,10 @@ class OnsetProcessor extends AudioWorkletProcessor {
     // timed back from this block's end on the audio clock, not counted from the start: the browser may skip blocks
     const end = currentFrame + block.length;
     for (const onset of onsets) {
+      const message = { time: (end - (this.pushed - onset.sample)) / sampleRate, strength: onset.strength, centroid: onset.centroid };
       // MessagePort.postMessage has no target origin; the rule is meant for window.postMessage.
       // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      this.port.postMessage({ time: (end - (this.pushed - onset.sample)) / sampleRate, strength: onset.strength });
+      this.port.postMessage(message);
     }
     return true;
   }

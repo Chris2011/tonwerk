@@ -130,6 +130,10 @@
         "title": "Spektraler Fluss (spectral flux)",
         "text": "So hört die App einen Einsatz: Sie zerlegt den Klang viele Male pro Sekunde in seine Tonhöhen und achtet auf ein plötzliches Mehr. Ein neuer Ton bringt Klang bei seinen Tonhöhen – auch wenn ein alter noch klingt."
       },
+      "spectralCentroid": {
+        "title": "Spektraler Schwerpunkt",
+        "text": "Wo die Energie eines Klangs liegt, von tief bis hoch – wie hell er ist. Eine Bass-Trommel liegt tief, eine Snare in der Mitte, eine Hi-Hat hoch: So unterscheidet die App Trommeln übers Mikrofon grob."
+      },
       "pitch": {
         "title": "Tonhöhe (pitch)",
         "text": "Wie hoch oder tief ein Ton klingt. Die App hört sie als Frequenz (wie oft die Saite pro Sekunde schwingt) und nennt den Ton."

@@ -1,0 +1,16 @@
+{
+  "play-drums": {
+    "name": "Drums for play-along",
+    "description": "Play along on e-drums by MIDI or on drum pads on the screen – tapped, or struck with the keyboard.",
+    "midi": "E-drums (MIDI)",
+    "pads": "Drum pads (screen and keys)",
+    "space": "Space",
+    "terms": {
+      "kit": {
+        "title": "Drum kit",
+        "text": "The drums of a kit, as play-along shows them: the kick (bass drum, played with the foot), the snare (the sharp crack), the hi-hat (two cymbals that tick), the toms (deeper drums for fills) and the cymbals (crash and ride)."
+      }
+    },
+    "microphone": "Drums (microphone)"
+  }
+}

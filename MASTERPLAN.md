@@ -1046,8 +1046,9 @@ songs only; detection fixtures self-made.
   chord was that?"
 - [ ] Recorded chord fixtures (maintainer): Em, Am, C, G, D, clean and slightly sloppy, own recordings →
   `test/fixtures/recordings/`; detection ≥ 90 % (unit test)
-- [ ] Adapter `play-drums` (Taktwerk): e-drums via MIDI (GM drum map), pads (keys and touch), microphone (hits,
-  rough kick/snare/cymbal from onset + spectrum); drum lanes view
+- [x] Adapter `play-drums` (Taktwerk): e-drums via MIDI (GM drum map), pads (keys and touch); drum lanes view
+- [x] `play-drums` by microphone: hits, rough kick/snare/cymbal from onset + spectrum (the onset analysis adds the
+  spectral centroid of the attack)
 - [ ] Plugin `format-karaoke`: own readers for LRC, MIDI karaoke `.kar` and UltraStar `.txt` (notes and
   syllables); own fixtures
 - [ ] Adapter `play-vocals` (Stimmwerk): karaoke – live pitch line against the melody (octave does not count),
@@ -1141,6 +1142,22 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-08 – **Drums by microphone** (P5): the onset detector adds the spectral centroid of the attack (over the whole
+  spectrum – cymbals live far above the 5 kHz the flux looks at); the worklet posts it, `OnsetEvent.centroid`.
+  `play-drums.microphone` reports every onset as a rough hit: below 800 Hz a kick, above 6 kHz a cymbal, between a
+  snare – measured on generated hits through the real detector (kick ~500 Hz, tom ~2 kHz, snare ~4.5 kHz, hi-hat
+  ~15 kHz; `drumHit` in the fixtures), shortcut until recordings of real kits. The matcher lets a rough hit count for
+  the drums that sound alike (`ROUGH_DRUM`: tom → snare, hi-hat → cymbal) and, with `anyDrumOn: ['easy']`, any drum
+  (only the timing – the master plan's answer to "drums by microphone inaccurate"). Glossary: spectral centroid. Not
+  tried with a real kit; E2E with a fake microphone of kicks in wait mode (CI).
+- 2026-12-08 – **Adapter `play-drums`** (P5), first part: a built-in plugin (Taktwerk, MIDI) with two adapters – e-drums
+  by MIDI (the GM drum map, other percussion left out, output latency off) and drum pads (controls shown while running:
+  a pad per drum, tapped or struck with space/F/J/K/L, `onKeyStroke`, the event's time). Play-along gets drum lanes
+  (`DrumLanes.vue`, a lane per drum, labels on a surface of their own above passed hits) and names its drums and the
+  GM map in its service (`drums`, `drumOf`) so no adapter copies it. Glossary: drum kit. Split off: the microphone
+  (it needs the spectral centroid at the onset to tell kick, snare and cymbal apart). Tried: a MIDI drum file shows
+  its 8 hits on the right lanes, pads count hits (and how late); 375 px. When the backing starts, song time jumps a
+  little – seen while testing, not new. E2E playDrums.spec (CI).
 - 2026-12-07 – **Chord trainer** (P5), the task done: a plugin package `plugins/chord-trainer/` (Riffwerk, microphone),
   installed from the portal, bundled in the other builds. Chord test (a random beginner chord – Em Am C G D E A Dm,
   never the same twice – counts when heard, with the time it took), a 60-second chord change challenge (every change

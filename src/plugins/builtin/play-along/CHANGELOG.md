@@ -34,3 +34,7 @@ features raise the minor version, fixes and translations the patch version.
   … slower" – it loops the bar with the most mistakes and the next, 25 % slower. Glossary: timing.
 - Levels of your part, made from the song itself: 1 one note a bar, 2 the melody, 3 power chords, 4 chords of
   three notes, 5 as written – kept for each song; a run of 90 % or more offers the next level. Glossary: level.
+- Drum lanes for drum parts: a lane per drum (kick, snare, hi-hat, tom, cymbal); the service names the drums and
+  their General MIDI notes (`drums`, `drumOf`) for drum adapters.
+- Rough drum hits (by microphone): a tom counts as a snare, a hi-hat as a cymbal; adapters can let any drum count at
+  a difficulty (`anyDrumOn`), only the timing.

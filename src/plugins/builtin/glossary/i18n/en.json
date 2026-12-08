@@ -130,6 +130,10 @@
         "title": "Spectral flux",
         "text": "How the app hears an onset: it splits the sound into its many pitches many times a second and watches for a sudden rise. A new note adds sound at its pitches – even while an old one still rings."
       },
+      "spectralCentroid": {
+        "title": "Spectral centroid",
+        "text": "Where a sound's energy sits, from low to high – its brightness. A kick drum sits low, a snare in the middle, a hi-hat high: so the app tells drums apart roughly by microphone."
+      },
       "pitch": {
         "title": "Pitch",
         "text": "How high or low a note sounds. The app hears it as a frequency (how many times a second the string swings) and names the note."

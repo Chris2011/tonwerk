@@ -25,6 +25,8 @@ export interface ChromaFrame {
 export interface OnsetEvent {
   time: number;
   strength: number;
+  /** Where the attack's energy sits, Hz (spectral centroid): low for a kick drum, high for cymbals. */
+  centroid: number;
 }
 
 /** The analysis service for plugins: `ctx.services.get('analysis')`. */

@@ -3,6 +3,7 @@ import { createAdapters, type PlayAdapter } from './adapters';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
+import { DRUMS, drumOf, type Drum } from './engine/targets';
 import { VIEWS, type View } from './views';
 
 export type { AdapterSession, PlayAdapter, PlayedInput } from './adapters';
@@ -13,6 +14,10 @@ export interface PlayAlongService {
   /** Adds an instrument adapter; it goes away with the plugin that brought it. */
   registerAdapter(adapter: PlayAdapter): Disposable;
   adapters(): readonly PlayAdapter[];
+  /** The drums play-along knows, in the order of their lanes. */
+  drums: readonly Drum[];
+  /** The drum a General MIDI drum note is played as (36 → kick), or undefined (other percussion). */
+  drumOf(note: number): Drum | undefined;
 }
 
 declare module '@/plugin-api' {
@@ -46,7 +51,7 @@ export const playAlongPlugin: Plugin = {
     ctx.glossary.registerTerm({ id: 'timing', title: 'play-along.terms.timing.title', text: 'play-along.terms.timing.text' });
     const adapters = createAdapters();
     const view = persisted<View>(ctx.storage, 'view', 'falling', (v) => (VIEWS.includes(v) ? v : 'falling'));
-    const service: PlayAlongService = { registerAdapter: adapters.register, adapters: () => adapters.list };
+    const service: PlayAlongService = { registerAdapter: adapters.register, adapters: () => adapters.list, drums: DRUMS, drumOf };
     ctx.services.provide('playAlong', service, {
       // a plugin's adapters are withdrawn with the plugin
       forPlugin: (_plugin, track) => ({ ...service, registerAdapter: (adapter) => track(adapters.register(adapter)) }),

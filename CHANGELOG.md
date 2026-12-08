@@ -38,6 +38,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | – | **1.0.0** |
 | [Keys for play-along](src/plugins/builtin/play-keys/CHANGELOG.md) (`play-keys`) | – | – | – | **1.0.0** |
 | [Guitar and bass for play-along](src/plugins/builtin/play-guitar/CHANGELOG.md) (`play-guitar`) | – | – | – | **1.0.0** |
+| [Drums for play-along](src/plugins/builtin/play-drums/CHANGELOG.md) (`play-drums`) | – | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
 | [Fretboard](plugins/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
@@ -80,7 +81,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   each song. Too hard? Play an easier level of your part – one note a bar, the melody, power chords … – and go up
   a level after a good run. As you play, it tells you how early or late each note was. At the end: points, stars, a timing
   chart and the bars to practise – one tap loops the worst one, slower.
-  _(Play along 1.0.0, Keys for play-along 1.0.0, Guitar and bass for play-along 1.0.0)_
+  Drums too: e-drums by MIDI, drum pads on the screen and keys, or a real kit by microphone (on easy only the
+  timing counts), the hits falling down a lane per drum.
+  _(Play along 1.0.0, Keys for play-along 1.0.0, Guitar and bass for play-along 1.0.0, Drums for play-along 1.0.0)_
 - **Song library**: star your favourite songs, give them tags, and search the lyrics of chord sheets. A chord sheet
   keeps your own note for the song – on stage too. _(Song library 1.3.0, Chords & lyrics 1.1.0)_
 - **Setlists**: put chord sheets in the order of a gig and play them through on stage – the foot pedal goes on
