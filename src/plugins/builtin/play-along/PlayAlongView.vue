@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { AppError, persisted, type PluginContext, type Project } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwSelect } from '@/shared/ui';
-import type { AdapterSession, createAdapters, PlayedInput } from './adapters';
+import type { AdapterSession, createAdapters, PitchPoint, PlayedInput } from './adapters';
 import { useBacking } from './backing';
 import type { Difficulty, MatchOptions } from './engine/match';
 import type { RunSummary } from './engine/score';
@@ -14,6 +14,7 @@ import { arrange, ORIGINAL, type Level } from './engine/arrangement';
 import { timelineOf } from './engine/timeline';
 import FallingNotes from './FallingNotes.vue';
 import DrumLanes from './DrumLanes.vue';
+import SingLane, { type SungPoint } from './SingLane.vue';
 import TabScroll from './TabScroll.vue';
 import NoteHighway from './NoteHighway.vue';
 import { checkedPractice, DEFAULT_PRACTICE, practiseBars, type Practice } from './practice';
@@ -90,9 +91,11 @@ watch(trackId, (id) => backing.show(id));
 const views = computed(() =>
   VIEWS.filter((v) => (v !== 'tab' || strings.value) && (v !== 'score' || backing.ready.value)).map((v) => ({
     value: v,
-    label: t(`play-along.page.views.${v === 'falling' && strings.value ? 'highway' : v === 'falling' && drums.value ? 'drums' : v}`),
+    label: t(`play-along.page.views.${v === 'falling' ? coming.value : v}`),
   })),
 );
+/** What the notes coming towards the line are called for the lane. */
+const coming = computed(() => (strings.value ? 'highway' : drums.value ? 'drums' : voice.value ? 'sing' : 'falling'));
 const shown = computed<View>(() => (views.value.some((v) => v.value === view.value) ? view.value : 'falling'));
 watch([roles, trackId], () =>
   backing.mute(new Set([trackId.value, ...Object.keys(roles.value).filter((id) => roles.value[id] === 'muted')])),
@@ -109,6 +112,20 @@ const strings = computed(() => {
 });
 /** A drum part gets drum lanes. */
 const drums = computed(() => lane.value === 'drums');
+/** A sung part gets the sing lane, with the words of its track in song time. */
+const voice = computed(() => lane.value === 'voice');
+const lyrics = computed(() => {
+  const track = project.value?.tracks.find((tr) => tr.id === trackId.value);
+  if (!project.value || track?.kind !== 'instrument') {
+    return [];
+  }
+  const timeline = timelineOf(project.value);
+  return (track.lyrics ?? []).map((l) => ({ ...l, time: timeline.ms(l.tick) }));
+});
+/** What the player sang lately, in song time: the pitch line. */
+const sung = shallowRef<SungPoint[]>([]);
+/** How long the pitch line reaches back, ms of song time. */
+const SUNG_MS = 4000;
 /** The played part at the chosen arrangement level. */
 const targets = computed(() =>
   project.value && trackId.value ? arrange(targetsOf(project.value, trackId.value), practice.value.level) : [],
@@ -171,6 +188,10 @@ let pass: { targets: Target[]; options: MatchOptions; loop?: { start: number; en
 let follow: ReturnType<typeof backingClock> | undefined;
 let backingStarted = false;
 const report = (input: PlayedInput) => running.value && run.value?.input(input);
+function trace({ time, pitch }: PitchPoint): void {
+  const at = clock.songTime(time);
+  sung.value = [...sung.value.filter((p) => p.time > at - SUNG_MS), { time: at, pitch }];
+}
 /** The song clock without the backing from song time `at`: the page clock, or – in the wait mode – one that waits for each note. */
 const ownClock = (at: number) =>
   practice.value.wait ? waitingClock(at, practice.value.speed, () => run.value?.waitingFor()) : pageClock(at, practice.value.speed);
@@ -214,8 +235,9 @@ const frames = useRafFn(
 
 async function start(): Promise<void> {
   summary.value = undefined;
+  sung.value = [];
   try {
-    session = await adapter.value!.start(report);
+    session = await adapter.value!.start(report, trace);
   } catch (error) {
     const known = error instanceof AppError ? error : undefined;
     ctx.ui.toast({
@@ -328,8 +350,17 @@ onBeforeUnmount(stop);
         :names="strings.names"
       />
       <DrumLanes v-if="drums" v-show="shown === 'falling'" :targets="targets" :outcomes="run?.outcomes ?? new Map()" :now="now" />
+      <SingLane
+        v-if="voice"
+        v-show="shown === 'falling'"
+        :targets="targets"
+        :outcomes="run?.outcomes ?? new Map()"
+        :now="now"
+        :lyrics="lyrics"
+        :sung="sung"
+      />
       <FallingNotes
-        v-if="!strings && !drums"
+        v-if="!strings && !drums && !voice"
         v-show="shown === 'falling'"
         :targets="targets"
         :outcomes="run?.outcomes ?? new Map()"

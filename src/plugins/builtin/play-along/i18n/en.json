@@ -31,10 +31,12 @@
         "highway": "Note highway",
         "tab": "Tab",
         "score": "Score",
-        "drums": "Drum lanes"
+        "drums": "Drum lanes",
+        "sing": "Sing"
       },
       "score": "The score of the track you play, with a cursor",
-      "drums": "Drum lanes: the hits fall down the lane of their drum and reach the line at the bottom when it is time to play."
+      "drums": "Drum lanes: the hits fall down the lane of their drum and reach the line at the bottom when it is time to play.",
+      "sing": "Singing: the melody as bars that move to the line on the left, your pitch as a line of dots over them, the words below."
     },
     "result": {
       "stars": "{stars} of 3 stars",

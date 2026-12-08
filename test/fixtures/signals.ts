@@ -80,3 +80,22 @@ export function drumHit(drum: 'kick' | 'snare' | 'hihat' | 'tom', length: number
   }
   return out;
 }
+
+/**
+ * A sung vowel ("ah"), generated: ten harmonics shaped like the vowel's formants, a vibrato of 5.5 Hz and a third of a
+ * semitone, soft breath noise, and a short fade in and out – `length` samples.
+ */
+export function sungVowel(frequency: number, length: number, { vibrato = 1 / 3, seed = 1 } = {}): Float32Array {
+  const amplitudes = [1, 0.8, 0.9, 0.5, 0.3, 0.25, 0.2, 0.12, 0.08, 0.05];
+  const rnd = random(seed);
+  const fade = Math.min(length / 4, SAMPLE_RATE * 0.03);
+  const out = new Float32Array(length);
+  let phase = 0;
+  for (let i = 0; i < length; i++) {
+    const t = i / SAMPLE_RATE;
+    phase += (2 * Math.PI * frequency * 2 ** ((vibrato / 12) * Math.sin(2 * Math.PI * 5.5 * t))) / SAMPLE_RATE;
+    const level = Math.min(1, i / fade, (length - i) / fade);
+    out[i] = level * (0.12 * amplitudes.reduce((v, a, k) => v + a * Math.sin((k + 1) * phase + k), 0) + 0.01 * rnd());
+  }
+  return out;
+}

@@ -6,7 +6,7 @@ import icon from './icon.svg';
 import { DRUMS, drumOf, type Drum } from './engine/targets';
 import { VIEWS, type View } from './views';
 
-export type { AdapterSession, PlayAdapter, PlayedInput } from './adapters';
+export type { AdapterSession, PitchPoint, PlayAdapter, PlayedInput } from './adapters';
 export type { Drum } from './engine/targets';
 
 /** Play-along for other plugins: `ctx.services.get('playAlong')` – adapters register here (ADR-005). */

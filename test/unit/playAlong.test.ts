@@ -83,6 +83,14 @@ describe('play-along engine', () => {
     ]);
   });
 
+  it('a track with words – or a voice sound – is sung: the voice lane', () => {
+    const song = withNotes([[0, 69]]);
+    const track = song.tracks[0]!;
+    expect(laneOf(track)).toBe('piano');
+    expect(laneOf({ ...track, lyrics: [{ tick: 0, text: 'La', line: true }] } as typeof track)).toBe('voice');
+    expect(laneOf({ ...track, instrument: { gmProgram: 53 } } as typeof track)).toBe('voice');
+  });
+
   it('reads tab tracks: tuning, capo and fret; ties and dead notes are not played again', () => {
     const project = createProject('Tab');
     const tab = createTrack('tab', 'Guitar');

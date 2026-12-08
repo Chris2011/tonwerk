@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-08: Plugins and commands: adapters may trace their pitch (`start(report, trace)`) – the voice's pitch line; notes are still events.
 - 2026-12-08: Plugins and commands: a format may claim a shared extension by its content (`recognizes`) – UltraStar songs and text tabs are both `.txt`.
 - 2026-12-08: Plugins and commands: onsets carry their spectral centroid – drums by microphone tell kick, snare and cymbal apart by it.
 - 2026-12-08: Plugins and commands: drum adapters take the drums and the GM drum map from the play-along service – one map, not one per adapter.

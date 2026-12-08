@@ -1,0 +1,13 @@
+{
+  "play-vocals": {
+    "name": "Singing for play-along",
+    "description": "Sing along by microphone, karaoke style: your pitch as a line against the melody, the words running along – every note you hit counts, in any octave.",
+    "microphone": "Voice (microphone)",
+    "terms": {
+      "line": {
+        "title": "Pitch line",
+        "text": "The line of how high you sing, drawn as you sing it over the bars of the melody: on a bar means on the note. The octave does not matter – a deep voice may sing it lower."
+      }
+    }
+  }
+}

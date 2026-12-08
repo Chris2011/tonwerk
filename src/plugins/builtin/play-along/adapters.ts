@@ -5,6 +5,12 @@ import type { Difficulty, Played } from './engine/match';
 /** A played event as an adapter reports it: on the page clock (`performance.now()`, ms), its delay taken off (ADR-005). */
 export type PlayedInput = Played;
 
+/** How high the player sings or plays right now, on the page clock (ms): a MIDI pitch with cents, or null (silence). */
+export interface PitchPoint {
+  time: number;
+  pitch: number | null;
+}
+
 /** A running input: it reports what is played until it is stopped. */
 export interface AdapterSession {
   stop(): void;
@@ -24,8 +30,11 @@ export interface PlayAdapter {
   anyOctaveOn?: Difficulty[];
   /** At these difficulties a hit counts on any drum – only its timing (detection by ear tells drums apart roughly). */
   anyDrumOn?: Difficulty[];
-  /** Starts listening (call from a click: it may ask for the microphone or MIDI). */
-  start(report: (input: PlayedInput) => void): Promise<AdapterSession>;
+  /**
+   * Starts listening (call from a click: it may ask for the microphone or MIDI). An adapter that hears pitch all the
+   * time (the voice) may also `trace` it: the view draws it as a line.
+   */
+  start(report: (input: PlayedInput) => void, trace?: (point: PitchPoint) => void): Promise<AdapterSession>;
   /**
    * Controls the player plays on, shown by the play-along view while the adapter runs (a screen keyboard, drum pads);
    * the view passes the same `report` as to `start`, and `from` / `to`: the MIDI notes its falling notes show.

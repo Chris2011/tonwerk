@@ -31,10 +31,12 @@
         "highway": "Notenautobahn",
         "tab": "Tab",
         "score": "Notenbild",
-        "drums": "Schlagzeug-Spuren"
+        "drums": "Schlagzeug-Spuren",
+        "sing": "Singen"
       },
       "score": "Die Noten deiner Spur, mit Cursor",
-      "drums": "Schlagzeug-Spuren: Die Schläge fallen in der Spur ihrer Trommel und erreichen die Linie unten, wenn sie dran sind."
+      "drums": "Schlagzeug-Spuren: Die Schläge fallen in der Spur ihrer Trommel und erreichen die Linie unten, wenn sie dran sind.",
+      "sing": "Singen: die Melodie als Balken, die zur Linie links wandern, deine Tonhöhe als Punktlinie darüber, der Liedtext darunter."
     },
     "result": {
       "stars": "{stars} von 3 Sternen",

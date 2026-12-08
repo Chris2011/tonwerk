@@ -1051,8 +1051,9 @@ songs only; detection fixtures self-made.
   spectral centroid of the attack)
 - [x] Plugin `format-karaoke`: own readers for LRC, MIDI karaoke `.kar` and UltraStar `.txt` (notes and
   syllables); own fixtures
-- [ ] Adapter `play-vocals` (Stimmwerk): karaoke – live pitch line against the melody (octave does not count),
-  scrolling lyrics, points for pitch and timing; duet with two inputs
+- [x] Adapter `play-vocals` (Stimmwerk): karaoke – live pitch line against the melody (octave does not count),
+  scrolling lyrics, points for pitch and timing
+- [ ] Duet: two singers with a microphone each, a part each (with the band mode)
 - [ ] Adapter `play-other`: generic monophonic (wind, strings) by microphone or MIDI
 - [ ] Band mode: several players at once (e.g. guitar by microphone, piano and drums by MIDI), a lane and points each
 - [ ] `learn-path` on the engine: the song at the end of a unit plays in the play-along view (backing, wait mode);
@@ -1142,6 +1143,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-08 – **Adapter `play-vocals`** (P5): a built-in plugin (Stimmwerk, microphone). The engine judges events, so
+  a sung note is one: it starts when the voice sets in or moves a ¾ semitone and holds two pitch frames (~90 ms);
+  the same pitch after a breath or an onset is a new note; its time is the middle of the first window. Clarity 0.8
+  and a gate of -50 dBFS (a generated sung vowel with vibrato: windows inside it above 0.8; `sungVowel` in the
+  fixtures). Any octave on every difficulty. A track with lyrics or a GM voice sound (52–54) is the lane `voice`.
+  Adapters may `trace` the pitch (`start(report, trace)`); the view "Sing" (`SingLane.vue`) draws the melody as bars
+  from right to left, the traced pitch as dots in the melody's octave, the words below (line by line, sung part
+  marked). Points for pitch and timing are the engine's. Glossary: pitch line. Duet split off: two microphones need
+  the band mode. Not tried with a real voice; E2E with a fake microphone singing A's, wait mode (CI).
 - 2026-12-08 – **Plugin `format-karaoke`** (P5): a package of its own (`plugins/format-karaoke/`) with readers of its
   own. The words live on the part they are sung to: `InstrumentTrack.lyrics` (`Lyric { tick, text, line? }`, optional,
   schema stays 1). LRC: line and word times (enhanced `<mm:ss.xx>`), lines sung again, `[ti:]`, `[ar:]`, `[offset:]` –

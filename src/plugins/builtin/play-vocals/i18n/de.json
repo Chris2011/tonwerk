@@ -1,0 +1,13 @@
+{
+  "play-vocals": {
+    "name": "Singen zum Mitspielen",
+    "description": "Sing mit dem Mikrofon mit, wie beim Karaoke: deine Tonhöhe als Linie über der Melodie, der Liedtext läuft mit – jeder getroffene Ton zählt, in jeder Oktave.",
+    "microphone": "Stimme (Mikrofon)",
+    "terms": {
+      "line": {
+        "title": "Tonhöhenlinie",
+        "text": "Die Linie, wie hoch du singst – gezeichnet, während du singst, über den Balken der Melodie: auf dem Balken heißt auf dem Ton. Die Oktave ist egal – eine tiefe Stimme darf tiefer singen."
+      }
+    }
+  }
+}

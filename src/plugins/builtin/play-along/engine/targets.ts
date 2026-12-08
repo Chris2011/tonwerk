@@ -52,10 +52,22 @@ export type Target = {
   frets?: Fret[];
 } & ({ kind: 'note'; pitch: number } | { kind: 'chord'; pitches: number[] } | { kind: 'hit'; drum: Drum });
 
-/** What a track is played with: its instrument family (`guitar`, `piano` …), `drums`, or undefined (nothing to play). */
+/** General MIDI's voices: choir "aahs", voice "oohs", synth voice (counted from 0). */
+const VOICES = [52, 53, 54];
+
+/**
+ * What a track is played with: its instrument family (`guitar`, `piano` …), `drums`, `voice` (it has words, or a voice
+ * sound), or undefined (nothing to play).
+ */
 export function laneOf(track: Track): string | undefined {
   if (track.kind === 'tab') {
     return track.instrument;
+  }
+  if (
+    track.kind === 'instrument' &&
+    (track.lyrics?.length || ('gmProgram' in track.instrument && VOICES.includes(track.instrument.gmProgram)))
+  ) {
+    return 'voice';
   }
   if (track.kind === 'instrument') {
     const ref = track.instrument;
