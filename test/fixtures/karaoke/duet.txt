@@ -1,0 +1,13 @@
+#TITLE:Two Voices
+#ARTIST:Tonwerk
+#BPM:120,5
+#GAP:0
+#DUETSINGERP1:High
+#DUETSINGERP2:Low
+P1
+: 0 4 7 Hel
+: 4 4 9 lo
+P2
+: 8 4 -5 Hel
+: 12 4 -3 lo
+E

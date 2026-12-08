@@ -80,6 +80,47 @@ describe('MIDI reader', () => {
     expect(notes(drums)).toEqual([{ tick: 960, durationTicks: 480, pitch: 36, velocity: 120 }]);
   });
 
+  it('karaoke (.kar): the words on the melody, lines from "/" and "\\", the title from "@T"', () => {
+    const kar = smf(
+      1,
+      480,
+      track([0, ...meta(0x01, ...ascii('@KMIDI KARAOKE FILE'))], [0, ...meta(0x01, ...ascii('@TMorning'))]),
+      track([0, 0x90, 36, 90], [960, 0x80, 36, 0]), // a bass line: no words on it
+      track(
+        [0, ...meta(0x01, ...ascii('\\Mor'))],
+        [0, 0x91, 60, 100],
+        [240, 0x81, 60, 0],
+        [0, ...meta(0x01, ...ascii('ning'))],
+        [0, 0x91, 62, 100],
+        [240, 0x81, 62, 0],
+        [0, ...meta(0x01, ...ascii('/Light'))],
+        [0, 0x91, 64, 100],
+        [480, 0x81, 64, 0],
+      ),
+    );
+    const project = readMidi(kar, build, { importer: 'test', fileName: 'song.kar' });
+    expect(project.title).toBe('Morning');
+    const [bass, melody] = project.tracks;
+    expect(bass?.kind === 'instrument' && bass.lyrics).toBeFalsy();
+    expect(melody?.kind === 'instrument' && melody.lyrics).toEqual([
+      { tick: 0, text: 'Mor', line: true },
+      { tick: 480, text: 'ning' },
+      { tick: 960, text: 'Light', line: true },
+    ]);
+  });
+
+  it('lyric events where there are some; plain text events of other files are no words', () => {
+    const notes = (...events: [number, ...number[]][]) => track(...events, [0, 0x90, 60, 100], [480, 0x80, 60, 0]);
+    const sung = readMidi(
+      smf(0, 480, notes([0, ...meta(0x01, ...ascii('(c) Someone'))], [0, ...meta(0x05, ...ascii('La '))])),
+      build,
+      source,
+    );
+    expect(sung.tracks[0]?.kind === 'instrument' && sung.tracks[0].lyrics).toEqual([{ tick: 0, text: 'La ', line: true }]);
+    const plain = readMidi(smf(0, 480, notes([0, ...meta(0x01, ...ascii('(c) Someone'))])), build, source);
+    expect(plain.tracks[0]?.kind === 'instrument' && plain.tracks[0].lyrics).toBeUndefined();
+  });
+
   it('refuses what it cannot read', () => {
     expect(() => readMidi(new Uint8Array([1, 2, 3, 4]).buffer, build, source)).toThrow('not a MIDI file');
     expect(() => readMidi(smf(1, 0xe728), build, source)).toThrow('SMPTE');

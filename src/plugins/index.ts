@@ -4,6 +4,7 @@ import { examplePlugin } from '../../plugins/example/src';
 import { alphaTexPlugin } from './builtin/format-alphatex';
 import { guitarProPlugin } from './builtin/format-guitarpro';
 import { chordProFormatPlugin } from '../../plugins/format-chordpro/src';
+import { karaokeFormatPlugin } from '../../plugins/format-karaoke/src';
 import { textTabFormatPlugin } from '../../plugins/format-texttab/src';
 import { chordSheetsPlugin } from '../../plugins/chord-sheets/src';
 import { chordLibraryPlugin } from '../../plugins/chord-library/src';
@@ -57,7 +58,7 @@ export const builtinPlugins: Plugin[] = [
   musicXmlPlugin,
   alphaTexPlugin,
   midiFormatPlugin,
-  ...(BUNDLE_PACKAGES ? [chordProFormatPlugin, textTabFormatPlugin] : []),
+  ...(BUNDLE_PACKAGES ? [chordProFormatPlugin, textTabFormatPlugin, karaokeFormatPlugin] : []),
   libraryPlugin,
   tabPlayerPlugin,
   ...(BUNDLE_PACKAGES ? [chordSheetsPlugin, setlistsPlugin, chordLibraryPlugin, keysPlugin, chordTrainerPlugin, fretboardPlugin] : []),

@@ -3,6 +3,7 @@ import { GM_DRUMS, PPQ, type Project, type ServiceMap } from '@/plugin-api';
 type Build = Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
 type Note = InstrumentTrack['clips'][number]['notes'][number];
+type Lyric = NonNullable<InstrumentTrack['lyrics']>[number];
 
 /** General MIDI plays drums on channel 10 (9 when counting from 0). */
 const DRUM_CHANNEL = 9;
@@ -91,6 +92,8 @@ export function readMidi(data: ArrayBuffer, build: Build, source: { importer: st
   const meters: Timed<[number, number]>[] = [];
   const keys: Timed<[number, number]>[] = [];
   const parts: Part[] = [];
+  /** Text (0x01) and lyric (0x05) events: the words of a karaoke file. */
+  const texts: (Timed<string> & { lyric: boolean })[] = [];
   let title = '';
   let end = 0;
 
@@ -139,7 +142,9 @@ export function readMidi(data: ArrayBuffer, build: Build, source: { importer: st
         const at = r.pos;
         // The meta events we use: track name, tempo (µs per quarter), meter (denominator as a power of 2), key.
         const META: Record<number, () => void> = {
+          0x01: () => texts.push({ tick, value: r.text(len), lyric: false }),
           0x03: () => (trackName = r.text(len).trim()),
+          0x05: () => texts.push({ tick, value: r.text(len), lyric: true }),
           0x51: () => tempos.push({ tick, value: 60_000_000 / r.uint(3) }),
           0x58: () => meters.push({ tick, value: [r.byte(), 2 ** r.byte()] }),
           0x59: () => keys.push({ tick, value: [(r.byte() << 24) >> 24, r.byte()] }), // sharps (signed), minor
@@ -199,7 +204,55 @@ export function readMidi(data: ArrayBuffer, build: Build, source: { importer: st
       clips: [{ id: crypto.randomUUID(), startTick: 0, lengthTicks: end, notes: part.notes }],
     } satisfies InstrumentTrack;
   });
+  const words = lyricsOf(texts);
+  title ||= words.title;
+  if (words.lyrics.length) {
+    const lyrics = words.lyrics.map((l) => ({ ...l, tick: scale(l.tick) }));
+    // the words belong to the part that starts a note on most of their syllables: the melody
+    const sung = (track: InstrumentTrack) => {
+      const starts = new Set(track.clips.flatMap((c) => c.notes.map((n) => n.tick)));
+      return lyrics.filter((l) => starts.has(l.tick)).length;
+    };
+    const tracks = project.tracks as InstrumentTrack[];
+    const melody = tracks.reduce<InstrumentTrack | undefined>((best, t) => (!best || sung(t) > sung(best) ? t : best), undefined);
+    if (melody) {
+      melody.lyrics = lyrics;
+    } else {
+      project.tracks.push({ ...(build.newTrack('instrument', 'Lyrics') as InstrumentTrack), lyrics });
+    }
+  }
+  if (title) {
+    project.title = title;
+  }
   return project;
+}
+
+/**
+ * The words of a karaoke file. Lyric events (0x05) where there are some; else the text events of a `.kar` file – its
+ * headers start with "@" (`@T` title, then artist), a "/" or "\" before a syllable starts a new line.
+ */
+function lyricsOf(texts: (Timed<string> & { lyric: boolean })[]): { title: string; lyrics: Lyric[] } {
+  const kar = texts.some((t) => !t.lyric && t.value.startsWith('@'));
+  const title =
+    texts
+      .find((t) => !t.lyric && t.value.startsWith('@T'))
+      ?.value.slice(2)
+      .trim() ?? '';
+  const lyricEvents = texts.filter((t) => t.lyric);
+  const sung = lyricEvents.length ? lyricEvents : kar ? texts.filter((t) => !t.value.startsWith('@')) : [];
+  const lyrics: Lyric[] = [];
+  let line = true;
+  for (const { tick, value } of [...sung].sort((a, b) => a.tick - b.tick)) {
+    const breakBefore = /^[/\\]/.test(value);
+    const breakAfter = /[\r\n]$/.test(value);
+    const text = value.replace(/^[/\\]+/, '').replace(/[\r\n]+/g, '');
+    if (text) {
+      lyrics.push({ tick, text, ...(line || breakBefore ? { line: true } : {}) });
+      line = false;
+    }
+    line ||= breakAfter;
+  }
+  return { title, lyrics };
 }
 
 /** Sorted changes, one per tick (the last one wins), starting at tick 0 with the standard's default. */

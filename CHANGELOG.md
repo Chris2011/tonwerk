@@ -27,9 +27,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Song files (alphaTab)](src/plugins/builtin/alphatab/CHANGELOG.md) (`alphatab`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
 | [alphaTex files](src/plugins/builtin/format-alphatex/CHANGELOG.md) (`format-alphatex`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
 | [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
-| [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
+| [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.1.0** |
 | [ChordPro files](plugins/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** | **1.0.1** |
 | [Text tabs](plugins/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** | **1.0.1** |
+| [Karaoke files](plugins/format-karaoke/CHANGELOG.md) (`format-karaoke`) | – | – | – | **1.0.0** |
 | [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** |
 | [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** |
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** |
@@ -63,6 +64,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Karaoke files** (from the plugin portal): open LRC lyrics (.lrc) and UltraStar songs (.txt) – the melody with
+  its syllables, duets with a part per singer. MIDI karaoke files (.kar) bring their words along too.
+  _(Karaoke files 1.0.0, MIDI files 1.1.0)_
 - **Plugins from an address**: paste a plugin's address on the plugins page – Tonwerk shows its name, version
   and what it uses before anything runs, installs it once you agree and keeps it, so it works offline too. Remove it
   there again.

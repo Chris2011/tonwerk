@@ -30,7 +30,7 @@ export type { SettingsSection } from '@/settings/settingsSections';
 export type { Toast, ToastKind } from '@/toast/toasts';
 export type { UiMode } from '@/settings/settingsStore';
 export type { PluginStorage } from '@/plugin-host/pluginStorage';
-export type { Project, Track, TrackKind } from '@/project/types';
+export type { Lyric, Project, Track, TrackKind } from '@/project/types';
 export { GM_DRUMS, PPQ } from '@/project/types';
 export { gmFamily } from '@/project/gm';
 export type { ProvideOptions, ServiceId, ServiceMap } from '@/plugin-host/serviceRegistry';

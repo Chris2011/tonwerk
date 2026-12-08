@@ -8,7 +8,7 @@ export interface FormatsService {
   register(format: SongFormat): Disposable;
   /** Every registered format (reactive). */
   list(): readonly SongFormat[];
-  formatFor(name: string, type?: string): SongFormat | undefined;
+  formatFor(name: string, type?: string, data?: ArrayBuffer): SongFormat | undefined;
   /** For a file picker's `accept`: ".gp,.gp5,.mid …". */
   accept(): string;
   /** Opens a song file; throws `format.unknown` or `format.broken`. */

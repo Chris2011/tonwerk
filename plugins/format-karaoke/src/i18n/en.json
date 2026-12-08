@@ -1,0 +1,14 @@
+{
+  "format-karaoke": {
+    "name": "Karaoke files",
+    "description": "Opens karaoke songs: LRC lyrics (.lrc) with their times and UltraStar songs (.txt) with melody and syllables, duets too.",
+    "lrc": "LRC lyrics",
+    "ultrastar": "UltraStar song",
+    "terms": {
+      "karaoke": {
+        "title": "Karaoke file",
+        "text": "A song file for singing along: the lyrics with the time each line or syllable is sung. LRC files hold only the words, UltraStar files and MIDI karaoke files (.kar) the melody too."
+      }
+    }
+  }
+}

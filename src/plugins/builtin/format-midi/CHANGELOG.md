@@ -3,7 +3,12 @@
 The plugin `format-midi`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.1] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- Reads the words of MIDI karaoke files (.kar) and of MIDI files with lyrics: each syllable at its time, with its
+  lines, on the melody they are sung to; the song's title from the karaoke header.
 
 ### Changed
 

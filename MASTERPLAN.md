@@ -382,7 +382,7 @@ tonwerk/
 | Sibelius, Dorico, Notion | `.sib .dorico .notion` | ❌ directly | – | closed and encrypted → export MusicXML there, instructions in the import dialog |
 | Sheet music as PDF or photo | `.pdf .png .jpg` | 🔬 | – | optical music recognition (OMR, P11), as a draft to correct in the editor |
 | ChordPro | `.cho .chopro .chordpro .pro` | ✅ | ✅ | own parser |
-| Karaoke | `.lrc .kar`, UltraStar `.txt` | ✅ | ✅ (LRC) | own parsers (`format-karaoke`) |
+| Karaoke | `.lrc .kar`, UltraStar `.txt` | ✅ | ⏳ (LRC) | own parsers (`format-karaoke`; `.kar` in `format-midi`) |
 | Text tab / chords over lyrics | `.txt`, clipboard | ✅ | ✅ | own heuristics |
 | LMMS | `.mmp .mmpz` | ⚠️ partial | ⏳ | XML (+ zlib), patterns/notes/tempo; LMMS synth sounds approximated |
 | SoundCraft | session JSON | ⚠️ partial | ⏳ | open schema `craft-scraft-format` |
@@ -1049,7 +1049,7 @@ songs only; detection fixtures self-made.
 - [x] Adapter `play-drums` (Taktwerk): e-drums via MIDI (GM drum map), pads (keys and touch); drum lanes view
 - [x] `play-drums` by microphone: hits, rough kick/snare/cymbal from onset + spectrum (the onset analysis adds the
   spectral centroid of the attack)
-- [ ] Plugin `format-karaoke`: own readers for LRC, MIDI karaoke `.kar` and UltraStar `.txt` (notes and
+- [x] Plugin `format-karaoke`: own readers for LRC, MIDI karaoke `.kar` and UltraStar `.txt` (notes and
   syllables); own fixtures
 - [ ] Adapter `play-vocals` (Stimmwerk): karaoke – live pitch line against the melody (octave does not count),
   scrolling lyrics, points for pitch and timing; duet with two inputs
@@ -1142,6 +1142,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-08 – **Plugin `format-karaoke`** (P5): a package of its own (`plugins/format-karaoke/`) with readers of its
+  own. The words live on the part they are sung to: `InstrumentTrack.lyrics` (`Lyric { tick, text, line? }`, optional,
+  schema stays 1). LRC: line and word times (enhanced `<mm:ss.xx>`), lines sung again, `[ti:]`, `[ar:]`, `[offset:]` –
+  a track "Lyrics" without notes. UltraStar: notes (pitch 0 = middle C), syllables, `-` line breaks, `#BPM` (a beat a
+  sixteenth), `#GAP`, `#RELATIVE`, duets `P1`/`P2` as a track per singer; freestyle and rap are words without a note;
+  UTF-8, else Windows-1252. `.kar` is MIDI, so `format-midi` reads it (1.1.0): lyric events, else the `.kar` text
+  events (`@` headers, `/` and `\` line breaks), put on the part that starts a note on most syllables. `.txt` is the
+  text tab's too: `SongFormat.recognizes(file)` lets a format claim a shared extension by its content (`formatFor` gets
+  the data). Glossary: karaoke file. Own fixtures in `test/fixtures/karaoke/`. Shortcut: golden notes and the song's
+  audio (`#MP3`) wait for `play-vocals`; no LRC writer yet.
 - 2026-12-08 – **Drums by microphone** (P5): the onset detector adds the spectral centroid of the attack (over the whole
   spectrum – cymbals live far above the 5 kHz the flux looks at); the worklet posts it, `OnsetEvent.centroid`.
   `play-drums.microphone` reports every onset as a rough hit: below 800 Hz a kick, above 6 kHz a cymbal, between a

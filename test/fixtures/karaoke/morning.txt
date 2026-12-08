@@ -1,0 +1,14 @@
+#TITLE:Morning on the Hill
+#ARTIST:Tonwerk
+#BPM:240
+#GAP:1000
+: 0 2 0 Mor
+: 2 2 2 ning
+: 4 4 4  light
+- 10
+* 12 2 7 Sing
+: 14 2 5  a
+: 16 6 4 long
+: 22 2 4 ~
+F 26 2 0  hey
+E

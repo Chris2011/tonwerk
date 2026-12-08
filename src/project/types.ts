@@ -125,6 +125,17 @@ export interface InstrumentTrack extends TrackBase {
   kind: 'instrument';
   instrument: InstrumentRef;
   clips: NoteClip[];
+  /** The words sung to this part (karaoke): syllables in time, a syllable on a note sits at that note's tick. */
+  lyrics?: Lyric[];
+}
+
+/** A syllable or word of the lyrics at its time. */
+export interface Lyric {
+  tick: number;
+  /** As written, spaces included: "Hel", "lo " – joined they make the line. */
+  text: string;
+  /** It starts a new line of the lyrics. */
+  line?: boolean;
 }
 
 export type InstrumentRef = { gmProgram: number } | { instrumentId: string; params?: Record<string, number> };

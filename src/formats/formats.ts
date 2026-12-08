@@ -22,6 +22,11 @@ export interface SongFormat {
   /** Lower case, without the dot: `['gp3', 'gp4', 'gp5', 'gpx', 'gp']`. */
   extensions: string[];
   mimeTypes?: string[];
+  /**
+   * For an extension other formats share (`.txt`): whether this file is one of ours, by its content. A format that
+   * says so goes before the others; one that says no is passed over.
+   */
+  recognizes?(file: SongFile): boolean;
   read?(file: SongFile): Promise<Project>;
   write?(project: Project): Promise<{ data: Blob; extension: string }>;
 }
@@ -32,11 +37,20 @@ export const registerFormat = (format: SongFormat): Disposable => contribute(for
 
 const extensionOf = (name: string) => /\.([^./\\]+)$/.exec(name.toLowerCase())?.[1] ?? '';
 
-/** The format that reads this file: by its extension, else by its MIME type. */
-export function formatFor(name: string, type = ''): SongFormat | undefined {
+/**
+ * The format that reads this file: by its extension – the one that recognizes the content first, when the file's data
+ * is given – else by its MIME type.
+ */
+export function formatFor(name: string, type = '', data?: ArrayBuffer): SongFormat | undefined {
   const readable = formats.filter((f) => f.read);
   const extension = extensionOf(name);
-  return readable.find((f) => f.extensions.includes(extension)) ?? readable.find((f) => type !== '' && f.mimeTypes?.includes(type));
+  const byExtension = readable.filter((f) => f.extensions.includes(extension));
+  const file = { name, type, data: data ?? new ArrayBuffer(0) };
+  return (
+    byExtension.find((f) => data && f.recognizes?.(file)) ??
+    byExtension.find((f) => !f.recognizes) ??
+    readable.find((f) => type !== '' && f.mimeTypes?.includes(type))
+  );
 }
 
 /** For a file picker: every extension that can be opened (".gp,.gp5,.mid …"). */
@@ -48,7 +62,7 @@ export const acceptedExtensions = (): string =>
  * a plugin can never hand broken data to the rest of the app. Errors: `format.unknown`, `format.broken`.
  */
 export async function readSong(file: SongFile): Promise<Project> {
-  const format = formatFor(file.name, file.type);
+  const format = formatFor(file.name, file.type, file.data);
   if (!format?.read) {
     throw new AppError('format.unknown', `No format reads "${file.name}"`, { name: file.name });
   }

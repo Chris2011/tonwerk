@@ -1,0 +1,14 @@
+{
+  "format-karaoke": {
+    "name": "Karaoke-Dateien",
+    "description": "Öffnet Karaoke-Lieder: LRC-Liedtexte (.lrc) mit ihren Zeiten und UltraStar-Lieder (.txt) mit Melodie und Silben, auch Duette.",
+    "lrc": "LRC-Liedtext",
+    "ultrastar": "UltraStar-Lied",
+    "terms": {
+      "karaoke": {
+        "title": "Karaoke-Datei",
+        "text": "Eine Lied-Datei zum Mitsingen: der Liedtext mit der Zeit, zu der jede Zeile oder Silbe gesungen wird. LRC-Dateien enthalten nur die Wörter, UltraStar- und MIDI-Karaoke-Dateien (.kar) auch die Melodie."
+      }
+    }
+  }
+}
