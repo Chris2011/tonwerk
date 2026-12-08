@@ -40,6 +40,17 @@ describe('play-keys', () => {
     expect(midi.listening()).toBe(false);
   });
 
+  it('in the band mode it listens to its own device only', async () => {
+    const midi = fakeMidi();
+    const played: unknown[] = [];
+    await midiInput(midi, () => 0, KEYS).start((input) => played.push(input), { source: 'drums' });
+    midi.send('on', 36, 100); // from the keyboard 'k'
+    expect(played).toEqual([]);
+    await midiInput(midi, () => 0, KEYS).start((input) => played.push(input), { source: 'k' });
+    midi.send('on', 60, 200);
+    expect(played).toEqual([{ kind: 'note', pitch: 60, time: 200 }]);
+  });
+
   it('end to end: a C major chord played key by key on MIDI is a hit for the engine', async () => {
     const project = createProject('Chord');
     const track = createTrack('instrument', 'Piano');

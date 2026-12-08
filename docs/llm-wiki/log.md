@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-08: Plugins and commands: adapters name their input and honour the source chosen – the band mode keeps players apart.
 - 2026-12-08: Plugins and commands: microphone (one voice) and MIDI adapters come from the play-along service – plugins share code only through services.
 - 2026-12-08: Plugins and commands: adapters may trace their pitch (`start(report, trace)`) – the voice's pitch line; notes are still events.
 - 2026-12-08: Plugins and commands: a format may claim a shared extension by its content (`recognizes`) – UltraStar songs and text tabs are both `.txt`.

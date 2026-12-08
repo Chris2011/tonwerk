@@ -91,7 +91,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   timing counts), the hits falling down a lane per drum.
   Or sing, karaoke style: by microphone, your pitch as a line over the bars of the melody, the words running along –
   every note you hit counts, in any octave. Flute, trumpet, saxophone, violin and other instruments of one note at a
-  time play along too, by microphone or a MIDI instrument, on the same line.
+  time play along too, by microphone or a MIDI instrument, on the same line. And as a band: add players, each with
+  their part, their input – one input of a microphone interface, one MIDI device, the screen – their lane and their
+  score; two singers sing a duet.
   _(Play along 1.0.0, Keys for play-along 1.0.0, Guitar and bass for play-along 1.0.0, Drums for play-along 1.0.0,
   Singing for play-along 1.0.0, Other instruments for play-along 1.0.0)_
 - **Song library**: star your favourite songs, give them tags, and search the lyrics of chord sheets. A chord sheet

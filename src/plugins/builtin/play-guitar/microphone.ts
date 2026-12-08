@@ -21,12 +21,14 @@ export function microphoneAdapter(ctx: PluginContext, instrument: keyof typeof I
     title: id,
     lanes: [instrument],
     anyOctaveOn: ['easy'],
-    async start(report) {
+    input: 'microphone',
+    async start(report, { source } = {}) {
       const { input, latency } = ctx.services.get('input');
       const analysis = ctx.services.get('analysis');
       const { engine } = ctx.services.get('audio');
       await engine.resume();
-      const handle = await input.acquire();
+      // a source is one channel of the input (band mode), else all of them
+      const handle = await input.acquire({ channel: source ? Number(source) : 'mix' });
       const context = engine.context;
       const lateMs = () => latency.ms() ?? (context.outputLatency || context.baseLatency || 0) * 1000;
       const listener = createGuitarListener({

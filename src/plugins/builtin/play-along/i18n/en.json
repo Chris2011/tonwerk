@@ -94,6 +94,10 @@
       "level": {
         "title": "Level (of a part)",
         "text": "How much of your part you play along: level 1 is one note a bar, level 5 the part as written – the levels between make it a little harder each time. Tonwerk makes them from the song itself."
+      },
+      "band": {
+        "title": "Band mode",
+        "text": "Several players at once on one song: each picks a track and what they play it with – a microphone input, a MIDI device or the screen – and gets their own lane and their own score. Two singers with a microphone each sing a duet."
       }
     },
     "feedback": {
@@ -120,6 +124,16 @@
       "hihat": "Hi-hat",
       "tom": "Tom",
       "cymbal": "Cymbal"
+    },
+    "band": {
+      "title": "Band",
+      "add": "Add a player",
+      "remove": "Remove",
+      "track": "Player {n}",
+      "source": "Listens to",
+      "all": "Everything",
+      "channel": "Input {n}",
+      "player": "Player {n}: {track}"
     }
   }
 }

@@ -1,5 +1,5 @@
 import type { PluginContext, ServiceMap } from '@/plugin-api';
-import type { PlayAdapter } from './adapters';
+import { channelOf, type PlayAdapter } from './adapters';
 import type { Difficulty } from './engine/match';
 
 type PitchFrame = { time: number; frequency: number | null; clarity: number; rms: number };
@@ -101,12 +101,13 @@ export interface MicrophoneInput {
 export function microphoneInput(ctx: PluginContext, { lowest, highest, ...adapter }: MicrophoneInput): PlayAdapter {
   return {
     ...adapter,
-    async start(report, trace) {
+    input: 'microphone',
+    async start(report, { trace, source } = {}) {
       const { input, latency } = ctx.services.get('input');
       const analysis = ctx.services.get('analysis');
       const { engine } = ctx.services.get('audio');
       await engine.resume();
-      const handle = await input.acquire();
+      const handle = await input.acquire({ channel: channelOf(source) });
       const context = engine.context;
       const lateMs = () => latency.ms() ?? (context.outputLatency || context.baseLatency || 0) * 1000;
       const page = (time: number) => performance.now() - (context.currentTime - time) * 1000 - lateMs();
@@ -141,10 +142,11 @@ export function microphoneInput(ctx: PluginContext, { lowest, highest, ...adapte
 export function midiInput(midi: Midi, latencyMs: () => number, adapter: Pick<PlayAdapter, 'id' | 'title' | 'lanes'>): PlayAdapter {
   return {
     ...adapter,
-    async start(report) {
+    input: 'midi',
+    async start(report, { source } = {}) {
       await midi.connect();
       const listening = midi.onNote((event) => {
-        if (event.type === 'on') {
+        if (event.type === 'on' && (!source || event.deviceId === source)) {
           report({ kind: 'note', pitch: event.note, time: event.time - latencyMs() });
         }
       });

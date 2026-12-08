@@ -39,7 +39,11 @@ features raise the minor version, fixes and translations the patch version.
 - Singing: a track with words (or a voice sound) is sung – the voice lane. Its view, and that of wind and string
   parts: the melody as bars moving to a line on the left, the pitch sung or played as a line of dots over them (in
   the melody's octave), the words below with what is sung so far marked. Adapters may trace their pitch for that line
-  (`start(report, trace)`); the service builds adapters for one voice by microphone and for MIDI instruments
+  (`start(report, { trace })`); the service builds adapters for one voice by microphone and for MIDI instruments
   (`microphone`, `midi`).
+- The band mode: add players – each their track, their input and its source (a microphone input, a MIDI device),
+  their lane and their score – on one song clock and one backing; the wait mode waits for the next note of anyone.
+  Two singers with a microphone each sing a duet. Adapters say what they listen to (`input`) and honour the source
+  chosen (`start(report, { trace, source })`). Glossary: band mode.
 - Rough drum hits (by microphone): a tom counts as a snare, a hi-hat as a cymbal; adapters can let any drum count at
   a difficulty (`anyDrumOn`), only the timing.

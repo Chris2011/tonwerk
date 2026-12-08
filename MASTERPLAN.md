@@ -1053,9 +1053,9 @@ songs only; detection fixtures self-made.
   syllables); own fixtures
 - [x] Adapter `play-vocals` (Stimmwerk): karaoke – live pitch line against the melody (octave does not count),
   scrolling lyrics, points for pitch and timing
-- [ ] Duet: two singers with a microphone each, a part each (with the band mode)
+- [x] Duet: two singers with a microphone each, a part each (with the band mode)
 - [x] Adapter `play-other`: generic monophonic (wind, strings) by microphone or MIDI
-- [ ] Band mode: several players at once (e.g. guitar by microphone, piano and drums by MIDI), a lane and points each
+- [x] Band mode: several players at once (e.g. guitar by microphone, piano and drums by MIDI), a lane and points each
 - [ ] `learn-path` on the engine: the song at the end of a unit plays in the play-along view (backing, wait mode);
   units for drums and voice; skill paths (guitar melody / chords / rhythm / technique / theory, piano right hand /
   left hand / chords / reading) with a check at the end of each level
@@ -1143,6 +1143,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-08 – **Band mode** (P5): the play-along view holds a list of players (`PlayerSetup.vue`: track, input,
+  source) on one song clock and one backing; each gets a run (`createRun` per player), a lane (`PlayerLane.vue`, the
+  view by lane, its controls below) and a score; a song is over when every run is; the wait mode holds at the
+  earliest note still open of any player; all played tracks are muted in the backing. Two inputs must not hear each
+  other: an adapter says what it listens to (`input: 'microphone' | 'midi'`) and starts with `{ trace, source }` – a
+  microphone channel (`acquire({ channel })`, the input already kept a bus per channel) or a MIDI device id (notes of
+  other devices are dropped). Shortcut: inputs 1 and 2 offered (browsers give two on many systems). The duet is two
+  voice tracks (UltraStar `P1`/`P2`) on inputs 1 and 2. Glossary: band mode. Not tried with two real instruments; E2E:
+  a second player on the drums, a source each, two scores (CI).
 - 2026-12-08 – **Adapter `play-other`** (P5): a built-in plugin for parts of one voice that are no keys, guitar, drums
   or singing – the GM families strings, ensemble, brass, reed, pipe, ethnic – by microphone (E1–C8, any octave on easy
   only) or MIDI. Plugins share code only through services, so the voice's listener moved to `play-along`

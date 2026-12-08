@@ -94,6 +94,10 @@
       "level": {
         "title": "Stufe (einer Spur)",
         "text": "Wie viel deiner Spur du mitspielst: Stufe 1 ist ein Ton pro Takt, Stufe 5 die Spur wie geschrieben – dazwischen wird es jedes Mal ein wenig schwerer. Tonwerk macht die Stufen aus dem Song selbst."
+      },
+      "band": {
+        "title": "Band-Modus",
+        "text": "Mehrere Spieler gleichzeitig zu einem Lied: Jeder wählt eine Spur und womit er sie spielt – einen Mikrofon-Eingang, ein MIDI-Gerät oder den Bildschirm – und bekommt seine eigene Bahn und seine eigenen Punkte. Zwei Sänger mit je einem Mikrofon singen ein Duett."
       }
     },
     "feedback": {
@@ -120,6 +124,16 @@
       "hihat": "Hi-Hat",
       "tom": "Tom",
       "cymbal": "Becken"
+    },
+    "band": {
+      "title": "Band",
+      "add": "Spieler hinzufügen",
+      "remove": "Entfernen",
+      "track": "Spieler {n}",
+      "source": "Hört auf",
+      "all": "Alles",
+      "channel": "Eingang {n}",
+      "player": "Spieler {n}: {track}"
     }
   }
 }

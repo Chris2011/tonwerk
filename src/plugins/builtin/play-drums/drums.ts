@@ -30,10 +30,11 @@ export function midiDrums(midi: Midi, drumOf: PlayAlong['drumOf'], latencyMs: ()
     id: 'play-drums.midi',
     title: 'play-drums.midi',
     lanes: ['drums'],
-    async start(report) {
+    input: 'midi',
+    async start(report, { source } = {}) {
       await midi.connect();
       const listening = midi.onNote((event) => {
-        const drum = event.type === 'on' ? drumOf(event.note) : undefined;
+        const drum = event.type === 'on' && (!source || event.deviceId === source) ? drumOf(event.note) : undefined;
         if (drum) {
           report({ kind: 'hit', drum, time: event.time - latencyMs() });
         }
@@ -57,9 +58,11 @@ export function microphoneDrums({ input, latency }: Input, analysis: Analysis, c
     title: 'play-drums.microphone',
     lanes: ['drums'],
     anyDrumOn: ['easy'],
-    async start(report) {
+    input: 'microphone',
+    async start(report, { source } = {}) {
       const audio = context();
-      const handle = await input.acquire();
+      // a source is one channel of the input (band mode), else all of them
+      const handle = await input.acquire({ channel: source ? Number(source) : 'mix' });
       const lateMs = () => latency.ms() ?? (audio.outputLatency || audio.baseLatency || 0) * 1000;
       const listening = await analysis.onsets
         .listen(handle.source, (onset) =>

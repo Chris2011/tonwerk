@@ -5,8 +5,8 @@ import { TwBadge, TwSegmentedControl } from '@/shared/ui';
 
 export type Role = 'heard' | 'muted';
 
-/** Every track of the song and what it does in the run: the one you play, or heard / muted in the backing. */
-const { tracks, played } = defineProps<{ tracks: readonly { id: string; name: string }[]; played: string }>();
+/** Every track of the song and what it does in the run: one that is played, or heard / muted in the backing. */
+const { tracks, played } = defineProps<{ tracks: readonly { id: string; name: string }[]; played: readonly string[] }>();
 const roles = defineModel<Record<string, Role>>({ required: true });
 const { t } = useI18n();
 const options = computed(() => (['heard', 'muted'] as const).map((role) => ({ value: role, label: t(`play-along.roles.${role}`) })));
@@ -17,7 +17,7 @@ const set = (id: string, role: Role) => (roles.value = { ...roles.value, [id]: r
   <ul class="space-y-1" :aria-label="t('play-along.roles.title')" data-testid="play-along-roles">
     <li v-for="track in tracks" :key="track.id" class="flex min-h-10 items-center justify-between gap-2">
       <span class="truncate">{{ track.name }}</span>
-      <TwBadge v-if="track.id === played" tone="primary">{{ t('play-along.roles.played') }}</TwBadge>
+      <TwBadge v-if="played.includes(track.id)" tone="primary">{{ t('play-along.roles.played') }}</TwBadge>
       <TwSegmentedControl
         v-else
         :model-value="roles[track.id] ?? 'heard'"
