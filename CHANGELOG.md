@@ -118,6 +118,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - Every plugin has an icon of its own, on the plugins page and in the plugin portal. _(new patch or minor version of
   every plugin released in 0.3.0)_
 
+### Fixed
+
+- A language chosen just before a reload is kept. _(Languages 1.0.3)_
+
 ## [0.3.0] – 2026-12-02
 
 ### Added

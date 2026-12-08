@@ -49,8 +49,9 @@ export const languagesPlugin: Plugin = {
       if (!LANGUAGES.some((l) => l.code === locale)) {
         throw new AppError('languages.invalid', 'Unknown language', { locale: String(locale) });
       }
-      ctx.i18n.setLocale(locale);
+      // kept first: the page shows the language only once a reload keeps it
       await ctx.storage.set('locale', locale);
+      ctx.i18n.setLocale(locale);
     };
 
     const stored = await ctx.storage.get('locale', browserLanguage());

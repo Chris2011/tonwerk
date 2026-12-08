@@ -9,6 +9,10 @@ version, fixes and translations the patch version.
 
 - An icon of its own, on the plugins page and in the plugin portal.
 
+### Fixed
+
+- A language chosen just before the page was reloaded is kept: it is stored before it is shown.
+
 ## [1.0.2] – 2026-12-02 · Tonwerk 0.3.0
 
 ### Added

@@ -30,7 +30,7 @@ export const playVocalsPlugin: Plugin = {
     ctx.glossary.registerTerm({ id: 'pitch-line', title: 'play-vocals.terms.line.title', text: 'play-vocals.terms.line.text' });
     const playAlong = ctx.services.get('playAlong');
     playAlong.registerAdapter(
-      playAlong.microphone({
+      playAlong.microphone(ctx, {
         id: 'play-vocals.microphone',
         title: 'play-vocals.microphone',
         lanes: ['voice'],

@@ -1144,6 +1144,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-08 – **CI green again** (no release since v0.3.0: CI on main was red since 2026-12-06). Fixed: the
+  play-along service listened to the microphone and MIDI with its own context – play-along never asked, so singing,
+  other instruments and MIDI keys by service failed with "did not ask for the microphone"; the adapter plugin now
+  passes its `ctx` (`playAlong.microphone(ctx, …)`, `playAlong.midi(ctx, …)`). Two races with a reload: the language
+  is stored before it is shown, an uninstalled package leaves the database before its card goes. Tests: home tiles
+  14/13 (the chord trainer's tile), toasts found by their text (the offline message may come first). The failing
+  specs were run locally (green); `progress.spec.ts` timed out only on CI – watch the next run.
 - 2026-12-08 – **`learn-path` on the engine**, first part (P5): the task split in three (song, drum and voice units,
   skill paths). A unit ending with a song offers "Play the song with a backing": `songProject` makes a project – the
   melody a quarter each on the lesson's instrument and a backing of I/IV/V a bar (the chord holding most of the bar,

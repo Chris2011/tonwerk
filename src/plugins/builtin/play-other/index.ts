@@ -30,8 +30,14 @@ export const playOtherPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     const playAlong = ctx.services.get('playAlong');
     playAlong.registerAdapter(
-      playAlong.microphone({ id: 'play-other.microphone', title: 'play-other.microphone', lanes: LANES, ...RANGE, anyOctaveOn: ['easy'] }),
+      playAlong.microphone(ctx, {
+        id: 'play-other.microphone',
+        title: 'play-other.microphone',
+        lanes: LANES,
+        ...RANGE,
+        anyOctaveOn: ['easy'],
+      }),
     );
-    playAlong.registerAdapter(playAlong.midi({ id: 'play-other.midi', title: 'play-other.midi', lanes: LANES }));
+    playAlong.registerAdapter(playAlong.midi(ctx, { id: 'play-other.midi', title: 'play-other.midi', lanes: LANES }));
   },
 };

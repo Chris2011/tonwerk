@@ -29,7 +29,7 @@ export const playKeysPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     const playAlong = ctx.services.get('playAlong');
     const latencyMs = () => heardLate(ctx.services.get('audio').engine.context);
-    playAlong.registerAdapter(playAlong.midi({ id: 'play-keys.midi', title: 'play-keys.midi', lanes: KEY_LANES }));
+    playAlong.registerAdapter(playAlong.midi(ctx, { id: 'play-keys.midi', title: 'play-keys.midi', lanes: KEY_LANES }));
     playAlong.registerAdapter({
       id: 'play-keys.screen',
       title: 'play-keys.screen',

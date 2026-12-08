@@ -1,5 +1,5 @@
 import { shallowRef } from 'vue';
-import { API_VERSION, persisted, type Disposable, type Plugin, type Project } from '@/plugin-api';
+import { API_VERSION, persisted, type Disposable, type Plugin, type PluginContext, type Project } from '@/plugin-api';
 import { createAdapters, type PlayAdapter } from './adapters';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
@@ -33,10 +33,13 @@ export interface PlayAlongService {
   drums: readonly Drum[];
   /** The drum a General MIDI drum note is played as (36 → kick), or undefined (other percussion). */
   drumOf(note: number): Drum | undefined;
-  /** An adapter for one voice by microphone – sung, blown, bowed: notes from the pitch, traced for the pitch line. */
-  microphone(input: MicrophoneInput): PlayAdapter;
-  /** An adapter for a MIDI instrument: every note pressed, on the page clock less the output latency. */
-  midi(adapter: Pick<PlayAdapter, 'id' | 'title' | 'lanes'>): PlayAdapter;
+  /**
+   * An adapter for one voice by microphone – sung, blown, bowed: notes from the pitch, traced for the pitch line. It
+   * listens with `ctx` – the adapter plugin's own, which asked for the microphone.
+   */
+  microphone(ctx: PluginContext, input: MicrophoneInput): PlayAdapter;
+  /** An adapter for a MIDI instrument: every note pressed, on the page clock less the output latency – with the plugin's `ctx` (MIDI). */
+  midi(ctx: PluginContext, adapter: Pick<PlayAdapter, 'id' | 'title' | 'lanes'>): PlayAdapter;
   /** Opens the play-along view with a song that is not in the library (kept while the app runs). */
   open(song: GivenSong): void;
 }
@@ -83,8 +86,9 @@ export const playAlongPlugin: Plugin = {
       adapters: () => adapters.list,
       drums: DRUMS,
       drumOf,
-      microphone: (input) => microphoneInput(ctx, input),
-      midi: (adapter) => midiInput(ctx.services.get('input').midi, heardLate, adapter),
+      // the adapter plugin's context: the microphone and MIDI are its permissions, not play-along's
+      microphone: (owner, input) => microphoneInput(owner, input),
+      midi: (owner, adapter) => midiInput(owner.services.get('input').midi, heardLate, adapter),
       open(song) {
         given.value = song;
         ctx.ui.navigate(`/play-along/${encodeURIComponent(song.id)}`);

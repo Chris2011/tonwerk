@@ -81,8 +81,9 @@ export function createInstalledPackages<C>(
       if (!(await db.pluginPackages.get(id))) {
         throw new AppError('plugin.notInstalled', 'The plugin was not installed from a package', { id });
       }
-      await remove(id);
+      // gone from the browser first: the page shows it removed only once a reload cannot bring it back
       await db.pluginPackages.delete(id);
+      await remove(id);
     },
   };
 }
