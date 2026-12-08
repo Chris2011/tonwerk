@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { judgeRun, type Played } from '@/plugins/builtin/play-along/engine/match';
 import { targetsOf } from '@/plugins/builtin/play-along/engine/targets';
-import { heardLate, midiAdapter } from '@/plugins/builtin/play-keys/keys';
+import { midiInput } from '@/plugins/builtin/play-along/pitchNotes';
+import { heardLate } from '@/plugins/builtin/play-keys/keys';
 import { createProject, createTrack } from '@/project/schema';
 import { PPQ } from '@/project/types';
 
@@ -20,6 +21,8 @@ function fakeMidi() {
   };
 }
 
+const KEYS = { id: 'play-keys.midi', title: 'play-keys.midi', lanes: ['piano'] };
+
 describe('play-keys', () => {
   it('takes the output latency the browser reports', () => {
     expect(heardLate({ outputLatency: 0.02, baseLatency: 0.005 })).toBe(20);
@@ -29,7 +32,7 @@ describe('play-keys', () => {
   it('reports pressed keys on the page clock less the latency, until stopped', async () => {
     const midi = fakeMidi();
     const played: Played[] = [];
-    const session = await midiAdapter(midi, () => 20).start((input) => played.push(input));
+    const session = await midiInput(midi, () => 20, KEYS).start((input) => played.push(input));
     midi.send('on', 60, 1020);
     midi.send('off', 60, 1300);
     expect(played).toEqual([{ kind: 'note', pitch: 60, time: 1000 }]);
@@ -53,7 +56,7 @@ describe('play-keys', () => {
     project.tracks = [track];
     const midi = fakeMidi();
     const played: Played[] = [];
-    await midiAdapter(midi, () => 10).start((input) => played.push(input));
+    await midiInput(midi, () => 10, KEYS).start((input) => played.push(input));
     // the song started at page time 2000 ms: song time = page time − 2000 (the song clock's job in the view)
     [60, 64, 67].forEach((note, i) => midi.send('on', note, 2000 + 500 + 10 + i * 15));
     const songTime = played.map((p) => ({ ...p, time: p.time - 2000 }));

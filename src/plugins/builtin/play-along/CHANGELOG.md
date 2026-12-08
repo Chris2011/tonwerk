@@ -36,8 +36,10 @@ features raise the minor version, fixes and translations the patch version.
   three notes, 5 as written – kept for each song; a run of 90 % or more offers the next level. Glossary: level.
 - Drum lanes for drum parts: a lane per drum (kick, snare, hi-hat, tom, cymbal); the service names the drums and
   their General MIDI notes (`drums`, `drumOf`) for drum adapters.
-- Singing: a track with words (or a voice sound) is sung – the voice lane. Its view: the melody as bars moving to a
-  line on the left, the pitch sung as a line of dots over them (in the melody's octave), the words below with what
-  is sung so far marked. Adapters may trace their pitch for that line (`start(report, trace)`).
+- Singing: a track with words (or a voice sound) is sung – the voice lane. Its view, and that of wind and string
+  parts: the melody as bars moving to a line on the left, the pitch sung or played as a line of dots over them (in
+  the melody's octave), the words below with what is sung so far marked. Adapters may trace their pitch for that line
+  (`start(report, trace)`); the service builds adapters for one voice by microphone and for MIDI instruments
+  (`microphone`, `midi`).
 - Rough drum hits (by microphone): a tom counts as a snare, a hi-hat as a cymbal; adapters can let any drum count at
   a difficulty (`anyDrumOn`), only the timing.

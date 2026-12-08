@@ -14,7 +14,7 @@ import { arrange, ORIGINAL, type Level } from './engine/arrangement';
 import { timelineOf } from './engine/timeline';
 import FallingNotes from './FallingNotes.vue';
 import DrumLanes from './DrumLanes.vue';
-import SingLane, { type SungPoint } from './SingLane.vue';
+import MelodyLane, { type SungPoint } from './MelodyLane.vue';
 import TabScroll from './TabScroll.vue';
 import NoteHighway from './NoteHighway.vue';
 import { checkedPractice, DEFAULT_PRACTICE, practiseBars, type Practice } from './practice';
@@ -95,7 +95,9 @@ const views = computed(() =>
   })),
 );
 /** What the notes coming towards the line are called for the lane. */
-const coming = computed(() => (strings.value ? 'highway' : drums.value ? 'drums' : voice.value ? 'sing' : 'falling'));
+const coming = computed(() =>
+  strings.value ? 'highway' : drums.value ? 'drums' : voice.value ? 'sing' : melody.value ? 'melody' : 'falling',
+);
 const shown = computed<View>(() => (views.value.some((v) => v.value === view.value) ? view.value : 'falling'));
 watch([roles, trackId], () =>
   backing.mute(new Set([trackId.value, ...Object.keys(roles.value).filter((id) => roles.value[id] === 'muted')])),
@@ -112,8 +114,12 @@ const strings = computed(() => {
 });
 /** A drum part gets drum lanes. */
 const drums = computed(() => lane.value === 'drums');
-/** A sung part gets the sing lane, with the words of its track in song time. */
+/** Lanes of keys: the falling notes, over a keyboard. */
+const KEYS = ['piano', 'organ', 'synth'];
+/** A sung part gets its melody as a line to sing on, with the words of its track in song time. */
 const voice = computed(() => lane.value === 'voice');
+/** Other parts of one voice (wind, strings) get that line too. */
+const melody = computed(() => !strings.value && !drums.value && !KEYS.includes(lane.value));
 const lyrics = computed(() => {
   const track = project.value?.tracks.find((tr) => tr.id === trackId.value);
   if (!project.value || track?.kind !== 'instrument') {
@@ -350,8 +356,8 @@ onBeforeUnmount(stop);
         :names="strings.names"
       />
       <DrumLanes v-if="drums" v-show="shown === 'falling'" :targets="targets" :outcomes="run?.outcomes ?? new Map()" :now="now" />
-      <SingLane
-        v-if="voice"
+      <MelodyLane
+        v-if="melody"
         v-show="shown === 'falling'"
         :targets="targets"
         :outcomes="run?.outcomes ?? new Map()"
@@ -360,7 +366,7 @@ onBeforeUnmount(stop);
         :sung="sung"
       />
       <FallingNotes
-        v-if="!strings && !drums && !voice"
+        v-if="!strings && !drums && !melody"
         v-show="shown === 'falling'"
         :targets="targets"
         :outcomes="run?.outcomes ?? new Map()"

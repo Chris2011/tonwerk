@@ -11,15 +11,15 @@ export interface TimedLyric {
   text: string;
   line?: boolean;
 }
-/** How high the player sang (MIDI with cents, null: silence) in song time (ms). */
+/** How high the player sang or played (MIDI with cents, null: silence) in song time (ms). */
 export interface SungPoint {
   time: number;
   pitch: number | null;
 }
 
 /**
- * Singing: the melody as bars moving from right to left towards the line on the left – higher notes higher –, the
- * pitch the player sings as a line of dots over them (moved to the octave of the melody: the octave does not count), and
+ * A melody of one voice – sung, blown, bowed: the melody as bars moving from right to left towards the line on the left – higher notes higher –, the
+ * pitch the player sings or plays as a line of dots over them (moved to the octave of the melody: the octave does not count), and
  * the words below, the line being sung with what is sung so far marked.
  */
 const { targets, outcomes, now, lyrics, sung } = defineProps<{
@@ -75,8 +75,8 @@ const current = computed(() => Math.max(0, lines.value.filter((line) => line[0]!
     <div
       class="rounded-box bg-base-200 border-base-300 relative h-56 w-full overflow-hidden border"
       role="img"
-      :aria-label="t('play-along.page.sing')"
-      data-testid="sing-lane"
+      :aria-label="t('play-along.page.melody')"
+      data-testid="melody-lane"
     >
       <div class="absolute inset-y-0" :style="{ left: `${LINE_PX}px`, transform: `translateX(${-now * PX_PER_MS}px)` }">
         <div v-memo="[notes, outcomes.size, range]">
@@ -87,7 +87,7 @@ const current = computed(() => Math.max(0, lines.value.filter((line) => line[0]!
             :class="look(note.id)"
             :style="{ left: `${note.time * PX_PER_MS}px`, width: `${Math.max(6, note.duration * PX_PER_MS)}px`, top: top(note.pitch) }"
             :data-target="note.id"
-            data-testid="sing-note"
+            data-testid="melody-note"
           />
         </div>
         <div
@@ -95,12 +95,12 @@ const current = computed(() => Math.max(0, lines.value.filter((line) => line[0]!
           :key="dot.time"
           class="bg-accent absolute size-1.5 -translate-1/2 rounded-full"
           :style="{ left: `${dot.time * PX_PER_MS}px`, top: top(dot.pitch) }"
-          data-testid="sing-dot"
+          data-testid="melody-dot"
         />
       </div>
       <div class="bg-primary absolute inset-y-0 w-1" :style="{ left: `${LINE_PX}px` }" />
     </div>
-    <div v-if="lines.length" class="mt-2 min-h-16 text-center" data-testid="sing-lyrics">
+    <div v-if="lines.length" class="mt-2 min-h-16 text-center" data-testid="melody-lyrics">
       <p class="text-xl">
         <span
           v-for="syllable in lines[current]"

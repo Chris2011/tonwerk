@@ -1,0 +1,8 @@
+{
+  "play-other": {
+    "name": "Other instruments for play-along",
+    "description": "Play along on a flute, a trumpet, a saxophone, a violin … – one note at a time, by microphone or a MIDI instrument.",
+    "microphone": "Instrument (microphone)",
+    "midi": "MIDI instrument"
+  }
+}

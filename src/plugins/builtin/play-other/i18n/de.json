@@ -1,0 +1,8 @@
+{
+  "play-other": {
+    "name": "Weitere Instrumente zum Mitspielen",
+    "description": "Spiel mit auf Flöte, Trompete, Saxofon, Geige … – ein Ton nach dem anderen, übers Mikrofon oder ein MIDI-Instrument.",
+    "microphone": "Instrument (Mikrofon)",
+    "midi": "MIDI-Instrument"
+  }
+}

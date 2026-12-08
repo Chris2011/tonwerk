@@ -41,6 +41,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Guitar and bass for play-along](src/plugins/builtin/play-guitar/CHANGELOG.md) (`play-guitar`) | – | – | – | **1.0.0** |
 | [Drums for play-along](src/plugins/builtin/play-drums/CHANGELOG.md) (`play-drums`) | – | – | – | **1.0.0** |
 | [Singing for play-along](src/plugins/builtin/play-vocals/CHANGELOG.md) (`play-vocals`) | – | – | – | **1.0.0** |
+| [Other instruments for play-along](src/plugins/builtin/play-other/CHANGELOG.md) (`play-other`) | – | – | – | **1.0.0** |
 | [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
 | [Fretboard](plugins/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
@@ -89,9 +90,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   Drums too: e-drums by MIDI, drum pads on the screen and keys, or a real kit by microphone (on easy only the
   timing counts), the hits falling down a lane per drum.
   Or sing, karaoke style: by microphone, your pitch as a line over the bars of the melody, the words running along –
-  every note you hit counts, in any octave.
+  every note you hit counts, in any octave. Flute, trumpet, saxophone, violin and other instruments of one note at a
+  time play along too, by microphone or a MIDI instrument, on the same line.
   _(Play along 1.0.0, Keys for play-along 1.0.0, Guitar and bass for play-along 1.0.0, Drums for play-along 1.0.0,
-  Singing for play-along 1.0.0)_
+  Singing for play-along 1.0.0, Other instruments for play-along 1.0.0)_
 - **Song library**: star your favourite songs, give them tags, and search the lyrics of chord sheets. A chord sheet
   keeps your own note for the song – on stage too. _(Song library 1.3.0, Chords & lyrics 1.1.0)_
 - **Setlists**: put chord sheets in the order of a gig and play them through on stage – the foot pedal goes on

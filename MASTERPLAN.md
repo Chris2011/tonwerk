@@ -1054,7 +1054,7 @@ songs only; detection fixtures self-made.
 - [x] Adapter `play-vocals` (Stimmwerk): karaoke – live pitch line against the melody (octave does not count),
   scrolling lyrics, points for pitch and timing
 - [ ] Duet: two singers with a microphone each, a part each (with the band mode)
-- [ ] Adapter `play-other`: generic monophonic (wind, strings) by microphone or MIDI
+- [x] Adapter `play-other`: generic monophonic (wind, strings) by microphone or MIDI
 - [ ] Band mode: several players at once (e.g. guitar by microphone, piano and drums by MIDI), a lane and points each
 - [ ] `learn-path` on the engine: the song at the end of a unit plays in the play-along view (backing, wait mode);
   units for drums and voice; skill paths (guitar melody / chords / rhythm / technique / theory, piano right hand /
@@ -1143,6 +1143,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-08 – **Adapter `play-other`** (P5): a built-in plugin for parts of one voice that are no keys, guitar, drums
+  or singing – the GM families strings, ensemble, brass, reed, pipe, ethnic – by microphone (E1–C8, any octave on easy
+  only) or MIDI. Plugins share code only through services, so the voice's listener moved to `play-along`
+  (`pitchNotes.ts`, `createPitchNotes` with the instrument's range) with the MIDI adapter of `play-keys`: the service
+  builds both (`playAlong.microphone(…)`, `playAlong.midi(…)`); `play-vocals`, `play-keys` and `play-other` only
+  describe theirs. The sing view became `MelodyLane` ("Melody" for wind and strings, "Sing" for the voice); keys keep
+  the falling notes. Not tried with a real instrument; E2E: a flute part offers both inputs and the line (CI).
 - 2026-12-08 – **Adapter `play-vocals`** (P5): a built-in plugin (Stimmwerk, microphone). The engine judges events, so
   a sung note is one: it starts when the voice sets in or moves a ¾ semitone and holds two pitch frames (~90 ms);
   the same pitch after a breath or an onset is a new note; its time is the middle of the first window. Clarity 0.8

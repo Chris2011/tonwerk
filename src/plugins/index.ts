@@ -16,6 +16,7 @@ import { playKeysPlugin } from './builtin/play-keys';
 import { playGuitarPlugin } from './builtin/play-guitar';
 import { playDrumsPlugin } from './builtin/play-drums';
 import { playVocalsPlugin } from './builtin/play-vocals';
+import { playOtherPlugin } from './builtin/play-other';
 import { midiFormatPlugin } from './builtin/format-midi';
 import { musicXmlPlugin } from './builtin/format-musicxml';
 import { avatarGuidePlugin } from './builtin/avatar-guide';
@@ -72,6 +73,7 @@ export const builtinPlugins: Plugin[] = [
   playGuitarPlugin,
   playDrumsPlugin,
   playVocalsPlugin,
+  playOtherPlugin,
   ...(BUNDLE_PACKAGES ? [aiAssistantPlugin] : []),
   ...plannedPlugins,
   glossaryPlugin,

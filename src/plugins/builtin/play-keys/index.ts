@@ -3,7 +3,7 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
-import { heardLate, KEY_LANES, midiAdapter } from './keys';
+import { heardLate, KEY_LANES } from './keys';
 import ScreenKeys from './ScreenKeys.vue';
 
 /**
@@ -29,7 +29,7 @@ export const playKeysPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     const playAlong = ctx.services.get('playAlong');
     const latencyMs = () => heardLate(ctx.services.get('audio').engine.context);
-    playAlong.registerAdapter(midiAdapter(ctx.services.get('input').midi, latencyMs));
+    playAlong.registerAdapter(playAlong.midi({ id: 'play-keys.midi', title: 'play-keys.midi', lanes: KEY_LANES }));
     playAlong.registerAdapter({
       id: 'play-keys.screen',
       title: 'play-keys.screen',

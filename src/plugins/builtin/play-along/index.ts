@@ -4,10 +4,12 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 import { DRUMS, drumOf, type Drum } from './engine/targets';
+import { microphoneInput, midiInput, type MicrophoneInput } from './pitchNotes';
 import { VIEWS, type View } from './views';
 
 export type { AdapterSession, PitchPoint, PlayAdapter, PlayedInput } from './adapters';
 export type { Drum } from './engine/targets';
+export type { MicrophoneInput } from './pitchNotes';
 
 /** Play-along for other plugins: `ctx.services.get('playAlong')` – adapters register here (ADR-005). */
 export interface PlayAlongService {
@@ -18,6 +20,10 @@ export interface PlayAlongService {
   drums: readonly Drum[];
   /** The drum a General MIDI drum note is played as (36 → kick), or undefined (other percussion). */
   drumOf(note: number): Drum | undefined;
+  /** An adapter for one voice by microphone – sung, blown, bowed: notes from the pitch, traced for the pitch line. */
+  microphone(input: MicrophoneInput): PlayAdapter;
+  /** An adapter for a MIDI instrument: every note pressed, on the page clock less the output latency. */
+  midi(adapter: Pick<PlayAdapter, 'id' | 'title' | 'lanes'>): PlayAdapter;
 }
 
 declare module '@/plugin-api' {
@@ -51,7 +57,18 @@ export const playAlongPlugin: Plugin = {
     ctx.glossary.registerTerm({ id: 'timing', title: 'play-along.terms.timing.title', text: 'play-along.terms.timing.text' });
     const adapters = createAdapters();
     const view = persisted<View>(ctx.storage, 'view', 'falling', (v) => (VIEWS.includes(v) ? v : 'falling'));
-    const service: PlayAlongService = { registerAdapter: adapters.register, adapters: () => adapters.list, drums: DRUMS, drumOf };
+    const heardLate = () => {
+      const context = ctx.services.get('audio').engine.context;
+      return ((context.outputLatency || context.baseLatency || 0) as number) * 1000;
+    };
+    const service: PlayAlongService = {
+      registerAdapter: adapters.register,
+      adapters: () => adapters.list,
+      drums: DRUMS,
+      drumOf,
+      microphone: (input) => microphoneInput(ctx, input),
+      midi: (adapter) => midiInput(ctx.services.get('input').midi, heardLate, adapter),
+    };
     ctx.services.provide('playAlong', service, {
       // a plugin's adapters are withdrawn with the plugin
       forPlugin: (_plugin, track) => ({ ...service, registerAdapter: (adapter) => track(adapters.register(adapter)) }),

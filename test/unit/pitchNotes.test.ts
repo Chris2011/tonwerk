@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createOnsetDetector } from '@/analysis/onset';
 import { createPitchDetector } from '@/analysis/pitch';
-import { createVoiceListener, type Sung, type Traced, VOICE_CLARITY } from '@/plugins/builtin/play-vocals/voice';
+import { createPitchNotes, type HeardNote, NOTE_CLARITY, type Traced } from '@/plugins/builtin/play-along/pitchNotes';
 import { SAMPLE_RATE, sungVowel, whiteNoise } from '../fixtures/signals';
 
 const PITCH = { window: 4096, hop: 2048 };
@@ -19,13 +19,14 @@ function singing(length: number, notes: { at: number; length: number; midi: numb
 }
 
 /** What the listener hears and traces in a signal, through the analyses the worklets run, block by block. */
-function listen(signal: Float32Array): { heard: Sung[]; traced: Traced[]; clarity: Traced[] } {
-  const heard: Sung[] = [];
+function listen(signal: Float32Array, range = { lowest: 36, highest: 84 }): { heard: HeardNote[]; traced: Traced[]; clarity: Traced[] } {
+  const heard: HeardNote[] = [];
   const traced: Traced[] = [];
   /** The clarity of each window, at its end. */
   const clarity: Traced[] = [];
-  const listener = createVoiceListener({
+  const listener = createPitchNotes({
     pitchWindowS: PITCH.window / SAMPLE_RATE,
+    ...range,
     heard: (note) => heard.push(note),
     traced: (point) => traced.push(point),
   });
@@ -43,9 +44,9 @@ function listen(signal: Float32Array): { heard: Sung[]; traced: Traced[]; clarit
   }
   return { heard, traced, clarity };
 }
-const ms = (note: Sung) => Math.round(note.time * 1000);
+const ms = (note: HeardNote) => Math.round(note.time * 1000);
 
-describe('play-vocals listener', () => {
+describe('notes from the pitch of one voice (play-vocals, play-other)', () => {
   it('hears a sung melody: each note with its pitch, near its start – despite the vibrato', () => {
     const melody = [60, 62, 64, 67, 57].map((midi, k) => ({ at: 300 + k * 600, length: 500, midi }));
     const { heard, clarity } = listen(singing(3600, melody));
@@ -54,7 +55,7 @@ describe('play-vocals listener', () => {
     // a window inside a held vowel is clear enough: the threshold leaves room for a real voice
     const window = PITCH.window / SAMPLE_RATE;
     const inside = clarity.filter((c) => melody.some((n) => c.time - window > n.at / 1000 && c.time < (n.at + n.length) / 1000));
-    expect(Math.min(...inside.map((c) => c.pitch!))).toBeGreaterThan(VOICE_CLARITY);
+    expect(Math.min(...inside.map((c) => c.pitch!))).toBeGreaterThan(NOTE_CLARITY);
   });
 
   it('a note sung on legato into the next is two notes; the same pitch again after a breath too', () => {
@@ -74,6 +75,12 @@ describe('play-vocals listener', () => {
     expect(during.length).toBeGreaterThan(5);
     during.forEach((p) => expect(Math.abs(p.pitch! - 69)).toBeLessThan(0.5));
     expect(traced.filter((p) => p.time > 1.2).every((p) => p.pitch === null)).toBe(true);
+  });
+
+  it('hears only notes in the range of the instrument', () => {
+    const low = singing(1200, [{ at: 200, length: 600, midi: 31 }]);
+    expect(listen(low).heard).toEqual([]);
+    expect(listen(low, { lowest: 28, highest: 108 }).heard.map((n) => n.pitch)).toEqual([31]);
   });
 
   it('hears nothing in a quiet room', () => {

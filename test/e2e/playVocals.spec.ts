@@ -35,12 +35,12 @@ test('sing along by microphone: the words, the song waits for each note, the not
   await (await chooser).setFiles({ name: 'la.txt', mimeType: 'text/plain', buffer: Buffer.from(SONG) });
   await page.getByTestId('library-list').getByRole('listitem').first().getByRole('button', { name: 'Play along' }).click();
   await expect(page.getByTestId('play-along-input')).toHaveValue('play-vocals.microphone');
-  await expect(page.getByTestId('sing-lane').getByTestId('sing-note')).toHaveCount(3);
-  await expect(page.getByTestId('sing-lyrics')).toContainText('La la la');
+  await expect(page.getByTestId('melody-lane').getByTestId('melody-note')).toHaveCount(3);
+  await expect(page.getByTestId('melody-lyrics')).toContainText('La la la');
   await page.getByRole('switch', { name: 'Wait for each note' }).check();
   await page.getByTestId('play-along-start').click();
   // the pitch line appears as the microphone is heard
-  await expect(page.getByTestId('sing-dot').first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByTestId('melody-dot').first()).toBeVisible({ timeout: 10_000 });
   const result = page.getByTestId('play-along-result');
   await expect(result).toBeVisible({ timeout: 20_000 });
   await expect(result.getByTestId('result-hits')).toHaveText(/^3 /);
