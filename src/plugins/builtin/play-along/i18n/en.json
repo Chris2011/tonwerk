@@ -37,7 +37,8 @@
       },
       "score": "The score of the track you play, with a cursor",
       "drums": "Drum lanes: the hits fall down the lane of their drum and reach the line at the bottom when it is time to play.",
-      "melody": "A melody of one voice: its notes as bars that move to the line on the left, your pitch as a line of dots over them, the words below when it is sung."
+      "melody": "A melody of one voice: its notes as bars that move to the line on the left, your pitch as a line of dots over them, the words below when it is sung.",
+      "back": "Back"
     },
     "result": {
       "stars": "{stars} of 3 stars",

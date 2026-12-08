@@ -1056,9 +1056,10 @@ songs only; detection fixtures self-made.
 - [x] Duet: two singers with a microphone each, a part each (with the band mode)
 - [x] Adapter `play-other`: generic monophonic (wind, strings) by microphone or MIDI
 - [x] Band mode: several players at once (e.g. guitar by microphone, piano and drums by MIDI), a lane and points each
-- [ ] `learn-path` on the engine: the song at the end of a unit plays in the play-along view (backing, wait mode);
-  units for drums and voice; skill paths (guitar melody / chords / rhythm / technique / theory, piano right hand /
-  left hand / chords / reading) with a check at the end of each level
+- [x] `learn-path` on the engine: the song at the end of a unit plays in the play-along view (backing, wait mode)
+- [ ] `learn-path`: units for drums and voice
+- [ ] `learn-path`: skill paths (guitar melody / chords / rhythm / technique / theory, piano right hand / left hand /
+  chords / reading) with a check at the end of each level
 - [ ] Guitar chord path (`lessons` as content of `learn-path`): holding the guitar → first strings → Em → Am → C → G
   → D → changes → strumming → first song; each lesson a short text, an animated chord shape and an exercise with
   detection
@@ -1143,6 +1144,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-08 – **`learn-path` on the engine**, first part (P5): the task split in three (song, drum and voice units,
+  skill paths). A unit ending with a song offers "Play the song with a backing": `songProject` makes a project – the
+  melody a quarter each on the lesson's instrument and a backing of I/IV/V a bar (the chord holding most of the bar,
+  on a tie the one with its last note), in the key found in the notes (`keyOf`: most notes in the key, then most on
+  its tonic triad – Ode to Joy's line ends on D) – and `playAlong.open({ id, title, project, wait, back })` shows it:
+  play-along holds the song while the app runs, scores it from the project (no file), starts in the wait mode, "Back"
+  leads to the unit. The unit's points stay with the unit; the run's score is the play-along's. E2E: acceptance 7.5b
+  goes on into play-along (CI).
 - 2026-12-08 – **Band mode** (P5): the play-along view holds a list of players (`PlayerSetup.vue`: track, input,
   source) on one song clock and one backing; each gets a run (`createRun` per player), a lane (`PlayerLane.vue`, the
   view by lane, its controls below) and a score; a song is over when every run is; the wait mode holds at the

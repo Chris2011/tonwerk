@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { AppError, persisted, type PluginContext, type Project } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl } from '@/shared/ui';
+import type { GivenSong } from './index';
 import type { AdapterSession, createAdapters, PitchPoint, PlayAdapter, PlayedInput } from './adapters';
 import { useBacking } from './backing';
 import type { Difficulty, MatchOptions } from './engine/match';
@@ -29,17 +30,21 @@ import { VIEWS, type View } from './views';
  * their score – on the one song clock. The other tracks play along as the backing (heard or muted); the song clock
  * follows it – or runs on the page clock while it cannot play.
  */
-const { ctx, adapters, view } = defineProps<{
+const { ctx, adapters, view, given } = defineProps<{
   ctx: PluginContext;
   adapters: ReturnType<typeof createAdapters>;
   /** Falling notes or the score; kept. */
   view: ShallowRef<View>;
+  /** The song another plugin handed over (`playAlong.open`), if any. */
+  given: ShallowRef<GivenSong | undefined>;
 }>();
 const { t } = useI18n();
 const route = useRoute();
 const library = ctx.services.get('library');
 
-const song = computed(() => library.songs().find((s) => s.id === route.params.id));
+/** The song handed over for this page, if it is one. */
+const handed = given.value?.id === route.params.id ? given.value : undefined;
+const song = computed(() => handed ?? library.songs().find((s) => s.id === route.params.id));
 const project = shallowRef<Project>();
 const failed = shallowRef(false);
 const backing = useBacking(ctx);
@@ -51,14 +56,16 @@ const score = useTemplateRef<InstanceType<typeof ScoreSheet>>('score');
 watch(
   song,
   async (s) => {
-    const file = s && (await library.file(s.id));
-    if (!file) {
+    const file = !handed && s ? await library.file(s.id) : undefined;
+    if (!handed && !file) {
       return;
     }
-    project.value = await ctx.services
-      .get('formats')
-      .read(file)
-      .catch(() => ((failed.value = true), undefined));
+    project.value =
+      handed?.project ??
+      (await ctx.services
+        .get('formats')
+        .read(file!)
+        .catch(() => ((failed.value = true), undefined)));
     await nextTick();
     const where = { sheet: score.value?.sheet, scroller: score.value?.scroller };
     if (project.value && where.sheet && where.scroller) {
@@ -155,7 +162,12 @@ const SUNG_MS = 4000;
 const difficulty = shallowRef<Difficulty>('medium');
 const difficulties = computed(() => (['easy', 'medium', 'hard'] as const).map((d) => ({ value: d, label: t(`play-along.page.${d}`) })));
 // shortcut: read for the song the view opened with; fine while a new song always means a new view (from the library)
-const practice = persisted<Practice>(ctx.storage, `practice:${String(route.params.id)}`, DEFAULT_PRACTICE, checkedPractice);
+const practice = persisted<Practice>(
+  ctx.storage,
+  `practice:${String(route.params.id)}`,
+  { ...DEFAULT_PRACTICE, wait: handed?.wait ?? DEFAULT_PRACTICE.wait },
+  checkedPractice,
+);
 const bars = computed(() => Math.max(0, ...parts.value.map((part) => part.targets.at(-1)?.bar ?? 0)) + 1);
 /** alphaTab counts in one bar at the tempo of the bar it starts in: as long as that bar (song time). */
 function countInMs(bar: number): number {
@@ -328,7 +340,9 @@ onBeforeUnmount(stop);
 
 <template>
   <section data-testid="play-along">
-    <TwButton size="sm" variant="ghost" class="mb-2" to="/library">← {{ t('play-along.page.library') }}</TwButton>
+    <TwButton size="sm" variant="ghost" class="mb-2" :to="handed?.back ?? '/library'" data-testid="play-along-back"
+      >← {{ t(handed?.back ? 'play-along.page.back' : 'play-along.page.library') }}</TwButton
+    >
     <TwPageHeader :title="song?.title ?? t('play-along.name')" :subtitle="t('play-along.page.subtitle')" />
     <TwAlert v-if="!song || failed" tone="error">{{ t('play-along.page.missing') }}</TwAlert>
     <TwAlert v-else-if="project && !tracks.length" tone="info">{{ t('play-along.page.noTracks') }}</TwAlert>

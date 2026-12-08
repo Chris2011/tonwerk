@@ -58,6 +58,17 @@ test('acceptance 7.5b: piano unit 1, the notes C to G on the screen keyboard, th
   await expect(page.getByTestId('exercise-feedback')).toHaveText('✓ Right!');
   await next(page);
   await expect(page.getByTestId('learn-result-xp')).toHaveText('⭐ +90 points');
+
+  // The song once more, in play-along: the melody to play, a backing of chords, waiting for each note at first.
+  await page.getByTestId('learn-play-along').click();
+  await expect(page).toHaveURL(/\/play-along\/learn-piano\.treble\.c-to-g\.song$/);
+  await expect(page.getByTestId('play-along-track').locator('option:checked')).toHaveText('Melody');
+  await expect(page.getByTestId('play-along-roles')).toContainText('Backing');
+  await expect(page.getByTestId('falling-notes').getByTestId('falling-note')).toHaveCount(15);
+  await expect(page.getByRole('switch', { name: 'Wait for each note' })).toBeChecked();
+  await expect(page.getByTestId('play-along-backing')).toHaveAttribute('data-backing', 'ready', { timeout: 20_000 });
+  await page.getByTestId('play-along-back').click();
+  await expect(page).toHaveURL(/\/learn-path\/learn-piano\.treble\/c-to-g$/);
 });
 
 test('guitar unit 1: the open strings are written an octave up, with the string to play', async ({ page }) => {

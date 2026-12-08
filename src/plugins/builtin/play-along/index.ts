@@ -1,4 +1,5 @@
-import { API_VERSION, persisted, type Disposable, type Plugin } from '@/plugin-api';
+import { shallowRef } from 'vue';
+import { API_VERSION, persisted, type Disposable, type Plugin, type Project } from '@/plugin-api';
 import { createAdapters, type PlayAdapter } from './adapters';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
@@ -10,6 +11,18 @@ import { VIEWS, type View } from './views';
 export type { AdapterSession, AdapterStart, PitchPoint, PlayAdapter, PlayedInput } from './adapters';
 export type { Drum } from './engine/targets';
 export type { MicrophoneInput } from './pitchNotes';
+
+/** A song another plugin hands to play-along, not from the library: a lesson's song. */
+export interface GivenSong {
+  /** Unique for the song, e.g. `learn-piano.c-to-g.song`: its practice settings are kept under it. */
+  id: string;
+  title: string;
+  project: Project;
+  /** Start in the wait mode (the song waits for each note) – for learners. */
+  wait?: boolean;
+  /** Where "back" leads (the lesson); without it, the library. */
+  back?: string;
+}
 
 /** Play-along for other plugins: `ctx.services.get('playAlong')` – adapters register here (ADR-005). */
 export interface PlayAlongService {
@@ -24,6 +37,8 @@ export interface PlayAlongService {
   microphone(input: MicrophoneInput): PlayAdapter;
   /** An adapter for a MIDI instrument: every note pressed, on the page clock less the output latency. */
   midi(adapter: Pick<PlayAdapter, 'id' | 'title' | 'lanes'>): PlayAdapter;
+  /** Opens the play-along view with a song that is not in the library (kept while the app runs). */
+  open(song: GivenSong): void;
 }
 
 declare module '@/plugin-api' {
@@ -58,6 +73,7 @@ export const playAlongPlugin: Plugin = {
     ctx.glossary.registerTerm({ id: 'band-mode', title: 'play-along.terms.band.title', text: 'play-along.terms.band.text' });
     const adapters = createAdapters();
     const view = persisted<View>(ctx.storage, 'view', 'falling', (v) => (VIEWS.includes(v) ? v : 'falling'));
+    const given = shallowRef<GivenSong>();
     const heardLate = () => {
       const context = ctx.services.get('audio').engine.context;
       return ((context.outputLatency || context.baseLatency || 0) as number) * 1000;
@@ -69,6 +85,10 @@ export const playAlongPlugin: Plugin = {
       drumOf,
       microphone: (input) => microphoneInput(ctx, input),
       midi: (adapter) => midiInput(ctx.services.get('input').midi, heardLate, adapter),
+      open(song) {
+        given.value = song;
+        ctx.ui.navigate(`/play-along/${encodeURIComponent(song.id)}`);
+      },
     };
     ctx.services.provide('playAlong', service, {
       // a plugin's adapters are withdrawn with the plugin
@@ -89,6 +109,10 @@ export const playAlongPlugin: Plugin = {
       kinds: ['tab', 'instrument'],
       open: (song) => ctx.ui.navigate(`/play-along/${song.id}`),
     });
-    ctx.ui.registerRoute({ path: '/play-along/:id', component: () => import('./PlayAlongView.vue'), props: { ctx, adapters, view } });
+    ctx.ui.registerRoute({
+      path: '/play-along/:id',
+      component: () => import('./PlayAlongView.vue'),
+      props: { ctx, adapters, view, given },
+    });
   },
 };

@@ -37,7 +37,8 @@
       },
       "score": "Die Noten deiner Spur, mit Cursor",
       "drums": "Schlagzeug-Spuren: Die Schläge fallen in der Spur ihrer Trommel und erreichen die Linie unten, wenn sie dran sind.",
-      "melody": "Eine einstimmige Melodie: ihre Töne als Balken, die zur Linie links wandern, deine Tonhöhe als Punktlinie darüber, beim Singen der Liedtext darunter."
+      "melody": "Eine einstimmige Melodie: ihre Töne als Balken, die zur Linie links wandern, deine Tonhöhe als Punktlinie darüber, beim Singen der Liedtext darunter.",
+      "back": "Zurück"
     },
     "result": {
       "stars": "{stars} von 3 Sternen",

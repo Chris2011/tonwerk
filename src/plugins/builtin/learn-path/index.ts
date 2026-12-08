@@ -24,7 +24,7 @@ export const learnPathPlugin: Plugin = {
     name: 'learn-path.name',
     description: 'learn-path.description',
     icon,
-    version: '1.0.2',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     // `play-note` listens through the microphone or a MIDI keyboard.
@@ -50,7 +50,7 @@ export const learnPathPlugin: Plugin = {
     types.registerExerciseType({ id: 'rhythm', component: withContext(RhythmExercise, ctx) });
     types.registerExerciseType({ id: 'song', component: withContext(SongExercise, ctx) });
     ctx.ui.registerRoute({ path: '/learn-path', component: () => import('./LearnPathView.vue'), props: { learner } });
-    ctx.ui.registerRoute({ path: '/learn-path/:path/:unit', component: () => import('./UnitView.vue'), props: { learner } });
+    ctx.ui.registerRoute({ path: '/learn-path/:path/:unit', component: () => import('./UnitView.vue'), props: { learner, ctx } });
     ctx.ui.registerRoute({
       path: '/learn-path/training/:curriculum/:skill',
       component: () => import('./TrainingView.vue'),

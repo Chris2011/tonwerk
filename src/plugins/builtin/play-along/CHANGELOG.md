@@ -45,5 +45,7 @@ features raise the minor version, fixes and translations the patch version.
   their lane and their score – on one song clock and one backing; the wait mode waits for the next note of anyone.
   Two singers with a microphone each sing a duet. Adapters say what they listen to (`input`) and honour the source
   chosen (`start(report, { trace, source })`). Glossary: band mode.
+- Songs from other plugins (`playAlong.open`): a lesson's song plays along without being in the library, scored
+  from its project, in the wait mode at first, "Back" to where it came from.
 - Rough drum hits (by microphone): a tom counts as a snare, a hi-hat as a cymbal; adapters can let any drum count at
   a difficulty (`anyDrumOn`), only the timing.

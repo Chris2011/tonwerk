@@ -37,12 +37,13 @@ export function useBacking(ctx: PluginContext) {
   const trackOf = (id: string) => score?.tracks[indexes.get(id) ?? -1];
   async function load(
     where: { sheet: HTMLElement; scroller: HTMLElement },
-    file: SongFile,
+    file: SongFile | undefined,
     project: Project,
     played: string,
   ): Promise<void> {
     const alphaTabService = ctx.services.get('alphaTab');
-    const read = await alphaTabService.readScore(file).catch(() => undefined);
+    // a song without a file (one handed over, e.g. by a lesson) is scored from the project
+    const read = file && (await alphaTabService.readScore(file).catch(() => undefined));
     score = read ?? (await alphaTabService.projectToScore(project));
     indexes = scoreIndexes(project, !read);
     const alphaTab = await import('@coderline/alphatab');

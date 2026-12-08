@@ -49,7 +49,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Taktilo](src/plugins/builtin/avatar-guide/CHANGELOG.md) (`avatar-guide`) | – | – | **1.0.0** | **1.0.1** |
 | [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** |
 | [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
-| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** |
+| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.1.0** |
 | [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** |
 | [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** |
 | [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** |
@@ -69,6 +69,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Karaoke files** (from the plugin portal): open LRC lyrics (.lrc) and UltraStar songs (.txt) – the melody with
   its syllables, duets with a part per singer. MIDI karaoke files (.kar) bring their words along too.
   _(Karaoke files 1.0.0, MIDI files 1.1.0)_
+- **Lessons with a backing**: the song at the end of a lesson plays once more in play-along – with a backing of
+  chords made for it, waiting for each note at first. _(Learn an instrument 1.1.0, Play along 1.0.0)_
 - **Plugins from an address**: paste a plugin's address on the plugins page – Tonwerk shows its name, version
   and what it uses before anything runs, installs it once you agree and keeps it, so it works offline too. Remove it
   there again.

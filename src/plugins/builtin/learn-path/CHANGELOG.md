@@ -3,7 +3,12 @@
 The plugin `learn-path`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.2] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- A unit that ends with a song offers it once more in play-along: the melody to play and a backing of chords made
+  for it (I, IV and V of its key, a chord a bar), the song waiting for each note at first; "Back" leads to the unit.
 
 ### Changed
 

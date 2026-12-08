@@ -26,7 +26,8 @@
     "result": {
       "title": "Unit done!",
       "xp": "+{xp} points",
-      "back": "Back to the path"
+      "back": "Back to the path",
+      "playAlong": "Play the song with a backing"
     },
     "keys": "Keyboard",
     "feedback": {
@@ -74,7 +75,9 @@
     "song": {
       "staff": "The next note of the song",
       "melody": "The melody",
-      "hint": "Play the lit note – the song waits for you."
+      "hint": "Play the lit note – the song waits for you.",
+      "melodyTrack": "Melody",
+      "backingTrack": "Backing"
     },
     "staff": {
       "tapToHear": "Tap the note head to hear it"

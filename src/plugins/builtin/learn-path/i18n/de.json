@@ -26,7 +26,8 @@
     "result": {
       "title": "Einheit geschafft!",
       "xp": "+{xp} Punkte",
-      "back": "Zurück zum Pfad"
+      "back": "Zurück zum Pfad",
+      "playAlong": "Das Lied mit Begleitung spielen"
     },
     "keys": "Tastatur",
     "feedback": {
@@ -74,7 +75,9 @@
     "song": {
       "staff": "Die nächste Note des Lieds",
       "melody": "Die Melodie",
-      "hint": "Spiel die leuchtende Note – das Lied wartet auf dich."
+      "hint": "Spiel die leuchtende Note – das Lied wartet auf dich.",
+      "melodyTrack": "Melodie",
+      "backingTrack": "Begleitung"
     },
     "staff": {
       "tapToHear": "Tipp auf den Notenkopf, um den Ton zu hören"
