@@ -36,7 +36,18 @@ export const learnPathPlugin: Plugin = {
     for (const id of ['how', 'input']) {
       ctx.help.registerFaq({ id: `learn-path.${id}`, question: `learn-path.faq.${id}.question`, answer: `learn-path.faq.${id}.answer` });
     }
-    for (const term of ['path', 'waitMode', 'streak', 'xp', 'interval', 'scale', 'seventhChord', 'progression', 'sightReading']) {
+    for (const term of [
+      'path',
+      'skillPath',
+      'waitMode',
+      'streak',
+      'xp',
+      'interval',
+      'scale',
+      'seventhChord',
+      'progression',
+      'sightReading',
+    ]) {
       ctx.glossary.registerTerm({ id: `learn-${term}`, title: `learn-path.terms.${term}.title`, text: `learn-path.terms.${term}.text` });
     }
     const learner = createLearner(ctx);
@@ -51,6 +62,11 @@ export const learnPathPlugin: Plugin = {
     types.registerExerciseType({ id: 'song', component: withContext(SongExercise, ctx) });
     ctx.ui.registerRoute({ path: '/learn-path', component: () => import('./LearnPathView.vue'), props: { learner } });
     ctx.ui.registerRoute({ path: '/learn-path/:path/:unit', component: () => import('./UnitView.vue'), props: { learner, ctx } });
+    ctx.ui.registerRoute({
+      path: '/learn-path/skills/:path/:step',
+      component: () => import('./SkillStepView.vue'),
+      props: { learner, ctx },
+    });
     ctx.ui.registerRoute({
       path: '/learn-path/training/:curriculum/:skill',
       component: () => import('./TrainingView.vue'),

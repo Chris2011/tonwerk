@@ -58,9 +58,28 @@
       "title": "learn-guitar.curriculum.skills.readNotes",
       "kind": "read-notes",
       "levels": [
-        { "stage": "beginner", "clef": "treble", "from": "E3", "to": "G4", "accidentals": false },
-        { "stage": "intermediate", "clef": "treble", "from": "E2", "to": "A4", "accidentals": true },
-        { "stage": "advanced", "clef": "treble", "from": "E2", "to": "E5", "accidentals": true, "keys": ["G", "D", "A", "E", "F"] }
+        {
+          "stage": "beginner",
+          "clef": "treble",
+          "from": "E3",
+          "to": "G4",
+          "accidentals": false
+        },
+        {
+          "stage": "intermediate",
+          "clef": "treble",
+          "from": "E2",
+          "to": "A4",
+          "accidentals": true
+        },
+        {
+          "stage": "advanced",
+          "clef": "treble",
+          "from": "E2",
+          "to": "E5",
+          "accidentals": true,
+          "keys": ["G", "D", "A", "E", "F"]
+        }
       ]
     },
     {
@@ -68,9 +87,21 @@
       "title": "learn-guitar.curriculum.skills.hearDirection",
       "kind": "hear-direction",
       "levels": [
-        { "stage": "beginner", "smallest": 5, "biggest": 12 },
-        { "stage": "beginner", "smallest": 2, "biggest": 7 },
-        { "stage": "intermediate", "smallest": 1, "biggest": 3 }
+        {
+          "stage": "beginner",
+          "smallest": 5,
+          "biggest": 12
+        },
+        {
+          "stage": "beginner",
+          "smallest": 2,
+          "biggest": 7
+        },
+        {
+          "stage": "intermediate",
+          "smallest": 1,
+          "biggest": 3
+        }
       ]
     },
     {
@@ -78,9 +109,21 @@
       "title": "learn-guitar.curriculum.skills.hearChords",
       "kind": "hear-chords",
       "levels": [
-        { "stage": "beginner", "qualities": ["major", "minor"], "inversions": false },
-        { "stage": "intermediate", "qualities": ["major", "minor", "dominant7"], "inversions": false },
-        { "stage": "advanced", "qualities": ["major7", "minor7", "dominant7", "half-diminished7"], "inversions": true }
+        {
+          "stage": "beginner",
+          "qualities": ["major", "minor"],
+          "inversions": false
+        },
+        {
+          "stage": "intermediate",
+          "qualities": ["major", "minor", "dominant7"],
+          "inversions": false
+        },
+        {
+          "stage": "advanced",
+          "qualities": ["major7", "minor7", "dominant7", "half-diminished7"],
+          "inversions": true
+        }
       ]
     },
     {
@@ -88,9 +131,24 @@
       "title": "learn-guitar.curriculum.skills.rhythm",
       "kind": "rhythm",
       "levels": [
-        { "stage": "beginner", "values": ["half", "quarter"], "syncopation": false, "bars": 1 },
-        { "stage": "intermediate", "values": ["quarter", "eighth"], "syncopation": false, "bars": 2 },
-        { "stage": "advanced", "values": ["quarter", "eighth", "sixteenth", "dotted-eighth"], "syncopation": true, "bars": 2 }
+        {
+          "stage": "beginner",
+          "values": ["half", "quarter"],
+          "syncopation": false,
+          "bars": 1
+        },
+        {
+          "stage": "intermediate",
+          "values": ["quarter", "eighth"],
+          "syncopation": false,
+          "bars": 2
+        },
+        {
+          "stage": "advanced",
+          "values": ["quarter", "eighth", "sixteenth", "dotted-eighth"],
+          "syncopation": true,
+          "bars": 2
+        }
       ]
     },
     {
@@ -98,8 +156,16 @@
       "title": "learn-guitar.curriculum.skills.scales",
       "kind": "scales",
       "levels": [
-        { "stage": "intermediate", "scales": ["E minor pentatonic", "A minor pentatonic", "G major"], "octaves": 1 },
-        { "stage": "advanced", "scales": ["A minor", "C major", "E major", "D major"], "octaves": 2 }
+        {
+          "stage": "intermediate",
+          "scales": ["E minor pentatonic", "A minor pentatonic", "G major"],
+          "octaves": 1
+        },
+        {
+          "stage": "advanced",
+          "scales": ["A minor", "C major", "E major", "D major"],
+          "octaves": 2
+        }
       ]
     },
     {
@@ -115,6 +181,137 @@
             ["I", "bVII", "IV", "I"],
             ["i", "bVI", "bVII", "i"]
           ]
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "melody",
+      "title": "learn-guitar.curriculum.paths.melody",
+      "icon": "🎸",
+      "steps": [
+        {
+          "skill": "open-strings",
+          "level": 0
+        },
+        {
+          "skill": "fretboard",
+          "level": 0,
+          "song": {
+            "keys": ["C"],
+            "from": "C3",
+            "to": "C4",
+            "bars": 2
+          }
+        },
+        {
+          "skill": "fretboard",
+          "level": 1,
+          "song": {
+            "keys": ["G", "C"],
+            "from": "G2",
+            "to": "G4",
+            "bars": 4
+          }
+        },
+        {
+          "skill": "fretboard",
+          "level": 2,
+          "song": {
+            "keys": ["G", "D", "A"],
+            "from": "A2",
+            "to": "A4",
+            "bars": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "chords",
+      "title": "learn-guitar.curriculum.paths.chords",
+      "icon": "🎶",
+      "steps": [
+        {
+          "skill": "hear-chords",
+          "level": 0
+        },
+        {
+          "skill": "hear-chords",
+          "level": 1
+        },
+        {
+          "skill": "hear-chords",
+          "level": 2
+        },
+        {
+          "skill": "hear-progressions",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "id": "rhythm",
+      "title": "learn-guitar.curriculum.paths.rhythm",
+      "icon": "🥁",
+      "steps": [
+        {
+          "skill": "rhythm",
+          "level": 0
+        },
+        {
+          "skill": "rhythm",
+          "level": 1
+        },
+        {
+          "skill": "rhythm",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "id": "technique",
+      "title": "learn-guitar.curriculum.paths.technique",
+      "icon": "💪",
+      "steps": [
+        {
+          "skill": "open-strings",
+          "level": 0
+        },
+        {
+          "skill": "scales",
+          "level": 0
+        },
+        {
+          "skill": "scales",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "theory",
+      "title": "learn-guitar.curriculum.paths.theory",
+      "icon": "📖",
+      "steps": [
+        {
+          "skill": "read-notes",
+          "level": 0
+        },
+        {
+          "skill": "hear-direction",
+          "level": 0
+        },
+        {
+          "skill": "read-notes",
+          "level": 1
+        },
+        {
+          "skill": "hear-direction",
+          "level": 2
+        },
+        {
+          "skill": "read-notes",
+          "level": 2
         }
       ]
     }

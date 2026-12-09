@@ -15,7 +15,7 @@ export const learnGuitarPlugin: Plugin = {
     name: 'learn-guitar.name',
     description: 'learn-guitar.description',
     icon,
-    version: '1.0.1',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

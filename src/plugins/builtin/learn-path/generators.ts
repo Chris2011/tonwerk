@@ -258,7 +258,8 @@ const sightReading: Generator<SightReadingLevel> = ({ level, random, theory, ins
     type: 'song',
     title: 'learn-path.generated.sightReading',
     notes: notes.map(theory.noteName),
-    clef: guitar ? 'guitar' : 'treble',
+    // up to middle C it is the left hand's
+    clef: guitar ? 'guitar' : theory.parseNote(level.to)! <= 60 ? 'bass' : 'treble',
     keyboard: !guitar,
     instrument: soundOf(instrument),
   };

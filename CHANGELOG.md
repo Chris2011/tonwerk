@@ -15,7 +15,7 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.5.0](#050--unreleased) | – | Lessons for drums and voice |
+| [0.5.0](#050--unreleased) | – | Lessons for drums and voice, skill paths for guitar and piano |
 | [0.4.1](#041--2026-12-09) | 2026-12-09 | Plugin portal: cards of one size, the button inside |
 | [0.4.0](#040--2026-12-08) | 2026-12-08 | Play along on keys, guitar and bass, setlists, keys, and a plugin portal with icons |
 | [0.3.0](#030--2026-12-02) | 2026-12-02 | Chat with your local AI model, which can also act in Tonwerk, and a model search |
@@ -50,9 +50,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
 | [Taktilo](src/plugins/builtin/avatar-guide/CHANGELOG.md) (`avatar-guide`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
 | [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | 1.0.3 |
-| [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
+| [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** |
 | [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.1.0** | 1.1.0 | **1.2.0** |
-| [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
+| [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** |
 | [Drum lessons](src/plugins/builtin/learn-drums/CHANGELOG.md) (`learn-drums`) | – | – | – | – | – | **1.0.0** |
 | [Singing lessons](src/plugins/builtin/learn-voice/CHANGELOG.md) (`learn-voice`) | – | – | – | – | – | **1.0.0** |
 | [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | 1.3.0 | 1.3.0 |
@@ -74,6 +74,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   first rock beat to play along on drum lanes – and one for the voice: sing the notes you hear in your own octave,
   higher or lower, then a first song, to sing along in play-along too.
   _(Drum lessons 1.0.0, Singing lessons 1.0.0, Learn an instrument 1.2.0)_
+- **Skill paths** for guitar and piano: melody, chords, rhythm, right and left hand, reading … side by side. Practise
+  a level as often as you like, then take the check: 90 % right opens the next one.
+  _(Learn an instrument 1.2.0, Guitar lessons 1.1.0, Piano lessons 1.1.0)_
 
 ## [0.4.1] – 2026-12-09
 

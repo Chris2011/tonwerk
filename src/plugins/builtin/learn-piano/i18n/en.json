@@ -27,7 +27,14 @@
         "rhythm": "Rhythm",
         "scales": "Scales",
         "sightReading": "Sight-reading",
-        "hearProgressions": "Hearing chord progressions"
+        "hearProgressions": "Hearing chord progressions",
+        "playBass": "Playing notes – left hand"
+      },
+      "paths": {
+        "right": "Piano: right hand",
+        "left": "Piano: left hand",
+        "chords": "Piano: chords by ear",
+        "reading": "Piano: reading"
       }
     }
   }

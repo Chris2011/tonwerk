@@ -15,7 +15,7 @@ export const learnPianoPlugin: Plugin = {
     name: 'learn-piano.name',
     description: 'learn-piano.description',
     icon,
-    version: '1.0.1',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'tastenwerk',

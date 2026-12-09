@@ -33,6 +33,13 @@
         "rhythm": "Rhythmus",
         "scales": "Tonleitern",
         "hearProgressions": "Akkordfolgen hören"
+      },
+      "paths": {
+        "melody": "Gitarre: Melodie",
+        "chords": "Gitarre: Akkorde hören",
+        "rhythm": "Gitarre: Rhythmus",
+        "technique": "Gitarre: Technik",
+        "theory": "Gitarre: Theorie"
       }
     }
   }

@@ -11,6 +11,13 @@ version, fixes and translations the patch version.
   to play along in play-along on drum lanes.
 - Notes and songs that count in any octave (`anyOctave`, for singing); a song sung that way plays along on a voice
   track. A rhythm exercise may name its task (`prompt`).
+- Skill paths: an instrument's skills as several paths side by side (`paths` in its curriculum). Each level can be
+  practised as often as you like, some with a little song, and has a check: 90 % right at the first try opens the
+  next level. My progress lists them too. The glossary explains “Skill path”.
+
+### Changed
+
+- A song in the training counts every note, not only its first one, so one slip no longer decides it.
 
 ## [1.1.0] – 2026-12-08 · Tonwerk 0.4.0
 

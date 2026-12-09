@@ -33,6 +33,13 @@
         "rhythm": "Rhythm",
         "scales": "Scales",
         "hearProgressions": "Hearing chord progressions"
+      },
+      "paths": {
+        "melody": "Guitar: melody",
+        "chords": "Guitar: chords by ear",
+        "rhythm": "Guitar: rhythm",
+        "technique": "Guitar: technique",
+        "theory": "Guitar: theory"
       }
     }
   }

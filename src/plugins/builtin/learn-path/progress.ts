@@ -64,7 +64,7 @@ function streakKind(last: string | null, today: string): 'same' | 'next' | 'brok
 }
 
 /** Points for a unit played to the end today, and the streak kept or begun. */
-function credit(progress: Progress, exercises: number, today: string): Progress {
+export function credit(progress: Progress, exercises: number, today: string): Progress {
   const { days, last } = progress.streak;
   const STREAKS = { same: days, next: days + 1, broken: 1 } as const;
   return { ...progress, xp: progress.xp + exercises * XP_PER_EXERCISE, streak: { days: STREAKS[streakKind(last, today)], last: today } };

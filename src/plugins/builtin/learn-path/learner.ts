@@ -1,6 +1,7 @@
 import { computed } from 'vue';
 import { persisted, type PluginContext } from '@/plugin-api';
 import {
+  credit,
   dayOf,
   finishTraining,
   finishUnit,
@@ -12,7 +13,6 @@ import {
   weakest,
   type Progress,
 } from './progress';
-import type { LearnPath } from './types';
 
 export type Learner = ReturnType<typeof createLearner>;
 
@@ -22,7 +22,8 @@ export function createLearner(ctx: PluginContext, today: () => string = () => da
 
   const isDone = (path: string, unit: string) => progress.value.done.includes(unitKey(path, unit));
   /** Units open in order: the first, and each one after a finished one. */
-  const isOpen = (path: LearnPath, index: number) => index === 0 || isDone(path.id, path.units[index - 1]!.id);
+  const isOpen = (path: { id: string; units: readonly { id: string }[] }, index: number) =>
+    index === 0 || isDone(path.id, path.units[index - 1]!.id);
 
   return {
     xp: computed(() => progress.value.xp),
@@ -35,6 +36,8 @@ export function createLearner(ctx: PluginContext, today: () => string = () => da
     answer: (item: string, correct: boolean) => (progress.value = recordAnswer(progress.value, item, correct)),
     finish: (path: string, unit: string, exercises: number) =>
       (progress.value = finishUnit(progress.value, unitKey(path, unit), exercises, today())),
+    /** A unit played to the end that finishes nothing (practice): points and streak only. */
+    finishPractice: (exercises: number) => (progress.value = credit(progress.value, exercises, today())),
     /** Where the training of a skill stands (`<curriculum>/<skill>`): its level and the units played. */
     training: (skill: string) => progress.value.training[skill] ?? { level: 0, units: 0 },
     finishTraining: (skill: string, score: number, levels: number, exercises: number) =>

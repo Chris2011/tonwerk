@@ -15,6 +15,18 @@ export interface Curriculum {
   instrument: string;
   title: string;
   skills: Skill[];
+  /** Paths through the skills (melody, chords, rhythm …), side by side. */
+  paths?: CurriculumPath[];
+}
+
+/** A skill path: levels of skills in the order to learn them; each is practised and checked before the next. */
+export interface CurriculumPath {
+  /** Unique within the curriculum. */
+  id: string;
+  title: string;
+  icon: string;
+  /** `level` is an index into the skill's levels; `song`: what the little song at the end of a practice is made of. */
+  steps: { skill: string; level: number; song?: SightReadingLevel }[];
 }
 
 /** A skill and its levels, easiest first; the kind decides which generator makes its exercises. */

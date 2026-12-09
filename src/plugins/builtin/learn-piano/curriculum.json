@@ -8,11 +8,42 @@
       "title": "learn-piano.curriculum.skills.readTreble",
       "kind": "read-notes",
       "levels": [
-        { "stage": "beginner", "clef": "treble", "from": "C4", "to": "G4", "accidentals": false },
-        { "stage": "beginner", "clef": "treble", "from": "C4", "to": "C5", "accidentals": false },
-        { "stage": "intermediate", "clef": "treble", "from": "A3", "to": "C6", "accidentals": false },
-        { "stage": "intermediate", "clef": "treble", "from": "A3", "to": "C6", "accidentals": true },
-        { "stage": "advanced", "clef": "treble", "from": "A3", "to": "C6", "accidentals": true, "keys": ["G", "D", "A", "F", "Bb", "Eb"] }
+        {
+          "stage": "beginner",
+          "clef": "treble",
+          "from": "C4",
+          "to": "G4",
+          "accidentals": false
+        },
+        {
+          "stage": "beginner",
+          "clef": "treble",
+          "from": "C4",
+          "to": "C5",
+          "accidentals": false
+        },
+        {
+          "stage": "intermediate",
+          "clef": "treble",
+          "from": "A3",
+          "to": "C6",
+          "accidentals": false
+        },
+        {
+          "stage": "intermediate",
+          "clef": "treble",
+          "from": "A3",
+          "to": "C6",
+          "accidentals": true
+        },
+        {
+          "stage": "advanced",
+          "clef": "treble",
+          "from": "A3",
+          "to": "C6",
+          "accidentals": true,
+          "keys": ["G", "D", "A", "F", "Bb", "Eb"]
+        }
       ]
     },
     {
@@ -20,9 +51,28 @@
       "title": "learn-piano.curriculum.skills.readBass",
       "kind": "read-notes",
       "levels": [
-        { "stage": "intermediate", "clef": "bass", "from": "C3", "to": "G3", "accidentals": false },
-        { "stage": "intermediate", "clef": "bass", "from": "E2", "to": "C4", "accidentals": false },
-        { "stage": "advanced", "clef": "bass", "from": "C2", "to": "E4", "accidentals": true, "keys": ["G", "D", "F", "Bb"] }
+        {
+          "stage": "intermediate",
+          "clef": "bass",
+          "from": "C3",
+          "to": "G3",
+          "accidentals": false
+        },
+        {
+          "stage": "intermediate",
+          "clef": "bass",
+          "from": "E2",
+          "to": "C4",
+          "accidentals": false
+        },
+        {
+          "stage": "advanced",
+          "clef": "bass",
+          "from": "C2",
+          "to": "E4",
+          "accidentals": true,
+          "keys": ["G", "D", "F", "Bb"]
+        }
       ]
     },
     {
@@ -30,9 +80,57 @@
       "title": "learn-piano.curriculum.skills.playNotes",
       "kind": "play-notes",
       "levels": [
-        { "stage": "beginner", "clef": "treble", "from": "C4", "to": "G4", "accidentals": false },
-        { "stage": "intermediate", "clef": "treble", "from": "C4", "to": "C5", "accidentals": true },
-        { "stage": "advanced", "clef": "treble", "from": "C3", "to": "C6", "accidentals": true, "keys": ["G", "D", "F", "Bb"] }
+        {
+          "stage": "beginner",
+          "clef": "treble",
+          "from": "C4",
+          "to": "G4",
+          "accidentals": false
+        },
+        {
+          "stage": "intermediate",
+          "clef": "treble",
+          "from": "C4",
+          "to": "C5",
+          "accidentals": true
+        },
+        {
+          "stage": "advanced",
+          "clef": "treble",
+          "from": "C3",
+          "to": "C6",
+          "accidentals": true,
+          "keys": ["G", "D", "F", "Bb"]
+        }
+      ]
+    },
+    {
+      "id": "play-bass",
+      "title": "learn-piano.curriculum.skills.playBass",
+      "kind": "play-notes",
+      "levels": [
+        {
+          "stage": "beginner",
+          "clef": "bass",
+          "from": "C3",
+          "to": "G3",
+          "accidentals": false
+        },
+        {
+          "stage": "intermediate",
+          "clef": "bass",
+          "from": "C3",
+          "to": "C4",
+          "accidentals": true
+        },
+        {
+          "stage": "advanced",
+          "clef": "bass",
+          "from": "C2",
+          "to": "C4",
+          "accidentals": true,
+          "keys": ["G", "D", "F", "Bb"]
+        }
       ]
     },
     {
@@ -40,9 +138,21 @@
       "title": "learn-piano.curriculum.skills.hearDirection",
       "kind": "hear-direction",
       "levels": [
-        { "stage": "beginner", "smallest": 5, "biggest": 12 },
-        { "stage": "beginner", "smallest": 2, "biggest": 7 },
-        { "stage": "intermediate", "smallest": 1, "biggest": 3 }
+        {
+          "stage": "beginner",
+          "smallest": 5,
+          "biggest": 12
+        },
+        {
+          "stage": "beginner",
+          "smallest": 2,
+          "biggest": 7
+        },
+        {
+          "stage": "intermediate",
+          "smallest": 1,
+          "biggest": 3
+        }
       ]
     },
     {
@@ -50,10 +160,26 @@
       "title": "learn-piano.curriculum.skills.hearChords",
       "kind": "hear-chords",
       "levels": [
-        { "stage": "beginner", "qualities": ["major", "minor"], "inversions": false },
-        { "stage": "intermediate", "qualities": ["major", "minor", "diminished", "augmented"], "inversions": false },
-        { "stage": "advanced", "qualities": ["major7", "minor7", "dominant7", "half-diminished7"], "inversions": false },
-        { "stage": "advanced", "qualities": ["major", "minor", "dominant7"], "inversions": true }
+        {
+          "stage": "beginner",
+          "qualities": ["major", "minor"],
+          "inversions": false
+        },
+        {
+          "stage": "intermediate",
+          "qualities": ["major", "minor", "diminished", "augmented"],
+          "inversions": false
+        },
+        {
+          "stage": "advanced",
+          "qualities": ["major7", "minor7", "dominant7", "half-diminished7"],
+          "inversions": false
+        },
+        {
+          "stage": "advanced",
+          "qualities": ["major", "minor", "dominant7"],
+          "inversions": true
+        }
       ]
     },
     {
@@ -61,9 +187,21 @@
       "title": "learn-piano.curriculum.skills.hearIntervals",
       "kind": "hear-intervals",
       "levels": [
-        { "stage": "intermediate", "intervals": [2, 4, 7, 12], "harmonic": false },
-        { "stage": "intermediate", "intervals": [1, 2, 3, 4, 5, 7, 8, 9, 12], "harmonic": false },
-        { "stage": "advanced", "intervals": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "harmonic": true }
+        {
+          "stage": "intermediate",
+          "intervals": [2, 4, 7, 12],
+          "harmonic": false
+        },
+        {
+          "stage": "intermediate",
+          "intervals": [1, 2, 3, 4, 5, 7, 8, 9, 12],
+          "harmonic": false
+        },
+        {
+          "stage": "advanced",
+          "intervals": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+          "harmonic": true
+        }
       ]
     },
     {
@@ -71,9 +209,24 @@
       "title": "learn-piano.curriculum.skills.rhythm",
       "kind": "rhythm",
       "levels": [
-        { "stage": "beginner", "values": ["half", "quarter"], "syncopation": false, "bars": 1 },
-        { "stage": "intermediate", "values": ["half", "quarter", "eighth"], "syncopation": false, "bars": 2 },
-        { "stage": "advanced", "values": ["quarter", "eighth", "sixteenth", "dotted-eighth"], "syncopation": true, "bars": 2 }
+        {
+          "stage": "beginner",
+          "values": ["half", "quarter"],
+          "syncopation": false,
+          "bars": 1
+        },
+        {
+          "stage": "intermediate",
+          "values": ["half", "quarter", "eighth"],
+          "syncopation": false,
+          "bars": 2
+        },
+        {
+          "stage": "advanced",
+          "values": ["quarter", "eighth", "sixteenth", "dotted-eighth"],
+          "syncopation": true,
+          "bars": 2
+        }
       ]
     },
     {
@@ -81,8 +234,16 @@
       "title": "learn-piano.curriculum.skills.scales",
       "kind": "scales",
       "levels": [
-        { "stage": "intermediate", "scales": ["C major", "G major", "F major"], "octaves": 1 },
-        { "stage": "advanced", "scales": ["D major", "Bb major", "A minor", "E minor", "D minor"], "octaves": 2 }
+        {
+          "stage": "intermediate",
+          "scales": ["C major", "G major", "F major"],
+          "octaves": 1
+        },
+        {
+          "stage": "advanced",
+          "scales": ["D major", "Bb major", "A minor", "E minor", "D minor"],
+          "octaves": 2
+        }
       ]
     },
     {
@@ -90,8 +251,20 @@
       "title": "learn-piano.curriculum.skills.sightReading",
       "kind": "sight-reading",
       "levels": [
-        { "stage": "intermediate", "keys": ["C"], "from": "C4", "to": "C5", "bars": 2 },
-        { "stage": "advanced", "keys": ["G", "F", "D", "Bb"], "from": "A3", "to": "E5", "bars": 4 }
+        {
+          "stage": "intermediate",
+          "keys": ["C"],
+          "from": "C4",
+          "to": "C5",
+          "bars": 2
+        },
+        {
+          "stage": "advanced",
+          "keys": ["G", "F", "D", "Bb"],
+          "from": "A3",
+          "to": "E5",
+          "bars": 4
+        }
       ]
     },
     {
@@ -107,6 +280,156 @@
             ["ii", "V", "I"],
             ["I", "vi", "IV", "V"]
           ]
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "right",
+      "title": "learn-piano.curriculum.paths.right",
+      "icon": "🫱",
+      "steps": [
+        {
+          "skill": "play-notes",
+          "level": 0,
+          "song": {
+            "keys": ["C"],
+            "from": "C4",
+            "to": "G4",
+            "bars": 2
+          }
+        },
+        {
+          "skill": "play-notes",
+          "level": 1,
+          "song": {
+            "keys": ["C"],
+            "from": "C4",
+            "to": "C5",
+            "bars": 4
+          }
+        },
+        {
+          "skill": "scales",
+          "level": 0
+        },
+        {
+          "skill": "play-notes",
+          "level": 2,
+          "song": {
+            "keys": ["G", "F"],
+            "from": "C4",
+            "to": "G5",
+            "bars": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "title": "learn-piano.curriculum.paths.left",
+      "icon": "🫲",
+      "steps": [
+        {
+          "skill": "read-bass",
+          "level": 0
+        },
+        {
+          "skill": "play-bass",
+          "level": 0,
+          "song": {
+            "keys": ["C"],
+            "from": "C3",
+            "to": "G3",
+            "bars": 2
+          }
+        },
+        {
+          "skill": "play-bass",
+          "level": 1,
+          "song": {
+            "keys": ["C"],
+            "from": "C3",
+            "to": "C4",
+            "bars": 4
+          }
+        },
+        {
+          "skill": "play-bass",
+          "level": 2,
+          "song": {
+            "keys": ["G", "F"],
+            "from": "F2",
+            "to": "C4",
+            "bars": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "chords",
+      "title": "learn-piano.curriculum.paths.chords",
+      "icon": "🎶",
+      "steps": [
+        {
+          "skill": "hear-chords",
+          "level": 0
+        },
+        {
+          "skill": "hear-chords",
+          "level": 1
+        },
+        {
+          "skill": "hear-chords",
+          "level": 2
+        },
+        {
+          "skill": "hear-chords",
+          "level": 3
+        },
+        {
+          "skill": "hear-progressions",
+          "level": 0
+        }
+      ]
+    },
+    {
+      "id": "reading",
+      "title": "learn-piano.curriculum.paths.reading",
+      "icon": "📖",
+      "steps": [
+        {
+          "skill": "read-treble",
+          "level": 0
+        },
+        {
+          "skill": "read-treble",
+          "level": 1
+        },
+        {
+          "skill": "read-treble",
+          "level": 2
+        },
+        {
+          "skill": "read-bass",
+          "level": 1
+        },
+        {
+          "skill": "sight-reading",
+          "level": 0
+        },
+        {
+          "skill": "read-treble",
+          "level": 3
+        },
+        {
+          "skill": "read-treble",
+          "level": 4
+        },
+        {
+          "skill": "sight-reading",
+          "level": 1
         }
       ]
     }

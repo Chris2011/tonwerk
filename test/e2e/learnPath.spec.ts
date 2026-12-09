@@ -95,3 +95,31 @@ test('training: a generated unit of eight, a result with the level, and the next
   await page.goto('/learn-path');
   await expect(page.getByTestId('learn-xp')).toHaveText('⭐ 80 points');
 });
+
+test("a skill path: the first level's check, passed, opens the next level", async ({ page }) => {
+  await page.goto('/learn-path');
+  const path = page.getByTestId('learn-path-learn-piano.curriculum.right');
+  await expect(path).toContainText('Piano: right hand');
+  await expect(path.getByTestId('learn-unit-play-notes-2')).toBeDisabled();
+  await path.getByTestId('learn-unit-play-notes-1').click();
+  await page.getByTestId('step-check').click();
+
+  // C4 to G4, read from the staff: its lines and spaces are counted from the bottom line (E4)
+  const KEYS: Record<string, number> = { '-2': 60, '-1': 62, '0': 64, '1': 65, '2': 67 };
+  for (let i = 1; i <= 10; i++) {
+    await expect(page.getByTestId('learn-progress')).toHaveText(`Exercise ${i} of 10`);
+    const position = await page.getByTestId('staff-note').getAttribute('data-position');
+    const key = page.locator(`[data-midi="${KEYS[position!]}"]`).first();
+    await key.dispatchEvent('pointerdown');
+    await key.dispatchEvent('pointerup');
+    await page.getByTestId('exercise-next').click();
+  }
+  await expect(page.getByTestId('step-verdict')).toHaveText('Level passed!');
+  await page.getByTestId('step-next').click();
+  await expect(page).toHaveURL(/\/play-notes-2$/);
+  await expect(page.getByTestId('step-check')).toBeVisible();
+
+  // kept; the level after it is still locked
+  await page.goto('/learn-path/skills/learn-piano.curriculum.right/scales-1');
+  await expect(page.getByTestId('step-locked')).toBeVisible();
+});

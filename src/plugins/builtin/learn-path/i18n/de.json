@@ -119,6 +119,10 @@
       "sightReading": {
         "title": "Vom Blatt spielen",
         "text": "Musik spielen, die du zum ersten Mal siehst, direkt aus den Noten. Es wird leichter, je öfter du es machst – das Training schreibt dafür jedes Mal neue Melodien."
+      },
+      "skillPath": {
+        "title": "Fähigkeiten-Pfad",
+        "text": "Eine Reihe von Stufen für eine Fähigkeit auf deinem Instrument – Melodie, Akkorde, Rhythmus … Die Pfade laufen nebeneinander. Jede Stufe hat Übungen und am Ende einen Test: Bestehst du ihn, öffnet sich die nächste."
       }
     },
     "generated": {
@@ -178,6 +182,18 @@
         "question": "Wie spiele ich die Noten in einer Lektion?",
         "answer": "Auf der Bildschirmtastatur, mit einem MIDI-Keyboard oder auf deinem Instrument ins Mikrofon."
       }
+    },
+    "skills": {
+      "level": "Stufe {level}",
+      "intro": "Üb so oft du magst. Bereit? Der Test hat {count} Übungen: 90 % richtig im ersten Versuch öffnen die nächste Stufe.",
+      "practise": "Üben",
+      "check": "Test machen",
+      "practised": "Gut geübt!",
+      "passed": "Stufe geschafft!",
+      "notYet": "Noch nicht ganz – üb ein wenig und versuch es noch einmal.",
+      "next": "Nächste Stufe",
+      "locked": "Schaff zuerst die Stufe davor.",
+      "song": "Ein kleines Lied"
     }
   }
 }

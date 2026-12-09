@@ -27,7 +27,14 @@
         "rhythm": "Rhythmus",
         "scales": "Tonleitern",
         "sightReading": "Vom Blatt spielen",
-        "hearProgressions": "Akkordfolgen hören"
+        "hearProgressions": "Akkordfolgen hören",
+        "playBass": "Noten spielen – linke Hand"
+      },
+      "paths": {
+        "right": "Klavier: rechte Hand",
+        "left": "Klavier: linke Hand",
+        "chords": "Klavier: Akkorde hören",
+        "reading": "Klavier: Notenlesen"
       }
     }
   }

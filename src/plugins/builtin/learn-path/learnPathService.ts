@@ -2,6 +2,7 @@ import { shallowReactive } from 'vue';
 import type { Disposable, ProvideOptions } from '@/plugin-api';
 import type { Curriculum } from './curriculum';
 import type { Learner } from './learner';
+import { skillPathsOf } from './skillPaths';
 import type { ExerciseType, LearnPath } from './types';
 
 /** How far the player is, for overviews (the `progress` plugin). Read it inside `computed`: it is reactive. */
@@ -11,6 +12,7 @@ export interface LearnStats {
   streak: number;
   /** Seconds practised per local day ("2026-11-26"). */
   seconds: Readonly<Record<string, number>>;
+  /** The written paths, then the skill paths. */
   paths: { id: string; title: string; subtitle?: string; icon: string; done: number; units: number }[];
 }
 
@@ -63,7 +65,7 @@ export function createLearnPathService(learner: Pick<Learner, 'xp' | 'streak' | 
       xp: learner.xp.value,
       streak: learner.streak.value,
       seconds: learner.seconds.value,
-      paths: registry.paths.map(({ id, title, subtitle, icon, units }) => ({
+      paths: [...registry.paths, ...registry.curricula.flatMap(skillPathsOf)].map(({ id, title, subtitle, icon, units }) => ({
         id,
         title,
         subtitle,

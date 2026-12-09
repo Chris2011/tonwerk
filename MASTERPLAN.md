@@ -1058,7 +1058,7 @@ songs only; detection fixtures self-made.
 - [x] Band mode: several players at once (e.g. guitar by microphone, piano and drums by MIDI), a lane and points each
 - [x] `learn-path` on the engine: the song at the end of a unit plays in the play-along view (backing, wait mode)
 - [x] `learn-path`: units for drums and voice
-- [ ] `learn-path`: skill paths (guitar melody / chords / rhythm / technique / theory, piano right hand / left hand /
+- [x] `learn-path`: skill paths (guitar melody / chords / rhythm / technique / theory, piano right hand / left hand /
   chords / reading) with a check at the end of each level
 - [ ] Guitar chord path (`lessons` as content of `learn-path`): holding the guitar → first strings → Em → Am → C → G
   → D → changes → strumming → first song; each lesson a short text, an animated chord shape and an exercise with
@@ -1144,6 +1144,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-09 – **`learn-path` skill paths** (P5): a path is data – `paths` in the curriculum, steps of `{ skill, level,
+  song? }` over the levels the training has – so exercises are generated, not written (`skillPaths.ts`). Guitar:
+  melody, chords by ear, rhythm, technique, theory; piano: right hand, left hand (new skill `play-bass`), chords by
+  ear, reading. `SkillStepView`: practice (8 exercises, a generated song where the step has one) or the check (10
+  exercises, 3 for melodies; 90 % = `LEVEL_UP`, so it may be taken at once); passing marks the step done and opens the
+  next. Listed with the written paths and in `progress`. Scoring fixed: a song counted only its first note, now the
+  share of its notes – for the endless training too. Guitar chords to hold come with the chord path (next task).
+  E2E: a check passed on the screen keys opens the next level (CI).
 - 2026-12-09 – **`learn-path` units for drums and voice** (P5): two content plugins like the piano's – `learn-drums`
   (Taktwerk: five rhythm exercises with a task each – beats, eighths, kick on 1 and 3, snare on 2 and 4, a push – and
   a rock beat as the unit's `groove`, played along on drum lanes through `grooveProject`) and `learn-voice`

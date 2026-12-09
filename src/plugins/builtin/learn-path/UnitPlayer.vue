@@ -10,7 +10,7 @@ import type { AnswerEvent, LearnUnit } from './types';
 /**
  * Plays the exercises of a unit one after the other ("Exercise 2 of 5"), each shown by the component of its type;
  * answers feed the repetition of weak items, practice time counts while it is on screen. At the end it reports the
- * share of exercises whose first try was right – a generated training unit moves its level by it.
+ * share that was right at the first try (of a song, the share of its notes) – a generated training unit moves its level by it.
  */
 const { unit, learner } = defineProps<{ unit: LearnUnit; learner: Learner }>();
 const emit = defineEmits<{ finished: [score: number] }>();
@@ -18,16 +18,17 @@ const { t } = useI18n();
 
 const index = shallowRef(0);
 const finished = shallowRef(false);
-/** Whether the first try at each exercise was right. */
-const firsts = new Map<number, boolean>();
+/** How each exercise went: its first try – of a song, the first try at every note. */
+const tries = new Map<number, { right: number; total: number }>();
 const exercises = computed(() => unit.exercises);
 const exercise = computed(() => exercises.value[index.value]);
 const component = computed(() => registry.types.find((type) => type.id === exercise.value?.type)?.component);
 
 function onAnswer({ item, correct }: AnswerEvent): void {
   learner.answer(item, correct);
-  if (!firsts.has(index.value)) {
-    firsts.set(index.value, correct);
+  const was = tries.get(index.value);
+  if (!was || exercise.value?.type === 'song') {
+    tries.set(index.value, { right: (was?.right ?? 0) + (correct ? 1 : 0), total: (was?.total ?? 0) + 1 });
   }
 }
 
@@ -46,7 +47,7 @@ function onDone(): void {
     return;
   }
   finished.value = true;
-  emit('finished', [...firsts.values()].filter(Boolean).length / exercises.value.length);
+  emit('finished', [...tries.values()].reduce((sum, { right, total }) => sum + right / total, 0) / exercises.value.length);
 }
 </script>
 

@@ -119,6 +119,10 @@
       "sightReading": {
         "title": "Sight-reading",
         "text": "Playing music you see for the first time, straight from the notes. It gets easier the more you do it – the training writes new melodies for it every time."
+      },
+      "skillPath": {
+        "title": "Skill path",
+        "text": "A row of levels for one skill of your instrument – melody, chords, rhythm … The paths run side by side. Each level has exercises to practise and a check at the end: pass it and the next one opens."
       }
     },
     "generated": {
@@ -178,6 +182,18 @@
         "question": "How do I play the notes in a lesson?",
         "answer": "On the screen keyboard, on a MIDI keyboard, or on your instrument into the microphone."
       }
+    },
+    "skills": {
+      "level": "Level {level}",
+      "intro": "Practise as often as you like. Ready? The check has {count} exercises: 90 % right at the first try opens the next level.",
+      "practise": "Practise",
+      "check": "Take the check",
+      "practised": "Well practised!",
+      "passed": "Level passed!",
+      "notYet": "Not there yet – practise a little and try again.",
+      "next": "Next level",
+      "locked": "Pass the level before this one first.",
+      "song": "A little song"
     }
   }
 }
