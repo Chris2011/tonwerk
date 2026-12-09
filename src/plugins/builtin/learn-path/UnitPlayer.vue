@@ -62,6 +62,7 @@ function onDone(): void {
       :label="t('learn-path.progress', { exercise: index + 1, exercises: exercises.length })"
       class="mb-4"
     />
+    <p v-if="exercise?.part" class="mb-2 font-display text-lg font-semibold" data-testid="learn-part">{{ t(exercise.part as string) }}</p>
     <TwCard>
       <!-- Room for the exercise, so the page does not move from one to the next. -->
       <div class="flex min-h-164 flex-col">

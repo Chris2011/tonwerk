@@ -58,7 +58,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | 1.3.0 | 1.3.0 |
 | [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | 1.0.3 |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
-| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | 1.0.3 |
+| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
 | [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 |
 | [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
@@ -74,6 +74,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   first rock beat to play along on drum lanes – and one for the voice: sing the notes you hear in your own octave,
   higher or lower, then a first song, to sing along in play-along too.
   _(Drum lessons 1.0.0, Singing lessons 1.0.0, Learn an instrument 1.2.0)_
+- **Daily workout**: a few short exercises put together for you every day – a warm-up, something new, your weak spots
+  and a little song – from My progress or the lessons page. _(Learn an instrument 1.2.0, My progress 1.1.0)_
 - **First chords on the guitar**: a path of ten units from holding the guitar to Amazing Grace – Em, Am, C, G and D,
   changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_

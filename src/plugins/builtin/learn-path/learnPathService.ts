@@ -12,6 +12,8 @@ export interface LearnStats {
   streak: number;
   /** Seconds practised per local day ("2026-11-26"). */
   seconds: Readonly<Record<string, number>>;
+  /** The daily workout (at `/learn-path/workout`): whether there is one, and whether it was done today. */
+  workout: { available: boolean; done: boolean };
   /** The written paths, then the skill paths. */
   paths: { id: string; title: string; subtitle?: string; icon: string; done: number; units: number }[];
 }
@@ -56,7 +58,7 @@ function add<T>(list: T[], item: T): Disposable {
 }
 
 /** The service, reading the player's progress from `learner`. */
-export function createLearnPathService(learner: Pick<Learner, 'xp' | 'streak' | 'seconds' | 'isDone'>): LearnPathService {
+export function createLearnPathService(learner: Pick<Learner, 'xp' | 'streak' | 'seconds' | 'isDone' | 'workoutDone'>): LearnPathService {
   return {
     registerPath: (path) => add(registry.paths, path),
     registerExerciseType: (type) => add(registry.types, type),
@@ -65,6 +67,7 @@ export function createLearnPathService(learner: Pick<Learner, 'xp' | 'streak' | 
       xp: learner.xp.value,
       streak: learner.streak.value,
       seconds: learner.seconds.value,
+      workout: { available: registry.curricula.some((c) => skillPathsOf(c).length), done: learner.workoutDone.value },
       paths: [...registry.paths, ...registry.curricula.flatMap(skillPathsOf)].map(({ id, title, subtitle, icon, units }) => ({
         id,
         title,

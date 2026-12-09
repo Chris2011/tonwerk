@@ -3,7 +3,7 @@ import { useIntervalFn } from '@vueuse/core';
 import { computed, shallowRef, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
-import { TwCard, TwPageHeader, TwProgress, TwSegmentedControl } from '@/shared/ui';
+import { TwButton, TwCard, TwPageHeader, TwProgress, TwSegmentedControl } from '@/shared/ui';
 import { GOALS, lastDays, type Goal } from './week';
 import WeekChart from './WeekChart.vue';
 
@@ -56,6 +56,20 @@ const TODAY = {
             test-id-prefix="progress-goal"
             data-tour="progress-goal"
           />
+        </div>
+      </TwCard>
+
+      <TwCard v-if="stats.workout.available" data-testid="progress-workout">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-semibold">{{ t('progress.workout.title') }}</h2>
+            <p :class="stats.workout.done ? 'text-success' : 'opacity-70'">
+              {{ t(stats.workout.done ? 'progress.workout.done' : 'progress.workout.text') }}
+            </p>
+          </div>
+          <TwButton :variant="stats.workout.done ? 'ghost' : 'primary'" to="/learn-path/workout" data-testid="progress-workout-start">
+            {{ t(stats.workout.done ? 'progress.workout.again' : 'progress.workout.start') }}
+          </TwButton>
         </div>
       </TwCard>
 

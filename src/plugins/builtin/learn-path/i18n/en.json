@@ -124,6 +124,10 @@
       "skillPath": {
         "title": "Skill path",
         "text": "A row of levels for one skill of your instrument – melody, chords, rhythm … The paths run side by side. Each level has exercises to practise and a check at the end: pass it and the next one opens."
+      },
+      "workout": {
+        "title": "Daily workout",
+        "text": "A few short exercises put together for you every day: a warm-up, something new from your skill paths, what went wrong before, and a little song."
       }
     },
     "generated": {
@@ -203,6 +207,26 @@
       "listening": "Listening – strum the chord.",
       "heard": "I hear {chord}.",
       "skip": "Skip"
+    },
+    "workout": {
+      "title": "Daily workout",
+      "subtitle": "A few short exercises, new every day.",
+      "instrument": "What to practise",
+      "start": "Start",
+      "done": "Workout done!",
+      "doneToday": "Done today",
+      "parts": {
+        "warmUp": "Warm-up",
+        "new": "Something new",
+        "weak": "Weak spots",
+        "song": "A song to finish"
+      },
+      "about": {
+        "warmUp": "Warm-up: something you know already",
+        "new": "Something new: the next level of one of your paths",
+        "weak": "Weak spots: notes that went wrong before",
+        "song": "A little song to finish"
+      }
     }
   }
 }

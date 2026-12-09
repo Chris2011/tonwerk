@@ -15,7 +15,7 @@ export const progressPlugin: Plugin = {
     name: 'progress.name',
     description: 'progress.description',
     icon,
-    version: '1.0.3',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['learn-path'],

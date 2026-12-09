@@ -123,3 +123,18 @@ test("a skill path: the first level's check, passed, opens the next level", asyn
   await page.goto('/learn-path/skills/learn-piano.curriculum.right/scales-1');
   await expect(page.getByTestId('step-locked')).toBeVisible();
 });
+
+test('the daily workout starts from my progress, for the instrument chosen', async ({ page }) => {
+  await page.goto('/progress');
+  await page.getByTestId('progress-workout-start').click();
+  await expect(page).toHaveURL(/\/learn-path\/workout$/);
+  await page.getByTestId('workout-instrument').selectOption({ label: 'Guitar training' });
+  await page.getByTestId('workout-start').click();
+  await expect(page.getByTestId('learn-part')).toHaveText('Warm-up');
+  await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 1 of 8');
+  await expect(page.getByTestId('play-mic')).toBeVisible();
+
+  // the choice is kept
+  await page.reload();
+  await expect(page.getByTestId('workout-instrument').locator('option:checked')).toHaveText('Guitar training');
+});

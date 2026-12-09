@@ -42,6 +42,13 @@
           "text": "Wähle, wie viele Minuten du am Tag üben willst. Der Balken darüber füllt sich beim Üben."
         }
       }
+    },
+    "workout": {
+      "title": "Training heute",
+      "text": "Ein paar kurze Übungen, für dich zusammengestellt.",
+      "done": "✓ Für heute geschafft – super!",
+      "start": "Los",
+      "again": "Noch einmal"
     }
   },
   "errors": {

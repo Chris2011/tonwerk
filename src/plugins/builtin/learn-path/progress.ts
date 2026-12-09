@@ -12,9 +12,19 @@ export interface Progress {
   seconds: Record<string, number>;
   /** The training of each skill, as `<curriculum>/<skill>`: the level reached and the units played. */
   training: Record<string, { level: number; units: number }>;
+  /** The day of the last daily workout done. */
+  workout: string | null;
 }
 
-export const NO_PROGRESS: Progress = { xp: 0, streak: { days: 0, last: null }, done: [], items: {}, seconds: {}, training: {} };
+export const NO_PROGRESS: Progress = {
+  xp: 0,
+  streak: { days: 0, last: null },
+  done: [],
+  items: {},
+  seconds: {},
+  training: {},
+  workout: null,
+};
 
 /** A share of first tries right from which a level goes up, and below which it goes back. */
 export const LEVEL_UP = 0.9;

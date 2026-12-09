@@ -1063,8 +1063,9 @@ songs only; detection fixtures self-made.
 - [x] Guitar chord path (`lessons` as content of `learn-path`): holding the guitar → first strings → Em → Am → C → G
   → D → changes → strumming → first song; each lesson a short text, an animated chord shape and an exercise with
   detection
-- [ ] `progress`: daily workout (warm-up, new exercise, weak spots, one song), weekly challenge with a score to beat
-  (local), overview per instrument and path (level, accuracy over time, minutes, strongest and weakest skills)
+- [x] `progress`: daily workout (warm-up, new exercise, weak spots, one song)
+- [ ] `progress`: weekly challenge with a score to beat (local)
+- [ ] `progress`: overview per instrument and path (level, accuracy over time, minutes, strongest and weakest skills)
 - [ ] Acceptance (8, 7.5c): a beginner completes level 1 of the chord path with feedback (simulated input); "practise
   these bars" loops exactly the worst bars; the same song in levels 1, 3 and 5; the same song played with guitar
   (fixture audio), MIDI keyboard, e-drums (MIDI) and voice (Playwright)
@@ -1144,6 +1145,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-09 – **Daily workout** (P5; the `progress` task split in three): built in `learn-path` (`workout.ts`,
+  `/learn-path/workout`), where generators, skill paths and weak items are; `progress` shows it through
+  `learnPath.stats().workout`. Two warm-up exercises of a level passed (else the first), three to five of the next
+  level of today's skill path – the paths take turns by day –, up to two weak notes the instrument has exercises for,
+  a song of a level within reach. Seeded by the day: the same all day, but for the weak notes. An exercise may carry
+  a `part`, shown above it. Guitar and piano only: drums and voice have no curriculum yet.
 - 2026-12-09 – **Guitar chord path** (P5): content of `learn-path` (`learn-guitar/chordPath.ts`), ten units: holding, the
   strings, Em, Am, C, G, D, changes, strumming, Amazing Grace (traditional). New exercise types: `lesson` and
   `play-chords` (wait mode on the chord recognition; "Skip", so a buzzing chord does not block the path); `rhythm` may

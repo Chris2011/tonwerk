@@ -54,6 +54,7 @@ const fakeLearner = (done: string[] = []) => ({
   xp: computed(() => 30),
   streak: computed(() => 2),
   seconds: computed(() => ({ '2026-11-26': 120 })),
+  workoutDone: computed(() => true),
   isDone: (path: string, unit: string) => done.includes(`${path}/${unit}`),
 });
 
@@ -95,6 +96,7 @@ describe('learn stats', () => {
       xp: 30,
       streak: 2,
       seconds: { '2026-11-26': 120 },
+      workout: { available: false, done: true },
       paths: [{ id: 'p', title: 't', subtitle: undefined, icon: '🎹', units: 2, done: 1 }],
     });
     path.dispose();

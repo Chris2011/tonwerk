@@ -124,6 +124,10 @@
       "skillPath": {
         "title": "Fähigkeiten-Pfad",
         "text": "Eine Reihe von Stufen für eine Fähigkeit auf deinem Instrument – Melodie, Akkorde, Rhythmus … Die Pfade laufen nebeneinander. Jede Stufe hat Übungen und am Ende einen Test: Bestehst du ihn, öffnet sich die nächste."
+      },
+      "workout": {
+        "title": "Tägliches Training",
+        "text": "Ein paar kurze Übungen, jeden Tag für dich zusammengestellt: Aufwärmen, etwas Neues aus deinen Fähigkeiten-Pfaden, was zuletzt danebenging, und ein kleines Lied."
       }
     },
     "generated": {
@@ -203,6 +207,26 @@
       "listening": "Ich höre zu – schlag den Akkord an.",
       "heard": "Ich höre {chord}.",
       "skip": "Überspringen"
+    },
+    "workout": {
+      "title": "Tägliches Training",
+      "subtitle": "Ein paar kurze Übungen, jeden Tag neu.",
+      "instrument": "Was du übst",
+      "start": "Los",
+      "done": "Training geschafft!",
+      "doneToday": "Heute geschafft",
+      "parts": {
+        "warmUp": "Aufwärmen",
+        "new": "Etwas Neues",
+        "weak": "Schwachstellen",
+        "song": "Ein Lied zum Schluss"
+      },
+      "about": {
+        "warmUp": "Aufwärmen: etwas, das du schon kannst",
+        "new": "Etwas Neues: die nächste Stufe auf einem deiner Pfade",
+        "weak": "Schwachstellen: Töne, die zuletzt danebengingen",
+        "song": "Ein kleines Lied zum Schluss"
+      }
     }
   }
 }

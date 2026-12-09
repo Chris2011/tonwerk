@@ -42,6 +42,13 @@
           "text": "Choose how many minutes you want to practise a day. The bar above fills up as you practise."
         }
       }
+    },
+    "workout": {
+      "title": "Today’s workout",
+      "text": "A few short exercises, put together for you.",
+      "done": "✓ Done for today – well done!",
+      "start": "Start",
+      "again": "Again"
     }
   },
   "errors": {
