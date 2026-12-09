@@ -15,6 +15,8 @@ export interface Curriculum {
   instrument: string;
   title: string;
   skills: Skill[];
+  /** What the song of the weekly challenge is made of; without it, there is none for this instrument. */
+  challenge?: Omit<SightReadingLevel, 'bars'>;
   /** Paths through the skills (melody, chords, rhythm …), side by side. */
   paths?: CurriculumPath[];
 }

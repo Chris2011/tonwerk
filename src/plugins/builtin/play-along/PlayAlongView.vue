@@ -234,6 +234,17 @@ const options = (adapter: PlayAdapter): MatchOptions => ({
 });
 const scores = () => runs.value.map((run, i) => ({ name: pass?.parts[i]?.name ?? '', summary: run.finish() }));
 
+/** A song handed over hears how it went. */
+function tellResult(): void {
+  const first = summaries.value[0];
+  if (!first) {
+    return;
+  }
+  const { level, speed, wait } = practice.value;
+  const fair = level === ORIGINAL && speed === 1 && !wait && players.value[0]?.trackId === project.value?.tracks[0]?.id;
+  handed?.onResult?.({ points: first.summary.points, accuracy: first.summary.accuracy, fair });
+}
+
 const frames = useRafFn(
   () => {
     const page = performance.now();
@@ -253,6 +264,7 @@ const frames = useRafFn(
       if (over) {
         summaries.value = scores();
         stop();
+        tellResult();
       }
       return;
     }

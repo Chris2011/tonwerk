@@ -49,6 +49,11 @@
       "done": "✓ Done for today – well done!",
       "start": "Start",
       "again": "Again"
+    },
+    "challenge": {
+      "title": "This week’s challenge",
+      "text": "A song with a score to beat.",
+      "open": "Have a look"
     }
   },
   "errors": {

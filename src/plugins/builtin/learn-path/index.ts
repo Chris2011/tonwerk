@@ -42,6 +42,7 @@ export const learnPathPlugin: Plugin = {
       'path',
       'skillPath',
       'workout',
+      'challenge',
       'waitMode',
       'streak',
       'xp',
@@ -67,6 +68,7 @@ export const learnPathPlugin: Plugin = {
     types.registerExerciseType({ id: 'song', component: withContext(SongExercise, ctx) });
     ctx.ui.registerRoute({ path: '/learn-path', component: () => import('./LearnPathView.vue'), props: { learner } });
     ctx.ui.registerRoute({ path: '/learn-path/workout', component: () => import('./WorkoutView.vue'), props: { learner, ctx } });
+    ctx.ui.registerRoute({ path: '/learn-path/challenge', component: () => import('./ChallengeView.vue'), props: { learner, ctx } });
     ctx.ui.registerRoute({ path: '/learn-path/:path/:unit', component: () => import('./UnitView.vue'), props: { learner, ctx } });
     ctx.ui.registerRoute({
       path: '/learn-path/skills/:path/:step',

@@ -30,6 +30,7 @@ const paths = computed(() => [
   ...registry.curricula.flatMap(skillPathsOf).map((path) => ({ ...path, to: `/learn-path/skills/${path.id}` })),
 ]);
 const workout = computed(() => registry.curricula.some((c) => skillPathsOf(c).length));
+const challenge = computed(() => registry.curricula.some((c) => c.challenge));
 const stateOf = (path: (typeof paths.value)[number], index: number) => {
   if (learner.isDone(path.id, path.units[index]!.id)) {
     return STATES.done;
@@ -60,6 +61,17 @@ const stateOf = (path: (typeof paths.value)[number], index: number) => {
           <TwButton :variant="learner.workoutDone.value ? 'ghost' : 'primary'" to="/learn-path/workout" data-testid="learn-workout-open">
             {{ t(learner.workoutDone.value ? 'learn-path.unit.again' : 'learn-path.workout.start') }}
           </TwButton>
+        </div>
+      </TwCard>
+
+      <TwCard v-if="challenge" as="section" data-testid="learn-challenge">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-3xl" aria-hidden="true">🏆</span>
+          <span class="min-w-0 flex-1">
+            <span class="block font-display text-xl font-semibold">{{ t('learn-path.challenge.title') }}</span>
+            <span class="block text-sm opacity-70">{{ t('learn-path.challenge.subtitle') }}</span>
+          </span>
+          <TwButton to="/learn-path/challenge" data-testid="learn-challenge-open">{{ t('learn-path.challenge.open') }}</TwButton>
         </div>
       </TwCard>
 

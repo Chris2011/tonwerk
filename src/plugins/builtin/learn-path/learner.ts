@@ -1,4 +1,5 @@
 import { computed } from 'vue';
+import { challengeKey, scoreToBeat } from './challenge';
 import { persisted, type PluginContext } from '@/plugin-api';
 import {
   credit,
@@ -43,7 +44,18 @@ export function createLearner(ctx: PluginContext, today: () => string = () => da
     /** The daily workout: done today? Finishing it gives points and the streak like any unit. */
     workoutDone: computed(() => progress.value.workout === today()),
     finishWorkout: (exercises: number) => (progress.value = { ...credit(progress.value, exercises, today()), workout: today() }),
-    /** The curriculum it trains, as last chosen. */
+    /** The weekly challenge: the score to beat, the best this week (0: none yet), and a run played. */
+    challengeGoal: (week: string, curriculum: string) => scoreToBeat(progress.value.challenges, week, curriculum),
+    challengeBest: (week: string, curriculum: string) => progress.value.challenges[challengeKey(week, curriculum)] ?? 0,
+    finishChallenge(week: string, curriculum: string, points: number) {
+      const key = challengeKey(week, curriculum);
+      const { challenges } = progress.value;
+      progress.value = {
+        ...credit(progress.value, 1, today()),
+        challenges: { ...challenges, [key]: Math.max(challenges[key] ?? 0, points) },
+      };
+    },
+    /** The curriculum the workout and the challenge are for, as last chosen. */
     workoutCurriculum,
     /** Where the training of a skill stands (`<curriculum>/<skill>`): its level and the units played. */
     training: (skill: string) => progress.value.training[skill] ?? { level: 0, units: 0 },

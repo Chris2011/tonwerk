@@ -128,6 +128,10 @@
       "workout": {
         "title": "Tägliches Training",
         "text": "Ein paar kurze Übungen, jeden Tag für dich zusammengestellt: Aufwärmen, etwas Neues aus deinen Fähigkeiten-Pfaden, was zuletzt danebenging, und ein kleines Lied."
+      },
+      "challenge": {
+        "title": "Wochenaufgabe",
+        "text": "Jeden Montag ein neues Lied zum Mitspielen. Deine Punkte bleiben auf diesem Gerät: Das Beste der letzten Woche, in der du gespielt hast, gilt es zu schlagen."
       }
     },
     "generated": {
@@ -227,6 +231,20 @@
         "weak": "Schwachstellen: Töne, die zuletzt danebengingen",
         "song": "Ein kleines Lied zum Schluss"
       }
+    },
+    "challenge": {
+      "title": "Wochenaufgabe",
+      "subtitle": "Jede Woche ein neues Lied – und eine Punktzahl, die es zu schlagen gilt.",
+      "song": "Lied der Woche",
+      "goal": "Zu schlagen",
+      "best": "Dein Bestes diese Woche",
+      "beaten": "Geschlagen! Dein Bestes ist nächste Woche die Punktzahl, die es zu schlagen gilt.",
+      "beatenNow": "🏆 Punktzahl geschlagen!",
+      "unfair": "Dieser Durchgang zählt nicht: Spiel die Melodie wie geschrieben, in vollem Tempo, ohne „Auf jede Note warten“.",
+      "rules": "Es zählt: die Melodie wie geschrieben, in vollem Tempo, ohne „Auf jede Note warten“. Üben kannst du vorher, wie du magst.",
+      "play": "Das Lied spielen",
+      "open": "Ansehen",
+      "missing": "Die Wochenaufgabe braucht „Mitspielen“ und die Lektionen eines Instruments: Schalte sie unter Plugins ein."
     }
   }
 }

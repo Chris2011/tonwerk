@@ -128,6 +128,10 @@
       "workout": {
         "title": "Daily workout",
         "text": "A few short exercises put together for you every day: a warm-up, something new from your skill paths, what went wrong before, and a little song."
+      },
+      "challenge": {
+        "title": "Weekly challenge",
+        "text": "A song made new every Monday, to play along with. Your points are kept on this device: the best of the last week you played is the score to beat."
       }
     },
     "generated": {
@@ -227,6 +231,20 @@
         "weak": "Weak spots: notes that went wrong before",
         "song": "A little song to finish"
       }
+    },
+    "challenge": {
+      "title": "Weekly challenge",
+      "subtitle": "A new song every week – and a score to beat.",
+      "song": "Song of the week",
+      "goal": "Score to beat",
+      "best": "Your best this week",
+      "beaten": "Beaten! Your best is the score to beat next week.",
+      "beatenNow": "🏆 Score beaten!",
+      "unfair": "That run does not count: play the melody as written, at full tempo, without “Wait for each note”.",
+      "rules": "What counts: the melody as written, at full tempo, without “Wait for each note”. Practise it any way you like first.",
+      "play": "Play the song",
+      "open": "Have a look",
+      "missing": "The challenge needs play-along and the lessons of an instrument: switch them on under Plugins."
     }
   }
 }

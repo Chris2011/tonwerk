@@ -16,6 +16,9 @@ version, fixes and translations the patch version.
   next level. My progress lists them too. The glossary explains “Skill path”.
 - The daily workout, for guitar or piano: a warm-up, something new from today's skill path – another one each day –,
   the notes that went wrong before, and a little song. The glossary explains it.
+- The weekly challenge, for guitar or piano: a song made new every Monday, to play along with, and a score to beat –
+  the best of the last week played, 1500 at first. Only the melody as written counts, at full tempo and without
+  waiting for each note. The glossary explains it.
 - Exercises for lessons (`lesson`: a short text) and guitar chords (`play-chords`: one after the other, each with its
   diagram; the microphone waits for the right one, and a chord may be skipped). A song of chords plays along too.
 - Rhythm exercises may listen to the real instrument (`microphone`): every strum or hit is a tap.

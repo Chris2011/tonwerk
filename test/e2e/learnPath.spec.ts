@@ -138,3 +138,27 @@ test('the daily workout starts from my progress, for the instrument chosen', asy
   await page.reload();
   await expect(page.getByTestId('workout-instrument').locator('option:checked')).toHaveText('Guitar training');
 });
+
+test('the weekly challenge: a score to beat, the song of the week in play-along, its result kept', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/progress');
+  await page.getByTestId('progress-challenge-open').click();
+  await expect(page.getByTestId('challenge-goal')).toHaveText('1,500');
+  await expect(page.getByTestId('challenge-best')).toHaveText('–');
+  await page.getByTestId('challenge-play').click();
+  await page.getByTestId('play-along-input').selectOption('play-keys.screen');
+  await expect(page.getByRole('switch', { name: 'Wait for each note' })).not.toBeChecked();
+  await page.getByTestId('play-along-start').click();
+  // every note of the range now and then: some are hit
+  const result = page.getByTestId('play-along-result');
+  const keys = page.locator('[data-midi]');
+  for (let i = 0; !(await result.isVisible()); i++) {
+    const key = keys.nth(i % Math.max(1, await keys.count()));
+    await key.dispatchEvent('pointerdown', undefined, { timeout: 1000 }).catch(() => {});
+    await key.dispatchEvent('pointerup', undefined, { timeout: 1000 }).catch(() => {});
+  }
+  const points = await result.getByTestId('result-points').textContent();
+  await page.getByTestId('play-along-back').click();
+  const shown = Number(points) ? Number(points).toLocaleString('en') : '–';
+  await expect(page.getByTestId('challenge-best')).toHaveText(shown);
+});

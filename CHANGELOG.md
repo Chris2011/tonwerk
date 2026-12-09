@@ -38,7 +38,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Chord trainer](plugins/chord-trainer/CHANGELOG.md) (`chord-trainer`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Setlists](plugins/setlists/CHANGELOG.md) (`setlists`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
+| [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | – | **1.0.0** | 1.0.0 | **1.1.0** |
 | [Keys for play-along](src/plugins/builtin/play-keys/CHANGELOG.md) (`play-keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Guitar and bass for play-along](src/plugins/builtin/play-guitar/CHANGELOG.md) (`play-guitar`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Drums for play-along](src/plugins/builtin/play-drums/CHANGELOG.md) (`play-drums`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
@@ -76,6 +76,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Drum lessons 1.0.0, Singing lessons 1.0.0, Learn an instrument 1.2.0)_
 - **Daily workout**: a few short exercises put together for you every day – a warm-up, something new, your weak spots
   and a little song – from My progress or the lessons page. _(Learn an instrument 1.2.0, My progress 1.1.0)_
+- **Weekly challenge**: every Monday a new song to play along with, and a score to beat – your own, kept on this
+  device. _(Learn an instrument 1.2.0, Play along 1.1.0, My progress 1.1.0)_
 - **First chords on the guitar**: a path of ten units from holding the guitar to Amazing Grace – Em, Am, C, G and D,
   changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_

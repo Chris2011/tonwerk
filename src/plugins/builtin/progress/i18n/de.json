@@ -49,6 +49,11 @@
       "done": "✓ Für heute geschafft – super!",
       "start": "Los",
       "again": "Noch einmal"
+    },
+    "challenge": {
+      "title": "Aufgabe der Woche",
+      "text": "Ein Lied mit einer Punktzahl, die es zu schlagen gilt.",
+      "open": "Ansehen"
     }
   },
   "errors": {

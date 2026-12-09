@@ -8,6 +8,7 @@ version, fixes and translations the patch version.
 ### Added
 
 - Today's workout: whether it is done, and a button to start it. The skill paths are listed with the other paths.
+- A button to this week's challenge.
 
 ## [1.0.3] – 2026-12-08 · Tonwerk 0.4.0
 

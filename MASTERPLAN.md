@@ -1064,7 +1064,7 @@ songs only; detection fixtures self-made.
   → D → changes → strumming → first song; each lesson a short text, an animated chord shape and an exercise with
   detection
 - [x] `progress`: daily workout (warm-up, new exercise, weak spots, one song)
-- [ ] `progress`: weekly challenge with a score to beat (local)
+- [x] `progress`: weekly challenge with a score to beat (local)
 - [ ] `progress`: overview per instrument and path (level, accuracy over time, minutes, strongest and weakest skills)
 - [ ] Acceptance (8, 7.5c): a beginner completes level 1 of the chord path with feedback (simulated input); "practise
   these bars" loops exactly the worst bars; the same song in levels 1, 3 and 5; the same song played with guitar
@@ -1145,6 +1145,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-10 – **Weekly challenge** (P5): a song of 32 notes from the curriculum's `challenge` (keys, range), seeded by
+  the week's Monday (`learn-path/challenge.ts`), played in play-along – its points are the score. The score to beat is
+  the best of the last week played on the instrument, 1500 before the first; kept in the learner's progress
+  (`challenges`). `playAlong.open` got `onResult({ points, accuracy, fair })`: only fair runs count (first track, level
+  5, full tempo, no wait mode, no loop) – in the wait mode every note is a hit. The difficulty is the player's choice.
+  Checked in the browser: a fair run of 3650 kept, a wait mode run of 6800 refused.
 - 2026-12-09 – **Daily workout** (P5; the `progress` task split in three): built in `learn-path` (`workout.ts`,
   `/learn-path/workout`), where generators, skill paths and weak items are; `progress` shows it through
   `learnPath.stats().workout`. Two warm-up exercises of a level passed (else the first), three to five of the next

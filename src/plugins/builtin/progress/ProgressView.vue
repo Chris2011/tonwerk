@@ -73,6 +73,16 @@ const TODAY = {
         </div>
       </TwCard>
 
+      <TwCard v-if="stats.challenge.available" data-testid="progress-challenge">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-semibold">{{ t('progress.challenge.title') }}</h2>
+            <p class="opacity-70">{{ t('progress.challenge.text') }}</p>
+          </div>
+          <TwButton to="/learn-path/challenge" data-testid="progress-challenge-open">{{ t('progress.challenge.open') }}</TwButton>
+        </div>
+      </TwCard>
+
       <TwCard>
         <h2 class="font-display text-xl font-semibold">{{ t('progress.week') }}</h2>
         <WeekChart :days="week" :goal="goal.value" />

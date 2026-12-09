@@ -14,6 +14,8 @@ export interface Progress {
   training: Record<string, { level: number; units: number }>;
   /** The day of the last daily workout done. */
   workout: string | null;
+  /** The best points of the weekly challenges (`challenge.ts`). */
+  challenges: Record<string, number>;
 }
 
 export const NO_PROGRESS: Progress = {
@@ -24,6 +26,7 @@ export const NO_PROGRESS: Progress = {
   seconds: {},
   training: {},
   workout: null,
+  challenges: {},
 };
 
 /** A share of first tries right from which a level goes up, and below which it goes back. */

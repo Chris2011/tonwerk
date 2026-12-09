@@ -14,6 +14,8 @@ export interface LearnStats {
   seconds: Readonly<Record<string, number>>;
   /** The daily workout (at `/learn-path/workout`): whether there is one, and whether it was done today. */
   workout: { available: boolean; done: boolean };
+  /** The weekly challenge (at `/learn-path/challenge`): whether there is one. */
+  challenge: { available: boolean };
   /** The written paths, then the skill paths. */
   paths: { id: string; title: string; subtitle?: string; icon: string; done: number; units: number }[];
 }
@@ -68,6 +70,7 @@ export function createLearnPathService(learner: Pick<Learner, 'xp' | 'streak' | 
       streak: learner.streak.value,
       seconds: learner.seconds.value,
       workout: { available: registry.curricula.some((c) => skillPathsOf(c).length), done: learner.workoutDone.value },
+      challenge: { available: registry.curricula.some((c) => c.challenge) },
       paths: [...registry.paths, ...registry.curricula.flatMap(skillPathsOf)].map(({ id, title, subtitle, icon, units }) => ({
         id,
         title,

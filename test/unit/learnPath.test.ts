@@ -97,6 +97,7 @@ describe('learn stats', () => {
       streak: 2,
       seconds: { '2026-11-26': 120 },
       workout: { available: false, done: true },
+      challenge: { available: false },
       paths: [{ id: 'p', title: 't', subtitle: undefined, icon: '🎹', units: 2, done: 1 }],
     });
     path.dispose();

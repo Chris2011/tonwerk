@@ -22,6 +22,17 @@ export interface GivenSong {
   wait?: boolean;
   /** Where "back" leads (the lesson); without it, the library. */
   back?: string;
+  /** Called when the song was played to its end (not for a loop). */
+  onResult?(result: SongResult): void;
+}
+
+/** How a handed song went: the first player's score. */
+export interface SongResult {
+  points: number;
+  /** Hits / notes, 0 … 1. */
+  accuracy: number;
+  /** The whole song's first track as written, at full tempo, without waiting for each note: scores that compare. */
+  fair: boolean;
 }
 
 /** Play-along for other plugins: `ctx.services.get('playAlong')` – adapters register here (ADR-005). */
@@ -61,7 +72,7 @@ export const playAlongPlugin: Plugin = {
     name: 'play-along.name',
     description: 'play-along.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['library', 'alphatab'],
