@@ -78,7 +78,8 @@
       "hint": "Spiel die leuchtende Note – das Lied wartet auf dich.",
       "melodyTrack": "Melodie",
       "backingTrack": "Begleitung",
-      "drumsTrack": "Schlagzeug"
+      "drumsTrack": "Schlagzeug",
+      "chordsTrack": "Akkorde"
     },
     "staff": {
       "tapToHear": "Tipp auf den Notenkopf, um den Ton zu hören"
@@ -194,6 +195,14 @@
       "next": "Nächste Stufe",
       "locked": "Schaff zuerst die Stufe davor.",
       "song": "Ein kleines Lied"
+    },
+    "playChords": {
+      "grip": "Finger {finger} auf der {string}-Saite, Bund {fret}",
+      "sequence": "Die Akkorde der Reihe nach",
+      "hint": "Mikrofon an, Finger aufsetzen, Saiten anschlagen – wird der Akkord erkannt, geht es weiter.",
+      "listening": "Ich höre zu – schlag den Akkord an.",
+      "heard": "Ich höre {chord}.",
+      "skip": "Überspringen"
     }
   }
 }

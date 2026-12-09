@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import type { PluginContext } from '@/plugin-api';
 import { TwButton } from '@/shared/ui';
+import { chordProject } from './chordSong';
 import { grooveProject, songProject } from './songProject';
-import type { LearnUnit } from './types';
+import type { ChordSong, LearnUnit } from './types';
 
 /**
  * The song or groove a unit ends with, to play along with a backing (in play-along, waiting for each note at first).
@@ -26,6 +27,11 @@ const song = computed(() => {
     ? (last as unknown as { title: string; notes: string[]; instrument?: string; anyOctave?: boolean })
     : undefined;
 });
+/** … or a song of chords. */
+const chords = computed(() => {
+  const last = unit.exercises.at(-1) as unknown as { type?: string; title: string; song?: ChordSong } | undefined;
+  return last?.type === 'play-chords' && last.song ? { title: last.title, song: last.song } : undefined;
+});
 /** Play-along is a plugin of its own: without it, no button. */
 const playAlong = (() => {
   try {
@@ -38,6 +44,18 @@ const playAlong = (() => {
 function play(): void {
   const formats = ctx.services.get('formats');
   const shared = { wait: true, back: route.fullPath };
+  if (chords.value) {
+    const title = t(chords.value.title);
+    const names = { chords: t('learn-path.song.chordsTrack'), melody: t('learn-path.song.melodyTrack') };
+    const { parseNote } = ctx.services.get('theory');
+    playAlong!.open({
+      ...shared,
+      id: `${id}.chords`,
+      title,
+      project: chordProject(chords.value.song, { title, names }, parseNote, formats),
+    });
+    return;
+  }
   if (!song.value) {
     const groove = unit.groove!;
     const title = t(groove.title);
@@ -64,7 +82,7 @@ function play(): void {
 </script>
 
 <template>
-  <TwButton v-if="playAlong && (song || unit.groove)" data-testid="learn-play-along" @click="play"
+  <TwButton v-if="playAlong && (song || chords || unit.groove)" data-testid="learn-play-along" @click="play"
     >🎮 {{ t('learn-path.result.playAlong') }}</TwButton
   >
 </template>

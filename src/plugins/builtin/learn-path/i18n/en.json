@@ -78,7 +78,8 @@
       "hint": "Play the lit note – the song waits for you.",
       "melodyTrack": "Melody",
       "backingTrack": "Backing",
-      "drumsTrack": "Drums"
+      "drumsTrack": "Drums",
+      "chordsTrack": "Chords"
     },
     "staff": {
       "tapToHear": "Tap the note head to hear it"
@@ -194,6 +195,14 @@
       "next": "Next level",
       "locked": "Pass the level before this one first.",
       "song": "A little song"
+    },
+    "playChords": {
+      "grip": "finger {finger} on the {string} string, fret {fret}",
+      "sequence": "The chords in order",
+      "hint": "Switch the microphone on, put your fingers down and strum – it moves on when it hears the chord.",
+      "listening": "Listening – strum the chord.",
+      "heard": "I hear {chord}.",
+      "skip": "Skip"
     }
   }
 }

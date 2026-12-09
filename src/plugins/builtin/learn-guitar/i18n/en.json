@@ -41,6 +41,86 @@
         "technique": "Guitar: technique",
         "theory": "Guitar: theory"
       }
+    },
+    "chordPath": {
+      "title": "First chords",
+      "one": "Play this chord",
+      "changes": "Change between the chords",
+      "song": "Amazing Grace (traditional)",
+      "units": {
+        "holding": "Holding the guitar",
+        "strings": "The six strings",
+        "em": "E minor (Em)",
+        "am": "A minor (Am)",
+        "c": "C major (C)",
+        "g": "G major (G)",
+        "d": "D major (D)",
+        "changes": "Changing chords",
+        "strumming": "Strumming",
+        "song": "Your first song"
+      },
+      "strum": {
+        "beats": "Strum down on every beat.",
+        "half": "Strum down on 1 and 3.",
+        "upstroke": "Strum on every beat – and up once, right after 2.",
+        "waltz": "A waltz: three beats, one strum each."
+      },
+      "lessons": {
+        "sit": {
+          "title": "Sit and hold it",
+          "text": "Sit up straight on a chair without arms. The guitar’s waist rests on your right thigh, its neck points a little upwards.\n\nYour right forearm lies on top of the body – it holds the guitar, so your left hand is free."
+        },
+        "hands": {
+          "title": "Your two hands",
+          "text": "The right hand plucks and strums. The left one presses the strings: thumb behind the neck, fingertips on the strings.\n\nThe fingers have numbers: 1 index, 2 middle, 3 ring, 4 little finger. Left-handed? Swap the hands."
+        },
+        "strings": {
+          "title": "Six strings",
+          "text": "From the thickest to the thinnest: E – A – D – G – B – E.\n\nTune the guitar first. Then pluck each string on its own and let it ring."
+        },
+        "diagram": {
+          "title": "Reading a chord diagram",
+          "text": "The guitar’s neck, standing upright: six lines are the strings, the thickest on the left. The thick bar on top is the head end.\n\nA dot means: press here, with the finger of that number. o means: let it ring. × means: do not play this string."
+        },
+        "em": {
+          "title": "E minor: two fingers",
+          "text": "Press right behind the metal strip (the fret), not on it, with the very tips of your fingers.\n\nThen strum all six strings. Does one buzz? Press closer to the strip."
+        },
+        "am": {
+          "title": "A minor",
+          "text": "Three fingers now. Leave the thickest string out: strum from the second one on.\n\nFrom Em, fingers 2 and 3 move together to the next thinner strings, then finger 1 joins."
+        },
+        "c": {
+          "title": "C major",
+          "text": "From Am only one finger moves: the ring finger goes to the second thickest string, third fret. Fingers 1 and 2 stay where they are.\n\nAgain without the thickest string."
+        },
+        "g": {
+          "title": "G major",
+          "text": "A wide grip: middle finger on the thickest string, index finger on the one next to it, ring finger on the thinnest.\n\nNow all six strings sound."
+        },
+        "d": {
+          "title": "D major",
+          "text": "A little triangle on the three thinnest strings. Strum only the four thinnest strings."
+        },
+        "changes": {
+          "title": "Changing chords",
+          "text": "Slow is fine. Lift all fingers at once, think of the next shape, set them down together.\n\nA few minutes every day help more than an hour on Sunday."
+        },
+        "strumming": {
+          "title": "Strumming",
+          "text": "Swing from the wrist, relaxed, as if you were shaking off water. Down on the beat, up in between.\n\nMute the strings with your left hand or hold any chord. Turn the microphone on, or tap along on the screen."
+        },
+        "song": {
+          "title": "Your first song",
+          "text": "Amazing Grace needs three chords you know: G, C and D. Here it waits at each change.\n\nAfterwards play it with the melody: one strum at the start of each bar."
+        }
+      }
+    },
+    "terms": {
+      "strumming": {
+        "title": "Strumming",
+        "text": "Striking several strings in one move, down or up, with the fingers or a pick – how a guitar plays chords in rhythm."
+      }
     }
   }
 }

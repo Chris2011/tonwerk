@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onKeyStroke, useTimeoutFn } from '@vueuse/core';
+import { onKeyStroke, tryOnScopeDispose, useTimeoutFn } from '@vueuse/core';
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PluginContext } from '@/plugin-api';
+import { AppError, type Disposable, type PluginContext } from '@/plugin-api';
 import { TwButton } from '@/shared/ui';
 import ExerciseFeedback from './ExerciseFeedback.vue';
 import { judgeTaps, TAP_TOLERANCE } from './rhythm';
@@ -13,7 +13,8 @@ import { useAttempt } from './useAttempt';
 /**
  * Built-in exercise type `rhythm`: one bar is counted in with clicks, then the player taps the pattern during
  * the next bar (button or Space). Judged on the audio clock. Data: `beats` (where the notes fall, in beats from
- * the start of the bar, e.g. [0, 1, 2, 2.5, 3]), optional `bpm` (80), `beatsPerBar` (4) and `prompt` (the task).
+ * the start of the bar, e.g. [0, 1, 2, 2.5, 3]), optional `bpm` (80), `beatsPerBar` (4), `prompt` (the task)
+ * and `microphone` (strummed or struck on the real instrument too: every onset is a tap).
  */
 interface Rhythm {
   beats: number[];
@@ -21,6 +22,7 @@ interface Rhythm {
   prompt?: string;
   bpm?: number;
   beatsPerBar?: number;
+  microphone?: boolean;
 }
 const props = defineProps<{ ctx: PluginContext; exercise: Exercise }>();
 const emit = defineEmits<{ answer: [event: AnswerEvent]; done: [] }>();
@@ -41,6 +43,44 @@ let taps: number[] = [];
 const tapDelay = shallowRef(0);
 const judgeDelay = shallowRef(0);
 
+/** The microphone, once switched on: every sound that sets in is a tap. */
+const mic = shallowRef<'idle' | 'starting' | 'on'>('idle');
+const micError = shallowRef<AppError>();
+let open: Disposable[] = [];
+/** An onset is known a little after it sounded: the bar is judged this much later (s). */
+const ONSET_WAIT = 0.3;
+function stopMic(): void {
+  open.forEach((d) => d.dispose());
+  open = [];
+  mic.value = 'idle';
+}
+async function startMic(): Promise<void> {
+  const { input, latency } = props.ctx.services.get('input');
+  mic.value = 'starting';
+  micError.value = undefined;
+  try {
+    await engine.resume();
+    const handle = await input.acquire();
+    open.push(handle);
+    const { context } = engine;
+    const late = () => (latency.ms() ?? (context.outputLatency || context.baseLatency || 0) * 1000) / 1000;
+    open.push(
+      await props.ctx.services.get('analysis').onsets.listen(handle.source, ({ time }) => {
+        const at = time - late();
+        if (at >= barStart - TAP_TOLERANCE && at <= barStart + perBar.value * beat.value) {
+          taps.push(at);
+        }
+      }),
+    );
+    mic.value = 'on';
+  } catch (e) {
+    stopMic();
+    micError.value = e instanceof AppError ? e : new AppError('input.failed', String(e), { detail: String(e) });
+  }
+}
+tryOnScopeDispose(stopMic);
+const MIC = { idle: 'learn-path.play.mic', starting: 'learn-path.play.starting', on: 'learn-path.play.stopListening' } as const;
+
 const { start: judgeLater } = useTimeoutFn(
   () => {
     const notes = data.value.beats.map((b) => barStart + b * beat.value);
@@ -60,13 +100,15 @@ async function run(): Promise<void> {
   barStart = now + perBar.value * beat.value;
   taps = [];
   hits.value = [];
-  // Count-in bar and the bar to tap in, both clicked, the first beat of each bar higher.
-  for (let i = 0; i < perBar.value * 2; i++) {
+  // Count-in bar and the bar to tap in, both clicked, the first beat of each bar higher – with the microphone only the
+  // count-in: it would hear the clicks as taps.
+  for (let i = 0; i < perBar.value * (mic.value === 'on' ? 1 : 2); i++) {
     click(engine, now + i * beat.value, i % perBar.value === 0);
   }
   phase.value = 'countIn';
   tapDelay.value = Math.max(0, (barStart - engine.context.currentTime - TAP_TOLERANCE) * 1000);
-  judgeDelay.value = (barStart - engine.context.currentTime + perBar.value * beat.value + TAP_TOLERANCE) * 1000;
+  judgeDelay.value =
+    (barStart - engine.context.currentTime + perBar.value * beat.value + (mic.value === 'on' ? ONSET_WAIT : TAP_TOLERANCE)) * 1000;
   tapLater();
   judgeLater();
 }
@@ -123,14 +165,25 @@ const HINTS = {
         :data-hit="phase === 'judged' ? hits[index] : undefined"
       />
     </div>
-    <div class="flex justify-center gap-3">
+    <div class="flex flex-wrap justify-center gap-3">
       <TwButton :disabled="phase === 'countIn' || phase === 'tap' || state === 'right'" data-testid="rhythm-start" @click="run">
         {{ t('learn-path.rhythm.start', { bpm }) }}
       </TwButton>
       <TwButton variant="primary" size="lg" class="min-w-32" data-testid="rhythm-tap" @pointerdown="tap">{{
         t('learn-path.rhythm.tapButton')
       }}</TwButton>
+      <TwButton
+        v-if="data.microphone"
+        :disabled="mic === 'starting' || phase === 'countIn' || phase === 'tap'"
+        data-testid="rhythm-mic"
+        @click="mic === 'on' ? stopMic() : startMic()"
+        >🎙️ {{ t(MIC[mic]) }}</TwButton
+      >
     </div>
-    <ExerciseFeedback :state="state" :hint="t(HINTS[phase])" @next="emit('done')" />
+    <ExerciseFeedback
+      :state="state"
+      :hint="micError ? t(`errors.${micError.code}`, micError.params ?? {}) : t(HINTS[phase])"
+      @next="emit('done')"
+    />
   </div>
 </template>

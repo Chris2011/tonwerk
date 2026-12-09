@@ -41,6 +41,86 @@
         "technique": "Gitarre: Technik",
         "theory": "Gitarre: Theorie"
       }
+    },
+    "chordPath": {
+      "title": "Erste Akkorde",
+      "one": "Spiel diesen Akkord",
+      "changes": "Wechsle zwischen den Akkorden",
+      "song": "Amazing Grace (traditionell)",
+      "units": {
+        "holding": "Die Gitarre halten",
+        "strings": "Die sechs Saiten",
+        "em": "E-Moll (Em)",
+        "am": "A-Moll (Am)",
+        "c": "C-Dur (C)",
+        "g": "G-Dur (G)",
+        "d": "D-Dur (D)",
+        "changes": "Akkorde wechseln",
+        "strumming": "Anschlagen",
+        "song": "Dein erstes Lied"
+      },
+      "strum": {
+        "beats": "Schlag auf jeden Schlag nach unten an.",
+        "half": "Schlag auf 1 und 3 nach unten an.",
+        "upstroke": "Schlag auf jeden Schlag an – und einmal nach oben, gleich nach der 2.",
+        "waltz": "Ein Walzer: drei Schläge, jeder ein Anschlag."
+      },
+      "lessons": {
+        "sit": {
+          "title": "Hinsetzen und halten",
+          "text": "Setz dich aufrecht auf einen Stuhl ohne Armlehnen. Die Einbuchtung der Gitarre liegt auf dem rechten Oberschenkel, der Hals zeigt etwas nach oben.\n\nDer rechte Unterarm liegt oben auf dem Korpus. Er hält die Gitarre, so bleibt die linke Hand frei."
+        },
+        "hands": {
+          "title": "Deine zwei Hände",
+          "text": "Die rechte Hand zupft und schlägt an. Die linke drückt die Saiten: Daumen hinter dem Hals, Fingerkuppen auf den Saiten.\n\nDie Finger haben Nummern: 1 Zeigefinger, 2 Mittelfinger, 3 Ringfinger, 4 kleiner Finger. Linkshänder? Dann tausch die Hände."
+        },
+        "strings": {
+          "title": "Sechs Saiten",
+          "text": "Von der dicksten zur dünnsten: E – A – D – G – H – E.\n\nStimm die Gitarre zuerst. Dann zupf jede Saite einzeln und lass sie klingen."
+        },
+        "diagram": {
+          "title": "Ein Griffbild lesen",
+          "text": "Der Gitarrenhals, aufrecht gestellt: Sechs Linien sind die Saiten, links die dickste. Der dicke Balken oben ist das Kopfende.\n\nEin Punkt heißt: hier drücken, mit dem Finger dieser Nummer. o heißt: klingen lassen. × heißt: diese Saite nicht spielen."
+        },
+        "em": {
+          "title": "E-Moll: zwei Finger",
+          "text": "Drück direkt hinter dem Metallstäbchen (dem Bundstab), nicht darauf, mit den Fingerspitzen.\n\nDann schlag alle sechs Saiten an. Schnarrt eine? Drück näher am Stäbchen."
+        },
+        "am": {
+          "title": "A-Moll",
+          "text": "Jetzt drei Finger. Die dickste Saite bleibt weg: Schlag ab der zweiten an.\n\nVon Em aus rücken Finger 2 und 3 zusammen auf die nächstdünneren Saiten, dann kommt Finger 1 dazu."
+        },
+        "c": {
+          "title": "C-Dur",
+          "text": "Von Am aus bewegt sich nur ein Finger: Der Ringfinger geht auf die zweitdickste Saite, dritter Bund. Finger 1 und 2 bleiben liegen.\n\nWieder ohne die dickste Saite."
+        },
+        "g": {
+          "title": "G-Dur",
+          "text": "Ein weiter Griff: Mittelfinger auf die dickste Saite, Zeigefinger auf die daneben, Ringfinger auf die dünnste.\n\nJetzt klingen alle sechs Saiten."
+        },
+        "d": {
+          "title": "D-Dur",
+          "text": "Ein kleines Dreieck auf den drei dünnsten Saiten. Schlag nur die vier dünnsten Saiten an."
+        },
+        "changes": {
+          "title": "Akkorde wechseln",
+          "text": "Langsam ist gut. Heb alle Finger zugleich, denk an den nächsten Griff, setz sie zusammen auf.\n\nJeden Tag ein paar Minuten helfen mehr als eine Stunde am Sonntag."
+        },
+        "strumming": {
+          "title": "Anschlagen",
+          "text": "Aus dem Handgelenk, locker, als würdest du Wasser abschütteln. Nach unten auf den Schlag, nach oben dazwischen.\n\nDämpf die Saiten mit der linken Hand oder halt irgendeinen Akkord. Schalt das Mikrofon an oder klopf auf dem Bildschirm mit."
+        },
+        "song": {
+          "title": "Dein erstes Lied",
+          "text": "Amazing Grace braucht drei Akkorde, die du kennst: G, C und D. Hier wartet es an jedem Wechsel.\n\nDanach spielst du es mit der Melodie: ein Anschlag am Anfang jedes Takts."
+        }
+      }
+    },
+    "terms": {
+      "strumming": {
+        "title": "Anschlagen (Strumming)",
+        "text": "Mehrere Saiten in einer Bewegung anschlagen, nach unten oder oben, mit den Fingern oder einem Plektrum – so spielt die Gitarre Akkorde im Rhythmus."
+      }
     }
   }
 }

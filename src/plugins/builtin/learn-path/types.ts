@@ -23,6 +23,23 @@ export interface LearnUnit {
   groove?: Groove;
 }
 
+/** A guitar chord: per string, the lowest first, the fret (0 open, null not played) and the finger (1 index … 4 little). */
+export interface ChordShape {
+  /** As the chord analysis names it: "Em", "G". */
+  name: string;
+  frets: (number | null)[];
+  fingers: (number | null)[];
+}
+
+/** A song to strum: a chord a bar (null: none, e.g. the pickup) and its melody, `[note, beats]` – "" is a rest. */
+export interface ChordSong {
+  bars: (ChordShape | null)[];
+  /** Quarter notes a bar. */
+  beats: number;
+  melody: [note: string, beats: number][];
+  bpm: number;
+}
+
 /** A drum groove: where each drum is struck, in beats of a 4/4 bar, the bar played `bars` times. */
 export interface Groove {
   /** i18n key of its name. */

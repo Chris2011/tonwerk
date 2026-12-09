@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwButton, TwPianoKeyboard } from '@/shared/ui';
+import { TwButton, TwChordDiagram, TwPianoKeyboard } from '@/shared/ui';
 import type { Instrument } from './answers';
-import ChordDiagram from './ChordDiagram.vue';
 import ConfettiBurst from './ConfettiBurst.vue';
 import FingerLegend from './FingerLegend.vue';
 import type { ChordSound, Onboarding } from './onboarding';
@@ -132,7 +131,13 @@ const LISTEN = { idle: 'onboarding.chord.listen', starting: 'onboarding.chord.st
 <template>
   <div class="relative space-y-4 text-center">
     <div class="flex min-h-48 items-center justify-center">
-      <ChordDiagram v-if="shape.kind === 'box'" :frets="shape.frets" :fingers="shape.fingers" :strings="shape.strings" :label="gripText" />
+      <TwChordDiagram
+        v-if="shape.kind === 'box'"
+        :frets="shape.frets"
+        :fingers="shape.fingers"
+        :strings="shape.strings"
+        :label="gripText"
+      />
       <TwPianoKeyboard
         v-else
         :label="gripText"

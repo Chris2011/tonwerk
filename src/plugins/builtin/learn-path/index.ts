@@ -10,6 +10,8 @@ import en from './i18n/en.json';
 import icon from './icon.svg';
 import { createLearner } from './learner';
 import { createLearnPathService, learnPathOptions } from './learnPathService';
+import LessonExercise from './LessonExercise.vue';
+import PlayChordsExercise from './PlayChordsExercise.vue';
 import { withContext } from './withContext';
 
 /**
@@ -55,6 +57,8 @@ export const learnPathPlugin: Plugin = {
     ctx.services.provide('learnPath', service, learnPathOptions(service));
     const types = ctx.services.get('learnPath');
     types.registerExerciseType({ id: 'choice', component: ChoiceExercise });
+    types.registerExerciseType({ id: 'lesson', component: LessonExercise });
+    types.registerExerciseType({ id: 'play-chords', component: withContext(PlayChordsExercise, ctx) });
     types.registerExerciseType({ id: 'recognise-note', component: withContext(RecogniseNoteExercise, ctx) });
     types.registerExerciseType({ id: 'play-note', component: withContext(PlayNoteExercise, ctx) });
     types.registerExerciseType({ id: 'listen', component: withContext(ListenExercise, ctx) });

@@ -14,6 +14,9 @@ version, fixes and translations the patch version.
 - Skill paths: an instrument's skills as several paths side by side (`paths` in its curriculum). Each level can be
   practised as often as you like, some with a little song, and has a check: 90 % right at the first try opens the
   next level. My progress lists them too. The glossary explains “Skill path”.
+- Exercises for lessons (`lesson`: a short text) and guitar chords (`play-chords`: one after the other, each with its
+  diagram; the microphone waits for the right one, and a chord may be skipped). A song of chords plays along too.
+- Rhythm exercises may listen to the real instrument (`microphone`): every strum or hit is a tap.
 
 ### Changed
 

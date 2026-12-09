@@ -15,7 +15,7 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.5.0](#050--unreleased) | – | Lessons for drums and voice, skill paths for guitar and piano |
+| [0.5.0](#050--unreleased) | – | Lessons for drums and voice, skill paths, first guitar chords |
 | [0.4.1](#041--2026-12-09) | 2026-12-09 | Plugin portal: cards of one size, the button inside |
 | [0.4.0](#040--2026-12-08) | 2026-12-08 | Play along on keys, guitar and bass, setlists, keys, and a plugin portal with icons |
 | [0.3.0](#030--2026-12-02) | 2026-12-02 | Chat with your local AI model, which can also act in Tonwerk, and a model search |
@@ -74,6 +74,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   first rock beat to play along on drum lanes – and one for the voice: sing the notes you hear in your own octave,
   higher or lower, then a first song, to sing along in play-along too.
   _(Drum lessons 1.0.0, Singing lessons 1.0.0, Learn an instrument 1.2.0)_
+- **First chords on the guitar**: a path of ten units from holding the guitar to Amazing Grace – Em, Am, C, G and D,
+  changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
+  _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_
 - **Skill paths** for guitar and piano: melody, chords, rhythm, right and left hand, reading … side by side. Practise
   a level as often as you like, then take the check: 90 % right opens the next one.
   _(Learn an instrument 1.2.0, Guitar lessons 1.1.0, Piano lessons 1.1.0)_

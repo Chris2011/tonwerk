@@ -4,13 +4,21 @@ import { computed } from 'vue';
 /**
  * A chord box as in songbooks: strings standing, the nut on top, a dot with the finger's number where a finger
  * presses, "o" above a string played open, "×" above one not played. Per string from the lowest to the highest:
- * `frets` (0 = open, null = not played) and `fingers` (1 = index … 4 = little finger, null for none).
+ * `frets` (0 = open, null = not played) and `fingers` (1 = index … 4 = little finger, null for none). `animated`: the
+ * fingers come down one after the other, the index finger first (not for who prefers reduced motion).
  */
-const { frets, fingers, strings, label } = defineProps<{
+const {
+  frets,
+  fingers,
+  strings,
+  label,
+  animated = false,
+} = defineProps<{
   frets: readonly (number | null)[];
   fingers: readonly (number | null)[];
   strings: readonly string[];
   label: string;
+  animated?: boolean;
 }>();
 
 const FRETS_SHOWN = 4;
@@ -49,7 +57,7 @@ const kindOf = (fret: number | null) => {
       <text v-else-if="kindOf(fret) === 'muted'" :x="x(string)" :y="TOP - 11" text-anchor="middle" font-size="16" class="fill-base-content">
         ×
       </text>
-      <g v-else :data-finger="fingers[string]">
+      <g v-else :data-finger="fingers[string]" :class="{ press: animated }" :style="{ '--finger': fingers[string] ?? 0 }">
         <circle :cx="x(string)" :cy="TOP + (fret! - 0.5) * GAP" r="11" class="fill-primary" />
         <text
           :x="x(string)"
@@ -66,3 +74,18 @@ const kindOf = (fret: number | null) => {
     </template>
   </svg>
 </template>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .press {
+    animation: press 0.4s ease-out both;
+    animation-delay: calc(var(--finger) * 0.5s);
+  }
+}
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+}
+</style>

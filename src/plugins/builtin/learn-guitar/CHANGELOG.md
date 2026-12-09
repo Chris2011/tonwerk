@@ -8,6 +8,9 @@ version, fixes and translations the patch version.
 ### Added
 
 - Five skill paths: melody, chords by ear, rhythm, technique and theory.
+- The chord path, ten units from holding the guitar to a first song: Em, Am, C, G and D, each with a short text and an
+  animated chord diagram, heard by the microphone; changing chords, strumming, and Amazing Grace (traditional) – to play
+  along with its melody too. The glossary explains “Strumming”.
 
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 

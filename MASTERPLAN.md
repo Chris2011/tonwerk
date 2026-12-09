@@ -1060,7 +1060,7 @@ songs only; detection fixtures self-made.
 - [x] `learn-path`: units for drums and voice
 - [x] `learn-path`: skill paths (guitar melody / chords / rhythm / technique / theory, piano right hand / left hand /
   chords / reading) with a check at the end of each level
-- [ ] Guitar chord path (`lessons` as content of `learn-path`): holding the guitar → first strings → Em → Am → C → G
+- [x] Guitar chord path (`lessons` as content of `learn-path`): holding the guitar → first strings → Em → Am → C → G
   → D → changes → strumming → first song; each lesson a short text, an animated chord shape and an exercise with
   detection
 - [ ] `progress`: daily workout (warm-up, new exercise, weak spots, one song), weekly challenge with a score to beat
@@ -1144,6 +1144,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-09 – **Guitar chord path** (P5): content of `learn-path` (`learn-guitar/chordPath.ts`), ten units: holding, the
+  strings, Em, Am, C, G, D, changes, strumming, Amazing Grace (traditional). New exercise types: `lesson` and
+  `play-chords` (wait mode on the chord recognition; "Skip", so a buzzing chord does not block the path); `rhythm` may
+  listen by `microphone` (onsets less the round trip; then only the count-in is clicked – the microphone would hear the
+  clicks as taps). The assistant's chord box moved to the UI library (`TwChordDiagram`, `animated`: finger by finger) –
+  the chord library is a package and may be missing. The song ends in play-along (`chordProject`): a strum a bar, the
+  melody as the backing, in 3/4. Checked in the browser with a generated Em and generated strums as the microphone
+  (right, missing and late ones); not with a real guitar. Right-handed shapes only (shortcut). E2E (CI): Em heard, the
+  song by "Skip" into play-along.
 - 2026-12-09 – **`learn-path` skill paths** (P5): a path is data – `paths` in the curriculum, steps of `{ skill, level,
   song? }` over the levels the training has – so exercises are generated, not written (`skillPaths.ts`). Guitar:
   melody, chords by ear, rhythm, technique, theory; piano: right hand, left hand (new skill `play-bass`), chords by
