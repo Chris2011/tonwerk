@@ -1,0 +1,20 @@
+{
+  "learn-voice": {
+    "name": "Singing lessons",
+    "description": "Learning path for your voice: sing a note you hear, higher or lower, then a first song – in any octave.",
+    "path": {
+      "title": "First notes",
+      "subtitle": "Voice"
+    },
+    "units": {
+      "firstNotes": "Sing your first notes"
+    },
+    "sing": "Listen, then sing it on “la” – in your own octave.",
+    "higher": "Which note was higher?",
+    "first": "The first",
+    "second": "The second",
+    "songs": {
+      "buns": "Hot Cross Buns (traditional)"
+    }
+  }
+}

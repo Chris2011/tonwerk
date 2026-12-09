@@ -3,6 +3,15 @@
 The plugin `learn-path`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.0] – Unreleased
+
+### Added
+
+- A unit may end with a drum groove (`groove`: where kick, snare and hi-hat fall in a bar, how many bars, the tempo)
+  to play along in play-along on drum lanes.
+- Notes and songs that count in any octave (`anyOctave`, for singing); a song sung that way plays along on a voice
+  track. A rhythm exercise may name its task (`prompt`).
+
 ## [1.1.0] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Added

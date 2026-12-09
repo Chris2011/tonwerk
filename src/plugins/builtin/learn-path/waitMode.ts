@@ -6,7 +6,11 @@ export class WaitMode {
   position = 0;
   private missed = false;
 
-  constructor(private readonly melody: readonly number[]) {}
+  /** `anyOctave`: a note counts in any octave (singing: a deep voice sings the melody lower). */
+  constructor(
+    private readonly melody: readonly number[],
+    private readonly anyOctave = false,
+  ) {}
 
   get done(): boolean {
     return this.position >= this.melody.length;
@@ -22,7 +26,7 @@ export class WaitMode {
       return null;
     }
     const index = this.position;
-    const correct = midi === this.melody[index];
+    const correct = this.anyOctave ? (midi - this.melody[index]! + 1200) % 12 === 0 : midi === this.melody[index];
     const report = this.missed ? null : { index, correct };
     if (correct) {
       this.position++;

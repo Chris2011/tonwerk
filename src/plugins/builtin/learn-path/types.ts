@@ -19,6 +19,17 @@ export interface LearnUnit {
   id: string;
   title: string;
   exercises: Exercise[];
+  /** A drum groove to play along at the end of the unit (in play-along), for a drum path. */
+  groove?: Groove;
+}
+
+/** A drum groove: where each drum is struck, in beats of a 4/4 bar, the bar played `bars` times. */
+export interface Groove {
+  /** i18n key of its name. */
+  title: string;
+  hits: Partial<Record<'kick' | 'snare' | 'hihat', number[]>>;
+  bars: number;
+  bpm?: number;
 }
 
 /** One mini exercise; `type` picks the component, the rest is that type's own data. */

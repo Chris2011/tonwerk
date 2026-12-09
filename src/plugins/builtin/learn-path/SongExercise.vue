@@ -14,13 +14,15 @@ import { WaitMode } from './waitMode';
 /**
  * Built-in exercise type `song`, with wait mode: a melody note by note – it moves on only when the right note
  * comes (screen keyboard, MIDI keyboard or microphone), however long that takes. Each note's first try counts
- * for repetition. Data: `title` (i18n key), `notes` (["E4", "E4", "F4" …]), optional `clef`, `keyboard`.
+ * for repetition. Data: `title` (i18n key), `notes` (["E4", "E4", "F4" …]), optional `clef`, `keyboard`, `anyOctave`.
  */
 interface Song {
   title: string;
   notes: string[];
   clef?: Clef;
   keyboard?: boolean;
+  /** The notes count in any octave (singing). */
+  anyOctave?: boolean;
   /** Sound of the reference tone: piano (default), guitar, ukulele, bass, banjo. */
   instrument?: Parameters<typeof playNotes>[3];
 }
@@ -31,7 +33,7 @@ const theory = props.ctx.services.get('theory');
 const data = computed(() => props.exercise as unknown as Song);
 const melody = computed(() => data.value.notes.map((n) => theory.parseNote(n) ?? 60));
 
-const wait = new WaitMode(melody.value);
+const wait = new WaitMode(melody.value, data.value.anyOctave);
 /** The note to play now; `notes.length` once the song is through (mirrors `wait`, for the template). */
 const position = shallowRef(0);
 const lastWrong = shallowRef(false);

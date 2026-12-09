@@ -26,6 +26,8 @@ import { languagesPlugin } from './builtin/languages';
 import { learnGuitarPlugin } from './builtin/learn-guitar';
 import { learnPathPlugin } from './builtin/learn-path';
 import { learnPianoPlugin } from './builtin/learn-piano';
+import { learnDrumsPlugin } from './builtin/learn-drums';
+import { learnVoicePlugin } from './builtin/learn-voice';
 import { libraryPlugin } from './builtin/library';
 import { tabPlayerPlugin } from './builtin/tab-player';
 import { fretboardPlugin } from '../../plugins/fretboard/src';
@@ -67,6 +69,8 @@ export const builtinPlugins: Plugin[] = [
   learnPathPlugin,
   learnPianoPlugin,
   learnGuitarPlugin,
+  learnDrumsPlugin,
+  learnVoicePlugin,
   progressPlugin,
   playAlongPlugin,
   playKeysPlugin,

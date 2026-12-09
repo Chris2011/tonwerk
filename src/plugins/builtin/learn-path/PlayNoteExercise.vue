@@ -14,13 +14,15 @@ import { usePlayedNotes } from './usePlayedNotes';
 /**
  * Built-in exercise type `play-note`: a note on the staff, played on the real instrument – heard through the
  * microphone, a MIDI keyboard or tapped on the screen keyboard. Data: `note` ("G4"), optional `clef`,
- * optional `keyboard` (false hides the screen keyboard, e.g. for guitar), optional `hint` (an i18n key of the
- * package, e.g. "A string, open").
+ * optional `keyboard` (false hides the screen keyboard, e.g. for guitar), optional `anyOctave` (singing), optional
+ * `hint` (an i18n key of the package, e.g. "A string, open").
  */
 interface PlayNote {
   note: string;
   clef?: Clef;
   keyboard?: boolean;
+  /** The note counts in any octave (singing). */
+  anyOctave?: boolean;
   /** Sound of the reference tone: piano (default), guitar, ukulele, bass, banjo. */
   instrument?: Parameters<typeof playNotes>[3];
   hint?: string;
@@ -35,10 +37,11 @@ const { state, attempt } = useAttempt((event) => emit('answer', event));
 /** Notes played wrong turn red on the keys, the right one green. */
 const wrongKeys = shallowRef<number[]>([]);
 function played(midi: number): void {
-  if (midi !== target.value && state.value !== 'right') {
+  const right = data.value.anyOctave ? (midi - target.value + 1200) % 12 === 0 : midi === target.value;
+  if (!right && state.value !== 'right') {
     wrongKeys.value = [...wrongKeys.value, midi];
   }
-  attempt(data.value.note, midi === target.value);
+  attempt(data.value.note, right);
 }
 const sources = usePlayedNotes(props.ctx, played);
 

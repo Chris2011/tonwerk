@@ -138,3 +138,19 @@ test.describe('with a MIDI keyboard', () => {
     await expect(page.getByTestId('learn-result-xp')).toHaveText('⭐ +90 points');
   });
 });
+
+test('drum unit 1: beats to tap, each with its task', async ({ page }) => {
+  await page.goto('/learn-path');
+  await page.getByTestId('learn-path-learn-drums.first').getByTestId('learn-unit-first-beat').click();
+  await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 1 of 5');
+  await expect(page.getByText('Tap along with every beat – that is what the hi-hat plays.')).toBeVisible();
+  await expect(page.getByTestId('rhythm-pattern')).toHaveAttribute('aria-label', 'A bar with 4 notes to tap');
+});
+
+test('voice unit 1: a note to sing in any octave, by microphone – no screen keyboard', async ({ page }) => {
+  await page.goto('/learn-path');
+  await page.getByTestId('learn-path-learn-voice.first').getByTestId('learn-unit-first-notes').click();
+  await expect(page.getByTestId('play-hint')).toHaveText('Listen, then sing it on “la” – in your own octave.');
+  await expect(page.locator('[data-midi]')).toHaveCount(0);
+  await expect(page.getByTestId('play-mic')).toBeVisible();
+});

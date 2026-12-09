@@ -1057,7 +1057,7 @@ songs only; detection fixtures self-made.
 - [x] Adapter `play-other`: generic monophonic (wind, strings) by microphone or MIDI
 - [x] Band mode: several players at once (e.g. guitar by microphone, piano and drums by MIDI), a lane and points each
 - [x] `learn-path` on the engine: the song at the end of a unit plays in the play-along view (backing, wait mode)
-- [ ] `learn-path`: units for drums and voice
+- [x] `learn-path`: units for drums and voice
 - [ ] `learn-path`: skill paths (guitar melody / chords / rhythm / technique / theory, piano right hand / left hand /
   chords / reading) with a check at the end of each level
 - [ ] Guitar chord path (`lessons` as content of `learn-path`): holding the guitar → first strings → Em → Am → C → G
@@ -1144,6 +1144,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-09 – **`learn-path` units for drums and voice** (P5): two content plugins like the piano's – `learn-drums`
+  (Taktwerk: five rhythm exercises with a task each – beats, eighths, kick on 1 and 3, snare on 2 and 4, a push – and
+  a rock beat as the unit's `groove`, played along on drum lanes through `grooveProject`) and `learn-voice`
+  (Stimmwerk: notes to sing, `anyOctave`, no screen keyboard, higher or lower, Hot Cross Buns – traditional – sung in
+  wait mode and then in play-along on a voice track, GM 53, so `play-vocals` hears it). Glossary: eighth note, groove. The framework: `groove` on a
+  unit, `prompt` on `rhythm`, `anyOctave` on `play-note`, `song` and the wait mode. Not tried with a real kit or
+  voice; E2E: both units open with their first exercise (CI).
 - 2026-12-09 – **Plugin portal cards** (0.4.1): all cards equally tall, "Copy address" inside the card. A button may not
   sit inside a link, so the library got `TwLinkCard`: a card (`div`) whose title link stretches over it (`after:` layer,
   `z-1` – above the dimmed text, which `opacity` lifts into a layer of its own), its `actions` slot above that

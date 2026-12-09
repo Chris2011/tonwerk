@@ -24,7 +24,7 @@ export const learnPathPlugin: Plugin = {
     name: 'learn-path.name',
     description: 'learn-path.description',
     icon,
-    version: '1.1.0',
+    version: '1.2.0',
     apiVersion: API_VERSION,
     builtin: true,
     // `play-note` listens through the microphone or a MIDI keyboard.

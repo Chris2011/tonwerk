@@ -1,0 +1,20 @@
+{
+  "learn-voice": {
+    "name": "Gesangs-Lektionen",
+    "description": "Lernpfad für deine Stimme: einen gehörten Ton singen, höher oder tiefer, dann ein erstes Lied – in jeder Oktave.",
+    "path": {
+      "title": "Erste Töne",
+      "subtitle": "Stimme"
+    },
+    "units": {
+      "firstNotes": "Sing deine ersten Töne"
+    },
+    "sing": "Hör ihn dir an, dann sing ihn auf „la“ – in deiner Oktave.",
+    "higher": "Welcher Ton war höher?",
+    "first": "Der erste",
+    "second": "Der zweite",
+    "songs": {
+      "buns": "Hot Cross Buns (traditionell)"
+    }
+  }
+}

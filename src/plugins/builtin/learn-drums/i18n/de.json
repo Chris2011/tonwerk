@@ -1,0 +1,33 @@
+{
+  "learn-drums": {
+    "name": "Schlagzeug-Lektionen",
+    "description": "Lernpfad fürs Schlagzeug: den Takt halten, Achtel, Bassdrum und Snare – dann ein erster Rock-Beat zum Mitspielen.",
+    "path": {
+      "title": "Erste Beats",
+      "subtitle": "Schlagzeug"
+    },
+    "units": {
+      "firstBeat": "Dein erster Beat"
+    },
+    "tasks": {
+      "beats": "Klopf auf jeden Schlag mit – das spielt die Hi-Hat.",
+      "eighths": "Achtel: zwei Schläge auf jeden Schlag.",
+      "kick": "Die Bassdrum: klopf auf 1 und 3.",
+      "snare": "Die Snare: klopf auf 2 und 4.",
+      "push": "Die Bassdrum auf 1, auf 3 und gleich danach."
+    },
+    "grooves": {
+      "rock": "Erster Rock-Beat"
+    },
+    "terms": {
+      "eighth": {
+        "title": "Achtelnote",
+        "text": "Ein halber Schlag: Zwei Achtel füllen einen Schlag, acht einen Takt mit vier – gezählt „1 und 2 und 3 und 4 und“."
+      },
+      "groove": {
+        "title": "Groove",
+        "text": "Ein Schlagzeug-Muster, das immer wieder gespielt wird und ein Lied trägt, z. B. der Rock-Beat: Hi-Hat in Achteln, Bassdrum auf 1 und 3, Snare auf 2 und 4."
+      }
+    }
+  }
+}

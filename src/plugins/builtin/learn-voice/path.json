@@ -1,0 +1,50 @@
+{
+  "id": "learn-voice.first",
+  "title": "learn-voice.path.title",
+  "subtitle": "learn-voice.path.subtitle",
+  "icon": "\ud83c\udfa4",
+  "units": [
+    {
+      "id": "first-notes",
+      "title": "learn-voice.units.firstNotes",
+      "exercises": [
+        {
+          "type": "play-note",
+          "note": "C4",
+          "keyboard": false,
+          "anyOctave": true,
+          "hint": "learn-voice.sing"
+        },
+        {
+          "type": "play-note",
+          "note": "E4",
+          "keyboard": false,
+          "anyOctave": true,
+          "hint": "learn-voice.sing"
+        },
+        {
+          "type": "listen",
+          "play": [["C4"], ["E4"]],
+          "question": "learn-voice.higher",
+          "options": ["learn-voice.first", "learn-voice.second"],
+          "answer": "learn-voice.second",
+          "item": "higher-lower"
+        },
+        {
+          "type": "play-note",
+          "note": "D4",
+          "keyboard": false,
+          "anyOctave": true,
+          "hint": "learn-voice.sing"
+        },
+        {
+          "type": "song",
+          "title": "learn-voice.songs.buns",
+          "notes": ["E4", "D4", "C4", "E4", "D4", "C4", "C4", "C4", "C4", "C4", "D4", "D4", "D4", "D4", "E4", "D4", "C4"],
+          "keyboard": false,
+          "anyOctave": true
+        }
+      ]
+    }
+  ]
+}

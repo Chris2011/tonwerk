@@ -7,7 +7,7 @@ import { TwButton, TwCard, TwPageHeader } from '@/shared/ui';
 import type { Learner } from './learner';
 import { registry } from './learnPathService';
 import { XP_PER_EXERCISE } from './progress';
-import { songProject } from './songProject';
+import { grooveProject, songProject } from './songProject';
 import UnitPlayer from './UnitPlayer.vue';
 
 /**
@@ -24,7 +24,9 @@ const finished = shallowRef(false);
 /** The unit's last exercise, if it is a song: what play-along can play. */
 const song = computed(() => {
   const last = unit.value?.exercises.at(-1);
-  return last?.type === 'song' ? (last as unknown as { title: string; notes: string[]; instrument?: string }) : undefined;
+  return last?.type === 'song'
+    ? (last as unknown as { title: string; notes: string[]; instrument?: string; anyOctave?: boolean })
+    : undefined;
 });
 /** Play-along is a plugin of its own: without it, no button. */
 const playAlong = (() => {
@@ -34,8 +36,24 @@ const playAlong = (() => {
     return undefined;
   }
 })();
+/** What the unit offers to play along: its last song, or its groove. */
+const playable = computed(() => !!(song.value || unit.value?.groove));
 function playSong(): void {
-  const { title, notes, instrument } = song.value!;
+  const groove = unit.value!.groove;
+  if (!song.value && groove) {
+    const project = grooveProject(groove, { title: t(groove.title), name: t('learn-path.song.drumsTrack') }, ctx.services.get('formats'));
+    playAlong!.open({
+      id: `${path.value!.id}.${unit.value!.id}.groove`,
+      title: t(groove.title),
+      project,
+      wait: true,
+      back: route.fullPath,
+    });
+    return;
+  }
+  // a song sung in any octave is sung: its melody goes on a voice track, for play-along's singing
+  const { title, notes, anyOctave } = song.value!;
+  const instrument = anyOctave ? 'voice' : song.value!.instrument;
   const theory = ctx.services.get('theory');
   const project = songProject(
     notes.map((n) => theory.parseNote(n) ?? 60),
@@ -60,7 +78,7 @@ function onFinished(): void {
       <p data-testid="learn-result-xp">⭐ {{ t('learn-path.result.xp', { xp: unit!.exercises.length * XP_PER_EXERCISE }) }}</p>
       <p>🔥 {{ t('learn-path.streak', { days: learner.streak.value }, learner.streak.value) }}</p>
       <div class="flex flex-wrap justify-center gap-2">
-        <TwButton v-if="song && playAlong" data-testid="learn-play-along" @click="playSong"
+        <TwButton v-if="playable && playAlong" data-testid="learn-play-along" @click="playSong"
           >🎮 {{ t('learn-path.result.playAlong') }}</TwButton
         >
         <TwButton variant="primary" to="/learn-path" data-testid="learn-back">{{ t('learn-path.result.back') }}</TwButton>

@@ -13,10 +13,12 @@ import { useAttempt } from './useAttempt';
 /**
  * Built-in exercise type `rhythm`: one bar is counted in with clicks, then the player taps the pattern during
  * the next bar (button or Space). Judged on the audio clock. Data: `beats` (where the notes fall, in beats from
- * the start of the bar, e.g. [0, 1, 2, 2.5, 3]), optional `bpm` (80) and `beatsPerBar` (4).
+ * the start of the bar, e.g. [0, 1, 2, 2.5, 3]), optional `bpm` (80), `beatsPerBar` (4) and `prompt` (the task).
  */
 interface Rhythm {
   beats: number[];
+  /** i18n key of the task of the package ("Tap the bass drum: beats 1 and 3"), instead of the general question. */
+  prompt?: string;
   bpm?: number;
   beatsPerBar?: number;
 }
@@ -98,7 +100,7 @@ const HINTS = {
 
 <template>
   <div class="flex flex-col gap-5 text-center">
-    <p class="grow-0 font-display text-2xl font-semibold">{{ t('learn-path.rhythm.question') }}</p>
+    <p class="grow-0 font-display text-2xl font-semibold">{{ t(data.prompt ?? 'learn-path.rhythm.question') }}</p>
     <!-- The bar as a line: a mark per beat, a dot per note to tap. -->
     <div
       class="relative mx-auto h-10 w-full max-w-md"

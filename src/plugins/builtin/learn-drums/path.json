@@ -1,0 +1,49 @@
+{
+  "id": "learn-drums.first",
+  "title": "learn-drums.path.title",
+  "subtitle": "learn-drums.path.subtitle",
+  "icon": "\ud83e\udd41",
+  "units": [
+    {
+      "id": "first-beat",
+      "title": "learn-drums.units.firstBeat",
+      "exercises": [
+        {
+          "type": "rhythm",
+          "beats": [0, 1, 2, 3],
+          "prompt": "learn-drums.tasks.beats"
+        },
+        {
+          "type": "rhythm",
+          "beats": [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5],
+          "prompt": "learn-drums.tasks.eighths"
+        },
+        {
+          "type": "rhythm",
+          "beats": [0, 2],
+          "prompt": "learn-drums.tasks.kick"
+        },
+        {
+          "type": "rhythm",
+          "beats": [1, 3],
+          "prompt": "learn-drums.tasks.snare"
+        },
+        {
+          "type": "rhythm",
+          "beats": [0, 2, 2.5],
+          "prompt": "learn-drums.tasks.push"
+        }
+      ],
+      "groove": {
+        "title": "learn-drums.grooves.rock",
+        "hits": {
+          "hihat": [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5],
+          "kick": [0, 2],
+          "snare": [1, 3]
+        },
+        "bars": 4,
+        "bpm": 80
+      }
+    }
+  ]
+}

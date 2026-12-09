@@ -77,7 +77,8 @@
       "melody": "Die Melodie",
       "hint": "Spiel die leuchtende Note – das Lied wartet auf dich.",
       "melodyTrack": "Melodie",
-      "backingTrack": "Begleitung"
+      "backingTrack": "Begleitung",
+      "drumsTrack": "Schlagzeug"
     },
     "staff": {
       "tapToHear": "Tipp auf den Notenkopf, um den Ton zu hören"

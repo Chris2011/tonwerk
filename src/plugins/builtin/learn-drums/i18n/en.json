@@ -1,0 +1,33 @@
+{
+  "learn-drums": {
+    "name": "Drum lessons",
+    "description": "Learning path for drums: keeping the beat, eighth notes, bass drum and snare – then a first rock beat to play along.",
+    "path": {
+      "title": "First beats",
+      "subtitle": "Drums"
+    },
+    "units": {
+      "firstBeat": "Your first beat"
+    },
+    "tasks": {
+      "beats": "Tap along with every beat – that is what the hi-hat plays.",
+      "eighths": "Eighth notes: two taps on every beat.",
+      "kick": "The bass drum: tap beats 1 and 3.",
+      "snare": "The snare: tap beats 2 and 4.",
+      "push": "The bass drum on 1, on 3 and right after it."
+    },
+    "grooves": {
+      "rock": "First rock beat"
+    },
+    "terms": {
+      "eighth": {
+        "title": "Eighth note",
+        "text": "Half a beat: two eighth notes fill one beat, eight a bar of four – counted “1 and 2 and 3 and 4 and”."
+      },
+      "groove": {
+        "title": "Groove",
+        "text": "A drum pattern played again and again that carries a song, e.g. the rock beat: hi-hat in eighth notes, bass drum on 1 and 3, snare on 2 and 4."
+      }
+    }
+  }
+}

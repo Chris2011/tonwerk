@@ -77,7 +77,8 @@
       "melody": "The melody",
       "hint": "Play the lit note – the song waits for you.",
       "melodyTrack": "Melody",
-      "backingTrack": "Backing"
+      "backingTrack": "Backing",
+      "drumsTrack": "Drums"
     },
     "staff": {
       "tapToHear": "Tap the note head to hear it"

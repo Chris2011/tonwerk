@@ -1,10 +1,11 @@
-import { PPQ, type Project, type ServiceMap } from '@/plugin-api';
+import { GM_DRUMS, PPQ, type Project, type ServiceMap } from '@/plugin-api';
+import type { Groove } from './types';
 
 type Build = Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
 
 /** General MIDI programs (counted from 0) of the lessons' instruments: what the melody track is played as. */
-const PROGRAMS: Record<string, number> = { piano: 0, guitar: 24, ukulele: 24, bass: 33, banjo: 105 };
+const PROGRAMS: Record<string, number> = { piano: 0, guitar: 24, ukulele: 24, bass: 33, banjo: 105, voice: 53 };
 const MAJOR_CHORDS = [
   [0, 4, 7], // I
   [5, 9, 0], // IV
@@ -79,5 +80,33 @@ export function songProject(
     clips: [{ id: crypto.randomUUID(), startTick: 0, lengthTicks: length, notes: chords.flat() }],
   };
   project.tracks = [melody, backing];
+  return project;
+}
+
+/** General MIDI drum notes of the grooves' drums: bass drum, snare, closed hi-hat. */
+const DRUM_NOTES = { kick: 36, snare: 38, hihat: 42 } as const;
+
+/** A drum groove as a project to play along: one drum track, the bar `bars` times, at its tempo (80 by default). */
+export function grooveProject({ hits, bars, bpm = 80 }: Groove, { title, name }: { title: string; name: string }, build: Build): Project {
+  const project = build.newProject(title);
+  project.tempoMap = [{ tick: 0, bpm }];
+  const notes = Array.from({ length: bars }, (_, bar) =>
+    (Object.keys(DRUM_NOTES) as (keyof typeof DRUM_NOTES)[]).flatMap((drum) =>
+      (hits[drum] ?? []).map((beat) => ({
+        tick: Math.round((bar * BEATS + beat) * PPQ),
+        durationTicks: PPQ / 4,
+        pitch: DRUM_NOTES[drum],
+        velocity: drum === 'hihat' ? 70 : 100,
+      })),
+    ),
+  )
+    .flat()
+    .sort((a, b) => a.tick - b.tick || a.pitch - b.pitch);
+  const drums = {
+    ...(build.newTrack('instrument', name, 0) as InstrumentTrack),
+    instrument: { instrumentId: GM_DRUMS },
+    clips: [{ id: crypto.randomUUID(), startTick: 0, lengthTicks: bars * BEATS * PPQ, notes }],
+  };
+  project.tracks = [drums];
   return project;
 }
