@@ -18,6 +18,7 @@ import { startPlugins } from '@/plugin-host/pluginManager';
 import { registerProjectCommands } from '@/project/projectCommands';
 import { startProject } from '@/project/projectStore';
 import { startPwa } from '@/pwa/startPwa';
+import { createSettingsRepo } from '@/settings/settingsRepo';
 import { registerSettingsCommands } from '@/settings/settingsCommands';
 import { startSettings } from '@/settings/startSettings';
 import { i18n } from '@/shared/i18n/i18n';
@@ -50,13 +51,17 @@ export async function startApp(options: StartOptions): Promise<Services> {
   startAnalysis(audio.engine);
   const settings = await startSettings(db);
   const input = startInput(audio.engine, { get: () => settings.latencyMs, set: (ms) => (settings.latencyMs = ms) });
-  const { project, history } = startProject();
+  const kept = createSettingsRepo(db);
+  const { project, history, session } = await startProject(db, {
+    get: () => kept.get<string | undefined>('lastProject', undefined),
+    set: (id) => kept.set('lastProject', id),
+  });
   const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
   const paletteOpen = ref(false);
   const helpOpen = ref(false);
   const tours = startTours(router, settings);
 
-  registerProjectCommands(commands, project, history);
+  registerProjectCommands(commands, project, history, session);
   registerPaletteCommands(commands, paletteOpen);
   registerHelpCommands(commands, helpOpen);
   registerInputCommands(commands, input);

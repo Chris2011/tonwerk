@@ -70,7 +70,13 @@
     "help": "Show help",
     "measureLatency": "Measure audio latency",
     "update": "Load the new version",
-    "projectGet": "Read the project"
+    "projectGet": "Read the project",
+    "projectList": "List the projects",
+    "projectSave": "Save project",
+    "projectOpen": "Open project",
+    "projectCopy": "Copy project",
+    "projectDelete": "Delete project",
+    "projectSaved": "Project saved."
   },
   "categories": {
     "app": "App",
@@ -117,7 +123,9 @@
       "invalid": "The project file is damaged or unknown.",
       "tooNew": "This project was saved by a newer version of Tonwerk.",
       "notFound": "Project not found.",
-      "emptyTitle": "Please enter a name."
+      "emptyTitle": "Please enter a name.",
+      "notSaved": "The project could not be saved – is the disk full? ({detail})",
+      "openElsewhere": "This project is open in another tab. Close it there first."
     },
     "track": {
       "notFound": "Track not found.",

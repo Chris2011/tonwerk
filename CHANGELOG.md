@@ -83,6 +83,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **First chords on the guitar**: a path of ten units from holding the guitar to Amazing Grace – Em, Am, C, G and D,
   changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_
+- **Your project is kept**: it is saved by itself as you change it and is open again the next time – after a crash too.
+  Ctrl+S (⌘S) saves at once. Two tabs never overwrite each other's project.
 - **Skill paths** for guitar and piano: melody, chords, rhythm, right and left hand, reading … side by side. Practise
   a level as often as you like, then take the check: 90 % right opens the next one.
   _(Learn an instrument 1.2.0, Guitar lessons 1.1.0, Piano lessons 1.1.0)_

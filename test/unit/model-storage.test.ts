@@ -6,6 +6,7 @@ import { createProjectHistory, useProjectStore } from '@/project/projectStore';
 import { registerProjectCommands } from '@/project/projectCommands';
 import { createPluginStorage } from '@/plugin-host/pluginStorage';
 import { createProjectRepo } from '@/project/projectRepo';
+import { createProjectSession } from '@/project/projectSession';
 import { createSettingsRepo } from '@/settings/settingsRepo';
 import { TonwerkDb } from '@/shared/storage/db';
 
@@ -46,7 +47,9 @@ describe('project commands', () => {
     const store = useProjectStore();
     const history = createProjectHistory(store);
     const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
-    registerProjectCommands(commands, store, history);
+    const last = { get: async () => undefined, set: async () => {} };
+    const session = createProjectSession(store, history, createProjectRepo(freshDb()), last, async () => () => {});
+    registerProjectCommands(commands, store, history, session);
     return { store, history, commands };
   }
 

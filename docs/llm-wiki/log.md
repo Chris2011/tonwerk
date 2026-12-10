@@ -8,6 +8,8 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-10: Plugins and commands: the open project saves itself (`projectSession`) – no feature saves it on its own.
+- 2026-12-10: Plugins and commands: sound for the studio follows ADR-007 – effects and instruments take the context they are given, so export can render them offline.
 - 2026-12-09: UI and styling: `TwChordDiagram` (from the assistant) – the lessons show chord boxes too.
 - 2026-12-09: UI and styling: `TwLinkCard` for a card with its own buttons – a button may not sit inside a link, so the title link stretches over the card (user: the copy button belongs inside the card, cards of one size).
 - 2026-12-08: Plugins and commands: a service acting for another plugin (microphone, MIDI) takes that plugin's `ctx` – its permissions, not the service's.

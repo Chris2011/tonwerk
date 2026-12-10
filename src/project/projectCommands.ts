@@ -1,15 +1,27 @@
 import type { History } from '@/commands/history';
-import type { CommandRegistry } from '@/commands/registry';
+import type { CommandRegistry, JsonSchema } from '@/commands/registry';
 import { AppError } from '@/shared/errors';
 import type { Disposable } from '@/shared/events';
+import { toast } from '@/toast/toasts';
+import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
-import { createProject, createTrack } from './schema';
+import { createTrack } from './schema';
 import type { Project, TrackKind } from './types';
 
+const idParams = {
+  type: 'object',
+  properties: { id: { type: 'string', description: 'Project id' } },
+  required: ['id'],
+} satisfies JsonSchema;
 const TRACK_KINDS: TrackKind[] = ['audio', 'instrument', 'tab', 'chords'];
 
 /** Project, track and undo/redo commands. Commands with parameters are not listed in the palette. */
-export function registerProjectCommands(commands: CommandRegistry, store: ProjectStore, history: History<Project>): Disposable[] {
+export function registerProjectCommands(
+  commands: CommandRegistry,
+  store: ProjectStore,
+  history: History<Project>,
+  session: ProjectSession,
+): Disposable[] {
   const track = (id: string) => {
     const t = store.project.tracks.find((x) => x.id === id);
     if (!t) {
@@ -31,25 +43,72 @@ export function registerProjectCommands(commands: CommandRegistry, store: Projec
       id: 'project.new',
       title: 'commands.projectNew',
       category: 'project',
-      description: 'Starts a new empty project.',
+      description: 'Starts a new empty project; the open one is saved first. Returns its id.',
       params: { type: 'object', properties: { title: { type: 'string' } } },
-      run: (p?: { title?: string }) => {
-        store.project = createProject(p?.title);
-        history.clear();
-        return store.project.id;
+      run: (p?: { title?: string }) => session.create(p?.title),
+    }),
+    commands.register({
+      id: 'project.list',
+      title: 'commands.projectList',
+      palette: false,
+      description: 'Every saved project: id, title, when it changed last, and which one is open.',
+      readOnly: true,
+      run: () => session.list(),
+    }),
+    commands.register({
+      id: 'project.save',
+      title: 'commands.projectSave',
+      category: 'project',
+      keybinding: 'Mod+S',
+      description: 'Saves the open project now; it is saved by itself after every change anyway.',
+      run: async () => {
+        await session.save();
+        toast({ kind: 'success', text: 'commands.projectSaved' });
       },
+    }),
+    commands.register({
+      id: 'project.open',
+      title: 'commands.projectOpen',
+      palette: false,
+      description: 'Opens a saved project in place of the open one, which is saved first. Fails if another tab has it open.',
+      params: idParams,
+      run: (p: { id: string }) => session.open(String(p?.id)),
+    }),
+    commands.register({
+      id: 'project.copy',
+      title: 'commands.projectCopy',
+      palette: false,
+      description: 'Copies a saved project, without opening the copy. Returns its id.',
+      params: { ...idParams, properties: { ...idParams.properties, title: { type: 'string', description: 'Name of the copy' } } },
+      run: (p: { id: string; title?: string }) => session.copy(String(p?.id), p?.title?.trim() || undefined),
+    }),
+    commands.register({
+      id: 'project.delete',
+      title: 'commands.projectDelete',
+      palette: false,
+      description: 'Deletes a project for good – this cannot be undone. Instead of the open one a new one begins.',
+      params: idParams,
+      run: (p: { id: string }) => session.remove(String(p?.id)),
     }),
     commands.register({
       id: 'project.rename',
       title: 'commands.projectRename',
       palette: false,
       undoable: true,
-      description: 'Renames the project.',
-      params: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] },
-      run: (p: { title: string }) => {
+      description: 'Renames the open project, or the saved one with this id.',
+      params: {
+        type: 'object',
+        properties: { title: { type: 'string' }, id: { type: 'string', description: 'Project id; default: the open one' } },
+        required: ['title'],
+      },
+      run: async (p: { title: string; id?: string }) => {
         const title = p?.title?.trim();
         if (!title) {
           throw new AppError('project.emptyTitle', 'Title must not be empty');
+        }
+        if (p.id !== undefined && p.id !== store.project.id) {
+          await session.rename(p.id, title);
+          return;
         }
         store.project.title = title;
       },

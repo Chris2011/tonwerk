@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia';
 import { ref, shallowRef, toRaw } from 'vue';
 import { History } from '@/commands/history';
+import type { TonwerkDb } from '@/shared/storage/db';
+import { claimProject } from './projectLock';
+import { createProjectRepo } from './projectRepo';
+import { createProjectSession, type LastProject } from './projectSession';
 import { createProject } from './schema';
 import type { Project } from './types';
 
@@ -16,10 +20,14 @@ export const useProjectStore = defineStore('project', () => {
 
 export type ProjectStore = ReturnType<typeof useProjectStore>;
 
-/** The open project and its undo history, ready for the command registry. */
-export function startProject() {
+/** The project open last (or a new one), kept from now on, and its undo history – ready for the command registry. */
+export async function startProject(db: TonwerkDb, last: LastProject) {
   const project = useProjectStore();
-  return { project, history: createProjectHistory(project) };
+  const history = createProjectHistory(project);
+  const session = createProjectSession(project, history, createProjectRepo(db), last, claimProject);
+  await session.restore();
+  session.keepSaving();
+  return { project, history, session };
 }
 
 /** Snapshot undo history over the project; keeps the store's undo state in sync. */

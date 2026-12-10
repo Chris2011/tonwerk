@@ -70,7 +70,13 @@
     "help": "Hilfe zeigen",
     "measureLatency": "Audio-Latenz messen",
     "update": "Neue Version laden",
-    "projectGet": "Projekt lesen"
+    "projectGet": "Projekt lesen",
+    "projectList": "Projekte auflisten",
+    "projectSave": "Projekt speichern",
+    "projectOpen": "Projekt öffnen",
+    "projectCopy": "Projekt kopieren",
+    "projectDelete": "Projekt löschen",
+    "projectSaved": "Projekt gespeichert."
   },
   "categories": {
     "app": "App",
@@ -117,7 +123,9 @@
       "invalid": "Die Projektdatei ist beschädigt oder unbekannt.",
       "tooNew": "Dieses Projekt wurde mit einer neueren Tonwerk-Version gespeichert.",
       "notFound": "Projekt nicht gefunden.",
-      "emptyTitle": "Bitte gib einen Namen ein."
+      "emptyTitle": "Bitte gib einen Namen ein.",
+      "notSaved": "Das Projekt konnte nicht gespeichert werden – ist der Speicher voll? ({detail})",
+      "openElsewhere": "Dieses Projekt ist in einem anderen Tab offen. Schließ es dort zuerst."
     },
     "track": {
       "notFound": "Spur nicht gefunden.",

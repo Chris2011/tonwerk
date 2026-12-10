@@ -104,9 +104,9 @@ A modern, light web stack the owner already knows well.
 | i18n | **vue-i18n**, **English first**: core and plugins ship English only | more languages through the `languages` plugin |
 | Lint/format | **oxlint** + **oxfmt**, **husky** + **lint-staged** | fast linting and formatting, checked before every commit |
 | Tests | **Vitest** (unit), **Playwright** (E2E, fake microphone via `--use-file-for-fake-audio-capture`) | |
-| Audio | **Web Audio API** + **AudioWorklet**, **Tone.js** for transport/scheduling/synths | low latency in the browser |
+| Audio | **Web Audio API** + **AudioWorklet**, transport and scheduling of our own (ADR-007; no Tone.js) | low latency in the browser |
 | Tabs/notation | **alphaTab** (MPL-2.0) | renders tab + notation, reads GP3–7, GPX, MusicXML, CapXML, alphaTex, plays via SoundFont |
-| Waveform | **wavesurfer.js** or an own canvas renderer | clips in the studio |
+| Waveform | an own canvas renderer over stored peaks (ADR-007) | clips in the studio |
 | Storage | **IndexedDB** (Dexie) for projects/library, **OPFS** for audio data | offline, large |
 | Audio decoding | `decodeAudioData`, WebCodecs; plugin **ffmpeg.wasm** for exotic formats | |
 | ML (later) | **onnxruntime-web** / TF.js: Basic Pitch (audio → notes, Apache-2.0), Demucs (stem separation) | |
@@ -856,7 +856,7 @@ something visible and useful early.
 | **Scope explodes** | Strict phases, every phase runs; "simple mode first"; keep the core small |
 | **alphaTab licence (MPL-2.0)** | Use it as an unmodified dependency; changes to alphaTab files would have to be published |
 | **Storage (large audio files)** | OPFS instead of IndexedDB blobs, precomputed peaks, show the quota |
-| **Licences of libraries and assets** (e.g. Rubber Band is GPL/commercial) | Only licences compatible with Apache-2.0 (MIT, BSD, Apache, LGPL as a separate module) or own code; GPL/AGPL projects (Ardour, LMMS, MuseScore, LilyPond, Strudel …) as a source of ideas only. Planned: alphaTab (MPL-2.0, unmodified), Tone.js/CodeMirror/abcjs (MIT), Basic Pitch (Apache-2.0), Demucs (MIT – check the model weights), ffmpeg.wasm (use an LGPL build as a separate module), SoundFonts (check each). Each new one goes into `NOTICE` and the credits |
+| **Licences of libraries and assets** (e.g. Rubber Band is GPL/commercial) | Only licences compatible with Apache-2.0 (MIT, BSD, Apache, LGPL as a separate module) or own code; GPL/AGPL projects (Ardour, LMMS, MuseScore, LilyPond, Strudel …) as a source of ideas only. Planned: alphaTab (MPL-2.0, unmodified), CodeMirror/abcjs (MIT), Basic Pitch (Apache-2.0), Demucs (MIT – check the model weights), ffmpeg.wasm (use an LGPL build as a separate module), SoundFonts (check each). Each new one goes into `NOTICE` and the credits |
 
 ## 10. Quality rules
 
@@ -1070,7 +1070,61 @@ songs only; detection fixtures self-made.
   these bars" loops exactly the worst bars; the same song in levels 1, 3 and 5; the same song played with guitar
   (fixture audio), MIDI keyboard, e-drums (MIDI) and voice (Playwright)
 
-### P6 – P12
+### P6 Studio
+Goal (7.6): record, arrange and mix a song of several tracks in the browser – a red button in simple mode, a DAW in pro
+mode. Acceptance (8): a song of four recorded tracks, a guitar part put together from three takes, a mix with a
+sidechain, exported at −14 LUFS; everything can be undone. Order: first what keeps the work safe (projects saved,
+audio stored), then one recorded track from start to export – usable after the first block –, then more kinds of
+tracks, the mix, and the pro tools last. What is there already: the project model with audio clips, sends and inserts,
+commands with undo, the recorder worklet, latency calibration, MIDI input. What is missing: the open project is not
+saved, audio has no place to live, the transport starts at beat 0 only and knows one tempo.
+
+Foundation
+- [x] ADR: the studio's audio – the timeline clock (position, seek, loop, tempo map), the graph of a track (clips →
+  inserts → fader → sends → bus), where recordings live (OPFS, peaks), what is a core service and what the plugin's
+- [x] Projects are kept: autosave (30 s and on every change that rests), the last one open again after a crash, commands
+  to list, open, rename, copy and delete (`project/`, core); the list to look at comes with `studio`
+- [ ] Audio store (core): recordings and imported files in OPFS by `sourceId`, waveform peaks worked out once, unused
+  files cleared, the quota shown; a message instead of a loss when the disk is full
+- [ ] Timeline transport (core): play from anywhere, seek, loop range, tempo and meter map; metronome and count-in on it
+
+One track, from the red button to a file
+- [ ] Project player (core): audio clips scheduled on the audio clock with gain and fades; a channel per track – volume,
+  pan, mute, solo – from the project model
+- [ ] Plugin `studio` (replaces its placeholder), simple mode: "New recording" → a track, the red button, count-in,
+  metronome; the list of projects; the recording lands in time (latency taken off); play, stop, undo
+- [ ] Arrange view: tracks and waveforms; clips moved, trimmed, split, copied, deleted, faded; grid and snap, zoom;
+  by mouse, touch and keyboard, each a command
+- [ ] Plugin `export-audio`, first part: the mix as WAV (16, 24 bit, 32 float) and one file per track, rendered offline
+- [ ] Audio files as tracks: dropped or chosen (`.wav .mp3 .flac .ogg .m4a`), decoded by the browser
+
+More kinds of tracks
+- [ ] Plugin `instruments-basic`: subtractive synth, drum synth, sampler on the recordings the app has; instrument tracks
+  play in the studio
+- [ ] MIDI recording from a keyboard or the screen keys, quantise; MIDI through to the chosen track
+- [ ] Plugin `piano-roll`: draw, move, resize notes; velocity lane, quantise, transpose
+
+The mix
+- [ ] Plugin `mixer`: fader, pan, mute, solo, meters with peak hold, master; buses and sends (pre, post)
+- [ ] Plugin `fx-basic`, first part: insert slots; EQ, compressor, gate, delay, reverb as worklets or Web Audio nodes;
+  presets in plain words for simple mode ("Warm", "Rocky")
+- [ ] `fx-basic`, second part: chorus, flanger, phaser, distortion, amp sim with cabinet; recording heard through it
+- [ ] Automation: volume, pan and every effect parameter as envelopes, drawn or recorded
+- [ ] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target;
+  ranges; FLAC
+
+Pro tools (pro mode)
+- [ ] Plugin `takes`: playlists per track, a take per pass of the loop, comping with crossfades
+- [ ] Range and marker editing: cut, copy, insert and remove time over tracks; punch in and out
+- [ ] Plugin `routing`: matrix, sidechain, VCAs, monitor section, phase and trim
+- [ ] Plugin `snapshots`: named versions of a project; the `.tonwerk` archive (ZIP with all audio) to save and share
+- [ ] Plugin `audio-tools`: time stretch and pitch shift (own code), transients to slice and quantise, strip silence,
+  normalise, reverse
+- [ ] Tempo map with ramps, edited in the studio; audio follows by time stretch
+- [ ] Acceptance (8): the four-track song with a comped guitar, a sidechain and −14 LUFS, and back to the start by undo
+  (Playwright, generated signals as the microphone)
+
+### P7 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Next after P3: builds and releases (7.12)
@@ -1145,6 +1199,20 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-10 – **Projects are kept** (P6, core): `projectSession` saves the open project a second after the last change
+  (30 s at the latest, and when the app goes to the background), opens it again at the next start and saves it before
+  another takes its place; a project nobody changed is not saved. One tab per project (`projectLock`, Web Locks): a
+  second tab begins a new one instead of overwriting the first. New commands `project.list`, `.save` (Mod+S), `.open`,
+  `.copy`, `.delete`; `.rename` takes an id. Checked in the browser with two tabs.
+- 2026-12-10 – **ADR-007, the studio's audio** (P6): a song clock next to the metronome's transport; native nodes, no
+  Tone.js; clips played in chunks of 5 s from OPFS; one chain per track built from the project, for playing and for
+  offline export; recordings written while they run. Measured in Chrome before deciding: chunks equal the whole file
+  bit for bit, but only from a start on a sample frame and at the context's sample rate – else every seam clicks –, so
+  both are rules. An OPFS worker wrote 28 MB/s in small blocks (a mono track needs 0.2) and read 5 s in 3 ms. Not
+  measured: Safari and an iPad.
+- 2026-12-10 – **P6 planned**: 7.6 and the P6 row broken into 24 tasks in five blocks – foundation, one track from the
+  red button to a file, more kinds of tracks, the mix, pro tools – so that something is usable after each. Found while
+  planning: the open project is never saved (`projectRepo` has no caller), so autosave comes before any recording.
 - 2026-12-10 – **P5 acceptance** written as browser tests (CI): `playAlongAccepted.spec.ts` – one MIDI song of our own
   (`test/fixtures/bandSong.ts`) on the guitar (generated plucks as the microphone), a MIDI keyboard and e-drums; four
   chords in levels 1, 3 and 5; "practise these bars" loops the worst bar and the next (by design) and judges only
