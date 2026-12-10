@@ -2,8 +2,33 @@ import { shallowReactive } from 'vue';
 import type { Disposable, ProvideOptions } from '@/plugin-api';
 import type { Curriculum } from './curriculum';
 import type { Learner } from './learner';
+import { instrumentOf, type InstrumentOverview, type SkillShare } from './overview';
 import { skillPathsOf } from './skillPaths';
 import type { ExerciseType, LearnPath } from './types';
+
+/** How far a path is. */
+export interface PathStats {
+  id: string;
+  title: string;
+  subtitle?: string;
+  icon: string;
+  done: number;
+  units: number;
+}
+
+/** An instrument: the time practised on it, its paths, its accuracy week by week, its strongest and weakest skill. */
+export interface InstrumentStats {
+  /** The plugin that teaches it, e.g. `learn-piano`. */
+  id: string;
+  title: string;
+  icon: string;
+  seconds: number;
+  paths: PathStats[];
+  weeks: InstrumentOverview['weeks'];
+  /** With the skill's title (an i18n key). */
+  strongest?: SkillShare & { title: string };
+  weakest?: SkillShare & { title: string };
+}
 
 /** How far the player is, for overviews (the `progress` plugin). Read it inside `computed`: it is reactive. */
 export interface LearnStats {
@@ -17,7 +42,8 @@ export interface LearnStats {
   /** The weekly challenge (at `/learn-path/challenge`): whether there is one. */
   challenge: { available: boolean };
   /** The written paths, then the skill paths. */
-  paths: { id: string; title: string; subtitle?: string; icon: string; done: number; units: number }[];
+  paths: PathStats[];
+  instruments: InstrumentStats[];
 }
 
 /** The learning framework for packages: `ctx.services.get('learnPath')` (list `learn-path` in `dependsOn`). */
@@ -60,7 +86,41 @@ function add<T>(list: T[], item: T): Disposable {
 }
 
 /** The service, reading the player's progress from `learner`. */
-export function createLearnPathService(learner: Pick<Learner, 'xp' | 'streak' | 'seconds' | 'isDone' | 'workoutDone'>): LearnPathService {
+export function createLearnPathService(
+  learner: Pick<Learner, 'xp' | 'streak' | 'seconds' | 'isDone' | 'workoutDone' | 'secondsOn' | 'overview'>,
+): LearnPathService {
+  const pathStats = (): PathStats[] =>
+    [...registry.paths, ...registry.curricula.flatMap(skillPathsOf)].map(({ id, title, subtitle, icon, units }) => ({
+      id,
+      title,
+      subtitle,
+      icon,
+      units: units.length,
+      done: units.filter((unit) => learner.isDone(id, unit.id)).length,
+    }));
+  /** The title of a skill ("<curriculum>/<skill>"); none when its plugin is off. */
+  const named = (share?: SkillShare) => {
+    const [curriculum, id] = share?.skill.split('/') ?? [];
+    const skill = registry.curricula.find((c) => c.id === curriculum)?.skills.find((s) => s.id === id);
+    return share && skill ? { ...share, title: skill.title } : undefined;
+  };
+  const instrumentStats = (): InstrumentStats[] => {
+    const paths = pathStats();
+    return [...new Set(paths.map((path) => instrumentOf(path.id)))].map((id) => {
+      const own = paths.filter((path) => instrumentOf(path.id) === id);
+      const { weeks, strongest, weakest } = learner.overview(id);
+      return {
+        id,
+        title: own[0]!.subtitle ?? own[0]!.title,
+        icon: own[0]!.icon,
+        seconds: learner.secondsOn(id),
+        paths: own,
+        weeks,
+        strongest: named(strongest),
+        weakest: named(weakest),
+      };
+    });
+  };
   return {
     registerPath: (path) => add(registry.paths, path),
     registerExerciseType: (type) => add(registry.types, type),
@@ -71,14 +131,8 @@ export function createLearnPathService(learner: Pick<Learner, 'xp' | 'streak' | 
       seconds: learner.seconds.value,
       workout: { available: registry.curricula.some((c) => skillPathsOf(c).length), done: learner.workoutDone.value },
       challenge: { available: registry.curricula.some((c) => c.challenge) },
-      paths: [...registry.paths, ...registry.curricula.flatMap(skillPathsOf)].map(({ id, title, subtitle, icon, units }) => ({
-        id,
-        title,
-        subtitle,
-        icon,
-        units: units.length,
-        done: units.filter((unit) => learner.isDone(id, unit.id)).length,
-      })),
+      paths: pathStats(),
+      instruments: instrumentStats(),
     }),
   };
 }

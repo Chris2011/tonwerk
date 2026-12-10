@@ -30,7 +30,7 @@ function onFinished(): void {
 <template>
   <section class="mx-auto max-w-2xl" data-testid="learn-unit">
     <TwPageHeader :title="unit ? t(unit.title) : t('learn-path.missing')" :subtitle="path ? t(path.title) : undefined" />
-    <UnitPlayer v-if="unit && !finished" :unit="unit" :learner="learner" @finished="onFinished" />
+    <UnitPlayer :instrument="path!.id" v-if="unit && !finished" :unit="unit" :learner="learner" @finished="onFinished" />
     <TwCard v-else-if="finished" class="text-center" data-testid="learn-result">
       <p class="text-5xl" aria-hidden="true">🎉</p>
       <p class="font-display text-2xl font-semibold">{{ t('learn-path.result.title') }}</p>

@@ -25,7 +25,6 @@
     "minutes": "Nicht geübt | {minutes} Minute | {minutes} Minuten",
     "streak": "Noch keine Serie | {days} Tag in Folge | {days} Tage in Folge",
     "xp": "{xp} Punkte",
-    "paths": "Lernpfade",
     "noPaths": "Noch keine Lernpfade – sie kommen mit den Instrumenten-Paketen.",
     "units": "{done} von {units} Einheiten",
     "faq": {
@@ -54,7 +53,17 @@
       "title": "Aufgabe der Woche",
       "text": "Ein Lied mit einer Punktzahl, die es zu schlagen gilt.",
       "open": "Ansehen"
-    }
+    },
+    "practised": "Noch nicht geübt | {minutes} Minute geübt | {minutes} Minuten geübt",
+    "strongest": "Am stärksten",
+    "weakest": "Üben lohnt sich",
+    "accuracy": {
+      "title": "Beim ersten Versuch richtig, je Woche",
+      "week": "Woche ab {date}",
+      "percent": "{percent} %",
+      "none": "nichts geübt"
+    },
+    "lessThanAMinute": "Weniger als eine Minute geübt"
   },
   "errors": {
     "progress": {

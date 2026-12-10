@@ -47,7 +47,14 @@ function onFinished(right: number): void {
 <template>
   <section class="mx-auto max-w-2xl" data-testid="workout">
     <TwPageHeader :title="t('learn-path.workout.title')" :subtitle="t('learn-path.workout.subtitle')" />
-    <UnitPlayer v-if="unit && score === undefined" :key="unit.id" :unit="unit" :learner="learner" @finished="onFinished" />
+    <UnitPlayer
+      :instrument="chosen!.id"
+      v-if="unit && score === undefined"
+      :key="unit.id"
+      :unit="unit"
+      :learner="learner"
+      @finished="onFinished"
+    />
     <TwCard v-else-if="unit" class="text-center" data-testid="workout-result">
       <p class="text-5xl" aria-hidden="true">💪</p>
       <p class="font-display text-2xl font-semibold">{{ t('learn-path.workout.done') }}</p>

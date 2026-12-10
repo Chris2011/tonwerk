@@ -55,6 +55,8 @@ const fakeLearner = (done: string[] = []) => ({
   streak: computed(() => 2),
   seconds: computed(() => ({ '2026-11-26': 120 })),
   workoutDone: computed(() => true),
+  secondsOn: () => 90,
+  overview: () => ({ weeks: [] }),
   isDone: (path: string, unit: string) => done.includes(`${path}/${unit}`),
 });
 
@@ -92,13 +94,15 @@ describe('learn stats', () => {
         { id: 'two', title: '2', exercises: [] },
       ],
     });
+    const path1 = { id: 'p', title: 't', subtitle: undefined, icon: '🎹', units: 2, done: 1 };
     expect(service.stats()).toEqual({
       xp: 30,
       streak: 2,
       seconds: { '2026-11-26': 120 },
       workout: { available: false, done: true },
       challenge: { available: false },
-      paths: [{ id: 'p', title: 't', subtitle: undefined, icon: '🎹', units: 2, done: 1 }],
+      paths: [path1],
+      instruments: [{ id: 'p', title: 't', icon: '🎹', seconds: 90, paths: [path1], weeks: [], strongest: undefined, weakest: undefined }],
     });
     path.dispose();
   });

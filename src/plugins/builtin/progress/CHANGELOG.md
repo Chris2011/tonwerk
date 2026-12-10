@@ -9,6 +9,8 @@ version, fixes and translations the patch version.
 
 - Today's workout: whether it is done, and a button to start it. The skill paths are listed with the other paths.
 - A button to this week's challenge.
+- An overview of each instrument, the most practised first: time practised, the share right at the first try over the
+  last eight weeks, the strongest skill and the one worth practising, and how far each path is.
 
 ## [1.0.3] – 2026-12-08 · Tonwerk 0.4.0
 

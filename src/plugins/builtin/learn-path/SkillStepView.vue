@@ -69,7 +69,14 @@ const verdict = computed(() => {
       <TwBadge>{{ t(`learn-path.training.stages.${step.stage}`) }}</TwBadge>
       {{ t('learn-path.skills.level', { level: step.level + 1 }) }}
     </p>
-    <UnitPlayer v-if="round && score === undefined" :key="round.unit.id" :unit="round.unit" :learner="learner" @finished="onFinished" />
+    <UnitPlayer
+      :instrument="path!.id"
+      v-if="round && score === undefined"
+      :key="round.unit.id"
+      :unit="round.unit"
+      :learner="learner"
+      @finished="onFinished"
+    />
     <TwCard v-else-if="step && open" class="text-center">
       <div v-if="round" data-testid="step-result">
         <p class="text-5xl" aria-hidden="true">{{ passed ? '🏆' : '🎯' }}</p>

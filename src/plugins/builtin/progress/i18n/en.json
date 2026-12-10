@@ -25,7 +25,6 @@
     "minutes": "No practice | {minutes} minute | {minutes} minutes",
     "streak": "No streak yet | {days} day in a row | {days} days in a row",
     "xp": "{xp} points",
-    "paths": "Learning paths",
     "noPaths": "No learning paths yet – they come with the instrument packages.",
     "units": "{done} of {units} units",
     "faq": {
@@ -54,7 +53,17 @@
       "title": "This week’s challenge",
       "text": "A song with a score to beat.",
       "open": "Have a look"
-    }
+    },
+    "practised": "Not practised yet | {minutes} minute practised | {minutes} minutes practised",
+    "strongest": "Strongest",
+    "weakest": "Worth practising",
+    "accuracy": {
+      "title": "Right at the first try, per week",
+      "week": "Week of {date}",
+      "percent": "{percent} %",
+      "none": "nothing practised"
+    },
+    "lessThanAMinute": "Less than a minute practised"
   },
   "errors": {
     "progress": {

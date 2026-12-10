@@ -1065,7 +1065,7 @@ songs only; detection fixtures self-made.
   detection
 - [x] `progress`: daily workout (warm-up, new exercise, weak spots, one song)
 - [x] `progress`: weekly challenge with a score to beat (local)
-- [ ] `progress`: overview per instrument and path (level, accuracy over time, minutes, strongest and weakest skills)
+- [x] `progress`: overview per instrument and path (level, accuracy over time, minutes, strongest and weakest skills)
 - [ ] Acceptance (8, 7.5c): a beginner completes level 1 of the chord path with feedback (simulated input); "practise
   these bars" loops exactly the worst bars; the same song in levels 1, 3 and 5; the same song played with guitar
   (fixture audio), MIDI keyboard, e-drums (MIDI) and voice (Playwright)
@@ -1145,6 +1145,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-10 – **Overview per instrument** (P5; the `progress` task is done): new data in the learner's progress –
+  `skills` (per skill and day, how much was right; eight weeks kept) and `instruments` (seconds). `generateUnit` tags
+  each exercise with its skill, and the unit player scores it: the endless training, skill paths and daily workout
+  count through one place; written lessons count for the time only. `learn-path/overview.ts` works it out,
+  `stats().instruments` offers it, `progress` shows a card each: minutes, accuracy by week, strongest and weakest skill
+  (from five exercises, two skills), the paths. Time practised before has no instrument.
 - 2026-12-10 – **Weekly challenge** (P5): a song of 32 notes from the curriculum's `challenge` (keys, range), seeded by
   the week's Monday (`learn-path/challenge.ts`), played in play-along – its points are the score. The score to beat is
   the best of the last week played on the instrument, 1500 before the first; kept in the learner's progress

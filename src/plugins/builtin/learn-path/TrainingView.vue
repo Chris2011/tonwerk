@@ -66,7 +66,7 @@ function next(): void {
       <TwBadge>{{ t(`learn-path.training.stages.${stage}`) }}</TwBadge>
       {{ t('learn-path.training.level', { level: levelOf() + 1, levels: skill.levels.length }) }}
     </p>
-    <UnitPlayer v-if="unit && !result" :key="unit.id" :unit="unit" :learner="learner" @finished="onFinished" />
+    <UnitPlayer :instrument="curriculum!.id" v-if="unit && !result" :key="unit.id" :unit="unit" :learner="learner" @finished="onFinished" />
     <TwCard v-else-if="result" class="text-center" data-testid="training-result">
       <p class="text-5xl" aria-hidden="true">🎯</p>
       <p class="font-display text-2xl font-semibold">

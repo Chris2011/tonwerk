@@ -4,10 +4,11 @@ import { computed, shallowRef, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwButton, TwCard, TwPageHeader, TwProgress, TwSegmentedControl } from '@/shared/ui';
+import InstrumentCard from './InstrumentCard.vue';
 import { GOALS, lastDays, type Goal } from './week';
 import WeekChart from './WeekChart.vue';
 
-/** "My progress": today against the daily goal, the last seven days, streak and points, and every path. */
+/** "My progress": today against the daily goal, the last seven days, streak and points, and every instrument. */
 const { ctx, goal } = defineProps<{ ctx: PluginContext; goal: Readonly<Ref<Goal>> }>();
 const { t } = useI18n();
 const learn = ctx.services.get('learnPath');
@@ -16,6 +17,8 @@ const now = shallowRef(new Date());
 useIntervalFn(() => (now.value = new Date()), 60_000);
 
 const stats = computed(() => learn.stats());
+/** The most practised instrument first. */
+const instruments = computed(() => [...stats.value.instruments].sort((a, b) => b.seconds - a.seconds));
 const week = computed(() => lastDays(stats.value.seconds, now.value));
 const today = computed(() => week.value.at(-1)!.minutes);
 const reached = computed(() => today.value >= goal.value);
@@ -92,23 +95,8 @@ const TODAY = {
         </div>
       </TwCard>
 
-      <TwCard>
-        <h2 class="font-display text-xl font-semibold">{{ t('progress.paths') }}</h2>
-        <p v-if="!stats.paths.length" class="grow-0 opacity-70">{{ t('progress.noPaths') }}</p>
-        <ul class="space-y-4">
-          <li v-for="path in stats.paths" :key="path.id" class="space-y-1" :data-testid="`progress-path-${path.id}`">
-            <div class="flex items-baseline justify-between gap-3">
-              <span>
-                <span aria-hidden="true">{{ path.icon }}</span>
-                {{ t(path.title) }}
-                <span v-if="path.subtitle" class="text-sm opacity-70">· {{ t(path.subtitle) }}</span>
-              </span>
-              <span class="text-sm tabular-nums">{{ t('progress.units', { done: path.done, units: path.units }) }}</span>
-            </div>
-            <TwProgress :value="path.done" :max="path.units" :label="t('progress.units', { done: path.done, units: path.units })" />
-          </li>
-        </ul>
-      </TwCard>
+      <InstrumentCard v-for="instrument in instruments" :key="instrument.id" :instrument="instrument" />
+      <p v-if="!stats.instruments.length" class="opacity-70">{{ t('progress.noPaths') }}</p>
     </div>
   </section>
 </template>

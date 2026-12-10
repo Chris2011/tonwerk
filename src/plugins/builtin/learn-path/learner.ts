@@ -1,5 +1,6 @@
 import { computed } from 'vue';
 import { challengeKey, scoreToBeat } from './challenge';
+import { overviewOf, recordScore } from './overview';
 import { persisted, type PluginContext } from '@/plugin-api';
 import {
   credit,
@@ -35,7 +36,11 @@ export function createLearner(ctx: PluginContext, today: () => string = () => da
     isDone,
     isOpen,
     weakest: (count: number) => weakest(progress.value, count),
-    practise: (seconds: number) => (progress.value = practise(progress.value, today(), seconds)),
+    practise: (seconds: number, instrument?: string) => (progress.value = practise(progress.value, today(), seconds, instrument)),
+    /** How an exercise of a skill went: the share that was right. */
+    scored: (skill: string, share: number) => (progress.value = recordScore(progress.value, skill, share, today())),
+    secondsOn: (instrument: string) => progress.value.instruments[instrument] ?? 0,
+    overview: (instrument: string) => overviewOf(progress.value, instrument, today()),
     answer: (item: string, correct: boolean) => (progress.value = recordAnswer(progress.value, item, correct)),
     finish: (path: string, unit: string, exercises: number) =>
       (progress.value = finishUnit(progress.value, unitKey(path, unit), exercises, today())),

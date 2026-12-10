@@ -48,5 +48,7 @@ export function generateUnit(
     }
     exercises.push(exercise);
   }
-  return { id: `gen-${skill.id}-${level}-${seed}`, title: skill.title, exercises };
+  // each exercise names its skill, for the overview of how it goes
+  const tagged = exercises.map((exercise) => ({ ...exercise, skill: `${curriculum.id}/${skill.id}` }));
+  return { id: `gen-${skill.id}-${level}-${seed}`, title: skill.title, exercises: tagged };
 }

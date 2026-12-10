@@ -58,8 +58,13 @@ export function makeWorkout({ curriculum, day, isDone, weak }: WorkoutRequest, t
   const weakOnes = weak
     .flatMap((item) => {
       const found = skills
-        .flatMap((skill) => skill.levels.map((_, level) => generateExercise(skill, level, random, theory, curriculum.instrument, item)))
-        .find((exercise) => exercise?.note === item);
+        .flatMap((skill) =>
+          skill.levels.flatMap((_, level) => {
+            const exercise = generateExercise(skill, level, random, theory, curriculum.instrument, item);
+            return exercise ? [{ ...exercise, skill: `${curriculum.id}/${skill.id}` }] : [];
+          }),
+        )
+        .find((exercise) => (exercise as Exercise).note === item);
       return found ? [found] : [];
     })
     .slice(0, WEAK);

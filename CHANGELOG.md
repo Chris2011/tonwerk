@@ -78,6 +78,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   and a little song – from My progress or the lessons page. _(Learn an instrument 1.2.0, My progress 1.1.0)_
 - **Weekly challenge**: every Monday a new song to play along with, and a score to beat – your own, kept on this
   device. _(Learn an instrument 1.2.0, Play along 1.1.0, My progress 1.1.0)_
+- **My progress, instrument by instrument**: time practised, how much was right week by week, your strongest skill
+  and the one worth practising. _(My progress 1.1.0, Learn an instrument 1.2.0)_
 - **First chords on the guitar**: a path of ten units from holding the guitar to Amazing Grace – Em, Am, C, G and D,
   changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_

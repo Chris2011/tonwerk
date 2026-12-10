@@ -16,6 +16,10 @@ export interface Progress {
   workout: string | null;
   /** The best points of the weekly challenges (`challenge.ts`). */
   challenges: Record<string, number>;
+  /** How the exercises of each skill (`<curriculum>/<skill>`) went, per day (`overview.ts`). */
+  skills: Record<string, Record<string, { right: number; total: number }>>;
+  /** Seconds practised per instrument (the id of the plugin that teaches it). */
+  instruments: Record<string, number>;
 }
 
 export const NO_PROGRESS: Progress = {
@@ -27,6 +31,8 @@ export const NO_PROGRESS: Progress = {
   training: {},
   workout: null,
   challenges: {},
+  skills: {},
+  instruments: {},
 };
 
 /** A share of first tries right from which a level goes up, and below which it goes back. */
@@ -55,9 +61,10 @@ const dayBefore = (day: string): string => {
 
 export const unitKey = (path: string, unit: string): string => `${path}/${unit}`;
 
-/** Time spent practising on a day. */
-export const practise = (progress: Progress, day: string, seconds: number): Progress => ({
+/** Time spent practising on a day, on an instrument if it is known. */
+export const practise = (progress: Progress, day: string, seconds: number, instrument?: string): Progress => ({
   ...progress,
+  ...(instrument ? { instruments: { ...progress.instruments, [instrument]: (progress.instruments[instrument] ?? 0) + seconds } } : {}),
   seconds: { ...progress.seconds, [day]: (progress.seconds[day] ?? 0) + seconds },
 });
 
