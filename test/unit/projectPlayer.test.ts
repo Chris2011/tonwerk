@@ -1,0 +1,247 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { AudioEngine } from '@/audio/audioEngine';
+import { SongTransport } from '@/audio/songTransport';
+import { Channels, gainOf, levelsOf } from '@/player/channels';
+import { envelopeOf, piecesOf, type PlayedClip } from '@/player/pieces';
+import { ProjectPlayer } from '@/player/projectPlayer';
+import { createProject, createTrack } from '@/project/schema';
+import { timelineOf } from '@/project/timeline';
+import { PPQ, type AudioClip, type AudioTrack } from '@/project/types';
+import { AppError } from '@/shared/errors';
+
+const RATE = 44_100;
+const clip = (over: Partial<PlayedClip> = {}): PlayedClip => ({ start: 1, offset: 0, length: 2 * RATE, fadeIn: 0, fadeOut: 0, ...over });
+
+describe('pieces of a clip', () => {
+  it('join without a gap or an overlap, whatever the clock says', () => {
+    for (const time of [100, 100.0123456, 3 / RATE + 0.5 / RATE, 7.00001133786848]) {
+      // 60 windows of an odd length; the clip begins at an odd place
+      const c = clip({ start: 1.00001133786848, length: 100_000 });
+      const pieces = Array.from({ length: 60 }, (_, i) => ({ time: time + i * 0.0777, from: i * 0.0777, to: (i + 1) * 0.0777 })).flatMap(
+        (s) => piecesOf(c, [s], RATE, false),
+      );
+      expect(pieces[0]!.at).toBe(0);
+      pieces.slice(1).forEach((p, i) => {
+        expect(p.start).toBe(pieces[i]!.end);
+        expect(p.at).toBe(pieces[i]!.at + pieces[i]!.end - pieces[i]!.start);
+      });
+      expect(pieces.reduce((n, p) => n + p.end - p.start, 0)).toBe(100_000);
+    }
+  });
+
+  it('are cut softly where playing begins in the clip or the song loops', () => {
+    const stretches = [
+      { time: 10, from: 2, to: 2.5 },
+      { time: 10.5, from: 0.5, to: 1.5 },
+    ];
+    expect(piecesOf(clip(), stretches, 1000, true)).toEqual([
+      { start: 10_000, end: 10_500, at: 1000, cutIn: true, cutOut: true },
+      { start: 11_000, end: 11_500, at: 0, cutIn: false, cutOut: false },
+    ]);
+    expect(piecesOf(clip(), stretches, 1000, false)[0]!.cutIn).toBe(false); // goes on from the window before
+    expect(piecesOf(clip(), [{ time: 0, from: 3, to: 9 }], RATE, true)).toEqual([]);
+  });
+
+  it('follow the fades of the clip, also in the middle of one', () => {
+    const c = clip({ length: 1000, fadeIn: 200, fadeOut: 100 });
+    const piece = (start: number, end: number, at: number) => ({ start, end, at, cutIn: false, cutOut: false });
+    expect(envelopeOf(c, piece(5000, 6000, 0), 1000)).toEqual([
+      { frame: 5000, gain: 0 },
+      { frame: 5200, gain: 1 },
+      { frame: 5900, gain: 1 },
+      { frame: 6000, gain: 0 },
+    ]);
+    expect(envelopeOf(c, piece(5100, 5150, 100), 1000)).toEqual([
+      { frame: 5100, gain: 0.5 },
+      { frame: 5150, gain: 0.75 },
+    ]);
+    const cut = envelopeOf(clip({ length: 1000 }), { ...piece(0, 500, 100), cutIn: true, cutOut: true }, 1000);
+    expect(cut).toEqual([
+      { frame: 0, gain: 0 },
+      { frame: 3, gain: 1 },
+      { frame: 497, gain: 1 },
+      { frame: 500, gain: 0 },
+    ]);
+  });
+});
+
+describe('levels', () => {
+  const t = (id: string, over = {}) => ({ id, mute: false, solo: false, volumeDb: 0, pan: 0, ...over });
+  it('mute silences; a solo silences the others; mute wins over solo', () => {
+    expect([...levelsOf([t('a'), t('b', { mute: true }), t('c', { volumeDb: -6 })]).values()]).toEqual([1, 0, gainOf(-6)]);
+    expect([...levelsOf([t('a'), t('b', { solo: true }), t('c', { solo: true, mute: true })]).values()]).toEqual([0, 1, 0]);
+    expect(gainOf(-96)).toBe(0);
+  });
+});
+
+/** Just enough of an AudioContext to see what gets scheduled. */
+function fakeContext() {
+  const param = () => ({ value: 1, setTargetAtTime: vi.fn(), setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() });
+  const node = () => ({ connect: vi.fn((next: unknown) => next), disconnect: vi.fn() });
+  const sources: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; buffer?: { length: number } }[] = [];
+  const faders: { gain: ReturnType<typeof param> }[] = [];
+  const ctx = {
+    currentTime: 10,
+    sampleRate: 1000,
+    createGain: () => {
+      const gain = { ...node(), gain: param() };
+      faders.push(gain);
+      return gain;
+    },
+    createStereoPanner: () => ({ ...node(), pan: param() }),
+    createBuffer: (_c: number, length: number) => ({ length, copyToChannel: vi.fn() }),
+    createBufferSource: () => {
+      const source = { ...node(), start: vi.fn(), stop: vi.fn(), buffer: undefined };
+      sources.push(source);
+      return source;
+    },
+  };
+  return { ctx, sources, faders };
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+function setUp({ originalRate = 1000 } = {}) {
+  const fake = fakeContext();
+  let wake: (() => void) | undefined;
+  const project = createProject();
+  const song = new SongTransport(() => fake.ctx.currentTime, timelineOf(project), { set: () => 1, clear: () => {} });
+  const audioClip: AudioClip = {
+    id: 'c',
+    sourceId: 'take',
+    startTick: PPQ * 2, // second 1
+    offsetSamples: 0,
+    lengthSamples: (20_000 * originalRate) / 1000,
+    gainDb: 0,
+    fadeInSamples: 0,
+    fadeOutSamples: 0,
+  };
+  const track = { ...createTrack('audio', 'Voice'), clips: [audioClip] } as AudioTrack;
+  project.tracks = [track];
+  const store = {
+    atRate: vi.fn(async (id: string) => ({ id, sampleRate: 1000, channels: 1, frames: 60_000, originalRate })),
+    read: vi.fn(async (_id: string, _start: number, count: number) => [new Float32Array(count)]),
+  };
+  const onError = vi.fn();
+  const player = new ProjectPlayer({
+    engine: { context: fake.ctx, master: {}, resume: async () => {} } as unknown as AudioEngine,
+    song,
+    store,
+    onError,
+    timer: { set: (fn) => (wake = fn), clear: () => (wake = undefined) },
+  });
+  player.setProject(project);
+  return { ...fake, player, project, song, store, onError, track, audioClip, wake: () => wake?.() };
+}
+
+describe('project player', () => {
+  it('schedules clips window by window, each piece once and joined to the next', async () => {
+    const { player, sources, ctx, wake, store } = setUp();
+    await player.play();
+    await settle();
+    // the first window ends at 15 s on the clock; the song began at 10.05, the clip at 11.05
+    expect(store.read.mock.calls).toEqual([['take', 0, 3950]]);
+    expect(sources[0]!.start).toHaveBeenCalledWith(11.05, 0);
+    ctx.currentTime = 10.5;
+    wake();
+    await settle();
+    expect(store.read.mock.calls[1]).toEqual(['take', 3950, 5000]);
+    expect(sources[1]!.start).toHaveBeenCalledWith(15, 0);
+    wake();
+    await settle();
+    expect(sources).toHaveLength(2); // far enough ahead
+  });
+
+  it('scales a clip whose audio was recorded at another rate', async () => {
+    const { player, store } = setUp({ originalRate: 500 });
+    await player.play();
+    await settle();
+    expect(store.read.mock.calls[0]).toEqual(['take', 0, 3950]);
+  });
+
+  it('drops everything on stop – also audio that is still being read', async () => {
+    const { player, song, sources, store } = setUp();
+    await player.play();
+    await settle();
+    song.stop();
+    expect(sources[0]!.stop).toHaveBeenCalledWith(10.003);
+    let arrive: (audio: Float32Array<ArrayBuffer>[]) => void = () => {};
+    store.read.mockImplementationOnce(() => new Promise((resolve) => (arrive = resolve)));
+    await player.play();
+    await settle();
+    song.stop();
+    arrive([new Float32Array(100)]);
+    await settle();
+    expect(sources).toHaveLength(1);
+  });
+
+  it('leaves out what arrives too late', async () => {
+    const { player, sources, store, ctx } = setUp();
+    store.read.mockImplementationOnce(async (_id, _start, count) => {
+      ctx.currentTime = 12; // the clip was due at 11.05
+      return [new Float32Array(count)];
+    });
+    await player.play();
+    await settle();
+    expect(sources[0]!.start).toHaveBeenCalledWith(12.01, 0.96);
+  });
+
+  it('plays an edited clip anew, but only moves the fader for a volume', async () => {
+    const { player, project, track, sources, faders } = setUp();
+    await player.play();
+    await settle();
+    track.volumeDb = -6;
+    player.setProject(project);
+    await settle();
+    expect(sources).toHaveLength(1);
+    expect(faders[0]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-6), 10, 0.01);
+    track.clips[0]!.startTick = 0;
+    player.setProject(project);
+    await settle();
+    expect(sources[0]!.stop).toHaveBeenCalledWith(10.063);
+    expect(sources[1]!.start).toHaveBeenCalledWith(10.06, 0);
+  });
+
+  it('follows the tempo; another project begins stopped at its start', async () => {
+    const { player, project, song } = setUp();
+    player.setProject({ ...project, tempoMap: [{ tick: 0, bpm: 60 }] });
+    expect(song.secondsAt(PPQ)).toBe(1);
+    song.seek(5);
+    await player.play();
+    song.setLoop({ startTick: 0, endTick: PPQ });
+    player.setProject(createProject());
+    expect([song.playing, song.position, song.loop]).toEqual([false, 0, undefined]);
+    expect(song.secondsAt(PPQ)).toBe(0.5);
+  });
+
+  it('says once when audio is missing, and plays the rest', async () => {
+    const { player, project, track, store, onError, sources } = setUp();
+    track.clips.push({ ...track.clips[0]!, id: 'd', sourceId: 'gone' });
+    player.setProject(project);
+    store.atRate.mockImplementation(async (id) => {
+      if (id === 'gone') {
+        throw new AppError('audio.notFound', 'gone');
+      }
+      return { id, sampleRate: 1000, channels: 1, frames: 60_000, originalRate: 1000 };
+    });
+    await player.play();
+    await settle();
+    player.setProject({ ...project, tracks: [{ ...track, clips: [...track.clips].reverse() }] });
+    await settle();
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(sources.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('channels', () => {
+  it('come and go with the tracks', () => {
+    const { ctx, faders } = fakeContext();
+    const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode);
+    const track = createTrack('audio', 'a');
+    channels.update([track]);
+    expect(faders[0]!.gain.value).toBe(1);
+    expect(channels.input(track.id)).toBeDefined();
+    channels.update([]);
+    expect(channels.input(track.id)).toBeUndefined();
+  });
+});

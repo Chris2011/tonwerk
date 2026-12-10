@@ -76,7 +76,10 @@
     "projectOpen": "Projekt öffnen",
     "projectCopy": "Projekt kopieren",
     "projectDelete": "Projekt löschen",
-    "projectSaved": "Projekt gespeichert."
+    "projectSaved": "Projekt gespeichert.",
+    "songPlay": "Song abspielen",
+    "songStop": "Song stoppen",
+    "songSeek": "Im Song springen"
   },
   "categories": {
     "app": "App",
@@ -161,6 +164,9 @@
       "failed": "Das Audio konnte nicht gespeichert werden. ({detail})",
       "noStorage": "Dieser Browser behält keine Dateien – vielleicht ein privates Fenster. Zum Aufnehmen werden sie gebraucht.",
       "notFound": "Das Audio ist nicht auf diesem Gerät."
+    },
+    "song": {
+      "invalidPosition": "Die Stelle muss eine Zahl in Sekunden sein."
     }
   },
   "plugins": {

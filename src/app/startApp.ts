@@ -12,6 +12,8 @@ import { CommandRegistry } from '@/commands/registry';
 import { registerHelpCommands } from '@/help/helpCommands';
 import { registerHomeCommands } from '@/home/homeCommands';
 import { registerPaletteCommands } from '@/palette/paletteCommands';
+import { registerPlayerCommands } from '@/player/playerCommands';
+import { startPlayer } from '@/player/startPlayer';
 import type { PluginContext } from '@/plugin-host/context';
 import type { Plugin } from '@/plugin-host/host';
 import { startPlugins } from '@/plugin-host/pluginManager';
@@ -62,6 +64,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const tours = startTours(router, settings);
 
   registerProjectCommands(commands, project, history, session);
+  registerPlayerCommands(commands, startPlayer(audio, project), audio.song);
   registerPaletteCommands(commands, paletteOpen);
   registerHelpCommands(commands, helpOpen);
   registerInputCommands(commands, input);

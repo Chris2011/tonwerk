@@ -1089,7 +1089,7 @@ Foundation
 - [x] Timeline transport (core): play from anywhere, seek, loop range, tempo and meter map; metronome and count-in on it
 
 One track, from the red button to a file
-- [ ] Project player (core): audio clips scheduled on the audio clock with gain and fades; a channel per track – volume,
+- [x] Project player (core): audio clips scheduled on the audio clock with gain and fades; a channel per track – volume,
   pan, mute, solo – from the project model
 - [ ] Plugin `studio` (replaces its placeholder), simple mode: "New recording" → a track, the red button, count-in,
   metronome; the list of projects; the recording lands in time (latency taken off); play, stop, undo
@@ -1199,6 +1199,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-10 – **Project player** (P6, core, `src/player/`): the audio clips of the open project play along the song
+  transport, with gain and fades, through a channel a track (volume, pan, mute, solo) that follows the project – undo
+  and remote control included. Clips are scheduled in windows of 5 s, in whole frames; a source at another rate is
+  resampled once and kept next to the original. Commands `song.play`, `.stop`, `.seek`. Measured in Chrome: 12 s came
+  out bit for bit; that found and fixed one full-level sample at the start of each faded piece. Open: the song plays
+  on past its last clip; sends and inserts (mixer, fx); Safari and iPad not measured.
 - 2026-12-10 – **Timeline transport** (P6, core, `audio/songTransport.ts`): a song plays from anywhere, seeks, loops a
   range (kept in ticks, so it stays at its bars when the tempo changes) and counts in, also from mid-bar. Whoever
   sounds asks it for the `stretches` ahead, which already know the loop. The metronome clicks along (`inSong`) and

@@ -31,6 +31,11 @@ const UNUSED_MS = 7 * 86_400_000;
 const audioFile = (id: string) => `${id}.wav`;
 const peaksFile = (id: string) => `${id}.peaks`;
 
+/** A source to play: perhaps a copy at another rate. */
+export interface PlayableSource extends AudioSource {
+  originalRate: number;
+}
+
 /** Recordings and imported audio on the device (ADR-007): written as they come, read piece by piece, with their waveform. */
 export function createAudioStore(files: AudioFiles) {
   /** Formats of the sources read so far; a stored file never changes. */
@@ -75,7 +80,7 @@ export function createAudioStore(files: AudioFiles) {
     await files.remove(peaksFile(id));
   }
 
-  return {
+  const store = {
     available: () => files.available(),
     read,
     info,
@@ -88,13 +93,12 @@ export function createAudioStore(files: AudioFiles) {
     },
 
     /** Begins a recording. `onError`: it can no longer be written (the disk is full …) – finish it, the rest is safe. */
-    async create(format: AudioFormat, onError?: (error: AppError) => void): Promise<AudioWriter> {
+    async create(format: AudioFormat, onError?: (error: AppError) => void, id: string = crypto.randomUUID()): Promise<AudioWriter> {
       if (!(await files.available())) {
         throw new AppError('audio.noStorage', 'This browser keeps no files (a private window?)');
       }
       // asks the browser not to clear the recordings by itself when the disk gets full
       void navigator.storage?.persist?.().catch(() => false);
-      const id = crypto.randomUUID();
       const file = await files.open(audioFile(id));
       await file.write(wavHeader(format, 0));
 
@@ -175,6 +179,29 @@ export function createAudioStore(files: AudioFiles) {
       return peaks;
     },
 
+    /**
+     * The source at the rate of the device: itself, or a copy kept next to it – resampled as a whole, since pieces
+     * resampled on their own click where they meet. The copy may be cleared any time; it is made anew.
+     */
+    async atRate(id: string, sampleRate: number): Promise<PlayableSource> {
+      const original = await info(id);
+      if (original.sampleRate === sampleRate) {
+        return { ...original, originalRate: sampleRate };
+      }
+      const copyId = `${id}@${sampleRate}`;
+      const frames = Math.ceil((original.frames * sampleRate) / original.sampleRate);
+      const there = await info(copyId).catch(() => undefined);
+      // fewer frames: the app was closed while it was made
+      if (there?.frames !== frames) {
+        await remove(copyId);
+        const samples = await resampled(await read(id, 0, original.frames), original.sampleRate, sampleRate, frames);
+        const writer = await store.create({ sampleRate, channels: original.channels }, undefined, copyId);
+        writer.write(samples);
+        await writer.finish();
+      }
+      return { ...(await info(copyId)), originalRate: original.sampleRate };
+    },
+
     /** Deletes files that are a week old and that nothing uses. */
     async clean(isUsed: (id: string) => boolean, now = Date.now()): Promise<void> {
       for (const { name, lastModified } of await files.list()) {
@@ -185,6 +212,7 @@ export function createAudioStore(files: AudioFiles) {
       }
     },
   };
+  return store;
 
   async function remade(id: string, peaks: Int16Array<ArrayBuffer>): Promise<void> {
     await files
@@ -192,4 +220,20 @@ export function createAudioStore(files: AudioFiles) {
       .then(() => savePeaks(id, peaks))
       .catch(() => {});
   }
+}
+
+/** Audio at another rate. shortcut: the whole source in memory (a minute of stereo is 23 MB), enough for songs. */
+async function resampled(channels: Float32Array<ArrayBuffer>[], from: number, to: number, frames: number): Promise<Float32Array[]> {
+  if (!frames) {
+    return channels;
+  }
+  const ctx = new OfflineAudioContext(channels.length, frames, to);
+  const buffer = ctx.createBuffer(channels.length, channels[0]!.length, from);
+  channels.forEach((samples, c) => buffer.copyToChannel(samples, c));
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(ctx.destination);
+  source.start();
+  const out = await ctx.startRendering();
+  return channels.map((_, c) => out.getChannelData(c));
 }

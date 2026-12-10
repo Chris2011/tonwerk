@@ -1,0 +1,218 @@
+import type { AudioEngine } from '@/audio/audioEngine';
+import type { SongTransport, Stretch } from '@/audio/songTransport';
+import type { AudioStore, PlayableSource } from '@/audio/store/audioStore';
+import { systemTimer, type Timer } from '@/audio/transport';
+import { timelineOf } from '@/project/timeline';
+import type { AudioClip, Project } from '@/project/types';
+import { Channels, gainOf } from './channels';
+import { envelopeOf, piecesOf, type Piece, type PlayedClip } from './pieces';
+
+/** Clips are read and scheduled in windows this long, the next one before the last has begun (seconds). */
+const WINDOW_S = 5;
+const WAKE_MS = 500;
+/** From an edit to its sound (seconds): time to read the audio anew. */
+const EDIT_S = 0.06;
+/** What sounds is faded out this fast when it has to stop (seconds). */
+const DROP_S = 0.003;
+
+export interface PlayerDeps {
+  engine: Pick<AudioEngine, 'context' | 'master' | 'resume'>;
+  song: SongTransport;
+  store: Pick<AudioStore, 'atRate' | 'read'>;
+  /** A source that cannot be played; told once. */
+  onError(error: unknown): void;
+  timer?: Timer;
+}
+
+/** What is scheduled between two changes, so that it can be dropped as one. */
+interface Pass {
+  /** One gain a track, to fade it out. */
+  gains: Map<string, GainNode>;
+  sources: Set<AudioBufferSourceNode>;
+}
+
+/** Plays the audio clips of the open project along the song transport, through a channel a track (ADR-007). */
+export class ProjectPlayer {
+  private project: Project | undefined;
+  private channels: Channels | undefined;
+  private pass: Pass = { gains: new Map(), sources: new Set() };
+  /** Scheduled up to here (audio clock); `begins`: nothing of this pass yet. */
+  private cursor = 0;
+  private begins = true;
+  private handle: unknown;
+  private clips = '';
+  private tempo = '';
+  private readonly sources = new Map<string, Promise<PlayableSource>>();
+  private readonly failed = new Set<string>();
+
+  constructor(private readonly deps: PlayerDeps) {
+    deps.song.changed.on(() => this.restart(0));
+  }
+
+  /** Plays on from the position; call it in the handler of a click. */
+  async play(countInBars = 0): Promise<void> {
+    const { engine } = this.deps;
+    await engine.resume();
+    // sources at another rate are resampled first, or the beginning would be missing; errors come when they should sound
+    const clips = this.project?.tracks.flatMap((t) => (t.kind === 'audio' ? t.clips : [])) ?? [];
+    await Promise.allSettled(clips.map((clip) => this.sourceOf(clip.sourceId, engine.context.sampleRate)));
+    this.deps.song.play(countInBars);
+  }
+
+  /** The open project, whenever it changes: called with the same project again for an edit. */
+  setProject(project: Project): void {
+    const { song } = this.deps;
+    const other = project.id !== this.project?.id;
+    if (other && this.project) {
+      song.stop();
+      song.setLoop(undefined);
+      song.seek(0);
+      this.sources.clear();
+      this.failed.clear();
+    }
+    this.project = project;
+    this.channels?.update(project.tracks);
+
+    const clips = JSON.stringify(project.tracks.map((t) => [t.id, t.kind === 'audio' && t.clips]));
+    const tempo = JSON.stringify([project.tempoMap, project.meterMap]);
+    const edited = clips !== this.clips;
+    this.clips = clips;
+    if (tempo !== this.tempo) {
+      this.tempo = tempo;
+      song.setTimeline(timelineOf(project)); // restarts by itself
+    } else if (edited && song.playing) {
+      this.restart(EDIT_S);
+    }
+  }
+
+  /** Drops what is scheduled and, while the song plays, begins anew – both in `delay` seconds. */
+  private restart(delay: number): void {
+    const { engine, song } = this.deps;
+    const timer = this.deps.timer ?? systemTimer;
+    if (this.handle !== undefined) {
+      this.drop(engine.context.currentTime + delay);
+      timer.clear(this.handle);
+      this.handle = undefined;
+    }
+    if (!song.playing || !this.project) {
+      return;
+    }
+    this.channels ??= new Channels(engine.context, engine.master);
+    this.channels.update(this.project.tracks);
+    this.cursor = engine.context.currentTime + delay;
+    this.begins = true;
+    this.handle = timer.set(() => this.schedule(), WAKE_MS);
+    this.schedule();
+  }
+
+  private drop(at: number): void {
+    for (const { gain } of this.pass.gains.values()) {
+      gain.setValueAtTime(1, at);
+      gain.linearRampToValueAtTime(0, at + DROP_S);
+    }
+    this.pass.sources.forEach((source) => source.stop(at + DROP_S));
+    this.pass = { gains: new Map(), sources: new Set() };
+  }
+
+  private schedule(): void {
+    const { engine, song } = this.deps;
+    const now = engine.context.currentTime;
+    this.cursor = Math.max(this.cursor, now);
+    while (this.cursor < now + WINDOW_S) {
+      const stretches = song.stretches(this.cursor, this.cursor + WINDOW_S);
+      this.cursor += WINDOW_S;
+      if (!stretches.length) {
+        continue; // counting in
+      }
+      const { begins, pass } = this;
+      this.begins = false;
+      for (const track of this.project!.tracks) {
+        if (track.kind === 'audio') {
+          track.clips.forEach((clip) => void this.playClip(track.id, clip, stretches, begins, pass));
+        }
+      }
+    }
+  }
+
+  private async playClip(trackId: string, clip: AudioClip, stretches: Stretch[], begins: boolean, pass: Pass): Promise<void> {
+    const { engine, song, store } = this.deps;
+    const rate = engine.context.sampleRate;
+    const { startTick, offsetSamples, lengthSamples, fadeInSamples, fadeOutSamples, gainDb, sourceId } = clip;
+    try {
+      const source = await this.sourceOf(sourceId, rate);
+      const scale = (samples: number) => Math.round(samples * source.scale);
+      const played: PlayedClip = {
+        start: song.secondsAt(startTick),
+        offset: scale(offsetSamples),
+        length: scale(lengthSamples),
+        fadeIn: scale(fadeInSamples),
+        fadeOut: scale(fadeOutSamples),
+      };
+      for (const piece of piecesOf(played, stretches, rate, begins)) {
+        const audio = await store.read(source.id, played.offset + piece.at, piece.end - piece.start);
+        // dropped meanwhile
+        if (pass !== this.pass) {
+          return;
+        }
+        this.sound(trackId, pass, played, piece, audio, gainOf(gainDb));
+      }
+    } catch (error) {
+      if (!this.failed.has(sourceId)) {
+        this.failed.add(sourceId);
+        this.deps.onError(error);
+      }
+    }
+  }
+
+  /** A source at the rate of the context; `scale`: how many of its frames one of the original is. */
+  private async sourceOf(id: string, rate: number): Promise<PlayableSource & { scale: number }> {
+    let source = this.sources.get(id);
+    if (!source) {
+      source = this.deps.store.atRate(id, rate);
+      this.sources.set(id, source);
+      // it may be there the next time
+      source.catch(() => this.sources.delete(id));
+    }
+    const found = await source;
+    return { ...found, scale: found.sampleRate / found.originalRate };
+  }
+
+  private sound(trackId: string, pass: Pass, clip: PlayedClip, piece: Piece, audio: Float32Array<ArrayBuffer>[], level: number): void {
+    const ctx = this.deps.engine.context;
+    const input = this.channels?.input(trackId);
+    const frames = audio[0]?.length ?? 0;
+    // read too late: what is past is left out
+    const late = Math.max(0, Math.ceil((ctx.currentTime + 0.01) * ctx.sampleRate) - piece.start);
+    if (!input || frames <= late) {
+      return;
+    }
+    let gate = pass.gains.get(trackId);
+    if (!gate) {
+      gate = ctx.createGain();
+      gate.connect(input);
+      pass.gains.set(trackId, gate);
+    }
+    const buffer = ctx.createBuffer(audio.length, frames, ctx.sampleRate);
+    audio.forEach((samples, channel) => buffer.copyToChannel(samples, channel));
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = ctx.createGain();
+    envelopeOf(clip, piece, ctx.sampleRate).forEach(({ frame, gain: value }, i) => {
+      const time = frame / ctx.sampleRate;
+      if (i === 0) {
+        // from now, not from the piece on: an event at its very first frame may take hold a frame late – a click
+        gain.gain.value = value * level;
+        gain.gain.setValueAtTime(value * level, time);
+      } else {
+        gain.gain.linearRampToValueAtTime(value * level, time);
+      }
+    });
+    source.connect(gain).connect(gate);
+    source.onended = () => {
+      pass.sources.delete(source);
+      gain.disconnect();
+    };
+    source.start((piece.start + late) / ctx.sampleRate, late / ctx.sampleRate);
+    pass.sources.add(source);
+  }
+}
