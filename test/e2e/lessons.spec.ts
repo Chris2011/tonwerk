@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fakeMidiKeyboard } from '../fixtures/midiKeyboard';
 
 /** A tap on a key: down and up, so the same key can be played again (E, E …). */
 async function press(page: Page, midi: number): Promise<void> {
@@ -82,19 +83,6 @@ test('guitar unit 1: the open strings are written an octave up, with the string 
 });
 
 const ODE = [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62];
-
-/**
- * A MIDI keyboard for the browser: Web MIDI with one input, before the app loads. `window.midiKeyboard.play(60)`
- * sends what a real keyboard sends – note on (0x90), then note off (0x80).
- */
-function fakeMidiKeyboard(): void {
-  const input = { id: 'test-keyboard', name: 'Test keyboard', onmidimessage: null as null | ((e: unknown) => void) };
-  const send = (data: number[]) => input.onmidimessage?.({ data: Uint8Array.from(data), timeStamp: performance.now() });
-  Object.assign(window, { midiKeyboard: { play: (note: number) => (send([0x90, note, 100]), send([0x80, note, 0])) } });
-  Object.defineProperty(navigator, 'requestMIDIAccess', {
-    value: async () => ({ inputs: new Map([[input.id, input]]), onstatechange: null }),
-  });
-}
 
 test.describe('with a MIDI keyboard', () => {
   test.beforeEach(({ page }) => page.addInitScript(fakeMidiKeyboard));

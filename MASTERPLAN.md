@@ -1066,7 +1066,7 @@ songs only; detection fixtures self-made.
 - [x] `progress`: daily workout (warm-up, new exercise, weak spots, one song)
 - [x] `progress`: weekly challenge with a score to beat (local)
 - [x] `progress`: overview per instrument and path (level, accuracy over time, minutes, strongest and weakest skills)
-- [ ] Acceptance (8, 7.5c): a beginner completes level 1 of the chord path with feedback (simulated input); "practise
+- [x] Acceptance (8, 7.5c): a beginner completes level 1 of the chord path with feedback (simulated input); "practise
   these bars" loops exactly the worst bars; the same song in levels 1, 3 and 5; the same song played with guitar
   (fixture audio), MIDI keyboard, e-drums (MIDI) and voice (Playwright)
 
@@ -1145,6 +1145,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-10 – **P5 acceptance** written as browser tests (CI): `playAlongAccepted.spec.ts` – one MIDI song of our own
+  (`test/fixtures/bandSong.ts`) on the guitar (generated plucks as the microphone), a MIDI keyboard and e-drums; four
+  chords in levels 1, 3 and 5; "practise these bars" loops the worst bar and the next (by design) and judges only
+  their notes – `playAlongSung.spec.ts`, the same song sung (Chrome takes one fake microphone per file), and
+  `chordPath.spec.ts`, the first level of the chord path, after which the next opens. The same steps done by hand in
+  the browser with the same simulated inputs: all as expected. Shared helpers: `midiKeyboard.ts`, `playAlongPage.ts`.
+  Of P5 only the maintainer's chord recordings are open – with them, a real guitar is measured for the first time.
 - 2026-12-10 – **Overview per instrument** (P5; the `progress` task is done): new data in the learner's progress –
   `skills` (per skill and day, how much was right; eight weeks kept) and `instruments` (seconds). `generateUnit` tags
   each exercise with its skill, and the unit player scores it: the endless training, skill paths and daily workout
