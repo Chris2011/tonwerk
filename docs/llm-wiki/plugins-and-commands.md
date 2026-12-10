@@ -65,6 +65,7 @@ ctx.commands.register({
 - Schedule musical events on the audio clock with `audio.transport.beat.on(({ time }) => …)`, not with timers: the transport announces every beat ahead with its exact time (`src/audio/transport.ts`).
 - The open project saves itself as it changes (`src/project/projectSession.ts`): change it through commands and it is kept – nothing else to call. A long gesture (a drag) is one command at its end, else every step is an undo step.
 - Studio audio ([ADR-007](../adr/007-studio-audio.md)): an effect or instrument builds its nodes in the `BaseAudioContext` it is given, never in `audio.engine.context` – export renders the same chain offline. Clip starts are rounded to the sample frame; else chunks click at their seams.
+- Audio files go through the audio store (`src/audio/store/audioStore.ts`), never to OPFS directly: it writes while recording and deletes after a week what no project mentions by its `sourceId` – so a source must be in the project, else it goes.
 - Plugin packages from outside ([ADR-006](../adr/006-plugin-packages.md)) are one ES module that keeps its imports of `vue`, `vue-i18n`, `vue-router`, `@/plugin-api` and `@/shared/ui` – the app points them at its own modules when it loads the package. Everything a package may use from the app is what those export: a change there is a change of `API_VERSION`.
 
 ## Extending the plugin API

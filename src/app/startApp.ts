@@ -89,5 +89,10 @@ export async function startApp(options: StartOptions): Promise<Services> {
   installKeybindings(commands);
   await router.isReady();
   app.mount(options.mount ?? '#app');
+  // once the app is up, and without a word when it fails: it comes round again at the next start
+  void session
+    .uses()
+    .then((isUsed) => audio.store.clean(isUsed))
+    .catch(() => {});
   return services;
 }

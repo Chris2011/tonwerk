@@ -155,6 +155,12 @@
     "format": {
       "unknown": "Tonwerk kann „{name}“ nicht öffnen – kein eingeschaltetes Plugin kennt diese Art von Datei.",
       "broken": "„{name}“ konnte nicht gelesen werden – die Datei scheint beschädigt ({detail})."
+    },
+    "audio": {
+      "full": "Der Speicher ist voll – mehr Audio lässt sich nicht speichern.",
+      "failed": "Das Audio konnte nicht gespeichert werden. ({detail})",
+      "noStorage": "Dieser Browser behält keine Dateien – vielleicht ein privates Fenster. Zum Aufnehmen werden sie gebraucht.",
+      "notFound": "Das Audio ist nicht auf diesem Gerät."
     }
   },
   "plugins": {

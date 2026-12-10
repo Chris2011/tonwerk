@@ -155,6 +155,12 @@
     "format": {
       "unknown": "Tonwerk cannot open \"{name}\" – no switched-on plugin knows this kind of file.",
       "broken": "\"{name}\" could not be read – the file seems damaged ({detail})."
+    },
+    "audio": {
+      "full": "The disk is full – no more audio can be saved.",
+      "failed": "The audio could not be saved. ({detail})",
+      "noStorage": "This browser keeps no files – a private window, perhaps. Recording needs them.",
+      "notFound": "The audio is not on this device."
     }
   },
   "plugins": {

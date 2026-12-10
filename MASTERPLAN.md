@@ -1084,8 +1084,8 @@ Foundation
   inserts → fader → sends → bus), where recordings live (OPFS, peaks), what is a core service and what the plugin's
 - [x] Projects are kept: autosave (30 s and on every change that rests), the last one open again after a crash, commands
   to list, open, rename, copy and delete (`project/`, core); the list to look at comes with `studio`
-- [ ] Audio store (core): recordings and imported files in OPFS by `sourceId`, waveform peaks worked out once, unused
-  files cleared, the quota shown; a message instead of a loss when the disk is full
+- [x] Audio store (core): recordings and imported files in OPFS by `sourceId`, waveform peaks worked out once, unused
+  files cleared; a message instead of a loss when the disk is full. The room left (`free()`) is shown by `studio`
 - [ ] Timeline transport (core): play from anywhere, seek, loop range, tempo and meter map; metronome and count-in on it
 
 One track, from the red button to a file
@@ -1199,6 +1199,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-10 – **Audio store** (P6, core, `audio/store/`): recordings are written about once a second as 32-bit float
+  WAV by one worker and read piece by piece, each with its waveform (`peaks.ts`). Nothing in the app records yet. A
+  file nothing uses goes after 7 days, not at once: a crashed recording, or one running in another tab, is in no saved
+  project. Reading is direct (no exclusive handle), so two tabs can play the same file. Checked in Chrome: 10 s stereo
+  came back sample for sample; after a reload in mid-recording everything written was there. Not measured: Safari, iPad.
 - 2026-12-10 – **Projects are kept** (P6, core): `projectSession` saves the open project a second after the last change
   (30 s at the latest, and when the app goes to the background), opens it again at the next start and saves it before
   another takes its place; a project nobody changed is not saved. One tab per project (`projectLock`, Web Locks): a

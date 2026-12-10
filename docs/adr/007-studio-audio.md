@@ -48,7 +48,8 @@ Audio is big: a mono track of 48 kHz float samples is 11.5 MB a minute, so an ho
 8. **A recording is written while it runs**, about once a second: a crash costs that second, not the take. A file whose
    header was never finished is read by its length.
 9. **Editing never touches audio.** Clips only point into sources, so undo stays a snapshot of the project's JSON. A
-   source nobody points to is deleted when the app starts – then there is no undo history left that could need it.
+   source no project points to is deleted at an app start once it is a week old – a crashed recording, or one
+   running in another tab, is in no saved project yet.
 10. **Full or missing storage is said, not swallowed:** recording checks the free space first and stops cleanly when it
     runs out, with what it has. Without OPFS (a private window, say) there is no recording, and the app says why.
 

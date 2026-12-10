@@ -23,6 +23,11 @@ export function createProjectRepo(db: TonwerkDb) {
       const rows = await db.projects.orderBy('updatedAt').reverse().toArray();
       return rows.map(({ id, title, updatedAt }) => ({ id, title, updatedAt }));
     },
+    /** Whether any saved project mentions this id (of an audio source) – read raw, so one too new to open counts too. */
+    async mentions(): Promise<(id: string) => boolean> {
+      const all = JSON.stringify((await db.projects.toArray()).map((row) => row.data));
+      return (id) => all.includes(id);
+    },
     async remove(id: string): Promise<void> {
       await db.projects.delete(id);
     },

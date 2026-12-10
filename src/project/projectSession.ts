@@ -136,6 +136,13 @@ export function createProjectSession(
       release = (await claim(store.project.id)) ?? release;
     },
 
+    /** Says whether a project uses an audio source: a saved one, or the open one. */
+    async uses(): Promise<(id: string) => boolean> {
+      const mentioned = await repo.mentions();
+      const open = jsonOf();
+      return (id) => mentioned(id) || open.includes(id);
+    },
+
     /** Saves by itself from now on: as changes come to rest, and when the app goes to the background. */
     keepSaving(): void {
       watchDebounced(
