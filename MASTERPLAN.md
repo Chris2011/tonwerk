@@ -1086,7 +1086,7 @@ Foundation
   to list, open, rename, copy and delete (`project/`, core); the list to look at comes with `studio`
 - [x] Audio store (core): recordings and imported files in OPFS by `sourceId`, waveform peaks worked out once, unused
   files cleared; a message instead of a loss when the disk is full. The room left (`free()`) is shown by `studio`
-- [ ] Timeline transport (core): play from anywhere, seek, loop range, tempo and meter map; metronome and count-in on it
+- [x] Timeline transport (core): play from anywhere, seek, loop range, tempo and meter map; metronome and count-in on it
 
 One track, from the red button to a file
 - [ ] Project player (core): audio clips scheduled on the audio clock with gain and fades; a channel per track – volume,
@@ -1199,6 +1199,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-10 – **Timeline transport** (P6, core, `audio/songTransport.ts`): a song plays from anywhere, seeks, loops a
+  range (kept in ticks, so it stays at its bars when the tempo changes) and counts in, also from mid-bar. Whoever
+  sounds asks it for the `stretches` ahead, which already know the loop. The metronome clicks along (`inSong`) and
+  always counts in; song and metronome stop each other (metronome-ui 1.0.4). `timelineOf` moved to `project/` and is
+  part of the plugin API. Not wired to the open project's tempo yet – the project player does that (`setTimeline`).
 - 2026-12-10 – **Audio store** (P6, core, `audio/store/`): recordings are written about once a second as 32-bit float
   WAV by one worker and read piece by piece, each with its waveform (`peaks.ts`). Nothing in the app records yet. A
   file nothing uses goes after 7 days, not at once: a crashed recording, or one running in another tab, is in no saved

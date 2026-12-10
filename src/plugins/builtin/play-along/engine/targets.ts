@@ -1,5 +1,5 @@
 import { GM_DRUMS, gmFamily, type Project, type Track } from '@/plugin-api';
-import { timelineOf } from './timeline';
+import { timelineOf } from '@/plugin-api';
 
 /** The drums a drum target or a hit names (ADR-005); other percussion is not played along. */
 export type Drum = 'kick' | 'snare' | 'hihat' | 'tom' | 'cymbal';

@@ -51,6 +51,13 @@ export function createMetronomeController(ctx: PluginContext) {
     timers.add(timer);
   });
 
+  // something else started to play and stopped it
+  const stopped = transport.running.on((running) => {
+    if (!running && playing.value) {
+      stop();
+    }
+  });
+
   async function start(): Promise<void> {
     if (playing.value) {
       return;
@@ -100,6 +107,7 @@ export function createMetronomeController(ctx: PluginContext) {
     dispose() {
       stop();
       beats.dispose();
+      stopped.dispose();
     },
   };
 

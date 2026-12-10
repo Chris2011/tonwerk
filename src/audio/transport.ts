@@ -15,8 +15,10 @@ export interface Timer {
 }
 
 /** How often the scheduler wakes up, and how far ahead it schedules (the "two clocks" pattern). */
-const TICK_MS = 25;
-const LOOKAHEAD_S = 0.1;
+export const TICK_MS = 25;
+export const LOOKAHEAD_S = 0.1;
+
+export const systemTimer: Timer = { set: (fn, ms) => setInterval(fn, ms), clear: (h) => clearInterval(h as number) };
 
 /**
  * Musical time: tempo, start/stop, position in beats. A JavaScript timer wakes up every 25 ms and
@@ -25,6 +27,8 @@ const LOOKAHEAD_S = 0.1;
  */
 export class Transport {
   readonly beat = new Emitter<Beat>();
+  /** It started (true) or stopped (false) – maybe because something else plays now. */
+  readonly running = new Emitter<boolean>();
   private bpmValue = 120;
   beatsPerBar = 4;
   /** Position is `anchor.beat + (now − anchor.time) · bpm / 60`. */
@@ -34,7 +38,7 @@ export class Transport {
 
   constructor(
     private readonly now: () => number,
-    private readonly timer: Timer = { set: (fn, ms) => setInterval(fn, ms), clear: (h) => clearInterval(h as number) },
+    private readonly timer: Timer = systemTimer,
   ) {}
 
   get playing(): boolean {
@@ -63,10 +67,11 @@ export class Transport {
 
   /** Starts at beat 0; `at` lets the first beat sound a moment later than now. */
   start(at = this.now()): void {
-    this.stop();
+    this.timer.clear(this.handle);
     this.anchor = { time: at, beat: 0 };
     this.nextBeat = 0;
     this.handle = this.timer.set(() => this.schedule(), TICK_MS);
+    this.running.emit(true);
     this.schedule();
   }
 
@@ -74,6 +79,7 @@ export class Transport {
     if (this.handle !== undefined) {
       this.timer.clear(this.handle);
       this.handle = undefined;
+      this.running.emit(false);
     }
   }
 

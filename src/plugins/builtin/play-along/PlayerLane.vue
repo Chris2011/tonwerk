@@ -5,7 +5,7 @@ import type { PlayedInput } from './adapters';
 import DrumLanes from './DrumLanes.vue';
 import type { Outcome } from './engine/match';
 import type { Target } from './engine/targets';
-import { timelineOf } from './engine/timeline';
+import { timelineOf } from '@/plugin-api';
 import FallingNotes from './FallingNotes.vue';
 import HitFeedback from './HitFeedback.vue';
 import MelodyLane, { type SungPoint } from './MelodyLane.vue';

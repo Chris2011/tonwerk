@@ -3,7 +3,7 @@ import { judgeRun, type MatchOptions, type Played } from '@/plugins/builtin/play
 import { summarize } from '@/plugins/builtin/play-along/engine/score';
 import { laneOf, placeOnStrings, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
 import { stringNotes } from '@/plugins/builtin/play-along/stringNotes';
-import { timelineOf } from '@/plugins/builtin/play-along/engine/timeline';
+import { timelineOf } from '@/project/timeline';
 import { scoreIndexes } from '@/plugins/builtin/play-along/backing';
 import { checkedPractice, DEFAULT_PRACTICE, practiseBars } from '@/plugins/builtin/play-along/practice';
 import { meanOffset, timingBins } from '@/plugins/builtin/play-along/engine/timing';

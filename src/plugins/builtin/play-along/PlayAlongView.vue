@@ -12,7 +12,7 @@ import type { Difficulty, MatchOptions } from './engine/match';
 import type { RunSummary } from './engine/score';
 import { laneOf, targetsOf, type Target } from './engine/targets';
 import { arrange, ORIGINAL, type Level } from './engine/arrangement';
-import { timelineOf } from './engine/timeline';
+import { timelineOf } from '@/plugin-api';
 import type { SungPoint } from './MelodyLane.vue';
 import PlayerLane from './PlayerLane.vue';
 import PlayerSetup, { type Player } from './PlayerSetup.vue';

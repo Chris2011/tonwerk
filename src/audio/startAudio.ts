@@ -1,14 +1,20 @@
 import { provideService } from '@/plugin-host/serviceRegistry';
+import { createProject } from '@/project/schema';
+import { timelineOf } from '@/project/timeline';
 import { AudioEngine } from './audioEngine';
 import { Metronome } from './metronome';
 import { createAudioStore, type AudioStore } from './store/audioStore';
 import { opfsFiles } from './store/opfsFiles';
+import { SongTransport } from './songTransport';
 import { Transport } from './transport';
 
 /** The audio service for plugins: `ctx.services.get('audio')`. */
 export interface AudioService {
   engine: AudioEngine;
+  /** Free-running beats at a tempo: the metronome's. */
   transport: Transport;
+  /** The clock of the open project. Starting one of the two stops the other. */
+  song: SongTransport;
   metronome: Metronome;
   /** Recordings and imported audio, kept on the device. */
   store: AudioStore;
@@ -24,9 +30,20 @@ declare module '@/plugin-api' {
 export function startAudio(): AudioService {
   const engine = new AudioEngine();
   const transport = new Transport(() => engine.context.currentTime);
-  const metronome = new Metronome(engine, transport);
+  const song = new SongTransport(() => engine.context.currentTime, timelineOf(createProject()));
+  const metronome = new Metronome(engine, transport, song);
+  song.changed.on(() => {
+    if (song.playing) {
+      transport.stop();
+    }
+  });
+  transport.running.on((running) => {
+    if (running) {
+      song.stop();
+    }
+  });
   engine.unlockOnGesture(window);
-  const service = { engine, transport, metronome, store: createAudioStore(opfsFiles()) };
+  const service = { engine, transport, song, metronome, store: createAudioStore(opfsFiles()) };
   provideService('audio', service);
   return service;
 }

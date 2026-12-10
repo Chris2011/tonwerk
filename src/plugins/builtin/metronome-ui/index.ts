@@ -16,7 +16,7 @@ export const metronomePlugin: Plugin = {
     name: 'metronome-ui.name',
     description: 'metronome-ui.description',
     icon,
-    version: '1.0.3',
+    version: '1.0.4',
     apiVersion: API_VERSION,
     builtin: true,
   },

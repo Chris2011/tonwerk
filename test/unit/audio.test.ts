@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AudioEngine } from '@/audio/audioEngine';
 import { Metronome } from '@/audio/metronome';
+import { SongTransport } from '@/audio/songTransport';
 import { Transport, type Beat, type Timer } from '@/audio/transport';
+import { createProject } from '@/project/schema';
+import { timelineOf } from '@/project/timeline';
 
 /** Just enough of an AudioContext to check what the code schedules. */
 function fakeContext() {
@@ -115,7 +118,8 @@ describe('Metronome', () => {
     let now = 0;
     const t = manualTimer();
     const transport = new Transport(() => now, t.timer);
-    const metronome = new Metronome(engine, transport);
+    const song = new SongTransport(() => now, timelineOf(createProject()), manualTimer().timer);
+    const metronome = new Metronome(engine, transport, song);
 
     transport.start();
     expect(fake.oscillators).toHaveLength(0);
@@ -126,6 +130,14 @@ describe('Metronome', () => {
     t.tick(); // beats 2, 3, 4
     expect(fake.oscillators.map((o) => o.frequency.value)).toEqual([1000, 1000, 1000, 1500]);
     expect(fake.oscillators[3]!.start).toHaveBeenCalledWith(2);
+    // a song counts in with clicks; its own beats click only when asked
+    for (const countIn of [true, false]) {
+      song.beat.emit({ time: 3, inBar: 0, countIn });
+    }
+    expect(fake.oscillators).toHaveLength(5);
+    metronome.inSong = true;
+    song.beat.emit({ time: 4, inBar: 0, countIn: false });
+    expect(fake.oscillators).toHaveLength(6);
     metronome.dispose();
   });
 });

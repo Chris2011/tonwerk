@@ -1,4 +1,4 @@
-import type { Project } from '@/plugin-api';
+import type { MeterEvent, Project } from './types';
 
 /**
  * Song time (ADR-005): milliseconds from the start of the song as written, at 100 %. Ticks become milliseconds through
@@ -7,10 +7,14 @@ import type { Project } from '@/plugin-api';
 export interface Timeline {
   /** Song time of a tick. */
   ms(tick: number): number;
+  /** The tick at a song time. */
+  tick(ms: number): number;
   /** Zero-based bar of a tick. */
   bar(tick: number): number;
   /** First tick of a zero-based bar. */
   barStart(bar: number): number;
+  /** The meter of a zero-based bar. */
+  meter(bar: number): MeterEvent;
 }
 
 const DEFAULT_BPM = 120;
@@ -38,6 +42,14 @@ export function timelineOf(project: Pick<Project, 'ppq' | 'tempoMap' | 'meterMap
       }
       return starts[i]! + ((tick - tempos[i]!.tick) / project.ppq) * (60_000 / tempos[i]!.bpm);
     },
+    tick(ms) {
+      let i = tempos.length - 1;
+      while (i > 0 && starts[i]! > ms) {
+        i--;
+      }
+      return tempos[i]!.tick + ((ms - starts[i]!) / (60_000 / tempos[i]!.bpm)) * project.ppq;
+    },
+    meter: (bar) => meters.filter((m) => m.bar <= bar).at(-1) ?? meters[0]!,
     bar(tick) {
       let bar = 0;
       let at = 0;

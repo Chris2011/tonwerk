@@ -33,6 +33,7 @@ export type { PluginStorage } from '@/plugin-host/pluginStorage';
 export type { Lyric, Project, Track, TrackKind } from '@/project/types';
 export { GM_DRUMS, PPQ } from '@/project/types';
 export { gmFamily } from '@/project/gm';
+export { timelineOf, type Timeline } from '@/project/timeline';
 export type { ProvideOptions, ServiceId, ServiceMap } from '@/plugin-host/serviceRegistry';
 
 /** A Tonwerk plugin: a manifest plus `activate(ctx)` and an optional `deactivate()`. */

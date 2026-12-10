@@ -3,6 +3,12 @@
 The plugin `metronome-ui`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.0.4] – Unreleased
+
+### Changed
+
+- It stops when a song starts to play.
+
 ## [1.0.3] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Changed
