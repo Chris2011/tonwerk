@@ -80,3 +80,17 @@ export function envelopeOf(clip: PlayedClip, { start, end, at, cutIn, cutOut }: 
       gain: (cutIn && frame === start) || (cutOut && frame === end) ? 0 : fadeAt(clip, frame - start + at),
     }));
 }
+
+/** Puts the envelope of a piece on a gain, times `level`. */
+export function shapeGain(gain: AudioParam, clip: PlayedClip, piece: Piece, rate: number, level: number): void {
+  envelopeOf(clip, piece, rate).forEach(({ frame, gain: value }, i) => {
+    const time = frame / rate;
+    if (i === 0) {
+      // from now, not from the piece on: an event at its very first frame may take hold a frame late – a click
+      gain.value = value * level;
+      gain.setValueAtTime(value * level, time);
+    } else {
+      gain.linearRampToValueAtTime(value * level, time);
+    }
+  });
+}

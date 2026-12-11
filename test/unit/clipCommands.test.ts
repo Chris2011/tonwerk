@@ -4,7 +4,7 @@ import { CommandRegistry } from '@/commands/registry';
 import { registerClipCommands } from '@/project/clipCommands';
 import { createProjectHistory, useProjectStore } from '@/project/projectStore';
 import { createTrack } from '@/project/schema';
-import { PPQ, type AudioTrack } from '@/project/types';
+import { PPQ, type AudioTrack, type InstrumentTrack } from '@/project/types';
 
 const RATE = 1000;
 
@@ -72,6 +72,28 @@ describe('clip commands', () => {
     }
     history.undo();
     expect(clipsOf(a)[0]).toMatchObject({ startTick: PPQ, offsetSamples: 100, lengthSamples: 2000, fadeInSamples: 0, gainDb: 0 });
+  });
+
+  it('puts notes on an instrument track, and refuses them elsewhere or out of range', async () => {
+    const { run, a } = await setUp();
+    const store = useProjectStore();
+    const track = createTrack('instrument', 'Keys');
+    store.project.tracks.push(track);
+    const id = await run<string>('noteClip.add', {
+      trackId: track.id,
+      startTick: PPQ,
+      notes: [{ tick: 0, durationTicks: PPQ, pitch: 60 }],
+    });
+    expect((store.project.tracks.at(-1) as InstrumentTrack).clips).toEqual([
+      { id, startTick: PPQ, lengthTicks: PPQ, notes: [{ tick: 0, durationTicks: PPQ, pitch: 60, velocity: 100 }] },
+    ]);
+    await expect(run('noteClip.add', { trackId: a, startTick: 0, notes: [] })).rejects.toMatchObject({ code: 'track.invalidKind' });
+    for (const note of [
+      { tick: 0, durationTicks: 0, pitch: 60 },
+      { tick: 0, durationTicks: 10, pitch: 128 },
+    ]) {
+      await expect(run('noteClip.add', { trackId: track.id, startTick: 0, notes: [note] })).rejects.toMatchObject({ code: 'clip.invalid' });
+    }
   });
 
   it('copies a clip right behind itself, and removes one', async () => {

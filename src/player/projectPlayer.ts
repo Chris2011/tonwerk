@@ -3,9 +3,11 @@ import type { SongTransport, Stretch } from '@/audio/songTransport';
 import type { AudioStore, PlayableSource } from '@/audio/store/audioStore';
 import { systemTimer, type Timer } from '@/audio/transport';
 import { timelineOf } from '@/project/timeline';
-import type { AudioClip, Project } from '@/project/types';
+import type { AudioClip, InstrumentTrack, Project } from '@/project/types';
+import type { Instrument, InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
-import { envelopeOf, piecesOf, type Piece, type PlayedClip } from './pieces';
+import { notesIn } from './notes';
+import { piecesOf, shapeGain, type Piece, type PlayedClip } from './pieces';
 
 /** Clips are read and scheduled in windows this long, the next one before the last has begun (seconds). */
 const WINDOW_S = 5;
@@ -16,6 +18,8 @@ const EDIT_S = 0.06;
 const DROP_S = 0.003;
 
 export interface PlayerDeps {
+  /** Who plays the instrument tracks; without it they are silent. */
+  instruments?: Pick<InstrumentRegistry, 'forTrack'>;
   engine: Pick<AudioEngine, 'context' | 'master' | 'resume'>;
   song: SongTransport;
   store: Pick<AudioStore, 'atRate' | 'read'>;
@@ -44,6 +48,8 @@ export class ProjectPlayer {
   private tempo = '';
   private readonly sources = new Map<string, Promise<PlayableSource>>();
   private readonly failed = new Set<string>();
+  /** The instrument of each instrument track, and what it was made from. */
+  private readonly instruments = new Map<string, { made: string; instrument: Instrument }>();
 
   constructor(private readonly deps: PlayerDeps) {
     deps.song.changed.on(() => this.restart(0));
@@ -73,7 +79,9 @@ export class ProjectPlayer {
     this.project = project;
     this.channels?.update(project.tracks);
 
-    const clips = JSON.stringify(project.tracks.map((t) => [t.id, t.kind === 'audio' && t.clips]));
+    const clips = JSON.stringify(
+      project.tracks.map((t) => [t.id, t.kind === 'audio' && t.clips, t.kind === 'instrument' && [t.clips, t.instrument]]),
+    );
     const tempo = JSON.stringify([project.tempoMap, project.meterMap]);
     const edited = clips !== this.clips;
     this.clips = clips;
@@ -99,6 +107,7 @@ export class ProjectPlayer {
     }
     this.channels ??= new Channels(engine.context, engine.master);
     this.channels.update(this.project.tracks);
+    this.makeInstruments();
     this.cursor = engine.context.currentTime + delay;
     this.begins = true;
     this.handle = timer.set(() => this.schedule(), WAKE_MS);
@@ -111,6 +120,7 @@ export class ProjectPlayer {
       gain.linearRampToValueAtTime(0, at + DROP_S);
     }
     this.pass.sources.forEach((source) => source.stop(at + DROP_S));
+    this.instruments.forEach(({ instrument }) => instrument.silence(at));
     this.pass = { gains: new Map(), sources: new Set() };
   }
 
@@ -129,6 +139,44 @@ export class ProjectPlayer {
       for (const track of this.project!.tracks) {
         if (track.kind === 'audio') {
           track.clips.forEach((clip) => void this.playClip(track.id, clip, stretches, begins, pass));
+        } else if (track.kind === 'instrument') {
+          this.playNotes(track, stretches, now);
+        }
+      }
+    }
+  }
+
+  /** An instrument for each instrument track that has a channel; a new one when the track wants another. */
+  private makeInstruments(): void {
+    const { engine, instruments } = this.deps;
+    const tracks = this.project!.tracks.flatMap((t) => (t.kind === 'instrument' ? [t] : []));
+    for (const [id, { instrument }] of this.instruments) {
+      if (!tracks.some((t) => t.id === id)) {
+        instrument.dispose();
+        this.instruments.delete(id);
+      }
+    }
+    for (const track of tracks) {
+      const type = instruments?.forTrack(track.instrument);
+      const made = JSON.stringify([type?.id, track.instrument]);
+      const had = this.instruments.get(track.id);
+      const input = this.channels?.input(track.id);
+      if (had?.made === made || !type || !input) {
+        continue;
+      }
+      had?.instrument.dispose();
+      const params = 'params' in track.instrument ? track.instrument.params : undefined;
+      this.instruments.set(track.id, { made, instrument: type.create(engine.context, input, params) });
+    }
+  }
+
+  private playNotes(track: InstrumentTrack, stretches: Stretch[], now: number): void {
+    const instrument = this.instruments.get(track.id)?.instrument;
+    for (const { time, from, to } of instrument ? stretches : []) {
+      for (const note of notesIn(track, this.deps.song.timeline, from, to)) {
+        const at = time + note.at - from;
+        if (at >= now) {
+          instrument!.play({ pitch: note.pitch, velocity: note.velocity, time: at, duration: note.duration });
         }
       }
     }
@@ -197,16 +245,7 @@ export class ProjectPlayer {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     const gain = ctx.createGain();
-    envelopeOf(clip, piece, ctx.sampleRate).forEach(({ frame, gain: value }, i) => {
-      const time = frame / ctx.sampleRate;
-      if (i === 0) {
-        // from now, not from the piece on: an event at its very first frame may take hold a frame late – a click
-        gain.gain.value = value * level;
-        gain.gain.setValueAtTime(value * level, time);
-      } else {
-        gain.gain.linearRampToValueAtTime(value * level, time);
-      }
-    });
+    shapeGain(gain.gain, clip, piece, ctx.sampleRate, level);
     source.connect(gain).connect(gate);
     source.onended = () => {
       pass.sources.delete(source);

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount } from 'vue';
+import { useDropZone, useFileDialog } from '@vueuse/core';
+import { computed, onBeforeUnmount, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AppError } from '@/plugin-api';
 import { TwAlert, TwButton, TwInput } from '@/shared/ui';
 import ArrangeView from './ArrangeView.vue';
+import { AUDIO_FILES } from './importAudio';
 import SongSettings from './SongSettings.vue';
 import SongTransportBar from './SongTransportBar.vue';
 import type { Studio } from './studio';
@@ -13,6 +15,7 @@ const { studio } = defineProps<{ studio: Studio }>();
 const { t } = useI18n();
 
 const project = computed(() => studio.project.value);
+const canExport = studio.has('export-audio.open');
 const run = (id: string, params?: unknown) => studio.execute(id, params).catch(studio.tell);
 const undo = () =>
   studio
@@ -29,12 +32,24 @@ function rename(event: Event): void {
   }
 }
 
+// audio files: chosen, or dropped anywhere on the song
+const picker = useFileDialog({ multiple: true, reset: true });
+picker.onChange((files) => void studio.addFiles(Array.from(files ?? [])));
+const pick = () => picker.open({ accept: AUDIO_FILES });
+const page = useTemplateRef<HTMLElement>('page');
+const { isOverDropZone } = useDropZone(page, { onDrop: (files) => void studio.addFiles(files ?? []) });
+
 // nothing here to stop it with any more; a recording is kept
 onBeforeUnmount(studio.stop);
 </script>
 
 <template>
-  <section class="space-y-6 pb-20" data-testid="studio-song">
+  <section
+    ref="page"
+    class="space-y-6 rounded-xl pb-20"
+    :class="{ 'outline-2 outline-offset-8 outline-primary outline-dashed': isOverDropZone }"
+    data-testid="studio-song"
+  >
     <div class="flex flex-wrap items-center gap-3">
       <TwButton variant="ghost" size="sm" to="/studio">← {{ t('studio.song.back') }}</TwButton>
       <h1 class="sr-only">{{ project.title }}</h1>
@@ -46,11 +61,26 @@ onBeforeUnmount(studio.stop);
         @change="rename"
       />
       <TwButton variant="ghost" size="sm" data-testid="studio-undo" @click="undo">↶ {{ t('studio.song.undo') }}</TwButton>
+      <TwButton
+        v-if="canExport"
+        variant="ghost"
+        size="sm"
+        :disabled="!project.tracks.length"
+        data-testid="studio-export"
+        @click="run('export-audio.open')"
+        >⤓ {{ t('studio.song.export') }}</TwButton
+      >
     </div>
 
     <SongTransportBar :studio="studio" @record="run('studio.record')" />
     <TwAlert v-if="project.tracks.length && studio.state.value === 'idle'" icon="🎧">{{ t('studio.song.headphones') }}</TwAlert>
     <SongSettings :studio="studio" @tempo="run('project.setTempo', { bpm: $event })" />
     <ArrangeView :studio="studio" />
+    <div class="flex flex-wrap items-center justify-center gap-3 text-sm">
+      <TwButton variant="outline" :disabled="studio.state.value !== 'idle'" data-testid="studio-add-file" @click="pick">
+        ＋ {{ t('studio.song.addFile') }}
+      </TwButton>
+      <span class="opacity-70">{{ t('studio.song.dropHint') }}</span>
+    </div>
   </section>
 </template>

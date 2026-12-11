@@ -1,0 +1,37 @@
+{
+  "export-audio": {
+    "name": "Audio exportieren",
+    "description": "Dein Song als WAV-Datei: der Mix, und auf Wunsch jede Spur.",
+    "open": "Song exportieren",
+    "wav": "Song als WAV exportieren",
+    "back": "Zurück zum Song",
+    "title": "„{title}“ exportieren",
+    "subtitle": "Als WAV-Datei, zum Verschicken, Brennen oder Weitermischen.",
+    "quality": "Qualität",
+    "bits": {
+      "16": "16 Bit",
+      "24": "24 Bit",
+      "32": "32 Bit (Float)"
+    },
+    "bitsHint": {
+      "16": "Wie eine CD: genug zum Anhören und Verschicken.",
+      "24": "Mehr Raum für leise Stellen – gut zum Weitermischen.",
+      "32": "Jedes Sample genau wie in Tonwerk, auch über Vollaussteuerung."
+    },
+    "stems": "Zusätzlich eine Datei pro Spur",
+    "start": "Exportieren",
+    "busy": "Wird exportiert …",
+    "done": "Fertig – {n} Datei liegt in deinen Downloads. | Fertig – {n} Dateien liegen in deinen Downloads.",
+    "clipped": "Der Song ist stellenweise zu laut: Dort wurde abgeschnitten. Dreh Spuren leiser oder exportiere mit 32 Bit.",
+    "terms": {
+      "wav": {
+        "title": "WAV",
+        "text": "Eine Audiodatei, die jedes Sample so behält, wie es ist – nichts wird weggelassen, um sie kleiner zu machen. Jedes Audioprogramm öffnet sie."
+      },
+      "bits": {
+        "title": "Bittiefe",
+        "text": "Wie fein jedes Sample gespeichert wird: 16 Bit sind CD-Qualität, 24 und 32 Bit bewahren mehr Details zum Weitermischen."
+      }
+    }
+  }
+}

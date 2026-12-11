@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { barLines, HEAD, LANE, RULER, ZOOMS } from './arrange';
 import ArrangeClip from './ArrangeClip.vue';
 import ArrangeHead from './ArrangeHead.vue';
+import ArrangeNotes from './ArrangeNotes.vue';
 import ArrangeTools from './ArrangeTools.vue';
 import type { Studio } from './studio';
 
@@ -32,6 +33,12 @@ const clips = computed(() =>
           source: studio.sources.get(clip.sourceId),
         }))
       : [],
+  ),
+);
+
+const noteClips = computed(() =>
+  tracks.value.flatMap((track, lane) =>
+    track.kind === 'instrument' ? track.clips.map((clip) => ({ clip, lane, muted: track.mute })) : [],
   ),
 );
 
@@ -118,6 +125,15 @@ watch(
             class="absolute inset-y-0 border-s border-base-content/10"
             :style="{ left: `${line.at * zoom}px` }"
           ></span>
+          <ArrangeNotes
+            v-for="{ clip, lane, muted } in noteClips"
+            :key="clip.id"
+            :clip="clip"
+            :lane="lane"
+            :zoom="zoom"
+            :timeline="studio.timeline.value"
+            :muted="muted"
+          />
           <ArrangeClip
             v-for="{ clip, lane, muted, label, source } in clips"
             :key="clip.id"

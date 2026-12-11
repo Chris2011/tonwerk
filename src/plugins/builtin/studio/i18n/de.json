@@ -41,7 +41,10 @@
       "faster": "Schneller",
       "bpm": "{bpm} Schläge pro Minute",
       "countIn": "Einzähler",
-      "click": "Klick beim Aufnehmen"
+      "click": "Klick beim Aufnehmen",
+      "export": "Exportieren",
+      "addFile": "Audiodatei hinzufügen",
+      "dropHint": "oder Dateien hierher ziehen – WAV, MP3, FLAC, OGG …"
     },
     "state": {
       "idle": "Bereit",
@@ -49,7 +52,8 @@
       "counting": "Gleich geht’s los …",
       "recording": "Aufnahme läuft",
       "saving": "Wird gespeichert …",
-      "playing": "Läuft"
+      "playing": "Läuft",
+      "importing": "Datei wird gelesen …"
     },
     "tracks": {
       "mute": "Stumm",
@@ -72,6 +76,11 @@
       "splitHint": "Schneidet den Clip an der roten Linie",
       "copy": "Kopieren",
       "delete": "Löschen"
+    }
+  },
+  "errors": {
+    "studio": {
+      "cannotRead": "„{name}“ lässt sich hier nicht lesen. WAV, MP3 und FLAC gehen in jedem Browser."
     }
   }
 }

@@ -45,7 +45,7 @@ export class SongTransport {
 
   constructor(
     private readonly now: () => number,
-    private timeline: Timeline,
+    private current: Timeline,
     private readonly timer: Timer = systemTimer,
   ) {}
 
@@ -115,17 +115,22 @@ export class SongTransport {
   setTimeline(timeline: Timeline): void {
     this.hold();
     const tick = this.tickAt(this.anchor.song);
-    this.timeline = timeline;
+    this.current = timeline;
     this.anchor.song = this.secondsAt(tick);
     this.changed.emit();
   }
 
+  /** The tempo and meter it plays by. */
+  get timeline(): Timeline {
+    return this.current;
+  }
+
   secondsAt(tick: number): number {
-    return this.timeline.ms(tick) / 1000;
+    return this.current.ms(tick) / 1000;
   }
 
   tickAt(seconds: number): number {
-    return this.timeline.tick(seconds * 1000);
+    return this.current.tick(seconds * 1000);
   }
 
   /** What of the song sounds between two times on the audio clock: more than one stretch where it loops. */
@@ -190,12 +195,12 @@ export class SongTransport {
   /** The beats that lead up to a place in the song, at its tempo – on the grid of its bar, so it may be mid-bar. */
   private countInTo(song: number, bars: number): { beats: { before: number; inBar: number }[]; seconds: number } {
     const tick = this.tickAt(song);
-    const bar = this.timeline.bar(tick);
-    const { numerator, denominator } = this.timeline.meter(bar);
+    const bar = this.current.bar(tick);
+    const { numerator, denominator } = this.current.meter(bar);
     const step = (PPQ * 4) / denominator;
     const perTick = this.secondsAt(tick + 1) - this.secondsAt(tick);
     const ticks = bars * numerator * step;
-    const start = this.timeline.barStart(bar);
+    const start = this.current.barStart(bar);
     const beats = [];
     // a thousandth of a tick: rounding must not drop the first beat, nor count the one the song begins with
     for (let n = Math.ceil((tick - ticks - start) / step - 0.001); start + n * step < tick - 1; n++) {
@@ -225,9 +230,9 @@ export class SongTransport {
 
   private beatsIn({ from, to }: Stretch): { song: number; inBar: number }[] {
     const beats = [];
-    for (let bar = this.timeline.bar(this.tickAt(from)); ; bar++) {
-      const { numerator, denominator } = this.timeline.meter(bar);
-      const start = this.timeline.barStart(bar);
+    for (let bar = this.current.bar(this.tickAt(from)); ; bar++) {
+      const { numerator, denominator } = this.current.meter(bar);
+      const start = this.current.barStart(bar);
       for (let inBar = 0; inBar < numerator; inBar++) {
         const song = this.secondsAt(start + (inBar * PPQ * 4) / denominator);
         if (song >= to) {

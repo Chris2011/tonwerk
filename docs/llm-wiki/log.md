@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-11: Plugins and commands: instruments build in the context they are given.
 - 2026-12-11: Plugins and commands: change project arrays in place – a filtered reactive array broke undo.
 - 2026-12-10: Plugins and commands: no placeholder plugin left (`planned/` deleted, `studio` is real).
 - 2026-12-10: Plugins and commands: fade-ins set the gain's start value at once – measured click of one sample.

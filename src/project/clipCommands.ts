@@ -4,7 +4,7 @@ import type { Disposable } from '@/shared/events';
 import type { ProjectStore } from './projectStore';
 import { newId } from './schema';
 import { timelineOf } from './timeline';
-import type { AudioClip, AudioTrack } from './types';
+import type { AudioClip, AudioTrack, Note } from './types';
 
 const CLIP_ID = { type: 'string', description: 'Clip id' } satisfies JsonSchema;
 const START_TICK = { type: 'number', minimum: 0, description: '960 ticks a quarter note' } satisfies JsonSchema;
@@ -74,6 +74,60 @@ export function registerClipCommands(
         const id = newId();
         const { sourceId, startTick, lengthSamples } = p;
         track.clips.push({ id, sourceId, startTick, offsetSamples, lengthSamples, gainDb: 0, fadeInSamples: 0, fadeOutSamples: 0 });
+        return id;
+      },
+    }),
+    commands.register({
+      id: 'noteClip.add',
+      title: 'commands.noteClipAdd',
+      palette: false,
+      undoable: true,
+      description:
+        'Puts notes on an instrument track as a clip; note ticks count from the clip start, 960 a quarter note. Returns the id of the clip.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          startTick: START_TICK,
+          lengthTicks: { type: 'number', minimum: 1, description: 'Default: to the end of the last note' },
+          notes: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                tick: { type: 'number', minimum: 0 },
+                durationTicks: { type: 'number', minimum: 1 },
+                pitch: { type: 'integer', minimum: 0, maximum: 127 },
+                velocity: { type: 'integer', minimum: 1, maximum: 127 },
+              },
+              required: ['tick', 'durationTicks', 'pitch'],
+            },
+          },
+        },
+        required: ['trackId', 'startTick', 'notes'],
+      },
+      run: (p: { trackId: string; startTick: number; lengthTicks?: number; notes: (Omit<Note, 'velocity'> & { velocity?: number })[] }) => {
+        const track = store.project.tracks.find((t) => t.id === p?.trackId);
+        if (!track) {
+          throw new AppError('track.notFound', 'Track not found', { id: String(p?.trackId) });
+        }
+        if (track.kind !== 'instrument') {
+          throw new AppError('track.invalidKind', 'Notes need an instrument track', { kind: track.kind });
+        }
+        const notes = (Array.isArray(p.notes) ? p.notes : []).map(({ tick, durationTicks, pitch, velocity = 100 }) => ({
+          tick: Number(tick),
+          durationTicks: Number(durationTicks),
+          pitch: Math.round(Number(pitch)),
+          velocity: Math.round(Number(velocity)),
+        }));
+        const fine = (n: Note) =>
+          n.tick >= 0 && n.durationTicks > 0 && n.pitch >= 0 && n.pitch <= 127 && n.velocity >= 1 && n.velocity <= 127;
+        const lengthTicks = p.lengthTicks ?? Math.max(0, ...notes.map((n) => n.tick + n.durationTicks));
+        if (!(p.startTick >= 0 && lengthTicks > 0) || !notes.every(fine)) {
+          throw new AppError('clip.invalid', 'Notes need a time, a length and a pitch');
+        }
+        const id = newId();
+        track.clips.push({ id, startTick: p.startTick, lengthTicks, notes });
         return id;
       },
     }),

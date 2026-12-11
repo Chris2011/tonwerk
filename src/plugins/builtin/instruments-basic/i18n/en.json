@@ -1,0 +1,14 @@
+{
+  "instruments-basic": {
+    "name": "Instruments",
+    "description": "A synthesizer and a drum kit for the instrument tracks of the studio.",
+    "synth": "Synthesizer",
+    "drums": "Drum kit",
+    "terms": {
+      "synth": {
+        "title": "Synthesizer",
+        "text": "An instrument that makes its sound electronically: a tone is shaped by a filter and gets louder and softer over each note."
+      }
+    }
+  }
+}

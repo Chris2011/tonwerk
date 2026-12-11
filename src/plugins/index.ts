@@ -32,6 +32,8 @@ import { libraryPlugin } from './builtin/library';
 import { tabPlayerPlugin } from './builtin/tab-player';
 import { fretboardPlugin } from '../../plugins/fretboard/src';
 import { studioPlugin } from './builtin/studio';
+import { exportAudioPlugin } from './builtin/export-audio';
+import { instrumentsBasicPlugin } from './builtin/instruments-basic';
 import { soundsPlugin } from './builtin/sounds';
 import { progressPlugin } from './builtin/progress';
 import { metronomePlugin } from './builtin/metronome-ui';
@@ -80,6 +82,8 @@ export const builtinPlugins: Plugin[] = [
   playOtherPlugin,
   ...(BUNDLE_PACKAGES ? [aiAssistantPlugin] : []),
   studioPlugin,
+  exportAudioPlugin,
+  instrumentsBasicPlugin,
   glossaryPlugin,
   faqPlugin,
   avatarGuidePlugin,

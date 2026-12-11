@@ -6,7 +6,7 @@ import { envelopeOf, piecesOf, type PlayedClip } from '@/player/pieces';
 import { ProjectPlayer } from '@/player/projectPlayer';
 import { createProject, createTrack } from '@/project/schema';
 import { timelineOf } from '@/project/timeline';
-import { PPQ, type AudioClip, type AudioTrack } from '@/project/types';
+import { PPQ, type AudioClip, type AudioTrack, type InstrumentTrack } from '@/project/types';
 import { AppError } from '@/shared/errors';
 
 const RATE = 44_100;
@@ -212,6 +212,39 @@ describe('project player', () => {
     player.setProject(createProject());
     expect([song.playing, song.position, song.loop]).toEqual([false, 0, undefined]);
     expect(song.secondsAt(PPQ)).toBe(0.5);
+  });
+
+  it('plays the notes of instrument tracks on their instrument, and silences them on a stop', async () => {
+    const fake = fakeContext();
+    const project = createProject();
+    const song = new SongTransport(() => fake.ctx.currentTime, timelineOf(project), { set: () => 1, clear: () => {} });
+    const instrument = { play: vi.fn(), silence: vi.fn(), dispose: vi.fn() };
+    const create = vi.fn(() => instrument);
+    const keys = createTrack('instrument', 'Keys') as InstrumentTrack;
+    keys.clips = [
+      { id: 'n', startTick: PPQ * 2, lengthTicks: PPQ * 2, notes: [{ tick: 0, durationTicks: PPQ, pitch: 60, velocity: 100 }] },
+    ];
+    project.tracks = [keys];
+    const player = new ProjectPlayer({
+      engine: { context: fake.ctx, master: {}, resume: async () => {} } as unknown as AudioEngine,
+      song,
+      store: { atRate: vi.fn(), read: vi.fn() },
+      onError: vi.fn(),
+      instruments: { forTrack: () => ({ id: 'x.synth', name: 'x', create }) },
+      timer: { set: () => 1, clear: () => {} },
+    });
+    player.setProject(project);
+    await player.play();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(instrument.play).toHaveBeenCalledWith({ pitch: 60, velocity: 100, time: 11.05, duration: 0.5 });
+    song.stop();
+    expect(instrument.silence).toHaveBeenCalledWith(10);
+    // another instrument for the track: the old one goes
+    keys.instrument = { instrumentId: 'x.organ' };
+    player.setProject(project);
+    await player.play();
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(instrument.dispose).toHaveBeenCalledTimes(1);
   });
 
   it('says once when audio is missing, and plays the rest', async () => {

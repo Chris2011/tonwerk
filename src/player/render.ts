@@ -1,0 +1,84 @@
+import type { AudioStore } from '@/audio/store/audioStore';
+import { timelineOf } from '@/project/timeline';
+import type { Project } from '@/project/types';
+import { AppError } from '@/shared/errors';
+import type { InstrumentRegistry } from '@/instruments/instruments';
+import { Channels, gainOf } from './channels';
+import { notesIn } from './notes';
+import { frameAt, shapeGain, type PlayedClip } from './pieces';
+
+/** Time after the last note for it to ring out (seconds). */
+const RELEASE_S = 1;
+
+/**
+ * A project played into a buffer, faster than it sounds: the same clips, fades and channels as the player, in an
+ * `OfflineAudioContext` (ADR-007), so the file holds what was heard. With `trackId` only that track, muted or not.
+ * Throws `export.empty` when there is nothing to play.
+ */
+export async function renderProject(
+  project: Project,
+  store: Pick<AudioStore, 'atRate' | 'read'>,
+  sampleRate: number,
+  trackId?: string,
+  instruments?: Pick<InstrumentRegistry, 'forTrack'>,
+): Promise<AudioBuffer> {
+  const timeline = timelineOf(project);
+  const tracks = trackId ? project.tracks.filter((t) => t.id === trackId).map((t) => ({ ...t, mute: false, solo: false })) : project.tracks;
+  const parts = await Promise.all(
+    tracks.flatMap((track) =>
+      track.kind === 'audio'
+        ? track.clips.map(async (clip) => {
+            const source = await store.atRate(clip.sourceId, sampleRate);
+            const scale = (samples: number) => Math.round((samples * source.sampleRate) / source.originalRate);
+            const played: PlayedClip = {
+              start: timeline.ms(clip.startTick) / 1000,
+              offset: scale(clip.offsetSamples),
+              length: scale(clip.lengthSamples),
+              fadeIn: scale(clip.fadeInSamples),
+              fadeOut: scale(clip.fadeOutSamples),
+            };
+            return { trackId: track.id, clip, played, source };
+          })
+        : [],
+    ),
+  );
+  const notes = tracks.flatMap((track) => {
+    const type = track.kind === 'instrument' && instruments?.forTrack(track.instrument);
+    return type && track.kind === 'instrument' ? [{ track, type, notes: notesIn(track, timeline) }] : [];
+  });
+  const noteEnd = Math.max(0, ...notes.flatMap(({ notes: all }) => all.map((n) => n.at + n.duration)));
+  const frames = Math.max(
+    0,
+    ...parts.map(({ played }) => frameAt(played.start, sampleRate) + played.length),
+    noteEnd ? Math.ceil((noteEnd + RELEASE_S) * sampleRate) : 0,
+  );
+  if (!frames) {
+    throw new AppError('export.empty', 'There is nothing to play');
+  }
+  // shortcut: the whole song in memory, as an OfflineAudioContext keeps it anyway; fine for songs, not for hours
+  const ctx = new OfflineAudioContext(2, frames, sampleRate);
+  const channels = new Channels(ctx, ctx.destination);
+  channels.update(tracks);
+  for (const { trackId: id, clip, played, source } of parts) {
+    const audio = await store.read(source.id, played.offset, played.length);
+    const length = audio[0]?.length ?? 0;
+    if (!length) {
+      continue;
+    }
+    const buffer = ctx.createBuffer(audio.length, length, sampleRate);
+    audio.forEach((samples, channel) => buffer.copyToChannel(samples, channel));
+    const node = ctx.createBufferSource();
+    node.buffer = buffer;
+    const gain = ctx.createGain();
+    const start = frameAt(played.start, sampleRate);
+    shapeGain(gain.gain, played, { start, end: start + length, at: 0, cutIn: false, cutOut: false }, sampleRate, gainOf(clip.gainDb));
+    node.connect(gain).connect(channels.input(id)!);
+    node.start(start / sampleRate);
+  }
+  for (const { track, type, notes: all } of notes) {
+    const params = 'params' in track.instrument ? track.instrument.params : undefined;
+    const instrument = type.create(ctx, channels.input(track.id)!, params);
+    all.forEach(({ pitch, velocity, at, duration }) => instrument.play({ pitch, velocity, time: at, duration }));
+  }
+  return ctx.startRendering();
+}

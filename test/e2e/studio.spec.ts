@@ -52,6 +52,15 @@ test('studio: record a song, hear it, undo, find it again', async ({ page }) => 
   await expect(page.getByTestId('studio-state')).toHaveText('Ready');
   await expect(page.getByTestId('studio-time')).toHaveText('0:00.0');
 
+  // out as a file
+  await page.getByTestId('studio-export').click();
+  await page.getByTestId('export-bits-16').click();
+  const download = page.waitForEvent('download');
+  await page.getByTestId('export-start').click();
+  expect((await download).suggestedFilename()).toBe('New song.wav');
+  await expect(page.getByTestId('export-done')).toContainText('1 file');
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+
   await page.getByTestId('studio-title').fill('My first song');
   await page.keyboard.press('Enter');
   await page.getByRole('link', { name: 'Your songs' }).click();
@@ -64,4 +73,46 @@ test('studio: record a song, hear it, undo, find it again', async ({ page }) => 
   await page.getByTestId('studio-delete').click();
   await page.getByTestId('studio-delete-confirm').click();
   await expect(page.getByTestId('studio-open')).toHaveCount(0);
+});
+
+/** A WAV file of our own: a second of a 440 Hz tone, stereo, 44.1 kHz. */
+function toneWav(): Buffer {
+  const rate = 44_100;
+  const frames = rate;
+  const data = Buffer.alloc(44 + frames * 4);
+  data.write('RIFF', 0);
+  data.writeUInt32LE(36 + frames * 4, 4);
+  data.write('WAVEfmt ', 8);
+  data.writeUInt32LE(16, 16);
+  data.writeUInt16LE(1, 20);
+  data.writeUInt16LE(2, 22);
+  data.writeUInt32LE(rate, 24);
+  data.writeUInt32LE(rate * 4, 28);
+  data.writeUInt16LE(4, 32);
+  data.writeUInt16LE(16, 34);
+  data.write('data', 36);
+  data.writeUInt32LE(frames * 4, 40);
+  for (let i = 0; i < frames; i++) {
+    const v = Math.round(Math.sin((2 * Math.PI * 440 * i) / rate) * 8000);
+    data.writeInt16LE(v, 44 + i * 4);
+    data.writeInt16LE(v, 46 + i * 4);
+  }
+  return data;
+}
+
+test('studio: an audio file becomes a track, one that cannot be read is told', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('studio-add-file').click();
+  await (
+    await chooser
+  ).setFiles([
+    { name: 'Tone.wav', mimeType: 'audio/wav', buffer: toneWav() },
+    { name: 'Broken.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('not audio') },
+  ]);
+  await expect(page.getByTestId('studio-track')).toHaveCount(1);
+  await expect(page.getByTestId('studio-track')).toContainText('Tone');
+  await expect(page.getByTestId('toast').filter({ hasText: '“Broken.mp3” cannot be read here' })).toBeVisible();
+  await expect(page.getByTestId('studio-play')).toBeEnabled();
 });

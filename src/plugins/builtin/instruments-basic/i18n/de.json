@@ -1,0 +1,14 @@
+{
+  "instruments-basic": {
+    "name": "Instrumente",
+    "description": "Ein Synthesizer und ein Schlagzeug für die Instrumentenspuren im Studio.",
+    "synth": "Synthesizer",
+    "drums": "Schlagzeug",
+    "terms": {
+      "synth": {
+        "title": "Synthesizer",
+        "text": "Ein Instrument, das seinen Klang elektronisch erzeugt: Ein Ton wird von einem Filter geformt und wird über jede Note lauter und leiser."
+      }
+    }
+  }
+}

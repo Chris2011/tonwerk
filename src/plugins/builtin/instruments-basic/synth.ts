@@ -1,0 +1,75 @@
+import type { Instrument, InstrumentType, NoteToPlay } from '@/plugin-api';
+
+/** The sound of the synth: what can be turned. */
+export const SYNTH_DEFAULTS = {
+  /** 0 sawtooth, 1 square, 2 triangle, 3 sine. */
+  wave: 0,
+  /** Filter: where it begins to cut (Hz), how much it rings, how far the envelope opens it (Hz). */
+  cutoff: 900,
+  resonance: 3,
+  envelope: 2500,
+  /** Loudness over a note (seconds; sustain 0 … 1). */
+  attack: 0.005,
+  decay: 0.25,
+  sustain: 0.6,
+  release: 0.25,
+};
+const WAVES: OscillatorType[] = ['sawtooth', 'square', 'triangle', 'sine'];
+/** Each note this loud at the most: chords do not clip. */
+const LEVEL = 0.2;
+
+const hz = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12);
+
+/** A subtractive synthesizer: an oscillator, a low-pass filter that opens and closes, an envelope. One voice a note. */
+function createSynth(ctx: BaseAudioContext, out: AudioNode, given?: Readonly<Record<string, number>>): Instrument {
+  const p = { ...SYNTH_DEFAULTS, ...given };
+  const voices = new Set<{ osc: OscillatorNode; amp: GainNode; ends: number }>();
+  return {
+    play({ pitch, velocity, time, duration }: NoteToPlay) {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const amp = ctx.createGain();
+      osc.type = WAVES[p.wave] ?? 'sawtooth';
+      osc.frequency.value = hz(pitch);
+      filter.type = 'lowpass';
+      filter.Q.value = p.resonance;
+      const level = LEVEL * (velocity / 127) ** 2;
+      const off = time + Math.max(duration, p.attack);
+      const ends = off + p.release * 5;
+      // filter and loudness share the shape: up, down to the sustain, away after the note
+      for (const [param, low, high] of [
+        [filter.frequency, p.cutoff, p.cutoff + p.envelope * (velocity / 127)],
+        [amp.gain, 0, level],
+      ] as const) {
+        param.setValueAtTime(low, time);
+        param.linearRampToValueAtTime(high, time + p.attack);
+        param.setTargetAtTime(low + (high - low) * p.sustain, time + p.attack, p.decay / 3);
+        param.setTargetAtTime(low, off, p.release / 3);
+      }
+      osc.connect(filter).connect(amp).connect(out);
+      osc.start(time);
+      osc.stop(ends);
+      const voice = { osc, amp, ends };
+      voices.add(voice);
+      osc.onended = () => {
+        voices.delete(voice);
+        amp.disconnect();
+      };
+    },
+    silence(at) {
+      for (const { osc, amp, ends } of voices) {
+        if (ends > at) {
+          amp.gain.cancelScheduledValues(at);
+          amp.gain.setTargetAtTime(0, at, 0.005);
+          osc.stop(at + 0.05);
+        }
+      }
+    },
+    dispose() {
+      voices.forEach(({ osc }) => osc.stop());
+      voices.clear();
+    },
+  };
+}
+
+export const synth: InstrumentType = { id: 'instruments-basic.synth', name: 'instruments-basic.synth', create: createSynth };

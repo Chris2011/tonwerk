@@ -1096,12 +1096,14 @@ One track, from the red button to a file
 - [x] Arrange view, first part: tracks and waveforms along the time; clips moved, split, copied, deleted; grid and snap,
   zoom; by mouse, touch and keyboard, each a command
 - [x] Arrange view, second part: clips trimmed and faded by their edges
-- [ ] Plugin `export-audio`, first part: the mix as WAV (16, 24 bit, 32 float) and one file per track, rendered offline
-- [ ] Audio files as tracks: dropped or chosen (`.wav .mp3 .flac .ogg .m4a`), decoded by the browser
+- [x] Plugin `export-audio`, first part: the mix as WAV (16, 24 bit, 32 float) and one file per track, rendered offline
+- [x] Audio files as tracks: dropped or chosen (`.wav .mp3 .flac .ogg .m4a`), decoded by the browser
 
 More kinds of tracks
-- [ ] Plugin `instruments-basic`: subtractive synth, drum synth, sampler on the recordings the app has; instrument tracks
-  play in the studio
+- [x] Plugin `instruments-basic`, first part: subtractive synth and drum synth; instrument tracks play in the studio
+  and in the export
+- [ ] `instruments-basic`, second part: a sampler on the recordings the app has (`sounds`), and choosing a track's
+  instrument in the studio
 - [ ] MIDI recording from a keyboard or the screen keys, quantise; MIDI through to the chosen track
 - [ ] Plugin `piano-roll`: draw, move, resize notes; velocity lane, quantise, transpose
 
@@ -1200,6 +1202,22 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-11 – **Instruments, first part** (P6, plugin `instruments-basic` 1.0.0): an instrument register in the core
+  (`src/instruments/`, service `instruments`); the player and the export play the notes of instrument tracks on their
+  instrument (`player/notes.ts`), a MIDI program on the synth and General MIDI drums on the kit. The synth: oscillator,
+  low-pass with its envelope, ADSR; the kit: tones and noise (a fixed sequence, so an export is the same each time –
+  measured: the same up to 0.00003, the browser's rounding). New command `noteClip.add`; the studio shows note clips
+  as a picture. Not yet there to the user: making an instrument track and putting notes in (next: MIDI recording).
+- 2026-12-11 – **Audio files as tracks** (P6, `studio`): chosen (`useFileDialog`) or dropped on the song
+  (`useDropZone`), decoded by the browser in an `OfflineAudioContext` at the song's rate – so they never need resampling
+  –, stored like a recording, a track each from the position on; one undo step a file. A file the browser cannot read
+  is told by name, the others still go in. Checked in Chrome with WAV (stereo, 44.1 kHz) and MP3 made by the browser
+  test; M4A depends on the browser.
+- 2026-12-11 – **Export audio, first part** (P6, plugin `export-audio` 1.0.0, studio's Export button): the open song
+  as WAV in 16 bits (TPDF dither), 24 or 32 bits float, and a file for each track not muted. `player.render` (new
+  service) plays the project into an `OfflineAudioContext` with the player's clips, fades and channels
+  (`player/render.ts`, `shapeGain` shared). Measured in Chrome: the mix came out sample for sample as the clip; a
+  muted track is left out of the mix but has its own file. Glossary: WAV, bit depth (90 terms).
 - 2026-12-11 – **Arrange view, second part** (P6, `studio`): a chosen clip is trimmed at its edges (on the grid; its
   audio stays where it was in the song) and faded by the dots on top (freely); the fades show as a shade over the
   waveform. Keys: `Alt`/`Shift` + arrows for start/end, `I`/`O` for the fades. New command `clip.set` (start, offset,

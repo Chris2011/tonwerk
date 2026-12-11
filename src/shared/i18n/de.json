@@ -86,7 +86,8 @@
     "clipSplit": "Clip teilen",
     "clipCopy": "Clip kopieren",
     "clipRemove": "Clip löschen",
-    "clipSet": "Clip ändern"
+    "clipSet": "Clip ändern",
+    "noteClipAdd": "Noten hinzufügen"
   },
   "categories": {
     "app": "App",
@@ -180,6 +181,9 @@
       "invalid": "Ein Clip braucht einen Anfang und eine Länge.",
       "notFound": "Diesen Clip gibt es nicht mehr.",
       "invalidSplit": "Der Schnitt muss im Clip liegen."
+    },
+    "export": {
+      "empty": "Es gibt noch nichts zu exportieren – nimm zuerst etwas auf."
     }
   },
   "plugins": {

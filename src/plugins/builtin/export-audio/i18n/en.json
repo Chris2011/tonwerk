@@ -1,0 +1,37 @@
+{
+  "export-audio": {
+    "name": "Export audio",
+    "description": "Your song as WAV files: the mix, and each track if you like.",
+    "open": "Export the song",
+    "wav": "Export the song as WAV",
+    "back": "Back to the song",
+    "title": "Export “{title}”",
+    "subtitle": "As a WAV file, to send, to burn or to mix elsewhere.",
+    "quality": "Quality",
+    "bits": {
+      "16": "16 bits",
+      "24": "24 bits",
+      "32": "32 bits (float)"
+    },
+    "bitsHint": {
+      "16": "Like a CD: plenty for listening and sending.",
+      "24": "More room for quiet parts – good for mixing elsewhere.",
+      "32": "Every sample exactly as in Tonwerk, also beyond full scale."
+    },
+    "stems": "One file per track as well",
+    "start": "Export",
+    "busy": "Exporting …",
+    "done": "Done – {n} file is in your downloads. | Done – {n} files are in your downloads.",
+    "clipped": "The song is too loud in places: those were cut off. Turn tracks down, or export with 32 bits.",
+    "terms": {
+      "wav": {
+        "title": "WAV",
+        "text": "A sound file that keeps every sample as it is – nothing is left out to make it smaller. Every audio program opens it."
+      },
+      "bits": {
+        "title": "Bit depth",
+        "text": "How finely each sample is stored: 16 bits are CD quality, 24 and 32 bits keep more detail for mixing further."
+      }
+    }
+  }
+}

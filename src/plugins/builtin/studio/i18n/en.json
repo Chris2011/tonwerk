@@ -41,7 +41,10 @@
       "faster": "Faster",
       "bpm": "{bpm} beats per minute",
       "countIn": "Count-in",
-      "click": "Click while recording"
+      "click": "Click while recording",
+      "export": "Export",
+      "addFile": "Add an audio file",
+      "dropHint": "or drop files here – WAV, MP3, FLAC, OGG …"
     },
     "state": {
       "idle": "Ready",
@@ -49,7 +52,8 @@
       "counting": "Get ready …",
       "recording": "Recording",
       "saving": "Saving …",
-      "playing": "Playing"
+      "playing": "Playing",
+      "importing": "Reading the file …"
     },
     "tracks": {
       "mute": "Mute",
@@ -72,6 +76,11 @@
       "splitHint": "Cuts the clip where the red line is",
       "copy": "Copy",
       "delete": "Delete"
+    }
+  },
+  "errors": {
+    "studio": {
+      "cannotRead": "“{name}” cannot be read here. WAV, MP3 and FLAC work in every browser."
     }
   }
 }

@@ -2,10 +2,11 @@ import { useIntervalFn } from '@vueuse/core';
 import { computed, effectScope, shallowReactive, shallowRef, watch } from 'vue';
 import { AppError, persisted, timelineOf, type Disposable, type PluginContext, type ServiceMap } from '@/plugin-api';
 import type { Grid } from './arrange';
+import { importAudio, trackName } from './importAudio';
 import { takeOf } from './take';
 
-/** `counting`: the clicks before a recording; `saving`: a recording is being finished. */
-export type StudioState = 'idle' | 'starting' | 'counting' | 'recording' | 'saving' | 'playing';
+/** `counting`: the clicks before a recording; `saving`: a recording is being finished; `importing`: files are read. */
+export type StudioState = 'idle' | 'starting' | 'counting' | 'recording' | 'saving' | 'playing' | 'importing';
 
 const TICK_MS = 50;
 /** The quietest sound the level shows (dB). */
@@ -56,7 +57,13 @@ export function createStudio(ctx: PluginContext) {
     clip.lengthSamples / (sources.get(clip.sourceId)?.sampleRate ?? 48_000);
   /** The end of the last clip (seconds). */
   const length = computed(() => {
-    const ends = clips.value.map((c) => timeline.value.ms(c.startTick) / 1000 + clipSeconds(c));
+    const ends = project.value.tracks.flatMap((track) =>
+      track.kind === 'audio'
+        ? track.clips.map((c) => timeline.value.ms(c.startTick) / 1000 + clipSeconds(c))
+        : track.kind === 'instrument'
+          ? track.clips.map((c) => timeline.value.ms(c.startTick + c.lengthTicks) / 1000)
+          : [],
+    );
     return Math.max(0, ...ends);
   });
 
@@ -219,6 +226,31 @@ export function createStudio(ctx: PluginContext) {
     }
   }
 
+  /** Audio files as tracks of their own, from the position on. Files that cannot be read are told, the others go in. */
+  async function addFiles(files: readonly File[]): Promise<void> {
+    if (state.value !== 'idle' || !files.length) {
+      return;
+    }
+    state.value = 'importing';
+    try {
+      const startTick = song.positionTick;
+      for (const file of files) {
+        try {
+          const { id, frames } = await importAudio(file, store, project.value.sampleRate);
+          if (!frames) {
+            await store.remove(id);
+            continue;
+          }
+          await execute('studio.addRecording', { sourceId: id, startTick, offsetSamples: 0, lengthSamples: frames, name: trackName(file) });
+        } catch (error) {
+          tell(error);
+        }
+      }
+    } finally {
+      state.value = 'idle';
+    }
+  }
+
   /** Stops playing or recording. */
   const stop = () => song.stop();
 
@@ -237,8 +269,11 @@ export function createStudio(ctx: PluginContext) {
     clipSeconds,
     execute,
     tell,
+    /** Whether a command is there – one of another plugin, which may be switched off. */
+    has: (id: string) => ctx.commands.list().some((c) => c.id === id),
     play,
     record,
+    addFiles,
     stop,
     seek: (seconds: number) => song.seek(seconds),
     /** Hours of recordings that still fit on the device; undefined when the browser does not say. */
