@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-10: Plugins and commands: no placeholder plugin left (`planned/` deleted, `studio` is real).
 - 2026-12-10: Plugins and commands: fade-ins set the gain's start value at once – measured click of one sample.
 - 2026-12-10: Plugins and commands: songs are scheduled from the song transport's `stretches`.
 - 2026-12-10: Plugins and commands: audio files only through the audio store – an unmentioned source is deleted after a week.

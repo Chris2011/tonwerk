@@ -1,3 +1,4 @@
+import type { DeepReadonly } from 'vue';
 import type { MeterEvent, Project } from './types';
 
 /**
@@ -19,7 +20,7 @@ export interface Timeline {
 
 const DEFAULT_BPM = 120;
 
-export function timelineOf(project: Pick<Project, 'ppq' | 'tempoMap' | 'meterMap'>): Timeline {
+export function timelineOf(project: DeepReadonly<Pick<Project, 'ppq' | 'tempoMap' | 'meterMap'>>): Timeline {
   const tempos = [...project.tempoMap].sort((a, b) => a.tick - b.tick);
   if (!tempos.length || tempos[0]!.tick > 0) {
     tempos.unshift({ tick: 0, bpm: tempos[0]?.bpm ?? DEFAULT_BPM });

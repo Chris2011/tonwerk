@@ -24,7 +24,7 @@ updated: 2026-12-05
 - A corner item: `ctx.ui.registerCornerItem({ id, component, props, order })`, same shape and rule; bottom right on every page, above the dock on phones (Taktilo, `src/plugins/builtin/avatar-guide/index.ts`). Keep it small, and register it only while it is wanted, so its code loads only then.
 - Context for help: `ctx.ui.page()` is the open page (path and owning plugin, reactive); `ctx.ui.onToast(listener)` sees every toast, errors included; `ctx.services.get('tours').forPage(path)` lists the page's tour and the guides starting there. Use them to help on request, never to pop up uninvited.
 - `ctx.help.search(question, limit)` is the help search without AI (FAQ, glossary, guides, tours, commands; translated, best first) – e.g. the AI assistant's sources.
-- Every home tile comes from a plugin. A planned feature is a placeholder core plugin with the final id and a `comingSoon` tile (`src/plugins/builtin/planned/index.ts`). When the real plugin ships, delete its entry there and add the plugin folder with the same id.
+- Every home tile comes from a plugin. A planned feature may show a `comingSoon` tile from a placeholder plugin with the final id; none is left.
 - Core plugins set `builtin: true` (badge "Core plugin"); plugins from others are community plugins.
 - Instrument packages (Riffwerk, Taktwerk …) are groups of plugins: set `package: 'riffwerk'` in the manifest (ids in `src/plugin-host/packages.ts`, names under `plugins.packages.<id>` in `en.json`). No package = for everyone. The plugins page groups by package; `plugins.setPackageEnabled` switches every plugin of a package, so the list of switched-off plugins in the settings stays the only state.
 
@@ -67,6 +67,7 @@ ctx.commands.register({
 - Studio audio ([ADR-007](../adr/007-studio-audio.md)): an effect or instrument builds its nodes in the `BaseAudioContext` it is given, never in `audio.engine.context` – export renders the same chain offline. Clip starts are rounded to the sample frame; else chunks click at their seams.
 - What sounds in a song is scheduled from `audio.song.stretches(from, to)` (`src/audio/songTransport.ts`), which already knows the loop; on `changed` drop what is scheduled and begin anew. Nobody works out loops or tempo on their own.
 - A gain that starts at 0 for a source (a fade-in) also gets `gain.value = 0` right away: an event at the very first frame may take hold one frame late, and that frame sounds at full level – a click.
+- The microphone's node is shared by everyone who opened it: disconnect your own node from it (`source.disconnect(node)`), never `source.disconnect()` – that silences the others. Record with `input.tap`.
 - Audio files go through the audio store (`src/audio/store/audioStore.ts`), never to OPFS directly: it writes while recording and deletes after a week what no project mentions by its `sourceId` – so a source must be in the project, else it goes.
 - Plugin packages from outside ([ADR-006](../adr/006-plugin-packages.md)) are one ES module that keeps its imports of `vue`, `vue-i18n`, `vue-router`, `@/plugin-api` and `@/shared/ui` – the app points them at its own modules when it loads the package. Everything a package may use from the app is what those export: a change there is a change of `API_VERSION`.
 

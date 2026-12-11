@@ -1,0 +1,60 @@
+{
+  "studio": {
+    "name": "Studio",
+    "description": "Nimm eigene Songs auf, Spur für Spur.",
+    "open": "Studio: deine Songs",
+    "record": "Neue Spur aufnehmen",
+    "addRecording": "Aufnahme",
+    "trackName": "Aufnahme {n}",
+    "newTitle": "Neuer Song",
+    "tooShort": "Das war zu kurz zum Behalten.",
+    "lost": "Ein anderer Song wurde geöffnet – die Aufnahme wurde nicht behalten.",
+    "tile": {
+      "title": "Musik machen",
+      "text": "Nimm dich auf: roten Knopf drücken, dann weitere Spuren dazu."
+    },
+    "songs": {
+      "title": "Deine Songs",
+      "subtitle": "Nimm dich auf, eine Spur nach der anderen.",
+      "new": "Neue Aufnahme",
+      "changed": "Geändert am {date}",
+      "copy": "Kopieren",
+      "delete": "Löschen",
+      "cancel": "Abbrechen",
+      "deleteTitle": "Diesen Song löschen?",
+      "deleteText": "„{title}“ ist dann endgültig weg. Das lässt sich nicht rückgängig machen.",
+      "empty": "Noch nichts da. Starte deine erste Aufnahme!",
+      "room": "Platz für noch etwa {hours} Stunden Aufnahmen."
+    },
+    "song": {
+      "back": "Deine Songs",
+      "title": "Name des Songs",
+      "undo": "Rückgängig",
+      "record": "Aufnehmen",
+      "play": "Abspielen",
+      "stop": "Stopp",
+      "toStart": "Zum Anfang",
+      "position": "Stelle im Song",
+      "level": "Wie laut du bist",
+      "headphones": "Setz für die nächste Aufnahme Kopfhörer auf, sonst hört das Mikrofon die anderen Spuren mit.",
+      "slower": "Langsamer",
+      "faster": "Schneller",
+      "bpm": "{bpm} Schläge pro Minute",
+      "countIn": "Einzähler",
+      "click": "Klick beim Aufnehmen"
+    },
+    "state": {
+      "idle": "Bereit",
+      "starting": "Mikrofon wird geöffnet …",
+      "counting": "Gleich geht’s los …",
+      "recording": "Aufnahme läuft",
+      "saving": "Wird gespeichert …",
+      "playing": "Läuft"
+    },
+    "tracks": {
+      "mute": "Stumm",
+      "delete": "Löschen",
+      "empty": "Drück den roten Knopf und spiel oder sing."
+    }
+  }
+}

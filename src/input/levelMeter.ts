@@ -29,7 +29,10 @@ export class LevelMeter {
   private readonly analyser: AnalyserNode;
   private readonly buffer: Float32Array<ArrayBuffer>;
 
-  constructor(context: BaseAudioContext, source: AudioNode) {
+  constructor(
+    context: BaseAudioContext,
+    private readonly source: AudioNode,
+  ) {
     this.analyser = context.createAnalyser();
     this.analyser.fftSize = 2048;
     this.buffer = new Float32Array(this.analyser.fftSize);
@@ -42,6 +45,6 @@ export class LevelMeter {
   }
 
   dispose(): void {
-    this.analyser.disconnect();
+    this.source.disconnect(this.analyser);
   }
 }

@@ -9,8 +9,7 @@ import { describe, expect, it } from 'vitest';
 const read = (path: string) => readFileSync(path, 'utf8');
 const newest = (changelog: string) => /^## \[([^\]]+)\]/m.exec(changelog)?.[1];
 const ROOT = 'src/plugins/builtin';
-// Placeholders of planned features have no version of their own.
-const plugins = readdirSync(ROOT).filter((folder) => folder !== 'planned');
+const plugins = readdirSync(ROOT);
 
 describe('versions', () => {
   it('the app: package.json, package-lock.json and the newest section of CHANGELOG.md agree', () => {

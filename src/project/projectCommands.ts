@@ -5,7 +5,7 @@ import type { Disposable } from '@/shared/events';
 import { toast } from '@/toast/toasts';
 import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
-import { createTrack } from './schema';
+import { createTrack, newId } from './schema';
 import type { Project, TrackKind } from './types';
 
 const idParams = {
@@ -180,6 +180,52 @@ export function registerProjectCommands(
         if (p.pan !== undefined) {
           t.pan = Math.max(-1, Math.min(1, p.pan));
         }
+      },
+    }),
+    commands.register({
+      id: 'clip.add',
+      title: 'commands.clipAdd',
+      palette: false,
+      undoable: true,
+      description: 'Puts audio of the audio store on an audio track; returns the id of the clip.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          sourceId: { type: 'string', description: 'Id in the audio store' },
+          startTick: { type: 'number', minimum: 0, description: '960 ticks a quarter note' },
+          offsetSamples: { type: 'integer', minimum: 0, description: 'Where in the audio the clip begins' },
+          lengthSamples: { type: 'integer', minimum: 1 },
+        },
+        required: ['trackId', 'sourceId', 'startTick', 'lengthSamples'],
+      },
+      run: (p: { trackId: string; sourceId: string; startTick: number; offsetSamples?: number; lengthSamples: number }) => {
+        const t = track(p?.trackId);
+        if (t.kind !== 'audio') {
+          throw new AppError('track.invalidKind', 'Audio clips need an audio track', { kind: t.kind });
+        }
+        const offsetSamples = p.offsetSamples ?? 0;
+        if (!(p.startTick >= 0 && offsetSamples >= 0 && p.lengthSamples > 0)) {
+          throw new AppError('clip.invalid', 'A clip needs a start, an offset and a length');
+        }
+        const id = newId();
+        const { sourceId, startTick, lengthSamples } = p;
+        t.clips.push({ id, sourceId, startTick, offsetSamples, lengthSamples, gainDb: 0, fadeInSamples: 0, fadeOutSamples: 0 });
+        return id;
+      },
+    }),
+    commands.register({
+      id: 'project.setTempo',
+      title: 'commands.projectSetTempo',
+      palette: false,
+      undoable: true,
+      description: 'Sets one tempo for the whole project (20–400 beats per minute).',
+      params: { type: 'object', properties: { bpm: { type: 'number', minimum: 20, maximum: 400 } }, required: ['bpm'] },
+      run: (p: { bpm: number }) => {
+        if (!(p?.bpm >= 20 && p.bpm <= 400)) {
+          throw new AppError('project.invalidTempo', 'Tempo outside 20–400 BPM');
+        }
+        store.project.tempoMap = [{ tick: 0, bpm: p.bpm }];
       },
     }),
     commands.register({

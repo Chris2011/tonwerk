@@ -79,7 +79,9 @@
     "projectSaved": "Project saved.",
     "songPlay": "Play the song",
     "songStop": "Stop the song",
-    "songSeek": "Jump in the song"
+    "songSeek": "Jump in the song",
+    "clipAdd": "Add a clip",
+    "projectSetTempo": "Set the tempo"
   },
   "categories": {
     "app": "App",
@@ -128,7 +130,8 @@
       "notFound": "Project not found.",
       "emptyTitle": "Please enter a name.",
       "notSaved": "The project could not be saved – is the disk full? ({detail})",
-      "openElsewhere": "This project is open in another tab. Close it there first."
+      "openElsewhere": "This project is open in another tab. Close it there first.",
+      "invalidTempo": "The tempo must be between 20 and 400 beats per minute."
     },
     "track": {
       "notFound": "Track not found.",
@@ -167,6 +170,9 @@
     },
     "song": {
       "invalidPosition": "The position must be a number of seconds."
+    },
+    "clip": {
+      "invalid": "A clip needs a start and a length."
     }
   },
   "plugins": {

@@ -1,0 +1,60 @@
+{
+  "studio": {
+    "name": "Studio",
+    "description": "Record your own songs, track by track.",
+    "open": "Studio: your songs",
+    "record": "Record a new track",
+    "addRecording": "Recording",
+    "trackName": "Recording {n}",
+    "newTitle": "New song",
+    "tooShort": "That was too short to keep.",
+    "lost": "Another song was opened – the recording was not kept.",
+    "tile": {
+      "title": "Make music",
+      "text": "Record yourself: press the red button, then add more tracks."
+    },
+    "songs": {
+      "title": "Your songs",
+      "subtitle": "Record yourself, one track after the other.",
+      "new": "New recording",
+      "changed": "Changed on {date}",
+      "copy": "Copy",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "deleteTitle": "Delete this song?",
+      "deleteText": "“{title}” will be gone for good. This cannot be undone.",
+      "empty": "Nothing here yet. Start your first recording!",
+      "room": "Room left for about {hours} hours of recordings."
+    },
+    "song": {
+      "back": "Your songs",
+      "title": "Name of the song",
+      "undo": "Undo",
+      "record": "Record",
+      "play": "Play",
+      "stop": "Stop",
+      "toStart": "Back to the start",
+      "position": "Place in the song",
+      "level": "How loud you are",
+      "headphones": "Wear headphones for the next recording, or the microphone hears the other tracks too.",
+      "slower": "Slower",
+      "faster": "Faster",
+      "bpm": "{bpm} beats per minute",
+      "countIn": "Count-in",
+      "click": "Click while recording"
+    },
+    "state": {
+      "idle": "Ready",
+      "starting": "Opening the microphone …",
+      "counting": "Get ready …",
+      "recording": "Recording",
+      "saving": "Saving …",
+      "playing": "Playing"
+    },
+    "tracks": {
+      "mute": "Mute",
+      "delete": "Delete",
+      "empty": "Press the red button and play or sing."
+    }
+  }
+}

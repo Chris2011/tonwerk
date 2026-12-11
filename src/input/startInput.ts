@@ -3,7 +3,7 @@ import type { AudioEngine } from '@/audio/audioEngine';
 import { registerSettingsSection } from '@/settings/settingsSections';
 import { provideService } from '@/plugin-host/serviceRegistry';
 import { AppError } from '@/shared/errors';
-import { toDisposable } from '@/shared/events';
+import { toDisposable, type Disposable } from '@/shared/events';
 import { AudioInput, type MicrophoneInput } from './audioInput';
 import { probeLatency } from './latencyProbe';
 import { MidiInput, type MidiInputApi } from './midiInput';
@@ -11,6 +11,7 @@ import { MidiInput, type MidiInputApi } from './midiInput';
 // oxlint-disable-next-line import/default
 import recorderUrl from './recorder.worklet.ts?worker&url';
 import { LevelMeter, measureLevel } from './levelMeter';
+import { tapNode, type TapBlock } from './tap';
 
 /** The input service for plugins: `ctx.services.get('input')`. */
 export interface InputService {
@@ -18,6 +19,8 @@ export interface InputService {
   /** A meter on any node, e.g. the input's `source`; dispose it when done. */
   createLevelMeter(source: AudioNode): LevelMeter;
   measureLevel: typeof measureLevel;
+  /** Every sample of a node (the input's `source`) with its place on the audio clock, until disposed: for recording. */
+  tap(source: AudioNode, onBlock: (block: TapBlock) => void): Promise<Disposable>;
   /** MIDI keyboards and pads (Web MIDI; not in Safari/iPad – offer the on-screen keyboard there). */
   midi: MidiInputApi;
   /** Round trip speaker → microphone, for judging timing fairly. */
@@ -32,6 +35,7 @@ export interface InputService {
 export type { AcquireOptions, InputChannel, InputDevice, InputHandle, InputPermission, MicrophoneInput } from './audioInput';
 export type { MidiDevice, MidiInputApi, NoteEvent } from './midiInput';
 export type { Level } from './levelMeter';
+export type { TapBlock } from './tap';
 
 declare module '@/plugin-api' {
   interface ServiceMap {
@@ -57,6 +61,7 @@ export function startInput(engine: AudioEngine, latencyStore: LatencyStore): Inp
     input,
     createLevelMeter: (source) => new LevelMeter(engine.context, source),
     measureLevel,
+    tap: (source, onBlock) => tapNode(source, recorderUrl, onBlock),
     midi,
     latency: {
       measure: async () => {

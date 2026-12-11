@@ -1091,7 +1091,7 @@ Foundation
 One track, from the red button to a file
 - [x] Project player (core): audio clips scheduled on the audio clock with gain and fades; a channel per track – volume,
   pan, mute, solo – from the project model
-- [ ] Plugin `studio` (replaces its placeholder), simple mode: "New recording" → a track, the red button, count-in,
+- [x] Plugin `studio` (replaces its placeholder), simple mode: "New recording" → a track, the red button, count-in,
   metronome; the list of projects; the recording lands in time (latency taken off); play, stop, undo
 - [ ] Arrange view: tracks and waveforms; clips moved, trimmed, split, copied, deleted, faded; grid and snap, zoom;
   by mouse, touch and keyboard, each a command
@@ -1199,6 +1199,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-10 – **Studio, simple mode** (P6, plugin `studio` 1.0.0, its placeholder is gone): the list of songs, a new
+  recording, the red button, count-in, click, tempo (before the first track), mute, delete, undo. Each recording is a
+  track of its own; the microphone runs since before the count-in, and the clip begins where the player heard the song
+  begin (round trip measured, else what the browser says about its output). New in the core: `input.tap` (samples with
+  their place on the audio clock), commands `clip.add`, `project.setTempo`. Leaving the page keeps a recording. Checked
+  in Chrome with the app's own click as the microphone; `studio.spec.ts` (Chrome's beep) runs in CI. Open: volume per
+  track (mixer), no real microphone, Safari or iPad tried.
 - 2026-12-10 – **Project player** (P6, core, `src/player/`): the audio clips of the open project play along the song
   transport, with gain and fades, through a channel a track (volume, pan, mute, solo) that follows the project – undo
   and remote control included. Clips are scheduled in windows of 5 s, in whole frames; a source at another rate is

@@ -57,6 +57,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Singing lessons](src/plugins/builtin/learn-voice/CHANGELOG.md) (`learn-voice`) | – | – | – | – | – | **1.0.0** |
 | [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | 1.3.0 | 1.3.0 |
 | [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.0.4** |
+| [Studio](src/plugins/builtin/studio/CHANGELOG.md) (`studio`) | – | – | – | – | – | **1.0.0** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
@@ -83,6 +84,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **First chords on the guitar**: a path of ten units from holding the guitar to Amazing Grace – Em, Am, C, G and D,
   changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_
+- **Studio**: record your own songs, track by track – press the red button after the count-in, then add more tracks to
+  it; mute, delete, undo _(Studio 1.0.0)_
 - **Your project is kept**: it is saved by itself as you change it and is open again the next time – after a crash too.
   Ctrl+S (⌘S) saves at once. Two tabs never overwrite each other's project.
 - **Skill paths** for guitar and piano: melody, chords, rhythm, right and left hand, reading … side by side. Practise

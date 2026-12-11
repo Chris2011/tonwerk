@@ -63,7 +63,7 @@ const locate = (name) => {
   return null;
 };
 
-const plugins = () => readdirSync(PLUGINS).filter((f) => f !== 'planned' && existsSync(`${PLUGINS}/${f}/CHANGELOG.md`));
+const plugins = () => readdirSync(PLUGINS).filter((f) => existsSync(`${PLUGINS}/${f}/CHANGELOG.md`));
 
 /** Changes the rows of the plugin table ("| Plugin | …" up to the next blank line): `edit(cells, kind)` per line. */
 function editPluginTable(text, edit) {

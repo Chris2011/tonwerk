@@ -79,7 +79,9 @@
     "projectSaved": "Projekt gespeichert.",
     "songPlay": "Song abspielen",
     "songStop": "Song stoppen",
-    "songSeek": "Im Song springen"
+    "songSeek": "Im Song springen",
+    "clipAdd": "Clip hinzufügen",
+    "projectSetTempo": "Tempo einstellen"
   },
   "categories": {
     "app": "App",
@@ -128,7 +130,8 @@
       "notFound": "Projekt nicht gefunden.",
       "emptyTitle": "Bitte gib einen Namen ein.",
       "notSaved": "Das Projekt konnte nicht gespeichert werden – ist der Speicher voll? ({detail})",
-      "openElsewhere": "Dieses Projekt ist in einem anderen Tab offen. Schließ es dort zuerst."
+      "openElsewhere": "Dieses Projekt ist in einem anderen Tab offen. Schließ es dort zuerst.",
+      "invalidTempo": "Das Tempo muss zwischen 20 und 400 Schlägen pro Minute liegen."
     },
     "track": {
       "notFound": "Spur nicht gefunden.",
@@ -167,6 +170,9 @@
     },
     "song": {
       "invalidPosition": "Die Stelle muss eine Zahl in Sekunden sein."
+    },
+    "clip": {
+      "invalid": "Ein Clip braucht einen Anfang und eine Länge."
     }
   },
   "plugins": {
