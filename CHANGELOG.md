@@ -85,7 +85,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_
 - **Studio**: record your own songs, track by track – press the red button after the count-in, then add more tracks to
-  it; mute, delete, undo _(Studio 1.0.0)_
+  it; see them as waveforms, move, split and copy parts; mute, delete, undo _(Studio 1.0.0)_
 - **Your project is kept**: it is saved by itself as you change it and is open again the next time – after a crash too.
   Ctrl+S (⌘S) saves at once. Two tabs never overwrite each other's project.
 - **Skill paths** for guitar and piano: melody, chords, rhythm, right and left hand, reading … side by side. Practise

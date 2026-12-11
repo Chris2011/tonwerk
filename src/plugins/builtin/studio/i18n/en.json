@@ -53,8 +53,25 @@
     },
     "tracks": {
       "mute": "Mute",
-      "delete": "Delete",
+      "muteTrack": "Mute {name}",
+      "deleteTrack": "Delete {name}",
       "empty": "Press the red button and play or sing."
+    },
+    "arrange": {
+      "zoomIn": "Bigger",
+      "zoomOut": "Smaller",
+      "gridLabel": "Clips snap to",
+      "grid": {
+        "bar": "Snap to bars",
+        "beat": "Snap to beats",
+        "half": "Snap to half beats",
+        "off": "No snapping"
+      },
+      "clip": "Clip {n} of {track}",
+      "split": "Split",
+      "splitHint": "Cuts the clip where the red line is",
+      "copy": "Copy",
+      "delete": "Delete"
     }
   }
 }

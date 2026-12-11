@@ -81,7 +81,11 @@
     "songStop": "Stop the song",
     "songSeek": "Jump in the song",
     "clipAdd": "Add a clip",
-    "projectSetTempo": "Set the tempo"
+    "projectSetTempo": "Set the tempo",
+    "clipMove": "Move the clip",
+    "clipSplit": "Split the clip",
+    "clipCopy": "Copy the clip",
+    "clipRemove": "Delete the clip"
   },
   "categories": {
     "app": "App",
@@ -172,7 +176,9 @@
       "invalidPosition": "The position must be a number of seconds."
     },
     "clip": {
-      "invalid": "A clip needs a start and a length."
+      "invalid": "A clip needs a start and a length.",
+      "notFound": "This clip is not there any more.",
+      "invalidSplit": "The cut must lie inside the clip."
     }
   },
   "plugins": {

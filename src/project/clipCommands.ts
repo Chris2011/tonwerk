@@ -1,0 +1,164 @@
+import type { CommandRegistry, JsonSchema } from '@/commands/registry';
+import { AppError } from '@/shared/errors';
+import type { Disposable } from '@/shared/events';
+import type { ProjectStore } from './projectStore';
+import { newId } from './schema';
+import { timelineOf } from './timeline';
+import type { AudioClip, AudioTrack } from './types';
+
+const CLIP_ID = { type: 'string', description: 'Clip id' } satisfies JsonSchema;
+const START_TICK = { type: 'number', minimum: 0, description: '960 ticks a quarter note' } satisfies JsonSchema;
+
+/** Editing audio clips. `rateOf`: the sample rate of an audio source, as clips count in its samples. */
+export function registerClipCommands(
+  commands: CommandRegistry,
+  store: ProjectStore,
+  rateOf: (sourceId: string) => Promise<number>,
+): Disposable[] {
+  function audioTrack(id: string): AudioTrack {
+    const track = store.project.tracks.find((t) => t.id === id);
+    if (!track) {
+      throw new AppError('track.notFound', 'Track not found', { id });
+    }
+    if (track.kind !== 'audio') {
+      throw new AppError('track.invalidKind', 'Audio clips need an audio track', { kind: track.kind });
+    }
+    return track;
+  }
+  function find(id: string): { track: AudioTrack; clip: AudioClip } {
+    for (const track of store.project.tracks) {
+      const clip = track.kind === 'audio' && track.clips.find((c) => c.id === id);
+      if (clip) {
+        return { track: track as AudioTrack, clip };
+      }
+    }
+    throw new AppError('clip.notFound', 'Clip not found', { id });
+  }
+  // in place: `filter` would put Vue's proxies into the project, and those cannot be cloned for undo
+  const takeOut = (track: AudioTrack, clip: AudioClip) =>
+    track.clips.splice(
+      track.clips.findIndex((c) => c.id === clip.id),
+      1,
+    );
+  /** The tick that is `samples` after the start of a clip. */
+  async function tickIn(clip: AudioClip, samples: number): Promise<number> {
+    const rate = await rateOf(clip.sourceId);
+    const timeline = timelineOf(store.project);
+    return timeline.tick(timeline.ms(clip.startTick) + (samples / rate) * 1000);
+  }
+
+  return [
+    commands.register({
+      id: 'clip.add',
+      title: 'commands.clipAdd',
+      palette: false,
+      undoable: true,
+      description: 'Puts audio of the audio store on an audio track; returns the id of the clip.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          sourceId: { type: 'string', description: 'Id in the audio store' },
+          startTick: START_TICK,
+          offsetSamples: { type: 'integer', minimum: 0, description: 'Where in the audio the clip begins' },
+          lengthSamples: { type: 'integer', minimum: 1 },
+        },
+        required: ['trackId', 'sourceId', 'startTick', 'lengthSamples'],
+      },
+      run: (p: { trackId: string; sourceId: string; startTick: number; offsetSamples?: number; lengthSamples: number }) => {
+        const track = audioTrack(p?.trackId);
+        const offsetSamples = p.offsetSamples ?? 0;
+        if (!(p.startTick >= 0 && offsetSamples >= 0 && p.lengthSamples > 0)) {
+          throw new AppError('clip.invalid', 'A clip needs a start, an offset and a length');
+        }
+        const id = newId();
+        const { sourceId, startTick, lengthSamples } = p;
+        track.clips.push({ id, sourceId, startTick, offsetSamples, lengthSamples, gainDb: 0, fadeInSamples: 0, fadeOutSamples: 0 });
+        return id;
+      },
+    }),
+    commands.register({
+      id: 'clip.move',
+      title: 'commands.clipMove',
+      palette: false,
+      undoable: true,
+      description: 'Moves an audio clip to another time, and to another audio track if `trackId` is given.',
+      params: {
+        type: 'object',
+        properties: { id: CLIP_ID, startTick: START_TICK, trackId: { type: 'string' } },
+        required: ['id', 'startTick'],
+      },
+      run: (p: { id: string; startTick: number; trackId?: string }) => {
+        const { track, clip } = find(p?.id);
+        if (!(p.startTick >= 0)) {
+          throw new AppError('clip.invalid', 'A clip cannot begin before the song');
+        }
+        if (p.trackId !== undefined && p.trackId !== track.id) {
+          const target = audioTrack(p.trackId);
+          takeOut(track, clip);
+          target.clips.push(clip);
+        }
+        clip.startTick = p.startTick;
+      },
+    }),
+    commands.register({
+      id: 'clip.split',
+      title: 'commands.clipSplit',
+      palette: false,
+      undoable: true,
+      description: 'Cuts an audio clip in two, `atSamples` after its start; returns the id of the second part.',
+      params: { type: 'object', properties: { id: CLIP_ID, atSamples: { type: 'integer', minimum: 1 } }, required: ['id', 'atSamples'] },
+      run: async (p: { id: string; atSamples: number }) => {
+        const { track, clip } = find(p?.id);
+        const at = Math.round(p.atSamples);
+        if (!(at > 0 && at < clip.lengthSamples)) {
+          throw new AppError('clip.invalidSplit', 'The cut must lie inside the clip');
+        }
+        const second: AudioClip = {
+          ...clip,
+          id: newId(),
+          startTick: await tickIn(clip, at),
+          offsetSamples: clip.offsetSamples + at,
+          lengthSamples: clip.lengthSamples - at,
+          fadeInSamples: 0,
+          fadeOutSamples: Math.min(clip.fadeOutSamples, clip.lengthSamples - at),
+        };
+        clip.lengthSamples = at;
+        clip.fadeInSamples = Math.min(clip.fadeInSamples, at);
+        clip.fadeOutSamples = 0;
+        track.clips.push(second);
+        return second.id;
+      },
+    }),
+    commands.register({
+      id: 'clip.copy',
+      title: 'commands.clipCopy',
+      palette: false,
+      undoable: true,
+      description: 'Copies an audio clip on its track: to `startTick`, or right behind it. Returns the id of the copy.',
+      params: { type: 'object', properties: { id: CLIP_ID, startTick: START_TICK }, required: ['id'] },
+      run: async (p: { id: string; startTick?: number }) => {
+        const { track, clip } = find(p?.id);
+        const startTick = p.startTick ?? (await tickIn(clip, clip.lengthSamples));
+        if (!(startTick >= 0)) {
+          throw new AppError('clip.invalid', 'A clip cannot begin before the song');
+        }
+        const copy = { ...clip, id: newId(), startTick };
+        track.clips.push(copy);
+        return copy.id;
+      },
+    }),
+    commands.register({
+      id: 'clip.remove',
+      title: 'commands.clipRemove',
+      palette: false,
+      undoable: true,
+      description: 'Removes an audio clip from its track. The recording itself is kept, so undo brings it back.',
+      params: { type: 'object', properties: { id: CLIP_ID }, required: ['id'] },
+      run: (p: { id: string }) => {
+        const { track, clip } = find(p?.id);
+        takeOut(track, clip);
+      },
+    }),
+  ];
+}

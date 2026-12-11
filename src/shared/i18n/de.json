@@ -81,7 +81,11 @@
     "songStop": "Song stoppen",
     "songSeek": "Im Song springen",
     "clipAdd": "Clip hinzufügen",
-    "projectSetTempo": "Tempo einstellen"
+    "projectSetTempo": "Tempo einstellen",
+    "clipMove": "Clip verschieben",
+    "clipSplit": "Clip teilen",
+    "clipCopy": "Clip kopieren",
+    "clipRemove": "Clip löschen"
   },
   "categories": {
     "app": "App",
@@ -172,7 +176,9 @@
       "invalidPosition": "Die Stelle muss eine Zahl in Sekunden sein."
     },
     "clip": {
-      "invalid": "Ein Clip braucht einen Anfang und eine Länge."
+      "invalid": "Ein Clip braucht einen Anfang und eine Länge.",
+      "notFound": "Diesen Clip gibt es nicht mehr.",
+      "invalidSplit": "Der Schnitt muss im Clip liegen."
     }
   },
   "plugins": {

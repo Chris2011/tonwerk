@@ -53,8 +53,25 @@
     },
     "tracks": {
       "mute": "Stumm",
-      "delete": "Löschen",
+      "muteTrack": "{name} stumm schalten",
+      "deleteTrack": "{name} löschen",
       "empty": "Drück den roten Knopf und spiel oder sing."
+    },
+    "arrange": {
+      "zoomIn": "Größer",
+      "zoomOut": "Kleiner",
+      "gridLabel": "Clips rasten ein",
+      "grid": {
+        "bar": "Auf Takte einrasten",
+        "beat": "Auf Schläge einrasten",
+        "half": "Auf halbe Schläge",
+        "off": "Nicht einrasten"
+      },
+      "clip": "Clip {n} von {track}",
+      "split": "Teilen",
+      "splitHint": "Schneidet den Clip an der roten Linie",
+      "copy": "Kopieren",
+      "delete": "Löschen"
     }
   }
 }

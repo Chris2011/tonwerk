@@ -3,8 +3,8 @@ import { computed, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AppError } from '@/plugin-api';
 import { TwAlert, TwButton, TwInput } from '@/shared/ui';
+import ArrangeView from './ArrangeView.vue';
 import SongSettings from './SongSettings.vue';
-import SongTracks from './SongTracks.vue';
 import SongTransportBar from './SongTransportBar.vue';
 import type { Studio } from './studio';
 
@@ -51,11 +51,6 @@ onBeforeUnmount(studio.stop);
     <SongTransportBar :studio="studio" @record="run('studio.record')" />
     <TwAlert v-if="project.tracks.length && studio.state.value === 'idle'" icon="🎧">{{ t('studio.song.headphones') }}</TwAlert>
     <SongSettings :studio="studio" @tempo="run('project.setTempo', { bpm: $event })" />
-    <SongTracks
-      :tracks="project.tracks"
-      :locked="studio.state.value !== 'idle' && studio.state.value !== 'playing'"
-      @mute="(id, mute) => run('track.set', { id, mute })"
-      @remove="run('track.remove', { id: $event })"
-    />
+    <ArrangeView :studio="studio" />
   </section>
 </template>

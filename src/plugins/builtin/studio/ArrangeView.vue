@@ -1,0 +1,171 @@
+<script setup lang="ts">
+import { computed, shallowRef, useTemplateRef, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { barLines, HEAD, LANE, RULER, ZOOMS } from './arrange';
+import ArrangeClip from './ArrangeClip.vue';
+import ArrangeHead from './ArrangeHead.vue';
+import ArrangeTools from './ArrangeTools.vue';
+import type { Studio } from './studio';
+
+/** The tracks of the song along the time, with their clips to move, split, copy and delete. */
+const { studio } = defineProps<{ studio: Studio }>();
+const { t } = useI18n();
+
+/** Room after the last clip (seconds). */
+const REST_S = 10;
+/** Bar numbers are no closer than this (pixels). */
+const LINE_GAP = 48;
+
+const tracks = computed(() => studio.project.value.tracks);
+const locked = computed(() => studio.state.value !== 'idle' && studio.state.value !== 'playing');
+const zoom = computed(() => ZOOMS[studio.zoom.value] ?? 40);
+const seconds = computed(() => studio.length.value + REST_S);
+const lines = computed(() => barLines(studio.timeline.value, seconds.value, LINE_GAP / zoom.value));
+const clips = computed(() =>
+  tracks.value.flatMap((track, lane) =>
+    track.kind === 'audio'
+      ? track.clips.map((clip, i) => ({
+          clip,
+          lane,
+          muted: track.mute,
+          label: t('studio.arrange.clip', { n: i + 1, track: track.name }),
+          source: studio.sources.get(clip.sourceId),
+        }))
+      : [],
+  ),
+);
+
+const chosenId = shallowRef<string>();
+const chosen = computed(() => clips.value.find(({ clip }) => clip.id === chosenId.value));
+/** Where in the chosen clip the song is, in its samples. */
+const cut = computed(() => {
+  if (!chosen.value) {
+    return 0;
+  }
+  const { clip, source } = chosen.value;
+  const inside = studio.position.value - studio.timeline.value.ms(clip.startTick) / 1000;
+  return Math.round(inside * (source?.sampleRate ?? 48_000));
+});
+const canSplit = computed(() => !locked.value && !!chosen.value && cut.value > 0 && cut.value < chosen.value.clip.lengthSamples);
+
+const run = <R>(id: string, params: unknown) => studio.execute<R>(id, params).catch(studio.tell);
+function move(id: string, startTick: number, lane: number): void {
+  const track = tracks.value[lane];
+  void run('clip.move', { id, startTick, trackId: track?.kind === 'audio' ? track.id : undefined });
+}
+function split(): void {
+  if (canSplit.value) {
+    void run('clip.split', { id: chosenId.value, atSamples: cut.value });
+  }
+}
+async function copy(): Promise<void> {
+  const id = await run<string>('clip.copy', { id: chosenId.value });
+  chosenId.value = id ?? chosenId.value;
+}
+const remove = () => void run('clip.remove', { id: chosenId.value });
+
+function seek(event: PointerEvent): void {
+  if (!locked.value) {
+    studio.seek(Math.max(0, event.clientX - (event.currentTarget as HTMLElement).getBoundingClientRect().left) / zoom.value);
+  }
+}
+
+// while it plays, the place in the song stays in sight
+const scroller = useTemplateRef<HTMLElement>('scroller');
+watch(
+  () => studio.position.value * zoom.value,
+  (x) => {
+    const el = scroller.value;
+    if (el && studio.state.value !== 'idle' && (x < el.scrollLeft || x > el.scrollLeft + el.clientWidth - HEAD - 40)) {
+      el.scrollLeft = x - 20;
+    }
+  },
+);
+</script>
+
+<template>
+  <div v-if="tracks.length" class="space-y-3">
+    <ArrangeTools
+      v-model:zoom="studio.zoom.value"
+      v-model:grid="studio.grid.value"
+      :chosen="!!chosen && !locked"
+      :can-split="canSplit"
+      @split="split"
+      @copy="copy"
+      @remove="remove"
+    />
+    <div ref="scroller" class="overflow-x-auto rounded-xl border border-base-300 bg-base-100" data-testid="studio-arrange">
+      <div class="relative min-w-full" :style="{ width: `${HEAD + seconds * zoom}px` }" @pointerdown="chosenId = undefined">
+        <div
+          class="relative cursor-pointer border-b border-base-300"
+          :style="{ height: `${RULER}px`, marginLeft: `${HEAD}px` }"
+          aria-hidden="true"
+          data-testid="studio-ruler"
+          @pointerdown.stop="seek"
+        >
+          <span
+            v-for="line in lines"
+            :key="line.bar"
+            class="absolute ps-1 text-xs leading-7 opacity-60"
+            :style="{ left: `${line.at * zoom}px` }"
+            >{{ line.bar + 1 }}</span
+          >
+        </div>
+        <div class="pointer-events-none absolute end-0 bottom-0" :style="{ left: `${HEAD}px`, top: `${RULER}px` }">
+          <span
+            v-for="line in lines"
+            :key="line.bar"
+            class="absolute inset-y-0 border-s border-base-content/10"
+            :style="{ left: `${line.at * zoom}px` }"
+          ></span>
+          <ArrangeClip
+            v-for="{ clip, lane, muted, label, source } in clips"
+            :key="clip.id"
+            :clip="clip"
+            :lane="lane"
+            :lanes="tracks.length"
+            :seconds="studio.clipSeconds(clip)"
+            :zoom="zoom"
+            :grid="studio.grid.value"
+            :timeline="studio.timeline.value"
+            :peaks="source?.peaks"
+            :label="label"
+            :selected="clip.id === chosenId"
+            :locked="locked"
+            :muted="muted"
+            @select="chosenId = clip.id"
+            @move="(tick, to) => move(clip.id, tick, to)"
+            @split="split"
+            @copy="copy"
+            @remove="remove"
+          />
+          <span
+            class="absolute inset-y-0 z-10 border-s-2 border-error"
+            :style="{ left: `${studio.position.value * zoom}px` }"
+            data-testid="studio-playhead"
+          ></span>
+        </div>
+        <ul data-testid="studio-tracks">
+          <li
+            v-for="track in tracks"
+            :key="track.id"
+            class="border-b border-base-300 last:border-0"
+            :style="{ height: `${LANE}px` }"
+            data-testid="studio-track"
+          >
+            <ArrangeHead
+              class="sticky start-0 z-20 h-full border-e border-base-300 bg-base-200"
+              :style="{ width: `${HEAD}px` }"
+              :name="track.name"
+              :mute="track.mute"
+              :locked="locked"
+              @mute="run('track.set', { id: track.id, mute: !track.mute })"
+              @remove="run('track.remove', { id: track.id })"
+            />
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p v-else class="text-center opacity-70">{{ t('studio.tracks.empty') }}</p>
+</template>

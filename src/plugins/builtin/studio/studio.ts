@@ -1,6 +1,7 @@
 import { useIntervalFn } from '@vueuse/core';
 import { computed, effectScope, shallowReactive, shallowRef, watch } from 'vue';
 import { AppError, persisted, timelineOf, type Disposable, type PluginContext, type ServiceMap } from '@/plugin-api';
+import type { Grid } from './arrange';
 import { takeOf } from './take';
 
 /** `counting`: the clicks before a recording; `saving`: a recording is being finished. */
@@ -39,30 +40,43 @@ export function createStudio(ctx: PluginContext) {
   const level = shallowRef(0);
   const countIn = persisted(ctx.storage, 'countIn', true);
   const click = persisted(ctx.storage, 'click', true);
-  /** Sample rates of the sources on the tracks, as far as known. */
-  const rates = shallowReactive(new Map<string, number>());
+  /** Of the tracks: index into `ZOOMS`, and what clips snap to. */
+  const zoom = persisted(ctx.storage, 'zoom', 3);
+  const grid = persisted<Grid>(ctx.storage, 'grid', 'beat');
+  /** The recordings on the tracks, as far as they are read. */
+  const sources = shallowReactive(new Map<string, { sampleRate: number; peaks?: Int16Array }>());
   let recording: Recording | undefined;
   let meter: ReturnType<typeof input.createLevelMeter> | undefined;
 
   const project = computed(() => ctx.project.get());
   const clips = computed(() => project.value.tracks.flatMap((t) => (t.kind === 'audio' ? t.clips : [])));
+  const timeline = computed(() => timelineOf(project.value));
+  /** How long a clip is (seconds). */
+  const clipSeconds = (clip: { sourceId: string; lengthSamples: number }) =>
+    clip.lengthSamples / (sources.get(clip.sourceId)?.sampleRate ?? 48_000);
   /** The end of the last clip (seconds). */
   const length = computed(() => {
-    const timeline = timelineOf(project.value);
-    const ends = clips.value.map((c) => timeline.ms(c.startTick) / 1000 + c.lengthSamples / (rates.get(c.sourceId) ?? 48_000));
+    const ends = clips.value.map((c) => timeline.value.ms(c.startTick) / 1000 + clipSeconds(c));
     return Math.max(0, ...ends);
   });
+
+  async function load(id: string): Promise<void> {
+    try {
+      const { sampleRate } = await store.info(id);
+      sources.set(id, { sampleRate });
+      sources.set(id, { sampleRate, peaks: await store.peaks(id) });
+    } catch {
+      // gone: the player says so
+    }
+  }
 
   scope.run(() => {
     watch(
       clips,
       (all) =>
         all.forEach(({ sourceId }) => {
-          if (!rates.has(sourceId)) {
-            store.info(sourceId).then(
-              ({ sampleRate }) => rates.set(sourceId, sampleRate),
-              () => {}, // gone: the player says so
-            );
+          if (!sources.has(sourceId)) {
+            void load(sourceId);
           }
         }),
       { immediate: true },
@@ -215,7 +229,12 @@ export function createStudio(ctx: PluginContext) {
     level,
     countIn,
     click,
+    zoom,
+    grid,
     project,
+    timeline,
+    sources,
+    clipSeconds,
     execute,
     tell,
     play,

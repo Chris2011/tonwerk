@@ -27,6 +27,18 @@ test('studio: record a song, hear it, undo, find it again', async ({ page }) => 
   await page.getByTestId('studio-undo').click();
   await expect(tracks).toHaveCount(1);
 
+  // the clip on its track: copy, move by key, delete, undo
+  const clips = page.getByTestId('studio-clip');
+  await clips.first().click();
+  await page.getByTestId('studio-clip-copy').click();
+  await expect(clips).toHaveCount(2);
+  const left = () => clips.nth(1).evaluate((el) => (el as HTMLElement).style.left);
+  const before = await left();
+  await clips.nth(1).press('ArrowRight');
+  await expect.poll(left).not.toBe(before);
+  await page.getByTestId('studio-clip-delete').click();
+  await expect(clips).toHaveCount(1);
+
   // plays to its end and is back at the start
   await page.getByTestId('studio-play').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Playing');

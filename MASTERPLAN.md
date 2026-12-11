@@ -1093,8 +1093,9 @@ One track, from the red button to a file
   pan, mute, solo – from the project model
 - [x] Plugin `studio` (replaces its placeholder), simple mode: "New recording" → a track, the red button, count-in,
   metronome; the list of projects; the recording lands in time (latency taken off); play, stop, undo
-- [ ] Arrange view: tracks and waveforms; clips moved, trimmed, split, copied, deleted, faded; grid and snap, zoom;
-  by mouse, touch and keyboard, each a command
+- [x] Arrange view, first part: tracks and waveforms along the time; clips moved, split, copied, deleted; grid and snap,
+  zoom; by mouse, touch and keyboard, each a command
+- [ ] Arrange view, second part: clips trimmed and faded by their edges
 - [ ] Plugin `export-audio`, first part: the mix as WAV (16, 24 bit, 32 float) and one file per track, rendered offline
 - [ ] Audio files as tracks: dropped or chosen (`.wav .mp3 .flac .ogg .m4a`), decoded by the browser
 
@@ -1199,6 +1200,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-11 – **Arrange view, first part** (P6, `studio`): the tracks lie along the time, with SVG waveforms from the
+  stored peaks, bar lines and the place in the song; clips are moved (mouse, touch once chosen, arrow keys; on the
+  grid), split at the red line, copied, deleted. Commands `clip.move`, `.split`, `.copy`, `.remove`
+  (`project/clipCommands.ts`). Found by its test and fixed: `track.remove` failed with more than one track –
+  `filter` on a reactive array hands back Vue's proxies, which `structuredClone` (undo) refuses; now `splice`.
 - 2026-12-10 – **Studio, simple mode** (P6, plugin `studio` 1.0.0, its placeholder is gone): the list of songs, a new
   recording, the red button, count-in, click, tempo (before the first track), mute, delete, undo. Each recording is a
   track of its own; the microphone runs since before the count-in, and the clip begins where the player heard the song

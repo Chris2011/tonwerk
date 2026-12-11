@@ -5,7 +5,7 @@ import type { Disposable } from '@/shared/events';
 import { toast } from '@/toast/toasts';
 import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
-import { createTrack, newId } from './schema';
+import { createTrack } from './schema';
 import type { Project, TrackKind } from './types';
 
 const idParams = {
@@ -138,7 +138,11 @@ export function registerProjectCommands(
       params: { type: 'object', properties: { id: { type: 'string', description: 'Track id' } }, required: ['id'] },
       run: (p: { id: string }) => {
         track(p?.id);
-        store.project.tracks = store.project.tracks.filter((t) => t.id !== p.id);
+        // in place: `filter` would put Vue's proxies into the project, and those cannot be cloned for undo
+        store.project.tracks.splice(
+          store.project.tracks.findIndex((t) => t.id === p.id),
+          1,
+        );
       },
     }),
     commands.register({
@@ -180,38 +184,6 @@ export function registerProjectCommands(
         if (p.pan !== undefined) {
           t.pan = Math.max(-1, Math.min(1, p.pan));
         }
-      },
-    }),
-    commands.register({
-      id: 'clip.add',
-      title: 'commands.clipAdd',
-      palette: false,
-      undoable: true,
-      description: 'Puts audio of the audio store on an audio track; returns the id of the clip.',
-      params: {
-        type: 'object',
-        properties: {
-          trackId: { type: 'string' },
-          sourceId: { type: 'string', description: 'Id in the audio store' },
-          startTick: { type: 'number', minimum: 0, description: '960 ticks a quarter note' },
-          offsetSamples: { type: 'integer', minimum: 0, description: 'Where in the audio the clip begins' },
-          lengthSamples: { type: 'integer', minimum: 1 },
-        },
-        required: ['trackId', 'sourceId', 'startTick', 'lengthSamples'],
-      },
-      run: (p: { trackId: string; sourceId: string; startTick: number; offsetSamples?: number; lengthSamples: number }) => {
-        const t = track(p?.trackId);
-        if (t.kind !== 'audio') {
-          throw new AppError('track.invalidKind', 'Audio clips need an audio track', { kind: t.kind });
-        }
-        const offsetSamples = p.offsetSamples ?? 0;
-        if (!(p.startTick >= 0 && offsetSamples >= 0 && p.lengthSamples > 0)) {
-          throw new AppError('clip.invalid', 'A clip needs a start, an offset and a length');
-        }
-        const id = newId();
-        const { sourceId, startTick, lengthSamples } = p;
-        t.clips.push({ id, sourceId, startTick, offsetSamples, lengthSamples, gainDb: 0, fadeInSamples: 0, fadeOutSamples: 0 });
-        return id;
       },
     }),
     commands.register({

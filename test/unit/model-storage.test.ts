@@ -53,6 +53,19 @@ describe('project commands', () => {
     return { store, history, commands };
   }
 
+  it('removes one track of several', async () => {
+    const { store, history, commands } = setup();
+    const ids = [];
+    for (const name of ['a', 'b', 'c']) {
+      const added = await commands.execute<string>('track.add', { kind: 'audio', name });
+      ids.push(added.ok && added.value);
+    }
+    expect(await commands.execute('track.remove', { id: ids[1] })).toMatchObject({ ok: true });
+    expect(store.project.tracks.map((t) => t.name)).toEqual(['a', 'c']);
+    history.undo();
+    expect(store.project.tracks.map((t) => t.name)).toEqual(['a', 'b', 'c']);
+  });
+
   it('adds, changes and removes tracks with undo', async () => {
     const { store, commands } = setup();
     const added = await commands.execute<string>('track.add', { kind: 'tab', name: 'Gitarre' });

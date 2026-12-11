@@ -17,6 +17,7 @@ import { startPlayer } from '@/player/startPlayer';
 import type { PluginContext } from '@/plugin-host/context';
 import type { Plugin } from '@/plugin-host/host';
 import { startPlugins } from '@/plugin-host/pluginManager';
+import { registerClipCommands } from '@/project/clipCommands';
 import { registerProjectCommands } from '@/project/projectCommands';
 import { startProject } from '@/project/projectStore';
 import { startPwa } from '@/pwa/startPwa';
@@ -64,6 +65,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const tours = startTours(router, settings);
 
   registerProjectCommands(commands, project, history, session);
+  registerClipCommands(commands, project, async (id) => (await audio.store.info(id)).sampleRate);
   registerPlayerCommands(commands, startPlayer(audio, project), audio.song);
   registerPaletteCommands(commands, paletteOpen);
   registerHelpCommands(commands, helpOpen);

@@ -68,6 +68,7 @@ ctx.commands.register({
 - What sounds in a song is scheduled from `audio.song.stretches(from, to)` (`src/audio/songTransport.ts`), which already knows the loop; on `changed` drop what is scheduled and begin anew. Nobody works out loops or tempo on their own.
 - A gain that starts at 0 for a source (a fade-in) also gets `gain.value = 0` right away: an event at the very first frame may take hold one frame late, and that frame sounds at full level – a click.
 - The microphone's node is shared by everyone who opened it: disconnect your own node from it (`source.disconnect(node)`), never `source.disconnect()` – that silences the others. Record with `input.tap`.
+- A command changes arrays of the project in place (`push`, `splice`), never `list = list.filter(…)`: on a reactive array that returns Vue's proxies, and undo cannot clone them (`DataCloneError`).
 - Audio files go through the audio store (`src/audio/store/audioStore.ts`), never to OPFS directly: it writes while recording and deletes after a week what no project mentions by its `sourceId` – so a source must be in the project, else it goes.
 - Plugin packages from outside ([ADR-006](../adr/006-plugin-packages.md)) are one ES module that keeps its imports of `vue`, `vue-i18n`, `vue-router`, `@/plugin-api` and `@/shared/ui` – the app points them at its own modules when it loads the package. Everything a package may use from the app is what those export: a change there is a change of `API_VERSION`.
 
