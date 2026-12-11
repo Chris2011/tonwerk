@@ -103,6 +103,11 @@ function createDrums(ctx: BaseAudioContext, out: AudioNode): Instrument {
         start(noise, gain, time, decay, level * loud);
       }
     },
+    // a drum sounds as long as it sounds, however long the key is held
+    hold(note) {
+      this.play({ ...note, duration: 0 });
+      return () => {};
+    },
     silence(at) {
       for (const { node, gain, ends } of sounding) {
         if (ends > at) {

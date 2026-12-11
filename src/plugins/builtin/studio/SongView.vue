@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { AppError } from '@/plugin-api';
 import { TwAlert, TwButton, TwInput } from '@/shared/ui';
 import ArrangeView from './ArrangeView.vue';
+import InstrumentPanel from './InstrumentPanel.vue';
 import { AUDIO_FILES } from './importAudio';
 import SongSettings from './SongSettings.vue';
 import SongTransportBar from './SongTransportBar.vue';
@@ -73,12 +74,23 @@ onBeforeUnmount(studio.stop);
     </div>
 
     <SongTransportBar :studio="studio" @record="run('studio.record')" />
-    <TwAlert v-if="project.tracks.length && studio.state.value === 'idle'" icon="🎧">{{ t('studio.song.headphones') }}</TwAlert>
+    <TwAlert v-if="project.tracks.length && studio.state.value === 'idle' && !studio.armed.value" icon="🎧">{{
+      t('studio.song.headphones')
+    }}</TwAlert>
     <SongSettings :studio="studio" @tempo="run('project.setTempo', { bpm: $event })" />
+    <InstrumentPanel :studio="studio" @instrument="run('track.set', { id: studio.armed.value, instrumentId: $event })" />
     <ArrangeView :studio="studio" />
     <div class="flex flex-wrap items-center justify-center gap-3 text-sm">
       <TwButton variant="outline" :disabled="studio.state.value !== 'idle'" data-testid="studio-add-file" @click="pick">
         ＋ {{ t('studio.song.addFile') }}
+      </TwButton>
+      <TwButton
+        variant="outline"
+        :disabled="studio.state.value !== 'idle'"
+        data-testid="studio-add-instrument"
+        @click="studio.addInstrumentTrack().catch(studio.tell)"
+      >
+        ＋ {{ t('studio.song.addInstrument') }}
       </TwButton>
       <span class="opacity-70">{{ t('studio.song.dropHint') }}</span>
     </div>

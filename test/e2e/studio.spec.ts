@@ -116,3 +116,31 @@ test('studio: an audio file becomes a track, one that cannot be read is told', a
   await expect(page.getByTestId('toast').filter({ hasText: '“Broken.mp3” cannot be read here' })).toBeVisible();
   await expect(page.getByTestId('studio-play')).toBeEnabled();
 });
+
+test('studio: an instrument track, played on the screen keys and recorded', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-add-instrument').click();
+  await expect(page.getByTestId('studio-instrument')).toBeVisible();
+  await expect(page.getByTestId('studio-instrument-choice')).toHaveValue('instruments-basic.synth');
+  await expect(page.getByTestId('studio-record')).toContainText('Record notes');
+
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  const keys = page.getByTestId('studio-keys');
+  for (const midi of [60, 64, 67]) {
+    await keys.locator(`[data-midi="${midi}"]`).dispatchEvent('pointerdown');
+    await page.waitForTimeout(200);
+    await keys.locator(`[data-midi="${midi}"]`).dispatchEvent('pointerup');
+  }
+  await page.getByTestId('studio-stop').click();
+  await expect(page.getByTestId('studio-notes')).toHaveCount(1);
+  await expect(page.getByTestId('studio-notes').locator('rect')).toHaveCount(3);
+
+  // another instrument for the track, then undo
+  await page.getByTestId('studio-instrument-choice').selectOption('instruments-basic.drums');
+  await expect(page.getByTestId('studio-instrument-choice')).toHaveValue('instruments-basic.drums');
+  await page.getByTestId('studio-undo').click();
+  await expect(page.getByTestId('studio-instrument-choice')).toHaveValue('instruments-basic.synth');
+});

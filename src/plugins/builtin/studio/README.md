@@ -10,4 +10,6 @@ Record a song track by track.
 - **Shorter, softer:** drag a chosen clip's edges to shorten it, and the dots on top to fade it in and out. Keys:
   `Alt` + arrows move its start, `Shift` + arrows its end; `I` and `O` lengthen the fades, with `Shift` they get shorter.
 - **Audio files** (WAV, MP3, FLAC, OGG …) become tracks: press **Add an audio file**, or drop them on the song.
+- **Instrument tracks:** add one, tap 🎹 and play – on the screen keys or a MIDI keyboard. The red button now records
+  notes into it; **Notes on the grid** straightens them out.
 - **Your songs** are saved by themselves and stay on your device.

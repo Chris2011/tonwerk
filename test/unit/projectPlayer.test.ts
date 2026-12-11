@@ -218,7 +218,7 @@ describe('project player', () => {
     const fake = fakeContext();
     const project = createProject();
     const song = new SongTransport(() => fake.ctx.currentTime, timelineOf(project), { set: () => 1, clear: () => {} });
-    const instrument = { play: vi.fn(), silence: vi.fn(), dispose: vi.fn() };
+    const instrument = { play: vi.fn(), hold: vi.fn(), silence: vi.fn(), dispose: vi.fn() };
     const create = vi.fn(() => instrument);
     const keys = createTrack('instrument', 'Keys') as InstrumentTrack;
     keys.clips = [

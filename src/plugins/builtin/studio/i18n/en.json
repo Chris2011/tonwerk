@@ -44,7 +44,9 @@
       "click": "Click while recording",
       "export": "Export",
       "addFile": "Add an audio file",
-      "dropHint": "or drop files here – WAV, MP3, FLAC, OGG …"
+      "dropHint": "or drop files here – WAV, MP3, FLAC, OGG …",
+      "addInstrument": "Instrument track",
+      "recordNotes": "Record notes"
     },
     "state": {
       "idle": "Ready",
@@ -59,7 +61,8 @@
       "mute": "Mute",
       "muteTrack": "Mute {name}",
       "deleteTrack": "Delete {name}",
-      "empty": "Press the red button and play or sing."
+      "empty": "Press the red button and play or sing.",
+      "playTrack": "Play {name} on the keys"
     },
     "arrange": {
       "zoomIn": "Bigger",
@@ -69,14 +72,28 @@
         "bar": "Snap to bars",
         "beat": "Snap to beats",
         "half": "Snap to half beats",
-        "off": "No snapping"
+        "off": "No snapping",
+        "quarter": "Snap to quarter beats"
       },
       "clip": "Clip {n} of {track}",
       "split": "Split",
       "splitHint": "Cuts the clip where the red line is",
       "copy": "Copy",
       "delete": "Delete"
-    }
+    },
+    "keys": {
+      "instrument": "Instrument",
+      "snap": "Notes on the grid",
+      "connect": "Connect a MIDI keyboard",
+      "connected": "Keyboard: {names}",
+      "none": "No MIDI keyboard found – plug one in.",
+      "close": "Done",
+      "label": "Keys to play the instrument",
+      "noInstruments": "Switch on the plugin “Instruments” to hear something."
+    },
+    "instrumentTrack": "Instrument {n}",
+    "addInstrumentTrack": "Instrument track",
+    "noNotes": "No notes were played."
   },
   "errors": {
     "studio": {

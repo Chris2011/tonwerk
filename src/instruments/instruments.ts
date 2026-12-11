@@ -14,6 +14,8 @@ export interface NoteToPlay {
 /** One instrument of a track: plays notes into the node it was made for. */
 export interface Instrument {
   play(note: NoteToPlay): void;
+  /** A note held until let go of – played live, from a keyboard. Gives back how to let go of it (from `at` on). */
+  hold(note: Omit<NoteToPlay, 'duration'>): (at: number) => void;
   /** Quiet from `at` on: what sounds then stops, what would begin later does not. */
   silence(at: number): void;
   dispose(): void;

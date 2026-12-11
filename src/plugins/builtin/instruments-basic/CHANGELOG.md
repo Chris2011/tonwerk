@@ -9,4 +9,5 @@ version, fixes and translations the patch version.
 
 - A synthesizer and a drum kit that need no recordings: instrument tracks sound with them in the studio and in what
   you export. Songs from MIDI files play their parts on them.
+- Played live too, from the screen keys or a MIDI keyboard.
 - The glossary explains “Synthesizer”.

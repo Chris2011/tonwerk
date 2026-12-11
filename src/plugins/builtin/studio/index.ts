@@ -2,7 +2,7 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
-import { createStudio, type Studio } from './studio';
+import { createStudio, FIRST_INSTRUMENT, type Studio } from './studio';
 
 let studio: Studio | undefined;
 
@@ -17,7 +17,7 @@ export const studioPlugin: Plugin = {
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',
-    permissions: ['audio-input'],
+    permissions: ['audio-input', 'midi'],
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
@@ -52,6 +52,19 @@ export const studioPlugin: Plugin = {
       }) => {
         const trackId = await own.execute<string>('track.add', { kind: 'audio', name });
         await own.execute('clip.add', { trackId, ...clip });
+      },
+    });
+    ctx.commands.register({
+      id: 'studio.addInstrumentTrack',
+      title: 'studio.addInstrumentTrack',
+      palette: false,
+      undoable: true,
+      description: 'Adds an instrument track playing the first instrument; returns its id.',
+      params: { type: 'object', properties: { name: { type: 'string' } } },
+      run: async ({ name }: { name?: string }) => {
+        const trackId = await own.execute<string>('track.add', { kind: 'instrument', name: name ?? 'Instrument' });
+        await own.execute('track.set', { id: trackId, instrumentId: FIRST_INSTRUMENT });
+        return trackId;
       },
     });
     ctx.ui.registerHomeTile({

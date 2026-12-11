@@ -44,7 +44,9 @@
       "click": "Klick beim Aufnehmen",
       "export": "Exportieren",
       "addFile": "Audiodatei hinzufügen",
-      "dropHint": "oder Dateien hierher ziehen – WAV, MP3, FLAC, OGG …"
+      "dropHint": "oder Dateien hierher ziehen – WAV, MP3, FLAC, OGG …",
+      "addInstrument": "Instrument-Spur",
+      "recordNotes": "Noten aufnehmen"
     },
     "state": {
       "idle": "Bereit",
@@ -59,7 +61,8 @@
       "mute": "Stumm",
       "muteTrack": "{name} stumm schalten",
       "deleteTrack": "{name} löschen",
-      "empty": "Drück den roten Knopf und spiel oder sing."
+      "empty": "Drück den roten Knopf und spiel oder sing.",
+      "playTrack": "{name} auf den Tasten spielen"
     },
     "arrange": {
       "zoomIn": "Größer",
@@ -69,14 +72,28 @@
         "bar": "Auf Takte einrasten",
         "beat": "Auf Schläge einrasten",
         "half": "Auf halbe Schläge",
-        "off": "Nicht einrasten"
+        "off": "Nicht einrasten",
+        "quarter": "Auf Viertelschläge"
       },
       "clip": "Clip {n} von {track}",
       "split": "Teilen",
       "splitHint": "Schneidet den Clip an der roten Linie",
       "copy": "Kopieren",
       "delete": "Löschen"
-    }
+    },
+    "keys": {
+      "instrument": "Instrument",
+      "snap": "Noten ins Raster",
+      "connect": "MIDI-Keyboard verbinden",
+      "connected": "Keyboard: {names}",
+      "none": "Kein MIDI-Keyboard gefunden – steck eins an.",
+      "close": "Fertig",
+      "label": "Tasten zum Spielen des Instruments",
+      "noInstruments": "Schalte das Plugin „Instrumente“ ein, um etwas zu hören."
+    },
+    "instrumentTrack": "Instrument {n}",
+    "addInstrumentTrack": "Instrument-Spur",
+    "noNotes": "Es wurden keine Noten gespielt."
   },
   "errors": {
     "studio": {

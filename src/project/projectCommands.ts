@@ -150,7 +150,7 @@ export function registerProjectCommands(
       title: 'commands.trackSet',
       palette: false,
       undoable: true,
-      description: 'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1).',
+      description: 'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1); the instrument of an instrument track.',
       params: {
         type: 'object',
         properties: {
@@ -161,11 +161,27 @@ export function registerProjectCommands(
           name: { type: 'string' },
           volumeDb: { type: 'number' },
           pan: { type: 'number', minimum: -1, maximum: 1 },
+          instrumentId: { type: 'string', description: 'An instrument track only; ids from the instruments service' },
         },
         required: ['id'],
       },
-      run: (p: { id: string; mute?: boolean; solo?: boolean; hidden?: boolean; name?: string; volumeDb?: number; pan?: number }) => {
+      run: (p: {
+        id: string;
+        mute?: boolean;
+        solo?: boolean;
+        hidden?: boolean;
+        name?: string;
+        volumeDb?: number;
+        pan?: number;
+        instrumentId?: string;
+      }) => {
         const t = track(p?.id);
+        if (p.instrumentId !== undefined) {
+          if (t.kind !== 'instrument') {
+            throw new AppError('track.invalidKind', 'Only an instrument track has an instrument', { kind: t.kind });
+          }
+          t.instrument = { instrumentId: String(p.instrumentId) };
+        }
         if (p.mute !== undefined) {
           t.mute = p.mute;
         }

@@ -8,7 +8,7 @@ export const RULER = 28;
 export const HEAD = 116;
 
 /** What clips snap to. */
-export const GRIDS = ['bar', 'beat', 'half', 'off'] as const;
+export const GRIDS = ['bar', 'beat', 'half', 'quarter', 'off'] as const;
 export type Grid = (typeof GRIDS)[number];
 /** How far a key moves a clip without a grid. */
 const NUDGE_MS = 10;
@@ -17,7 +17,7 @@ function gridOf(tick: number, grid: Exclude<Grid, 'off'>, timeline: Timeline): {
   const bar = timeline.bar(Math.max(0, tick));
   const { numerator, denominator } = timeline.meter(bar);
   const beat = (PPQ * 4) / denominator;
-  return { start: timeline.barStart(bar), step: { bar: beat * numerator, beat, half: beat / 2 }[grid] };
+  return { start: timeline.barStart(bar), step: { bar: beat * numerator, beat, half: beat / 2, quarter: beat / 4 }[grid] };
 }
 
 /** The nearest line of the grid. */

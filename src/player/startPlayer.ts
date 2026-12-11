@@ -15,6 +15,8 @@ export interface PlayerService {
    * Throws `export.empty`, or `audio.notFound` when a recording is missing.
    */
   render(options?: { trackId?: string }): Promise<AudioBuffer>;
+  /** A note on a track's instrument, now (live, from a keyboard); gives back how to let go of it. */
+  hold(trackId: string, pitch: number, velocity: number): () => void;
 }
 
 declare module '@/plugin-api' {
@@ -41,6 +43,7 @@ export function startPlayer({ engine, song, store }: AudioService, project: Proj
     { deep: true, immediate: true },
   );
   provideService('player', {
+    hold: (trackId, pitch, velocity) => player.hold(trackId, pitch, velocity),
     render: ({ trackId } = {}) => renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments),
   });
   return player;

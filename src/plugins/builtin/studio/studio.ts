@@ -3,6 +3,7 @@ import { computed, effectScope, shallowReactive, shallowRef, watch } from 'vue';
 import { AppError, persisted, timelineOf, type Disposable, type PluginContext, type ServiceMap } from '@/plugin-api';
 import type { Grid } from './arrange';
 import { importAudio, trackName } from './importAudio';
+import { notesOf, type PlayedNote } from './notes';
 import { takeOf } from './take';
 
 /** `counting`: the clicks before a recording; `saving`: a recording is being finished; `importing`: files are read. */
@@ -27,10 +28,32 @@ interface Recording {
   open: Disposable[];
 }
 
+/** Notes being recorded into an instrument track. */
+interface NoteTake {
+  projectId: string;
+  trackId: string;
+  songTime: number;
+  startTick: number;
+  /** Keys still down, by pitch. */
+  held: Map<number, { on: number; velocity: number }>;
+  notes: PlayedNote[];
+}
+
+/** Instrument tracks begin with this one. */
+export const FIRST_INSTRUMENT = 'instruments-basic.synth';
+
 /** The studio: plays the open project and records new tracks into it. */
 export function createStudio(ctx: PluginContext) {
   const audio = ctx.services.get('audio');
   const input = ctx.services.get('input');
+  /** Offered by the core; missing only in tests of other plugins. */
+  const player = (() => {
+    try {
+      return ctx.services.get('player');
+    } catch {
+      return undefined;
+    }
+  })();
   const { engine, song, store } = audio;
   const scope = effectScope(true);
 
@@ -47,6 +70,14 @@ export function createStudio(ctx: PluginContext) {
   /** The recordings on the tracks, as far as they are read. */
   const sources = shallowReactive(new Map<string, { sampleRate: number; frames: number; peaks?: Int16Array }>());
   let recording: Recording | undefined;
+  let take: NoteTake | undefined;
+  /** The instrument track the keys play – and the red button records notes into. */
+  const armed = shallowRef<string>();
+  /** Notes recorded snap to the grid. */
+  const snapNotes = persisted(ctx.storage, 'snapNotes', true);
+  /** Keys that sound now, by pitch, and how to let go of them. */
+  const down = shallowReactive(new Map<number, () => void>());
+  const midiDevices = shallowRef<string[]>();
   let meter: ReturnType<typeof input.createLevelMeter> | undefined;
 
   const project = computed(() => ctx.project.get());
@@ -89,13 +120,19 @@ export function createStudio(ctx: PluginContext) {
       { immediate: true },
     );
     useIntervalFn(tick, TICK_MS);
+    // a track that is gone plays no more
+    watch(project, (p) => {
+      if (armed.value && !p.tracks.some((t) => t.id === armed.value && t.kind === 'instrument')) {
+        armed.value = undefined;
+      }
+    });
   });
 
   function tick(): void {
     position.value = song.position;
     const db = meter?.read().db ?? -Infinity;
     level.value = Math.max(0, Math.min(1, 1 - db / FLOOR_DB));
-    if (state.value === 'counting' && engine.context.currentTime >= recording!.songTime) {
+    if (state.value === 'counting' && engine.context.currentTime >= (recording ?? take)!.songTime) {
       state.value = 'recording';
     }
     if (state.value === 'playing' && position.value >= length.value) {
@@ -107,8 +144,8 @@ export function createStudio(ctx: PluginContext) {
   // however it starts or stops: a button, a command, the metronome
   const changed = song.changed.on(() => {
     position.value = song.position;
-    if (recording && !song.playing && (state.value === 'counting' || state.value === 'recording')) {
-      void finish();
+    if ((recording || take) && !song.playing && (state.value === 'counting' || state.value === 'recording')) {
+      void (take ? finishNotes() : finish());
     } else if (state.value === 'idle' && song.playing) {
       state.value = 'playing';
     } else if (state.value === 'playing' && !song.playing) {
@@ -136,10 +173,109 @@ export function createStudio(ctx: PluginContext) {
     await execute('song.play');
   }
 
-  /** Records from the position into a track of its own. */
+  /** What the player hears comes this much after it is played (seconds). */
+  function outputLatency(): number {
+    const { baseLatency, outputLatency: out } = engine.context;
+    return (baseLatency || 0) + (out || 0);
+  }
+
+  /** A key goes down (live, from a keyboard): the armed track's instrument plays it, and a recording keeps it. */
+  function noteOn(pitch: number, velocity = 100, time = engine.context.currentTime): void {
+    if (!armed.value || down.has(pitch)) {
+      return;
+    }
+    down.set(pitch, player?.hold(armed.value, pitch, velocity) ?? (() => {}));
+    take?.held.set(pitch, { on: time, velocity });
+  }
+  function noteOff(pitch: number, time = engine.context.currentTime): void {
+    down.get(pitch)?.();
+    down.delete(pitch);
+    const held = take?.held.get(pitch);
+    if (held) {
+      take!.held.delete(pitch);
+      take!.notes.push({ pitch, velocity: held.velocity, on: held.on, off: time });
+    }
+  }
+  // a MIDI keyboard's notes, once connected; their time is the page clock's
+  const midi = input.midi.onNote(({ type, note, velocity, time }) => {
+    const at = engine.context.currentTime - Math.max(0, performance.now() - time) / 1000;
+    if (type === 'on') {
+      noteOn(note, velocity, at);
+    } else {
+      noteOff(note, at);
+    }
+  });
+  async function connectMidi(): Promise<void> {
+    await engine.resume();
+    midiDevices.value = (await input.midi.connect()).map((d) => d.name);
+  }
+
+  /** Records notes into the armed instrument track, from the position on. */
+  async function recordNotes(trackId: string): Promise<void> {
+    state.value = 'starting';
+    try {
+      song.setLoop(undefined);
+      audio.metronome.inSong = click.value;
+      await execute('song.play', { countInBars: countIn.value ? 1 : 0 });
+      const begin = song.stretches(0, engine.context.currentTime + 60)[0];
+      if (!begin) {
+        throw new AppError('command.failed', 'The song did not start');
+      }
+      take = { projectId: project.value.id, trackId, songTime: begin.time, startTick: song.tickAt(begin.from), held: new Map(), notes: [] };
+      state.value = 'counting';
+    } catch (error) {
+      audio.metronome.inSong = false;
+      song.stop();
+      state.value = 'idle';
+      throw error;
+    }
+  }
+
+  async function finishNotes(): Promise<void> {
+    const done = take!;
+    take = undefined;
+    state.value = 'saving';
+    audio.metronome.inSong = false;
+    const now = engine.context.currentTime;
+    // keys still down end with the song
+    done.held.forEach(({ on, velocity }, pitch) => done.notes.push({ pitch, velocity, on, off: now }));
+    try {
+      const shape = {
+        songTime: done.songTime,
+        startTick: done.startTick,
+        latency: outputLatency(),
+        grid: snapNotes.value ? grid.value : ('off' as const),
+        timeline: timeline.value,
+      };
+      const notes = notesOf(done.notes, shape);
+      const lengthTicks = notesOf([{ pitch: 0, velocity: 1, on: done.songTime, off: now }], { ...shape, grid: 'off' })[0]!.durationTicks;
+      if (!notes.length || project.value.id !== done.projectId) {
+        ctx.ui.toast({ kind: 'info', text: notes.length ? 'studio.lost' : 'studio.noNotes' });
+        return;
+      }
+      const end = Math.max(lengthTicks, ...notes.map((n) => n.tick + n.durationTicks));
+      await execute('noteClip.add', { trackId: done.trackId, startTick: done.startTick, lengthTicks: end, notes });
+    } catch (error) {
+      tell(error);
+    } finally {
+      song.seek(0);
+      state.value = 'idle';
+    }
+  }
+
+  /** A new instrument track, played by the keys from now on. */
+  async function addInstrumentTrack(): Promise<void> {
+    const n = project.value.tracks.filter((t) => t.kind === 'instrument').length + 1;
+    armed.value = await execute<string>('studio.addInstrumentTrack', { name: ctx.i18n.t('studio.instrumentTrack', { n }) });
+  }
+
+  /** Records from the position: notes into the armed instrument track, else the microphone into a track of its own. */
   async function record(): Promise<void> {
     if (state.value !== 'idle') {
       return;
+    }
+    if (armed.value) {
+      return recordNotes(armed.value);
     }
     state.value = 'starting';
     const open: Disposable[] = [];
@@ -202,20 +338,19 @@ export function createStudio(ctx: PluginContext) {
     done.open.forEach((o) => o.dispose());
     try {
       const { sampleRate, frames, id } = await done.writer.finish();
-      const { baseLatency, outputLatency } = engine.context;
-      const latency = (input.latency.ms() ?? ((baseLatency || 0) + (outputLatency || 0)) * 1000) / 1000;
-      const take = takeOf({ firstFrame: done.firstFrame, frames, sampleRate }, done.songTime, latency);
+      const latency = (input.latency.ms() ?? outputLatency() * 1000) / 1000;
+      const kept = takeOf({ firstFrame: done.firstFrame, frames, sampleRate }, done.songTime, latency);
       // nothing to keep – or another project was opened meanwhile, where it does not belong
-      if (!take || project.value.id !== done.projectId) {
-        ctx.ui.toast({ kind: 'info', text: take ? 'studio.lost' : 'studio.tooShort' });
+      if (!kept || project.value.id !== done.projectId) {
+        ctx.ui.toast({ kind: 'info', text: kept ? 'studio.lost' : 'studio.tooShort' });
         await store.remove(id);
         return;
       }
       await execute('studio.addRecording', {
         sourceId: id,
         startTick: done.startTick,
-        offsetSamples: take.offset,
-        lengthSamples: take.length,
+        offsetSamples: kept.offset,
+        lengthSamples: kept.length,
         name: ctx.i18n.t('studio.trackName', { n: project.value.tracks.length + 1 }),
       });
     } catch (error) {
@@ -274,6 +409,23 @@ export function createStudio(ctx: PluginContext) {
     play,
     record,
     addFiles,
+    armed,
+    snapNotes,
+    down,
+    midiDevices,
+    noteOn,
+    noteOff,
+    connectMidi,
+    addInstrumentTrack,
+    /** The instruments there are to choose from. */
+    instruments: () => {
+      try {
+        return ctx.services.get('instruments').list();
+      } catch {
+        return [];
+      }
+    },
+    midiSupported: () => input.midi.supported(),
     stop,
     seek: (seconds: number) => song.seek(seconds),
     /** Hours of recordings that still fit on the device; undefined when the browser does not say. */
@@ -284,6 +436,8 @@ export function createStudio(ctx: PluginContext) {
     disposable: {
       dispose() {
         stop();
+        down.forEach((release) => release());
+        midi.dispose();
         changed.dispose();
         scope.stop();
       },

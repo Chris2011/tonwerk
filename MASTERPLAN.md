@@ -1104,7 +1104,7 @@ More kinds of tracks
   and in the export
 - [ ] `instruments-basic`, second part: a sampler on the recordings the app has (`sounds`), and choosing a track's
   instrument in the studio
-- [ ] MIDI recording from a keyboard or the screen keys, quantise; MIDI through to the chosen track
+- [x] MIDI recording from a keyboard or the screen keys, quantise; MIDI through to the chosen track
 - [ ] Plugin `piano-roll`: draw, move, resize notes; velocity lane, quantise, transpose
 
 The mix
@@ -1202,6 +1202,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-11 – **MIDI recording** (P6, `studio`): instrument tracks are added (`studio.addInstrumentTrack`, the synth
+  first), armed with 🎹 and played live – screen keys or a MIDI keyboard – through their instrument (`player.hold`,
+  `Instrument.hold`); the red button then records notes into the armed track, with count-in and click; starts snap to
+  the studio's grid (new: quarter beats) when wished. A key's time is the audio clock less the output latency: what
+  the player heard. `track.set` takes `instrumentId`. Checked in the browser with the screen keys and the test MIDI
+  keyboard.
 - 2026-12-11 – **Instruments, first part** (P6, plugin `instruments-basic` 1.0.0): an instrument register in the core
   (`src/instruments/`, service `instruments`); the player and the export play the notes of instrument tracks on their
   instrument (`player/notes.ts`), a MIDI program on the synth and General MIDI drums on the kit. The synth: oscillator,

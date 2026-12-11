@@ -44,7 +44,7 @@ const play = () => studio.play().catch(studio.tell);
       >
       <template v-else>
         <TwButton size="lg" variant="error" :disabled="busy" data-testid="studio-record" @click="emit('record')"
-          >● {{ t('studio.song.record') }}</TwButton
+          >● {{ t(studio.armed.value ? 'studio.song.recordNotes' : 'studio.song.record') }}</TwButton
         >
         <TwButton size="lg" :disabled="empty || busy" data-testid="studio-play" @click="play">▶ {{ t('studio.song.play') }}</TwButton>
       </template>

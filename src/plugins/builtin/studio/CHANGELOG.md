@@ -14,4 +14,6 @@ version, fixes and translations the patch version.
 - **Export** takes you to the export of the song, when the plugin “Export audio” is on.
 - Audio files as tracks: choose them or drop them on the song – WAV, MP3, FLAC, OGG and what else the browser plays.
 - Instrument tracks show their notes, and sound with the instruments that are on.
+- Instrument tracks to play: tap 🎹 and play the keys on the screen or a MIDI keyboard – the red button records your
+  notes, on the grid if you like.
 - Your songs in a list: open, rename, copy and delete them.

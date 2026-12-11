@@ -24,44 +24,54 @@ const hz = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12);
 function createSynth(ctx: BaseAudioContext, out: AudioNode, given?: Readonly<Record<string, number>>): Instrument {
   const p = { ...SYNTH_DEFAULTS, ...given };
   const voices = new Set<{ osc: OscillatorNode; amp: GainNode; ends: number }>();
+
+  /** A voice from `time` on; it sounds until let go of. */
+  function start({ pitch, velocity, time }: Omit<NoteToPlay, 'duration'>): (at: number) => void {
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const amp = ctx.createGain();
+    osc.type = WAVES[p.wave] ?? 'sawtooth';
+    osc.frequency.value = hz(pitch);
+    filter.type = 'lowpass';
+    filter.Q.value = p.resonance;
+    const level = LEVEL * (velocity / 127) ** 2;
+    // filter and loudness share the shape: up, then down to the sustain
+    const shapes = [
+      [filter.frequency, p.cutoff, p.cutoff + p.envelope * (velocity / 127)],
+      [amp.gain, 0, level],
+    ] as const;
+    for (const [param, low, high] of shapes) {
+      param.setValueAtTime(low, time);
+      param.linearRampToValueAtTime(high, time + p.attack);
+      param.setTargetAtTime(low + (high - low) * p.sustain, time + p.attack, p.decay / 3);
+    }
+    osc.connect(filter).connect(amp).connect(out);
+    osc.start(time);
+    const voice = { osc, amp, ends: Infinity };
+    voices.add(voice);
+    osc.onended = () => {
+      voices.delete(voice);
+      amp.disconnect();
+    };
+    return (at) => {
+      const off = Math.max(at, time + p.attack);
+      // and away after the note
+      shapes.forEach(([param, low]) => param.setTargetAtTime(low, off, p.release / 3));
+      voice.ends = off + p.release * 5;
+      osc.stop(voice.ends);
+    };
+  }
+
   return {
-    play({ pitch, velocity, time, duration }: NoteToPlay) {
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const amp = ctx.createGain();
-      osc.type = WAVES[p.wave] ?? 'sawtooth';
-      osc.frequency.value = hz(pitch);
-      filter.type = 'lowpass';
-      filter.Q.value = p.resonance;
-      const level = LEVEL * (velocity / 127) ** 2;
-      const off = time + Math.max(duration, p.attack);
-      const ends = off + p.release * 5;
-      // filter and loudness share the shape: up, down to the sustain, away after the note
-      for (const [param, low, high] of [
-        [filter.frequency, p.cutoff, p.cutoff + p.envelope * (velocity / 127)],
-        [amp.gain, 0, level],
-      ] as const) {
-        param.setValueAtTime(low, time);
-        param.linearRampToValueAtTime(high, time + p.attack);
-        param.setTargetAtTime(low + (high - low) * p.sustain, time + p.attack, p.decay / 3);
-        param.setTargetAtTime(low, off, p.release / 3);
-      }
-      osc.connect(filter).connect(amp).connect(out);
-      osc.start(time);
-      osc.stop(ends);
-      const voice = { osc, amp, ends };
-      voices.add(voice);
-      osc.onended = () => {
-        voices.delete(voice);
-        amp.disconnect();
-      };
-    },
+    play: ({ duration, ...note }: NoteToPlay) => start(note)(note.time + duration),
+    hold: start,
     silence(at) {
-      for (const { osc, amp, ends } of voices) {
-        if (ends > at) {
-          amp.gain.cancelScheduledValues(at);
-          amp.gain.setTargetAtTime(0, at, 0.005);
-          osc.stop(at + 0.05);
+      for (const voice of voices) {
+        if (voice.ends > at) {
+          voice.amp.gain.cancelScheduledValues(at);
+          voice.amp.gain.setTargetAtTime(0, at, 0.005);
+          voice.ends = at + 0.05;
+          voice.osc.stop(voice.ends);
         }
       }
     },
