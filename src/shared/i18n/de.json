@@ -85,7 +85,8 @@
     "clipMove": "Clip verschieben",
     "clipSplit": "Clip teilen",
     "clipCopy": "Clip kopieren",
-    "clipRemove": "Clip löschen"
+    "clipRemove": "Clip löschen",
+    "clipSet": "Clip ändern"
   },
   "categories": {
     "app": "App",

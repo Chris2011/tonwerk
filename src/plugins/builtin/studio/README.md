@@ -7,4 +7,6 @@ Record a song track by track.
 - **Mute** or delete a track; **Undo** takes back the last step, also a recording.
 - **Clips:** tap one, then drag it, or use **Split** (at the red line), **Copy** and **Delete**. Keys: arrows move, `S`
   splits, `Ctrl`/`⌘` + `D` copies, `Del` deletes.
+- **Shorter, softer:** drag a chosen clip's edges to shorten it, and the dots on top to fade it in and out. Keys:
+  `Alt` + arrows move its start, `Shift` + arrows its end; `I` and `O` lengthen the fades, with `Shift` they get shorter.
 - **Your songs** are saved by themselves and stay on your device.

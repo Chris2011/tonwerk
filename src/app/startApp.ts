@@ -65,7 +65,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const tours = startTours(router, settings);
 
   registerProjectCommands(commands, project, history, session);
-  registerClipCommands(commands, project, async (id) => (await audio.store.info(id)).sampleRate);
+  registerClipCommands(commands, project, (id) => audio.store.info(id));
   registerPlayerCommands(commands, startPlayer(audio, project), audio.song);
   registerPaletteCommands(commands, paletteOpen);
   registerHelpCommands(commands, helpOpen);

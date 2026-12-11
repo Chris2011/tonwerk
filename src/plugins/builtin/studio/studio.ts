@@ -44,7 +44,7 @@ export function createStudio(ctx: PluginContext) {
   const zoom = persisted(ctx.storage, 'zoom', 3);
   const grid = persisted<Grid>(ctx.storage, 'grid', 'beat');
   /** The recordings on the tracks, as far as they are read. */
-  const sources = shallowReactive(new Map<string, { sampleRate: number; peaks?: Int16Array }>());
+  const sources = shallowReactive(new Map<string, { sampleRate: number; frames: number; peaks?: Int16Array }>());
   let recording: Recording | undefined;
   let meter: ReturnType<typeof input.createLevelMeter> | undefined;
 
@@ -62,9 +62,9 @@ export function createStudio(ctx: PluginContext) {
 
   async function load(id: string): Promise<void> {
     try {
-      const { sampleRate } = await store.info(id);
-      sources.set(id, { sampleRate });
-      sources.set(id, { sampleRate, peaks: await store.peaks(id) });
+      const { sampleRate, frames } = await store.info(id);
+      sources.set(id, { sampleRate, frames });
+      sources.set(id, { sampleRate, frames, peaks: await store.peaks(id) });
     } catch {
       // gone: the player says so
     }

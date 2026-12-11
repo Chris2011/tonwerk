@@ -36,6 +36,13 @@ test('studio: record a song, hear it, undo, find it again', async ({ page }) => 
   const before = await left();
   await clips.nth(1).press('ArrowRight');
   await expect.poll(left).not.toBe(before);
+  // shorter by a key, softer by a key; undo brings it back
+  const width = () => clips.nth(1).evaluate((el) => (el as HTMLElement).getBoundingClientRect().width);
+  const wide = await width();
+  await clips.nth(1).press('Shift+ArrowLeft');
+  await expect.poll(width).toBeLessThan(wide);
+  await clips.nth(1).press('i');
+  await expect(page.getByTestId('studio-clip-fadeIn')).not.toHaveAttribute('style', /left: 0%/);
   await page.getByTestId('studio-clip-delete').click();
   await expect(clips).toHaveCount(1);
 

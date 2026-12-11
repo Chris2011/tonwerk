@@ -1095,7 +1095,7 @@ One track, from the red button to a file
   metronome; the list of projects; the recording lands in time (latency taken off); play, stop, undo
 - [x] Arrange view, first part: tracks and waveforms along the time; clips moved, split, copied, deleted; grid and snap,
   zoom; by mouse, touch and keyboard, each a command
-- [ ] Arrange view, second part: clips trimmed and faded by their edges
+- [x] Arrange view, second part: clips trimmed and faded by their edges
 - [ ] Plugin `export-audio`, first part: the mix as WAV (16, 24 bit, 32 float) and one file per track, rendered offline
 - [ ] Audio files as tracks: dropped or chosen (`.wav .mp3 .flac .ogg .m4a`), decoded by the browser
 
@@ -1200,6 +1200,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-11 – **Arrange view, second part** (P6, `studio`): a chosen clip is trimmed at its edges (on the grid; its
+  audio stays where it was in the song) and faded by the dots on top (freely); the fades show as a shade over the
+  waveform. Keys: `Alt`/`Shift` + arrows for start/end, `I`/`O` for the fades. New command `clip.set` (start, offset,
+  length, fades, volume), checked against the length of the audio. Checked in the browser by mouse and keys, desktop
+  and 375 px.
 - 2026-12-11 – **Arrange view, first part** (P6, `studio`): the tracks lie along the time, with SVG waveforms from the
   stored peaks, bar lines and the place in the song; clips are moved (mouse, touch once chosen, arrow keys; on the
   grid), split at the red line, copied, deleted. Commands `clip.move`, `.split`, `.copy`, `.remove`

@@ -15,7 +15,7 @@ describe('clip commands', () => {
     const store = useProjectStore();
     const history = createProjectHistory(store);
     const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
-    registerClipCommands(commands, store, async () => RATE);
+    registerClipCommands(commands, store, async () => ({ sampleRate: RATE, frames: 5000 }));
     const [a, b, tab] = [createTrack('audio', 'a'), createTrack('audio', 'b'), createTrack('tab', 'tab')];
     store.project.tracks = [a, b, tab];
     const run = async <R>(id: string, params: unknown): Promise<R> => {
@@ -54,6 +54,24 @@ describe('clip commands', () => {
     for (const atSamples of [0, 750, Number.NaN]) {
       await expect(run('clip.split', { id, atSamples })).rejects.toMatchObject({ code: 'clip.invalidSplit' });
     }
+  });
+
+  it('trims and fades a clip, but never past its audio', async () => {
+    const { run, history, id, a, clipsOf } = await setUp();
+    await run('clip.set', { id, startTick: PPQ * 2, offsetSamples: 600, lengthSamples: 4400, fadeInSamples: 100, gainDb: -3 });
+    expect(clipsOf(a)[0]).toMatchObject({ startTick: PPQ * 2, offsetSamples: 600, lengthSamples: 4400, fadeInSamples: 100, gainDb: -3 });
+    for (const wrong of [
+      { lengthSamples: 4401 }, // past the end of the audio
+      { offsetSamples: -1 },
+      { lengthSamples: 0 },
+      { fadeInSamples: 4000, fadeOutSamples: 401 },
+      { fadeOutSamples: 1.5 },
+      { gainDb: 20 },
+    ]) {
+      await expect(run('clip.set', { id, ...wrong })).rejects.toMatchObject({ code: 'clip.invalid' });
+    }
+    history.undo();
+    expect(clipsOf(a)[0]).toMatchObject({ startTick: PPQ, offsetSamples: 100, lengthSamples: 2000, fadeInSamples: 0, gainDb: 0 });
   });
 
   it('copies a clip right behind itself, and removes one', async () => {

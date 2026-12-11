@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FRAMES_PER_PEAK, PPQ, timelineOf } from '@/plugin-api';
-import { barLines, nextTick, snapTick, wavePath } from '@/plugins/builtin/studio/arrange';
+import { barLines, nextTick, reshape, snapTick, wavePath } from '@/plugins/builtin/studio/arrange';
 import { takeOf } from '@/plugins/builtin/studio/take';
 
 describe('a recording in the song', () => {
@@ -71,5 +71,31 @@ describe('a waveform', () => {
 
   it('is a thin line where the recording has ended', () => {
     expect(wavePath(new Int16Array(0), 0, 1000, 2)).toBe('M0 -0.010L1 -0.010L1 0.010L0 0.010Z');
+  });
+});
+
+describe('trimming and fading', () => {
+  // 4/4 at 120: a beat is half a second, at a rate of 1000 500 samples
+  const timeline = timelineOf({ ppq: PPQ, tempoMap: [{ tick: 0, bpm: 120 }], meterMap: [{ bar: 0, numerator: 4, denominator: 4 }] });
+  const limits = { rate: 1000, frames: 4000, grid: 'beat' as const, timeline };
+  const clip = { startTick: PPQ * 2, offsetSamples: 1000, lengthSamples: 2000, fadeInSamples: 300, fadeOutSamples: 300 };
+
+  it('moves the start on the grid and keeps the audio where it was in the song', () => {
+    expect(reshape(clip, 'start', 0.6, limits)).toEqual({ ...clip, startTick: PPQ * 3, offsetSamples: 1500, lengthSamples: 1500 });
+    // not before the audio begins
+    expect(reshape(clip, 'start', -5, limits)).toEqual({ ...clip, startTick: 0, offsetSamples: 0, lengthSamples: 3000 });
+  });
+
+  it('moves the end on the grid, not past the audio, and never makes it shorter than a moment', () => {
+    expect(reshape(clip, 'end', -0.4, limits)).toMatchObject({ lengthSamples: 1500 });
+    expect(reshape(clip, 'end', 9, limits)).toMatchObject({ lengthSamples: 3000 });
+    expect(reshape(clip, 'end', -9, limits)).toMatchObject({ lengthSamples: 20, fadeInSamples: 20, fadeOutSamples: 0 });
+  });
+
+  it('lengthens fades freely, as far as the other leaves room', () => {
+    expect(reshape(clip, 'fadeIn', 0.123, limits)).toMatchObject({ fadeInSamples: 423 });
+    expect(reshape(clip, 'fadeIn', 5, limits)).toMatchObject({ fadeInSamples: 1700 });
+    expect(reshape(clip, 'fadeOut', -0.2, limits)).toMatchObject({ fadeOutSamples: 500 });
+    expect(reshape(clip, 'fadeOut', 1, limits)).toMatchObject({ fadeOutSamples: 0 });
   });
 });

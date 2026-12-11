@@ -9,11 +9,11 @@ import type { AudioClip, AudioTrack } from './types';
 const CLIP_ID = { type: 'string', description: 'Clip id' } satisfies JsonSchema;
 const START_TICK = { type: 'number', minimum: 0, description: '960 ticks a quarter note' } satisfies JsonSchema;
 
-/** Editing audio clips. `rateOf`: the sample rate of an audio source, as clips count in its samples. */
+/** Editing audio clips. `sourceOf`: an audio source's rate and length, as clips count in its samples. */
 export function registerClipCommands(
   commands: CommandRegistry,
   store: ProjectStore,
-  rateOf: (sourceId: string) => Promise<number>,
+  sourceOf: (sourceId: string) => Promise<{ sampleRate: number; frames: number }>,
 ): Disposable[] {
   function audioTrack(id: string): AudioTrack {
     const track = store.project.tracks.find((t) => t.id === id);
@@ -42,7 +42,7 @@ export function registerClipCommands(
     );
   /** The tick that is `samples` after the start of a clip. */
   async function tickIn(clip: AudioClip, samples: number): Promise<number> {
-    const rate = await rateOf(clip.sourceId);
+    const { sampleRate: rate } = await sourceOf(clip.sourceId);
     const timeline = timelineOf(store.project);
     return timeline.tick(timeline.ms(clip.startTick) + (samples / rate) * 1000);
   }
@@ -99,6 +99,49 @@ export function registerClipCommands(
           target.clips.push(clip);
         }
         clip.startTick = p.startTick;
+      },
+    }),
+    commands.register({
+      id: 'clip.set',
+      title: 'commands.clipSet',
+      palette: false,
+      undoable: true,
+      description:
+        'Changes an audio clip: where it begins in the song and in its audio, how long it is, its fades (all in samples of its audio) and its volume.',
+      params: {
+        type: 'object',
+        properties: {
+          id: CLIP_ID,
+          startTick: START_TICK,
+          offsetSamples: { type: 'integer', minimum: 0 },
+          lengthSamples: { type: 'integer', minimum: 1 },
+          fadeInSamples: { type: 'integer', minimum: 0 },
+          fadeOutSamples: { type: 'integer', minimum: 0 },
+          gainDb: { type: 'number', minimum: -60, maximum: 12 },
+        },
+        required: ['id'],
+      },
+      run: async (p: { id: string } & Partial<Omit<AudioClip, 'id' | 'sourceId'>>) => {
+        const { clip } = find(p?.id);
+        const keys = ['startTick', 'offsetSamples', 'lengthSamples', 'fadeInSamples', 'fadeOutSamples', 'gainDb'] as const;
+        const next = { ...clip };
+        for (const key of keys) {
+          if (p[key] !== undefined) {
+            next[key] = Number(p[key]);
+          }
+        }
+        const { frames } = await sourceOf(clip.sourceId);
+        const whole = [next.offsetSamples, next.lengthSamples, next.fadeInSamples, next.fadeOutSamples].every(Number.isInteger);
+        if (
+          !whole ||
+          !(next.startTick >= 0 && next.offsetSamples >= 0 && next.lengthSamples > 0) ||
+          next.offsetSamples + next.lengthSamples > frames ||
+          !(next.fadeInSamples >= 0 && next.fadeOutSamples >= 0 && next.fadeInSamples + next.fadeOutSamples <= next.lengthSamples) ||
+          !(next.gainDb >= -60 && next.gainDb <= 12)
+        ) {
+          throw new AppError('clip.invalid', 'The clip would not fit its audio', { id: clip.id });
+        }
+        Object.assign(clip, next);
       },
     }),
     commands.register({
