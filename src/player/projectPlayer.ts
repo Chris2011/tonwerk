@@ -68,6 +68,25 @@ export class ProjectPlayer {
     this.deps.song.play(countInBars);
   }
 
+  /**
+   * Listens to a sound live through a track's channel – its effects, its fader – e.g. a guitar through an amp while
+   * recording. Gives back how to stop.
+   */
+  monitor(trackId: string, source: AudioNode): () => void {
+    const { engine } = this.deps;
+    if (!this.project) {
+      return () => {};
+    }
+    this.channels ??= new Channels(engine.context, engine.master, this.deps.effects);
+    this.channels.update(this.project.tracks, this.project.masterDb);
+    const input = this.channels.input(trackId);
+    if (!input) {
+      return () => {};
+    }
+    source.connect(input);
+    return () => source.disconnect(input);
+  }
+
   /** How loud each channel is now (its highest sample after the fader), and `master`; empty while nothing has played. */
   meters(): Map<string, number> {
     return this.channels?.peaks() ?? new Map();

@@ -8,4 +8,8 @@ Effects for the tracks and buses of the mixer – up to eight in a row on each.
 - **Delay:** echoes. Presets: Slapback, Echo, Long echo.
 - **Reverb:** a room around the sound. Presets: Room, Hall, Cathedral – best on a bus that several tracks send to.
 
+- **Chorus, Flanger, Phaser:** a moving, widening shimmer. **Distortion:** Warm or Fuzz.
+- **Amp:** a guitar amplifier with its speaker box – Clean, Crunch, Rock, Metal. Plug the guitar in, arm its track
+  in the studio and switch on **Hear me** (headphones!).
+
 In simple mode you choose a preset; in pro mode every knob is there too.

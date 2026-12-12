@@ -1,5 +1,6 @@
 import type { Effect, EffectType } from '@/plugin-api';
 import { reverbImpulse } from './impulse';
+import { driveCurve } from './shapes';
 // Vite query import (the bundled worklet's URL); the linter cannot resolve it.
 // oxlint-disable-next-line import/default
 import gateUrl from './gate.worklet.ts?worker&url';
@@ -228,4 +229,246 @@ export const reverb: EffectType = {
   },
 };
 
-export const EFFECTS = [eq, compressor, gate, delay, reverb];
+/** A slow wave that moves knobs (Hz), and how far (its gain): chorus, flanger and phaser share it. */
+function lfo(ctx: BaseAudioContext): { osc: OscillatorNode; depth: GainNode } {
+  const osc = ctx.createOscillator();
+  const depth = ctx.createGain();
+  osc.connect(depth);
+  osc.start(at(ctx));
+  return { osc, depth };
+}
+
+/** Dry and wet side by side: `input` → both → `output`, the wet part through `wet`. */
+function mixer(ctx: BaseAudioContext) {
+  const input = ctx.createGain();
+  const output = ctx.createGain();
+  const dry = ctx.createGain();
+  const wet = ctx.createGain();
+  input.connect(dry).connect(output);
+  wet.connect(output);
+  const mix = (percent: number) => {
+    follow(wet.gain, percent / 100, ctx);
+    follow(dry.gain, 1 - percent / 100, ctx);
+  };
+  return { input, output, dry, wet, mix };
+}
+
+export const chorus: EffectType = {
+  id: 'fx-basic.chorus',
+  name: 'fx-basic.chorus.name',
+  params: [
+    { id: 'rate', name: 'fx-basic.rate', min: 0.1, max: 5, step: 0.05, default: 0.8, unit: 'Hz' },
+    { id: 'depth', name: 'fx-basic.depth', min: 0, max: 10, step: 0.1, default: 3, unit: 'ms' },
+    { id: 'mix', name: 'fx-basic.mix', min: 0, max: 100, step: 1, default: 40, unit: '%' },
+  ],
+  presets: [
+    { id: 'subtle', name: 'fx-basic.chorus.subtle', params: { rate: 0.5, depth: 2, mix: 30 } },
+    { id: 'wide', name: 'fx-basic.chorus.wide', params: { rate: 0.8, depth: 4, mix: 45 } },
+    { id: 'wobbly', name: 'fx-basic.chorus.wobbly', params: { rate: 3, depth: 6, mix: 50 } },
+  ],
+  create(ctx, params) {
+    const m = mixer(ctx);
+    // two voices, the right one moving the other way: wide
+    const split = ctx.createChannelSplitter(2);
+    const merge = ctx.createChannelMerger(2);
+    const [left, right] = [ctx.createDelay(0.05), ctx.createDelay(0.05)];
+    const wave = lfo(ctx);
+    const invert = ctx.createGain();
+    invert.gain.value = -1;
+    m.input.connect(split);
+    split.connect(left, 0).connect(merge, 0, 0);
+    split.connect(right, 1).connect(merge, 0, 1);
+    merge.connect(m.wet);
+    wave.depth.connect(left.delayTime);
+    wave.depth.connect(invert).connect(right.delayTime);
+    const set = (p: Params) => {
+      follow(wave.osc.frequency, p.rate!, ctx);
+      follow(wave.depth.gain, p.depth! / 2000, ctx);
+      // the voices move around 15 ms behind
+      follow(left.delayTime, 0.015, ctx);
+      follow(right.delayTime, 0.015, ctx);
+      m.mix(p.mix!);
+    };
+    set(params);
+    return {
+      ...effect(m.input, m.output, set, [m.input, m.output, m.dry, m.wet, split, merge, left, right, wave.depth, invert]),
+      dispose: () => {
+        wave.osc.stop();
+        [m.input, m.output, m.dry, m.wet, split, merge, left, right, wave.depth, invert].forEach((n) => n.disconnect());
+      },
+    };
+  },
+};
+
+export const flanger: EffectType = {
+  id: 'fx-basic.flanger',
+  name: 'fx-basic.flanger.name',
+  params: [
+    { id: 'rate', name: 'fx-basic.rate', min: 0.05, max: 5, step: 0.05, default: 0.3, unit: 'Hz' },
+    { id: 'depth', name: 'fx-basic.depth', min: 0, max: 5, step: 0.1, default: 2, unit: 'ms' },
+    { id: 'feedback', name: 'fx-basic.delay.feedback', min: 0, max: 90, step: 1, default: 50, unit: '%' },
+    { id: 'mix', name: 'fx-basic.mix', min: 0, max: 100, step: 1, default: 50, unit: '%' },
+  ],
+  presets: [
+    { id: 'jet', name: 'fx-basic.flanger.jet', params: { rate: 0.2, depth: 3, feedback: 70, mix: 50 } },
+    { id: 'gentle', name: 'fx-basic.flanger.gentle', params: { rate: 0.4, depth: 1.5, feedback: 30, mix: 40 } },
+  ],
+  create(ctx, params) {
+    const m = mixer(ctx);
+    const line = ctx.createDelay(0.02);
+    const back = ctx.createGain();
+    const wave = lfo(ctx);
+    m.input.connect(line).connect(m.wet);
+    line.connect(back).connect(line);
+    wave.depth.connect(line.delayTime);
+    const set = (p: Params) => {
+      follow(wave.osc.frequency, p.rate!, ctx);
+      follow(wave.depth.gain, p.depth! / 2000, ctx);
+      // sweeps from 1 ms on, never through zero
+      follow(line.delayTime, 0.001 + p.depth! / 2000, ctx);
+      follow(back.gain, p.feedback! / 100, ctx);
+      m.mix(p.mix!);
+    };
+    set(params);
+    const nodes = [m.input, m.output, m.dry, m.wet, line, back, wave.depth];
+    return { ...effect(m.input, m.output, set, nodes), dispose: () => (wave.osc.stop(), nodes.forEach((n) => n.disconnect())) };
+  },
+};
+
+export const phaser: EffectType = {
+  id: 'fx-basic.phaser',
+  name: 'fx-basic.phaser.name',
+  params: [
+    { id: 'rate', name: 'fx-basic.rate', min: 0.05, max: 5, step: 0.05, default: 0.5, unit: 'Hz' },
+    { id: 'centre', name: 'fx-basic.phaser.centre', min: 200, max: 3000, step: 10, default: 800, unit: 'Hz' },
+    { id: 'depth', name: 'fx-basic.phaser.depth', min: 0, max: 100, step: 1, default: 70, unit: '%' },
+    { id: 'mix', name: 'fx-basic.mix', min: 0, max: 100, step: 1, default: 50, unit: '%' },
+  ],
+  presets: [
+    { id: 'slow', name: 'fx-basic.phaser.slow', params: { rate: 0.3, centre: 700, depth: 70, mix: 50 } },
+    { id: 'fast', name: 'fx-basic.phaser.fast', params: { rate: 2.5, centre: 1000, depth: 60, mix: 50 } },
+  ],
+  create(ctx, params) {
+    const m = mixer(ctx);
+    const wave = lfo(ctx);
+    // six allpass stages moved together: the notches that sweep
+    const stages = Array.from({ length: 6 }, () => {
+      const f = ctx.createBiquadFilter();
+      f.type = 'allpass';
+      f.Q.value = 0.7;
+      wave.depth.connect(f.frequency);
+      return f;
+    });
+    stages.reduce<AudioNode>((from, f) => from.connect(f), m.input).connect(m.wet);
+    const set = (p: Params) => {
+      follow(wave.osc.frequency, p.rate!, ctx);
+      stages.forEach((f) => follow(f.frequency, p.centre!, ctx));
+      follow(wave.depth.gain, ((p.centre! * p.depth!) / 100) * 0.9, ctx);
+      m.mix(p.mix!);
+    };
+    set(params);
+    const nodes = [m.input, m.output, m.dry, m.wet, wave.depth, ...stages];
+    return { ...effect(m.input, m.output, set, nodes), dispose: () => (wave.osc.stop(), nodes.forEach((n) => n.disconnect())) };
+  },
+};
+
+export const distortion: EffectType = {
+  id: 'fx-basic.distortion',
+  name: 'fx-basic.distortion.name',
+  params: [
+    { id: 'drive', name: 'fx-basic.distortion.drive', min: 0, max: 40, step: 0.5, default: 18, unit: 'dB' },
+    { id: 'tone', name: 'fx-basic.tone', min: 500, max: 12000, step: 100, default: 4000, unit: 'Hz' },
+    { id: 'level', name: 'fx-basic.level', min: -24, max: 6, step: 0.5, default: -6, unit: 'dB' },
+  ],
+  presets: [
+    { id: 'warm', name: 'fx-basic.distortion.warm', params: { drive: 8, tone: 5000, level: -2 } },
+    { id: 'fuzz', name: 'fx-basic.distortion.fuzz', params: { drive: 34, tone: 3000, level: -10 } },
+  ],
+  create(ctx, params) {
+    const shaper = ctx.createWaveShaper();
+    const tone = ctx.createBiquadFilter();
+    const level = ctx.createGain();
+    // four times over: the harsh tones a clipped sound makes above what can be heard do not fold back down
+    shaper.oversample = '4x';
+    tone.type = 'lowpass';
+    shaper.connect(tone).connect(level);
+    let drive: number | undefined;
+    const set = (p: Params) => {
+      if (p.drive !== drive) {
+        drive = p.drive!;
+        shaper.curve = driveCurve(drive);
+      }
+      follow(tone.frequency, p.tone!, ctx);
+      follow(level.gain, gain(p.level!), ctx);
+    };
+    set(params);
+    return effect(shaper, level, set, [shaper, tone, level]);
+  },
+};
+
+export const amp: EffectType = {
+  id: 'fx-basic.amp',
+  name: 'fx-basic.amp.name',
+  params: [
+    { id: 'gain', name: 'fx-basic.amp.gain', min: 0, max: 40, step: 0.5, default: 12, unit: 'dB' },
+    { id: 'bass', name: 'fx-basic.eq.low', min: -12, max: 12, step: 0.5, default: 0, unit: 'dB' },
+    { id: 'mid', name: 'fx-basic.eq.mid', min: -12, max: 12, step: 0.5, default: 0, unit: 'dB' },
+    { id: 'treble', name: 'fx-basic.eq.high', min: -12, max: 12, step: 0.5, default: 0, unit: 'dB' },
+    { id: 'level', name: 'fx-basic.level', min: -24, max: 6, step: 0.5, default: -6, unit: 'dB' },
+  ],
+  presets: [
+    { id: 'clean', name: 'fx-basic.amp.clean', params: { gain: 2, bass: 1, mid: 0, treble: 2, level: 0 } },
+    { id: 'crunch', name: 'fx-basic.amp.crunch', params: { gain: 14, bass: 2, mid: 2, treble: 1, level: -6 } },
+    { id: 'rock', name: 'fx-basic.amp.rock', params: { gain: 24, bass: 3, mid: 4, treble: 2, level: -10 } },
+    { id: 'metal', name: 'fx-basic.amp.metal', params: { gain: 36, bass: 5, mid: -5, treble: 4, level: -12 } },
+  ],
+  create(ctx, params) {
+    const tight = ctx.createBiquadFilter();
+    const shaper = ctx.createWaveShaper();
+    const [bass, mid, treble] = [ctx.createBiquadFilter(), ctx.createBiquadFilter(), ctx.createBiquadFilter()];
+    const level = ctx.createGain();
+    // the box (cabinet): a guitar speaker carries no deep bass and nothing above ~5 kHz, and booms a little at 120 Hz
+    const [cabLow, cabHigh, cabHigh2, cabBody] = [
+      ctx.createBiquadFilter(),
+      ctx.createBiquadFilter(),
+      ctx.createBiquadFilter(),
+      ctx.createBiquadFilter(),
+    ];
+    tight.type = 'highpass';
+    tight.frequency.value = 90;
+    shaper.oversample = '4x';
+    bass.type = 'lowshelf';
+    bass.frequency.value = 150;
+    mid.type = 'peaking';
+    mid.frequency.value = 700;
+    mid.Q.value = 0.8;
+    treble.type = 'highshelf';
+    treble.frequency.value = 2500;
+    cabLow.type = 'highpass';
+    cabLow.frequency.value = 75;
+    cabHigh.type = 'lowpass';
+    cabHigh2.type = 'lowpass';
+    cabHigh.frequency.value = cabHigh2.frequency.value = 5000;
+    cabBody.type = 'peaking';
+    cabBody.frequency.value = 120;
+    cabBody.gain.value = 3;
+    const chain = [tight, shaper, bass, mid, treble, cabLow, cabHigh, cabHigh2, cabBody, level];
+    chain.slice(1).reduce<AudioNode>((from, to) => from.connect(to), tight);
+    let drive: number | undefined;
+    const set = (p: Params) => {
+      if (p.gain !== drive) {
+        drive = p.gain!;
+        // a valve clips the two halves of a wave a little differently
+        shaper.curve = driveCurve(drive, 0.1);
+      }
+      follow(bass.gain, p.bass!, ctx);
+      follow(mid.gain, p.mid!, ctx);
+      follow(treble.gain, p.treble!, ctx);
+      follow(level.gain, gain(p.level!), ctx);
+    };
+    set(params);
+    return effect(tight, level, set, chain);
+  },
+};
+
+export const EFFECTS = [eq, compressor, gate, delay, reverb, chorus, flanger, phaser, distortion, amp];

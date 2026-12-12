@@ -9,7 +9,7 @@ const { studio } = defineProps<{ studio: Studio }>();
 const emit = defineEmits<{ instrument: [instrumentId: string] }>();
 const { t } = useI18n();
 
-const track = computed(() => studio.project.value.tracks.find((tr) => tr.id === studio.armed.value));
+const track = computed(() => studio.project.value.tracks.find((tr) => tr.id === studio.armed.value && tr.kind === 'instrument'));
 const choices = computed(() => studio.instruments().map((i) => ({ value: i.id, label: t(i.name) })));
 const chosen = computed({
   get: () => {

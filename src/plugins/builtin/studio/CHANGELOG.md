@@ -18,4 +18,6 @@ version, fixes and translations the patch version.
   notes, on the grid if you like.
 - Clips of notes are chosen, moved, copied and deleted like recordings; **Edit notes** opens them in the piano roll.
 - **Mixer** opens the mix of the song, when the plugin “Mixer” is on.
+- 🎙 on an audio track: the next recording goes into it, and **Hear me** plays the microphone live through its effects
+  – a guitar through the amp.
 - Your songs in a list: open, rename, copy and delete them.

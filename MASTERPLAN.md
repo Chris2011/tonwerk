@@ -1112,7 +1112,7 @@ The mix
 - [x] Plugin `mixer`: fader, pan, mute, solo, meters with peak hold, master; buses and sends (pre, post)
 - [x] Plugin `fx-basic`, first part: insert slots; EQ, compressor, gate, delay, reverb as worklets or Web Audio nodes;
   presets in plain words for simple mode ("Warm", "Rocky")
-- [ ] `fx-basic`, second part: chorus, flanger, phaser, distortion, amp sim with cabinet; recording heard through it
+- [x] `fx-basic`, second part: chorus, flanger, phaser, distortion, amp sim with cabinet; recording heard through it
 - [ ] Automation: volume, pan and every effect parameter as envelopes, drawn or recorded
 - [ ] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target;
   ranges; FLAC
@@ -1210,6 +1210,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-12 – **Effects, second part** (P6, `fx-basic`): chorus (two voices moving opposite ways), flanger, phaser (six
+  allpass stages), distortion and an amp (both a soft clipping curve, 4× oversampled; the amp's valve slightly uneven,
+  its speaker box made of filters – no impulse file). Audio tracks can be armed (🎙): the recording goes into them, and
+  **Hear me** plays the microphone live through the track's channel (`player.monitor`) – the recording stays dry, so the
+  amp can still be changed after. Measured in Chrome: every preset of the five renders finite and level-safe (peaks
+  0.26–0.74 from a 0.4 sine), the chorus is wide (left ≠ right); hearing oneself through an amp: 0.54 on the meter, 0
+  once off; a take went into the armed track.
 - 2026-12-12 – **Effects, first part** (P6, plugin `fx-basic` 1.0.0): an effect register in the core (`src/effects/`,
   service `effects`, `paramsOf`); a channel is input → inserts → post → fader → pan, sends before the fader taken after
   the inserts; slots made, set, joined only when their order changes. EQ (three biquads), compressor (dynamics node and

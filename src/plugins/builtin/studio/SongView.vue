@@ -6,6 +6,7 @@ import { AppError } from '@/plugin-api';
 import { TwAlert, TwButton, TwInput } from '@/shared/ui';
 import ArrangeView from './ArrangeView.vue';
 import InstrumentPanel from './InstrumentPanel.vue';
+import MicPanel from './MicPanel.vue';
 import { AUDIO_FILES } from './importAudio';
 import SongSettings from './SongSettings.vue';
 import SongTransportBar from './SongTransportBar.vue';
@@ -88,6 +89,7 @@ onBeforeUnmount(studio.stop);
       t('studio.song.headphones')
     }}</TwAlert>
     <SongSettings :studio="studio" @tempo="run('project.setTempo', { bpm: $event })" />
+    <MicPanel :studio="studio" />
     <InstrumentPanel :studio="studio" @instrument="run('track.set', { id: studio.armed.value, instrumentId: $event })" />
     <ArrangeView :studio="studio" />
     <div class="flex flex-wrap items-center justify-center gap-3 text-sm">

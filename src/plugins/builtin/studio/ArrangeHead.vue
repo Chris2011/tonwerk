@@ -3,14 +3,15 @@ import { useI18n } from 'vue-i18n';
 import { TwButton } from '@/shared/ui';
 
 /** The head of a track, left of its clips: its name, mute, delete. */
-const { name, mute, locked, keys } = defineProps<{
+const { name, mute, locked, arm, armed } = defineProps<{
   name: string;
   mute: boolean;
   locked: boolean;
-  /** An instrument track: whether the keys play it (undefined for other tracks). */
-  keys?: boolean;
+  /** How the track is played: on the keys (instrument) or the microphone (audio); nothing for the others. */
+  arm?: 'keys' | 'mic';
+  armed?: boolean;
 }>();
-const emit = defineEmits<{ mute: []; remove: []; keys: [] }>();
+const emit = defineEmits<{ mute: []; remove: []; arm: [] }>();
 const { t } = useI18n();
 </script>
 
@@ -29,17 +30,17 @@ const { t } = useI18n();
         >{{ t('studio.tracks.mute') }}</TwButton
       >
       <TwButton
-        v-if="keys !== undefined"
+        v-if="arm"
         size="xs"
-        :variant="keys ? 'primary' : 'outline'"
+        :variant="armed ? 'primary' : 'outline'"
         square
-        :aria-label="t('studio.tracks.playTrack', { name })"
-        :title="t('studio.tracks.playTrack', { name })"
-        :aria-pressed="keys"
+        :aria-label="t(arm === 'keys' ? 'studio.tracks.playTrack' : 'studio.tracks.recordInto', { name })"
+        :title="t(arm === 'keys' ? 'studio.tracks.playTrack' : 'studio.tracks.recordInto', { name })"
+        :aria-pressed="armed"
         :disabled="locked"
-        data-testid="studio-arm"
-        @click="emit('keys')"
-        >🎹</TwButton
+        :data-testid="arm === 'keys' ? 'studio-arm' : 'studio-arm-mic'"
+        @click="emit('arm')"
+        >{{ arm === 'keys' ? '🎹' : '🎙' }}</TwButton
       >
       <TwButton
         size="xs"

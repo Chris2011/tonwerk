@@ -18,6 +18,8 @@ export interface PlayerService {
   render(options?: { trackId?: string }): Promise<AudioBuffer>;
   /** A note on a track's instrument, now (live, from a keyboard); gives back how to let go of it. */
   hold(trackId: string, pitch: number, velocity: number): () => void;
+  /** Listens to a sound live through a track's channel (effects, fader); gives back how to stop. */
+  monitor(trackId: string, source: AudioNode): () => void;
   /** How loud each track is now – its highest sample after the fader, 0 … 1 – and `master`. */
   meters(): Map<string, number>;
 }
@@ -53,6 +55,7 @@ export function startPlayer(
   );
   provideService('player', {
     meters: () => player.meters(),
+    monitor: (trackId, source) => player.monitor(trackId, source),
     hold: (trackId, pitch, velocity) => player.hold(trackId, pitch, velocity),
     render: ({ trackId } = {}) => renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments, effects),
   });

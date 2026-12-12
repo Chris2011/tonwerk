@@ -3,6 +3,7 @@ import { paramsOf } from '@/plugin-api';
 import { EFFECTS } from '@/plugins/builtin/fx-basic/effects';
 import { gateBlock, newGateState } from '@/plugins/builtin/fx-basic/gateCore';
 import { impulseSamples } from '@/plugins/builtin/fx-basic/impulse';
+import { driveCurve } from '@/plugins/builtin/fx-basic/shapes';
 
 describe('effects', () => {
   it('have presets within the range of every knob, and a name for each', () => {
@@ -21,6 +22,19 @@ describe('effects', () => {
   it('knobs: out of range are kept in, missing ones at their default', () => {
     const eq = EFFECTS.find((e) => e.id === 'fx-basic.eq')!;
     expect(paramsOf(eq, { low: 40, high: Number.NaN })).toEqual({ low: 12, mid: 0, midFreq: 1000, high: 0 });
+  });
+});
+
+describe('the drive curve', () => {
+  it('passes silence as silence, reaches full scale at both ends, and clips harder with more drive', () => {
+    for (const bias of [0, 0.1]) {
+      const curve = driveCurve(20, bias, 2049);
+      expect(curve[1024]).toBeCloseTo(0, 6);
+      expect(curve[0]).toBeCloseTo(-1, 6);
+      expect(curve[2048]).toBeCloseTo(1, 6);
+    }
+    // a quarter of the way up: more drive, nearer to full
+    expect(driveCurve(30, 0, 2049)[1536]!).toBeGreaterThan(driveCurve(6, 0, 2049)[1536]!);
   });
 });
 

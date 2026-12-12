@@ -25,6 +25,8 @@ interface Recording {
   songTime: number;
   startTick: number;
   open: Disposable[];
+  /** The armed audio track it goes into; none: a track of its own. */
+  trackId?: string;
 }
 
 /** Notes being recorded into an instrument track. */
@@ -77,6 +79,10 @@ export function createStudio(ctx: PluginContext) {
   /** Keys that sound now, by pitch, and how to let go of them. */
   const down = shallowReactive(new Map<number, () => void>());
   const midiDevices = shallowRef<string[]>();
+  /** The microphone is heard through the armed audio track's effects. */
+  const monitoring = shallowRef(false);
+  let unmonitor: (() => void) | undefined;
+  const armedKind = () => project.value.tracks.find((t) => t.id === armed.value)?.kind;
   let meter: ReturnType<typeof input.createLevelMeter> | undefined;
 
   const project = computed(() => ctx.project.get());
@@ -121,8 +127,14 @@ export function createStudio(ctx: PluginContext) {
     useIntervalFn(tick, TICK_MS);
     // a track that is gone plays no more
     watch(project, (p) => {
-      if (armed.value && !p.tracks.some((t) => t.id === armed.value && t.kind === 'instrument')) {
+      if (armed.value && !p.tracks.some((t) => t.id === armed.value && (t.kind === 'instrument' || t.kind === 'audio'))) {
         armed.value = undefined;
+      }
+    });
+    // hearing oneself follows the armed audio track – and stops without one
+    watch(armed, (id) => {
+      if (monitoring.value) {
+        void setMonitor(armedKind() === 'audio' && !!id);
       }
     });
   });
@@ -268,12 +280,33 @@ export function createStudio(ctx: PluginContext) {
     armed.value = await execute<string>('studio.addInstrumentTrack', { name: ctx.i18n.t('studio.instrumentTrack', { n }) });
   }
 
-  /** Records from the position: notes into the armed instrument track, else the microphone into a track of its own. */
+  /** Hears the microphone through the armed audio track – its effects, its fader – or stops. Wear headphones. */
+  async function setMonitor(on: boolean): Promise<void> {
+    unmonitor?.();
+    unmonitor = undefined;
+    monitoring.value = false;
+    if (!on || !armed.value || armedKind() !== 'audio' || !player) {
+      return;
+    }
+    await engine.resume();
+    const mic = await input.input.acquire();
+    const stop = player.monitor(armed.value, mic.source);
+    unmonitor = () => {
+      stop();
+      mic.dispose();
+    };
+    monitoring.value = true;
+  }
+
+  /**
+   * Records from the position: notes into the armed instrument track; else the microphone – into the armed audio track,
+   * or a track of its own.
+   */
   async function record(): Promise<void> {
     if (state.value !== 'idle') {
       return;
     }
-    if (armed.value) {
+    if (armed.value && armedKind() === 'instrument') {
       return recordNotes(armed.value);
     }
     state.value = 'starting';
@@ -284,7 +317,17 @@ export function createStudio(ctx: PluginContext) {
       const mic = await input.input.acquire();
       open.push(mic);
       writer = await store.create({ sampleRate: engine.context.sampleRate, channels: 1 }, tell);
-      const now: Recording = { projectId: project.value.id, writer, firstFrame: -1, frames: 0, songTime: Infinity, startTick: 0, open };
+      const trackId = armed.value;
+      const now: Recording = {
+        projectId: project.value.id,
+        writer,
+        firstFrame: -1,
+        frames: 0,
+        songTime: Infinity,
+        startTick: 0,
+        open,
+        trackId,
+      };
       const levels = input.createLevelMeter(mic.source);
       meter = levels;
       open.push({
@@ -345,13 +388,12 @@ export function createStudio(ctx: PluginContext) {
         await store.remove(id);
         return;
       }
-      await execute('studio.addRecording', {
-        sourceId: id,
-        startTick: done.startTick,
-        offsetSamples: kept.offset,
-        lengthSamples: kept.length,
-        name: ctx.i18n.t('studio.trackName', { n: project.value.tracks.length + 1 }),
-      });
+      const clip = { sourceId: id, startTick: done.startTick, offsetSamples: kept.offset, lengthSamples: kept.length };
+      if (done.trackId && project.value.tracks.some((t) => t.id === done.trackId && t.kind === 'audio')) {
+        await execute('clip.add', { trackId: done.trackId, ...clip });
+      } else {
+        await execute('studio.addRecording', { ...clip, name: ctx.i18n.t('studio.trackName', { n: project.value.tracks.length + 1 }) });
+      }
     } catch (error) {
       tell(error);
     } finally {
@@ -409,6 +451,10 @@ export function createStudio(ctx: PluginContext) {
     record,
     addFiles,
     armed,
+    /** What the armed track is: `instrument`, `audio` or nothing. */
+    armedKind,
+    monitoring,
+    setMonitor,
     snapNotes,
     down,
     midiDevices,
@@ -436,6 +482,7 @@ export function createStudio(ctx: PluginContext) {
       dispose() {
         stop();
         down.forEach((release) => release());
+        unmonitor?.();
         midi.dispose();
         changed.dispose();
         scope.stop();

@@ -177,3 +177,23 @@ test('studio: a mixer with a bus, a send and a reverb on it', async ({ page }) =
   await bus.getByTestId('mixer-insert-knobs').click();
   await expect(page.getByTestId('mixer-knobs')).toContainText('Size');
 });
+
+test('studio: record into an armed track, hearing oneself through its effects', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  for (let take = 0; take < 2; take++) {
+    await page.getByTestId('studio-record').click();
+    await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+    await page.waitForTimeout(1200);
+    await page.getByTestId('studio-stop').click();
+    if (take === 0) {
+      await expect(page.getByTestId('studio-track')).toHaveCount(1);
+      await page.getByTestId('studio-arm-mic').click();
+      await page.getByTestId('studio-monitor').check();
+      await expect(page.getByTestId('studio-mic')).toContainText('headphones');
+    }
+  }
+  await expect(page.getByTestId('studio-track')).toHaveCount(1);
+  await expect(page.getByTestId('studio-clip')).toHaveCount(2);
+});

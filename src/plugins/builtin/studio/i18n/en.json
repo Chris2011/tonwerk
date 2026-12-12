@@ -63,7 +63,8 @@
       "muteTrack": "Mute {name}",
       "deleteTrack": "Delete {name}",
       "empty": "Press the red button and play or sing.",
-      "playTrack": "Play {name} on the keys"
+      "playTrack": "Play {name} on the keys",
+      "recordInto": "Record into {name}"
     },
     "arrange": {
       "zoomIn": "Bigger",
@@ -96,7 +97,12 @@
     },
     "instrumentTrack": "Instrument {n}",
     "addInstrumentTrack": "Instrument track",
-    "noNotes": "No notes were played."
+    "noNotes": "No notes were played.",
+    "mic": {
+      "into": "The next recording goes into {name}",
+      "hear": "Hear me through its effects",
+      "headphones": "Only with headphones: from speakers the microphone hears itself and howls."
+    }
   },
   "errors": {
     "studio": {

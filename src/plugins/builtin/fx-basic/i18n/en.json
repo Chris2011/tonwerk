@@ -68,7 +68,46 @@
       "reverb": {
         "title": "Reverb",
         "text": "The sound of a room around a track: from a small room to a cathedral."
+      },
+      "amp": {
+        "title": "Amp simulation",
+        "text": "Sounds like a guitar amplifier and its speaker box – plug the guitar straight in, no amp needed."
       }
+    },
+    "rate": "Speed",
+    "depth": "Depth",
+    "level": "Level",
+    "chorus": {
+      "name": "Chorus",
+      "subtle": "Subtle",
+      "wide": "Wide",
+      "wobbly": "Wobbly"
+    },
+    "flanger": {
+      "name": "Flanger",
+      "jet": "Jet",
+      "gentle": "Gentle"
+    },
+    "phaser": {
+      "name": "Phaser",
+      "centre": "Around",
+      "depth": "Sweep",
+      "slow": "Slow",
+      "fast": "Fast"
+    },
+    "distortion": {
+      "name": "Distortion",
+      "drive": "Drive",
+      "warm": "Warm",
+      "fuzz": "Fuzz"
+    },
+    "amp": {
+      "name": "Amp",
+      "gain": "Gain",
+      "clean": "Clean",
+      "crunch": "Crunch",
+      "rock": "Rock",
+      "metal": "Metal"
     }
   }
 }

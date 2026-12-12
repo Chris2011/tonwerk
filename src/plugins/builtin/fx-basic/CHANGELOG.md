@@ -9,4 +9,5 @@ version, fixes and translations the patch version.
 
 - Effects for every track and bus in the mixer: EQ, compressor, gate, delay and reverb – in simple mode as presets in
   plain words (“Warm”, “Punchy”, “Hall” …), in pro mode with every knob. What you export sounds the same.
-- The glossary explains “EQ”, “Compressor”, “Gate” and “Reverb”.
+- Chorus, flanger, phaser, distortion and an amp with its speaker box – play the guitar straight in.
+- The glossary explains “EQ”, “Compressor”, “Gate”, “Reverb” and “Amp simulation”.

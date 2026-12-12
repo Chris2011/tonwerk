@@ -68,7 +68,46 @@
       "reverb": {
         "title": "Hall",
         "text": "Der Klang eines Raums um eine Spur: vom kleinen Zimmer bis zur Kathedrale."
+      },
+      "amp": {
+        "title": "Amp-Simulation",
+        "text": "Klingt wie ein Gitarrenverstärker samt Lautsprecherbox – die Gitarre direkt einstecken, kein Verstärker nötig."
       }
+    },
+    "rate": "Tempo",
+    "depth": "Tiefe",
+    "level": "Pegel",
+    "chorus": {
+      "name": "Chorus",
+      "subtle": "Dezent",
+      "wide": "Breit",
+      "wobbly": "Schwammig"
+    },
+    "flanger": {
+      "name": "Flanger",
+      "jet": "Düsenjet",
+      "gentle": "Sanft"
+    },
+    "phaser": {
+      "name": "Phaser",
+      "centre": "Um",
+      "depth": "Weite",
+      "slow": "Langsam",
+      "fast": "Schnell"
+    },
+    "distortion": {
+      "name": "Verzerrung",
+      "drive": "Antrieb",
+      "warm": "Warm",
+      "fuzz": "Fuzz"
+    },
+    "amp": {
+      "name": "Verstärker",
+      "gain": "Gain",
+      "clean": "Clean",
+      "crunch": "Crunch",
+      "rock": "Rock",
+      "metal": "Metal"
     }
   }
 }

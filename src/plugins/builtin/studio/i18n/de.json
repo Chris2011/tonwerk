@@ -63,7 +63,8 @@
       "muteTrack": "{name} stumm schalten",
       "deleteTrack": "{name} löschen",
       "empty": "Drück den roten Knopf und spiel oder sing.",
-      "playTrack": "{name} auf den Tasten spielen"
+      "playTrack": "{name} auf den Tasten spielen",
+      "recordInto": "In {name} aufnehmen"
     },
     "arrange": {
       "zoomIn": "Größer",
@@ -96,7 +97,12 @@
     },
     "instrumentTrack": "Instrument {n}",
     "addInstrumentTrack": "Instrument-Spur",
-    "noNotes": "Es wurden keine Noten gespielt."
+    "noNotes": "Es wurden keine Noten gespielt.",
+    "mic": {
+      "into": "Die nächste Aufnahme kommt in {name}",
+      "hear": "Mich durch die Effekte hören",
+      "headphones": "Nur mit Kopfhörern: Aus Lautsprechern hört sich das Mikrofon selbst und pfeift."
+    }
   },
   "errors": {
     "studio": {

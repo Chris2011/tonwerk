@@ -193,8 +193,9 @@ watch(
               :locked="locked"
               @mute="run('track.set', { id: track.id, mute: !track.mute })"
               @remove="run('track.remove', { id: track.id })"
-              :keys="track.kind === 'instrument' ? studio.armed.value === track.id : undefined"
-              @keys="studio.armed.value = studio.armed.value === track.id ? undefined : track.id"
+              :arm="track.kind === 'instrument' ? 'keys' : track.kind === 'audio' ? 'mic' : undefined"
+              :armed="studio.armed.value === track.id"
+              @arm="studio.armed.value = studio.armed.value === track.id ? undefined : track.id"
             />
           </li>
         </ul>
