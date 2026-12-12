@@ -1136,7 +1136,7 @@ Practise hitting notes, with the voice or any instrument (Stimmwerk; uses the tu
 - [x] Plugin `pitch-trainer`: a note sounds, you sing or play it; a live meter shows cents off and turns green when
   it holds for a moment; levels – one note, the same note in another octave, intervals up and down, short phrases;
   range set by voice type or instrument; points and the day's goal in `progress`
-- [ ] Acceptance: a round of ten notes sung right and wrong (Playwright, generated tones as the microphone)
+- [x] Acceptance: a round of ten notes sung right and wrong (Playwright, generated tones as the microphone)
 
 ### Next after P3: builds and releases (7.12)
 Asked for by the maintainer: build and release with GitHub Actions; a plugin portal on GitHub Pages once there are
@@ -1210,6 +1210,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-12 – **Hit the note, acceptance** written as browser tests (CI): `pitchTrainer.spec.ts` – a round of ten, eight
+  sung 12 cents off (hits) and two 80 cents off (missed, "80 cents off"), then 8 of 10; and "any octave" sung an octave
+  lower. The microphone is a voice the test controls (`test/fixtures/singer.ts`: `getUserMedia` gives an oscillator
+  through a low-pass), since the notes asked for are random – Chrome's fake microphone plays one file. The same steps
+  done by hand in the browser with the same voice: hits in 0.7–0.8 s, the miss after 10 s with "80 cents off".
 - 2026-12-12 – **Hit the note** (plugin `pitch-trainer` 1.0.0, Stimmwerk, home tile): a note sounds (piano from
   `sounds`; the microphone is deaf meanwhile), sung or played it is judged by the tuner's pitch analysis – within ±50
   cents at the first level, ±30 after, held 0.6 s; missed after 10 s, with how far off. Levels: one note, any octave,
