@@ -1,0 +1,41 @@
+{
+  "mixer": {
+    "name": "Mixer",
+    "description": "Faders, pan, mute, solo, meters, buses and sends for your song.",
+    "open": "Open the mixer",
+    "back": "Back to the song",
+    "title": "Mix of “{title}”",
+    "subtitle": "How loud each track is, and where it sits.",
+    "empty": "No tracks yet – record something first.",
+    "hint": "Tip: a send to a bus before its fader (Pre) stays when the track gets quieter.",
+    "volume": "Volume of {name}",
+    "pan": "Pan of {name}",
+    "centre": "Centre",
+    "left": "{n} % left",
+    "right": "{n} % right",
+    "muteName": "Mute {name}",
+    "soloName": "Solo {name}",
+    "sendTo": "Send to …",
+    "sendLevel": "Send to {bus}",
+    "sendRemove": "Stop sending to {bus}",
+    "pre": "Pre",
+    "preHint": "Taken before the fader",
+    "addBus": "Bus",
+    "busName": "Bus {n}",
+    "master": "Master",
+    "terms": {
+      "fader": {
+        "title": "Fader",
+        "text": "The slider for how loud a track is in the mix."
+      },
+      "bus": {
+        "title": "Bus",
+        "text": "A channel that plays what several tracks send it – one reverb for them all, say."
+      },
+      "send": {
+        "title": "Send",
+        "text": "A part of a track’s sound sent on to a bus as well, before or after its fader."
+      }
+    }
+  }
+}

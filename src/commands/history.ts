@@ -4,7 +4,13 @@ interface Entry<T> {
   label: string;
   before: T;
   after: T;
+  /** Steps of the same kind on the same thing, one right after the other, are one: dragging a fader. */
+  merge?: string;
+  at: number;
 }
+
+/** How long after a step the next of its kind still joins it (ms). */
+const MERGE_MS = 2000;
 
 /**
  * Snapshot undo history (the idea of SoundCraft's copy-on-write undo, kept simple): a transaction
@@ -22,9 +28,11 @@ export class History<T> {
     private readonly write: (state: T) => void,
     private readonly limit = 200,
     private readonly clone: (state: T) => T = (s) => structuredClone(s),
+    private readonly now: () => number = () => Date.now(),
   ) {}
 
-  async transact<R>(label: string, fn: () => R | Promise<R>): Promise<R> {
+  /** `merge`: a step with the same key right after this one joins it, so that one undo takes both back. */
+  async transact<R>(label: string, fn: () => R | Promise<R>, merge?: string): Promise<R> {
     if (this.depth > 0) {
       return fn();
     }
@@ -41,7 +49,15 @@ export class History<T> {
     }
     const after = this.clone(this.read());
     if (JSON.stringify(before) !== JSON.stringify(after)) {
-      this.undoStack.push({ label, before, after });
+      const last = this.undoStack.at(-1);
+      const now = this.now();
+      if (merge !== undefined && last?.merge === merge && now - last.at < MERGE_MS && !this.redoStack.length) {
+        last.after = after;
+        last.at = now;
+        this.changed.emit();
+        return result;
+      }
+      this.undoStack.push({ label, before, after, merge, at: now });
       if (this.undoStack.length > this.limit) {
         this.undoStack.shift();
       }

@@ -46,7 +46,8 @@
       "addFile": "Audiodatei hinzufügen",
       "dropHint": "oder Dateien hierher ziehen – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument-Spur",
-      "recordNotes": "Noten aufnehmen"
+      "recordNotes": "Noten aufnehmen",
+      "mixer": "Mixer"
     },
     "state": {
       "idle": "Bereit",

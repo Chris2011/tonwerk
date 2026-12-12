@@ -47,6 +47,8 @@ export function createTrack(kind: TrackKind, name: string, index = 0): Track {
       return { ...base, kind, instrument: { gmProgram: 0 }, clips: [] };
     case 'tab':
       return { ...base, kind, instrument: 'guitar', tuning: [...STANDARD_GUITAR_TUNING], capo: 0, sound: { gmProgram: 25 }, measures: [] };
+    case 'bus':
+      return { ...base, kind };
     case 'chords':
       return { ...base, kind, lines: [] };
   }

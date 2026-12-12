@@ -88,7 +88,11 @@
     "clipRemove": "Clip löschen",
     "clipSet": "Clip ändern",
     "noteClipAdd": "Noten hinzufügen",
-    "noteClipSetNotes": "Noten ändern"
+    "noteClipSetNotes": "Noten ändern",
+    "projectSetMaster": "Master einstellen",
+    "sendAdd": "Send hinzufügen",
+    "sendSet": "Send ändern",
+    "sendRemove": "Send entfernen"
   },
   "categories": {
     "app": "App",
@@ -138,7 +142,8 @@
       "emptyTitle": "Bitte gib einen Namen ein.",
       "notSaved": "Das Projekt konnte nicht gespeichert werden – ist der Speicher voll? ({detail})",
       "openElsewhere": "Dieses Projekt ist in einem anderen Tab offen. Schließ es dort zuerst.",
-      "invalidTempo": "Das Tempo muss zwischen 20 und 400 Schlägen pro Minute liegen."
+      "invalidTempo": "Das Tempo muss zwischen 20 und 400 Schlägen pro Minute liegen.",
+      "invalidVolume": "Der Master geht von −96 bis 12 dB."
     },
     "track": {
       "notFound": "Spur nicht gefunden.",
@@ -185,6 +190,11 @@
     },
     "export": {
       "empty": "Es gibt noch nichts zu exportieren – nimm zuerst etwas auf."
+    },
+    "send": {
+      "invalid": "Eine Spur sendet an einen Bus – ein Bus an nichts.",
+      "twice": "Diese Spur sendet schon an diesen Bus.",
+      "notFound": "Diesen Send gibt es nicht mehr."
     }
   },
   "plugins": {

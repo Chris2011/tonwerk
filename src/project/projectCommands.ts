@@ -5,7 +5,7 @@ import type { Disposable } from '@/shared/events';
 import { toast } from '@/toast/toasts';
 import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
-import { createTrack } from './schema';
+import { createTrack, newId } from './schema';
 import type { Project, TrackKind } from './types';
 
 const idParams = {
@@ -13,7 +13,7 @@ const idParams = {
   properties: { id: { type: 'string', description: 'Project id' } },
   required: ['id'],
 } satisfies JsonSchema;
-const TRACK_KINDS: TrackKind[] = ['audio', 'instrument', 'tab', 'chords'];
+const TRACK_KINDS: TrackKind[] = ['audio', 'instrument', 'tab', 'chords', 'bus'];
 
 /** Project, track and undo/redo commands. Commands with parameters are not listed in the palette. */
 export function registerProjectCommands(
@@ -29,6 +29,14 @@ export function registerProjectCommands(
     }
     return t;
   };
+  const sendOf = (trackId: string, id: string) => {
+    const send = track(trackId).sends.find((s) => s.id === id);
+    if (!send) {
+      throw new AppError('send.notFound', 'Send not found', { id });
+    }
+    return send;
+  };
+  const clampDb = (db: number) => Math.max(-96, Math.min(12, Number(db) || 0));
   return [
     commands.register({
       id: 'project.get',
@@ -138,6 +146,13 @@ export function registerProjectCommands(
       params: { type: 'object', properties: { id: { type: 'string', description: 'Track id' } }, required: ['id'] },
       run: (p: { id: string }) => {
         track(p?.id);
+        // nothing sends to what is gone
+        for (const t of store.project.tracks) {
+          const at = t.sends.findIndex((s) => s.target === p.id);
+          if (at >= 0) {
+            t.sends.splice(at, 1);
+          }
+        }
         // in place: `filter` would put Vue's proxies into the project, and those cannot be cloned for undo
         store.project.tracks.splice(
           store.project.tracks.findIndex((t) => t.id === p.id),
@@ -151,6 +166,9 @@ export function registerProjectCommands(
       palette: false,
       undoable: true,
       description: 'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1); the instrument of an instrument track.',
+      // a fader or a knob moved: one undo step for the whole move
+      merge: (p: { id: string; volumeDb?: number; pan?: number }) =>
+        p && (p.volumeDb !== undefined || p.pan !== undefined) ? `track.set:${p.id}:${Object.keys(p).sort().join()}` : undefined,
       params: {
         type: 'object',
         properties: {
@@ -200,6 +218,89 @@ export function registerProjectCommands(
         if (p.pan !== undefined) {
           t.pan = Math.max(-1, Math.min(1, p.pan));
         }
+      },
+    }),
+    commands.register({
+      id: 'project.setMaster',
+      title: 'commands.projectSetMaster',
+      palette: false,
+      undoable: true,
+      merge: () => 'project.setMaster',
+      description: 'Sets the master fader of the project (dB, −96 … 12).',
+      params: { type: 'object', properties: { volumeDb: { type: 'number', minimum: -96, maximum: 12 } }, required: ['volumeDb'] },
+      run: (p: { volumeDb: number }) => {
+        if (!(p?.volumeDb >= -96 && p.volumeDb <= 12)) {
+          throw new AppError('project.invalidVolume', 'The master goes from −96 to 12 dB');
+        }
+        store.project.masterDb = p.volumeDb;
+      },
+    }),
+    commands.register({
+      id: 'send.add',
+      title: 'commands.sendAdd',
+      palette: false,
+      undoable: true,
+      description: 'Sends a track to a bus, before or after its fader; returns the id of the send.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          target: { type: 'string', description: 'Id of a bus track' },
+          levelDb: { type: 'number', minimum: -96, maximum: 12, description: 'Default −12' },
+          preFader: { type: 'boolean' },
+        },
+        required: ['trackId', 'target'],
+      },
+      run: (p: { trackId: string; target: string; levelDb?: number; preFader?: boolean }) => {
+        const from = track(p?.trackId);
+        const to = track(p.target);
+        if (from.kind === 'bus' || to.kind !== 'bus') {
+          throw new AppError('send.invalid', 'Tracks send to buses, buses to nothing');
+        }
+        if (from.sends.some((s) => s.target === to.id)) {
+          throw new AppError('send.twice', 'This track sends to that bus already');
+        }
+        const id = newId();
+        from.sends.push({ id, target: to.id, levelDb: clampDb(p.levelDb ?? -12), preFader: !!p.preFader });
+        return id;
+      },
+    }),
+    commands.register({
+      id: 'send.set',
+      title: 'commands.sendSet',
+      palette: false,
+      undoable: true,
+      merge: (p: { id: string; levelDb?: number }) => (p?.levelDb !== undefined ? `send.set:${p.id}` : undefined),
+      description: 'Changes a send: its level (dB) and whether it is taken before the fader.',
+      params: {
+        type: 'object',
+        properties: { trackId: { type: 'string' }, id: { type: 'string' }, levelDb: { type: 'number' }, preFader: { type: 'boolean' } },
+        required: ['trackId', 'id'],
+      },
+      run: (p: { trackId: string; id: string; levelDb?: number; preFader?: boolean }) => {
+        const send = sendOf(p?.trackId, p.id);
+        if (p.levelDb !== undefined) {
+          send.levelDb = clampDb(p.levelDb);
+        }
+        if (p.preFader !== undefined) {
+          send.preFader = p.preFader;
+        }
+      },
+    }),
+    commands.register({
+      id: 'send.remove',
+      title: 'commands.sendRemove',
+      palette: false,
+      undoable: true,
+      description: 'Removes a send.',
+      params: { type: 'object', properties: { trackId: { type: 'string' }, id: { type: 'string' } }, required: ['trackId', 'id'] },
+      run: (p: { trackId: string; id: string }) => {
+        const sends = track(p?.trackId).sends;
+        sendOf(p.trackId, p.id);
+        sends.splice(
+          sends.findIndex((s) => s.id === p.id),
+          1,
+        );
       },
     }),
     commands.register({

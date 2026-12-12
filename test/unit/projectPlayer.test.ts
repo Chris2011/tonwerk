@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AudioEngine } from '@/audio/audioEngine';
 import { SongTransport } from '@/audio/songTransport';
-import { Channels, gainOf, levelsOf } from '@/player/channels';
+import { audibleOf, Channels, gainOf, levelsOf } from '@/player/channels';
 import { envelopeOf, piecesOf, type PlayedClip } from '@/player/pieces';
 import { ProjectPlayer } from '@/player/projectPlayer';
 import { createProject, createTrack } from '@/project/schema';
@@ -66,7 +66,7 @@ describe('pieces of a clip', () => {
 });
 
 describe('levels', () => {
-  const t = (id: string, over = {}) => ({ id, mute: false, solo: false, volumeDb: 0, pan: 0, ...over });
+  const t = (id: string, over = {}) => ({ id, mute: false, solo: false, volumeDb: 0, pan: 0, sends: [], ...over });
   it('mute silences; a solo silences the others; mute wins over solo', () => {
     expect([...levelsOf([t('a'), t('b', { mute: true }), t('c', { volumeDb: -6 })]).values()]).toEqual([1, 0, gainOf(-6)]);
     expect([...levelsOf([t('a'), t('b', { solo: true }), t('c', { solo: true, mute: true })]).values()]).toEqual([0, 1, 0]);
@@ -89,6 +89,7 @@ function fakeContext() {
       return gain;
     },
     createStereoPanner: () => ({ ...node(), pan: param() }),
+    createAnalyser: () => ({ ...node(), fftSize: 0, getFloatTimeDomainData: (a: Float32Array) => a.fill(0.25) }),
     createBuffer: (_c: number, length: number) => ({ length, copyToChannel: vi.fn() }),
     createBufferSource: () => {
       const source = { ...node(), start: vi.fn(), stop: vi.fn(), buffer: undefined };
@@ -194,7 +195,7 @@ describe('project player', () => {
     player.setProject(project);
     await settle();
     expect(sources).toHaveLength(1);
-    expect(faders[0]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-6), 10, 0.01);
+    expect(faders[2]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-6), 10, 0.01);
     track.clips[0]!.startTick = 0;
     player.setProject(project);
     await settle();
@@ -276,5 +277,30 @@ describe('channels', () => {
     expect(channels.input(track.id)).toBeDefined();
     channels.update([]);
     expect(channels.input(track.id)).toBeUndefined();
+  });
+
+  it('send tracks to buses, before or after the fader, and only there', () => {
+    const { ctx, faders } = fakeContext();
+    const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode);
+    const bus = createTrack('bus', 'Reverb');
+    const voice = { ...createTrack('audio', 'Voice'), sends: [{ id: 's', target: bus.id, levelDb: -6, preFader: false }] };
+    const stray = { ...createTrack('audio', 'Stray'), sends: [{ id: 'x', target: voice.id, levelDb: 0, preFader: true }] };
+    channels.update([voice, stray, bus]);
+    // master, then input and fader of each channel, then the one send there may be
+    expect(faders).toHaveLength(1 + 3 * 2 + 1);
+    expect(faders.at(-1)!.gain.value).toBeCloseTo(gainOf(-6));
+    voice.sends[0]!.levelDb = -12;
+    channels.update([voice, stray, bus]);
+    expect(faders).toHaveLength(8); // the same send, only its level follows
+    expect(faders.at(-1)!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-12), 10, 0.01);
+    expect(channels.peaks().get('master')).toBe(0.25);
+  });
+});
+
+describe('levels with buses', () => {
+  const t = (id: string, over = {}) => ({ id, mute: false, solo: false, volumeDb: 0, pan: 0, sends: [], ...over });
+  it('a solo keeps the buses: they carry what is soloed', () => {
+    expect([...audibleOf([t('a', { solo: true }), t('b'), t('bus', { kind: 'bus' })]).values()]).toEqual([true, false, true]);
+    expect([...audibleOf([t('a'), t('bus', { kind: 'bus', mute: true })]).values()]).toEqual([true, false]);
   });
 });

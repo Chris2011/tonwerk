@@ -65,6 +65,11 @@ export class ProjectPlayer {
     this.deps.song.play(countInBars);
   }
 
+  /** How loud each channel is now (its highest sample after the fader), and `master`; empty while nothing has played. */
+  meters(): Map<string, number> {
+    return this.channels?.peaks() ?? new Map();
+  }
+
   /**
    * A note on a track's instrument, now – played live, from a keyboard. Gives back how to let go of it; nothing happens
    * on a track without an instrument.
@@ -75,7 +80,7 @@ export class ProjectPlayer {
       return () => {};
     }
     this.channels ??= new Channels(engine.context, engine.master);
-    this.channels.update(this.project.tracks);
+    this.channels.update(this.project.tracks, this.project.masterDb);
     this.makeInstruments();
     const instrument = this.instruments.get(trackId)?.instrument;
     const release = instrument?.hold({ pitch, velocity, time: engine.context.currentTime });
@@ -94,7 +99,7 @@ export class ProjectPlayer {
       this.failed.clear();
     }
     this.project = project;
-    this.channels?.update(project.tracks);
+    this.channels?.update(project.tracks, project.masterDb);
 
     const clips = JSON.stringify(
       project.tracks.map((t) => [t.id, t.kind === 'audio' && t.clips, t.kind === 'instrument' && [t.clips, t.instrument]]),
@@ -123,7 +128,7 @@ export class ProjectPlayer {
       return;
     }
     this.channels ??= new Channels(engine.context, engine.master);
-    this.channels.update(this.project.tracks);
+    this.channels.update(this.project.tracks, this.project.masterDb);
     this.makeInstruments();
     this.cursor = engine.context.currentTime + delay;
     this.begins = true;

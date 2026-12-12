@@ -46,12 +46,42 @@ describe('project commands', () => {
   function setup() {
     const store = useProjectStore();
     const history = createProjectHistory(store);
-    const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
+    const commands = new CommandRegistry((label, fn, merge) => history.transact(label, fn, merge));
     const last = { get: async () => undefined, set: async () => {} };
     const session = createProjectSession(store, history, createProjectRepo(freshDb()), last, async () => () => {});
     registerProjectCommands(commands, store, history, session);
     return { store, history, commands };
   }
+
+  it('a fader moved is one undo step; sends go to buses only, and away with them', async () => {
+    const { store, history, commands } = setup();
+    const run = async <R>(id: string, params: unknown) => {
+      const r = await commands.execute<R>(id, params);
+      if (!r.ok) {
+        throw r.error;
+      }
+      return r.value;
+    };
+    const voice = await run<string>('track.add', { kind: 'audio', name: 'Voice' });
+    const bus = await run<string>('track.add', { kind: 'bus', name: 'Reverb' });
+    for (const volumeDb of [-1, -2, -3, -4]) {
+      await run('track.set', { id: voice, volumeDb });
+    }
+    await run('project.setMaster', { volumeDb: -3 });
+    expect(history.undoLabel).toBe('commands.projectSetMaster');
+    history.undo();
+    expect(store.project.masterDb).toBeUndefined();
+    history.undo();
+    expect(store.project.tracks[0]!.volumeDb).toBe(0);
+
+    const send = await run<string>('send.add', { trackId: voice, target: bus });
+    await expect(run('send.add', { trackId: voice, target: bus })).rejects.toMatchObject({ code: 'send.twice' });
+    await expect(run('send.add', { trackId: bus, target: voice })).rejects.toMatchObject({ code: 'send.invalid' });
+    await run('send.set', { trackId: voice, id: send, levelDb: -3, preFader: true });
+    expect(store.project.tracks[0]!.sends).toEqual([{ id: send, target: bus, levelDb: -3, preFader: true }]);
+    await run('track.remove', { id: bus });
+    expect(store.project.tracks[0]!.sends).toEqual([]);
+  });
 
   it('removes one track of several', async () => {
     const { store, history, commands } = setup();

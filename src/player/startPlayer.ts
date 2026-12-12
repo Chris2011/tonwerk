@@ -17,6 +17,8 @@ export interface PlayerService {
   render(options?: { trackId?: string }): Promise<AudioBuffer>;
   /** A note on a track's instrument, now (live, from a keyboard); gives back how to let go of it. */
   hold(trackId: string, pitch: number, velocity: number): () => void;
+  /** How loud each track is now – its highest sample after the fader, 0 … 1 – and `master`. */
+  meters(): Map<string, number>;
 }
 
 declare module '@/plugin-api' {
@@ -43,6 +45,7 @@ export function startPlayer({ engine, song, store }: AudioService, project: Proj
     { deep: true, immediate: true },
   );
   provideService('player', {
+    meters: () => player.meters(),
     hold: (trackId, pitch, velocity) => player.hold(trackId, pitch, velocity),
     render: ({ trackId } = {}) => renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments),
   });

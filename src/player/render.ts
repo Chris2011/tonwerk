@@ -58,7 +58,7 @@ export async function renderProject(
   // shortcut: the whole song in memory, as an OfflineAudioContext keeps it anyway; fine for songs, not for hours
   const ctx = new OfflineAudioContext(2, frames, sampleRate);
   const channels = new Channels(ctx, ctx.destination);
-  channels.update(tracks);
+  channels.update(tracks, project.masterDb);
   for (const { trackId: id, clip, played, source } of parts) {
     const audio = await store.read(source.id, played.offset, played.length);
     const length = audio[0]?.length ?? 0;

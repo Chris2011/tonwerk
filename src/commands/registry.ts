@@ -30,6 +30,8 @@ export interface CommandSpec<P = void, R = unknown> {
   palette?: boolean;
   /** Changes the project: runs inside an undo transaction. */
   undoable?: boolean;
+  /** Steps with the same key right after each other are one undo step – e.g. `track.set:<id>:volumeDb` while a fader moves. */
+  merge?: (params: P) => string | undefined;
   /** Command is only available while this returns true. */
   when?: () => boolean;
   /** What it does, in a sentence – for the remote API's documentation (English, like the code). */
@@ -52,7 +54,7 @@ export interface ExecutedEvent {
   result: Result<unknown>;
 }
 
-export type Transact = <R>(label: string, fn: () => R | Promise<R>) => Promise<R>;
+export type Transact = <R>(label: string, fn: () => R | Promise<R>, merge?: string) => Promise<R>;
 
 export class CommandRegistry {
   readonly onDidChange = new Emitter<void>();
@@ -113,7 +115,7 @@ export class CommandRegistry {
     } else {
       try {
         const run = () => spec.run(params as never);
-        const value = spec.undoable ? await this.transact(spec.title, run) : await run();
+        const value = spec.undoable ? await this.transact(spec.title, run, spec.merge?.(params as never)) : await run();
         result = ok(value as R);
       } catch (error) {
         result = fail(toAppError(error, 'command.failed'));

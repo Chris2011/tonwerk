@@ -17,6 +17,7 @@ const { t } = useI18n();
 
 const project = computed(() => studio.project.value);
 const canExport = studio.has('export-audio.open');
+const canMix = studio.has('mixer.open');
 const run = (id: string, params?: unknown) => studio.execute(id, params).catch(studio.tell);
 const undo = () =>
   studio
@@ -62,6 +63,15 @@ onBeforeUnmount(studio.stop);
         @change="rename"
       />
       <TwButton variant="ghost" size="sm" data-testid="studio-undo" @click="undo">↶ {{ t('studio.song.undo') }}</TwButton>
+      <TwButton
+        v-if="canMix"
+        variant="ghost"
+        size="sm"
+        :disabled="!project.tracks.length"
+        data-testid="studio-mixer"
+        @click="run('mixer.open')"
+        >🎚 {{ t('studio.song.mixer') }}</TwButton
+      >
       <TwButton
         v-if="canExport"
         variant="ghost"

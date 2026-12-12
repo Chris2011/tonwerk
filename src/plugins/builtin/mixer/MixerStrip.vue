@@ -1,0 +1,137 @@
+<script setup lang="ts">
+import { computed, shallowRef } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { TwButton, TwRange, TwSelect } from '@/shared/ui';
+import { dbText, FADER, faderDb, faderPlace } from './levels';
+import MixerMeter from './MixerMeter.vue';
+
+/** One channel: meter, fader, pan, mute and solo, and – for a track – its sends to buses. */
+const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind } = defineProps<{
+  name: string;
+  volumeDb: number;
+  pan?: number;
+  mute?: boolean;
+  solo?: boolean;
+  db: number;
+  held: number;
+  sends?: readonly { readonly id: string; readonly target: string; readonly levelDb: number; readonly preFader: boolean }[];
+  buses?: readonly { readonly id: string; readonly name: string }[];
+  kind: 'track' | 'bus' | 'master';
+}>();
+const emit = defineEmits<{
+  volume: [db: number];
+  pan: [pan: number];
+  mute: [];
+  solo: [];
+  sendAdd: [busId: string];
+  sendLevel: [id: string, db: number];
+  sendPre: [id: string, pre: boolean];
+  sendRemove: [id: string];
+}>();
+const { t } = useI18n();
+
+const fader = computed({ get: () => faderPlace(volumeDb), set: (v: number) => emit('volume', faderDb(v)) });
+const panning = computed({ get: () => pan ?? 0, set: (v: number) => emit('pan', v) });
+const panText = computed(() => {
+  const p = Math.round((pan ?? 0) * 100);
+  return p === 0 ? t('mixer.centre') : p < 0 ? t('mixer.left', { n: -p }) : t('mixer.right', { n: p });
+});
+const nameOf = (id: string) => buses?.find((b) => b.id === id)?.name ?? '?';
+const free = computed(() => (buses ?? []).filter((b) => !sends?.some((s) => s.target === b.id)));
+const adding = shallowRef('');
+const addOptions = computed(() => [{ value: '', label: t('mixer.sendTo') }, ...free.value.map((b) => ({ value: b.id, label: b.name }))]);
+function add(id: string): void {
+  if (id) {
+    emit('sendAdd', id);
+  }
+  adding.value = '';
+}
+const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
+</script>
+
+<template>
+  <li class="flex w-28 shrink-0 flex-col items-center gap-2 rounded-xl border border-base-300 bg-base-100 p-2" data-testid="mixer-strip">
+    <span class="w-full truncate text-center text-sm font-semibold" :title="name">{{ name }}</span>
+    <div class="flex items-end gap-2">
+      <MixerMeter :db="db" :held="held" />
+      <TwRange
+        v-model="fader"
+        :class="vertical"
+        :min="FADER.min"
+        :max="FADER.max"
+        :step="0.5"
+        :label="t('mixer.volume', { name })"
+        data-testid="mixer-fader"
+      />
+    </div>
+    <span class="text-xs tabular-nums" data-testid="mixer-db">{{ dbText(volumeDb) }} dB</span>
+    <template v-if="kind !== 'master'">
+      <TwRange v-model="panning" :min="-1" :max="1" :step="0.05" :label="t('mixer.pan', { name })" data-testid="mixer-pan" />
+      <span class="text-xs">{{ panText }}</span>
+      <div class="flex gap-1">
+        <TwButton
+          size="xs"
+          :variant="mute ? 'primary' : 'outline'"
+          :aria-pressed="mute"
+          :aria-label="t('mixer.muteName', { name })"
+          data-testid="mixer-mute"
+          @click="emit('mute')"
+          >M</TwButton
+        >
+        <TwButton
+          v-if="kind === 'track'"
+          size="xs"
+          :variant="solo ? 'primary' : 'outline'"
+          :aria-pressed="solo"
+          :aria-label="t('mixer.soloName', { name })"
+          data-testid="mixer-solo"
+          @click="emit('solo')"
+          >S</TwButton
+        >
+      </div>
+    </template>
+    <div v-if="kind === 'track' && buses?.length" class="w-full space-y-1 border-t border-base-300 pt-2" data-testid="mixer-sends">
+      <div v-for="send in sends" :key="send.id" class="space-y-1" data-testid="mixer-send">
+        <div class="flex items-center gap-1 text-xs">
+          <span class="min-w-0 flex-1 truncate">→ {{ nameOf(send.target) }}</span>
+          <TwButton
+            size="xs"
+            variant="ghost"
+            square
+            :aria-label="t('mixer.sendRemove', { bus: nameOf(send.target) })"
+            @click="emit('sendRemove', send.id)"
+            >✕</TwButton
+          >
+        </div>
+        <TwRange
+          :model-value="faderPlace(send.levelDb)"
+          :min="FADER.min"
+          :max="FADER.max"
+          :step="0.5"
+          :label="t('mixer.sendLevel', { bus: nameOf(send.target) })"
+          data-testid="mixer-send-level"
+          @update:model-value="emit('sendLevel', send.id, faderDb($event))"
+        />
+        <TwButton
+          size="xs"
+          block
+          :variant="send.preFader ? 'primary' : 'outline'"
+          :aria-pressed="send.preFader"
+          :title="t('mixer.preHint')"
+          @click="emit('sendPre', send.id, !send.preFader)"
+          >{{ t('mixer.pre') }}</TwButton
+        >
+      </div>
+      <TwSelect
+        v-if="free.length"
+        v-model="adding"
+        size="sm"
+        class="w-full"
+        :options="addOptions"
+        :label="t('mixer.sendTo')"
+        data-testid="mixer-send-add"
+        @update:model-value="add"
+      />
+    </div>
+  </li>
+</template>

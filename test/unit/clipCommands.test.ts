@@ -14,7 +14,7 @@ describe('clip commands', () => {
   async function setUp() {
     const store = useProjectStore();
     const history = createProjectHistory(store);
-    const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
+    const commands = new CommandRegistry((label, fn, merge) => history.transact(label, fn, merge));
     registerClipCommands(commands, store, async () => ({ sampleRate: RATE, frames: 5000 }));
     const [a, b, tab] = [createTrack('audio', 'a'), createTrack('audio', 'b'), createTrack('tab', 'tab')];
     store.project.tracks = [a, b, tab];

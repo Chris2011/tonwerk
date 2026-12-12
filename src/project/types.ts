@@ -19,6 +19,8 @@ export interface Project {
   tracks: Track[];
   markers: Marker[];
   sections: Section[];
+  /** The master fader (dB); 0 when not set. */
+  masterDb?: number;
   meta: ProjectMeta;
 }
 
@@ -70,7 +72,7 @@ export interface Section {
 }
 
 export type TrackKind = Track['kind'];
-export type Track = AudioTrack | InstrumentTrack | TabTrack | ChordTrack;
+export type Track = AudioTrack | InstrumentTrack | TabTrack | ChordTrack | BusTrack;
 
 export interface TrackBase {
   id: string;
@@ -101,6 +103,11 @@ export interface Send {
   target: string;
   levelDb: number;
   preFader: boolean;
+}
+
+/** A bus: plays nothing itself, only what tracks send to it (a shared reverb, say). It sends to nothing itself. */
+export interface BusTrack extends TrackBase {
+  kind: 'bus';
 }
 
 export interface AudioTrack extends TrackBase {

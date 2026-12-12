@@ -1109,7 +1109,7 @@ More kinds of tracks
 - [x] Plugin `piano-roll`: draw, move, resize notes; velocity lane, quantise, transpose
 
 The mix
-- [ ] Plugin `mixer`: fader, pan, mute, solo, meters with peak hold, master; buses and sends (pre, post)
+- [x] Plugin `mixer`: fader, pan, mute, solo, meters with peak hold, master; buses and sends (pre, post)
 - [ ] Plugin `fx-basic`, first part: insert slots; EQ, compressor, gate, delay, reverb as worklets or Web Audio nodes;
   presets in plain words for simple mode ("Warm", "Rocky")
 - [ ] `fx-basic`, second part: chorus, flanger, phaser, distortion, amp sim with cabinet; recording heard through it
@@ -1210,6 +1210,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-12 – **Mixer** (P6, plugin `mixer` 1.0.0, studio's Mixer button): a strip for every track – meter with peak
+  hold, fader (−∞ … +6 dB), pan, mute, solo, sends –, buses (new track kind `bus`), the master (`masterDb` in the
+  project, so the export has it too). In the core: channels are input (mute/solo) → fader → pan → master, sends to buses
+  before or after the fader, made anew only when the routing changes; `player.meters()`. Commands `send.add/set/remove`,
+  `project.setMaster`. Undo: steps of one kind on one thing within 2 s are one (`merge` on a command) – a fader drag is
+  one step. Only tracks send, only to buses: no feedback. Removing a bus removes the sends to it.
 - 2026-12-12 – **Piano roll** (P6, plugin `piano-roll` 1.0.0): the notes of a clip on keys and time – drawn by a
   press, moved and lengthened by dragging (on the grid), velocity in a lane below, quantise and transpose (chosen
   notes, else all), keys for everything (arrows, `Shift` for octaves, `Del`, `Ctrl`+`A`, **Add note** instead of

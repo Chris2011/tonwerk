@@ -1,0 +1,41 @@
+{
+  "mixer": {
+    "name": "Mixer",
+    "description": "Fader, Panorama, Mute, Solo, Pegel, Busse und Sends für deinen Song.",
+    "open": "Mixer öffnen",
+    "back": "Zurück zum Song",
+    "title": "Mix von „{title}“",
+    "subtitle": "Wie laut jede Spur ist und wo sie steht.",
+    "empty": "Noch keine Spuren – nimm zuerst etwas auf.",
+    "hint": "Tipp: Ein Send vor dem Fader (Pre) bleibt, wenn die Spur leiser wird.",
+    "volume": "Lautstärke von {name}",
+    "pan": "Panorama von {name}",
+    "centre": "Mitte",
+    "left": "{n} % links",
+    "right": "{n} % rechts",
+    "muteName": "{name} stumm",
+    "soloName": "{name} solo",
+    "sendTo": "Senden an …",
+    "sendLevel": "Send an {bus}",
+    "sendRemove": "Nicht mehr an {bus} senden",
+    "pre": "Pre",
+    "preHint": "Vor dem Fader abgegriffen",
+    "addBus": "Bus",
+    "busName": "Bus {n}",
+    "master": "Master",
+    "terms": {
+      "fader": {
+        "title": "Fader",
+        "text": "Der Schieberegler dafür, wie laut eine Spur im Mix ist."
+      },
+      "bus": {
+        "title": "Bus",
+        "text": "Ein Kanal, der spielt, was mehrere Spuren an ihn senden – zum Beispiel ein Hall für alle."
+      },
+      "send": {
+        "title": "Send",
+        "text": "Ein Teil vom Klang einer Spur, der zusätzlich an einen Bus geht, vor oder nach ihrem Fader."
+      }
+    }
+  }
+}

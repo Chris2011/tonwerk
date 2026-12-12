@@ -60,7 +60,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
     get: () => kept.get<string | undefined>('lastProject', undefined),
     set: (id) => kept.set('lastProject', id),
   });
-  const commands = new CommandRegistry((label, fn) => history.transact(label, fn));
+  const commands = new CommandRegistry((label, fn, merge) => history.transact(label, fn, merge));
   const paletteOpen = ref(false);
   const helpOpen = ref(false);
   const tours = startTours(router, settings);
