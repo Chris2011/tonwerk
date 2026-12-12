@@ -95,7 +95,8 @@
     "sendRemove": "Send entfernen",
     "insertAdd": "Effekt hinzufügen",
     "insertSet": "Effekt ändern",
-    "insertRemove": "Effekt entfernen"
+    "insertRemove": "Effekt entfernen",
+    "automationSet": "Automation zeichnen"
   },
   "categories": {
     "app": "App",
@@ -203,6 +204,9 @@
       "full": "Eine Spur hat Platz für acht Effekte.",
       "invalid": "Wähle einen Effekt.",
       "notFound": "Diesen Effekt gibt es nicht mehr."
+    },
+    "automation": {
+      "invalid": "Bisher lassen sich nur Lautstärke und Panorama zeichnen."
     }
   },
   "plugins": {

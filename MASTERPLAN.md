@@ -1113,7 +1113,8 @@ The mix
 - [x] Plugin `fx-basic`, first part: insert slots; EQ, compressor, gate, delay, reverb as worklets or Web Audio nodes;
   presets in plain words for simple mode ("Warm", "Rocky")
 - [x] `fx-basic`, second part: chorus, flanger, phaser, distortion, amp sim with cabinet; recording heard through it
-- [ ] Automation: volume, pan and every effect parameter as envelopes, drawn or recorded
+- [x] Automation, first part: volume and pan as envelopes, drawn
+- [ ] Automation, second part: every effect parameter, and moves of a fader recorded while it plays
 - [ ] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target;
   ranges; FLAC
 
@@ -1210,6 +1211,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-12 – **CI red, one test**: the glossary held 102 terms, not 103 – `pitch-trainer` registered “Cent” under the
+  tuner's id (`cent`, so one replaced the other) and “Interval” a second time (`learn-interval`). Both taken out of
+  `pitch-trainer`: 101 terms. Lesson for the wiki: look for a term before adding one.
+- 2026-12-12 – **Automation, first part** (P6): a track's `automation` – lanes of volume (dB) or pan, points straight
+  from one to the next (`project/automation.ts`); a lane with points wins over the fader's value. The player ramps the
+  fader and pan nodes stretch by stretch: set where the song jumps (start, seek, loop), ramped to the line's value at
+  each stretch's end so that nothing steps at window seams; volume followed every 50 ms, a straight line in dB being a
+  curve in gain. The export does the same from 0. Drawn in the studio over the track's row (〰): press adds, drag
+  moves, keys change and delete. Command `automation.set` (one undo step a drag).
 - 2026-12-12 – **Hit the note, acceptance** written as browser tests (CI): `pitchTrainer.spec.ts` – a round of ten, eight
   sung 12 cents off (hits) and two 80 cents off (missed, "80 cents off"), then 8 of 10; and "any octave" sung an octave
   lower. The microphone is a voice the test controls (`test/fixtures/singer.ts`: `getUserMedia` gives an oscillator

@@ -12,4 +12,6 @@ Record a song track by track.
 - **Audio files** (WAV, MP3, FLAC, OGG …) become tracks: press **Add an audio file**, or drop them on the song.
 - **Instrument tracks:** add one, tap 🎹 and play – on the screen keys or a MIDI keyboard. The red button now records
   notes into it; **Notes on the grid** straightens them out.
+- **Automation:** 〰 on a track shows a line over it – press to add points, drag them; the volume (or pan) follows
+  the line while it plays, and in what you export.
 - **Your songs** are saved by themselves and stay on your device.

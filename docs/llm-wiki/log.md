@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-12: Plugins and commands: search the glossary before adding a term – a doubled one broke the CI.
 - 2026-12-12: Plugins and commands: effects – context, worklets via `prepare`, ring-out via `tail`.
 - 2026-12-12: Plugins and commands: `merge` keys make a fader drag one undo step.
 - 2026-12-11: Plugins and commands: instruments build in the context they are given.

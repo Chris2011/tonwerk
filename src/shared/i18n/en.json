@@ -95,7 +95,8 @@
     "sendRemove": "Remove a send",
     "insertAdd": "Add an effect",
     "insertSet": "Change an effect",
-    "insertRemove": "Remove an effect"
+    "insertRemove": "Remove an effect",
+    "automationSet": "Draw automation"
   },
   "categories": {
     "app": "App",
@@ -203,6 +204,9 @@
       "full": "A track has room for eight effects.",
       "invalid": "Choose an effect.",
       "notFound": "This effect is not there any more."
+    },
+    "automation": {
+      "invalid": "Only volume and pan can be drawn yet."
     }
   },
   "plugins": {

@@ -39,6 +39,8 @@ export { GM_DRUMS, PPQ } from '@/project/types';
 export { gmFamily } from '@/project/gm';
 export { timelineOf, type Timeline } from '@/project/timeline';
 export { GRIDS, nextTick, snapTick, type Grid } from '@/project/grid';
+export { AUTOMATION_RANGE, valueAt } from '@/project/automation';
+export type { AutomationTarget } from '@/project/types';
 export type { ProvideOptions, ServiceId, ServiceMap } from '@/plugin-host/serviceRegistry';
 
 /** A Tonwerk plugin: a manifest plus `activate(ctx)` and an optional `deactivate()`. */

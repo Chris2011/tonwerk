@@ -55,16 +55,6 @@
       "hold": "Hold it!",
       "higher": "Higher",
       "lower": "Lower"
-    },
-    "terms": {
-      "cent": {
-        "title": "Cent",
-        "text": "A hundredth of a semitone: 50 cents is half a semitone off – clearly heard; 5 cents hardly anyone hears."
-      },
-      "interval": {
-        "title": "Interval",
-        "text": "The distance between two notes: a second, a third, a fifth, an octave …"
-      }
     }
   }
 }

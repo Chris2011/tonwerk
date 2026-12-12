@@ -79,6 +79,8 @@ export function createStudio(ctx: PluginContext) {
   /** Keys that sound now, by pitch, and how to let go of them. */
   const down = shallowReactive(new Map<number, () => void>());
   const midiDevices = shallowRef<string[]>();
+  /** The lane of automation shown over its track's row, if any. */
+  const automation = shallowRef<{ trackId: string; target: 'volume' | 'pan' }>();
   /** The microphone is heard through the armed audio track's effects. */
   const monitoring = shallowRef(false);
   let unmonitor: (() => void) | undefined;
@@ -450,6 +452,7 @@ export function createStudio(ctx: PluginContext) {
     play,
     record,
     addFiles,
+    automation,
     armed,
     /** What the armed track is: `instrument`, `audio` or nothing. */
     armedKind,

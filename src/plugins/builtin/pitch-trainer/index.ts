@@ -35,7 +35,5 @@ export const pitchTrainerPlugin: Plugin = {
       description: 'pitch-trainer.tile',
       to: '/pitch-trainer',
     });
-    ctx.glossary.registerTerm({ id: 'cent', title: 'pitch-trainer.terms.cent.title', text: 'pitch-trainer.terms.cent.text' });
-    ctx.glossary.registerTerm({ id: 'interval', title: 'pitch-trainer.terms.interval.title', text: 'pitch-trainer.terms.interval.text' });
   },
 };

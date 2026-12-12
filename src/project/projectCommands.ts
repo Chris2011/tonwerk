@@ -6,7 +6,8 @@ import { toast } from '@/toast/toasts';
 import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
 import { createTrack, newId } from './schema';
-import type { Project, TrackKind } from './types';
+import { AUTOMATION_RANGE } from './automation';
+import type { AutomationTarget, Project, TrackKind } from './types';
 
 const idParams = {
   type: 'object',
@@ -247,6 +248,50 @@ export function registerProjectCommands(
           throw new AppError('project.invalidVolume', 'The master goes from −96 to 12 dB');
         }
         store.project.masterDb = p.volumeDb;
+      },
+    }),
+    commands.register({
+      id: 'automation.set',
+      title: 'commands.automationSet',
+      palette: false,
+      undoable: true,
+      merge: (p: { trackId: string; target: string }) => `automation.set:${p?.trackId}:${p?.target}`,
+      description:
+        "Sets the line of a track's volume (dB) or pan (−1 … 1) over the song: points of tick and value; no points takes the lane away.",
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          target: { type: 'string', enum: ['volume', 'pan'] },
+          points: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: { tick: { type: 'number', minimum: 0 }, value: { type: 'number' } },
+              required: ['tick', 'value'],
+            },
+          },
+        },
+        required: ['trackId', 'target', 'points'],
+      },
+      run: (p: { trackId: string; target: AutomationTarget; points: { tick: number; value: number }[] }) => {
+        const t = track(p?.trackId);
+        const range = AUTOMATION_RANGE[p.target];
+        if (!range) {
+          throw new AppError('automation.invalid', 'Volume or pan can be automated');
+        }
+        const points = (Array.isArray(p.points) ? p.points : [])
+          .map(({ tick, value }) => ({ tick: Number(tick), value: Math.max(range[0], Math.min(range[1], Number(value))) }))
+          .filter((point) => point.tick >= 0 && Number.isFinite(point.value))
+          .sort((a, b) => a.tick - b.tick);
+        const lanes = (t.automation ??= []);
+        const at = lanes.findIndex((lane) => lane.target === p.target);
+        if (at >= 0) {
+          lanes.splice(at, 1);
+        }
+        if (points.length) {
+          lanes.push({ target: p.target, points });
+        }
       },
     }),
     commands.register({

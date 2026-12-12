@@ -72,6 +72,7 @@ ctx.commands.register({
 - An effect (`ctx.services.get('effects').register`) builds in the context `create` is given, from `input` to `output`; one that needs a worklet loads it in `prepare` (an export awaits it) and lets the sound pass until then; one that rings on says how long in `tail`.
 - An instrument (`ctx.services.get('instruments').register`) builds every node in the context `create` is given and sounds only into `out`: the same instance type plays live and in the export.
 - A command a slider or a drag calls many times gives a `merge` key (`track.set:<id>:volumeDb`): steps with the same key within 2 s are one undo step.
+- Before a plugin registers a glossary term, search the glossary for it: terms are shared, and an id used twice replaces the other plugin's.
 - Audio files go through the audio store (`src/audio/store/audioStore.ts`), never to OPFS directly: it writes while recording and deletes after a week what no project mentions by its `sourceId` – so a source must be in the project, else it goes.
 - Plugin packages from outside ([ADR-006](../adr/006-plugin-packages.md)) are one ES module that keeps its imports of `vue`, `vue-i18n`, `vue-router`, `@/plugin-api` and `@/shared/ui` – the app points them at its own modules when it loads the package. Everything a package may use from the app is what those export: a change there is a change of `API_VERSION`.
 

@@ -5,7 +5,9 @@ import { AppError } from '@/shared/errors';
 import type { EffectRegistry } from '@/effects/effects';
 import type { InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
+import { activeLanes, automationEvents } from '@/project/automation';
 import { notesIn } from './notes';
+import { CURVE_S } from './projectPlayer';
 import { frameAt, shapeGain, type PlayedClip } from './pieces';
 
 /** Time after the last note for it to ring out (seconds). */
@@ -68,6 +70,16 @@ export async function renderProject(
   );
   const channels = new Channels(ctx, ctx.destination, effects);
   channels.update(tracks, project.masterDb);
+  const ticks = { secondsAt: (tick: number) => timeline.ms(tick) / 1000, tickAt: (s: number) => timeline.tick(s * 1000) };
+  for (const track of tracks) {
+    for (const lane of activeLanes(track.automation)) {
+      const moved = channels.automatable(track.id, lane.target)!;
+      const events = automationEvents(lane.points, ticks, 0, (frames + tail) / sampleRate, lane.target === 'volume' ? CURVE_S : undefined);
+      events.forEach(({ at, value }, k) =>
+        k === 0 ? moved.param.setValueAtTime(moved.scale(value), at) : moved.param.linearRampToValueAtTime(moved.scale(value), at),
+      );
+    }
+  }
   for (const { trackId: id, clip, played, source } of parts) {
     const audio = await store.read(source.id, played.offset, played.length);
     const length = audio[0]?.length ?? 0;

@@ -86,6 +86,30 @@ describe('project commands', () => {
     await run('insert.remove', { trackId: voice, id: slot });
     expect(store.project.tracks[0]!.inserts).toEqual([]);
 
+    for (const tick of [0, 960]) {
+      await run('automation.set', {
+        trackId: voice,
+        target: 'volume',
+        points: [
+          { tick: 3840, value: -6 },
+          { tick, value: 99 },
+        ],
+      });
+    }
+    expect(store.project.tracks[0]!.automation).toEqual([
+      {
+        target: 'volume',
+        points: [
+          { tick: 960, value: 6 },
+          { tick: 3840, value: -6 },
+        ],
+      },
+    ]);
+    history.undo(); // both steps were one
+    expect(store.project.tracks[0]!.automation ?? []).toEqual([]);
+    await run('automation.set', { trackId: voice, target: 'pan', points: [] });
+    expect(store.project.tracks[0]!.automation).toEqual([]);
+
     const send = await run<string>('send.add', { trackId: voice, target: bus });
     await expect(run('send.add', { trackId: voice, target: bus })).rejects.toMatchObject({ code: 'send.twice' });
     await expect(run('send.add', { trackId: bus, target: voice })).rejects.toMatchObject({ code: 'send.invalid' });

@@ -7,6 +7,7 @@ import type { AudioClip, InstrumentTrack, Project } from '@/project/types';
 import type { EffectRegistry } from '@/effects/effects';
 import type { Instrument, InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
+import { activeLanes, automationEvents, valueAt } from '@/project/automation';
 import { notesIn } from './notes';
 import { piecesOf, shapeGain, type Piece, type PlayedClip } from './pieces';
 
@@ -17,6 +18,8 @@ const WAKE_MS = 500;
 const EDIT_S = 0.06;
 /** What sounds is faded out this fast when it has to stop (seconds). */
 const DROP_S = 0.003;
+/** A volume line is followed this finely (seconds): straight in dB is curved in gain. */
+export const CURVE_S = 0.05;
 
 export interface PlayerDeps {
   /** Who makes the effects of the inserts; without it they are left out. */
@@ -124,7 +127,7 @@ export class ProjectPlayer {
     this.channels?.update(project.tracks, project.masterDb);
 
     const clips = JSON.stringify(
-      project.tracks.map((t) => [t.id, t.kind === 'audio' && t.clips, t.kind === 'instrument' && [t.clips, t.instrument]]),
+      project.tracks.map((t) => [t.id, t.kind === 'audio' && t.clips, t.kind === 'instrument' && [t.clips, t.instrument], t.automation]),
     );
     const tempo = JSON.stringify([project.tempoMap, project.meterMap]);
     const edited = clips !== this.clips;
@@ -134,6 +137,9 @@ export class ProjectPlayer {
       song.setTimeline(timelineOf(project)); // restarts by itself
     } else if (edited && song.playing) {
       this.restart(EDIT_S);
+    } else if (edited && this.channels) {
+      // stopped: what the lanes say at the position, so that a fader shows what will play
+      this.holdAutomation(this.deps.engine.context.currentTime);
     }
   }
 
@@ -166,6 +172,38 @@ export class ProjectPlayer {
     this.pass.sources.forEach((source) => source.stop(at + DROP_S));
     this.instruments.forEach(({ instrument }) => instrument.silence(at));
     this.pass = { gains: new Map(), sources: new Set() };
+    this.holdAutomation(at);
+  }
+
+  /** Every lane of automation dropped from `at` on, and held at its value where the song is. */
+  private holdAutomation(at: number): void {
+    const tick = this.deps.song.positionTick;
+    for (const track of this.project?.tracks ?? []) {
+      for (const lane of activeLanes(track.automation)) {
+        const moved = this.channels?.automatable(track.id, lane.target);
+        moved?.param.cancelScheduledValues(at);
+        moved?.param.setValueAtTime(moved.scale(valueAt(lane.points, tick)), at);
+      }
+    }
+  }
+
+  /** The lanes of a track along these stretches: ramps on the audio clock, set anew where the song jumps. */
+  private automate(trackId: string, lanes: ReturnType<typeof activeLanes>, stretches: Stretch[], begins: boolean): void {
+    const { song } = this.deps;
+    for (const lane of lanes) {
+      const moved = this.channels?.automatable(trackId, lane.target);
+      stretches.forEach(({ time, from, to }, i) => {
+        const events = automationEvents(lane.points, song, from, to, lane.target === 'volume' ? CURVE_S : undefined);
+        events.forEach(({ at, value }, k) => {
+          const when = time + at - from;
+          if (k === 0 && (begins || i > 0)) {
+            moved?.param.setValueAtTime(moved.scale(value), when);
+          } else if (k > 0) {
+            moved?.param.linearRampToValueAtTime(moved.scale(value), when);
+          }
+        });
+      });
+    }
   }
 
   private schedule(): void {
@@ -181,6 +219,7 @@ export class ProjectPlayer {
       const { begins, pass } = this;
       this.begins = false;
       for (const track of this.project!.tracks) {
+        this.automate(track.id, activeLanes(track.automation), stretches, begins);
         if (track.kind === 'audio') {
           track.clips.forEach((clip) => void this.playClip(track.id, clip, stretches, begins, pass));
         } else if (track.kind === 'instrument') {

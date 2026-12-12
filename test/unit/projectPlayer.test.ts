@@ -341,6 +341,30 @@ describe('inserts', () => {
   });
 });
 
+describe('automation in the player', () => {
+  it('ramps the fader along the line, and leaves its own value alone', async () => {
+    const { player, project, track, faders, wake } = setUp();
+    track.automation = [
+      {
+        target: 'volume',
+        points: [
+          { tick: 0, value: 0 },
+          { tick: PPQ * 4, value: -60 },
+        ],
+      },
+    ];
+    player.setProject(project);
+    await player.play();
+    wake();
+    const fader = faders[3]!.gain;
+    // set at the start, then down to nothing at second 2 – followed every 50 ms
+    expect(fader.setValueAtTime).toHaveBeenCalledWith(1, 10.05);
+    expect(fader.linearRampToValueAtTime).toHaveBeenCalledWith(0, expect.closeTo(12.05));
+    expect(fader.linearRampToValueAtTime.mock.calls.length).toBeGreaterThan(40);
+    expect(fader.setTargetAtTime).not.toHaveBeenCalled();
+  });
+});
+
 describe('levels with buses', () => {
   const t = (id: string, over = {}) => ({ id, mute: false, solo: false, volumeDb: 0, pan: 0, sends: [], ...over });
   it('a solo keeps the buses: they carry what is soloed', () => {

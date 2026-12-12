@@ -102,6 +102,19 @@
       "into": "Die nächste Aufnahme kommt in {name}",
       "hear": "Mich durch die Effekte hören",
       "headphones": "Nur mit Kopfhörern: Aus Lautsprechern hört sich das Mikrofon selbst und pfeift."
+    },
+    "automation": {
+      "show": "Automation von {name}",
+      "target": "Was sich ändert",
+      "volume": "Lautstärke",
+      "pan": "Panorama",
+      "clear": "Linie entfernen",
+      "hint": "Tippen setzt einen Punkt, Ziehen verschiebt ihn; Entf löscht ihn.",
+      "point": "{name}: {value}",
+      "centre": "Mitte",
+      "left": "links",
+      "right": "rechts",
+      "add": "Punkt an der roten Linie"
     }
   },
   "errors": {

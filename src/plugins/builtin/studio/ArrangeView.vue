@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { valueAt } from '@/plugin-api';
+import { TwButton, TwSegmentedControl } from '@/shared/ui';
 import { barLines, HEAD, LANE, RULER, ZOOMS } from './arrange';
 import ArrangeClip from './ArrangeClip.vue';
 import ArrangeHead from './ArrangeHead.vue';
 import ArrangeNotes from './ArrangeNotes.vue';
+import AutomationLane from './AutomationLane.vue';
 import ArrangeTools from './ArrangeTools.vue';
 import type { Studio } from './studio';
 
@@ -18,6 +21,7 @@ const REST_S = 10;
 const LINE_GAP = 48;
 
 const tracks = computed(() => studio.project.value.tracks);
+const targets = computed(() => (['volume', 'pan'] as const).map((value) => ({ value, label: t(`studio.automation.${value}`) })));
 const locked = computed(() => studio.state.value !== 'idle' && studio.state.value !== 'playing');
 const zoom = computed(() => ZOOMS[studio.zoom.value] ?? 40);
 const seconds = computed(() => studio.length.value + REST_S);
@@ -76,6 +80,33 @@ async function copy(): Promise<void> {
 }
 const remove = () => void run('clip.remove', { id: chosenId.value });
 
+// the lane of automation shown: one at a time, over its track
+const envelope = computed(() => {
+  const shown = studio.automation.value;
+  const lane = tracks.value.findIndex((tr) => tr.id === shown?.trackId);
+  const track = tracks.value[lane];
+  return shown && track
+    ? { ...shown, lane, name: track.name, points: track.automation?.find((l) => l.target === shown.target)?.points ?? [] }
+    : undefined;
+});
+function toggleLines(trackId: string): void {
+  studio.automation.value = studio.automation.value?.trackId === trackId ? undefined : { trackId, target: 'volume' };
+}
+const setEnvelope = (points: { tick: number; value: number }[]) =>
+  envelope.value && void run('automation.set', { trackId: envelope.value.trackId, target: envelope.value.target, points });
+
+/** Without a mouse: a point where the red line is, on the line – or at the fader's value when there is none yet. */
+function addAtPlayhead(): void {
+  const shown = envelope.value;
+  const track = tracks.value.find((tr) => tr.id === shown?.trackId);
+  if (!shown || !track) {
+    return;
+  }
+  const tick = studio.timeline.value.tick(studio.position.value * 1000);
+  const value = shown.points.length ? valueAt(shown.points, tick) : shown.target === 'volume' ? track.volumeDb : track.pan;
+  setEnvelope([...shown.points, { tick, value }].sort((a, b) => a.tick - b.tick));
+}
+
 function seek(event: PointerEvent): void {
   if (!locked.value) {
     studio.seek(Math.max(0, event.clientX - (event.currentTarget as HTMLElement).getBoundingClientRect().left) / zoom.value);
@@ -97,6 +128,28 @@ watch(
 
 <template>
   <div v-if="tracks.length" class="space-y-3">
+    <div v-if="envelope" class="flex flex-wrap items-center gap-2 text-sm" data-testid="studio-automation-tools">
+      <span class="font-semibold">〰 {{ envelope.name }}</span>
+      <TwSegmentedControl
+        :model-value="envelope.target"
+        :options="targets"
+        :label="t('studio.automation.target')"
+        test-id-prefix="studio-automation"
+        @update:model-value="studio.automation.value = { trackId: envelope.trackId, target: $event }"
+      />
+      <TwButton size="sm" variant="outline" data-testid="studio-automation-add" @click="addAtPlayhead">{{
+        t('studio.automation.add')
+      }}</TwButton>
+      <TwButton
+        size="sm"
+        variant="ghost"
+        :disabled="!envelope.points.length"
+        data-testid="studio-automation-clear"
+        @click="setEnvelope([])"
+        >{{ t('studio.automation.clear') }}</TwButton
+      >
+      <span class="opacity-70">{{ t('studio.automation.hint') }}</span>
+    </div>
     <ArrangeTools
       v-model:zoom="studio.zoom.value"
       v-model:grid="studio.grid.value"
@@ -171,6 +224,19 @@ watch(
             @copy="copy"
             @remove="remove"
           />
+          <AutomationLane
+            v-if="envelope && !locked"
+            :key="`${envelope.trackId}:${envelope.target}`"
+            :points="envelope.points"
+            :target="envelope.target"
+            :lane="envelope.lane"
+            :zoom="zoom"
+            :width="seconds"
+            :timeline="studio.timeline.value"
+            :grid="studio.grid.value"
+            :name="envelope.name"
+            @change="setEnvelope"
+          />
           <span
             class="absolute inset-y-0 z-10 border-s-2 border-error"
             :style="{ left: `${studio.position.value * zoom}px` }"
@@ -195,6 +261,8 @@ watch(
               @remove="run('track.remove', { id: track.id })"
               :arm="track.kind === 'instrument' ? 'keys' : track.kind === 'audio' ? 'mic' : undefined"
               :armed="studio.armed.value === track.id"
+              :lines="studio.automation.value?.trackId === track.id"
+              @lines="toggleLines(track.id)"
               @arm="studio.armed.value = studio.armed.value === track.id ? undefined : track.id"
             />
           </li>

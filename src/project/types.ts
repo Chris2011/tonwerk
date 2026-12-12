@@ -87,6 +87,18 @@ export interface TrackBase {
   pan: number;
   inserts: EffectSlot[];
   sends: Send[];
+  /** How volume or pan change over the song; a lane with points wins over the fader's own value. */
+  automation?: AutomationLane[];
+}
+
+/** What a lane of automation moves. */
+export type AutomationTarget = 'volume' | 'pan';
+
+/** A line through points: the value at a tick, straight from one point to the next, held before the first and after the last. */
+export interface AutomationLane {
+  target: AutomationTarget;
+  /** In order of `tick`; values in dB (volume) or −1 … 1 (pan). */
+  points: { tick: number; value: number }[];
 }
 
 export interface EffectSlot {

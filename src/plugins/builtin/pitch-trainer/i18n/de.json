@@ -55,16 +55,6 @@
       "hold": "Halten!",
       "higher": "Höher",
       "lower": "Tiefer"
-    },
-    "terms": {
-      "cent": {
-        "title": "Cent",
-        "text": "Ein Hundertstel Halbton: 50 Cent sind ein halber Halbton daneben – deutlich hörbar; 5 Cent hört kaum jemand."
-      },
-      "interval": {
-        "title": "Intervall",
-        "text": "Der Abstand zwischen zwei Tönen: Sekunde, Terz, Quinte, Oktave …"
-      }
     }
   }
 }

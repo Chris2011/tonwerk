@@ -3,15 +3,17 @@ import { useI18n } from 'vue-i18n';
 import { TwButton } from '@/shared/ui';
 
 /** The head of a track, left of its clips: its name, mute, delete. */
-const { name, mute, locked, arm, armed } = defineProps<{
+const { name, mute, locked, arm, armed, lines } = defineProps<{
   name: string;
   mute: boolean;
   locked: boolean;
   /** How the track is played: on the keys (instrument) or the microphone (audio); nothing for the others. */
   arm?: 'keys' | 'mic';
   armed?: boolean;
+  /** Its line of automation is shown. */
+  lines?: boolean;
 }>();
-const emit = defineEmits<{ mute: []; remove: []; arm: [] }>();
+const emit = defineEmits<{ mute: []; remove: []; arm: []; lines: [] }>();
 const { t } = useI18n();
 </script>
 
@@ -41,6 +43,17 @@ const { t } = useI18n();
         :data-testid="arm === 'keys' ? 'studio-arm' : 'studio-arm-mic'"
         @click="emit('arm')"
         >{{ arm === 'keys' ? '🎹' : '🎙' }}</TwButton
+      >
+      <TwButton
+        size="xs"
+        :variant="lines ? 'primary' : 'ghost'"
+        square
+        :aria-label="t('studio.automation.show', { name })"
+        :title="t('studio.automation.show', { name })"
+        :aria-pressed="!!lines"
+        data-testid="studio-lines"
+        @click="emit('lines')"
+        >〰</TwButton
       >
       <TwButton
         size="xs"
