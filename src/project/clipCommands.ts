@@ -4,10 +4,38 @@ import type { Disposable } from '@/shared/events';
 import type { ProjectStore } from './projectStore';
 import { newId } from './schema';
 import { timelineOf } from './timeline';
-import type { AudioClip, AudioTrack, Note } from './types';
+import type { AudioClip, AudioTrack, InstrumentTrack, Note, NoteClip } from './types';
 
 const CLIP_ID = { type: 'string', description: 'Clip id' } satisfies JsonSchema;
 const START_TICK = { type: 'number', minimum: 0, description: '960 ticks a quarter note' } satisfies JsonSchema;
+const NOTES = {
+  type: 'array',
+  items: {
+    type: 'object',
+    properties: {
+      tick: { type: 'number', minimum: 0 },
+      durationTicks: { type: 'number', minimum: 1 },
+      pitch: { type: 'integer', minimum: 0, maximum: 127 },
+      velocity: { type: 'integer', minimum: 1, maximum: 127, description: 'Default 100' },
+    },
+    required: ['tick', 'durationTicks', 'pitch'],
+  },
+} satisfies JsonSchema;
+
+/** Notes as given by a caller, checked: each needs a time, a length, a pitch 0–127 and a velocity 1–127. */
+function notesFrom(given: unknown): Note[] {
+  const notes = (Array.isArray(given) ? given : []).map(({ tick, durationTicks, pitch, velocity = 100 }: Partial<Note>) => ({
+    tick: Number(tick),
+    durationTicks: Number(durationTicks),
+    pitch: Math.round(Number(pitch)),
+    velocity: Math.round(Number(velocity)),
+  }));
+  const fine = (n: Note) => n.tick >= 0 && n.durationTicks > 0 && n.pitch >= 0 && n.pitch <= 127 && n.velocity >= 1 && n.velocity <= 127;
+  if (!notes.every(fine)) {
+    throw new AppError('clip.invalid', 'Notes need a time, a length and a pitch');
+  }
+  return notes;
+}
 
 /** Editing audio clips. `sourceOf`: an audio source's rate and length, as clips count in its samples. */
 export function registerClipCommands(
@@ -25,19 +53,31 @@ export function registerClipCommands(
     }
     return track;
   }
-  function find(id: string): { track: AudioTrack; clip: AudioClip } {
+  type Found = { track: AudioTrack; clip: AudioClip; audio: true } | { track: InstrumentTrack; clip: NoteClip; audio: false };
+  /** A clip of either kind, with its track. */
+  function findAny(id: string): Found {
     for (const track of store.project.tracks) {
-      const clip = track.kind === 'audio' && track.clips.find((c) => c.id === id);
-      if (clip) {
-        return { track: track as AudioTrack, clip };
+      if (track.kind === 'audio' || track.kind === 'instrument') {
+        const clip = (track.clips as (AudioClip | NoteClip)[]).find((c) => c.id === id);
+        if (clip) {
+          return { track, clip, audio: track.kind === 'audio' } as Found;
+        }
       }
     }
     throw new AppError('clip.notFound', 'Clip not found', { id });
   }
+  /** An audio clip, with its track. */
+  function find(id: string): { track: AudioTrack; clip: AudioClip } {
+    const found = findAny(id);
+    if (!found.audio) {
+      throw new AppError('clip.notFound', 'No audio clip has this id', { id });
+    }
+    return found;
+  }
   // in place: `filter` would put Vue's proxies into the project, and those cannot be cloned for undo
-  const takeOut = (track: AudioTrack, clip: AudioClip) =>
-    track.clips.splice(
-      track.clips.findIndex((c) => c.id === clip.id),
+  const takeOut = ({ track, clip }: Pick<Found, 'track' | 'clip'>) =>
+    (track.clips as unknown[]).splice(
+      (track.clips as { id: string }[]).findIndex((c) => c.id === clip.id),
       1,
     );
   /** The tick that is `samples` after the start of a clip. */
@@ -90,19 +130,7 @@ export function registerClipCommands(
           trackId: { type: 'string' },
           startTick: START_TICK,
           lengthTicks: { type: 'number', minimum: 1, description: 'Default: to the end of the last note' },
-          notes: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                tick: { type: 'number', minimum: 0 },
-                durationTicks: { type: 'number', minimum: 1 },
-                pitch: { type: 'integer', minimum: 0, maximum: 127 },
-                velocity: { type: 'integer', minimum: 1, maximum: 127 },
-              },
-              required: ['tick', 'durationTicks', 'pitch'],
-            },
-          },
+          notes: NOTES,
         },
         required: ['trackId', 'startTick', 'notes'],
       },
@@ -132,27 +160,60 @@ export function registerClipCommands(
       },
     }),
     commands.register({
+      id: 'noteClip.setNotes',
+      title: 'commands.noteClipSetNotes',
+      palette: false,
+      undoable: true,
+      description:
+        'Replaces the notes of a note clip (ticks from the clip start, 960 a quarter note); the clip grows to its last note, or to `lengthTicks`.',
+      params: {
+        type: 'object',
+        properties: { id: CLIP_ID, notes: NOTES, lengthTicks: { type: 'number', minimum: 1 } },
+        required: ['id', 'notes'],
+      },
+      run: (p: { id: string; notes: unknown; lengthTicks?: number }) => {
+        const found = findAny(p?.id);
+        if (found.audio) {
+          throw new AppError('clip.notFound', 'No note clip has this id', { id: p.id });
+        }
+        const notes = notesFrom(p.notes);
+        const end = Math.max(0, ...notes.map((n) => n.tick + n.durationTicks));
+        const lengthTicks = Math.max(Number(p.lengthTicks ?? found.clip.lengthTicks), end);
+        if (!(lengthTicks > 0)) {
+          throw new AppError('clip.invalid', 'A clip needs a length');
+        }
+        found.clip.notes = notes;
+        found.clip.lengthTicks = lengthTicks;
+      },
+    }),
+    commands.register({
       id: 'clip.move',
       title: 'commands.clipMove',
       palette: false,
       undoable: true,
-      description: 'Moves an audio clip to another time, and to another audio track if `trackId` is given.',
+      description: 'Moves a clip to another time, and to another track of its kind if `trackId` is given.',
       params: {
         type: 'object',
         properties: { id: CLIP_ID, startTick: START_TICK, trackId: { type: 'string' } },
         required: ['id', 'startTick'],
       },
       run: (p: { id: string; startTick: number; trackId?: string }) => {
-        const { track, clip } = find(p?.id);
+        const found = findAny(p?.id);
         if (!(p.startTick >= 0)) {
           throw new AppError('clip.invalid', 'A clip cannot begin before the song');
         }
-        if (p.trackId !== undefined && p.trackId !== track.id) {
-          const target = audioTrack(p.trackId);
-          takeOut(track, clip);
-          target.clips.push(clip);
+        if (p.trackId !== undefined && p.trackId !== found.track.id) {
+          const target = store.project.tracks.find((t) => t.id === p.trackId);
+          if (!target) {
+            throw new AppError('track.notFound', 'Track not found', { id: p.trackId });
+          }
+          if (target.kind !== found.track.kind) {
+            throw new AppError('track.invalidKind', 'A clip goes only to a track of its kind', { kind: target.kind });
+          }
+          takeOut(found);
+          (target.clips as unknown[]).push(found.clip);
         }
-        clip.startTick = p.startTick;
+        found.clip.startTick = p.startTick;
       },
     }),
     commands.register({
@@ -232,17 +293,22 @@ export function registerClipCommands(
       title: 'commands.clipCopy',
       palette: false,
       undoable: true,
-      description: 'Copies an audio clip on its track: to `startTick`, or right behind it. Returns the id of the copy.',
+      description: 'Copies a clip on its track: to `startTick`, or right behind it. Returns the id of the copy.',
       params: { type: 'object', properties: { id: CLIP_ID, startTick: START_TICK }, required: ['id'] },
       run: async (p: { id: string; startTick?: number }) => {
-        const { track, clip } = find(p?.id);
-        const startTick = p.startTick ?? (await tickIn(clip, clip.lengthSamples));
+        const found = findAny(p?.id);
+        const behind = found.audio ? await tickIn(found.clip, found.clip.lengthSamples) : found.clip.startTick + found.clip.lengthTicks;
+        const startTick = p.startTick ?? behind;
         if (!(startTick >= 0)) {
           throw new AppError('clip.invalid', 'A clip cannot begin before the song');
         }
-        const copy = { ...clip, id: newId(), startTick };
-        track.clips.push(copy);
-        return copy.id;
+        const id = newId();
+        if (found.audio) {
+          found.track.clips.push({ ...found.clip, id, startTick });
+        } else {
+          found.track.clips.push({ ...found.clip, id, startTick, notes: found.clip.notes.map((n) => ({ ...n })) });
+        }
+        return id;
       },
     }),
     commands.register({
@@ -250,11 +316,10 @@ export function registerClipCommands(
       title: 'commands.clipRemove',
       palette: false,
       undoable: true,
-      description: 'Removes an audio clip from its track. The recording itself is kept, so undo brings it back.',
+      description: 'Removes a clip from its track. A recording itself is kept, so undo brings it back.',
       params: { type: 'object', properties: { id: CLIP_ID }, required: ['id'] },
       run: (p: { id: string }) => {
-        const { track, clip } = find(p?.id);
-        takeOut(track, clip);
+        takeOut(findAny(p?.id));
       },
     }),
   ];

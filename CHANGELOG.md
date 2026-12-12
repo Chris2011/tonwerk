@@ -60,6 +60,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Studio](src/plugins/builtin/studio/CHANGELOG.md) (`studio`) | – | – | – | – | – | **1.0.0** |
 | [Export audio](src/plugins/builtin/export-audio/CHANGELOG.md) (`export-audio`) | – | – | – | – | – | **1.0.0** |
 | [Instruments](src/plugins/builtin/instruments-basic/CHANGELOG.md) (`instruments-basic`) | – | – | – | – | – | **1.0.0** |
+| [Piano roll](src/plugins/builtin/piano-roll/CHANGELOG.md) (`piano-roll`) | – | – | – | – | – | **1.0.0** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
@@ -86,6 +87,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **First chords on the guitar**: a path of ten units from holding the guitar to Amazing Grace – Em, Am, C, G and D,
   changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_
+- **Piano roll**: draw, move and lengthen notes, set how hard each is played, quantise and transpose _(Piano roll
+  1.0.0)_
 - **Instruments**: a synthesizer and a drum kit for instrument tracks _(Instruments 1.0.0)_
 - **Export**: your song as a WAV file – the mix, and each track if you like; 16, 24 or 32 bits _(Export audio 1.0.0)_
 - **Studio**: record your own songs, track by track – press the red button after the count-in, then add more tracks to

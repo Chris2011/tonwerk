@@ -87,7 +87,8 @@
     "clipCopy": "Clip kopieren",
     "clipRemove": "Clip löschen",
     "clipSet": "Clip ändern",
-    "noteClipAdd": "Noten hinzufügen"
+    "noteClipAdd": "Noten hinzufügen",
+    "noteClipSetNotes": "Noten ändern"
   },
   "categories": {
     "app": "App",

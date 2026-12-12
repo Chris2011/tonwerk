@@ -2,7 +2,8 @@
 import { computed, shallowRef, watch } from 'vue';
 import type { Timeline } from '@/plugin-api';
 import { TwButton } from '@/shared/ui';
-import { LANE, nextTick, reshape, snapTick, wavePath, type Edge, type Grid, type Shape } from './arrange';
+import { nextTick, snapTick, type Grid } from '@/plugin-api';
+import { LANE, reshape, wavePath, type Edge, type Shape } from './arrange';
 
 /**
  * A clip on its track: its waveform and fades. Dragged by mouse or finger, moved by the arrow keys; once chosen, its

@@ -1,5 +1,4 @@
-import { snapTick, type Grid } from './arrange';
-import type { Timeline } from '@/plugin-api';
+import { snapTick, type Grid, type Timeline } from '@/plugin-api';
 
 /** A key held down while recording: when (audio clock), how hard. */
 export interface PlayedNote {

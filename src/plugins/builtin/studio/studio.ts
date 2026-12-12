@@ -1,7 +1,6 @@
 import { useIntervalFn } from '@vueuse/core';
 import { computed, effectScope, shallowReactive, shallowRef, watch } from 'vue';
-import { AppError, persisted, timelineOf, type Disposable, type PluginContext, type ServiceMap } from '@/plugin-api';
-import type { Grid } from './arrange';
+import { AppError, persisted, timelineOf, type Disposable, type Grid, type PluginContext, type ServiceMap } from '@/plugin-api';
 import { importAudio, trackName } from './importAudio';
 import { notesOf, type PlayedNote } from './notes';
 import { takeOf } from './take';

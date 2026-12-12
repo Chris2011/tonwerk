@@ -1,0 +1,41 @@
+{
+  "piano-roll": {
+    "name": "Piano-Roll",
+    "description": "Bearbeite die Noten von Instrument-Spuren.",
+    "open": "Im Piano-Roll öffnen",
+    "back": "Zurück zum Song",
+    "title": "Noten von {track}",
+    "subtitle": "Tippe auf eine freie Stelle, um eine Note zu zeichnen; zieh Noten, um sie zu verschieben.",
+    "gone": "Diesen Clip gibt es nicht mehr.",
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "zoomIn": "Breiter",
+    "zoomOut": "Schmaler",
+    "gridLabel": "Noten rasten ein",
+    "grid": {
+      "bar": "Takte",
+      "beat": "Schläge",
+      "half": "Halbe Schläge",
+      "quarter": "Viertelschläge",
+      "off": "Nicht einrasten"
+    },
+    "add": "Note hinzufügen",
+    "quantise": "Quantisieren",
+    "delete": "Löschen",
+    "toolsChosen": "Quantisieren und Transponieren wirken auf die gewählten Noten.",
+    "toolsAll": "Quantisieren und Transponieren wirken auf alle Noten – oder wähle zuerst welche.",
+    "note": "{name}, Takt {bar}, Schlag {beat}",
+    "velocity": "Wie stark jede Note gespielt wird",
+    "terms": {
+      "roll": {
+        "title": "Piano-Roll",
+        "text": "Noten als Balken: höher heißt höherer Ton, weiter rechts später, länger länger."
+      },
+      "velocity": {
+        "title": "Anschlagstärke",
+        "text": "Wie stark eine Note gespielt wird, von 1 bis 127 – stärker ist lauter und bei vielen Instrumenten heller."
+      }
+    },
+    "velocityShort": "Stärke"
+  }
+}

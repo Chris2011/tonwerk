@@ -79,7 +79,9 @@
       "split": "Split",
       "splitHint": "Cuts the clip where the red line is",
       "copy": "Copy",
-      "delete": "Delete"
+      "delete": "Delete",
+      "notes": "Notes {n} of {track}",
+      "editNotes": "Edit notes"
     },
     "keys": {
       "instrument": "Instrument",

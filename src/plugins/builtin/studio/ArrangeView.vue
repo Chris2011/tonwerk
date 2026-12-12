@@ -38,9 +38,14 @@ const clips = computed(() =>
 
 const noteClips = computed(() =>
   tracks.value.flatMap((track, lane) =>
-    track.kind === 'instrument' ? track.clips.map((clip) => ({ clip, lane, muted: track.mute })) : [],
+    track.kind === 'instrument'
+      ? track.clips.map((clip, i) => ({ clip, lane, muted: track.mute, label: t('studio.arrange.notes', { n: i + 1, track: track.name }) }))
+      : [],
   ),
 );
+const chosenNotes = computed(() => noteClips.value.some(({ clip }) => clip.id === chosenId.value));
+const canEditNotes = studio.has('piano-roll.open');
+const openNotes = (id: string) => void run('piano-roll.open', { clipId: id });
 
 const chosenId = shallowRef<string>();
 const chosen = computed(() => clips.value.find(({ clip }) => clip.id === chosenId.value));
@@ -95,11 +100,13 @@ watch(
     <ArrangeTools
       v-model:zoom="studio.zoom.value"
       v-model:grid="studio.grid.value"
-      :chosen="!!chosen && !locked"
+      :chosen="(!!chosen || chosenNotes) && !locked"
+      :notes="chosenNotes && canEditNotes"
       :can-split="canSplit"
       @split="split"
       @copy="copy"
       @remove="remove"
+      @notes="openNotes(chosenId!)"
     />
     <div ref="scroller" class="overflow-x-auto rounded-xl border border-base-300 bg-base-100" data-testid="studio-arrange">
       <div class="relative min-w-full" :style="{ width: `${HEAD + seconds * zoom}px` }" @pointerdown="chosenId = undefined">
@@ -126,13 +133,22 @@ watch(
             :style="{ left: `${line.at * zoom}px` }"
           ></span>
           <ArrangeNotes
-            v-for="{ clip, lane, muted } in noteClips"
+            v-for="{ clip, lane, muted, label } in noteClips"
             :key="clip.id"
             :clip="clip"
             :lane="lane"
             :zoom="zoom"
             :timeline="studio.timeline.value"
+            :grid="studio.grid.value"
+            :label="label"
+            :selected="clip.id === chosenId"
+            :locked="locked"
             :muted="muted"
+            @select="chosenId = clip.id"
+            @open="canEditNotes && openNotes(clip.id)"
+            @move="run('clip.move', { id: clip.id, startTick: $event })"
+            @copy="copy"
+            @remove="remove"
           />
           <ArrangeClip
             v-for="{ clip, lane, muted, label, source } in clips"

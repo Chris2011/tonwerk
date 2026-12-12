@@ -143,4 +143,17 @@ test('studio: an instrument track, played on the screen keys and recorded', asyn
   await expect(page.getByTestId('studio-instrument-choice')).toHaveValue('instruments-basic.drums');
   await page.getByTestId('studio-undo').click();
   await expect(page.getByTestId('studio-instrument-choice')).toHaveValue('instruments-basic.synth');
+
+  // the piano roll: draw a note, quantise, transpose, back
+  await page.getByTestId('studio-notes').click();
+  await page.getByTestId('studio-clip-notes').click();
+  await expect(page.getByTestId('piano-roll-note')).toHaveCount(3);
+  await page.getByTestId('piano-roll-add').click();
+  await expect(page.getByTestId('piano-roll-note')).toHaveCount(4);
+  await page.getByTestId('piano-roll-up').click();
+  await expect(page.getByTestId('piano-roll-note').last()).toHaveAccessibleName(/^C♯4/);
+  await page.getByTestId('piano-roll-note').last().press('Delete');
+  await expect(page.getByTestId('piano-roll-note')).toHaveCount(3);
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await expect(page.getByTestId('studio-notes').locator('rect')).toHaveCount(3);
 });

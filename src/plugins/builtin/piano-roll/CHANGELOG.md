@@ -1,0 +1,12 @@
+# Changelog – Piano roll
+
+The plugin `piano-roll`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- The notes of a clip on a grid of keys and time: draw them, move them, make them longer, play them harder or softer
+  in the lane below; quantise and transpose what is chosen – or all. Every change can be undone.
+- The glossary explains “Piano roll” and “Velocity”.

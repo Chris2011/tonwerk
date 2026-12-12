@@ -185,6 +185,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `play-drums` | Instrument adapter drums: e-drums via MIDI, microphone, pads (Taktwerk) | P5 |
 | `play-keys` | Instrument adapter piano: MIDI keyboard, on-screen keyboard, microphone (Tastenwerk) | P5 |
 | `play-vocals` | Karaoke: pitch line, scrolling lyrics, duet (Stimmwerk) | P5 |
+| `pitch-trainer` | Hit the note: a note sounds, you sing or play it; a live meter shows how many cents off you are, until it holds; levels from single notes to intervals and short phrases; voice and every instrument (Stimmwerk) | after P6 |
 | `play-other` | Generic monophonic adapter (wind, strings …) | P5 |
 | `chord-trainer` | Chord change trainer, single chord test | P5 |
 | `lessons` | Learning path with lessons | P5 |
@@ -1105,7 +1106,7 @@ More kinds of tracks
 - [ ] `instruments-basic`, second part: a sampler on the recordings the app has (`sounds`), and choosing a track's
   instrument in the studio
 - [x] MIDI recording from a keyboard or the screen keys, quantise; MIDI through to the chosen track
-- [ ] Plugin `piano-roll`: draw, move, resize notes; velocity lane, quantise, transpose
+- [x] Plugin `piano-roll`: draw, move, resize notes; velocity lane, quantise, transpose
 
 The mix
 - [ ] Plugin `mixer`: fader, pan, mute, solo, meters with peak hold, master; buses and sends (pre, post)
@@ -1129,6 +1130,13 @@ Pro tools (pro mode)
 
 ### P7 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
+
+### Next after P6: pitch trainer (asked for by the maintainer)
+Practise hitting notes, with the voice or any instrument (Stimmwerk; uses the tuner's pitch detection and `sounds`).
+- [ ] Plugin `pitch-trainer`: a note sounds, you sing or play it; a live meter shows cents off and turns green when
+  it holds for a moment; levels – one note, the same note in another octave, intervals up and down, short phrases;
+  range set by voice type or instrument; points and the day's goal in `progress`
+- [ ] Acceptance: a round of ten notes sung right and wrong (Playwright, generated tones as the microphone)
 
 ### Next after P3: builds and releases (7.12)
 Asked for by the maintainer: build and release with GitHub Actions; a plugin portal on GitHub Pages once there are
@@ -1202,6 +1210,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-12 – **Piano roll** (P6, plugin `piano-roll` 1.0.0): the notes of a clip on keys and time – drawn by a
+  press, moved and lengthened by dragging (on the grid), velocity in a lane below, quantise and transpose (chosen
+  notes, else all), keys for everything (arrows, `Shift` for octaves, `Del`, `Ctrl`+`A`, **Add note** instead of
+  drawing). One new command, `noteClip.setNotes`, replaces a clip's notes: every tool is a calculation on them
+  (`noteEdit.ts`). The grid moved to the core (`project/grid.ts`, plugin API) for both studio and piano roll; clip
+  commands `move`, `copy`, `remove` take note clips too, and the studio chooses, moves and opens them.
+- 2026-12-12 – **Planned at the maintainer's wish: a pitch trainer** ("Ton treffen") to practise hitting notes – see
+  the task under "Next after P6".
 - 2026-12-11 – **MIDI recording** (P6, `studio`): instrument tracks are added (`studio.addInstrumentTrack`, the synth
   first), armed with 🎹 and played live – screen keys or a MIDI keyboard – through their instrument (`player.hold`,
   `Instrument.hold`); the red button then records notes into the armed track, with count-in and click; starts snap to

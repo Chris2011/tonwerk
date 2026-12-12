@@ -1,0 +1,41 @@
+{
+  "piano-roll": {
+    "name": "Piano roll",
+    "description": "Edit the notes of instrument tracks.",
+    "open": "Open in the piano roll",
+    "back": "Back to the song",
+    "title": "Notes of {track}",
+    "subtitle": "Press an empty place to draw a note, drag notes to move them.",
+    "gone": "This clip is not there any more.",
+    "play": "Play",
+    "stop": "Stop",
+    "zoomIn": "Wider",
+    "zoomOut": "Narrower",
+    "gridLabel": "Notes snap to",
+    "grid": {
+      "bar": "Bars",
+      "beat": "Beats",
+      "half": "Half beats",
+      "quarter": "Quarter beats",
+      "off": "No snapping"
+    },
+    "add": "Add note",
+    "quantise": "Quantise",
+    "delete": "Delete",
+    "toolsChosen": "Quantise and transpose work on the chosen notes.",
+    "toolsAll": "Quantise and transpose work on all notes – or choose some first.",
+    "note": "{name}, bar {bar}, beat {beat}",
+    "velocity": "How hard each note is played",
+    "terms": {
+      "roll": {
+        "title": "Piano roll",
+        "text": "Notes drawn as bars: higher up is higher in pitch, further right is later, longer is longer."
+      },
+      "velocity": {
+        "title": "Velocity",
+        "text": "How hard a note is played, from 1 to 127 – harder is louder, and with many instruments brighter."
+      }
+    },
+    "velocityShort": "How hard"
+  }
+}

@@ -16,4 +16,5 @@ version, fixes and translations the patch version.
 - Instrument tracks show their notes, and sound with the instruments that are on.
 - Instrument tracks to play: tap 🎹 and play the keys on the screen or a MIDI keyboard – the red button records your
   notes, on the grid if you like.
+- Clips of notes are chosen, moved, copied and deleted like recordings; **Edit notes** opens them in the piano roll.
 - Your songs in a list: open, rename, copy and delete them.

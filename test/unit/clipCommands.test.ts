@@ -96,6 +96,32 @@ describe('clip commands', () => {
     }
   });
 
+  it('replaces the notes of a note clip, and moves, copies and removes note clips', async () => {
+    const { run } = await setUp();
+    const store = useProjectStore();
+    const [keys, more] = [createTrack('instrument', 'Keys'), createTrack('instrument', 'More')];
+    store.project.tracks.push(keys, more);
+    const id = await run<string>('noteClip.add', { trackId: keys.id, startTick: 0, notes: [{ tick: 0, durationTicks: PPQ, pitch: 60 }] });
+    await run('noteClip.setNotes', { id, notes: [{ tick: PPQ * 3, durationTicks: PPQ * 2, pitch: 62, velocity: 50 }] });
+    const clipOf = (track: number) => (store.project.tracks.at(track) as InstrumentTrack).clips;
+    expect(clipOf(-2)[0]).toMatchObject({ lengthTicks: PPQ * 5, notes: [{ tick: PPQ * 3, pitch: 62, velocity: 50 }] });
+    await expect(run('noteClip.setNotes', { id, notes: [{ tick: 0, durationTicks: 1, pitch: 200 }] })).rejects.toMatchObject({
+      code: 'clip.invalid',
+    });
+
+    const copy = await run<string>('clip.copy', { id });
+    expect(clipOf(-2)[1]).toMatchObject({ id: copy, startTick: PPQ * 5 });
+    clipOf(-2)[1]!.notes[0]!.pitch = 70; // a copy has notes of its own
+    expect(clipOf(-2)[0]!.notes[0]!.pitch).toBe(62);
+    await run('clip.move', { id, startTick: PPQ, trackId: more.id });
+    expect(clipOf(-1).map((c) => [c.id, c.startTick])).toEqual([[id, PPQ]]);
+    await expect(run('clip.move', { id, startTick: 0, trackId: store.project.tracks[0]!.id })).rejects.toMatchObject({
+      code: 'track.invalidKind',
+    });
+    await run('clip.remove', { id });
+    expect(clipOf(-1)).toEqual([]);
+  });
+
   it('copies a clip right behind itself, and removes one', async () => {
     const { run, id, a, clipsOf } = await setUp();
     const copy = await run<string>('clip.copy', { id });

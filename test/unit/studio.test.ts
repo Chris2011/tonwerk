@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FRAMES_PER_PEAK, PPQ, timelineOf } from '@/plugin-api';
-import { barLines, nextTick, reshape, snapTick, wavePath } from '@/plugins/builtin/studio/arrange';
+import { FRAMES_PER_PEAK, nextTick, PPQ, snapTick, timelineOf } from '@/plugin-api';
+import { barLines, reshape, wavePath } from '@/plugins/builtin/studio/arrange';
 import { takeOf } from '@/plugins/builtin/studio/take';
 
 describe('a recording in the song', () => {

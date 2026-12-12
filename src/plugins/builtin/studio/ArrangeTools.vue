@@ -2,13 +2,14 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwButton, TwIconButton, TwSelect } from '@/shared/ui';
-import { GRIDS, ZOOMS, type Grid } from './arrange';
+import { GRIDS, type Grid } from '@/plugin-api';
+import { ZOOMS } from './arrange';
 
 /** Above the tracks: zoom, grid, and what can be done with the chosen clip. */
 const zoom = defineModel<number>('zoom', { required: true });
 const grid = defineModel<Grid>('grid', { required: true });
-const { chosen, canSplit } = defineProps<{ chosen: boolean; canSplit: boolean }>();
-const emit = defineEmits<{ split: []; copy: []; remove: [] }>();
+const { chosen, canSplit, notes } = defineProps<{ chosen: boolean; canSplit: boolean; notes?: boolean }>();
+const emit = defineEmits<{ split: []; copy: []; remove: []; notes: [] }>();
 const { t } = useI18n();
 
 const grids = computed(() => GRIDS.map((value) => ({ value, label: t(`studio.arrange.grid.${value}`) })));
@@ -29,7 +30,11 @@ const grids = computed(() => GRIDS.map((value) => ({ value, label: t(`studio.arr
     >
     <TwSelect v-model="grid" size="sm" :options="grids" :label="t('studio.arrange.gridLabel')" data-testid="studio-grid" />
     <div v-if="chosen" class="flex flex-wrap gap-2 sm:ms-auto" data-testid="studio-clip-tools">
+      <TwButton v-if="notes" size="sm" variant="primary" data-testid="studio-clip-notes" @click="emit('notes')">{{
+        t('studio.arrange.editNotes')
+      }}</TwButton>
       <TwButton
+        v-else
         size="sm"
         variant="outline"
         :disabled="!canSplit"

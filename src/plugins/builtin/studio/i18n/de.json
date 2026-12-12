@@ -79,7 +79,9 @@
       "split": "Teilen",
       "splitHint": "Schneidet den Clip an der roten Linie",
       "copy": "Kopieren",
-      "delete": "Löschen"
+      "delete": "Löschen",
+      "notes": "Noten {n} von {track}",
+      "editNotes": "Noten bearbeiten"
     },
     "keys": {
       "instrument": "Instrument",
