@@ -55,6 +55,11 @@ export interface LearnPathService {
   /** Adds an instrument's curriculum (skills with levels, as data) that units are generated from. */
   registerCurriculum(curriculum: Curriculum): Disposable;
   stats(): LearnStats;
+  /**
+   * Practice from another plugin (a trainer): its time counts for the day's goal – and for an instrument, given the id of
+   * the plugin that teaches it (`learn-voice`) –, its exercises give points and the streak.
+   */
+  practised(seconds: number, exercises: number, instrument?: string): void;
 }
 
 export type { AnswerEvent, Exercise, ExerciseProps, ExerciseType, LearnPath, LearnUnit } from './types';
@@ -87,7 +92,7 @@ function add<T>(list: T[], item: T): Disposable {
 
 /** The service, reading the player's progress from `learner`. */
 export function createLearnPathService(
-  learner: Pick<Learner, 'xp' | 'streak' | 'seconds' | 'isDone' | 'workoutDone' | 'secondsOn' | 'overview'>,
+  learner: Pick<Learner, 'xp' | 'streak' | 'seconds' | 'isDone' | 'workoutDone' | 'secondsOn' | 'overview' | 'practise' | 'finishPractice'>,
 ): LearnPathService {
   const pathStats = (): PathStats[] =>
     [...registry.paths, ...registry.curricula.flatMap(skillPathsOf)].map(({ id, title, subtitle, icon, units }) => ({
@@ -125,6 +130,14 @@ export function createLearnPathService(
     registerPath: (path) => add(registry.paths, path),
     registerExerciseType: (type) => add(registry.types, type),
     registerCurriculum: (curriculum) => add(registry.curricula, curriculum),
+    practised(seconds, exercises, instrument) {
+      if (seconds > 0) {
+        learner.practise(Math.round(seconds), instrument);
+      }
+      if (exercises > 0) {
+        learner.finishPractice(exercises);
+      }
+    },
     stats: () => ({
       xp: learner.xp.value,
       streak: learner.streak.value,
@@ -144,5 +157,6 @@ export const learnPathOptions = (service: LearnPathService): ProvideOptions<'lea
     registerExerciseType: (type) => track(service.registerExerciseType(type)),
     registerCurriculum: (curriculum) => track(service.registerCurriculum(curriculum)),
     stats: service.stats,
+    practised: service.practised,
   }),
 });

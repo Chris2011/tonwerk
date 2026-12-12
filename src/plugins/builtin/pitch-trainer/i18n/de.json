@@ -1,0 +1,70 @@
+{
+  "pitch-trainer": {
+    "name": "Ton treffen",
+    "description": "Ein Ton erklingt, du singst oder spielst ihn, bis er sitzt.",
+    "tile": "Hör einen Ton, sing oder spiel ihn – die Nadel zeigt, wie nah du bist.",
+    "open": "Ton treffen",
+    "page": {
+      "title": "Ton treffen",
+      "subtitle": "Hör einen Ton, dann sing oder spiel ihn und halte ihn im Grünen."
+    },
+    "range": "Wer singt oder spielt",
+    "level": "Stufe",
+    "levels": {
+      "note": "Ein Ton",
+      "octave": "Jede Oktave",
+      "interval": "Intervalle",
+      "phrase": "Phrasen"
+    },
+    "ranges": {
+      "bass": "Bassstimme",
+      "baritone": "Baritonstimme",
+      "tenor": "Tenorstimme",
+      "alto": "Altstimme",
+      "soprano": "Sopranstimme",
+      "instrument": "Ein Instrument"
+    },
+    "start": "Los",
+    "again": "Noch eine Runde",
+    "round": "Ton {n} von {of}",
+    "listen": "Hör zu …",
+    "hear": "Nochmal hören",
+    "skip": "Überspringen",
+    "stop": "Stopp",
+    "hit": "Getroffen!",
+    "miss": "Diesmal nicht.",
+    "missBy": "Daneben – am Ende {cents} Cent ab.",
+    "done": "{hits} von {of} getroffen.",
+    "ask": {
+      "note": "Sing oder spiel {name}",
+      "octave": "Sing {name} – in jeder Oktave",
+      "phrase": "Die Phrase: Ton {n} von {of}",
+      "up": "höher",
+      "down": "tiefer",
+      "interval": {
+        "2": "Eine Sekunde {dir} als {from}",
+        "3": "Eine kleine Terz {dir} als {from}",
+        "4": "Eine große Terz {dir} als {from}",
+        "5": "Eine Quarte {dir} als {from}",
+        "7": "Eine Quinte {dir} als {from}",
+        "12": "Eine Oktave {dir} als {from}"
+      }
+    },
+    "meter": {
+      "nothing": "Sing oder spiel …",
+      "hold": "Halten!",
+      "higher": "Höher",
+      "lower": "Tiefer"
+    },
+    "terms": {
+      "cent": {
+        "title": "Cent",
+        "text": "Ein Hundertstel Halbton: 50 Cent sind ein halber Halbton daneben – deutlich hörbar; 5 Cent hört kaum jemand."
+      },
+      "interval": {
+        "title": "Intervall",
+        "text": "Der Abstand zwischen zwei Tönen: Sekunde, Terz, Quinte, Oktave …"
+      }
+    }
+  }
+}

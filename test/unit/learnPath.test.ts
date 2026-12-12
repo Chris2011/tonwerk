@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { computed } from 'vue';
 import { createLearnPathService, learnPathOptions, registry } from '@/plugins/builtin/learn-path/learnPathService';
 import {
@@ -58,6 +58,8 @@ const fakeLearner = (done: string[] = []) => ({
   secondsOn: () => 90,
   overview: () => ({ weeks: [] }),
   isDone: (path: string, unit: string) => done.includes(`${path}/${unit}`),
+  practise: vi.fn(),
+  finishPractice: vi.fn(),
 });
 
 describe('learnPath service', () => {
@@ -78,6 +80,19 @@ describe('learnPath service', () => {
     tracked.forEach((d) => d.dispose());
     expect(registry.paths).toHaveLength(0);
     expect(registry.types).toHaveLength(0);
+  });
+});
+
+describe('practice from other plugins', () => {
+  it('counts its time (for an instrument too) and gives points for its exercises', () => {
+    const learner = fakeLearner();
+    const service = createLearnPathService(learner as never);
+    service.practised(42.4, 7, 'learn-voice');
+    expect(learner.practise).toHaveBeenCalledWith(42, 'learn-voice');
+    expect(learner.finishPractice).toHaveBeenCalledWith(7);
+    service.practised(0, 0);
+    expect(learner.practise).toHaveBeenCalledTimes(1);
+    expect(learner.finishPractice).toHaveBeenCalledTimes(1);
   });
 });
 

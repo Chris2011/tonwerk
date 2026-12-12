@@ -1,0 +1,70 @@
+{
+  "pitch-trainer": {
+    "name": "Hit the note",
+    "description": "A note sounds, you sing or play it until it holds.",
+    "tile": "Hear a note, sing or play it – the needle shows how near you are.",
+    "open": "Hit the note",
+    "page": {
+      "title": "Hit the note",
+      "subtitle": "Hear a note, then sing or play it and hold it in the green."
+    },
+    "range": "Who sings or plays",
+    "level": "Level",
+    "levels": {
+      "note": "One note",
+      "octave": "Any octave",
+      "interval": "Intervals",
+      "phrase": "Phrases"
+    },
+    "ranges": {
+      "bass": "Bass voice",
+      "baritone": "Baritone voice",
+      "tenor": "Tenor voice",
+      "alto": "Alto voice",
+      "soprano": "Soprano voice",
+      "instrument": "An instrument"
+    },
+    "start": "Start",
+    "again": "Another round",
+    "round": "Note {n} of {of}",
+    "listen": "Listen …",
+    "hear": "Hear it again",
+    "skip": "Skip",
+    "stop": "Stop",
+    "hit": "Hit!",
+    "miss": "Not this time.",
+    "missBy": "Missed – {cents} cents off at the end.",
+    "done": "{hits} of {of} hit.",
+    "ask": {
+      "note": "Sing or play {name}",
+      "octave": "Sing {name} – in any octave",
+      "phrase": "The phrase: note {n} of {of}",
+      "up": "up",
+      "down": "down",
+      "interval": {
+        "2": "A second {dir} from {from}",
+        "3": "A minor third {dir} from {from}",
+        "4": "A major third {dir} from {from}",
+        "5": "A fourth {dir} from {from}",
+        "7": "A fifth {dir} from {from}",
+        "12": "An octave {dir} from {from}"
+      }
+    },
+    "meter": {
+      "nothing": "Sing or play …",
+      "hold": "Hold it!",
+      "higher": "Higher",
+      "lower": "Lower"
+    },
+    "terms": {
+      "cent": {
+        "title": "Cent",
+        "text": "A hundredth of a semitone: 50 cents is half a semitone off – clearly heard; 5 cents hardly anyone hears."
+      },
+      "interval": {
+        "title": "Interval",
+        "text": "The distance between two notes: a second, a third, a fifth, an octave …"
+      }
+    }
+  }
+}

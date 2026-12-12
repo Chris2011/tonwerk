@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Other plugins can count practice for the day's goal and give points (`practised`) – the note trainer does.
 - A unit may end with a drum groove (`groove`: where kick, snare and hi-hat fall in a bar, how many bars, the tempo)
   to play along in play-along on drum lanes.
 - Notes and songs that count in any octave (`anyOctave`, for singing); a song sung that way plays along on a voice

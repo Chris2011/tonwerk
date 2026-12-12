@@ -1133,7 +1133,7 @@ Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Next after P6: pitch trainer (asked for by the maintainer)
 Practise hitting notes, with the voice or any instrument (Stimmwerk; uses the tuner's pitch detection and `sounds`).
-- [ ] Plugin `pitch-trainer`: a note sounds, you sing or play it; a live meter shows cents off and turns green when
+- [x] Plugin `pitch-trainer`: a note sounds, you sing or play it; a live meter shows cents off and turns green when
   it holds for a moment; levels – one note, the same note in another octave, intervals up and down, short phrases;
   range set by voice type or instrument; points and the day's goal in `progress`
 - [ ] Acceptance: a round of ten notes sung right and wrong (Playwright, generated tones as the microphone)
@@ -1210,6 +1210,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-12 – **Hit the note** (plugin `pitch-trainer` 1.0.0, Stimmwerk, home tile): a note sounds (piano from
+  `sounds`; the microphone is deaf meanwhile), sung or played it is judged by the tuner's pitch analysis – within ±50
+  cents at the first level, ±30 after, held 0.6 s; missed after 10 s, with how far off. Levels: one note, any octave,
+  intervals (second … octave, up and down), phrases of three in a major scale; ranges bass … soprano or an instrument.
+  A round of ten counts its time and hits through the new `learnPath.practised()` (voice time for `learn-voice`).
 - 2026-12-12 – **Effects, second part** (P6, `fx-basic`): chorus (two voices moving opposite ways), flanger, phaser (six
   allpass stages), distortion and an amp (both a soft clipping curve, 4× oversampled; the amp's valve slightly uneven,
   its speaker box made of filters – no impulse file). Audio tracks can be armed (🎙): the recording goes into them, and

@@ -37,6 +37,7 @@ import { instrumentsBasicPlugin } from './builtin/instruments-basic';
 import { pianoRollPlugin } from './builtin/piano-roll';
 import { mixerPlugin } from './builtin/mixer';
 import { fxBasicPlugin } from './builtin/fx-basic';
+import { pitchTrainerPlugin } from './builtin/pitch-trainer';
 import { soundsPlugin } from './builtin/sounds';
 import { progressPlugin } from './builtin/progress';
 import { metronomePlugin } from './builtin/metronome-ui';
@@ -82,6 +83,7 @@ export const builtinPlugins: Plugin[] = [
   playGuitarPlugin,
   playDrumsPlugin,
   playVocalsPlugin,
+  pitchTrainerPlugin,
   playOtherPlugin,
   ...(BUNDLE_PACKAGES ? [aiAssistantPlugin] : []),
   studioPlugin,
