@@ -1,0 +1,74 @@
+{
+  "fx-basic": {
+    "name": "Effekte",
+    "description": "EQ, Kompressor, Gate, Delay und Hall für den Mixer.",
+    "mix": "Anteil",
+    "tone": "Klang",
+    "eq": {
+      "name": "EQ",
+      "low": "Bass",
+      "mid": "Mitten",
+      "midFreq": "Mitten bei",
+      "high": "Höhen",
+      "warm": "Warm",
+      "bright": "Hell",
+      "clear": "Klar",
+      "lessBoom": "Weniger Dröhnen"
+    },
+    "compressor": {
+      "name": "Kompressor",
+      "threshold": "Ab",
+      "ratio": "Verhältnis",
+      "attack": "Ansprechen",
+      "release": "Loslassen",
+      "makeup": "Danach lauter",
+      "gentle": "Sanft",
+      "punchy": "Druckvoll",
+      "squash": "Gequetscht"
+    },
+    "gate": {
+      "name": "Gate",
+      "threshold": "Öffnet bei",
+      "floor": "Geschlossen",
+      "attack": "Öffnet in",
+      "hold": "Bleibt offen",
+      "release": "Schließt in",
+      "light": "Leicht",
+      "strict": "Streng"
+    },
+    "delay": {
+      "name": "Delay",
+      "time": "Zeit",
+      "feedback": "Wiederholungen",
+      "slap": "Slapback",
+      "echo": "Echo",
+      "long": "Langes Echo"
+    },
+    "reverb": {
+      "name": "Hall",
+      "size": "Größe",
+      "predelay": "Vorverzögerung",
+      "room": "Zimmer",
+      "hall": "Saal",
+      "cathedral": "Kathedrale"
+    },
+    "terms": {
+      "eq": {
+        "title": "EQ",
+        "text": "Kurz für Equalizer: macht Bass, Mitten oder Höhen eines Klangs lauter oder leiser."
+      },
+      "compressor": {
+        "title": "Kompressor",
+        "text": "Macht laute Stellen leiser, damit eine Spur gleichmäßig klingt und insgesamt lauter sein kann."
+      },
+      "gate": {
+        "title": "Gate",
+        "text": "Macht eine Spur leiser, solange sie leise ist – Brummen, Atem oder andere Instrumente zwischen ihren Noten verschwinden."
+      },
+      "reverb": {
+        "title": "Hall",
+        "text": "Der Klang eines Raums um eine Spur: vom kleinen Zimmer bis zur Kathedrale."
+      }
+    }
+  }
+}

@@ -36,6 +36,7 @@ import { exportAudioPlugin } from './builtin/export-audio';
 import { instrumentsBasicPlugin } from './builtin/instruments-basic';
 import { pianoRollPlugin } from './builtin/piano-roll';
 import { mixerPlugin } from './builtin/mixer';
+import { fxBasicPlugin } from './builtin/fx-basic';
 import { soundsPlugin } from './builtin/sounds';
 import { progressPlugin } from './builtin/progress';
 import { metronomePlugin } from './builtin/metronome-ui';
@@ -88,6 +89,7 @@ export const builtinPlugins: Plugin[] = [
   instrumentsBasicPlugin,
   pianoRollPlugin,
   mixerPlugin,
+  fxBasicPlugin,
   glossaryPlugin,
   faqPlugin,
   avatarGuidePlugin,

@@ -69,6 +69,7 @@ ctx.commands.register({
 - A gain that starts at 0 for a source (a fade-in) also gets `gain.value = 0` right away: an event at the very first frame may take hold one frame late, and that frame sounds at full level – a click.
 - The microphone's node is shared by everyone who opened it: disconnect your own node from it (`source.disconnect(node)`), never `source.disconnect()` – that silences the others. Record with `input.tap`.
 - A command changes arrays of the project in place (`push`, `splice`), never `list = list.filter(…)`: on a reactive array that returns Vue's proxies, and undo cannot clone them (`DataCloneError`).
+- An effect (`ctx.services.get('effects').register`) builds in the context `create` is given, from `input` to `output`; one that needs a worklet loads it in `prepare` (an export awaits it) and lets the sound pass until then; one that rings on says how long in `tail`.
 - An instrument (`ctx.services.get('instruments').register`) builds every node in the context `create` is given and sounds only into `out`: the same instance type plays live and in the export.
 - A command a slider or a drag calls many times gives a `merge` key (`track.set:<id>:volumeDb`): steps with the same key within 2 s are one undo step.
 - Audio files go through the audio store (`src/audio/store/audioStore.ts`), never to OPFS directly: it writes while recording and deletes after a week what no project mentions by its `sourceId` – so a source must be in the project, else it goes.

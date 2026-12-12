@@ -36,6 +36,17 @@
         "title": "Send",
         "text": "Ein Teil vom Klang einer Spur, der zusätzlich an einen Bus geht, vor oder nach ihrem Fader."
       }
-    }
+    },
+    "addEffect": "＋ Effekt …",
+    "addEffectTo": "Effekt zu {name} hinzufügen",
+    "ownSettings": "Eigene Einstellung",
+    "preset": "Preset von {effect}",
+    "on": "An",
+    "off": "Aus",
+    "knobs": "Regler von {effect}",
+    "knobsTitle": "Regler",
+    "close": "Fertig",
+    "removeEffect": "{effect} herausnehmen",
+    "effectGone": "Ein Effekt, der ausgeschaltet ist"
   }
 }

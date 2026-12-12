@@ -195,7 +195,7 @@ describe('project player', () => {
     player.setProject(project);
     await settle();
     expect(sources).toHaveLength(1);
-    expect(faders[2]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-6), 10, 0.01);
+    expect(faders[3]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-6), 10, 0.01);
     track.clips[0]!.startTick = 0;
     player.setProject(project);
     await settle();
@@ -286,14 +286,58 @@ describe('channels', () => {
     const voice = { ...createTrack('audio', 'Voice'), sends: [{ id: 's', target: bus.id, levelDb: -6, preFader: false }] };
     const stray = { ...createTrack('audio', 'Stray'), sends: [{ id: 'x', target: voice.id, levelDb: 0, preFader: true }] };
     channels.update([voice, stray, bus]);
-    // master, then input and fader of each channel, then the one send there may be
-    expect(faders).toHaveLength(1 + 3 * 2 + 1);
+    // master, then input, post (after the inserts) and fader of each channel, then the one send there may be
+    expect(faders).toHaveLength(1 + 3 * 3 + 1);
     expect(faders.at(-1)!.gain.value).toBeCloseTo(gainOf(-6));
     voice.sends[0]!.levelDb = -12;
     channels.update([voice, stray, bus]);
-    expect(faders).toHaveLength(8); // the same send, only its level follows
+    expect(faders).toHaveLength(11); // the same send, only its level follows
     expect(faders.at(-1)!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-12), 10, 0.01);
     expect(channels.peaks().get('master')).toBe(0.25);
+  });
+});
+
+describe('inserts', () => {
+  it('join their effects in order, leave out the bypassed, and let go of the removed', () => {
+    const { ctx } = fakeContext();
+    const made: { id: string; disposed: boolean; params: unknown }[] = [];
+    const node = () => ({ connect: vi.fn((next: unknown) => next), disconnect: vi.fn() });
+    const effects = {
+      get: (id: string) =>
+        id === 'x.gone'
+          ? undefined
+          : {
+              id,
+              name: id,
+              params: [{ id: 'amount', name: 'a', min: 0, max: 10, default: 5 }],
+              presets: [],
+              create: (_c: unknown, params: unknown) => {
+                const record = { id, disposed: false, params, input: node(), output: node() };
+                made.push(record);
+                return {
+                  input: record.input,
+                  output: record.output,
+                  set: (p: unknown) => (record.params = p),
+                  dispose: () => (record.disposed = true),
+                } as never;
+              },
+            },
+    };
+    const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode, effects);
+    const slot = (id: string, effect: string, bypass = false, params = {}) => ({ id, effect, bypass, params });
+    const track = {
+      ...createTrack('audio', 'a'),
+      inserts: [slot('1', 'x.eq', false, { amount: 99 }), slot('2', 'x.gone'), slot('3', 'x.verb')],
+    };
+    channels.update([track]);
+    expect(made.map((m) => [m.id, m.params])).toEqual([
+      ['x.eq', { amount: 10 }],
+      ['x.verb', { amount: 5 }],
+    ]);
+    track.inserts = [slot('3', 'x.verb', true)];
+    channels.update([track]);
+    expect(made.map((m) => m.disposed)).toEqual([true, false]);
+    expect(made).toHaveLength(2); // the reverb stays, only bypassed
   });
 });
 

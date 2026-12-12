@@ -92,7 +92,10 @@
     "projectSetMaster": "Set the master",
     "sendAdd": "Add a send",
     "sendSet": "Change a send",
-    "sendRemove": "Remove a send"
+    "sendRemove": "Remove a send",
+    "insertAdd": "Add an effect",
+    "insertSet": "Change an effect",
+    "insertRemove": "Remove an effect"
   },
   "categories": {
     "app": "App",
@@ -195,6 +198,11 @@
       "invalid": "A track sends to a bus – a bus to nothing.",
       "twice": "This track sends to that bus already.",
       "notFound": "This send is not there any more."
+    },
+    "insert": {
+      "full": "A track has room for eight effects.",
+      "invalid": "Choose an effect.",
+      "notFound": "This effect is not there any more."
     }
   },
   "plugins": {

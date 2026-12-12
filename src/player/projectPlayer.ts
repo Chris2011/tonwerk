@@ -4,6 +4,7 @@ import type { AudioStore, PlayableSource } from '@/audio/store/audioStore';
 import { systemTimer, type Timer } from '@/audio/transport';
 import { timelineOf } from '@/project/timeline';
 import type { AudioClip, InstrumentTrack, Project } from '@/project/types';
+import type { EffectRegistry } from '@/effects/effects';
 import type { Instrument, InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
 import { notesIn } from './notes';
@@ -18,6 +19,8 @@ const EDIT_S = 0.06;
 const DROP_S = 0.003;
 
 export interface PlayerDeps {
+  /** Who makes the effects of the inserts; without it they are left out. */
+  effects?: Pick<EffectRegistry, 'get'>;
   /** Who plays the instrument tracks; without it they are silent. */
   instruments?: Pick<InstrumentRegistry, 'forTrack'>;
   engine: Pick<AudioEngine, 'context' | 'master' | 'resume'>;
@@ -79,7 +82,7 @@ export class ProjectPlayer {
     if (!this.project) {
       return () => {};
     }
-    this.channels ??= new Channels(engine.context, engine.master);
+    this.channels ??= new Channels(engine.context, engine.master, this.deps.effects);
     this.channels.update(this.project.tracks, this.project.masterDb);
     this.makeInstruments();
     const instrument = this.instruments.get(trackId)?.instrument;
@@ -127,7 +130,7 @@ export class ProjectPlayer {
     if (!song.playing || !this.project) {
       return;
     }
-    this.channels ??= new Channels(engine.context, engine.master);
+    this.channels ??= new Channels(engine.context, engine.master, this.deps.effects);
     this.channels.update(this.project.tracks, this.project.masterDb);
     this.makeInstruments();
     this.cursor = engine.context.currentTime + delay;

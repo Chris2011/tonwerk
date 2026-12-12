@@ -62,6 +62,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Instruments](src/plugins/builtin/instruments-basic/CHANGELOG.md) (`instruments-basic`) | – | – | – | – | – | **1.0.0** |
 | [Piano roll](src/plugins/builtin/piano-roll/CHANGELOG.md) (`piano-roll`) | – | – | – | – | – | **1.0.0** |
 | [Mixer](src/plugins/builtin/mixer/CHANGELOG.md) (`mixer`) | – | – | – | – | – | **1.0.0** |
+| [Effects](src/plugins/builtin/fx-basic/CHANGELOG.md) (`fx-basic`) | – | – | – | – | – | **1.0.0** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
@@ -88,6 +89,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **First chords on the guitar**: a path of ten units from holding the guitar to Amazing Grace – Em, Am, C, G and D,
   changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_
+- **Effects**: EQ, compressor, gate, delay and reverb in the mixer, as presets in plain words or with every knob
+  _(Effects 1.0.0)_
 - **Mixer**: faders, pan, mute, solo, meters, buses with sends, the master _(Mixer 1.0.0)_
 - **Piano roll**: draw, move and lengthen notes, set how hard each is played, quantise and transpose _(Piano roll
   1.0.0)_

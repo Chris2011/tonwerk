@@ -33,6 +33,8 @@ export type { UiMode } from '@/settings/settingsStore';
 export type { PluginStorage } from '@/plugin-host/pluginStorage';
 export type { InstrumentRef, Lyric, Project, Track, TrackKind } from '@/project/types';
 export type { Instrument, InstrumentType, NoteToPlay } from '@/instruments/startInstruments';
+export type { Effect, EffectParam, EffectPreset, EffectType } from '@/effects/startEffects';
+export { paramsOf } from '@/effects/effects';
 export { GM_DRUMS, PPQ } from '@/project/types';
 export { gmFamily } from '@/project/gm';
 export { timelineOf, type Timeline } from '@/project/timeline';

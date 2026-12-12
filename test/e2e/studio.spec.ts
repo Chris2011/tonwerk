@@ -157,3 +157,23 @@ test('studio: an instrument track, played on the screen keys and recorded', asyn
   await page.getByRole('link', { name: 'Back to the song' }).click();
   await expect(page.getByTestId('studio-notes').locator('rect')).toHaveCount(3);
 });
+
+test('studio: a mixer with a bus, a send and a reverb on it', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('studio-mixer').click();
+  await page.getByTestId('mixer-add-bus').click();
+  await page.getByTestId('mixer-send-add').selectOption({ label: 'Bus 1' });
+  await expect(page.getByTestId('mixer-send')).toHaveCount(1);
+  const bus = page.getByTestId('mixer-strip').nth(1);
+  await bus.getByTestId('mixer-insert-add').selectOption({ label: 'Reverb' });
+  await bus.getByTestId('mixer-insert-preset').selectOption({ label: 'Cathedral' });
+  await expect(bus.getByTestId('mixer-insert-preset')).toHaveValue('cathedral');
+  await bus.getByTestId('mixer-insert-on').click();
+  await expect(bus.getByTestId('mixer-insert-on')).toHaveText('Off');
+  // pro mode: every knob
+  await page.getByTestId('mode-pro').click();
+  await bus.getByTestId('mixer-insert-knobs').click();
+  await expect(page.getByTestId('mixer-knobs')).toContainText('Size');
+});

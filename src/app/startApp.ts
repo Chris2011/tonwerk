@@ -12,6 +12,7 @@ import { CommandRegistry } from '@/commands/registry';
 import { registerHelpCommands } from '@/help/helpCommands';
 import { registerHomeCommands } from '@/home/homeCommands';
 import { registerPaletteCommands } from '@/palette/paletteCommands';
+import { startEffects } from '@/effects/startEffects';
 import { startInstruments } from '@/instruments/startInstruments';
 import { registerPlayerCommands } from '@/player/playerCommands';
 import { startPlayer } from '@/player/startPlayer';
@@ -67,7 +68,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
 
   registerProjectCommands(commands, project, history, session);
   registerClipCommands(commands, project, (id) => audio.store.info(id));
-  registerPlayerCommands(commands, startPlayer(audio, project, startInstruments()), audio.song);
+  registerPlayerCommands(commands, startPlayer(audio, project, startInstruments(), startEffects()), audio.song);
   registerPaletteCommands(commands, paletteOpen);
   registerHelpCommands(commands, helpOpen);
   registerInputCommands(commands, input);

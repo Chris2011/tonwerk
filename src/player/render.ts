@@ -2,6 +2,7 @@ import type { AudioStore } from '@/audio/store/audioStore';
 import { timelineOf } from '@/project/timeline';
 import type { Project } from '@/project/types';
 import { AppError } from '@/shared/errors';
+import type { EffectRegistry } from '@/effects/effects';
 import type { InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
 import { notesIn } from './notes';
@@ -21,6 +22,7 @@ export async function renderProject(
   sampleRate: number,
   trackId?: string,
   instruments?: Pick<InstrumentRegistry, 'forTrack'>,
+  effects?: Pick<EffectRegistry, 'get' | 'prepare' | 'tail'>,
 ): Promise<AudioBuffer> {
   const timeline = timelineOf(project);
   const tracks = trackId ? project.tracks.filter((t) => t.id === trackId).map((t) => ({ ...t, mute: false, solo: false })) : project.tracks;
@@ -52,12 +54,19 @@ export async function renderProject(
     ...parts.map(({ played }) => frameAt(played.start, sampleRate) + played.length),
     noteEnd ? Math.ceil((noteEnd + RELEASE_S) * sampleRate) : 0,
   );
+  // what still rings after the last sound – a reverb, echoes – belongs in the file too
+  const tail = frames ? Math.ceil((effects?.tail(tracks.flatMap((t) => t.inserts)) ?? 0) * sampleRate) : 0;
   if (!frames) {
     throw new AppError('export.empty', 'There is nothing to play');
   }
   // shortcut: the whole song in memory, as an OfflineAudioContext keeps it anyway; fine for songs, not for hours
-  const ctx = new OfflineAudioContext(2, frames, sampleRate);
-  const channels = new Channels(ctx, ctx.destination);
+  const ctx = new OfflineAudioContext(2, frames + tail, sampleRate);
+  // a worklet an effect needs is loaded first, or it would let the sound through untouched
+  await effects?.prepare(
+    ctx,
+    tracks.flatMap((t) => t.inserts.map((slot) => slot.effect)),
+  );
+  const channels = new Channels(ctx, ctx.destination, effects);
   channels.update(tracks, project.masterDb);
   for (const { trackId: id, clip, played, source } of parts) {
     const audio = await store.read(source.id, played.offset, played.length);

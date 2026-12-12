@@ -1,6 +1,10 @@
+import { paramsOf, type Effect, type EffectRegistry } from '@/effects/effects';
 import type { TrackBase } from '@/project/types';
 
-type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends'> & { kind?: string };
+type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends'> & {
+  kind?: string;
+  inserts?: TrackBase['inserts'];
+};
 
 /** Quiet enough to be nothing (dB). */
 const SILENT_DB = -96;
@@ -23,16 +27,21 @@ export function levelsOf(tracks: readonly ChannelTrack[]): Map<string, number> {
 }
 
 interface Channel {
-  /** Where a track's sound comes in; heard or not (mute, solo); sends before the fader take it from here. */
+  /** Where a track's sound comes in; heard or not (mute, solo). */
   input: GainNode;
+  /** After the inserts: sends before the fader take it from here. */
+  post: GainNode;
+  /** The effects of its slots, by slot id, and the order they were joined in. */
+  slots: Map<string, { effect: string; instance: Effect }>;
+  chain: string;
   fader: GainNode;
   pan: StereoPannerNode;
   meter: AnalyserNode;
 }
 
 /**
- * The channels of a project: one a track, input → fader → pan → master → `out`, with sends to buses before or after
- * the fader. Built in the context it is given, so an export sounds like the player (ADR-007).
+ * The channels of a project: one a track, input → inserts → fader → pan → master → `out`, with sends to buses before
+ * or after the fader. Built in the context it is given, so an export sounds like the player (ADR-007).
  */
 export class Channels {
   private readonly nodes = new Map<string, Channel>();
@@ -46,6 +55,8 @@ export class Channels {
   constructor(
     private readonly ctx: BaseAudioContext,
     out: AudioNode,
+    /** Who makes the effects of the inserts; without it they are left out. */
+    private readonly effects?: Pick<EffectRegistry, 'get'>,
   ) {
     this.master = ctx.createGain();
     this.masterMeter = this.meterOn(this.master);
@@ -60,6 +71,8 @@ export class Channels {
       if (!audible.has(id)) {
         channel.pan.disconnect();
         channel.input.disconnect();
+        channel.post.disconnect();
+        channel.slots.forEach(({ instance }) => instance.dispose());
         this.nodes.delete(id);
       }
     }
@@ -68,6 +81,7 @@ export class Channels {
       this.follow(channel.input.gain, audible.get(track.id) ? 1 : 0);
       this.follow(channel.fader.gain, gainOf(track.volumeDb));
       this.follow(channel.pan.pan, track.pan);
+      this.insert(channel, track.inserts ?? []);
     }
     this.connectSends(tracks);
   }
@@ -86,15 +100,55 @@ export class Channels {
 
   private make(id: string): Channel {
     const input = this.ctx.createGain();
+    const post = this.ctx.createGain();
     const fader = this.ctx.createGain();
     const pan = this.ctx.createStereoPanner();
     // Always two channels into the panner: in the middle it plays a stereo signal as it is, but a mono one 3 dB softer.
     input.channelCount = 2;
     input.channelCountMode = 'explicit';
-    input.connect(fader).connect(pan).connect(this.master);
-    const channel = { input, fader, pan, meter: this.meterOn(pan) };
+    input.connect(post);
+    post.connect(fader).connect(pan).connect(this.master);
+    const channel = { input, post, fader, pan, meter: this.meterOn(pan), slots: new Map(), chain: '' };
     this.nodes.set(id, channel);
     return channel;
+  }
+
+  /** The effects of a channel's slots: made, set, and joined in their order between input and post. */
+  private insert(channel: Channel, inserts: NonNullable<ChannelTrack['inserts']>): void {
+    const wanted = inserts.filter((slot) => this.effects?.get(slot.effect));
+    for (const [id, { effect, instance }] of channel.slots) {
+      if (!wanted.some((slot) => slot.id === id && slot.effect === effect)) {
+        instance.dispose();
+        channel.slots.delete(id);
+      }
+    }
+    for (const slot of wanted) {
+      const type = this.effects!.get(slot.effect)!;
+      const params = paramsOf(type, slot.params);
+      const made = channel.slots.get(slot.id);
+      if (made) {
+        made.instance.set(params);
+      } else {
+        channel.slots.set(slot.id, { effect: slot.effect, instance: type.create(this.ctx, params) });
+      }
+    }
+    const playing = wanted.filter((slot) => !slot.bypass).map((slot) => channel.slots.get(slot.id)!.instance);
+    const chain = wanted
+      .filter((slot) => !slot.bypass)
+      .map((slot) => slot.id)
+      .join();
+    if (chain === channel.chain) {
+      return;
+    }
+    channel.chain = chain;
+    channel.input.disconnect();
+    channel.slots.forEach(({ instance }) => instance.output.disconnect());
+    let from: AudioNode = channel.input;
+    for (const effect of playing) {
+      from.connect(effect.input);
+      from = effect.output;
+    }
+    from.connect(channel.post);
   }
 
   /** Every send anew: cheap, and nothing is left over when one goes. Only tracks send, only to buses. */
@@ -124,7 +178,7 @@ export class Channels {
             }
             const gain = this.ctx.createGain();
             gain.gain.value = gainOf(levelDb);
-            const tap = preFader ? from.input : from.pan;
+            const tap = preFader ? from.post : from.pan;
             tap.connect(gain).connect(to.input);
             return [{ from: tap, gain }];
           }),

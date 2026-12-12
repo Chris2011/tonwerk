@@ -92,7 +92,10 @@
     "projectSetMaster": "Master einstellen",
     "sendAdd": "Send hinzufügen",
     "sendSet": "Send ändern",
-    "sendRemove": "Send entfernen"
+    "sendRemove": "Send entfernen",
+    "insertAdd": "Effekt hinzufügen",
+    "insertSet": "Effekt ändern",
+    "insertRemove": "Effekt entfernen"
   },
   "categories": {
     "app": "App",
@@ -195,6 +198,11 @@
       "invalid": "Eine Spur sendet an einen Bus – ein Bus an nichts.",
       "twice": "Diese Spur sendet schon an diesen Bus.",
       "notFound": "Diesen Send gibt es nicht mehr."
+    },
+    "insert": {
+      "full": "Eine Spur hat Platz für acht Effekte.",
+      "invalid": "Wähle einen Effekt.",
+      "notFound": "Diesen Effekt gibt es nicht mehr."
     }
   },
   "plugins": {

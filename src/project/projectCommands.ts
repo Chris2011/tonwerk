@@ -13,6 +13,8 @@ const idParams = {
   properties: { id: { type: 'string', description: 'Project id' } },
   required: ['id'],
 } satisfies JsonSchema;
+/** Insert slots a track has. */
+const MAX_INSERTS = 8;
 const TRACK_KINDS: TrackKind[] = ['audio', 'instrument', 'tab', 'chords', 'bus'];
 
 /** Project, track and undo/redo commands. Commands with parameters are not listed in the palette. */
@@ -36,6 +38,18 @@ export function registerProjectCommands(
     }
     return send;
   };
+  const insertOf = (trackId: string, id: string) => {
+    const slot = track(trackId).inserts.find((s) => s.id === id);
+    if (!slot) {
+      throw new AppError('insert.notFound', 'Insert not found', { id });
+    }
+    return slot;
+  };
+  /** Knobs as given: only numbers. */
+  const numbers = (given: unknown): Record<string, number> =>
+    Object.fromEntries(
+      Object.entries(given && typeof given === 'object' ? given : {}).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)),
+    );
   const clampDb = (db: number) => Math.max(-96, Math.min(12, Number(db) || 0));
   return [
     commands.register({
@@ -233,6 +247,73 @@ export function registerProjectCommands(
           throw new AppError('project.invalidVolume', 'The master goes from −96 to 12 dB');
         }
         store.project.masterDb = p.volumeDb;
+      },
+    }),
+    commands.register({
+      id: 'insert.add',
+      title: 'commands.insertAdd',
+      palette: false,
+      undoable: true,
+      description: 'Puts an effect in the next free insert slot of a track (8 at most); returns the id of the slot.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          effect: { type: 'string', description: 'Effect id, from the effects service' },
+          params: { type: 'object', description: 'Knobs by id; the others at their defaults' },
+        },
+        required: ['trackId', 'effect'],
+      },
+      run: (p: { trackId: string; effect: string; params?: Record<string, number> }) => {
+        const t = track(p?.trackId);
+        if (t.inserts.length >= MAX_INSERTS) {
+          throw new AppError('insert.full', 'A track has eight insert slots');
+        }
+        if (!p.effect || typeof p.effect !== 'string') {
+          throw new AppError('insert.invalid', 'An insert needs an effect');
+        }
+        const id = newId();
+        t.inserts.push({ id, effect: p.effect, bypass: false, params: numbers(p.params) });
+        return id;
+      },
+    }),
+    commands.register({
+      id: 'insert.set',
+      title: 'commands.insertSet',
+      palette: false,
+      undoable: true,
+      merge: (p: { id: string; params?: Record<string, number> }) =>
+        p?.params ? `insert.set:${p.id}:${Object.keys(p.params).sort().join()}` : undefined,
+      description: 'Changes an insert: some of its knobs (the others stay), or whether it is bypassed.',
+      params: {
+        type: 'object',
+        properties: { trackId: { type: 'string' }, id: { type: 'string' }, params: { type: 'object' }, bypass: { type: 'boolean' } },
+        required: ['trackId', 'id'],
+      },
+      run: (p: { trackId: string; id: string; params?: Record<string, number>; bypass?: boolean }) => {
+        const slot = insertOf(p?.trackId, p.id);
+        if (p.params) {
+          Object.assign(slot.params, numbers(p.params));
+        }
+        if (p.bypass !== undefined) {
+          slot.bypass = p.bypass;
+        }
+      },
+    }),
+    commands.register({
+      id: 'insert.remove',
+      title: 'commands.insertRemove',
+      palette: false,
+      undoable: true,
+      description: 'Takes an effect out of its slot.',
+      params: { type: 'object', properties: { trackId: { type: 'string' }, id: { type: 'string' } }, required: ['trackId', 'id'] },
+      run: (p: { trackId: string; id: string }) => {
+        insertOf(p?.trackId, p.id);
+        const inserts = track(p.trackId).inserts;
+        inserts.splice(
+          inserts.findIndex((slot) => slot.id === p.id),
+          1,
+        );
       },
     }),
     commands.register({

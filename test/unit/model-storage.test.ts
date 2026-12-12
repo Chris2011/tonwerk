@@ -74,6 +74,18 @@ describe('project commands', () => {
     history.undo();
     expect(store.project.tracks[0]!.volumeDb).toBe(0);
 
+    const slot = await run<string>('insert.add', { trackId: voice, effect: 'x.eq', params: { low: 3, junk: 'no' } });
+    for (const low of [1, 2, 3]) {
+      await run('insert.set', { trackId: voice, id: slot, params: { low } });
+    }
+    await run('insert.set', { trackId: voice, id: slot, bypass: true });
+    expect(store.project.tracks[0]!.inserts).toEqual([{ id: slot, effect: 'x.eq', bypass: true, params: { low: 3 } }]);
+    history.undo();
+    history.undo();
+    expect(store.project.tracks[0]!.inserts[0]!.params).toEqual({ low: 3 });
+    await run('insert.remove', { trackId: voice, id: slot });
+    expect(store.project.tracks[0]!.inserts).toEqual([]);
+
     const send = await run<string>('send.add', { trackId: voice, target: bus });
     await expect(run('send.add', { trackId: voice, target: bus })).rejects.toMatchObject({ code: 'send.twice' });
     await expect(run('send.add', { trackId: bus, target: voice })).rejects.toMatchObject({ code: 'send.invalid' });

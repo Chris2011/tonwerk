@@ -36,6 +36,17 @@
         "title": "Send",
         "text": "A part of a track’s sound sent on to a bus as well, before or after its fader."
       }
-    }
+    },
+    "addEffect": "＋ Effect …",
+    "addEffectTo": "Add an effect to {name}",
+    "ownSettings": "Own settings",
+    "preset": "Preset of {effect}",
+    "on": "On",
+    "off": "Off",
+    "knobs": "Knobs of {effect}",
+    "knobsTitle": "Knobs",
+    "close": "Done",
+    "removeEffect": "Take out {effect}",
+    "effectGone": "An effect that is switched off"
   }
 }

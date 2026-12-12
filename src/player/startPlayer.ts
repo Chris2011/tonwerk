@@ -4,6 +4,7 @@ import type { ProjectStore } from '@/project/projectStore';
 import { AppError } from '@/shared/errors';
 import { toast } from '@/toast/toasts';
 import { provideService } from '@/plugin-host/serviceRegistry';
+import type { EffectRegistry } from '@/effects/effects';
 import type { InstrumentRegistry } from '@/instruments/instruments';
 import { ProjectPlayer } from './projectPlayer';
 import { renderProject } from './render';
@@ -28,10 +29,16 @@ declare module '@/plugin-api' {
 }
 
 /** The player of the open project: follows every change of it, undo and remote control included. */
-export function startPlayer({ engine, song, store }: AudioService, project: ProjectStore, instruments: InstrumentRegistry): ProjectPlayer {
+export function startPlayer(
+  { engine, song, store }: AudioService,
+  project: ProjectStore,
+  instruments: InstrumentRegistry,
+  effects: EffectRegistry,
+): ProjectPlayer {
   const player = new ProjectPlayer({
     engine,
     instruments,
+    effects,
     song,
     store,
     onError: (error) =>
@@ -47,7 +54,7 @@ export function startPlayer({ engine, song, store }: AudioService, project: Proj
   provideService('player', {
     meters: () => player.meters(),
     hold: (trackId, pitch, velocity) => player.hold(trackId, pitch, velocity),
-    render: ({ trackId } = {}) => renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments),
+    render: ({ trackId } = {}) => renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments, effects),
   });
   return player;
 }

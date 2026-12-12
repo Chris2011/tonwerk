@@ -44,6 +44,23 @@ useRafFn(() => {
   }
   levels.value = next;
 });
+const effects = (() => {
+  try {
+    return ctx.services.get('effects').list();
+  } catch {
+    return [];
+  }
+})();
+const settings = ctx.services.get('settings');
+const pro = computed(() => settings.mode() === 'pro');
+const inserting = (trackId: string) => ({
+  effects,
+  pro: pro.value,
+  onInsertAdd: (effect: string) => run('insert.add', { trackId, effect }),
+  onInsertSet: (id: string, params: Record<string, number>) => run('insert.set', { trackId, id, params }),
+  onInsertBypass: (id: string, bypass: boolean) => run('insert.set', { trackId, id, bypass }),
+  onInsertRemove: (id: string) => run('insert.remove', { trackId, id }),
+});
 const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -Infinity };
 </script>
 
@@ -64,7 +81,8 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         :solo="track.solo"
         :sends="track.sends"
         :buses="buses"
-        v-bind="level(track.id)"
+        :inserts="track.inserts"
+        v-bind="{ ...level(track.id), ...inserting(track.id) }"
         @volume="run('track.set', { id: track.id, volumeDb: $event })"
         @pan="run('track.set', { id: track.id, pan: $event })"
         @mute="run('track.set', { id: track.id, mute: !track.mute })"
@@ -82,7 +100,8 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         :volume-db="bus.volumeDb"
         :pan="bus.pan"
         :mute="bus.mute"
-        v-bind="level(bus.id)"
+        :inserts="bus.inserts"
+        v-bind="{ ...level(bus.id), ...inserting(bus.id) }"
         class="bg-base-200"
         @volume="run('track.set', { id: bus.id, volumeDb: $event })"
         @pan="run('track.set', { id: bus.id, pan: $event })"

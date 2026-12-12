@@ -1,0 +1,12 @@
+# Changelog – Effects
+
+The plugin `fx-basic`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- Effects for every track and bus in the mixer: EQ, compressor, gate, delay and reverb – in simple mode as presets in
+  plain words (“Warm”, “Punchy”, “Hall” …), in pro mode with every knob. What you export sounds the same.
+- The glossary explains “EQ”, “Compressor”, “Gate” and “Reverb”.

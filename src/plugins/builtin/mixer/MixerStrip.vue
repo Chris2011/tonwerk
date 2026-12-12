@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
+import type { EffectType } from '@/plugin-api';
 import { useI18n } from 'vue-i18n';
 import { TwButton, TwRange, TwSelect } from '@/shared/ui';
 import { dbText, FADER, faderDb, faderPlace } from './levels';
+import MixerInserts from './MixerInserts.vue';
 import MixerMeter from './MixerMeter.vue';
 
 /** One channel: meter, fader, pan, mute and solo, and – for a track – its sends to buses. */
-const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind } = defineProps<{
+const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro } = defineProps<{
   name: string;
   volumeDb: number;
   pan?: number;
@@ -17,6 +19,14 @@ const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind } = define
   sends?: readonly { readonly id: string; readonly target: string; readonly levelDb: number; readonly preFader: boolean }[];
   buses?: readonly { readonly id: string; readonly name: string }[];
   kind: 'track' | 'bus' | 'master';
+  inserts?: readonly {
+    readonly id: string;
+    readonly effect: string;
+    readonly bypass: boolean;
+    readonly params: Readonly<Record<string, number>>;
+  }[];
+  effects?: readonly EffectType[];
+  pro?: boolean;
 }>();
 const emit = defineEmits<{
   volume: [db: number];
@@ -27,6 +37,10 @@ const emit = defineEmits<{
   sendLevel: [id: string, db: number];
   sendPre: [id: string, pre: boolean];
   sendRemove: [id: string];
+  insertAdd: [effect: string];
+  insertSet: [id: string, params: Record<string, number>];
+  insertBypass: [id: string, bypass: boolean];
+  insertRemove: [id: string];
 }>();
 const { t } = useI18n();
 
@@ -90,6 +104,17 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
         >
       </div>
     </template>
+    <MixerInserts
+      v-if="kind !== 'master' && effects?.length"
+      :inserts="inserts ?? []"
+      :effects="effects"
+      :pro="!!pro"
+      :name="name"
+      @add="emit('insertAdd', $event)"
+      @set="(id, params) => emit('insertSet', id, params)"
+      @bypass="(id, bypass) => emit('insertBypass', id, bypass)"
+      @remove="emit('insertRemove', $event)"
+    />
     <div v-if="kind === 'track' && buses?.length" class="w-full space-y-1 border-t border-base-300 pt-2" data-testid="mixer-sends">
       <div v-for="send in sends" :key="send.id" class="space-y-1" data-testid="mixer-send">
         <div class="flex items-center gap-1 text-xs">

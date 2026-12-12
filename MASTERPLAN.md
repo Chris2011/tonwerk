@@ -1110,7 +1110,7 @@ More kinds of tracks
 
 The mix
 - [x] Plugin `mixer`: fader, pan, mute, solo, meters with peak hold, master; buses and sends (pre, post)
-- [ ] Plugin `fx-basic`, first part: insert slots; EQ, compressor, gate, delay, reverb as worklets or Web Audio nodes;
+- [x] Plugin `fx-basic`, first part: insert slots; EQ, compressor, gate, delay, reverb as worklets or Web Audio nodes;
   presets in plain words for simple mode ("Warm", "Rocky")
 - [ ] `fx-basic`, second part: chorus, flanger, phaser, distortion, amp sim with cabinet; recording heard through it
 - [ ] Automation: volume, pan and every effect parameter as envelopes, drawn or recorded
@@ -1210,6 +1210,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-12 – **Effects, first part** (P6, plugin `fx-basic` 1.0.0): an effect register in the core (`src/effects/`,
+  service `effects`, `paramsOf`); a channel is input → inserts → post → fader → pan, sends before the fader taken after
+  the inserts; slots made, set, joined only when their order changes. EQ (three biquads), compressor (dynamics node and
+  makeup), gate (worklet, `gateCore.ts`; the sound passes until it is loaded, an export waits for it), delay (feedback
+  through a low-pass), reverb (convolver, impulse made in code from a fixed sequence – no file, no licence). Presets in
+  plain words; in pro mode every knob in a dialog, a knob turned is one undo step. Commands `insert.add/set/remove`.
+  An export lasts as long as the longest reverb or echo rings on (`EffectType.tail`). Measured: a click got its
+  reverb tail, the gate took quiet noise down by 34 dB; the export of a reverb of 2.5 s was 2.51 s longer.
 - 2026-12-12 – **Mixer** (P6, plugin `mixer` 1.0.0, studio's Mixer button): a strip for every track – meter with peak
   hold, fader (−∞ … +6 dB), pan, mute, solo, sends –, buses (new track kind `bus`), the master (`masterDb` in the
   project, so the export has it too). In the core: channels are input (mute/solo) → fader → pan → master, sends to buses

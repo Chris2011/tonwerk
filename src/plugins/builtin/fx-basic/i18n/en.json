@@ -1,0 +1,74 @@
+{
+  "fx-basic": {
+    "name": "Effects",
+    "description": "EQ, compressor, gate, delay and reverb for the mixer.",
+    "mix": "Mix",
+    "tone": "Tone",
+    "eq": {
+      "name": "EQ",
+      "low": "Bass",
+      "mid": "Middle",
+      "midFreq": "Middle at",
+      "high": "Treble",
+      "warm": "Warm",
+      "bright": "Bright",
+      "clear": "Clear",
+      "lessBoom": "Less boom"
+    },
+    "compressor": {
+      "name": "Compressor",
+      "threshold": "From",
+      "ratio": "Ratio",
+      "attack": "Attack",
+      "release": "Release",
+      "makeup": "Louder after",
+      "gentle": "Gentle",
+      "punchy": "Punchy",
+      "squash": "Squashed"
+    },
+    "gate": {
+      "name": "Gate",
+      "threshold": "Opens at",
+      "floor": "Closed is",
+      "attack": "Opens in",
+      "hold": "Stays open",
+      "release": "Closes in",
+      "light": "Light",
+      "strict": "Strict"
+    },
+    "delay": {
+      "name": "Delay",
+      "time": "Time",
+      "feedback": "Repeats",
+      "slap": "Slapback",
+      "echo": "Echo",
+      "long": "Long echo"
+    },
+    "reverb": {
+      "name": "Reverb",
+      "size": "Size",
+      "predelay": "Predelay",
+      "room": "Room",
+      "hall": "Hall",
+      "cathedral": "Cathedral"
+    },
+    "terms": {
+      "eq": {
+        "title": "EQ",
+        "text": "Short for equaliser: makes the bass, the middle or the treble of a sound louder or softer."
+      },
+      "compressor": {
+        "title": "Compressor",
+        "text": "Turns loud parts down, so that a track sounds even and can be louder overall."
+      },
+      "gate": {
+        "title": "Gate",
+        "text": "Turns a track down while it is quiet – hum, breath or other instruments between its notes go away."
+      },
+      "reverb": {
+        "title": "Reverb",
+        "text": "The sound of a room around a track: from a small room to a cathedral."
+      }
+    }
+  }
+}

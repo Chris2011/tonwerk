@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-12: Plugins and commands: effects – context, worklets via `prepare`, ring-out via `tail`.
 - 2026-12-12: Plugins and commands: `merge` keys make a fader drag one undo step.
 - 2026-12-11: Plugins and commands: instruments build in the context they are given.
 - 2026-12-11: Plugins and commands: change project arrays in place – a filtered reactive array broke undo.
