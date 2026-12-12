@@ -6,7 +6,7 @@ import { toast } from '@/toast/toasts';
 import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
 import { createTrack, newId } from './schema';
-import { AUTOMATION_RANGE } from './automation';
+import { AUTOMATION_RANGE, insertTarget } from './automation';
 import type { AutomationTarget, Project, TrackKind } from './types';
 
 const idParams = {
@@ -262,7 +262,7 @@ export function registerProjectCommands(
         type: 'object',
         properties: {
           trackId: { type: 'string' },
-          target: { type: 'string', enum: ['volume', 'pan'] },
+          target: { type: 'string', description: '`volume`, `pan` or `insert:<slot id>:<knob id>`' },
           points: {
             type: 'array',
             items: {
@@ -276,9 +276,14 @@ export function registerProjectCommands(
       },
       run: (p: { trackId: string; target: AutomationTarget; points: { tick: number; value: number }[] }) => {
         const t = track(p?.trackId);
-        const range = AUTOMATION_RANGE[p.target];
+        const knob = insertTarget(p.target);
+        if (knob && !t.inserts.some((slot) => slot.id === knob.slot)) {
+          throw new AppError('insert.notFound', 'Insert not found', { id: knob.slot });
+        }
+        // an effect's range is the effect's: its own knob keeps the value in it
+        const range = knob ? [-Infinity, Infinity] : AUTOMATION_RANGE[p.target as 'volume' | 'pan'];
         if (!range) {
-          throw new AppError('automation.invalid', 'Volume or pan can be automated');
+          throw new AppError('automation.invalid', "Volume, pan or an effect's knob can be automated");
         }
         const points = (Array.isArray(p.points) ? p.points : [])
           .map(({ tick, value }) => ({ tick: Number(tick), value: Math.max(range[0], Math.min(range[1], Number(value))) }))
@@ -292,6 +297,56 @@ export function registerProjectCommands(
         if (points.length) {
           lanes.push({ target: p.target, points });
         }
+      },
+    }),
+    commands.register({
+      id: 'automation.write',
+      title: 'commands.automationWrite',
+      palette: false,
+      undoable: true,
+      // a pass of the song is one undo step
+      merge: (p: { trackId: string; target: string }) => `automation.write:${p?.trackId}:${p?.target}`,
+      description:
+        'Writes a move into a line while the song plays: the points after `from` up to `tick` give way to one at `tick`. A new line holds `before` up to where the move began.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          target: { type: 'string' },
+          from: { type: 'number', minimum: 0 },
+          tick: { type: 'number', minimum: 0 },
+          value: { type: 'number' },
+          before: { type: 'number', description: 'The value until the move began, for a line that is new' },
+        },
+        required: ['trackId', 'target', 'from', 'tick', 'value'],
+      },
+      run: (p: { trackId: string; target: AutomationTarget; from: number; tick: number; value: number; before?: number }) => {
+        const t = track(p?.trackId);
+        if (
+          !(p.tick >= 0 && p.from >= 0 && Number.isFinite(p.value)) ||
+          (p.target !== 'volume' && p.target !== 'pan' && !insertTarget(p.target))
+        ) {
+          throw new AppError('automation.invalid', 'A move needs a place and a value');
+        }
+        const lanes = (t.automation ??= []);
+        let lane = lanes.find((l) => l.target === p.target);
+        if (!lane) {
+          lane = { target: p.target, points: [] };
+          lanes.push(lane);
+        }
+        if (!lane.points.length && p.before !== undefined && p.from > 0) {
+          lane.points.push({ tick: Math.max(0, p.from - 1), value: p.before });
+        }
+        const [from, to] = [Math.min(p.from, p.tick), Math.max(p.from, p.tick)];
+        // in place, kept in order: what lay under the move gives way
+        for (let i = lane.points.length - 1; i >= 0; i--) {
+          const at = lane.points[i]!.tick;
+          if ((at > from && at <= to) || (from === to && at === to)) {
+            lane.points.splice(i, 1);
+          }
+        }
+        const at = lane.points.findIndex((point) => point.tick > p.tick);
+        lane.points.splice(at < 0 ? lane.points.length : at, 0, { tick: p.tick, value: p.value });
       },
     }),
     commands.register({
@@ -354,7 +409,14 @@ export function registerProjectCommands(
       params: { type: 'object', properties: { trackId: { type: 'string' }, id: { type: 'string' } }, required: ['trackId', 'id'] },
       run: (p: { trackId: string; id: string }) => {
         insertOf(p?.trackId, p.id);
-        const inserts = track(p.trackId).inserts;
+        const t = track(p.trackId);
+        const lanes = t.automation ?? [];
+        for (let i = lanes.length - 1; i >= 0; i--) {
+          if (insertTarget(lanes[i]!.target)?.slot === p.id) {
+            lanes.splice(i, 1);
+          }
+        }
+        const inserts = t.inserts;
         inserts.splice(
           inserts.findIndex((slot) => slot.id === p.id),
           1,

@@ -1,6 +1,15 @@
 import { useIntervalFn } from '@vueuse/core';
 import { computed, effectScope, shallowReactive, shallowRef, watch } from 'vue';
-import { AppError, persisted, timelineOf, type Disposable, type Grid, type PluginContext, type ServiceMap } from '@/plugin-api';
+import {
+  AppError,
+  persisted,
+  timelineOf,
+  type AutomationTarget,
+  type Disposable,
+  type Grid,
+  type PluginContext,
+  type ServiceMap,
+} from '@/plugin-api';
 import { importAudio, trackName } from './importAudio';
 import { notesOf, type PlayedNote } from './notes';
 import { takeOf } from './take';
@@ -80,7 +89,7 @@ export function createStudio(ctx: PluginContext) {
   const down = shallowReactive(new Map<number, () => void>());
   const midiDevices = shallowRef<string[]>();
   /** The lane of automation shown over its track's row, if any. */
-  const automation = shallowRef<{ trackId: string; target: 'volume' | 'pan' }>();
+  const automation = shallowRef<{ trackId: string; target: AutomationTarget }>();
   /** The microphone is heard through the armed audio track's effects. */
   const monitoring = shallowRef(false);
   let unmonitor: (() => void) | undefined;
@@ -465,6 +474,14 @@ export function createStudio(ctx: PluginContext) {
     noteOff,
     connectMidi,
     addInstrumentTrack,
+    /** The effects there are, with their knobs. */
+    effects: () => {
+      try {
+        return ctx.services.get('effects').list();
+      } catch {
+        return [];
+      }
+    },
     /** The instruments there are to choose from. */
     instruments: () => {
       try {

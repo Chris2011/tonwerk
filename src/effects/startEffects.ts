@@ -8,7 +8,7 @@ export interface EffectsService {
   list(): EffectType[];
 }
 
-export type { Effect, EffectParam, EffectPreset, EffectType } from './effects';
+export type { AutomatedParam, Effect, EffectParam, EffectPreset, EffectType } from './effects';
 
 declare module '@/plugin-api' {
   interface ServiceMap {

@@ -3,7 +3,13 @@ import type { AutomationLane, AutomationTarget } from './types';
 type Points = readonly { readonly tick: number; readonly value: number }[];
 
 /** Where a lane's values lie: volume in dB (its lowest is "off"), pan from left to right. */
-export const AUTOMATION_RANGE: Record<AutomationTarget, readonly [number, number]> = { volume: [-60, 6], pan: [-1, 1] };
+export const AUTOMATION_RANGE: Record<'volume' | 'pan', readonly [number, number]> = { volume: [-60, 6], pan: [-1, 1] };
+
+/** The slot and knob of an effect's line, or undefined for volume and pan. */
+export function insertTarget(target: AutomationTarget): { slot: string; knob: string } | undefined {
+  const match = /^insert:([^:]+):([^:]+)$/.exec(target);
+  return match ? { slot: match[1]!, knob: match[2]! } : undefined;
+}
 
 /** The value of a line at a tick: straight between points, held before the first and after the last. */
 export function valueAt(points: Points, tick: number): number {

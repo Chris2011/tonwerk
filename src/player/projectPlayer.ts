@@ -18,7 +18,7 @@ const WAKE_MS = 500;
 const EDIT_S = 0.06;
 /** What sounds is faded out this fast when it has to stop (seconds). */
 const DROP_S = 0.003;
-/** A volume line is followed this finely (seconds): straight in dB is curved in gain. */
+/** A line is followed this finely (seconds): straight in dB is curved in gain. */
 export const CURVE_S = 0.05;
 
 export interface PlayerDeps {
@@ -180,9 +180,10 @@ export class ProjectPlayer {
     const tick = this.deps.song.positionTick;
     for (const track of this.project?.tracks ?? []) {
       for (const lane of activeLanes(track.automation)) {
-        const moved = this.channels?.automatable(track.id, lane.target);
-        moved?.param.cancelScheduledValues(at);
-        moved?.param.setValueAtTime(moved.scale(valueAt(lane.points, tick)), at);
+        for (const { param, scale } of this.channels?.automatable(track.id, lane.target) ?? []) {
+          param.cancelScheduledValues(at);
+          param.setValueAtTime(scale(valueAt(lane.points, tick)), at);
+        }
       }
     }
   }
@@ -191,15 +192,18 @@ export class ProjectPlayer {
   private automate(trackId: string, lanes: ReturnType<typeof activeLanes>, stretches: Stretch[], begins: boolean): void {
     const { song } = this.deps;
     for (const lane of lanes) {
-      const moved = this.channels?.automatable(trackId, lane.target);
+      const moved = this.channels?.automatable(trackId, lane.target) ?? [];
       stretches.forEach(({ time, from, to }, i) => {
-        const events = automationEvents(lane.points, song, from, to, lane.target === 'volume' ? CURVE_S : undefined);
+        // followed finely: a straight line in dB is a curve in gain – for an effect's knob too
+        const events = automationEvents(lane.points, song, from, to, lane.target === 'pan' ? undefined : CURVE_S);
         events.forEach(({ at, value }, k) => {
           const when = time + at - from;
-          if (k === 0 && (begins || i > 0)) {
-            moved?.param.setValueAtTime(moved.scale(value), when);
-          } else if (k > 0) {
-            moved?.param.linearRampToValueAtTime(moved.scale(value), when);
+          for (const { param, scale } of moved) {
+            if (k === 0 && (begins || i > 0)) {
+              param.setValueAtTime(scale(value), when);
+            } else if (k > 0) {
+              param.linearRampToValueAtTime(scale(value), when);
+            }
           }
         });
       });

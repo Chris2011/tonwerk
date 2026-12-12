@@ -1114,7 +1114,7 @@ The mix
   presets in plain words for simple mode ("Warm", "Rocky")
 - [x] `fx-basic`, second part: chorus, flanger, phaser, distortion, amp sim with cabinet; recording heard through it
 - [x] Automation, first part: volume and pan as envelopes, drawn
-- [ ] Automation, second part: every effect parameter, and moves of a fader recorded while it plays
+- [x] Automation, second part: every effect parameter, and moves of a fader recorded while it plays
 - [ ] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target;
   ranges; FLAC
 
@@ -1211,6 +1211,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-12 – **Automation, second part** (P6): lines for effect knobs (`insert:<slot>:<knob>`); an effect says what a
+  knob moves by turning it through `knob()` (fx-basic) – `Effect.params(id)` – and leaves automated knobs alone in
+  `set(params, automated)`, so that a line is never overwritten. Knobs without an audio parameter (the gate's, reverb
+  size, drive, phaser centre and sweep) are `automatable: false`. Moves recorded in the mixer (**Record moves**):
+  while the song plays, `automation.write` replaces what lay under a move with points, a new line keeps the value it
+  had before; a pass is one undo step. Removing an effect removes its lines. Measured in Chrome: an amp's level drawn
+  from 0 to −24 dB over 4 s fell 6 dB a second, a knob turned by hand left the line alone; a fader moved in four steps
+  while playing wrote four points, a second pass replaced only what lay under it. Found by that check and fixed: each
+  turn first cleared everything since the move began – only the steps between turns give way now.
 - 2026-12-12 – **CI red, one test**: the glossary held 102 terms, not 103 – `pitch-trainer` registered “Cent” under the
   tuner's id (`cent`, so one replaced the other) and “Interval” a second time (`learn-interval`). Both taken out of
   `pitch-trainer`: 101 terms. Lesson for the wiki: look for a term before adding one.

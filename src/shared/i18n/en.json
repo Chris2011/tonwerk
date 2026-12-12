@@ -96,7 +96,8 @@
     "insertAdd": "Add an effect",
     "insertSet": "Change an effect",
     "insertRemove": "Remove an effect",
-    "automationSet": "Draw automation"
+    "automationSet": "Draw automation",
+    "automationWrite": "Record a move"
   },
   "categories": {
     "app": "App",

@@ -1,5 +1,5 @@
-import { paramsOf, type Effect, type EffectRegistry } from '@/effects/effects';
-import { activeLanes, AUTOMATION_RANGE } from '@/project/automation';
+import { paramsOf, type AutomatedParam, type Effect, type EffectRegistry } from '@/effects/effects';
+import { activeLanes, AUTOMATION_RANGE, insertTarget } from '@/project/automation';
 import type { AutomationTarget, TrackBase } from '@/project/types';
 
 type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends'> & {
@@ -89,7 +89,7 @@ export class Channels {
       if (!lanes.includes('pan')) {
         this.follow(channel.pan.pan, track.pan);
       }
-      this.insert(channel, track.inserts ?? []);
+      this.insert(channel, track.inserts ?? [], lanes);
     }
     this.connectSends(tracks);
   }
@@ -99,15 +99,19 @@ export class Channels {
     return this.nodes.get(trackId)?.input;
   }
 
-  /** What a lane of a track moves, and how a lane's value becomes the parameter's: dB → gain for volume. */
-  automatable(trackId: string, target: AutomationTarget): { param: AudioParam; scale: (value: number) => number } | undefined {
+  /** What a lane of a track moves, and how a lane's value becomes each parameter's: dB → gain for volume, an effect's own. */
+  automatable(trackId: string, target: AutomationTarget): readonly AutomatedParam[] {
     const channel = this.nodes.get(trackId);
+    const knob = insertTarget(target);
     if (!channel) {
-      return undefined;
+      return [];
+    }
+    if (knob) {
+      return channel.slots.get(knob.slot)?.instance.params?.(knob.knob) ?? [];
     }
     return target === 'volume'
-      ? { param: channel.fader.gain, scale: (db) => (db <= AUTOMATION_RANGE.volume[0] ? 0 : gainOf(db)) }
-      : { param: channel.pan.pan, scale: (pan) => Math.max(-1, Math.min(1, pan)) };
+      ? [{ param: channel.fader.gain, scale: (db) => (db <= AUTOMATION_RANGE.volume[0] ? 0 : gainOf(db)) }]
+      : [{ param: channel.pan.pan, scale: (pan) => Math.max(-1, Math.min(1, pan)) }];
   }
 
   /** How loud each channel is now, after its fader – its highest sample, 0 … 1 (and more when too loud); `master` too. */
@@ -133,7 +137,7 @@ export class Channels {
   }
 
   /** The effects of a channel's slots: made, set, and joined in their order between input and post. */
-  private insert(channel: Channel, inserts: NonNullable<ChannelTrack['inserts']>): void {
+  private insert(channel: Channel, inserts: NonNullable<ChannelTrack['inserts']>, lanes: readonly string[]): void {
     const wanted = inserts.filter((slot) => this.effects?.get(slot.effect));
     for (const [id, { effect, instance }] of channel.slots) {
       if (!wanted.some((slot) => slot.id === id && slot.effect === effect)) {
@@ -145,8 +149,10 @@ export class Channels {
       const type = this.effects!.get(slot.effect)!;
       const params = paramsOf(type, slot.params);
       const made = channel.slots.get(slot.id);
+      // the knobs a line moves are left to it
+      const automated = new Set(lanes.flatMap((target) => (target.startsWith(`insert:${slot.id}:`) ? [target.split(':')[2]!] : [])));
       if (made) {
-        made.instance.set(params);
+        made.instance.set(params, automated);
       } else {
         channel.slots.set(slot.id, { effect: slot.effect, instance: type.create(this.ctx, params) });
       }

@@ -108,6 +108,23 @@ describe('project commands', () => {
     history.undo(); // both steps were one
     expect(store.project.tracks[0]!.automation ?? []).toEqual([]);
     await run('automation.set', { trackId: voice, target: 'pan', points: [] });
+    // moves written while the song plays: what lay under them gives way, a new line holds the value from before
+    await run('automation.write', { trackId: voice, target: 'pan', from: 960, tick: 960, value: 0.5, before: 0 });
+    await run('automation.write', { trackId: voice, target: 'pan', from: 960, tick: 1440, value: -0.5 });
+    expect(store.project.tracks[0]!.automation).toEqual([
+      {
+        target: 'pan',
+        points: [
+          { tick: 959, value: 0 },
+          { tick: 960, value: 0.5 },
+          { tick: 1440, value: -0.5 },
+        ],
+      },
+    ]);
+    await run('automation.write', { trackId: voice, target: 'pan', from: 900, tick: 1500, value: 0 });
+    expect(store.project.tracks[0]!.automation![0]!.points).toEqual([{ tick: 1500, value: 0 }]);
+    history.undo(); // the pass was one step
+    expect(store.project.tracks[0]!.automation).toEqual([]);
     expect(store.project.tracks[0]!.automation).toEqual([]);
 
     const send = await run<string>('send.add', { trackId: voice, target: bus });

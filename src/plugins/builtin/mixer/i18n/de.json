@@ -47,6 +47,8 @@
     "knobsTitle": "Regler",
     "close": "Fertig",
     "removeEffect": "{effect} herausnehmen",
-    "effectGone": "Ein Effekt, der ausgeschaltet ist"
+    "effectGone": "Ein Effekt, der ausgeschaltet ist",
+    "writeMoves": "Bewegungen aufnehmen",
+    "writeHint": "Während der Song läuft, wird jede Bewegung von Fader, Panorama und Regler als Linie geschrieben (〰 im Studio)."
   }
 }

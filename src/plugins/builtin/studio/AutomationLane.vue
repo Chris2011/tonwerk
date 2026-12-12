@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { AUTOMATION_RANGE, nextTick, snapTick, type AutomationTarget, type Grid, type Timeline } from '@/plugin-api';
+import { nextTick, snapTick, type Grid, type Timeline } from '@/plugin-api';
 import { TwButton } from '@/shared/ui';
 import { LANE } from './arrange';
 
 type Point = { tick: number; value: number };
 
 /** The line of a track's volume or pan over its row: press to add a point, drag to move it, keys for all of it. */
-const { points, target, lane, zoom, width, timeline, grid, name } = defineProps<{
+const { points, range, step, format, lane, zoom, width, timeline, grid, name } = defineProps<{
   points: readonly Point[];
-  target: AutomationTarget;
+  /** Lowest and highest value, a key's step, and how a value reads. */
+  range: readonly [number, number];
+  step: number;
+  format: (value: number) => string;
   lane: number;
   zoom: number;
   /** Seconds shown. */
@@ -24,9 +27,8 @@ const { t } = useI18n();
 
 const PAD = 6;
 const HEIGHT = LANE - 2 * PAD;
-const [low, high] = AUTOMATION_RANGE[target];
-/** A key moves a value this much. */
-const STEP = target === 'volume' ? 1 : 0.05;
+const [low, high] = range;
+const STEP = step;
 
 const draft = shallowRef<Point[]>();
 const shown = computed(() => draft.value ?? points.map((p) => ({ ...p })));
@@ -43,14 +45,7 @@ const line = computed(() => {
   const inner = all.map((p) => `${x(p.tick)},${y(p.value)}`);
   return [`0,${y(all[0]!.value)}`, ...inner, `${width * zoom},${y(all.at(-1)!.value)}`].join(' ');
 });
-const text = (v: number) =>
-  target === 'volume'
-    ? v <= low
-      ? '−∞ dB'
-      : `${v.toFixed(1)} dB`
-    : v === 0
-      ? t('studio.automation.centre')
-      : `${Math.round(Math.abs(v) * 100)} % ${t(v < 0 ? 'studio.automation.left' : 'studio.automation.right')}`;
+const text = format;
 
 let drag: { index: number; box: DOMRect; moved: boolean } | undefined;
 
@@ -126,7 +121,14 @@ function key(event: KeyboardEvent, index: number): void {
     @pointercancel="release"
   >
     <svg class="pointer-events-none absolute inset-0 size-full overflow-visible text-accent" aria-hidden="true">
-      <line x1="0" :y1="y(0)" :x2="width * zoom" :y2="y(0)" class="stroke-base-content/20" stroke-dasharray="4 4" />
+      <line
+        x1="0"
+        :y1="y(Math.min(high, Math.max(low, 0)))"
+        :x2="width * zoom"
+        :y2="y(Math.min(high, Math.max(low, 0)))"
+        class="stroke-base-content/20"
+        stroke-dasharray="4 4"
+      />
       <polyline v-if="line" :points="line" fill="none" stroke="currentColor" stroke-width="2" />
     </svg>
     <TwButton

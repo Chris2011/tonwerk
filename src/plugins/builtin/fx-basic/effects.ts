@@ -1,4 +1,4 @@
-import type { Effect, EffectType } from '@/plugin-api';
+import type { AutomatedParam, Effect, EffectType } from '@/plugin-api';
 import { reverbImpulse } from './impulse';
 import { driveCurve } from './shapes';
 // Vite query import (the bundled worklet's URL); the linter cannot resolve it.
@@ -13,9 +13,38 @@ const follow = (param: AudioParam, value: number, ctx: BaseAudioContext) =>
   ctx.currentTime === 0 ? (param.value = value) : param.setTargetAtTime(value, at(ctx), FOLLOW_S);
 const gain = (db: number) => 10 ** (db / 20);
 
+/**
+ * The knobs of one effect: each turns its audio parameters – unless a line of automation moves them – and is
+ * remembered, so that automation finds what a knob moves.
+ */
+function knobs(ctx: BaseAudioContext) {
+  const moved = new Map<string, AutomatedParam[]>();
+  let automated: ReadonlySet<string> = new Set();
+  return {
+    hold: (keys: ReadonlySet<string> = new Set()) => (automated = keys),
+    knob(key: string, param: AudioParam, scale: (value: number) => number, value: number): void {
+      const list = moved.get(key) ?? [];
+      if (!list.some((m) => m.param === param)) {
+        list.push({ param, scale });
+        moved.set(key, list);
+      }
+      if (!automated.has(key)) {
+        follow(param, scale(value), ctx);
+      }
+    },
+    params: (id: string) => moved.get(id) ?? [],
+  };
+}
+
 /** An effect around nodes from `input` to `output`. */
-function effect(input: AudioNode, output: AudioNode, set: (p: Params) => void, nodes: AudioNode[]): Effect {
-  return { input, output, set, dispose: () => nodes.forEach((n) => n.disconnect()) };
+function effect(
+  input: AudioNode,
+  output: AudioNode,
+  set: (p: Params, automated?: ReadonlySet<string>) => void,
+  nodes: AudioNode[],
+  k?: ReturnType<typeof knobs>,
+): Effect {
+  return { input, output, set, params: k?.params, dispose: () => nodes.forEach((n) => n.disconnect()) };
 }
 
 export const eq: EffectType = {
@@ -42,14 +71,16 @@ export const eq: EffectType = {
     high.type = 'highshelf';
     high.frequency.value = 8000;
     low.connect(mid).connect(high);
-    const set = (p: Params) => {
-      follow(low.gain, p.low!, ctx);
-      follow(mid.gain, p.mid!, ctx);
-      follow(mid.frequency, p.midFreq!, ctx);
-      follow(high.gain, p.high!, ctx);
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
+      k.knob('low', low.gain, (v) => v, p.low!);
+      k.knob('mid', mid.gain, (v) => v, p.mid!);
+      k.knob('midFreq', mid.frequency, (v) => v, p.midFreq!);
+      k.knob('high', high.gain, (v) => v, p.high!);
     };
     set(params);
-    return effect(low, high, set, [low, mid, high]);
+    return effect(low, high, set, [low, mid, high], k);
   },
 };
 
@@ -73,15 +104,17 @@ export const compressor: EffectType = {
     const makeup = ctx.createGain();
     comp.knee.value = 6;
     comp.connect(makeup);
-    const set = (p: Params) => {
-      follow(comp.threshold, p.threshold!, ctx);
-      follow(comp.ratio, p.ratio!, ctx);
-      follow(comp.attack, p.attack! / 1000, ctx);
-      follow(comp.release, p.release! / 1000, ctx);
-      follow(makeup.gain, gain(p.makeup!), ctx);
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
+      k.knob('threshold', comp.threshold, (v) => v, p.threshold!);
+      k.knob('ratio', comp.ratio, (v) => v, p.ratio!);
+      k.knob('attack', comp.attack, (v) => v / 1000, p.attack!);
+      k.knob('release', comp.release, (v) => v / 1000, p.release!);
+      k.knob('makeup', makeup.gain, (v) => gain(v), p.makeup!);
     };
     set(params);
-    return effect(comp, makeup, set, [comp, makeup]);
+    return effect(comp, makeup, set, [comp, makeup], k);
   },
 };
 
@@ -99,11 +132,11 @@ export const gate: EffectType = {
   id: 'fx-basic.gate',
   name: 'fx-basic.gate.name',
   params: [
-    { id: 'threshold', name: 'fx-basic.gate.threshold', min: -80, max: 0, step: 1, default: -45, unit: 'dB' },
-    { id: 'floor', name: 'fx-basic.gate.floor', min: -80, max: 0, step: 1, default: -60, unit: 'dB' },
-    { id: 'attack', name: 'fx-basic.gate.attack', min: 0.5, max: 50, step: 0.5, default: 2, unit: 'ms' },
-    { id: 'hold', name: 'fx-basic.gate.hold', min: 0, max: 500, step: 5, default: 30, unit: 'ms' },
-    { id: 'release', name: 'fx-basic.gate.release', min: 10, max: 1000, step: 10, default: 120, unit: 'ms' },
+    { id: 'threshold', name: 'fx-basic.gate.threshold', min: -80, max: 0, step: 1, default: -45, unit: 'dB', automatable: false },
+    { id: 'floor', name: 'fx-basic.gate.floor', min: -80, max: 0, step: 1, default: -60, unit: 'dB', automatable: false },
+    { id: 'attack', name: 'fx-basic.gate.attack', min: 0.5, max: 50, step: 0.5, default: 2, unit: 'ms', automatable: false },
+    { id: 'hold', name: 'fx-basic.gate.hold', min: 0, max: 500, step: 5, default: 30, unit: 'ms', automatable: false },
+    { id: 'release', name: 'fx-basic.gate.release', min: 10, max: 1000, step: 10, default: 120, unit: 'ms', automatable: false },
   ],
   presets: [
     { id: 'light', name: 'fx-basic.gate.light', params: { threshold: -55, floor: -20, attack: 2, hold: 50, release: 200 } },
@@ -174,15 +207,17 @@ export const delay: EffectType = {
     input.connect(line).connect(tone).connect(wet).connect(output);
     // each echo again, a little darker
     tone.connect(back).connect(line);
-    const set = (p: Params) => {
-      follow(line.delayTime, p.time! / 1000, ctx);
-      follow(back.gain, p.feedback! / 100, ctx);
-      follow(wet.gain, p.mix! / 100, ctx);
-      follow(dry.gain, 1 - p.mix! / 100, ctx);
-      follow(tone.frequency, p.tone!, ctx);
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
+      k.knob('time', line.delayTime, (v) => v / 1000, p.time!);
+      k.knob('feedback', back.gain, (v) => v / 100, p.feedback!);
+      k.knob('mix', wet.gain, (v) => v / 100, p.mix!);
+      k.knob('mix', dry.gain, (v) => 1 - v / 100, p.mix!);
+      k.knob('tone', tone.frequency, (v) => v, p.tone!);
     };
     set(params);
-    return effect(input, output, set, [input, output, dry, wet, line, tone, back]);
+    return effect(input, output, set, [input, output, dry, wet, line, tone, back], k);
   },
 };
 
@@ -190,7 +225,7 @@ export const reverb: EffectType = {
   id: 'fx-basic.reverb',
   name: 'fx-basic.reverb.name',
   params: [
-    { id: 'size', name: 'fx-basic.reverb.size', min: 0.3, max: 8, step: 0.1, default: 2, unit: 's' },
+    { id: 'size', name: 'fx-basic.reverb.size', automatable: false, min: 0.3, max: 8, step: 0.1, default: 2, unit: 's' },
     { id: 'predelay', name: 'fx-basic.reverb.predelay', min: 0, max: 200, step: 1, default: 10, unit: 'ms' },
     { id: 'mix', name: 'fx-basic.mix', min: 0, max: 100, step: 1, default: 25, unit: '%' },
     { id: 'tone', name: 'fx-basic.tone', min: 1000, max: 16000, step: 100, default: 8000, unit: 'Hz' },
@@ -213,19 +248,21 @@ export const reverb: EffectType = {
     input.connect(dry).connect(output);
     input.connect(pre).connect(room).connect(tone).connect(wet).connect(output);
     let size = 0;
-    const set = (p: Params) => {
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
       // a new room only when its size changed: the impulse takes a moment to make
       if (p.size !== size) {
         size = p.size!;
         room.buffer = reverbImpulse(ctx, size);
       }
-      follow(pre.delayTime, p.predelay! / 1000, ctx);
-      follow(wet.gain, p.mix! / 100, ctx);
-      follow(dry.gain, 1 - p.mix! / 100, ctx);
-      follow(tone.frequency, p.tone!, ctx);
+      k.knob('predelay', pre.delayTime, (v) => v / 1000, p.predelay!);
+      k.knob('mix', wet.gain, (v) => v / 100, p.mix!);
+      k.knob('mix', dry.gain, (v) => 1 - v / 100, p.mix!);
+      k.knob('tone', tone.frequency, (v) => v, p.tone!);
     };
     set(params);
-    return effect(input, output, set, [input, output, dry, wet, pre, room, tone]);
+    return effect(input, output, set, [input, output, dry, wet, pre, room, tone], k);
   },
 };
 
@@ -281,17 +318,20 @@ export const chorus: EffectType = {
     merge.connect(m.wet);
     wave.depth.connect(left.delayTime);
     wave.depth.connect(invert).connect(right.delayTime);
-    const set = (p: Params) => {
-      follow(wave.osc.frequency, p.rate!, ctx);
-      follow(wave.depth.gain, p.depth! / 2000, ctx);
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
+      k.knob('rate', wave.osc.frequency, (v) => v, p.rate!);
+      k.knob('depth', wave.depth.gain, (v) => v / 2000, p.depth!);
       // the voices move around 15 ms behind
       follow(left.delayTime, 0.015, ctx);
       follow(right.delayTime, 0.015, ctx);
-      m.mix(p.mix!);
+      k.knob('mix', m.wet.gain, (v) => v / 100, p.mix!);
+      k.knob('mix', m.dry.gain, (v) => 1 - v / 100, p.mix!);
     };
     set(params);
     return {
-      ...effect(m.input, m.output, set, [m.input, m.output, m.dry, m.wet, split, merge, left, right, wave.depth, invert]),
+      ...effect(m.input, m.output, set, [m.input, m.output, m.dry, m.wet, split, merge, left, right, wave.depth, invert], k),
       dispose: () => {
         wave.osc.stop();
         [m.input, m.output, m.dry, m.wet, split, merge, left, right, wave.depth, invert].forEach((n) => n.disconnect());
@@ -321,17 +361,20 @@ export const flanger: EffectType = {
     m.input.connect(line).connect(m.wet);
     line.connect(back).connect(line);
     wave.depth.connect(line.delayTime);
-    const set = (p: Params) => {
-      follow(wave.osc.frequency, p.rate!, ctx);
-      follow(wave.depth.gain, p.depth! / 2000, ctx);
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
+      k.knob('rate', wave.osc.frequency, (v) => v, p.rate!);
+      k.knob('depth', wave.depth.gain, (v) => v / 2000, p.depth!);
       // sweeps from 1 ms on, never through zero
-      follow(line.delayTime, 0.001 + p.depth! / 2000, ctx);
-      follow(back.gain, p.feedback! / 100, ctx);
-      m.mix(p.mix!);
+      k.knob('depth', line.delayTime, (v) => 0.001 + v / 2000, p.depth!);
+      k.knob('feedback', back.gain, (v) => v / 100, p.feedback!);
+      k.knob('mix', m.wet.gain, (v) => v / 100, p.mix!);
+      k.knob('mix', m.dry.gain, (v) => 1 - v / 100, p.mix!);
     };
     set(params);
     const nodes = [m.input, m.output, m.dry, m.wet, line, back, wave.depth];
-    return { ...effect(m.input, m.output, set, nodes), dispose: () => (wave.osc.stop(), nodes.forEach((n) => n.disconnect())) };
+    return { ...effect(m.input, m.output, set, nodes, k), dispose: () => (wave.osc.stop(), nodes.forEach((n) => n.disconnect())) };
   },
 };
 
@@ -340,8 +383,8 @@ export const phaser: EffectType = {
   name: 'fx-basic.phaser.name',
   params: [
     { id: 'rate', name: 'fx-basic.rate', min: 0.05, max: 5, step: 0.05, default: 0.5, unit: 'Hz' },
-    { id: 'centre', name: 'fx-basic.phaser.centre', min: 200, max: 3000, step: 10, default: 800, unit: 'Hz' },
-    { id: 'depth', name: 'fx-basic.phaser.depth', min: 0, max: 100, step: 1, default: 70, unit: '%' },
+    { id: 'centre', name: 'fx-basic.phaser.centre', automatable: false, min: 200, max: 3000, step: 10, default: 800, unit: 'Hz' },
+    { id: 'depth', name: 'fx-basic.phaser.depth', automatable: false, min: 0, max: 100, step: 1, default: 70, unit: '%' },
     { id: 'mix', name: 'fx-basic.mix', min: 0, max: 100, step: 1, default: 50, unit: '%' },
   ],
   presets: [
@@ -360,15 +403,18 @@ export const phaser: EffectType = {
       return f;
     });
     stages.reduce<AudioNode>((from, f) => from.connect(f), m.input).connect(m.wet);
-    const set = (p: Params) => {
-      follow(wave.osc.frequency, p.rate!, ctx);
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
+      k.knob('rate', wave.osc.frequency, (v) => v, p.rate!);
       stages.forEach((f) => follow(f.frequency, p.centre!, ctx));
       follow(wave.depth.gain, ((p.centre! * p.depth!) / 100) * 0.9, ctx);
-      m.mix(p.mix!);
+      k.knob('mix', m.wet.gain, (v) => v / 100, p.mix!);
+      k.knob('mix', m.dry.gain, (v) => 1 - v / 100, p.mix!);
     };
     set(params);
     const nodes = [m.input, m.output, m.dry, m.wet, wave.depth, ...stages];
-    return { ...effect(m.input, m.output, set, nodes), dispose: () => (wave.osc.stop(), nodes.forEach((n) => n.disconnect())) };
+    return { ...effect(m.input, m.output, set, nodes, k), dispose: () => (wave.osc.stop(), nodes.forEach((n) => n.disconnect())) };
   },
 };
 
@@ -376,7 +422,7 @@ export const distortion: EffectType = {
   id: 'fx-basic.distortion',
   name: 'fx-basic.distortion.name',
   params: [
-    { id: 'drive', name: 'fx-basic.distortion.drive', min: 0, max: 40, step: 0.5, default: 18, unit: 'dB' },
+    { id: 'drive', name: 'fx-basic.distortion.drive', automatable: false, min: 0, max: 40, step: 0.5, default: 18, unit: 'dB' },
     { id: 'tone', name: 'fx-basic.tone', min: 500, max: 12000, step: 100, default: 4000, unit: 'Hz' },
     { id: 'level', name: 'fx-basic.level', min: -24, max: 6, step: 0.5, default: -6, unit: 'dB' },
   ],
@@ -393,16 +439,18 @@ export const distortion: EffectType = {
     tone.type = 'lowpass';
     shaper.connect(tone).connect(level);
     let drive: number | undefined;
-    const set = (p: Params) => {
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
       if (p.drive !== drive) {
         drive = p.drive!;
         shaper.curve = driveCurve(drive);
       }
-      follow(tone.frequency, p.tone!, ctx);
-      follow(level.gain, gain(p.level!), ctx);
+      k.knob('tone', tone.frequency, (v) => v, p.tone!);
+      k.knob('level', level.gain, (v) => gain(v), p.level!);
     };
     set(params);
-    return effect(shaper, level, set, [shaper, tone, level]);
+    return effect(shaper, level, set, [shaper, tone, level], k);
   },
 };
 
@@ -410,7 +458,7 @@ export const amp: EffectType = {
   id: 'fx-basic.amp',
   name: 'fx-basic.amp.name',
   params: [
-    { id: 'gain', name: 'fx-basic.amp.gain', min: 0, max: 40, step: 0.5, default: 12, unit: 'dB' },
+    { id: 'gain', name: 'fx-basic.amp.gain', automatable: false, min: 0, max: 40, step: 0.5, default: 12, unit: 'dB' },
     { id: 'bass', name: 'fx-basic.eq.low', min: -12, max: 12, step: 0.5, default: 0, unit: 'dB' },
     { id: 'mid', name: 'fx-basic.eq.mid', min: -12, max: 12, step: 0.5, default: 0, unit: 'dB' },
     { id: 'treble', name: 'fx-basic.eq.high', min: -12, max: 12, step: 0.5, default: 0, unit: 'dB' },
@@ -455,19 +503,21 @@ export const amp: EffectType = {
     const chain = [tight, shaper, bass, mid, treble, cabLow, cabHigh, cabHigh2, cabBody, level];
     chain.slice(1).reduce<AudioNode>((from, to) => from.connect(to), tight);
     let drive: number | undefined;
-    const set = (p: Params) => {
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
       if (p.gain !== drive) {
         drive = p.gain!;
         // a valve clips the two halves of a wave a little differently
         shaper.curve = driveCurve(drive, 0.1);
       }
-      follow(bass.gain, p.bass!, ctx);
-      follow(mid.gain, p.mid!, ctx);
-      follow(treble.gain, p.treble!, ctx);
-      follow(level.gain, gain(p.level!), ctx);
+      k.knob('bass', bass.gain, (v) => v, p.bass!);
+      k.knob('mid', mid.gain, (v) => v, p.mid!);
+      k.knob('treble', treble.gain, (v) => v, p.treble!);
+      k.knob('level', level.gain, (v) => gain(v), p.level!);
     };
     set(params);
-    return effect(tight, level, set, chain);
+    return effect(tight, level, set, chain, k);
   },
 };
 

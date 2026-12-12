@@ -20,5 +20,6 @@ version, fixes and translations the patch version.
 - **Mixer** opens the mix of the song, when the plugin “Mixer” is on.
 - 🎙 on an audio track: the next recording goes into it, and **Hear me** plays the microphone live through its effects
   – a guitar through the amp.
-- 〰 on a track draws how its volume or pan changes over the song: points on a line, dragged or set by keys.
+- 〰 on a track draws how its volume, its pan or a knob of one of its effects changes over the song: points on a line,
+  dragged or set by keys.
 - Your songs in a list: open, rename, copy and delete them.

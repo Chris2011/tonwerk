@@ -2,8 +2,8 @@
 import { useRafFn } from '@vueuse/core';
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PluginContext } from '@/plugin-api';
-import { TwButton, TwPageHeader } from '@/shared/ui';
+import { persisted, type AutomationTarget, type PluginContext } from '@/plugin-api';
+import { TwButton, TwPageHeader, TwToggle } from '@/shared/ui';
 import { dbOf, holdPeak } from './levels';
 import MixerStrip from './MixerStrip.vue';
 
@@ -14,6 +14,31 @@ const { t } = useI18n();
 const project = computed(() => ctx.project.get());
 const tracks = computed(() => project.value.tracks.filter((tr) => tr.kind !== 'bus'));
 const buses = computed(() => project.value.tracks.filter((tr) => tr.kind === 'bus'));
+
+/** Moves are written into lines while the song plays. */
+const writing = persisted(ctx.storage, 'writeMoves', false);
+const song = ctx.services.get('audio').song;
+/** Where each move last wrote, by what it moves – a move is the turns of one target with no pause of more than a moment. */
+const moves = new Map<string, { tick: number; at: number }>();
+const PAUSE_MS = 400;
+
+/**
+ * A fader, a knob turned: while the song plays and moves are written, into the line of what it moves; else into its
+ * value. `before`: its value until now, for a line that is new.
+ */
+function turn(trackId: string, target: AutomationTarget, value: number, before: number, set: () => Promise<void>): Promise<void> {
+  if (!writing.value || !song.playing) {
+    return set();
+  }
+  const key = `${trackId}:${target}`;
+  const now = performance.now();
+  const tick = song.positionTick;
+  const move = moves.get(key);
+  // what lies between the last turn and this one gives way; a new move begins where it is
+  const from = move && now - move.at < PAUSE_MS ? move.tick : tick;
+  moves.set(key, { tick, at: now });
+  return run('automation.write', { trackId, target, from, tick, value, before });
+}
 
 async function run(id: string, params?: unknown): Promise<void> {
   const result = await ctx.commands.execute(id, params);
@@ -57,7 +82,14 @@ const inserting = (trackId: string) => ({
   effects,
   pro: pro.value,
   onInsertAdd: (effect: string) => run('insert.add', { trackId, effect }),
-  onInsertSet: (id: string, params: Record<string, number>) => run('insert.set', { trackId, id, params }),
+  onInsertSet: (id: string, params: Record<string, number>) => {
+    const [knob, value] = Object.entries(params)[0] ?? [];
+    const slot = project.value.tracks.find((tr) => tr.id === trackId)?.inserts.find((s) => s.id === id);
+    // one knob turned (pro mode): it may be written; a preset sets them all
+    return Object.keys(params).length === 1 && knob !== undefined
+      ? turn(trackId, `insert:${id}:${knob}`, value!, slot?.params[knob] ?? value!, () => run('insert.set', { trackId, id, params }))
+      : run('insert.set', { trackId, id, params });
+  },
   onInsertBypass: (id: string, bypass: boolean) => run('insert.set', { trackId, id, bypass }),
   onInsertRemove: (id: string) => run('insert.remove', { trackId, id }),
 });
@@ -68,6 +100,8 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
   <section class="space-y-4 pb-20" data-testid="mixer">
     <TwButton variant="ghost" size="sm" to="/studio/song">← {{ t('mixer.back') }}</TwButton>
     <TwPageHeader :title="t('mixer.title', { title: project.title })" :subtitle="t('mixer.subtitle')" />
+    <TwToggle v-model="writing" :label="t('mixer.writeMoves')" data-testid="mixer-write" />
+    <p v-if="writing" class="text-sm opacity-70">{{ t('mixer.writeHint') }}</p>
     <p v-if="!tracks.length" class="opacity-70">{{ t('mixer.empty') }}</p>
     <ul v-else class="flex gap-2 overflow-x-auto pb-2" data-testid="mixer-strips">
       <MixerStrip
@@ -83,8 +117,8 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         :buses="buses"
         :inserts="track.inserts"
         v-bind="{ ...level(track.id), ...inserting(track.id) }"
-        @volume="run('track.set', { id: track.id, volumeDb: $event })"
-        @pan="run('track.set', { id: track.id, pan: $event })"
+        @volume="turn(track.id, 'volume', $event, track.volumeDb, () => run('track.set', { id: track.id, volumeDb: $event }))"
+        @pan="turn(track.id, 'pan', $event, track.pan, () => run('track.set', { id: track.id, pan: $event }))"
         @mute="run('track.set', { id: track.id, mute: !track.mute })"
         @solo="run('track.set', { id: track.id, solo: !track.solo })"
         @send-add="run('send.add', { trackId: track.id, target: $event })"
@@ -103,8 +137,8 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         :inserts="bus.inserts"
         v-bind="{ ...level(bus.id), ...inserting(bus.id) }"
         class="bg-base-200"
-        @volume="run('track.set', { id: bus.id, volumeDb: $event })"
-        @pan="run('track.set', { id: bus.id, pan: $event })"
+        @volume="turn(bus.id, 'volume', $event, bus.volumeDb, () => run('track.set', { id: bus.id, volumeDb: $event }))"
+        @pan="turn(bus.id, 'pan', $event, bus.pan, () => run('track.set', { id: bus.id, pan: $event }))"
         @mute="run('track.set', { id: bus.id, mute: !bus.mute })"
       />
       <li class="flex w-28 shrink-0 flex-col items-center justify-center">

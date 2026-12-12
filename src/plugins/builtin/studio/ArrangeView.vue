@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { valueAt } from '@/plugin-api';
-import { TwButton, TwSegmentedControl } from '@/shared/ui';
+import { AUTOMATION_RANGE, insertTarget, valueAt, type AutomationTarget } from '@/plugin-api';
+import { TwButton, TwSelect } from '@/shared/ui';
 import { barLines, HEAD, LANE, RULER, ZOOMS } from './arrange';
 import ArrangeClip from './ArrangeClip.vue';
 import ArrangeHead from './ArrangeHead.vue';
@@ -21,7 +21,33 @@ const REST_S = 10;
 const LINE_GAP = 48;
 
 const tracks = computed(() => studio.project.value.tracks);
-const targets = computed(() => (['volume', 'pan'] as const).map((value) => ({ value, label: t(`studio.automation.${value}`) })));
+/** Every line a track can have: volume, pan, and each knob of its effects that can follow one. */
+function targetsOf(trackId: string) {
+  const track = tracks.value.find((tr) => tr.id === trackId);
+  const effects = studio.effects();
+  const knobs = (track?.inserts ?? []).flatMap((slot) => {
+    const type = effects.find((e) => e.id === slot.effect);
+    return (type?.params ?? [])
+      .filter((param) => param.automatable !== false)
+      .map((param) => ({
+        value: `insert:${slot.id}:${param.id}` as AutomationTarget,
+        label: `${t(type!.name)} · ${t(param.name)}`,
+        range: [param.min, param.max] as const,
+        step: param.step ?? 1,
+        format: (v: number) => `${Number(v.toFixed(2))} ${param.unit ?? ''}`.trim(),
+      }));
+  });
+  const db = (v: number) => (v <= AUTOMATION_RANGE.volume[0] ? '−∞ dB' : `${v.toFixed(1)} dB`);
+  const pan = (v: number) =>
+    Math.abs(v) < 0.005
+      ? t('studio.automation.centre')
+      : `${Math.round(Math.abs(v) * 100)} % ${t(v < 0 ? 'studio.automation.left' : 'studio.automation.right')}`;
+  return [
+    { value: 'volume' as AutomationTarget, label: t('studio.automation.volume'), range: AUTOMATION_RANGE.volume, step: 1, format: db },
+    { value: 'pan' as AutomationTarget, label: t('studio.automation.pan'), range: AUTOMATION_RANGE.pan, step: 0.05, format: pan },
+    ...knobs,
+  ];
+}
 const locked = computed(() => studio.state.value !== 'idle' && studio.state.value !== 'playing');
 const zoom = computed(() => ZOOMS[studio.zoom.value] ?? 40);
 const seconds = computed(() => studio.length.value + REST_S);
@@ -85,8 +111,9 @@ const envelope = computed(() => {
   const shown = studio.automation.value;
   const lane = tracks.value.findIndex((tr) => tr.id === shown?.trackId);
   const track = tracks.value[lane];
-  return shown && track
-    ? { ...shown, lane, name: track.name, points: track.automation?.find((l) => l.target === shown.target)?.points ?? [] }
+  const target = shown && targetsOf(shown.trackId).find((option) => option.value === shown.target);
+  return shown && track && target
+    ? { ...shown, ...target, lane, name: track.name, points: track.automation?.find((l) => l.target === shown.target)?.points ?? [] }
     : undefined;
 });
 function toggleLines(trackId: string): void {
@@ -103,7 +130,11 @@ function addAtPlayhead(): void {
     return;
   }
   const tick = studio.timeline.value.tick(studio.position.value * 1000);
-  const value = shown.points.length ? valueAt(shown.points, tick) : shown.target === 'volume' ? track.volumeDb : track.pan;
+  const knob = insertTarget(shown.target);
+  const slot = knob && track.inserts.find((s) => s.id === knob.slot);
+  const fallback =
+    shown.target === 'volume' ? track.volumeDb : shown.target === 'pan' ? track.pan : (slot?.params[knob!.knob] ?? shown.range[0]);
+  const value = shown.points.length ? valueAt(shown.points, tick) : fallback;
   setEnvelope([...shown.points, { tick, value }].sort((a, b) => a.tick - b.tick));
 }
 
@@ -130,12 +161,13 @@ watch(
   <div v-if="tracks.length" class="space-y-3">
     <div v-if="envelope" class="flex flex-wrap items-center gap-2 text-sm" data-testid="studio-automation-tools">
       <span class="font-semibold">〰 {{ envelope.name }}</span>
-      <TwSegmentedControl
+      <TwSelect
         :model-value="envelope.target"
-        :options="targets"
+        size="sm"
+        :options="targetsOf(envelope.trackId).map(({ value, label }) => ({ value, label }))"
         :label="t('studio.automation.target')"
-        test-id-prefix="studio-automation"
-        @update:model-value="studio.automation.value = { trackId: envelope.trackId, target: $event }"
+        data-testid="studio-automation-target"
+        @update:model-value="studio.automation.value = { trackId: envelope.trackId, target: $event as AutomationTarget }"
       />
       <TwButton size="sm" variant="outline" data-testid="studio-automation-add" @click="addAtPlayhead">{{
         t('studio.automation.add')
@@ -228,7 +260,9 @@ watch(
             v-if="envelope && !locked"
             :key="`${envelope.trackId}:${envelope.target}`"
             :points="envelope.points"
-            :target="envelope.target"
+            :range="envelope.range"
+            :step="envelope.step"
+            :format="envelope.format"
             :lane="envelope.lane"
             :zoom="zoom"
             :width="seconds"

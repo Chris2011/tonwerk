@@ -96,7 +96,8 @@
     "insertAdd": "Effekt hinzufügen",
     "insertSet": "Effekt ändern",
     "insertRemove": "Effekt entfernen",
-    "automationSet": "Automation zeichnen"
+    "automationSet": "Automation zeichnen",
+    "automationWrite": "Bewegung aufnehmen"
   },
   "categories": {
     "app": "App",

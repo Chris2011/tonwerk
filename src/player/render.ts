@@ -73,11 +73,13 @@ export async function renderProject(
   const ticks = { secondsAt: (tick: number) => timeline.ms(tick) / 1000, tickAt: (s: number) => timeline.tick(s * 1000) };
   for (const track of tracks) {
     for (const lane of activeLanes(track.automation)) {
-      const moved = channels.automatable(track.id, lane.target)!;
-      const events = automationEvents(lane.points, ticks, 0, (frames + tail) / sampleRate, lane.target === 'volume' ? CURVE_S : undefined);
-      events.forEach(({ at, value }, k) =>
-        k === 0 ? moved.param.setValueAtTime(moved.scale(value), at) : moved.param.linearRampToValueAtTime(moved.scale(value), at),
-      );
+      const moved = channels.automatable(track.id, lane.target);
+      const events = automationEvents(lane.points, ticks, 0, (frames + tail) / sampleRate, lane.target === 'pan' ? undefined : CURVE_S);
+      for (const { param, scale } of moved) {
+        events.forEach(({ at, value }, k) =>
+          k === 0 ? param.setValueAtTime(scale(value), at) : param.linearRampToValueAtTime(scale(value), at),
+        );
+      }
     }
   }
   for (const { trackId: id, clip, played, source } of parts) {

@@ -10,6 +10,8 @@ export interface EffectParam {
   step?: number;
   default: number;
   unit?: 'dB' | 'Hz' | 'ms' | 's' | '%' | ':1';
+  /** It can follow a line of automation (default true): false for a knob that has no audio parameter behind it. */
+  automatable?: boolean;
 }
 
 /** Settings of an effect with a name in plain words – what simple mode offers instead of knobs. */
@@ -24,9 +26,17 @@ export interface EffectPreset {
 export interface Effect {
   input: AudioNode;
   output: AudioNode;
-  /** Every knob, already within its range. */
-  set(params: Readonly<Record<string, number>>): void;
+  /** Every knob, already within its range – but those in `automated` are left alone: a line of automation moves them. */
+  set(params: Readonly<Record<string, number>>, automated?: ReadonlySet<string>): void;
+  /** What moves when a knob turns – the audio parameters and how its value becomes theirs –, for automation. */
+  params?(id: string): readonly AutomatedParam[];
   dispose(): void;
+}
+
+/** An audio parameter a knob moves, and how the knob's value becomes the parameter's (ms → s, dB → gain …). */
+export interface AutomatedParam {
+  param: AudioParam;
+  scale(value: number): number;
 }
 
 /** A kind of effect a plugin offers, e.g. a reverb. */
