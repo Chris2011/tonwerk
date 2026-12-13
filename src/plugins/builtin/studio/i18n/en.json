@@ -123,7 +123,15 @@
     "takes": {
       "open": "{n} takes of {name}"
     },
-    "takesMade": "{n} takes recorded – choose the best with the number on the track."
+    "takesMade": "{n} takes recorded – choose the best with the number on the track.",
+    "range": {
+      "bars": "Bar {from} | Bars {from}–{to}",
+      "remove": "Remove these bars",
+      "insert": "Empty bars before them",
+      "copy": "Copy to the playhead",
+      "move": "Move to the playhead",
+      "hint": "Over every track. The playhead is in bar {bar}."
+    }
   },
   "errors": {
     "studio": {

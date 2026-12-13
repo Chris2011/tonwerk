@@ -235,3 +235,31 @@ test('studio: takes over a loop, put together by a swipe', async ({ page }) => {
   await expect(page.getByTestId('take-part')).toHaveCount(3);
   await expect(page.getByTestId('take-active')).toHaveCount(0);
 });
+
+test('studio: in pro mode the bars of the loop are removed over every track', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(3000);
+  await page.getByTestId('studio-stop').click();
+  const clip = page.getByTestId('studio-clip');
+  const width = async () => (await clip.first().boundingBox())!.width;
+  const before = await width();
+
+  const ruler = (await page.getByTestId('studio-ruler').boundingBox())!;
+  await page.keyboard.down('Shift');
+  await page.mouse.move(ruler.x + 2, ruler.y + ruler.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(ruler.x + 10, ruler.y + ruler.height / 2);
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  await expect(page.getByTestId('studio-range-tools')).toHaveCount(0);
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('studio-range-remove').click();
+  await expect(page.getByTestId('studio-range-tools')).toHaveCount(0);
+  await expect.poll(width).toBeLessThan(before * 0.6);
+  await page.getByTestId('studio-undo').click();
+  await expect.poll(width).toBeCloseTo(before, 0);
+});

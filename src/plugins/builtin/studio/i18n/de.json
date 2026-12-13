@@ -123,7 +123,15 @@
     "takes": {
       "open": "{n} Takes von {name}"
     },
-    "takesMade": "{n} Takes aufgenommen – wähl den besten mit der Zahl an der Spur."
+    "takesMade": "{n} Takes aufgenommen – wähl den besten mit der Zahl an der Spur.",
+    "range": {
+      "bars": "Takt {from} | Takte {from}–{to}",
+      "remove": "Diese Takte entfernen",
+      "insert": "Leere Takte davor",
+      "copy": "An die Abspielposition kopieren",
+      "move": "An die Abspielposition verschieben",
+      "hint": "Über alle Spuren. Die Abspielposition steht in Takt {bar}."
+    }
   },
   "errors": {
     "studio": {

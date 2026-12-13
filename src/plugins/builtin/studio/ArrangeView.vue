@@ -9,6 +9,7 @@ import ArrangeHead from './ArrangeHead.vue';
 import ArrangeNotes from './ArrangeNotes.vue';
 import AutomationLane from './AutomationLane.vue';
 import ArrangeTools from './ArrangeTools.vue';
+import RangeTools from './RangeTools.vue';
 import type { Studio } from './studio';
 
 /** The tracks of the song along the time, with their clips to move, split, copy and delete. */
@@ -226,6 +227,7 @@ watch(
       @remove="remove"
       @notes="openNotes(chosenId!)"
     />
+    <RangeTools :studio="studio" />
     <div ref="scroller" class="overflow-x-auto rounded-xl border border-base-300 bg-base-100" data-testid="studio-arrange">
       <div class="relative min-w-full" :style="{ width: `${HEAD + seconds * zoom}px` }" @pointerdown="chosenId = undefined">
         <div

@@ -1142,8 +1142,11 @@ Pro tools (pro mode)
 - [x] Plugin `takes`, first part: a loop in the studio, a take per pass of it, the takes of a track to listen to and choose
 - [x] `takes`, second part: comping – the best part of each take, crossfaded; simple: swipe over a take to take that
   part; pro: the crossfade length (an edge moves by swiping again)
-- [ ] Range and marker editing: cut, copy, insert and remove time over tracks; punch in and out; song sections
-  (verse, chorus) moved, copied and removed as a whole – simple: drag a section; pro: every range tool
+- [x] Range editing, first part: bars over every track – remove, insert empty ones, move and copy to the playhead; pro
+  mode, on the bars of the loop
+- [ ] Range editing, second part: song sections (verse, chorus) – simple: a row of parts to drag to another place, copy
+  or remove; pro: the loop made a part, parts named
+- [ ] Range editing, third part: punch in and out – recording starts and stops by itself at the bars of the loop
 - [ ] Plugin `routing`: matrix, sidechain, VCAs, monitor section, phase and trim
 - [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
 - [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
@@ -1239,6 +1242,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-13 – **Range editing, first part** (P6): time over every track in whole bars – commands `time.remove`,
+  `time.insert`, `time.move` (with `copy`), core (`project/timeEdit.ts`): clips that run over an edge are cut there
+  (audio by samples, notes by their clip), and with them move takes, comp parts, automation points, lyrics, markers,
+  sections, keys and tempo changes; the tempo of each bar goes with it. In pro mode the studio shows these tools over the
+  bars of the loop (`RangeTools`), the loop then lies over the bars where they went; the studio now knows the mode
+  (`studio.pro`). Whole bars keep the meter right: a song with meter changes or tab and chord tracks is refused for now
+  (`time.unsupported`, a `shortcut:` in the code). Checked in Chrome with four tones a bar on a take: moving bars 2–3
+  behind bar 4 gave 220, 550, 330, 440 Hz in the track and its take, copying and removing as expected, undo; 375 px.
 - 2026-12-13 – **Takes, second part: comping** (P6, plugin `takes`): a swipe over a take on the takes page plays that
   time of the song from it. The track keeps its comp as parts (`comp`, take and ticks; `paint` cuts what lay there and
   joins neighbours of one take), and its clips are built from them (`compClips`): where two parts meet, each reaches

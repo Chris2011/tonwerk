@@ -102,7 +102,10 @@
     "takesChoose": "Choose a take",
     "takesRemove": "Remove a take",
     "takesComp": "Play a part from a take",
-    "takesFade": "Set the crossfade between takes"
+    "takesFade": "Set the crossfade between takes",
+    "timeRemove": "Remove bars",
+    "timeInsert": "Insert bars",
+    "timeMove": "Move or copy bars"
   },
   "categories": {
     "app": "App",
@@ -216,6 +219,10 @@
     },
     "take": {
       "notFound": "This take is not there any more."
+    },
+    "time": {
+      "unsupported": "Bars can be edited only in a song of one meter, without tab or chord tracks.",
+      "invalid": "These bars do not fit – choose whole bars inside the song."
     }
   },
   "plugins": {

@@ -102,7 +102,10 @@
     "takesChoose": "Take wählen",
     "takesRemove": "Take entfernen",
     "takesComp": "Teil aus einem Take spielen",
-    "takesFade": "Überblendung zwischen Takes einstellen"
+    "takesFade": "Überblendung zwischen Takes einstellen",
+    "timeRemove": "Takte entfernen",
+    "timeInsert": "Takte einfügen",
+    "timeMove": "Takte verschieben oder kopieren"
   },
   "categories": {
     "app": "App",
@@ -216,6 +219,10 @@
     },
     "take": {
       "notFound": "Diesen Take gibt es nicht mehr."
+    },
+    "time": {
+      "unsupported": "Takte lassen sich nur in einem Song mit einer Taktart und ohne Tab- oder Akkordspuren bearbeiten.",
+      "invalid": "Diese Takte passen nicht – wähle ganze Takte im Song."
     }
   },
   "plugins": {

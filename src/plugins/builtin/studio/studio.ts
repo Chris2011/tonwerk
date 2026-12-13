@@ -58,6 +58,7 @@ export const FIRST_INSTRUMENT = 'instruments-basic.synth';
 export function createStudio(ctx: PluginContext) {
   const audio = ctx.services.get('audio');
   const input = ctx.services.get('input');
+  const settings = ctx.services.get('settings');
   /** Offered by the core; missing only in tests of other plugins. */
   const player = (() => {
     try {
@@ -492,6 +493,8 @@ export function createStudio(ctx: PluginContext) {
     clipSeconds,
     execute,
     tell,
+    /** Pro mode: the tools beyond the red button. */
+    pro: computed(() => settings.mode() === 'pro'),
     /** Whether a command is there – one of another plugin, which may be switched off. */
     has: (id: string) => ctx.commands.list().some((c) => c.id === id),
     play,
