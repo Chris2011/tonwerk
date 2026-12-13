@@ -330,3 +330,22 @@ test('studio: a punch records only the bars of the loop into the armed track, an
   await expect(page.getByTestId('studio-state')).toHaveText('Ready', { timeout: 15_000 });
   await expect(page.getByTestId('studio-clip')).toHaveCount(3);
 });
+
+test('studio: a track ducks while another one plays (sidechain)', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('studio-mixer').click();
+  const first = page.getByTestId('mixer-strip').nth(0);
+  await first.getByTestId('mixer-insert-add').selectOption({ label: 'Ducking' });
+  await expect(first.getByTestId('mixer-insert-add')).toHaveValue('');
+  const key = first.getByTestId('mixer-insert-key').getByRole('combobox');
+  await key.selectOption({ index: 1 });
+  await expect(key).not.toHaveValue('');
+  // the other track cannot be driven by this one now: the sound would go round
+  const second = page.getByTestId('mixer-strip').nth(1);
+  await second.getByTestId('mixer-insert-add').selectOption({ label: 'Gate' });
+  await second.getByTestId('mixer-insert-key').getByRole('combobox').selectOption({ index: 1 });
+  await expect(page.getByText('the sound would go round in a loop')).toBeVisible();
+});

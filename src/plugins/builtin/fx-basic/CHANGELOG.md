@@ -11,4 +11,6 @@ version, fixes and translations the patch version.
   plain words (“Warm”, “Punchy”, “Hall” …), in pro mode with every knob. What you export sounds the same.
 - Chorus, flanger, phaser, distortion and an amp with its speaker box – play the guitar straight in.
 - Most knobs follow lines of automation – drawn in the studio, or recorded from the mixer.
-- The glossary explains “EQ”, “Compressor”, “Gate”, “Reverb” and “Amp simulation”.
+- **Ducking**: a track gets quieter while another one plays – music under a voice, a bass under the kick drum. The
+  gate can be opened by another track too.
+- The glossary explains “EQ”, “Compressor”, “Gate”, “Ducking”, “Reverb” and “Amp simulation”.

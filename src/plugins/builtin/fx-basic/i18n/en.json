@@ -1,7 +1,7 @@
 {
   "fx-basic": {
     "name": "Effects",
-    "description": "EQ, compressor, gate, delay and reverb for the mixer.",
+    "description": "EQ, compressor, gate, ducking, delay and reverb for the mixer.",
     "mix": "Mix",
     "tone": "Tone",
     "eq": {
@@ -34,7 +34,8 @@
       "hold": "Stays open",
       "release": "Closes in",
       "light": "Light",
-      "strict": "Strict"
+      "strict": "Strict",
+      "key": "Opened by"
     },
     "delay": {
       "name": "Delay",
@@ -72,6 +73,10 @@
       "amp": {
         "title": "Amp simulation",
         "text": "Sounds like a guitar amplifier and its speaker box – plug the guitar straight in, no amp needed."
+      },
+      "duck": {
+        "title": "Ducking",
+        "text": "Turns a track down while another one plays – music under a voice, a bass under the kick drum."
       }
     },
     "rate": "Speed",
@@ -108,6 +113,17 @@
       "crunch": "Crunch",
       "rock": "Rock",
       "metal": "Metal"
+    },
+    "duck": {
+      "name": "Ducking",
+      "key": "Quieter while this plays",
+      "threshold": "From how loud",
+      "amount": "How much quieter",
+      "attack": "Quieter in",
+      "release": "Back in",
+      "gentle": "A little quieter",
+      "clear": "Make room",
+      "pump": "Pumping"
     }
   }
 }

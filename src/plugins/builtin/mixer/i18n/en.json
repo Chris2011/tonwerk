@@ -49,6 +49,7 @@
     "removeEffect": "Take out {effect}",
     "effectGone": "An effect that is switched off",
     "writeMoves": "Record moves",
-    "writeHint": "While the song plays, every fader, pan and knob you move is written as a line (〰 in the studio)."
+    "writeHint": "While the song plays, every fader, pan and knob you move is written as a line (〰 in the studio).",
+    "noKey": "– none, itself –"
   }
 }

@@ -8,6 +8,7 @@ import type { ProjectStore } from './projectStore';
 import { createTrack, newId } from './schema';
 import { AUTOMATION_RANGE, insertTarget } from './automation';
 import type { AutomationTarget, Project, TrackKind } from './types';
+import { feeds } from './routing';
 
 const idParams = {
   type: 'object',
@@ -161,12 +162,13 @@ export function registerProjectCommands(
       params: { type: 'object', properties: { id: { type: 'string', description: 'Track id' } }, required: ['id'] },
       run: (p: { id: string }) => {
         track(p?.id);
-        // nothing sends to what is gone
+        // nothing sends to what is gone, nor listens to it
         for (const t of store.project.tracks) {
           const at = t.sends.findIndex((s) => s.target === p.id);
           if (at >= 0) {
             t.sends.splice(at, 1);
           }
+          t.inserts.filter((slot) => slot.key === p.id).forEach((slot) => delete slot.key);
         }
         // in place: `filter` would put Vue's proxies into the project, and those cannot be cloned for undo
         store.project.tracks.splice(
@@ -384,14 +386,30 @@ export function registerProjectCommands(
       undoable: true,
       merge: (p: { id: string; params?: Record<string, number> }) =>
         p?.params ? `insert.set:${p.id}:${Object.keys(p.params).sort().join()}` : undefined,
-      description: 'Changes an insert: some of its knobs (the others stay), or whether it is bypassed.',
+      description:
+        'Changes an insert: some of its knobs (the others stay), whether it is bypassed, or the track that drives it (`key`, sidechain; empty for none).',
       params: {
         type: 'object',
-        properties: { trackId: { type: 'string' }, id: { type: 'string' }, params: { type: 'object' }, bypass: { type: 'boolean' } },
+        properties: {
+          trackId: { type: 'string' },
+          id: { type: 'string' },
+          params: { type: 'object' },
+          bypass: { type: 'boolean' },
+          key: { type: 'string', description: 'Track id; an empty string takes it away' },
+        },
         required: ['trackId', 'id'],
       },
-      run: (p: { trackId: string; id: string; params?: Record<string, number>; bypass?: boolean }) => {
+      run: (p: { trackId: string; id: string; params?: Record<string, number>; bypass?: boolean; key?: string }) => {
         const slot = insertOf(p?.trackId, p.id);
+        if (p.key) {
+          track(p.key);
+          if (p.key === p.trackId || feeds(store.project.tracks, p.trackId, p.key)) {
+            throw new AppError('insert.loop', 'That track hears this one already: the sound would go round in a loop');
+          }
+          slot.key = p.key;
+        } else if (p.key === '') {
+          delete slot.key;
+        }
         if (p.params) {
           Object.assign(slot.params, numbers(p.params));
         }
@@ -447,6 +465,9 @@ export function registerProjectCommands(
         }
         if (from.sends.some((s) => s.target === to.id)) {
           throw new AppError('send.twice', 'This track sends to that bus already');
+        }
+        if (feeds(store.project.tracks, to.id, from.id)) {
+          throw new AppError('insert.loop', 'That bus drives an effect of this track: the sound would go round in a loop');
         }
         const id = newId();
         from.sends.push({ id, target: to.id, levelDb: clampDb(p.levelDb ?? -12), preFader: !!p.preFader });

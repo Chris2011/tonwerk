@@ -107,6 +107,8 @@ export interface EffectSlot {
   effect: string;
   bypass: boolean;
   params: Record<string, number>;
+  /** The track whose sound drives it (sidechain), for an effect that listens to one – a ducking, a gate. */
+  key?: string;
 }
 
 export interface Send {

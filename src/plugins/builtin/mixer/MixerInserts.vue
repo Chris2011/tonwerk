@@ -1,26 +1,30 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue';
+import { computed, nextTick, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { paramsOf, type EffectType } from '@/plugin-api';
 import { TwButton, TwDialog, TwRange, TwSelect } from '@/shared/ui';
 
 /** The effects of a channel, top to bottom: a preset each, on/off, out – and in pro mode every knob. */
-const { inserts, effects, pro, name } = defineProps<{
+const { inserts, effects, pro, name, keys } = defineProps<{
   inserts: readonly {
     readonly id: string;
     readonly effect: string;
     readonly bypass: boolean;
     readonly params: Readonly<Record<string, number>>;
+    readonly key?: string;
   }[];
   effects: readonly EffectType[];
   pro: boolean;
   name: string;
+  /** Tracks that may drive an effect that listens to one (sidechain). */
+  keys: readonly { readonly id: string; readonly name: string }[];
 }>();
 const emit = defineEmits<{
   add: [effect: string];
   set: [id: string, params: Record<string, number>];
   bypass: [id: string, bypass: boolean];
   remove: [id: string];
+  key: [id: string, key: string];
 }>();
 const { t } = useI18n();
 
@@ -32,7 +36,8 @@ function add(id: string): void {
   if (id) {
     emit('add', id);
   }
-  adding.value = '';
+  // after the select showed the choice: set back in the same tick, Vue would see no change and leave it there
+  void nextTick(() => (adding.value = ''));
 }
 
 /** Which preset the knobs are at – or none, when turned by hand. */
@@ -41,6 +46,7 @@ function presetOf(slot: (typeof inserts)[number]): string {
   const now = type && paramsOf(type, slot.params);
   return type?.presets.find((p) => Object.entries(p.params).every(([k, v]) => now?.[k] === v))?.id ?? '';
 }
+const keyOptions = computed(() => [{ value: '', label: t('mixer.noKey') }, ...keys.map((k) => ({ value: k.id, label: k.name }))]);
 const presetOptions = (type: EffectType) => [
   { value: '', label: t('mixer.ownSettings') },
   ...type.presets.map((p) => ({ value: p.id, label: t(p.name) })),
@@ -97,6 +103,17 @@ const knobs = computed(() => {
           data-testid="mixer-insert-preset"
           @update:model-value="choose(slot.id, typeOf(slot.effect)!, $event)"
         />
+        <label v-if="typeOf(slot.effect)!.key && keys.length" class="block text-xs" data-testid="mixer-insert-key">
+          <span class="opacity-70">{{ t(typeOf(slot.effect)!.key!) }}</span>
+          <TwSelect
+            :model-value="slot.key ?? ''"
+            size="sm"
+            class="w-full"
+            :options="keyOptions"
+            :label="t(typeOf(slot.effect)!.key!)"
+            @update:model-value="emit('key', slot.id, $event)"
+          />
+        </label>
         <TwButton
           size="xs"
           block

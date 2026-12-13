@@ -8,7 +8,7 @@ import MixerInserts from './MixerInserts.vue';
 import MixerMeter from './MixerMeter.vue';
 
 /** One channel: meter, fader, pan, mute and solo, and – for a track – its sends to buses. */
-const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro } = defineProps<{
+const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro, keys } = defineProps<{
   name: string;
   volumeDb: number;
   pan?: number;
@@ -24,9 +24,12 @@ const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, 
     readonly effect: string;
     readonly bypass: boolean;
     readonly params: Readonly<Record<string, number>>;
+    readonly key?: string;
   }[];
   effects?: readonly EffectType[];
   pro?: boolean;
+  /** Tracks that may drive an effect of this one (sidechain). */
+  keys?: readonly { readonly id: string; readonly name: string }[];
 }>();
 const emit = defineEmits<{
   volume: [db: number];
@@ -38,6 +41,7 @@ const emit = defineEmits<{
   sendPre: [id: string, pre: boolean];
   sendRemove: [id: string];
   insertAdd: [effect: string];
+  insertKey: [id: string, key: string];
   insertSet: [id: string, params: Record<string, number>];
   insertBypass: [id: string, bypass: boolean];
   insertRemove: [id: string];
@@ -110,7 +114,9 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
       :effects="effects"
       :pro="!!pro"
       :name="name"
+      :keys="keys ?? []"
       @add="emit('insertAdd', $event)"
+      @key="(id, key) => emit('insertKey', id, key)"
       @set="(id, params) => emit('insertSet', id, params)"
       @bypass="(id, bypass) => emit('insertBypass', id, bypass)"
       @remove="emit('insertRemove', $event)"

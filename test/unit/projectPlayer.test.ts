@@ -298,6 +298,34 @@ describe('channels', () => {
 });
 
 describe('inserts', () => {
+  it('lead the sound of the track that drives an effect into its key, after that track’s effects', () => {
+    const { ctx, faders } = fakeContext();
+    const key = { connect: vi.fn(), disconnect: vi.fn() };
+    const node = () => ({ connect: vi.fn((next: unknown) => next), disconnect: vi.fn() });
+    const effects = {
+      get: (id: string) => ({
+        id,
+        name: id,
+        params: [],
+        presets: [],
+        create: () => ({ input: node(), output: node(), key, set: () => {}, dispose: () => {} }) as never,
+      }),
+    };
+    const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode, effects);
+    const voice = createTrack('audio', 'Voice');
+    const music = createTrack('audio', 'Music');
+    music.inserts = [{ id: 'd', effect: 'x.duck', bypass: false, params: {}, key: voice.id }];
+    channels.update([voice, music]);
+    // master, then the voice's input and post: its post leads into the key
+    const post = faders[2]! as unknown as { connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> };
+    expect(post.connect).toHaveBeenCalledWith(key);
+    channels.update([voice, music]);
+    expect(post.connect).toHaveBeenCalledTimes(2); // its fader, the key – made once
+    music.inserts = [{ id: 'd', effect: 'x.duck', bypass: false, params: {} }];
+    channels.update([voice, music]);
+    expect(post.disconnect).toHaveBeenCalledWith(key);
+  });
+
   it('join their effects in order, leave out the bypassed, and let go of the removed', () => {
     const { ctx } = fakeContext();
     const made: { id: string; disposed: boolean; params: unknown }[] = [];

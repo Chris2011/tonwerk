@@ -4,7 +4,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 
-/** Effects for the insert slots of the mixer: EQ, compressor, gate, delay, reverb – with presets in plain words. */
+/** Effects for the insert slots of the mixer: EQ, compressor, gate, ducking, delay, reverb – with presets in plain words. */
 export const fxBasicPlugin: Plugin = {
   manifest: {
     id: 'fx-basic',
@@ -21,7 +21,7 @@ export const fxBasicPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     const effects = ctx.services.get('effects');
     EFFECTS.forEach((type) => effects.register(type));
-    for (const id of ['eq', 'compressor', 'gate', 'reverb', 'amp'] as const) {
+    for (const id of ['eq', 'compressor', 'gate', 'duck', 'reverb', 'amp'] as const) {
       ctx.glossary.registerTerm({ id: `fx-${id}`, title: `fx-basic.terms.${id}.title`, text: `fx-basic.terms.${id}.text` });
     }
   },

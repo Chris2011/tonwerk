@@ -1,4 +1,4 @@
-/** The gate's audio worklet: `gateCore.ts` on every block; knobs come by message. */
+/** The gate's audio worklet: `gateCore.ts` on every block, the track that opens it (if any) at input 1; knobs come by message. */
 import { gateBlock, newGateState, type GateParams } from './gateCore';
 
 // The worklet global scope is not part of the DOM typings.
@@ -23,7 +23,7 @@ class GateProcessor extends AudioWorkletProcessor {
     if (!input.length) {
       output.forEach((out) => out.fill(0));
     } else {
-      gateBlock(input, output, this.params, this.state, sampleRate);
+      gateBlock(input, output, this.params, this.state, sampleRate, inputs[1] ?? []);
     }
     return true;
   }

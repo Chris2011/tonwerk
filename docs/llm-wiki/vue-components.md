@@ -56,6 +56,7 @@ Before writing a listener, timer, media query, observer or storage code by hand,
 - `v-for` always has a stable `:key` from the data.
 - Never `v-if` and `v-for` on the same element: filter in a `computed`.
 - Never `v-html` with text from files, plugins or users.
+- A select used as an action ("＋ effect …") sets its model back in `nextTick`: back in the same tick, Vue sees no change and the select keeps showing the choice (`src/plugins/builtin/mixer/MixerInserts.vue`).
 - Icons and decorative glyphs get `aria-hidden="true"`; the button carries the name.
 
 ## Testing hooks

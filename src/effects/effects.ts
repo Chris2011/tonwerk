@@ -26,6 +26,8 @@ export interface EffectPreset {
 export interface Effect {
   input: AudioNode;
   output: AudioNode;
+  /** Where the sound of the track that drives it comes in (sidechain), for an effect that listens to one. */
+  key?: AudioNode;
   /** Every knob, already within its range – but those in `automated` are left alone: a line of automation moves them. */
   set(params: Readonly<Record<string, number>>, automated?: ReadonlySet<string>): void;
   /** What moves when a knob turns – the audio parameters and how its value becomes theirs –, for automation. */
@@ -47,6 +49,8 @@ export interface EffectType {
   name: string;
   params: readonly EffectParam[];
   presets: readonly EffectPreset[];
+  /** It listens to another track (sidechain): i18n key of what choosing that track means, e.g. “Quieter when … plays”. */
+  key?: string;
   /** How long it rings on after the sound stopped (seconds) – an export lasts that much longer. */
   tail?(params: Readonly<Record<string, number>>): number;
   /** What must be loaded into a context before it plays there (a worklet): awaited before an export. */

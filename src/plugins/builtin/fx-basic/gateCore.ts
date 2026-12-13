@@ -24,7 +24,8 @@ const dbToGain = (db: number) => 10 ** (db / 20);
 
 /**
  * A noise gate on a block: quiet parts – hum, bleed, breath – are turned down to the floor, the rest passes. Writes into
- * `outputs`, one array a channel; `inputs` may have fewer channels (mono), then the first is used for all.
+ * `outputs`, one array a channel; `inputs` may have fewer channels (mono), then the first is used for all. With a `key`
+ * (sidechain) another track opens it – a kick opening a bass, say.
  */
 export function gateBlock(
   inputs: readonly Float32Array[],
@@ -32,7 +33,9 @@ export function gateBlock(
   p: GateParams,
   state: GateState,
   sampleRate: number,
+  key: readonly Float32Array[] = [],
 ): void {
+  const drive = key.length ? key : inputs;
   const open = dbToGain(p.threshold);
   const close = dbToGain(p.threshold - HYSTERESIS_DB);
   const floor = dbToGain(p.floor);
@@ -42,8 +45,8 @@ export function gateBlock(
   const frames = outputs[0]?.length ?? 0;
   for (let i = 0; i < frames; i++) {
     let level = 0;
-    for (const input of inputs) {
-      level = Math.max(level, Math.abs(input[i] ?? 0));
+    for (const channel of drive) {
+      level = Math.max(level, Math.abs(channel[i] ?? 0));
     }
     state.envelope = Math.max(level, state.envelope * fall);
     if (state.envelope >= open) {

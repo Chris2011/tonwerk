@@ -1147,7 +1147,11 @@ Pro tools (pro mode)
 - [x] Range editing, second part: song sections (verse, chorus) – simple: a row of parts to drag to another place, copy
   or remove; pro: the loop made a part, parts named
 - [x] Range editing, third part: punch in and out – recording starts and stops by itself at the bars of the loop
-- [ ] Plugin `routing`: matrix, sidechain, VCAs, monitor section, phase and trim
+- [x] Routing, first part: sidechain – an effect driven by another track; simple: a ducking “quieter while … plays”;
+  pro: the gate opened by another track, every knob
+- [ ] Routing, second part (plugin `routing`): a page with the matrix of tracks, buses and keys; trim and phase per strip
+- [ ] Routing, third part: VCA faders – simple: none; pro: a fader that moves the level of several tracks at once
+- [ ] Routing, fourth part: monitor section – dim, mono, solo in place or listen; simple: a “check in mono” button
 - [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
 - [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
 - [ ] Plugin `snapshots`: named versions of a project; the `.tonwerk` archive (ZIP with all audio) to save and share
@@ -1242,6 +1246,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-13 – **Routing, first part: sidechain** (P6): an effect may listen to another track (`EffectSlot.key`,
+  `insert.set` with `key`; the effect's `key` input, fed from that track after its effects, before its fader). New
+  effect “Ducking” (`fx-basic.duck`, a worklet: quieter by an amount while the key is louder than a threshold); the gate
+  opens by a key too. Simple mode: add Ducking, choose “quieter while … plays”; pro mode: the knobs. A key or a send that
+  would make the sound go round is refused (`feeds`, `insert.loop`); a removed track drives nothing any more. The two
+  worklet effects share one maker (`workletEffect`). The compressor stays the browser's: it cannot take a key. Fixed on
+  the way: the “+ effect” select now shows its prompt again after adding. Checked in Chrome by an offline render: music
+  0.30 without the voice, 0.075 (−12 dB) while it plays, back after it; 375 px. Glossary: “Ducking” (103 terms).
 - 2026-12-13 – **Range editing, third part: punch in and out** (P6): with a loop and an armed audio track, “Only redo
   the loop” records just those bars: the song plays from a bar before (pro mode: none, one or two), the recording goes
   into the track over the loop's bars and stops by itself 0.1 s after them, then the song waits at the start again.

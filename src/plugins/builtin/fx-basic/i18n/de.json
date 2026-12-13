@@ -1,7 +1,7 @@
 {
   "fx-basic": {
     "name": "Effekte",
-    "description": "EQ, Kompressor, Gate, Delay und Hall für den Mixer.",
+    "description": "EQ, Kompressor, Gate, Ducking, Delay und Hall für den Mixer.",
     "mix": "Anteil",
     "tone": "Klang",
     "eq": {
@@ -34,7 +34,8 @@
       "hold": "Bleibt offen",
       "release": "Schließt in",
       "light": "Leicht",
-      "strict": "Streng"
+      "strict": "Streng",
+      "key": "Geöffnet von"
     },
     "delay": {
       "name": "Delay",
@@ -72,6 +73,10 @@
       "amp": {
         "title": "Amp-Simulation",
         "text": "Klingt wie ein Gitarrenverstärker samt Lautsprecherbox – die Gitarre direkt einstecken, kein Verstärker nötig."
+      },
+      "duck": {
+        "title": "Ducking",
+        "text": "Macht eine Spur leiser, solange eine andere spielt – Musik unter einer Stimme, den Bass unter der Bassdrum."
       }
     },
     "rate": "Tempo",
@@ -108,6 +113,17 @@
       "crunch": "Crunch",
       "rock": "Rock",
       "metal": "Metal"
+    },
+    "duck": {
+      "name": "Ducking",
+      "key": "Leiser, solange das spielt",
+      "threshold": "Ab wie laut",
+      "amount": "Wie viel leiser",
+      "attack": "Leiser in",
+      "release": "Zurück in",
+      "gentle": "Etwas leiser",
+      "clear": "Platz machen",
+      "pump": "Pumpen"
     }
   }
 }

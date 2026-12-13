@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { paramsOf } from '@/plugin-api';
 import { EFFECTS } from '@/plugins/builtin/fx-basic/effects';
+import { duckBlock, newDuckState } from '@/plugins/builtin/fx-basic/duckCore';
 import { gateBlock, newGateState } from '@/plugins/builtin/fx-basic/gateCore';
 import { impulseSamples } from '@/plugins/builtin/fx-basic/impulse';
 import { driveCurve } from '@/plugins/builtin/fx-basic/shapes';
@@ -66,6 +67,14 @@ describe('the gate', () => {
     expect(after[0]![199]).toBeCloseTo(0.01 * 10 ** (-60 / 20), 6);
   });
 
+  it('opens by another track when it has a key', () => {
+    const state = newGateState();
+    const out = [new Float32Array(100)];
+    // quiet itself, but the key is loud: open
+    gateBlock([new Float32Array(100).fill(0.01)], out, p, state, rate, [new Float32Array(100).fill(0.5)]);
+    expect(out[0]![99]).toBeCloseTo(0.01, 4);
+  });
+
   it('stays open just below the threshold (no chatter), and plays mono into both sides', () => {
     const state = newGateState();
     gateBlock([new Float32Array(50).fill(0.2)], [new Float32Array(50)], p, state, rate);
@@ -85,5 +94,28 @@ describe('the reverb room', () => {
     expect(peak(0, 100)).toBeGreaterThan(0.5);
     expect(peak(1900, 2000)).toBeLessThan(0.0015);
     expect(impulseSamples(1000, 2, 1)).toEqual(a);
+  });
+});
+
+describe('the ducking', () => {
+  const p = { threshold: -30, amount: -20, attack: 1, release: 20 };
+  const rate = 1000;
+
+  it('turns the sound down while the key plays, and up again after it', () => {
+    const state = newDuckState();
+    const music = new Float32Array(100).fill(0.5);
+    const out = [new Float32Array(100)];
+    duckBlock([music], [new Float32Array(100).fill(0.3)], out, p, state, rate);
+    expect(out[0]![99]).toBeCloseTo(0.05, 3);
+    const back = [new Float32Array(300)];
+    duckBlock([new Float32Array(300).fill(0.5)], [new Float32Array(300)], back, p, state, rate);
+    expect(back[0]![299]).toBeCloseTo(0.5, 2);
+  });
+
+  it('is driven by the sound itself without a key', () => {
+    const state = newDuckState();
+    const out = [new Float32Array(100)];
+    duckBlock([new Float32Array(100).fill(0.001)], [], out, p, state, rate);
+    expect(out[0]![99]).toBeCloseTo(0.001, 5);
   });
 });

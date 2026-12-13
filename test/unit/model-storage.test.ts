@@ -132,8 +132,16 @@ describe('project commands', () => {
     await expect(run('send.add', { trackId: bus, target: voice })).rejects.toMatchObject({ code: 'send.invalid' });
     await run('send.set', { trackId: voice, id: send, levelDb: -3, preFader: true });
     expect(store.project.tracks[0]!.sends).toEqual([{ id: send, target: bus, levelDb: -3, preFader: true }]);
+    // a key (sidechain): the bus drives an effect of the voice – unless the sound would go round
+    const duck = await run<string>('insert.add', { trackId: voice, effect: 'fx-basic.duck' });
+    await expect(run('insert.set', { trackId: voice, id: duck, key: bus })).rejects.toMatchObject({ code: 'insert.loop' });
+    await run('send.remove', { trackId: voice, id: send });
+    await run('insert.set', { trackId: voice, id: duck, key: bus });
+    expect(store.project.tracks[0]!.inserts[0]!.key).toBe(bus);
+    await expect(run('send.add', { trackId: voice, target: bus })).rejects.toMatchObject({ code: 'insert.loop' });
+    await expect(run('insert.set', { trackId: voice, id: duck, key: voice })).rejects.toMatchObject({ code: 'insert.loop' });
     await run('track.remove', { id: bus });
-    expect(store.project.tracks[0]!.sends).toEqual([]);
+    expect(store.project.tracks[0]!.inserts[0]!.key).toBeUndefined();
   });
 
   it('removes one track of several', async () => {

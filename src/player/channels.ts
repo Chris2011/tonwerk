@@ -52,6 +52,9 @@ export class Channels {
   private sends: { from: AudioNode; gain: GainNode }[] = [];
   /** What the sends were made from: made anew only when that changes, else only their levels follow. */
   private routing = '';
+  /** Tracks into the keys of effects that listen to them (sidechain), and what they were made from. */
+  private keys: { from: AudioNode; to: AudioNode }[] = [];
+  private keyed = '';
   private readonly buffer = new Float32Array(METER_SIZE);
 
   constructor(
@@ -92,6 +95,7 @@ export class Channels {
       this.insert(channel, track.inserts ?? [], lanes);
     }
     this.connectSends(tracks);
+    this.connectKeys(tracks);
   }
 
   /** Where what a track plays goes in; undefined for a track that is not there. */
@@ -208,6 +212,34 @@ export class Channels {
             return [{ from: tap, gain }];
           }),
     );
+  }
+
+  /** Every key anew when what they are made of changes: a track's sound after its effects, before its fader. */
+  private connectKeys(tracks: readonly ChannelTrack[]): void {
+    const wanted = tracks.flatMap((t) =>
+      (t.inserts ?? []).flatMap((slot) => (slot.key ? [{ track: t.id, slot: slot.id, effect: slot.effect, key: slot.key }] : [])),
+    );
+    const keyed = JSON.stringify(wanted);
+    if (keyed === this.keyed) {
+      return;
+    }
+    this.keyed = keyed;
+    for (const { from, to } of this.keys) {
+      try {
+        from.disconnect(to);
+      } catch {
+        // its track went, and took the connection with it
+      }
+    }
+    this.keys = wanted.flatMap(({ track, slot, key }) => {
+      const from = this.nodes.get(key)?.post;
+      const to = this.nodes.get(track)?.slots.get(slot)?.instance.key;
+      if (!from || !to) {
+        return [];
+      }
+      from.connect(to);
+      return [{ from, to }];
+    });
   }
 
   private meterOn(node: AudioNode): AnalyserNode {

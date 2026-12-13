@@ -216,7 +216,8 @@
     "insert": {
       "full": "A track has room for eight effects.",
       "invalid": "Choose an effect.",
-      "notFound": "This effect is not there any more."
+      "notFound": "This effect is not there any more.",
+      "loop": "That track hears this one already – the sound would go round in a loop."
     },
     "automation": {
       "invalid": "Only volume and pan can be drawn yet."

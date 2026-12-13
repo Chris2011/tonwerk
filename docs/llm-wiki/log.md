@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-13: Vue components: a select used as an action resets in `nextTick` – the mixer's “+ effect” kept showing what was added.
 - 2026-12-13: Vue components: swipes over an element go through VueUse `usePointerSwipe` – pointer capture and touch scrolling come with it.
 - 2026-12-12: Plugins and commands: search the glossary before adding a term – a doubled one broke the CI.
 - 2026-12-12: Plugins and commands: effects – context, worklets via `prepare`, ring-out via `tail`.

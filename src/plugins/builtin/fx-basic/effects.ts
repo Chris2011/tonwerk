@@ -4,6 +4,8 @@ import { driveCurve } from './shapes';
 // Vite query import (the bundled worklet's URL); the linter cannot resolve it.
 // oxlint-disable-next-line import/default
 import gateUrl from './gate.worklet.ts?worker&url';
+// oxlint-disable-next-line import/default
+import duckUrl from './duck.worklet.ts?worker&url';
 
 type Params = Readonly<Record<string, number>>;
 const at = (ctx: BaseAudioContext) => ctx.currentTime;
@@ -118,15 +120,58 @@ export const compressor: EffectType = {
   },
 };
 
-const loaded = new WeakMap<BaseAudioContext, Promise<void>>();
-const loadGate = (ctx: BaseAudioContext) => {
-  let loading = loaded.get(ctx);
-  if (!loading) {
-    loading = ctx.audioWorklet.addModule(gateUrl);
-    loaded.set(ctx, loading);
+/** Worklets loaded into a context, by URL: each once. */
+const loaded = new WeakMap<BaseAudioContext, Map<string, Promise<void>>>();
+const loader = (url: string) => (ctx: BaseAudioContext) => {
+  const all = loaded.get(ctx) ?? new Map<string, Promise<void>>();
+  loaded.set(ctx, all);
+  if (!all.has(url)) {
+    all.set(url, ctx.audioWorklet.addModule(url));
   }
-  return loading;
+  return all.get(url)!;
 };
+const loadGate = loader(gateUrl);
+const loadDuck = loader(duckUrl);
+
+/**
+ * An effect in an audio worklet whose knobs come by message, with a key (input 1) for the track that drives it. Until
+ * the worklet is there the sound passes untouched; an export waits for it (`prepare`).
+ */
+function workletEffect(ctx: BaseAudioContext, processor: string, load: (ctx: BaseAudioContext) => Promise<void>, params: Params): Effect {
+  const input = ctx.createGain();
+  const output = ctx.createGain();
+  const key = ctx.createGain();
+  let current = params;
+  let node: AudioWorkletNode | undefined;
+  let gone = false;
+  input.connect(output);
+  void load(ctx).then(() => {
+    if (gone) {
+      return;
+    }
+    node = new AudioWorkletNode(ctx, processor, { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [2] });
+    // MessagePort.postMessage has no target origin; the rule is meant for window.postMessage.
+    // oxlint-disable-next-line unicorn/require-post-message-target-origin
+    node.port.postMessage(current);
+    input.disconnect();
+    input.connect(node, 0, 0).connect(output);
+    key.connect(node, 0, 1);
+  });
+  return {
+    input,
+    output,
+    key,
+    set(p) {
+      current = p;
+      // oxlint-disable-next-line unicorn/require-post-message-target-origin
+      node?.port.postMessage(p);
+    },
+    dispose() {
+      gone = true;
+      [input, output, key, node].forEach((n) => n?.disconnect());
+    },
+  };
+}
 
 export const gate: EffectType = {
   id: 'fx-basic.gate',
@@ -142,40 +187,28 @@ export const gate: EffectType = {
     { id: 'light', name: 'fx-basic.gate.light', params: { threshold: -55, floor: -20, attack: 2, hold: 50, release: 200 } },
     { id: 'strict', name: 'fx-basic.gate.strict', params: { threshold: -40, floor: -80, attack: 1, hold: 20, release: 80 } },
   ],
+  key: 'fx-basic.gate.key',
   prepare: loadGate,
-  create(ctx, params) {
-    const input = ctx.createGain();
-    const output = ctx.createGain();
-    let current = params;
-    let node: AudioWorkletNode | undefined;
-    let gone = false;
-    // until the worklet is there the sound passes untouched; an export waits for it (`prepare`)
-    input.connect(output);
-    void loadGate(ctx).then(() => {
-      if (gone) {
-        return;
-      }
-      node = new AudioWorkletNode(ctx, 'tonwerk-gate', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
-      // MessagePort.postMessage has no target origin; the rule is meant for window.postMessage.
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      node.port.postMessage(current);
-      input.disconnect();
-      input.connect(node).connect(output);
-    });
-    return {
-      input,
-      output,
-      set(p) {
-        current = p;
-        // oxlint-disable-next-line unicorn/require-post-message-target-origin
-        node?.port.postMessage(p);
-      },
-      dispose() {
-        gone = true;
-        [input, output, node].forEach((n) => n?.disconnect());
-      },
-    };
-  },
+  create: (ctx, params) => workletEffect(ctx, 'tonwerk-gate', loadGate, params),
+};
+
+export const duck: EffectType = {
+  id: 'fx-basic.duck',
+  name: 'fx-basic.duck.name',
+  params: [
+    { id: 'threshold', name: 'fx-basic.duck.threshold', min: -60, max: 0, step: 1, default: -30, unit: 'dB', automatable: false },
+    { id: 'amount', name: 'fx-basic.duck.amount', min: -40, max: 0, step: 1, default: -12, unit: 'dB', automatable: false },
+    { id: 'attack', name: 'fx-basic.duck.attack', min: 1, max: 200, step: 1, default: 10, unit: 'ms', automatable: false },
+    { id: 'release', name: 'fx-basic.duck.release', min: 20, max: 2000, step: 10, default: 250, unit: 'ms', automatable: false },
+  ],
+  presets: [
+    { id: 'gentle', name: 'fx-basic.duck.gentle', params: { threshold: -30, amount: -6, attack: 20, release: 400 } },
+    { id: 'clear', name: 'fx-basic.duck.clear', params: { threshold: -30, amount: -12, attack: 10, release: 250 } },
+    { id: 'pump', name: 'fx-basic.duck.pump', params: { threshold: -24, amount: -24, attack: 2, release: 150 } },
+  ],
+  key: 'fx-basic.duck.key',
+  prepare: loadDuck,
+  create: (ctx, params) => workletEffect(ctx, 'tonwerk-duck', loadDuck, params),
 };
 
 export const delay: EffectType = {
@@ -521,4 +554,4 @@ export const amp: EffectType = {
   },
 };
 
-export const EFFECTS = [eq, compressor, gate, delay, reverb, chorus, flanger, phaser, distortion, amp];
+export const EFFECTS = [eq, compressor, gate, duck, delay, reverb, chorus, flanger, phaser, distortion, amp];

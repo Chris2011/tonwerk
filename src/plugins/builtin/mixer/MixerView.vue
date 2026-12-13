@@ -81,6 +81,9 @@ const pro = computed(() => settings.mode() === 'pro');
 const inserting = (trackId: string) => ({
   effects,
   pro: pro.value,
+  // the tracks that may drive an effect of this one (sidechain)
+  keys: project.value.tracks.filter((tr) => tr.id !== trackId).map((tr) => ({ id: tr.id, name: tr.name })),
+  onInsertKey: (id: string, key: string) => run('insert.set', { trackId, id, key }),
   onInsertAdd: (effect: string) => run('insert.add', { trackId, effect }),
   onInsertSet: (id: string, params: Record<string, number>) => {
     const [knob, value] = Object.entries(params)[0] ?? [];

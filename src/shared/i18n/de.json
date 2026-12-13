@@ -216,7 +216,8 @@
     "insert": {
       "full": "Eine Spur hat Platz für acht Effekte.",
       "invalid": "Wähle einen Effekt.",
-      "notFound": "Diesen Effekt gibt es nicht mehr."
+      "notFound": "Diesen Effekt gibt es nicht mehr.",
+      "loop": "Diese Spur hört diese hier schon – der Klang liefe im Kreis."
     },
     "automation": {
       "invalid": "Bisher lassen sich nur Lautstärke und Panorama zeichnen."
