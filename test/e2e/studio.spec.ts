@@ -197,3 +197,41 @@ test('studio: record into an armed track, hearing oneself through its effects', 
   await expect(page.getByTestId('studio-track')).toHaveCount(1);
   await expect(page.getByTestId('studio-clip')).toHaveCount(2);
 });
+
+test('studio: takes over a loop, put together by a swipe', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await page.waitForTimeout(1000);
+  await page.getByTestId('studio-stop').click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(1);
+
+  // a loop of about a bar, by Shift + drag on the ruler
+  const ruler = (await page.getByTestId('studio-ruler').boundingBox())!;
+  await page.keyboard.down('Shift');
+  await page.mouse.move(ruler.x + 1, ruler.y + ruler.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(ruler.x + 80, ruler.y + ruler.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  await expect(page.getByTestId('studio-loop-range')).toBeVisible();
+
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(5000);
+  await page.getByTestId('studio-stop').click();
+  await page.getByTestId('studio-takes').first().click();
+  await expect(page).toHaveURL(/\/takes\//);
+  await expect(page.getByTestId('take').nth(1)).toBeVisible();
+
+  // a swipe over the middle of the first take: that part plays from it
+  const lane = (await page.getByTestId('take-lane').first().boundingBox())!;
+  await page.mouse.move(lane.x + lane.width * 0.3, lane.y + lane.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(lane.x + lane.width * 0.6, lane.y + lane.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByTestId('take-in-parts').first()).toBeVisible();
+  await expect(page.getByTestId('take-part')).toHaveCount(3);
+  await expect(page.getByTestId('take-active')).toHaveCount(0);
+});

@@ -61,6 +61,7 @@ attribution in `NOTICE` and `docs/wiki/credits-and-legal.md`).
 | **SoundCraft** (storytold/soundcraft, Rust/egui) | Layering (model → mix → engine → UI, UI replaceable), **everything is a command with an id and JSON parameters** (menu, keyboard, CLI, MCP), undo for everything, edit/mix windows, plugins (EQ, compressor, reverb, delay, chorus, synth, drum synth, sampler), YIN pitch detection, audio to MIDI, bounce with LUFS, autosave with recovery, "errors are values, never a crash" | Core, P6, P10 |
 | **Cakewalk** | Pro DAW: tracks, clips, automation, buses, sends | P6 (pro mode) |
 | **Ardour** (open source, GPL-2 – ideas only) | Pro DAW depth: playlists/takes and comping, range editing, routing matrix with sidechain, VCAs and monitor section, snapshots, tempo ramps, time stretching and transient slicing, loudness-normalised export, deep MIDI, clip launcher (Cue page), plugin hosting | P6, P7, P8 (7.6) |
+| **Logic Pro** (ideas only) | Only what the plan lacks, each with a simple and a pro face: session players (drums, bass, keys) that follow a chord track, smart tempo, pitch correction per note, smart controls (a few big knobs over many parameters), MIDI effects, folder tracks, freeze, a mastering assistant. Already planned, so not taken twice: Live Loops → `clip-launcher`, step sequencer → `beat-maker`, stem splitter → `stem-split`, swipe comping → `takes`, arrangement markers → range editing | P6, P7 (7.6, 7.7) |
 | **BandLab** | Very simple multitrack recording, loop library, templates, "start a song in 30 s" | P6, P7 |
 | **LMMS** | Pattern/beat editor (step sequencer), piano roll, song editor, built-in synths | P7 |
 | **MuseScore Studio 4** | Engraving, score, playback, MusicXML | P9 |
@@ -628,6 +629,17 @@ algorithmic), delay, chorus/flanger/phaser, distortion/overdrive, **amp sim + ca
 - **Keyboard-driven editing:** every edit is a command with a shortcut; shortcuts editable in the settings.
 - **Scripting:** the script API `tw` (7.9) covers what Ardour does with Lua scripts – batch edits,
   generators, custom actions.
+**Modelled on Logic Pro** (ideas only; only what is not above, each with its simple and its pro face):
+
+| Feature | Simple mode | Pro mode |
+|---|---|---|
+| **Smart tempo** | Play freely without a click; the song's tempo follows you | The detected beats as a tempo map to correct |
+| **Pitch correction per note** (`audio-tools`) | One slider "in tune" for a voice take | Each sung note as a bar: move its pitch, length, drift and vibrato |
+| **Smart controls** | Four big knobs per track ("Brightness", "Room", …) | Map a knob to any parameters with ranges; automate it |
+| **Folder tracks** | Fold tracks into one row ("Drums") | The folder as a bus: one fader, inserts, sends |
+| **Freeze** | – (done by itself when the computer is too slow) | Freeze a track to audio to save CPU; unfreeze to edit |
+| **Mastering assistant** (`mastering`) | One button and a character ("Clear", "Warm", "Loud") | The chain it built (EQ, compressor, limiter) with every knob, and the target loudness |
+
 - **Video timeline** (later, P12): a video track for scoring films and videos, synchronised to the timeline.
 
 ### 7.7 Beats and loops (`beat-maker`, `loops`, `templates`) – P7
@@ -635,6 +647,11 @@ algorithmic), delay, chorus/flanger/phaser, distortion/overdrive, **amp sim + ca
 - Arrange patterns in the song editor (LMMS principle).
 - Loop library with tempo/key matching, preview, drag and drop into the studio.
 - Templates: "Acoustic song", "Rock band", "Hip-hop beat", "Podcast".
+- **Chord track and session players** (`session-players`, modelled on Logic Pro): a chord row over the song (typed,
+  from a chord sheet or detected); a virtual drummer, bassist and keys player follow it. Simple: choose a style and one
+  pad for loud–soft and plain–busy per section. Pro: fills, swing, feel per region, and turn a part into MIDI to edit.
+- **MIDI effects** in a slot before the instrument: arpeggiator, chord trigger, stay in key. Simple: one switch each
+  with a preset. Pro: every setting, several in a chain.
 
 ### 7.8 Notation editor, visual and as text (`notation-editor`, `notation-text`) – P9, package Notenwerk
 Two views of **the same model**, side by side or switchable. A change in one view appears in the
@@ -833,8 +850,8 @@ something visible and useful early.
 | **P3 Tab player** | Library (IndexedDB), alphaTab integration, model converter, `format-guitarpro`/`musicxml`/`midi`/`alphatex`, hide/mute/solo tracks, tempo, loop, count-in, `fretboard`, PWA basics | Test files of all P3 formats open and play, offline |
 | **P4 Chord sheets** | `chord-sheets`, `format-chordpro`, `format-texttab`, `chord-library` (voicing generator), transpose/capo/simplify, autoscroll, stage mode, `setlists`, foot pedal | Text tab from the clipboard → transposed, autoscroll, the pedal turns pages |
 | **P5 Play-along + learning game** | `play-along` (engine, tracks on/off, wait/band mode), adapters `play-guitar`/`-bass`/`-drums`/`-keys`/`-vocals`/`-other`, `format-karaoke`, `chord-trainer`, `learn-path` extension (drums, voice, songs on the play-along engine, more skill paths), real-time feedback per note and "practise these bars", `arrangements` (levels 1–5), `progress` (daily workout, weekly challenges), `lessons`, statistics | Acceptance values from 7.5 and 7.5c; the same song playable with guitar, MIDI keyboard, e-drums and voice |
-| **P6 Studio** | `studio`, `mixer`, `fx-basic`, `instruments-basic`, `piano-roll`, recording, automation, `export-audio`, autosave/recovery; Ardour-like pro features: `takes` (playlists, comping), range editing, `routing`, `snapshots`, `audio-tools`, tempo ramps, MIDI controller recording | Record a 4-track song, comp a guitar part from 3 takes, mix with a sidechain, export normalised to −14 LUFS; undo for everything |
-| **P7 Beats + loops** | `beat-maker`, `loops`, `templates`, `clip-launcher` | Build a beat and combine it with a guitar recording; jam with clips and record the jam into the arrangement |
+| **P6 Studio** | `studio`, `mixer`, `fx-basic`, `instruments-basic`, `piano-roll`, recording, automation, `export-audio`, autosave/recovery; Ardour-like pro features: `takes` (playlists, comping), range editing, `routing`, `snapshots`, `audio-tools`, tempo ramps, MIDI controller recording; from Logic Pro: smart tempo, pitch correction per note, smart controls, folder tracks, freeze, `mastering` | Record a 4-track song, comp a guitar part from 3 takes, mix with a sidechain, export normalised to −14 LUFS; undo for everything |
+| **P7 Beats + loops** | `beat-maker`, `loops`, `templates`, `clip-launcher`, chord track + `session-players`, MIDI effects | Build a beat and combine it with a guitar recording; jam with clips and record the jam into the arrangement |
 | **P8 Format breadth** | `format-tuxguitar`, `-powertab`, `-musescore`, `-abc`, `-lilypond`, `-mei`, `-tabledit`, `-lmms`, `-soundcraft`, `-ffmpeg`, GP7/MusicXML export, GP3–5 and GPX export (own writers), MP3/OGG export, PDF/print, `source-*` for free libraries, `wam-host`, `docs/formats.md` | Format matrix from chapter 6 fulfilled, a fixture test per format |
 | **P9 Notation editor** | `notation-editor` (visual: tab first, then notation, drums), `notation-text` (TonScript, ABC, alphaTex, LilyPond import), both in sync | Write a song visually **or** as text, both stay in sync; export GP7, MusicXML, MIDI, ABC |
 | **P10 Codewerk + remote control** | `live-coding`, `scripting` (script API `tw`), `remote-api` (bridge, REST, MCP, approval dialog) | Change a beat live in pattern code; an external agent builds a song via MCP and exports it |
@@ -1117,16 +1134,26 @@ The mix
 - [x] Automation, second part: every effect parameter, and moves of a fader recorded while it plays
 - [ ] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target;
   ranges; FLAC
+- [ ] Smart controls: simple: four big knobs per track in plain words; pro: map a knob to any parameters, automate it
+- [ ] Plugin `mastering`: simple: one button and a character ("Clear", "Warm", "Loud"); pro: the chain it built
+  (EQ, compressor, limiter) with every knob and the target loudness
 
 Pro tools (pro mode)
 - [x] Plugin `takes`, first part: a loop in the studio, a take per pass of it, the takes of a track to listen to and choose
-- [ ] `takes`, second part: comping – the best part of each take, crossfaded
-- [ ] Range and marker editing: cut, copy, insert and remove time over tracks; punch in and out
+- [x] `takes`, second part: comping – the best part of each take, crossfaded; simple: swipe over a take to take that
+  part; pro: the crossfade length (an edge moves by swiping again)
+- [ ] Range and marker editing: cut, copy, insert and remove time over tracks; punch in and out; song sections
+  (verse, chorus) moved, copied and removed as a whole – simple: drag a section; pro: every range tool
 - [ ] Plugin `routing`: matrix, sidechain, VCAs, monitor section, phase and trim
+- [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
+- [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
 - [ ] Plugin `snapshots`: named versions of a project; the `.tonwerk` archive (ZIP with all audio) to save and share
 - [ ] Plugin `audio-tools`: time stretch and pitch shift (own code), transients to slice and quantise, strip silence,
   normalise, reverse
-- [ ] Tempo map with ramps, edited in the studio; audio follows by time stretch
+- [ ] Tempo map with ramps, edited in the studio; audio follows by time stretch; smart tempo – simple: play without a
+  click and the tempo follows; pro: the detected beats to correct
+- [ ] Pitch correction per note (`audio-tools`): simple: one slider "in tune"; pro: each note to move, lengthen,
+  straighten
 - [ ] Acceptance (8): the four-track song with a comped guitar, a sidechain and −14 LUFS, and back to the start by undo
   (Playwright, generated signals as the microphone)
 
@@ -1212,6 +1239,17 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-13 – **Takes, second part: comping** (P6, plugin `takes`): a swipe over a take on the takes page plays that
+  time of the song from it. The track keeps its comp as parts (`comp`, take and ticks; `paint` cuts what lay there and
+  joins neighbours of one take), and its clips are built from them (`compClips`): where two parts meet, each reaches
+  half a crossfade over the edge and fades, 20 ms unless pro mode sets 0–200 ms (`takes.fade`, one undo step while
+  dragging). Commands `takes.comp`, `takes.fade` (core); choosing a whole take ends the comp; a removed take's time goes
+  to its neighbour, so no silence is left. Checked in Chrome with three tones as takes: two swipes gave five parts, the
+  clips at the right places of their recordings with 20 ms fades; 80 ms in pro mode; desktop and 375 px. Not done:
+  dragging an edge by hand (swipe again instead), a keyboard way to pick a part (a whole take can be chosen by button).
+- 2026-12-13 – **Plan: ideas from Logic Pro** (asked for by the maintainer): only what the plan lacked, each with a
+  simple and a pro face (role models, 7.6 table, 7.7, P6 tasks, phase table). Not taken twice: Live Loops, step
+  sequencer, stem splitter, swipe comping and arrangement markers are already planned under other names.
 - 2026-12-12 – **Takes, first part** (P6, plugin `takes` 1.0.0): a loop in the studio (🔁, four bars from the playhead;
   Shift + drag on the ruler chooses the bars); recording over it starts at the loop and makes a take a pass – all from
   one recording file, each a part of it (`passesOf`), into the armed track or a new one. A track's `takes`, the chosen

@@ -5,12 +5,14 @@
     "open": "Show the takes",
     "back": "Back to the song",
     "title": "Takes of {name}",
-    "subtitle": "Each pass of the loop is a take. Listen, and choose the one that plays.",
+    "subtitle": "Each pass of the loop is a take. Swipe over a take to play that part of it, or use a whole take.",
     "none": "No takes yet – record over a loop.",
     "playing": "plays",
+    "playingParts": "plays in parts",
     "listen": "Listen",
     "choose": "Use this",
     "remove": "Remove",
+    "fade": "Crossfade: {ms} ms",
     "terms": {
       "take": {
         "title": "Take",

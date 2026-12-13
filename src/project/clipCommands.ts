@@ -2,9 +2,10 @@ import type { CommandRegistry, JsonSchema } from '@/commands/registry';
 import { AppError } from '@/shared/errors';
 import type { Disposable } from '@/shared/events';
 import type { ProjectStore } from './projectStore';
+import { COMP_FADE_MS, compClips, paint } from './comp';
 import { createTrack, newId } from './schema';
 import { timelineOf } from './timeline';
-import type { AudioClip, AudioTrack, InstrumentTrack, Note, NoteClip } from './types';
+import type { AudioClip, AudioTrack, CompPart, InstrumentTrack, Note, NoteClip } from './types';
 
 const CLIP_ID = { type: 'string', description: 'Clip id' } satisfies JsonSchema;
 const START_TICK = { type: 'number', minimum: 0, description: '960 ticks a quarter note' } satisfies JsonSchema;
@@ -88,6 +89,27 @@ export function registerClipCommands(
     }
     track.clips.splice(0, track.clips.length, ...take.clips.map((clip) => ({ ...clip, id: newId() })));
     track.activeTake = takeId;
+    delete track.comp;
+  }
+  /** The comp plays: its clips built from the takes. */
+  async function playComp(track: AudioTrack): Promise<void> {
+    const sources = [...new Set((track.takes ?? []).flatMap((take) => take.clips.map((c) => c.sourceId)))];
+    const rates = new Map(await Promise.all(sources.map(async (id) => [id, (await sourceOf(id)).sampleRate] as const)));
+    const clock = timelineOf(store.project);
+    const clips = compClips(track.takes ?? [], track.comp ?? [], track.compFadeMs ?? COMP_FADE_MS, clock, (id) => rates.get(id)!, newId);
+    track.clips.splice(0, track.clips.length, ...clips);
+    delete track.activeTake;
+  }
+  /** Where a take lies in the song, in ticks. */
+  async function spanOf(take: { clips: AudioClip[] }): Promise<CompPart[]> {
+    const clock = timelineOf(store.project);
+    return Promise.all(
+      take.clips.map(async (clip) => ({
+        takeId: '',
+        startTick: clip.startTick,
+        endTick: clock.tick(clock.ms(clip.startTick) + (clip.lengthSamples / (await sourceOf(clip.sourceId)).sampleRate) * 1000),
+      })),
+    );
   }
   /** The tick that is `samples` after the start of a clip. */
   async function tickIn(clip: AudioClip, samples: number): Promise<number> {
@@ -266,13 +288,66 @@ export function registerClipCommands(
       run: (p: { trackId: string; takeId: string }) => choose(audioTrack(p?.trackId), p.takeId),
     }),
     commands.register({
+      id: 'takes.comp',
+      title: 'commands.takesComp',
+      palette: false,
+      undoable: true,
+      description:
+        'Plays a time of the song from another take: the comp of the track takes that part from it, crossfaded with its neighbours.',
+      params: {
+        type: 'object',
+        properties: { trackId: { type: 'string' }, takeId: { type: 'string' }, startTick: START_TICK, endTick: START_TICK },
+        required: ['trackId', 'takeId', 'startTick', 'endTick'],
+      },
+      run: async (p: { trackId: string; takeId: string; startTick: number; endTick: number }) => {
+        const track = audioTrack(p?.trackId);
+        if (!track.takes?.some((take) => take.id === p.takeId)) {
+          throw new AppError('take.notFound', 'Take not found', { id: p.takeId });
+        }
+        if (!(p.startTick >= 0) || !(p.endTick > p.startTick)) {
+          throw new AppError('clip.invalid', 'A part needs a start before its end');
+        }
+        let comp = track.comp;
+        const playing = track.takes.find((take) => take.id === track.activeTake);
+        if (!comp && playing) {
+          comp = (await spanOf(playing)).map((part) => ({ ...part, takeId: playing.id }));
+        }
+        track.comp = paint(comp ?? [], { takeId: p.takeId, startTick: p.startTick, endTick: p.endTick });
+        await playComp(track);
+      },
+    }),
+    commands.register({
+      id: 'takes.fade',
+      title: 'commands.takesFade',
+      palette: false,
+      undoable: true,
+      description: 'Sets how long the parts of a comp crossfade where they meet, in milliseconds.',
+      params: {
+        type: 'object',
+        properties: { trackId: { type: 'string' }, fadeMs: { type: 'number', minimum: 0, maximum: 500 } },
+        required: ['trackId', 'fadeMs'],
+      },
+      merge: (p: { trackId: string }) => `takes.fade:${p?.trackId}`,
+      run: async (p: { trackId: string; fadeMs: number }) => {
+        const track = audioTrack(p?.trackId);
+        if (!(p.fadeMs >= 0 && p.fadeMs <= 500)) {
+          throw new AppError('clip.invalid', 'A crossfade lasts 0 to 500 ms');
+        }
+        track.compFadeMs = p.fadeMs;
+        if (track.comp) {
+          await playComp(track);
+        }
+      },
+    }),
+    commands.register({
       id: 'takes.remove',
       title: 'commands.takesRemove',
       palette: false,
       undoable: true,
-      description: 'Removes a take; when it was playing, the one before it plays (or nothing, when none is left).',
+      description:
+        'Removes a take; when it was playing, the one before it plays (or nothing, when none is left). Its parts leave the comp.',
       params: { type: 'object', properties: { trackId: { type: 'string' }, takeId: { type: 'string' } }, required: ['trackId', 'takeId'] },
-      run: (p: { trackId: string; takeId: string }) => {
+      run: async (p: { trackId: string; takeId: string }) => {
         const track = audioTrack(p?.trackId);
         const takes = track.takes ?? [];
         const at = takes.findIndex((take) => take.id === p.takeId);
@@ -280,13 +355,25 @@ export function registerClipCommands(
           throw new AppError('take.notFound', 'Take not found', { id: p.takeId });
         }
         takes.splice(at, 1);
-        if (track.activeTake === p.takeId) {
+        // the time of its parts goes to the part before (or after) it, so no silence is left
+        let comp = track.comp?.filter((part) => part.takeId !== p.takeId).map((part) => ({ ...part }));
+        for (const gone of track.comp?.filter((part) => part.takeId === p.takeId) ?? []) {
+          const next = comp?.find((part) => part.endTick === gone.startTick) ?? comp?.find((part) => part.startTick === gone.endTick);
+          if (comp && next) {
+            comp = paint(comp, { takeId: next.takeId, startTick: gone.startTick, endTick: gone.endTick });
+          }
+        }
+        if (comp?.length) {
+          track.comp = comp;
+          await playComp(track);
+        } else if (track.activeTake === p.takeId || comp) {
           const next = takes[Math.max(0, at - 1)];
           if (next) {
             choose(track, next.id);
           } else {
             track.clips.splice(0, track.clips.length);
             delete track.activeTake;
+            delete track.comp;
           }
         }
       },

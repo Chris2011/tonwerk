@@ -147,6 +147,39 @@ describe('clip commands', () => {
     expect([track().clips, track().takes]).toEqual([[], []]);
   });
 
+  it('puts parts of takes together, crossfaded, and back to one take', async () => {
+    const { run, history } = await setUp();
+    const store = useProjectStore();
+    const trackId = await run<string>('takes.add', {
+      sourceId: 'rec',
+      startTick: 0,
+      passes: [
+        { offsetSamples: 0, lengthSamples: 2000 },
+        { offsetSamples: 2000, lengthSamples: 2000 },
+      ],
+    });
+    const track = () => store.project.tracks.find((t) => t.id === trackId) as AudioTrack;
+    const [first, second] = track().takes!;
+    // the second plays; the second beat (500 to 1000 samples) from the first
+    await run('takes.comp', { trackId, takeId: first!.id, startTick: PPQ, endTick: PPQ * 2 });
+    expect(track().activeTake).toBeUndefined();
+    expect(track().comp!.map((p) => p.takeId)).toEqual([second!.id, first!.id, second!.id]);
+    expect(track().clips).toMatchObject([
+      { offsetSamples: 2000, lengthSamples: 510, fadeOutSamples: 20 },
+      { offsetSamples: 490, lengthSamples: 520, fadeInSamples: 20, fadeOutSamples: 20 },
+      { offsetSamples: 2990, lengthSamples: 1010, fadeInSamples: 20 },
+    ]);
+    await run('takes.fade', { trackId, fadeMs: 100 });
+    expect(track().clips[0]).toMatchObject({ lengthSamples: 550, fadeOutSamples: 100 });
+    await expect(run('takes.comp', { trackId, takeId: 'x', startTick: 0, endTick: PPQ })).rejects.toMatchObject({ code: 'take.notFound' });
+    await run('takes.remove', { trackId, takeId: first!.id });
+    expect(track().comp).toEqual([{ takeId: second!.id, startTick: 0, endTick: PPQ * 4 }]);
+    history.undo();
+    expect(track().comp).toHaveLength(3);
+    await run('takes.choose', { trackId, takeId: first!.id });
+    expect([track().comp, track().clips.length]).toEqual([undefined, 1]);
+  });
+
   it('copies a clip right behind itself, and removes one', async () => {
     const { run, id, a, clipsOf } = await setUp();
     const copy = await run<string>('clip.copy', { id });

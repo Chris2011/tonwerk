@@ -91,7 +91,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **First chords on the guitar**: a path of ten units from holding the guitar to Amazing Grace – Em, Am, C, G and D,
   changing chords and strumming, with chord diagrams that show finger by finger what to do, heard by the microphone.
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_
-- **Takes**: record over a loop, every pass a take; listen and keep the best _(Takes 1.0.0)_
+- **Takes**: record over a loop, every pass a take; listen and keep the best, or swipe the best parts of several
+  together _(Takes 1.0.0)_
 - **Hit the note**: hear a note, sing or play it until it holds – notes, octaves, intervals, phrases _(Hit the note
   1.0.0)_
 - **Effects**: EQ, compressor, gate, delay and reverb in the mixer, as presets in plain words or with every knob

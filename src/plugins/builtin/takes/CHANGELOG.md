@@ -9,3 +9,5 @@ version, fixes and translations the patch version.
 
 - The takes of a track side by side – one a pass of a loop – to listen to and choose the one that plays.
 - The glossary explains “Take”.
+- Swipe over a take to play that part of it: the best parts of several takes put together, crossfaded where they
+  meet; in pro mode the length of the crossfade.

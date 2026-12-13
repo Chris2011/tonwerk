@@ -100,7 +100,9 @@
     "automationWrite": "Bewegung aufnehmen",
     "takesAdd": "Takes hinzufügen",
     "takesChoose": "Take wählen",
-    "takesRemove": "Take entfernen"
+    "takesRemove": "Take entfernen",
+    "takesComp": "Teil aus einem Take spielen",
+    "takesFade": "Überblendung zwischen Takes einstellen"
   },
   "categories": {
     "app": "App",

@@ -100,7 +100,9 @@
     "automationWrite": "Record a move",
     "takesAdd": "Add takes",
     "takesChoose": "Choose a take",
-    "takesRemove": "Remove a take"
+    "takesRemove": "Remove a take",
+    "takesComp": "Play a part from a take",
+    "takesFade": "Set the crossfade between takes"
   },
   "categories": {
     "app": "App",

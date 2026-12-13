@@ -129,6 +129,10 @@ export interface AudioTrack extends TrackBase {
   /** Recordings of the same part, one a pass of a loop; the one chosen plays (its clips are copied to `clips`). */
   takes?: Take[];
   activeTake?: string;
+  /** Parts of several takes put together instead of one take (its clips are built into `clips`). */
+  comp?: CompPart[];
+  /** Length of the crossfade where two parts of the comp meet. */
+  compFadeMs?: number;
 }
 
 /** One recording of a part. */
@@ -136,6 +140,13 @@ export interface Take {
   id: string;
   name: string;
   clips: AudioClip[];
+}
+
+/** A time of the song that plays from one take; a track's comp puts such parts together. */
+export interface CompPart {
+  takeId: string;
+  startTick: number;
+  endTick: number;
 }
 
 export interface AudioClip {

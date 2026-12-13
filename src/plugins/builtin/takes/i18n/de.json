@@ -5,12 +5,14 @@
     "open": "Takes zeigen",
     "back": "Zurück zum Song",
     "title": "Takes von {name}",
-    "subtitle": "Jeder Durchgang der Schleife ist ein Take. Hör rein und wähl den, der spielt.",
+    "subtitle": "Jeder Durchgang der Schleife ist ein Take. Wisch über einen Take, damit dieser Teil von ihm spielt, oder nimm einen ganzen.",
     "none": "Noch keine Takes – nimm über eine Schleife auf.",
     "playing": "spielt",
+    "playingParts": "spielt in Teilen",
     "listen": "Anhören",
     "choose": "Diesen nehmen",
     "remove": "Entfernen",
+    "fade": "Überblendung: {ms} ms",
     "terms": {
       "take": {
         "title": "Take",

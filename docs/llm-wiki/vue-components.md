@@ -45,6 +45,7 @@ Before writing a listener, timer, media query, observer or storage code by hand,
 | Size, visibility, media query | `useElementSize`, `useIntersectionObserver`, `useMediaQuery` | – |
 | Wake lock, fullscreen, permissions | `useWakeLock`, `useFullscreen`, `usePermission` | planned (stage mode, microphone) |
 | Raw keys for games | `useMagicKeys` | planned (play-along); app shortcuts stay commands |
+| Swipe or drag over an element (mouse, touch, pen) | `usePointerSwipe` (captures the pointer, sets `touch-action: pan-y`) | `src/plugins/builtin/takes/TakeLane.vue` |
 
 - Vue itself first where it has the API: `useTemplateRef`, `useId`, `defineModel`.
 - No `localStorage` through `useStorage` for app state: settings and plugin data go to IndexedDB (`bindSettings`, `ctx.storage`). `useColorMode` therefore runs with `storageKey: null`.

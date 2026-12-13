@@ -38,6 +38,7 @@ export { paramsOf } from '@/effects/effects';
 export { GM_DRUMS, PPQ } from '@/project/types';
 export { gmFamily } from '@/project/gm';
 export { timelineOf, type Timeline } from '@/project/timeline';
+export { COMP_FADE_MS } from '@/project/comp';
 export { GRIDS, nextTick, snapTick, type Grid } from '@/project/grid';
 export { AUTOMATION_RANGE, insertTarget, valueAt } from '@/project/automation';
 export type { AutomationTarget } from '@/project/types';
