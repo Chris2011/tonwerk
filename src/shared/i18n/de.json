@@ -105,7 +105,10 @@
     "takesFade": "Überblendung zwischen Takes einstellen",
     "timeRemove": "Takte entfernen",
     "timeInsert": "Takte einfügen",
-    "timeMove": "Takte verschieben oder kopieren"
+    "timeMove": "Takte verschieben oder kopieren",
+    "sectionAdd": "Teil hinzufügen",
+    "sectionRename": "Teil umbenennen",
+    "sectionRemove": "Namen eines Teils entfernen"
   },
   "categories": {
     "app": "App",
@@ -223,6 +226,11 @@
     "time": {
       "unsupported": "Takte lassen sich nur in einem Song mit einer Taktart und ohne Tab- oder Akkordspuren bearbeiten.",
       "invalid": "Diese Takte passen nicht – wähle ganze Takte im Song."
+    },
+    "section": {
+      "notFound": "Diesen Teil gibt es nicht mehr.",
+      "invalid": "Ein Teil braucht einen Namen und mindestens einen ganzen Takt.",
+      "overlap": "Teile können sich nicht überlappen – dort ist schon einer."
     }
   },
   "plugins": {

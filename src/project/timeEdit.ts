@@ -132,8 +132,8 @@ export function extract(project: Project, start: number, end: number): TimePiece
   return piece;
 }
 
-/** Moves every tick by `map`; what `drop` says lies in the removed time goes. */
-function remap(project: Project, map: (tick: number) => number, drop: (tick: number) => boolean): void {
+/** Moves every tick by `map` (the ends of ranges by `mapEnd`); what `drop` says lies in the removed time goes. */
+function remap(project: Project, map: (tick: number) => number, drop: (tick: number) => boolean, mapEnd = map): void {
   const move = <T extends object>(list: T[], key: 'tick' | 'startTick' = 'tick') => {
     keepOnly(list, (item) => !drop((item as Record<string, number>)[key]!));
     for (const item of list) {
@@ -142,7 +142,7 @@ function remap(project: Project, map: (tick: number) => number, drop: (tick: num
   };
   const ranges = (list: { startTick: number; endTick: number }[]) => {
     for (const r of list) {
-      [r.startTick, r.endTick] = [map(r.startTick), map(r.endTick)];
+      [r.startTick, r.endTick] = [map(r.startTick), mapEnd(r.endTick)];
     }
     keepOnly(list, (r) => r.endTick > r.startTick);
   };
@@ -183,11 +183,14 @@ export function insertTime(project: Project, at: number, length: number): void {
     project,
     (t) => (t < at ? t : t + length),
     () => false,
+    // a range that ends where the silence opens stays as it is
+    (t) => (t <= at ? t : t + length),
   );
 }
 
-/** Puts a piece in the silence opened at `at` (`insertTime` with its length). */
-export function place(project: Project, piece: TimePiece, at: number, c: TimeContext): void {
+/** Puts a piece in the silence opened at `at` (`insertTime` with its length); a copy gives its parts and markers new ids. */
+export function place(project: Project, piece: TimePiece, at: number, c: TimeContext, copied = true): void {
+  const id = (old: string) => (copied ? c.newId() : old);
   for (const track of audioTracks(project)) {
     track.clips.push(...(piece.audio.get(track.id) ?? []).map((clip) => ({ ...copy(clip, at, 'startTick'), id: c.newId() })));
     for (const take of track.takes ?? []) {
@@ -222,9 +225,9 @@ export function place(project: Project, piece: TimePiece, at: number, c: TimeCon
       }
     });
   }
-  project.sections.push(...piece.sections.map((s) => ({ ...s, id: c.newId(), startTick: s.startTick + at, endTick: s.endTick + at })));
+  project.sections.push(...piece.sections.map((s) => ({ ...s, id: id(s.id), startTick: s.startTick + at, endTick: s.endTick + at })));
   project.sections.sort((a, b) => a.startTick - b.startTick);
-  project.markers.push(...piece.markers.map((m) => ({ ...copy(m, at), id: c.newId() })));
+  project.markers.push(...piece.markers.map((m) => ({ ...copy(m, at), id: id(m.id) })));
   keepOnly(project.tempoMap, (t) => !piece.tempos.some((p) => p.tick + at === t.tick));
   project.tempoMap.push(...piece.tempos.map((t) => copy(t, at)));
   project.tempoMap.sort((a, b) => a.tick - b.tick);

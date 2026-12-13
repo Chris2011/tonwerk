@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FRAMES_PER_PEAK, nextTick, PPQ, snapTick, timelineOf } from '@/plugin-api';
 import { barLines, reshape } from '@/plugins/builtin/studio/arrange';
 import { wavePath } from '@/shared/ui/waveform';
+import { dropAt, newPart } from '@/plugins/builtin/studio/sections';
 import { passesOf, takeOf } from '@/plugins/builtin/studio/take';
 
 describe('a recording in the song', () => {
@@ -111,5 +112,33 @@ describe('passes of a loop', () => {
       { offset: 6100, length: 1300 },
     ]);
     expect(passesOf({ ...recording, frames: 6400 }, 3, 0.1, 2)).toHaveLength(2);
+  });
+});
+
+describe('song parts', () => {
+  it('puts a new part at the playhead, after the part it is in, up to the next one', () => {
+    const parts = [
+      { start: 0, end: 4 },
+      { start: 6, end: 10 },
+    ];
+    expect(newPart(parts, 2)).toEqual({ start: 4, end: 6 });
+    expect(newPart(parts, 12)).toEqual({ start: 12, end: 16 });
+    expect(newPart([], 0)).toEqual({ start: 0, end: 4 });
+  });
+
+  it('drops a part between others, never inside one', () => {
+    const parts = [
+      { start: 0, end: 2 },
+      { start: 2, end: 4 },
+      { start: 4, end: 8 },
+    ];
+    const first = parts[0]!;
+    expect(dropAt(parts, first, 0)).toBeUndefined();
+    // behind the second: it starts at bar 2 of the song once moved
+    expect(dropAt(parts, first, 2)).toBe(4);
+    // into the middle of the third: to its nearer edge
+    expect(dropAt(parts, first, 3)).toBe(4);
+    expect(dropAt(parts, first, 5)).toBe(8);
+    expect(dropAt(parts, parts[2]!, 3)).toBe(2);
   });
 });

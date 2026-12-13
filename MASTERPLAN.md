@@ -1144,7 +1144,7 @@ Pro tools (pro mode)
   part; pro: the crossfade length (an edge moves by swiping again)
 - [x] Range editing, first part: bars over every track – remove, insert empty ones, move and copy to the playhead; pro
   mode, on the bars of the loop
-- [ ] Range editing, second part: song sections (verse, chorus) – simple: a row of parts to drag to another place, copy
+- [x] Range editing, second part: song sections (verse, chorus) – simple: a row of parts to drag to another place, copy
   or remove; pro: the loop made a part, parts named
 - [ ] Range editing, third part: punch in and out – recording starts and stops by itself at the bars of the loop
 - [ ] Plugin `routing`: matrix, sidechain, VCAs, monitor section, phase and trim
@@ -1242,6 +1242,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-13 – **Range editing, second part: song parts** (P6): a row of parts under the ruler (`ArrangeSections`).
+  Simple mode: “+ Part” with a kind (intro, verse, chorus, bridge, solo, outro) puts four bars at the playhead, up to
+  the next part; drag a part or move it by the arrow keys (past a whole neighbour), copy it behind itself, delete it with
+  its music, loop it. A dropped part never lands inside another (`dropAt`). Pro mode: the loop becomes the part, the name
+  is typed. Commands `section.add` (no overlaps), `section.rename`, `section.remove` (the name only), core; the music
+  moves with `time.move`, which now keeps the ids of what it moves (copies get new ones), and inserting time no longer
+  stretches a part that ends there. Checked in Chrome: chorus dragged before the verse with its recording, keys, copy,
+  delete, a solo from the loop renamed; 375 px.
 - 2026-12-13 – **Range editing, first part** (P6): time over every track in whole bars – commands `time.remove`,
   `time.insert`, `time.move` (with `copy`), core (`project/timeEdit.ts`): clips that run over an edge are cut there
   (audio by samples, notes by their clip), and with them move takes, comp parts, automation points, lyrics, markers,

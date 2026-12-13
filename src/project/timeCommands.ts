@@ -105,7 +105,7 @@ export function registerTimeCommands(
         }
         cutAt(store.project, to, c);
         insertTime(store.project, to, piece.length);
-        place(store.project, piece, to, c);
+        place(store.project, piece, to, c, !!p.copy);
         tidyTempos(store.project);
       },
     }),

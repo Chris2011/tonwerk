@@ -72,7 +72,7 @@ describe('time commands', () => {
     expect(store.project.sections).toHaveLength(1);
   });
 
-  it('inserts empty bars, a section around them grows', async () => {
+  it('inserts empty bars, what follows moves back', async () => {
     const { store, run, clips, notes } = await setUp();
     await run('time.insert', { atBar: 1, bars: 2 });
     expect(clips()).toMatchObject([
@@ -83,6 +83,12 @@ describe('time commands', () => {
     expect(store.project.sections[0]).toMatchObject({ startTick: BAR * 3, endTick: BAR * 4 });
   });
 
+  it('inserts bars after a section without making it longer', async () => {
+    const { store, run } = await setUp();
+    await run('time.insert', { atBar: 2, bars: 1 });
+    expect(store.project.sections[0]).toMatchObject({ startTick: BAR, endTick: BAR * 2 });
+  });
+
   it('moves a section behind the next bar, and copies it to the start', async () => {
     const { store, run, notes } = await setUp();
     await run('time.move', { startBar: 1, endBar: 2, toBar: 3 });
@@ -91,7 +97,7 @@ describe('time commands', () => {
       [BAR, 62],
       [BAR * 2, 61],
     ]);
-    expect(store.project.sections).toMatchObject([{ name: 'Verse', startTick: BAR * 2, endTick: BAR * 3 }]);
+    expect(store.project.sections).toMatchObject([{ id: 'v', name: 'Verse', startTick: BAR * 2, endTick: BAR * 3 }]);
     expect(store.project.markers[0]!.tick).toBe(BAR);
     await run('time.move', { startBar: 2, endBar: 3, toBar: 0, copy: true });
     expect(notes().map(([, pitch]) => pitch)).toEqual([61, 60, 62, 61]);

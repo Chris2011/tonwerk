@@ -131,6 +131,27 @@
       "copy": "Copy to the playhead",
       "move": "Move to the playhead",
       "hint": "Over every track. The playhead is in bar {bar}."
+    },
+    "parts": {
+      "empty": "Parts of the song – add one, then drag it",
+      "label": "{name}, bars {from}–{to}",
+      "kind": "Kind of part",
+      "add": "Part",
+      "addLoop": "Part from the loop",
+      "name": "Name of the part",
+      "loop": "Loop it",
+      "copy": "Copy",
+      "remove": "Delete",
+      "removeHint": "Deletes the part with the music in it – undo brings it back",
+      "unname": "Only remove the name",
+      "names": {
+        "intro": "Intro",
+        "verse": "Verse",
+        "chorus": "Chorus",
+        "bridge": "Bridge",
+        "solo": "Solo",
+        "outro": "Outro"
+      }
     }
   },
   "errors": {

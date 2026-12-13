@@ -131,6 +131,27 @@
       "copy": "An die Abspielposition kopieren",
       "move": "An die Abspielposition verschieben",
       "hint": "Über alle Spuren. Die Abspielposition steht in Takt {bar}."
+    },
+    "parts": {
+      "empty": "Teile des Songs – füg einen hinzu und zieh ihn",
+      "label": "{name}, Takte {from}–{to}",
+      "kind": "Art des Teils",
+      "add": "Teil",
+      "addLoop": "Teil aus der Schleife",
+      "name": "Name des Teils",
+      "loop": "Als Schleife",
+      "copy": "Kopieren",
+      "remove": "Löschen",
+      "removeHint": "Löscht den Teil mit der Musik darin – Rückgängig holt ihn zurück",
+      "unname": "Nur den Namen entfernen",
+      "names": {
+        "intro": "Intro",
+        "verse": "Strophe",
+        "chorus": "Refrain",
+        "bridge": "Bridge",
+        "solo": "Solo",
+        "outro": "Outro"
+      }
     }
   },
   "errors": {

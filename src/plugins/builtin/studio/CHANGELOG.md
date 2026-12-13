@@ -24,6 +24,8 @@ version, fixes and translations the patch version.
   dragged or set by keys.
 - 🔁 **Loop** plays bars over and over (Shift + drag on the ruler chooses them); recording over a loop makes a take a
   pass.
+- Parts of the song (verse, chorus …) in a row under the ruler: add one at the playhead, drag it to another place with
+  its music, copy, delete or loop it; in pro mode the loop becomes a part, and you name it.
 - Pro mode: the bars of the loop over every track – remove them, put empty bars before them, move or copy them to the
   playhead.
 - Your songs in a list: open, rename, copy and delete them.

@@ -105,7 +105,10 @@
     "takesFade": "Set the crossfade between takes",
     "timeRemove": "Remove bars",
     "timeInsert": "Insert bars",
-    "timeMove": "Move or copy bars"
+    "timeMove": "Move or copy bars",
+    "sectionAdd": "Add a part",
+    "sectionRename": "Rename a part",
+    "sectionRemove": "Remove a part's name"
   },
   "categories": {
     "app": "App",
@@ -223,6 +226,11 @@
     "time": {
       "unsupported": "Bars can be edited only in a song of one meter, without tab or chord tracks.",
       "invalid": "These bars do not fit – choose whole bars inside the song."
+    },
+    "section": {
+      "notFound": "This part is not there any more.",
+      "invalid": "A part needs a name and at least one whole bar.",
+      "overlap": "Parts cannot overlap – there is one there already."
     }
   },
   "plugins": {

@@ -5,6 +5,8 @@ export const ZOOMS = [5, 10, 20, 40, 80, 160, 320] as const;
 /** Height of a track and of the ruler above, width of a track's head (pixels). */
 export const LANE = 72;
 export const RULER = 28;
+/** Height of the row of song parts under the ruler. */
+export const PARTS = 28;
 export const HEAD = 116;
 
 /** What can change of a clip's shape. */

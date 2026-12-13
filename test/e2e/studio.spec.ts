@@ -263,3 +263,43 @@ test('studio: in pro mode the bars of the loop are removed over every track', as
   await page.getByTestId('studio-undo').click();
   await expect.poll(width).toBeCloseTo(before, 0);
 });
+
+test('studio: song parts added, dragged with their music, copied and deleted', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(1500);
+  await page.getByTestId('studio-stop').click();
+
+  const parts = page.getByTestId('studio-part');
+  await page.getByTestId('studio-part-add').click();
+  await page.getByTestId('studio-part-kind').selectOption('chorus');
+  await page.getByTestId('studio-part-add').click();
+  await expect(parts.nth(0)).toHaveAttribute('aria-label', 'Verse, bars 1–4');
+  await expect(parts.nth(1)).toHaveAttribute('aria-label', 'Chorus, bars 5–8');
+
+  // the chorus dragged to the start: the verse and its recording move behind it
+  const clipLeft = () =>
+    page
+      .getByTestId('studio-clip')
+      .first()
+      .evaluate((el) => (el as HTMLElement).style.left);
+  const before = await clipLeft();
+  const chorus = (await parts.nth(1).boundingBox())!;
+  const start = (await parts.nth(0).boundingBox())!;
+  await page.mouse.move(chorus.x + 10, chorus.y + chorus.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 10, chorus.y + chorus.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(parts.nth(0)).toHaveAttribute('aria-label', 'Chorus, bars 1–4');
+  await expect.poll(clipLeft).not.toBe(before);
+
+  await page.getByTestId('studio-part-copy').click();
+  await expect(parts).toHaveCount(3);
+  await page.getByTestId('studio-part-remove').click();
+  await expect(parts).toHaveCount(2);
+  await page.getByTestId('studio-undo').click();
+  await expect(parts).toHaveCount(3);
+});

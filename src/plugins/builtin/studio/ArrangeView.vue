@@ -3,13 +3,16 @@ import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AUTOMATION_RANGE, insertTarget, valueAt, type AutomationTarget } from '@/plugin-api';
 import { TwButton, TwSelect } from '@/shared/ui';
-import { barLines, HEAD, LANE, RULER, ZOOMS } from './arrange';
+import { barLines, HEAD, LANE, PARTS, RULER, ZOOMS } from './arrange';
 import ArrangeClip from './ArrangeClip.vue';
 import ArrangeHead from './ArrangeHead.vue';
 import ArrangeNotes from './ArrangeNotes.vue';
 import AutomationLane from './AutomationLane.vue';
 import ArrangeTools from './ArrangeTools.vue';
+import ArrangeSections from './ArrangeSections.vue';
 import RangeTools from './RangeTools.vue';
+import { newPart } from './sections';
+import SectionTools from './SectionTools.vue';
 import type { Studio } from './studio';
 
 /** The tracks of the song along the time, with their clips to move, split, copy and delete. */
@@ -178,6 +181,43 @@ const loopBox = computed(() => {
   return range && { left: `${at(range.startTick)}px`, width: `${at(range.endTick) - at(range.startTick)}px` };
 });
 
+// the parts of the song: one chosen at a time; their bars move with the music in them
+const chosenPart = shallowRef<string>();
+const parts = computed(() => studio.project.value.sections);
+const part = computed(() => parts.value.find((p) => p.id === chosenPart.value));
+const barsOf = (p: { startTick: number; endTick: number }) => ({
+  start: studio.timeline.value.bar(p.startTick),
+  end: studio.timeline.value.bar(p.endTick),
+});
+async function addPart(name: string): Promise<void> {
+  const timeline = studio.timeline.value;
+  const loop = studio.pro.value && studio.loop.value;
+  const bars = loop ? barsOf(loop) : newPart(parts.value.map(barsOf), timeline.bar(timeline.tick(studio.position.value * 1000)));
+  const id = await run<string>('section.add', { name, startBar: bars.start, endBar: bars.end });
+  if (id) {
+    chosenPart.value = id;
+  }
+}
+const movePart = (id: string, toBar: number) => {
+  const p = parts.value.find((x) => x.id === id);
+  return p && run('time.move', { startBar: barsOf(p).start, endBar: barsOf(p).end, toBar });
+};
+function partTool(action: 'loop' | 'copy' | 'remove' | 'unname', id = chosenPart.value): void {
+  const p = parts.value.find((x) => x.id === id);
+  if (!p) {
+    return;
+  }
+  const { start, end } = barsOf(p);
+  if (action === 'loop') {
+    studio.setLoop({ startTick: p.startTick, endTick: p.endTick });
+  } else if (action === 'copy') {
+    void run('time.move', { startBar: start, endBar: end, toBar: end, copy: true });
+  } else {
+    chosenPart.value = undefined;
+    void run(action === 'remove' ? 'time.remove' : 'section.remove', action === 'remove' ? { startBar: start, endBar: end } : { id: p.id });
+  }
+}
+
 // while it plays, the place in the song stays in sight
 const scroller = useTemplateRef<HTMLElement>('scroller');
 watch(
@@ -228,6 +268,16 @@ watch(
       @notes="openNotes(chosenId!)"
     />
     <RangeTools :studio="studio" />
+    <SectionTools
+      :studio="studio"
+      :part="part"
+      @add="addPart"
+      @loop="partTool('loop')"
+      @copy="partTool('copy')"
+      @remove="partTool('remove')"
+      @unname="partTool('unname')"
+      @rename="run('section.rename', { id: chosenPart, name: $event })"
+    />
     <div ref="scroller" class="overflow-x-auto rounded-xl border border-base-300 bg-base-100" data-testid="studio-arrange">
       <div class="relative min-w-full" :style="{ width: `${HEAD + seconds * zoom}px` }" @pointerdown="chosenId = undefined">
         <div
@@ -248,7 +298,20 @@ watch(
             >{{ line.bar + 1 }}</span
           >
         </div>
-        <div class="pointer-events-none absolute end-0 bottom-0" :style="{ left: `${HEAD}px`, top: `${RULER}px` }">
+        <ArrangeSections
+          :style="{ height: `${PARTS}px`, marginLeft: `${HEAD}px` }"
+          :parts="parts"
+          :zoom="zoom"
+          :timeline="studio.timeline.value"
+          :chosen="chosenPart"
+          :locked="locked"
+          @pointerdown.stop
+          @choose="chosenPart = $event"
+          @move="movePart"
+          @copy="partTool('copy', $event)"
+          @remove="partTool('remove', $event)"
+        />
+        <div class="pointer-events-none absolute end-0 bottom-0" :style="{ left: `${HEAD}px`, top: `${RULER + PARTS}px` }">
           <span v-if="loopBox" class="absolute inset-y-0 bg-info/10" :style="loopBox"></span>
           <span
             v-for="line in lines"
