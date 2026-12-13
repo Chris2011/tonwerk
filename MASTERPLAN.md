@@ -1119,7 +1119,8 @@ The mix
   ranges; FLAC
 
 Pro tools (pro mode)
-- [ ] Plugin `takes`: playlists per track, a take per pass of the loop, comping with crossfades
+- [x] Plugin `takes`, first part: a loop in the studio, a take per pass of it, the takes of a track to listen to and choose
+- [ ] `takes`, second part: comping – the best part of each take, crossfaded
 - [ ] Range and marker editing: cut, copy, insert and remove time over tracks; punch in and out
 - [ ] Plugin `routing`: matrix, sidechain, VCAs, monitor section, phase and trim
 - [ ] Plugin `snapshots`: named versions of a project; the `.tonwerk` archive (ZIP with all audio) to save and share
@@ -1211,6 +1212,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-12 – **Takes, first part** (P6, plugin `takes` 1.0.0): a loop in the studio (🔁, four bars from the playhead;
+  Shift + drag on the ruler chooses the bars); recording over it starts at the loop and makes a take a pass – all from
+  one recording file, each a part of it (`passesOf`), into the armed track or a new one. A track's `takes`, the chosen
+  one copied to its clips (`takes.add/choose/remove`, core). The plugin shows the takes as waveforms to listen to and
+  choose. The waveform moved to the UI library (`TwWaveform`, `wavePath`) for both. Checked in Chrome with a generated
+  tone changing every two seconds over a one-bar loop: takes of exactly 2 s with 220, 330 and 440 Hz, the last one
+  playing; choosing another on the takes page put its part in the track.
 - 2026-12-12 – **Automation, second part** (P6): lines for effect knobs (`insert:<slot>:<knob>`); an effect says what a
   knob moves by turning it through `knob()` (fx-basic) – `Effect.params(id)` – and leaves automated knobs alone in
   `set(params, automated)`, so that a line is never overwritten. Knobs without an audio parameter (the gate's, reverb

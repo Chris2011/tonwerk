@@ -1,0 +1,21 @@
+{
+  "takes": {
+    "name": "Takes",
+    "description": "Nimm einen Teil mehrmals auf und wähl den besten.",
+    "open": "Takes zeigen",
+    "back": "Zurück zum Song",
+    "title": "Takes von {name}",
+    "subtitle": "Jeder Durchgang der Schleife ist ein Take. Hör rein und wähl den, der spielt.",
+    "none": "Noch keine Takes – nimm über eine Schleife auf.",
+    "playing": "spielt",
+    "listen": "Anhören",
+    "choose": "Diesen nehmen",
+    "remove": "Entfernen",
+    "terms": {
+      "take": {
+        "title": "Take",
+        "text": "Eine Aufnahme eines Teils – oft mehrere hintereinander, um die beste zu behalten."
+      }
+    }
+  }
+}

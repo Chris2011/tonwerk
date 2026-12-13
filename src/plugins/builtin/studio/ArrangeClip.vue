@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
 import type { Timeline } from '@/plugin-api';
-import { TwButton } from '@/shared/ui';
-import { nextTick, snapTick, type Grid } from '@/plugin-api';
-import { LANE, reshape, wavePath, type Edge, type Shape } from './arrange';
+import { TwButton, wavePath } from '@/shared/ui';
+import { FRAMES_PER_PEAK, nextTick, snapTick, type Grid } from '@/plugin-api';
+import { LANE, reshape, type Edge, type Shape } from './arrange';
 
 /**
  * A clip on its track: its waveform and fades. Dragged by mouse or finger, moved by the arrow keys; once chosen, its
@@ -61,7 +61,9 @@ const row = computed(() => (drag.value?.moved && !drag.value.edge ? clampLane(la
 
 const width = computed(() => Math.max(4, (shape.value.lengthSamples / rate.value) * zoom));
 const columns = computed(() => Math.max(2, Math.min(MAX_COLUMNS, Math.round(width.value))));
-const path = computed(() => source.peaks && wavePath(source.peaks, shape.value.offsetSamples, shape.value.lengthSamples, columns.value));
+const path = computed(
+  () => source.peaks && wavePath(source.peaks, shape.value.offsetSamples, shape.value.lengthSamples, columns.value, FRAMES_PER_PEAK),
+);
 const fades = computed(() => {
   const { lengthSamples: length, fadeInSamples: fadeIn, fadeOutSamples: fadeOut } = shape.value;
   return {

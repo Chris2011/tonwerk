@@ -1,0 +1,21 @@
+{
+  "takes": {
+    "name": "Takes",
+    "description": "Record a part several times and choose the best.",
+    "open": "Show the takes",
+    "back": "Back to the song",
+    "title": "Takes of {name}",
+    "subtitle": "Each pass of the loop is a take. Listen, and choose the one that plays.",
+    "none": "No takes yet – record over a loop.",
+    "playing": "plays",
+    "listen": "Listen",
+    "choose": "Use this",
+    "remove": "Remove",
+    "terms": {
+      "take": {
+        "title": "Take",
+        "text": "One recording of a part – often several in a row, to keep the best."
+      }
+    }
+  }
+}

@@ -124,6 +124,17 @@ export interface BusTrack extends TrackBase {
 
 export interface AudioTrack extends TrackBase {
   kind: 'audio';
+  /** What plays: the chosen take's clips, or clips of its own. */
+  clips: AudioClip[];
+  /** Recordings of the same part, one a pass of a loop; the one chosen plays (its clips are copied to `clips`). */
+  takes?: Take[];
+  activeTake?: string;
+}
+
+/** One recording of a part. */
+export interface Take {
+  id: string;
+  name: string;
   clips: AudioClip[];
 }
 

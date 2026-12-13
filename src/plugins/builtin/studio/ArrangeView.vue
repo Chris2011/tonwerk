@@ -75,6 +75,7 @@ const noteClips = computed(() =>
 );
 const chosenNotes = computed(() => noteClips.value.some(({ clip }) => clip.id === chosenId.value));
 const canEditNotes = studio.has('piano-roll.open');
+const canTakes = studio.has('takes.open');
 const openNotes = (id: string) => void run('piano-roll.open', { clipId: id });
 
 const chosenId = shallowRef<string>();
@@ -138,11 +139,43 @@ function addAtPlayhead(): void {
   setEnvelope([...shown.points, { tick, value }].sort((a, b) => a.tick - b.tick));
 }
 
+/** A tap on the ruler moves the song there; with Shift held, a drag sets the loop – on whole bars. */
+let looping: { from: number; left: number } | undefined;
+const barTick = (x: number) => {
+  const timeline = studio.timeline.value;
+  return timeline.barStart(timeline.bar(timeline.tick((Math.max(0, x) / zoom.value) * 1000)));
+};
 function seek(event: PointerEvent): void {
-  if (!locked.value) {
-    studio.seek(Math.max(0, event.clientX - (event.currentTarget as HTMLElement).getBoundingClientRect().left) / zoom.value);
+  if (locked.value) {
+    return;
   }
+  const left = (event.currentTarget as HTMLElement).getBoundingClientRect().left;
+  if (event.shiftKey) {
+    // the pointer may be gone already (a quick tap): then the drag simply ends with it
+    try {
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    } catch {
+      // nothing to hold on to
+    }
+    looping = { from: barTick(event.clientX - left), left };
+    return;
+  }
+  studio.seek(Math.max(0, event.clientX - left) / zoom.value);
 }
+function loopTo(event: PointerEvent): void {
+  if (!looping) {
+    return;
+  }
+  const to = barTick(event.clientX - looping.left);
+  const timeline = studio.timeline.value;
+  const [a, b] = [Math.min(looping.from, to), Math.max(looping.from, to)];
+  studio.setLoop({ startTick: a, endTick: timeline.barStart(timeline.bar(b) + 1) });
+}
+const loopBox = computed(() => {
+  const range = studio.loop.value;
+  const at = (tick: number) => (studio.timeline.value.ms(tick) / 1000) * zoom.value;
+  return range && { left: `${at(range.startTick)}px`, width: `${at(range.endTick) - at(range.startTick)}px` };
+});
 
 // while it plays, the place in the song stays in sight
 const scroller = useTemplateRef<HTMLElement>('scroller');
@@ -201,7 +234,10 @@ watch(
           aria-hidden="true"
           data-testid="studio-ruler"
           @pointerdown.stop="seek"
+          @pointermove="loopTo"
+          @pointerup="looping = undefined"
         >
+          <span v-if="loopBox" class="absolute inset-y-0 rounded-sm bg-info/40" :style="loopBox" data-testid="studio-loop-range"></span>
           <span
             v-for="line in lines"
             :key="line.bar"
@@ -211,6 +247,7 @@ watch(
           >
         </div>
         <div class="pointer-events-none absolute end-0 bottom-0" :style="{ left: `${HEAD}px`, top: `${RULER}px` }">
+          <span v-if="loopBox" class="absolute inset-y-0 bg-info/10" :style="loopBox"></span>
           <span
             v-for="line in lines"
             :key="line.bar"
@@ -297,6 +334,8 @@ watch(
               :armed="studio.armed.value === track.id"
               :lines="studio.automation.value?.trackId === track.id"
               @lines="toggleLines(track.id)"
+              :takes="canTakes && track.kind === 'audio' ? (track.takes?.length ?? 0) : 0"
+              @takes="run('takes.open', { trackId: track.id })"
               @arm="studio.armed.value = studio.armed.value === track.id ? undefined : track.id"
             />
           </li>

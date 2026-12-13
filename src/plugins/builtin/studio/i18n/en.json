@@ -115,7 +115,15 @@
       "left": "left",
       "right": "right",
       "add": "Point at the red line"
-    }
+    },
+    "loop": {
+      "name": "Loop",
+      "hint": "Plays four bars over and over; Shift + drag on the ruler chooses the bars. Recording over a loop makes a take a pass."
+    },
+    "takes": {
+      "open": "{n} takes of {name}"
+    },
+    "takesMade": "{n} takes recorded – choose the best with the number on the track."
   },
   "errors": {
     "studio": {

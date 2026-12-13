@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FRAMES_PER_PEAK, nextTick, PPQ, snapTick, timelineOf } from '@/plugin-api';
-import { barLines, reshape, wavePath } from '@/plugins/builtin/studio/arrange';
-import { takeOf } from '@/plugins/builtin/studio/take';
+import { barLines, reshape } from '@/plugins/builtin/studio/arrange';
+import { wavePath } from '@/shared/ui/waveform';
+import { passesOf, takeOf } from '@/plugins/builtin/studio/take';
 
 describe('a recording in the song', () => {
   const recording = { firstFrame: 1000, frames: 5000, sampleRate: 1000 };
@@ -66,7 +67,7 @@ describe('the grid', () => {
 describe('a waveform', () => {
   it('draws the part of the recording the clip shows', () => {
     const peaks = Int16Array.from([-100, 100, -32767, 32767, -16384, 0, 0, 0]);
-    expect(wavePath(peaks, FRAMES_PER_PEAK, 2 * FRAMES_PER_PEAK, 2)).toBe('M0 -1.000L1 -0.010L1 0.500L0 1.000Z');
+    expect(wavePath(peaks, FRAMES_PER_PEAK, 2 * FRAMES_PER_PEAK, 2, FRAMES_PER_PEAK)).toBe('M0 -1.000L1 -0.010L1 0.500L0 1.000Z');
   });
 
   it('is a thin line where the recording has ended', () => {
@@ -97,5 +98,18 @@ describe('trimming and fading', () => {
     expect(reshape(clip, 'fadeIn', 5, limits)).toMatchObject({ fadeInSamples: 1700 });
     expect(reshape(clip, 'fadeOut', -0.2, limits)).toMatchObject({ fadeOutSamples: 500 });
     expect(reshape(clip, 'fadeOut', 1, limits)).toMatchObject({ fadeOutSamples: 0 });
+  });
+});
+
+describe('passes of a loop', () => {
+  it('are a loop long each, from where each began, a short last one left out', () => {
+    // the microphone since frame 1000, the loop of 2 s first heard at second 3 (+0.1 on the way)
+    const recording = { firstFrame: 1000, frames: 7400, sampleRate: 1000 };
+    expect(passesOf(recording, 3, 0.1, 2)).toEqual([
+      { offset: 2100, length: 2000 },
+      { offset: 4100, length: 2000 },
+      { offset: 6100, length: 1300 },
+    ]);
+    expect(passesOf({ ...recording, frames: 6400 }, 3, 0.1, 2)).toHaveLength(2);
   });
 });

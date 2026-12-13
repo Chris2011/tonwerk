@@ -122,6 +122,31 @@ describe('clip commands', () => {
     expect(clipOf(-1)).toEqual([]);
   });
 
+  it('adds takes from passes, plays the last, chooses another and removes them', async () => {
+    const { run } = await setUp();
+    const store = useProjectStore();
+    const trackId = await run<string>('takes.add', {
+      name: 'Guitar',
+      sourceId: 'rec',
+      startTick: PPQ * 4,
+      passes: [
+        { offsetSamples: 100, lengthSamples: 2000 },
+        { offsetSamples: 2100, lengthSamples: 2000 },
+      ],
+    });
+    const track = () => store.project.tracks.find((t) => t.id === trackId) as AudioTrack;
+    expect(track().takes!.map((t) => t.name)).toEqual(['Take 1', 'Take 2']);
+    expect(track().clips).toMatchObject([{ offsetSamples: 2100, startTick: PPQ * 4 }]);
+    const [first, second] = track().takes!;
+    await run('takes.choose', { trackId, takeId: first!.id });
+    expect(track().clips).toMatchObject([{ offsetSamples: 100 }]);
+    expect(track().activeTake).toBe(first!.id);
+    await run('takes.remove', { trackId, takeId: first!.id });
+    expect(track().clips).toMatchObject([{ offsetSamples: 2100 }]);
+    await run('takes.remove', { trackId, takeId: second!.id });
+    expect([track().clips, track().takes]).toEqual([[], []]);
+  });
+
   it('copies a clip right behind itself, and removes one', async () => {
     const { run, id, a, clipsOf } = await setUp();
     const copy = await run<string>('clip.copy', { id });

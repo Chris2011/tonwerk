@@ -22,4 +22,6 @@ version, fixes and translations the patch version.
   – a guitar through the amp.
 - 〰 on a track draws how its volume, its pan or a knob of one of its effects changes over the song: points on a line,
   dragged or set by keys.
+- 🔁 **Loop** plays bars over and over (Shift + drag on the ruler chooses them); recording over a loop makes a take a
+  pass.
 - Your songs in a list: open, rename, copy and delete them.

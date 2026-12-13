@@ -97,7 +97,10 @@
     "insertSet": "Change an effect",
     "insertRemove": "Remove an effect",
     "automationSet": "Draw automation",
-    "automationWrite": "Record a move"
+    "automationWrite": "Record a move",
+    "takesAdd": "Add takes",
+    "takesChoose": "Choose a take",
+    "takesRemove": "Remove a take"
   },
   "categories": {
     "app": "App",
@@ -208,6 +211,9 @@
     },
     "automation": {
       "invalid": "Only volume and pan can be drawn yet."
+    },
+    "take": {
+      "notFound": "This take is not there any more."
     }
   },
   "plugins": {

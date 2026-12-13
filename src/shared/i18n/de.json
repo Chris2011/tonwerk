@@ -97,7 +97,10 @@
     "insertSet": "Effekt ändern",
     "insertRemove": "Effekt entfernen",
     "automationSet": "Automation zeichnen",
-    "automationWrite": "Bewegung aufnehmen"
+    "automationWrite": "Bewegung aufnehmen",
+    "takesAdd": "Takes hinzufügen",
+    "takesChoose": "Take wählen",
+    "takesRemove": "Take entfernen"
   },
   "categories": {
     "app": "App",
@@ -208,6 +211,9 @@
     },
     "automation": {
       "invalid": "Bisher lassen sich nur Lautstärke und Panorama zeichnen."
+    },
+    "take": {
+      "notFound": "Diesen Take gibt es nicht mehr."
     }
   },
   "plugins": {

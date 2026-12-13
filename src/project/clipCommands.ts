@@ -2,7 +2,7 @@ import type { CommandRegistry, JsonSchema } from '@/commands/registry';
 import { AppError } from '@/shared/errors';
 import type { Disposable } from '@/shared/events';
 import type { ProjectStore } from './projectStore';
-import { newId } from './schema';
+import { createTrack, newId } from './schema';
 import { timelineOf } from './timeline';
 import type { AudioClip, AudioTrack, InstrumentTrack, Note, NoteClip } from './types';
 
@@ -80,6 +80,15 @@ export function registerClipCommands(
       (track.clips as { id: string }[]).findIndex((c) => c.id === clip.id),
       1,
     );
+  /** A take plays: a copy of its clips is what the track plays. */
+  function choose(track: AudioTrack, takeId: string): void {
+    const take = track.takes?.find((t) => t.id === takeId);
+    if (!take) {
+      throw new AppError('take.notFound', 'Take not found', { id: takeId });
+    }
+    track.clips.splice(0, track.clips.length, ...take.clips.map((clip) => ({ ...clip, id: newId() })));
+    track.activeTake = takeId;
+  }
   /** The tick that is `samples` after the start of a clip. */
   async function tickIn(clip: AudioClip, samples: number): Promise<number> {
     const { sampleRate: rate } = await sourceOf(clip.sourceId);
@@ -184,6 +193,102 @@ export function registerClipCommands(
         }
         found.clip.notes = notes;
         found.clip.lengthTicks = lengthTicks;
+      },
+    }),
+    commands.register({
+      id: 'takes.add',
+      title: 'commands.takesAdd',
+      palette: false,
+      undoable: true,
+      description:
+        'Adds takes – passes of a loop, parts of one recording – to an audio track (a new one without `trackId`); the last plays. Returns the track id.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          name: { type: 'string', description: 'Name of a new track' },
+          sourceId: { type: 'string' },
+          startTick: START_TICK,
+          passes: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: { offsetSamples: { type: 'integer' }, lengthSamples: { type: 'integer' } },
+              required: ['offsetSamples', 'lengthSamples'],
+            },
+          },
+        },
+        required: ['sourceId', 'startTick', 'passes'],
+      },
+      run: (p: {
+        trackId?: string;
+        name?: string;
+        sourceId: string;
+        startTick: number;
+        passes: { offsetSamples: number; lengthSamples: number }[];
+      }) => {
+        const passes = (Array.isArray(p?.passes) ? p.passes : []).filter((pass) => pass.offsetSamples >= 0 && pass.lengthSamples > 0);
+        if (!passes.length || !(p.startTick >= 0) || !p.sourceId) {
+          throw new AppError('clip.invalid', 'Takes need a recording and at least one pass');
+        }
+        let track: AudioTrack;
+        if (p.trackId) {
+          track = audioTrack(p.trackId);
+        } else {
+          track = createTrack('audio', p.name ?? 'Takes', store.project.tracks.length) as AudioTrack;
+          store.project.tracks.push(track);
+          track = store.project.tracks.at(-1) as AudioTrack;
+        }
+        const takes = (track.takes ??= []);
+        for (const pass of passes) {
+          const clip = {
+            id: newId(),
+            sourceId: p.sourceId,
+            startTick: p.startTick,
+            ...pass,
+            gainDb: 0,
+            fadeInSamples: 0,
+            fadeOutSamples: 0,
+          };
+          takes.push({ id: newId(), name: `Take ${takes.length + 1}`, clips: [clip] });
+        }
+        choose(track, takes.at(-1)!.id);
+        return track.id;
+      },
+    }),
+    commands.register({
+      id: 'takes.choose',
+      title: 'commands.takesChoose',
+      palette: false,
+      undoable: true,
+      description: 'Plays another take of an audio track: its clips take the place of what played.',
+      params: { type: 'object', properties: { trackId: { type: 'string' }, takeId: { type: 'string' } }, required: ['trackId', 'takeId'] },
+      run: (p: { trackId: string; takeId: string }) => choose(audioTrack(p?.trackId), p.takeId),
+    }),
+    commands.register({
+      id: 'takes.remove',
+      title: 'commands.takesRemove',
+      palette: false,
+      undoable: true,
+      description: 'Removes a take; when it was playing, the one before it plays (or nothing, when none is left).',
+      params: { type: 'object', properties: { trackId: { type: 'string' }, takeId: { type: 'string' } }, required: ['trackId', 'takeId'] },
+      run: (p: { trackId: string; takeId: string }) => {
+        const track = audioTrack(p?.trackId);
+        const takes = track.takes ?? [];
+        const at = takes.findIndex((take) => take.id === p.takeId);
+        if (at < 0) {
+          throw new AppError('take.notFound', 'Take not found', { id: p.takeId });
+        }
+        takes.splice(at, 1);
+        if (track.activeTake === p.takeId) {
+          const next = takes[Math.max(0, at - 1)];
+          if (next) {
+            choose(track, next.id);
+          } else {
+            track.clips.splice(0, track.clips.length);
+            delete track.activeTake;
+          }
+        }
       },
     }),
     commands.register({

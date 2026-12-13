@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { TwButton } from '@/shared/ui';
 
 /** The head of a track, left of its clips: its name, mute, delete. */
-const { name, mute, locked, arm, armed, lines } = defineProps<{
+const { name, mute, locked, arm, armed, lines, takes } = defineProps<{
   name: string;
   mute: boolean;
   locked: boolean;
@@ -12,8 +12,10 @@ const { name, mute, locked, arm, armed, lines } = defineProps<{
   armed?: boolean;
   /** Its line of automation is shown. */
   lines?: boolean;
+  /** How many takes it has (none: no button). */
+  takes?: number;
 }>();
-const emit = defineEmits<{ mute: []; remove: []; arm: []; lines: [] }>();
+const emit = defineEmits<{ mute: []; remove: []; arm: []; lines: []; takes: [] }>();
 const { t } = useI18n();
 </script>
 
@@ -54,6 +56,17 @@ const { t } = useI18n();
         data-testid="studio-lines"
         @click="emit('lines')"
         >〰</TwButton
+      >
+      <TwButton
+        v-if="takes"
+        size="xs"
+        variant="outline"
+        :aria-label="t('studio.takes.open', { name, n: takes })"
+        :title="t('studio.takes.open', { name, n: takes })"
+        :disabled="locked"
+        data-testid="studio-takes"
+        @click="emit('takes')"
+        >{{ takes }}×</TwButton
       >
       <TwButton
         size="xs"

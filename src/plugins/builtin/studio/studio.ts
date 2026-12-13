@@ -12,7 +12,7 @@ import {
 } from '@/plugin-api';
 import { importAudio, trackName } from './importAudio';
 import { notesOf, type PlayedNote } from './notes';
-import { takeOf } from './take';
+import { passesOf, takeOf } from './take';
 
 /** `counting`: the clicks before a recording; `saving`: a recording is being finished; `importing`: files are read. */
 export type StudioState = 'idle' | 'starting' | 'counting' | 'recording' | 'saving' | 'playing' | 'importing';
@@ -36,6 +36,8 @@ interface Recording {
   open: Disposable[];
   /** The armed audio track it goes into; none: a track of its own. */
   trackId?: string;
+  /** The loop it was made over: a take a pass. */
+  loop?: { startTick: number; endTick: number };
 }
 
 /** Notes being recorded into an instrument track. */
@@ -90,6 +92,13 @@ export function createStudio(ctx: PluginContext) {
   const midiDevices = shallowRef<string[]>();
   /** The lane of automation shown over its track's row, if any. */
   const automation = shallowRef<{ trackId: string; target: AutomationTarget }>();
+  /** The range played over and over (and recorded a take a pass), if any. */
+  const loop = shallowRef<{ startTick: number; endTick: number }>();
+  const lastTakes = shallowRef<string>();
+  function setLoop(range: { startTick: number; endTick: number } | undefined): void {
+    song.setLoop(range);
+    loop.value = range && { ...range };
+  }
   /** The microphone is heard through the armed audio track's effects. */
   const monitoring = shallowRef(false);
   let unmonitor: (() => void) | undefined;
@@ -142,6 +151,11 @@ export function createStudio(ctx: PluginContext) {
         armed.value = undefined;
       }
     });
+    // another song: its own range, none yet
+    watch(
+      () => project.value.id,
+      () => (loop.value = undefined),
+    );
     // hearing oneself follows the armed audio track – and stops without one
     watch(armed, (id) => {
       if (monitoring.value) {
@@ -362,7 +376,11 @@ export function createStudio(ctx: PluginContext) {
           now.frames += samples.length;
         }),
       );
-      song.setLoop(undefined);
+      // over a loop: from its start, a take a pass
+      if (loop.value) {
+        song.seek(song.secondsAt(loop.value.startTick));
+        now.loop = loop.value;
+      }
       audio.metronome.inSong = click.value;
       await execute('song.play', { countInBars: countIn.value ? 1 : 0 });
       const begin = song.stretches(0, engine.context.currentTime + 60)[0];
@@ -399,6 +417,24 @@ export function createStudio(ctx: PluginContext) {
         await store.remove(id);
         return;
       }
+      const into = done.trackId && project.value.tracks.some((t) => t.id === done.trackId && t.kind === 'audio') ? done.trackId : undefined;
+      if (done.loop) {
+        const loopSeconds = song.secondsAt(done.loop.endTick) - song.secondsAt(done.loop.startTick);
+        const passes = passesOf({ firstFrame: done.firstFrame, frames, sampleRate }, done.songTime, latency, loopSeconds);
+        if (passes.length) {
+          const name = ctx.i18n.t('studio.trackName', { n: project.value.tracks.length + 1 });
+          const trackId = await execute<string>('takes.add', {
+            trackId: into,
+            name,
+            sourceId: id,
+            startTick: done.loop.startTick,
+            passes: passes.map((pass) => ({ offsetSamples: pass.offset, lengthSamples: pass.length })),
+          });
+          ctx.ui.toast({ kind: 'success', text: 'studio.takesMade', params: { n: passes.length } });
+          lastTakes.value = trackId;
+          return;
+        }
+      }
       const clip = { sourceId: id, startTick: done.startTick, offsetSamples: kept.offset, lengthSamples: kept.length };
       if (done.trackId && project.value.tracks.some((t) => t.id === done.trackId && t.kind === 'audio')) {
         await execute('clip.add', { trackId: done.trackId, ...clip });
@@ -408,7 +444,7 @@ export function createStudio(ctx: PluginContext) {
     } catch (error) {
       tell(error);
     } finally {
-      song.seek(0);
+      song.seek(done.loop ? song.secondsAt(done.loop.startTick) : 0);
       state.value = 'idle';
     }
   }
@@ -462,6 +498,10 @@ export function createStudio(ctx: PluginContext) {
     record,
     addFiles,
     automation,
+    loop,
+    setLoop,
+    /** The track the last takes went to. */
+    lastTakes,
     armed,
     /** What the armed track is: `instrument`, `audio` or nothing. */
     armedKind,

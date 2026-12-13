@@ -19,6 +19,16 @@ const time = computed(() => {
 });
 const place = computed({ get: () => Math.min(studio.position.value, studio.length.value), set: (v: number) => studio.seek(v) });
 const play = () => studio.play().catch(studio.tell);
+/** On: four bars from the bar the song is in; off: no loop. */
+function toggleLoop(): void {
+  if (studio.loop.value) {
+    studio.setLoop(undefined);
+    return;
+  }
+  const timeline = studio.timeline.value;
+  const bar = timeline.bar(timeline.tick(studio.position.value * 1000));
+  studio.setLoop({ startTick: timeline.barStart(bar), endTick: timeline.barStart(bar + 4) });
+}
 </script>
 
 <template>
@@ -47,6 +57,16 @@ const play = () => studio.play().catch(studio.tell);
           >● {{ t(studio.armedKind() === 'instrument' ? 'studio.song.recordNotes' : 'studio.song.record') }}</TwButton
         >
         <TwButton size="lg" :disabled="empty || busy" data-testid="studio-play" @click="play">▶ {{ t('studio.song.play') }}</TwButton>
+        <TwButton
+          size="lg"
+          :variant="studio.loop.value ? 'primary' : 'outline'"
+          :aria-pressed="!!studio.loop.value"
+          :title="t('studio.loop.hint')"
+          :disabled="busy"
+          data-testid="studio-loop"
+          @click="toggleLoop"
+          >🔁 {{ t('studio.loop.name') }}</TwButton
+        >
       </template>
     </div>
   </TwCard>

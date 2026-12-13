@@ -115,7 +115,15 @@
       "left": "links",
       "right": "rechts",
       "add": "Punkt an der roten Linie"
-    }
+    },
+    "loop": {
+      "name": "Schleife",
+      "hint": "Spielt vier Takte immer wieder; Umschalt + Ziehen im Lineal wählt die Takte. Eine Aufnahme über eine Schleife ergibt einen Take pro Durchgang."
+    },
+    "takes": {
+      "open": "{n} Takes von {name}"
+    },
+    "takesMade": "{n} Takes aufgenommen – wähl den besten mit der Zahl an der Spur."
   },
   "errors": {
     "studio": {

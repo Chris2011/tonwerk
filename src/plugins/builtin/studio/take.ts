@@ -22,3 +22,26 @@ export function takeOf(
   const length = frames - offset;
   return length >= MIN_S * sampleRate ? { offset, length } : undefined;
 }
+
+/**
+ * The passes of a recording made over a loop: each the loop's length, from where its pass began (the song's first
+ * moment heard plus a loop's length for each pass before). A last pass shorter than half a second is left out.
+ */
+export function passesOf(
+  recording: { firstFrame: number; frames: number; sampleRate: number },
+  songTime: number,
+  latency: number,
+  loopSeconds: number,
+): Take[] {
+  const { firstFrame, frames, sampleRate } = recording;
+  const loop = Math.round(loopSeconds * sampleRate);
+  const passes: Take[] = [];
+  for (let i = 0; ; i++) {
+    const offset = Math.round((songTime + i * loopSeconds + latency) * sampleRate) - firstFrame;
+    const length = Math.min(loop, frames - offset);
+    if (offset < 0 || length < sampleRate / 2) {
+      return passes;
+    }
+    passes.push({ offset, length });
+  }
+}

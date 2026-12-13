@@ -34,3 +34,5 @@ export type { SelectOption } from './TwSelect.vue';
 export { default as TwShortcut } from './TwShortcut.vue';
 export { default as TwTextarea } from './TwTextarea.vue';
 export { default as TwToggle } from './TwToggle.vue';
+export { default as TwWaveform } from './TwWaveform.vue';
+export { wavePath } from './waveform';
