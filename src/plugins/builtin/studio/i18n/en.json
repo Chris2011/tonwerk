@@ -152,7 +152,15 @@
         "solo": "Solo",
         "outro": "Outro"
       }
-    }
+    },
+    "punch": {
+      "name": "Only redo the loop",
+      "hint": "Plays from a bar before the loop and records only the bars of the loop into the armed track – it stops by itself.",
+      "needsTrack": "Arm a track with 🎙 to redo its bars",
+      "preroll": "no bar before | one bar before | {n} bars before",
+      "prerollLabel": "Heard before the loop"
+    },
+    "punched": "Bars recorded again – undo brings the old ones back."
   },
   "errors": {
     "studio": {

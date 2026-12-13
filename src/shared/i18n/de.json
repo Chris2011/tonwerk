@@ -108,7 +108,8 @@
     "timeMove": "Takte verschieben oder kopieren",
     "sectionAdd": "Teil hinzufügen",
     "sectionRename": "Teil umbenennen",
-    "sectionRemove": "Namen eines Teils entfernen"
+    "sectionRemove": "Namen eines Teils entfernen",
+    "clipPunch": "Teil einer Spur neu aufnehmen"
   },
   "categories": {
     "app": "App",

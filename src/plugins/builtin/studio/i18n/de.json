@@ -152,7 +152,15 @@
         "solo": "Solo",
         "outro": "Outro"
       }
-    }
+    },
+    "punch": {
+      "name": "Nur die Schleife neu",
+      "hint": "Spielt ab einem Takt vor der Schleife und nimmt nur die Takte der Schleife in die scharfe Spur auf – es stoppt von selbst.",
+      "needsTrack": "Schalte eine Spur mit 🎙 scharf, um ihre Takte neu aufzunehmen",
+      "preroll": "kein Takt davor | ein Takt davor | {n} Takte davor",
+      "prerollLabel": "Vor der Schleife zu hören"
+    },
+    "punched": "Takte neu aufgenommen – Rückgängig holt die alten zurück."
   },
   "errors": {
     "studio": {

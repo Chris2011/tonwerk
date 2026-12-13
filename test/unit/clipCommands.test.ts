@@ -180,6 +180,23 @@ describe('clip commands', () => {
     expect([track().comp, track().clips.length]).toEqual([undefined, 1]);
   });
 
+  it('punches a recording into a track, crossfaded with what plays around it', async () => {
+    const { run, history, a, clipsOf } = await setUp();
+    const sorted = () => [...clipsOf(a)].sort((x, y) => x.startTick - y.startTick);
+    // the clip of the set-up plays from beat 1 for 2000 samples (four beats); beats 2 and 3 are played again
+    await run('clip.punch', { trackId: a, sourceId: 'rec', startTick: PPQ * 2, endTick: PPQ * 3, offsetSamples: 1000 });
+    expect(sorted()).toMatchObject([
+      { offsetSamples: 100, lengthSamples: 505, fadeOutSamples: 10 },
+      { sourceId: 'rec', offsetSamples: 995, lengthSamples: 510, fadeInSamples: 10, fadeOutSamples: 10 },
+      { offsetSamples: 1095, lengthSamples: 1005, fadeInSamples: 10 },
+    ]);
+    history.undo();
+    expect(clipsOf(a)).toHaveLength(1);
+    await expect(run('clip.punch', { trackId: a, sourceId: 'rec', startTick: PPQ, endTick: PPQ, offsetSamples: 0 })).rejects.toMatchObject({
+      code: 'clip.invalid',
+    });
+  });
+
   it('copies a clip right behind itself, and removes one', async () => {
     const { run, id, a, clipsOf } = await setUp();
     const copy = await run<string>('clip.copy', { id });

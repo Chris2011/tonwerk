@@ -303,3 +303,30 @@ test('studio: song parts added, dragged with their music, copied and deleted', a
   await page.getByTestId('studio-undo').click();
   await expect(parts).toHaveCount(3);
 });
+
+test('studio: a punch records only the bars of the loop into the armed track, and stops by itself', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(5000);
+  await page.getByTestId('studio-stop').click();
+  await expect(page.getByTestId('studio-clip')).toHaveCount(1);
+  await page.getByTestId('studio-arm-mic').click();
+
+  // a loop over the second bar (two seconds at 120 BPM, 40 pixels a second)
+  const ruler = (await page.getByTestId('studio-ruler').boundingBox())!;
+  await page.keyboard.down('Shift');
+  await page.mouse.move(ruler.x + 85, ruler.y + ruler.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(ruler.x + 95, ruler.y + ruler.height / 2);
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+  await page.getByTestId('studio-punch').click();
+
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await expect(page.getByTestId('studio-state')).toHaveText('Ready', { timeout: 15_000 });
+  await expect(page.getByTestId('studio-clip')).toHaveCount(3);
+});

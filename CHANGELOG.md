@@ -104,7 +104,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Export**: your song as a WAV file – the mix, and each track if you like; 16, 24 or 32 bits _(Export audio 1.0.0)_
 - **Studio**: record your own songs, track by track – press the red button after the count-in, then add more tracks to
   it, or drop audio files in; see them as waveforms, move, split and copy parts; mute, delete, undo; song parts (verse,
-  chorus …) to drag around with their music; in pro mode remove, insert, move and copy whole bars over every track
+  chorus …) to drag around with their music; redo just the bars of the loop in a track; in pro mode remove, insert, move and copy whole bars over every track
   _(Studio 1.0.0)_
 - **Your project is kept**: it is saved by itself as you change it and is open again the next time – after a crash too.
   Ctrl+S (⌘S) saves at once. Two tabs never overwrite each other's project.

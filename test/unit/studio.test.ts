@@ -3,7 +3,7 @@ import { FRAMES_PER_PEAK, nextTick, PPQ, snapTick, timelineOf } from '@/plugin-a
 import { barLines, reshape } from '@/plugins/builtin/studio/arrange';
 import { wavePath } from '@/shared/ui/waveform';
 import { dropAt, newPart } from '@/plugins/builtin/studio/sections';
-import { passesOf, takeOf } from '@/plugins/builtin/studio/take';
+import { passesOf, punchAt, takeOf } from '@/plugins/builtin/studio/take';
 
 describe('a recording in the song', () => {
   const recording = { firstFrame: 1000, frames: 5000, sampleRate: 1000 };
@@ -140,5 +140,14 @@ describe('song parts', () => {
     expect(dropAt(parts, first, 3)).toBe(4);
     expect(dropAt(parts, first, 5)).toBe(8);
     expect(dropAt(parts, parts[2]!, 3)).toBe(2);
+  });
+});
+
+describe('a punch', () => {
+  it('finds a moment of the song in the recording, or says it is not there', () => {
+    const recording = { firstFrame: 1000, frames: 5000, sampleRate: 1000 };
+    // the song began at second 3, heard 0.12 s later; the punch is 1.5 s into it
+    expect(punchAt(recording, 3, 0.12, 1.5)).toBe(3620);
+    expect(punchAt(recording, 3, 0.12, 4)).toBeUndefined();
   });
 });

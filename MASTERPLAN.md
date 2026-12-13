@@ -1146,7 +1146,7 @@ Pro tools (pro mode)
   mode, on the bars of the loop
 - [x] Range editing, second part: song sections (verse, chorus) – simple: a row of parts to drag to another place, copy
   or remove; pro: the loop made a part, parts named
-- [ ] Range editing, third part: punch in and out – recording starts and stops by itself at the bars of the loop
+- [x] Range editing, third part: punch in and out – recording starts and stops by itself at the bars of the loop
 - [ ] Plugin `routing`: matrix, sidechain, VCAs, monitor section, phase and trim
 - [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
 - [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
@@ -1242,6 +1242,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-13 – **Range editing, third part: punch in and out** (P6): with a loop and an armed audio track, “Only redo
+  the loop” records just those bars: the song plays from a bar before (pro mode: none, one or two), the recording goes
+  into the track over the loop's bars and stops by itself 0.1 s after them, then the song waits at the start again.
+  Command `clip.punch` (core): what played there gives way, each edge crossfaded over 10 ms (the recording and the old
+  clips reach half of it over the edge); stopped early, only what was recorded goes in (`punchAt` finds the moment in
+  the recording). Checked in Chrome with an 880 Hz tone as the microphone over a take of four tones: the take cut at
+  4.005 s and from 7.995 s, the new clip 3.995–8.005 s, 10 ms fades, the stop by itself; pro choice of bars; 375 px.
+  Not done: punching into a track's takes (the punch goes into what plays; choosing a take again brings that back).
 - 2026-12-13 – **Range editing, second part: song parts** (P6): a row of parts under the ruler (`ArrangeSections`).
   Simple mode: “+ Part” with a kind (intro, verse, chorus, bridge, solo, outro) puts four bars at the playhead, up to
   the next part; drag a part or move it by the arrow keys (past a whole neighbour), copy it behind itself, delete it with

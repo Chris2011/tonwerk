@@ -26,6 +26,9 @@ version, fixes and translations the patch version.
   pass.
 - Parts of the song (verse, chorus …) in a row under the ruler: add one at the playhead, drag it to another place with
   its music, copy, delete or loop it; in pro mode the loop becomes a part, and you name it.
+- **Only redo the loop**: with a loop and a track armed with 🎙, recording plays from a bar before and records just
+  the bars of the loop into the track, crossfaded with the rest – and stops by itself; in pro mode choose how many bars
+  you hear before.
 - Pro mode: the bars of the loop over every track – remove them, put empty bars before them, move or copy them to the
   playhead.
 - Your songs in a list: open, rename, copy and delete them.

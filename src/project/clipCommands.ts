@@ -9,6 +9,8 @@ import type { AudioClip, AudioTrack, CompPart, InstrumentTrack, Note, NoteClip }
 
 const CLIP_ID = { type: 'string', description: 'Clip id' } satisfies JsonSchema;
 const START_TICK = { type: 'number', minimum: 0, description: '960 ticks a quarter note' } satisfies JsonSchema;
+/** Where a punch meets the take around it, each side fades over this long (ms). */
+const PUNCH_FADE_MS = 10;
 const NOTES = {
   type: 'array',
   items: {
@@ -145,6 +147,86 @@ export function registerClipCommands(
         const id = newId();
         const { sourceId, startTick, lengthSamples } = p;
         track.clips.push({ id, sourceId, startTick, offsetSamples, lengthSamples, gainDb: 0, fadeInSamples: 0, fadeOutSamples: 0 });
+        return id;
+      },
+    }),
+    commands.register({
+      id: 'clip.punch',
+      title: 'commands.clipPunch',
+      palette: false,
+      undoable: true,
+      description:
+        'Puts a recording over a time of an audio track (punch in and out): what played there gives way, with short crossfades at both edges. `offsetSamples` is where `startTick` lies in the recording. Returns the id of the clip.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          sourceId: { type: 'string' },
+          startTick: START_TICK,
+          endTick: START_TICK,
+          offsetSamples: { type: 'integer', minimum: 0 },
+        },
+        required: ['trackId', 'sourceId', 'startTick', 'endTick', 'offsetSamples'],
+      },
+      run: async (p: { trackId: string; sourceId: string; startTick: number; endTick: number; offsetSamples: number }) => {
+        const track = audioTrack(p?.trackId);
+        if (!(p.startTick >= 0 && p.endTick > p.startTick && p.offsetSamples >= 0)) {
+          throw new AppError('clip.invalid', 'A punch needs a time and where it lies in the recording');
+        }
+        const timeline = timelineOf(store.project);
+        const { sampleRate: rate, frames } = await sourceOf(p.sourceId);
+        const half = PUNCH_FADE_MS / 2;
+        const [from, to] = [timeline.ms(p.startTick), timeline.ms(p.endTick)];
+        // the recording reaches half a fade over each edge, as far as it has audio there
+        const before = Math.min(Math.round((half / 1000) * rate), p.offsetSamples);
+        const offsetSamples = p.offsetSamples - before;
+        const lengthSamples = Math.min(
+          frames - offsetSamples,
+          Math.round(((to - from) / 1000) * rate) + before + Math.round((half / 1000) * rate),
+        );
+        if (lengthSamples <= before) {
+          throw new AppError('clip.invalid', 'The recording does not reach that time');
+        }
+        // what played there gives way: kept up to half a fade into the punch on each side
+        const [a, b] = [from + half, to - half];
+        const fade = (r: number) => Math.round((PUNCH_FADE_MS / 1000) * r);
+        for (const clip of [...track.clips]) {
+          const r = (await sourceOf(clip.sourceId)).sampleRate;
+          const start = timeline.ms(clip.startTick);
+          const end = start + (clip.lengthSamples / r) * 1000;
+          if (end <= a || start >= b) {
+            continue;
+          }
+          if (end > b) {
+            const cut = Math.round(((b - start) / 1000) * r);
+            track.clips.push({
+              ...clip,
+              id: newId(),
+              startTick: timeline.tick(b),
+              offsetSamples: clip.offsetSamples + cut,
+              lengthSamples: clip.lengthSamples - cut,
+              fadeInSamples: fade(r),
+            });
+          }
+          if (start < a) {
+            clip.lengthSamples = Math.round(((a - start) / 1000) * r);
+            clip.fadeOutSamples = Math.min(clip.lengthSamples, fade(r));
+            clip.fadeInSamples = Math.min(clip.fadeInSamples, clip.lengthSamples);
+          } else {
+            takeOut({ track, clip });
+          }
+        }
+        const id = newId();
+        track.clips.push({
+          id,
+          sourceId: p.sourceId,
+          startTick: timeline.tick(from - (before / rate) * 1000),
+          offsetSamples,
+          lengthSamples,
+          gainDb: 0,
+          fadeInSamples: before ? fade(rate) : 0,
+          fadeOutSamples: Math.min(lengthSamples, fade(rate)),
+        });
         return id;
       },
     }),

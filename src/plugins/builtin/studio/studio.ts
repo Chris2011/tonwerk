@@ -12,7 +12,7 @@ import {
 } from '@/plugin-api';
 import { importAudio, trackName } from './importAudio';
 import { notesOf, type PlayedNote } from './notes';
-import { passesOf, takeOf } from './take';
+import { passesOf, punchAt, takeOf } from './take';
 
 /** `counting`: the clicks before a recording; `saving`: a recording is being finished; `importing`: files are read. */
 export type StudioState = 'idle' | 'starting' | 'counting' | 'recording' | 'saving' | 'playing' | 'importing';
@@ -38,6 +38,8 @@ interface Recording {
   trackId?: string;
   /** The loop it was made over: a take a pass. */
   loop?: { startTick: number; endTick: number };
+  /** The bars it puts into its track (punch in and out), and where the song began before them. */
+  punch?: { startTick: number; endTick: number; fromTick: number };
 }
 
 /** Notes being recorded into an instrument track. */
@@ -53,6 +55,9 @@ interface NoteTake {
 
 /** Instrument tracks begin with this one. */
 export const FIRST_INSTRUMENT = 'instruments-basic.synth';
+
+/** A punch keeps recording this long after its bars, for the crossfade (seconds). */
+const PUNCH_TAIL_S = 0.1;
 
 /** The studio: plays the open project and records new tracks into it. */
 export function createStudio(ctx: PluginContext) {
@@ -77,6 +82,10 @@ export function createStudio(ctx: PluginContext) {
   const level = shallowRef(0);
   const countIn = persisted(ctx.storage, 'countIn', true);
   const click = persisted(ctx.storage, 'click', true);
+  /** Recording over the loop replaces those bars of the armed track, instead of making takes. */
+  const punch = shallowRef(false);
+  /** Bars heard before a punch (pro mode; simple mode hears one). */
+  const preroll = persisted(ctx.storage, 'preroll', 1);
   /** Of the tracks: index into `ZOOMS`, and what clips snap to. */
   const zoom = persisted(ctx.storage, 'zoom', 3);
   const grid = persisted<Grid>(ctx.storage, 'grid', 'beat');
@@ -171,6 +180,10 @@ export function createStudio(ctx: PluginContext) {
     level.value = Math.max(0, Math.min(1, 1 - db / FLOOR_DB));
     if (state.value === 'counting' && engine.context.currentTime >= (recording ?? take)!.songTime) {
       state.value = 'recording';
+    }
+    // a punch ends by itself, a moment after its bars – that moment is the crossfade's
+    if (state.value === 'recording' && recording?.punch && position.value >= song.secondsAt(recording.punch.endTick) + PUNCH_TAIL_S) {
+      song.stop();
     }
     if (state.value === 'playing' && position.value >= length.value) {
       song.stop();
@@ -377,8 +390,15 @@ export function createStudio(ctx: PluginContext) {
           now.frames += samples.length;
         }),
       );
-      // over a loop: from its start, a take a pass
-      if (loop.value) {
+      if (punch.value && loop.value && trackId && armedKind() === 'audio') {
+        // a punch: the song from a bar or two before, played through once
+        const tl = timeline.value;
+        const fromTick = tl.barStart(Math.max(0, tl.bar(loop.value.startTick) - (settings.mode() === 'pro' ? preroll.value : 1)));
+        song.setLoop(undefined);
+        song.seek(song.secondsAt(fromTick));
+        now.punch = { ...loop.value, fromTick };
+      } else if (loop.value) {
+        // over a loop: from its start, a take a pass
         song.seek(song.secondsAt(loop.value.startTick));
         now.loop = loop.value;
       }
@@ -419,6 +439,22 @@ export function createStudio(ctx: PluginContext) {
         return;
       }
       const into = done.trackId && project.value.tracks.some((t) => t.id === done.trackId && t.kind === 'audio') ? done.trackId : undefined;
+      if (done.punch && into) {
+        const recorded = { firstFrame: done.firstFrame, frames, sampleRate };
+        const start = song.secondsAt(done.startTick);
+        const at = punchAt(recorded, done.songTime, latency, song.secondsAt(done.punch.startTick) - start);
+        // stopped early: only as far as it was recorded
+        const heard = start + (done.firstFrame + frames) / sampleRate - done.songTime - latency;
+        const endTick = Math.min(done.punch.endTick, song.tickAt(heard));
+        if (at === undefined || endTick <= done.punch.startTick) {
+          ctx.ui.toast({ kind: 'info', text: 'studio.tooShort' });
+          await store.remove(id);
+          return;
+        }
+        await execute('clip.punch', { trackId: into, sourceId: id, startTick: done.punch.startTick, endTick, offsetSamples: at });
+        ctx.ui.toast({ kind: 'success', text: 'studio.punched' });
+        return;
+      }
       if (done.loop) {
         const loopSeconds = song.secondsAt(done.loop.endTick) - song.secondsAt(done.loop.startTick);
         const passes = passesOf({ firstFrame: done.firstFrame, frames, sampleRate }, done.songTime, latency, loopSeconds);
@@ -445,7 +481,13 @@ export function createStudio(ctx: PluginContext) {
     } catch (error) {
       tell(error);
     } finally {
-      song.seek(done.loop ? song.secondsAt(done.loop.startTick) : 0);
+      if (done.punch) {
+        // ready to try again
+        song.setLoop(loop.value);
+        song.seek(song.secondsAt(done.punch.fromTick));
+      } else {
+        song.seek(done.loop ? song.secondsAt(done.loop.startTick) : 0);
+      }
       state.value = 'idle';
     }
   }
@@ -503,6 +545,8 @@ export function createStudio(ctx: PluginContext) {
     automation,
     loop,
     setLoop,
+    punch,
+    preroll,
     /** The track the last takes went to. */
     lastTakes,
     armed,

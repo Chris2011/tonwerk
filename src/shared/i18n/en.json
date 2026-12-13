@@ -108,7 +108,8 @@
     "timeMove": "Move or copy bars",
     "sectionAdd": "Add a part",
     "sectionRename": "Rename a part",
-    "sectionRemove": "Remove a part's name"
+    "sectionRemove": "Remove a part's name",
+    "clipPunch": "Record over a part of a track"
   },
   "categories": {
     "app": "App",

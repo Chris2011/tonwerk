@@ -45,3 +45,17 @@ export function passesOf(
     passes.push({ offset, length });
   }
 }
+
+/**
+ * Where a moment of the song lies in a recording (punch in): `fromSeconds` after the song's first moment heard.
+ * Undefined when the recording does not reach it.
+ */
+export function punchAt(
+  recording: { firstFrame: number; frames: number; sampleRate: number },
+  songTime: number,
+  latency: number,
+  fromSeconds: number,
+): number | undefined {
+  const offset = Math.round((songTime + fromSeconds + latency) * recording.sampleRate) - recording.firstFrame;
+  return offset >= 0 && offset < recording.frames ? offset : undefined;
+}
