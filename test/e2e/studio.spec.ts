@@ -445,3 +445,24 @@ test('studio: a song saved as a .tonwerk file and opened again as a new song', a
   await page.goto('/studio');
   await expect(page.getByTestId('studio-list').getByRole('listitem')).toHaveCount(2);
 });
+
+test('studio: audio tools on a recording – louder, backwards, the quiet cut out, each one undo', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(3500);
+  await page.getByTestId('studio-stop').click();
+  const clips = page.getByTestId('studio-clip');
+  await clips.first().click();
+  await page.getByTestId('studio-normalise').click();
+  await page.getByTestId('studio-reverse').click();
+  await expect(clips).toHaveCount(1);
+  await clips.first().click();
+  // Chrome's fake microphone beeps once a second: the pauses between go
+  await page.getByTestId('studio-strip').click();
+  await expect.poll(() => clips.count()).toBeGreaterThan(1);
+  await page.getByTestId('studio-undo').click();
+  await expect(clips).toHaveCount(1);
+});

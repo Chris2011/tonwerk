@@ -67,6 +67,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Takes](src/plugins/builtin/takes/CHANGELOG.md) (`takes`) | – | – | – | – | – | **1.0.0** |
 | [Routing](src/plugins/builtin/routing/CHANGELOG.md) (`routing`) | – | – | – | – | – | **1.0.0** |
 | [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** |
+| [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
@@ -99,6 +100,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   and phase per track and VCA faders in the pro mixer; check the mix in mono _(Routing 1.0.0, Mixer 1.0.0)_
 - **Snapshots**: keep the state of a song under a name and go back to it; save the song with its recordings as one
   `.tonwerk` file and open it again _(Snapshots 1.0.0, Studio 1.0.0)_
+- **Audio tools**: a recording louder to the top, backwards, or with the quiet cut out – one tap each
+  _(Audio tools 1.0.0, Studio 1.0.0)_
 - **Hit the note**: hear a note, sing or play it until it holds – notes, octaves, intervals, phrases _(Hit the note
   1.0.0)_
 - **Effects**: EQ, compressor, gate, delay and reverb in the mixer, as presets in plain words or with every knob;

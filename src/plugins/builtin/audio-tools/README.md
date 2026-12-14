@@ -1,0 +1,9 @@
+# Audio tools
+
+Tools for a recording in the studio: tap a clip, then
+
+- **Louder to the top** (normalise): its loudest moment just below too loud – nothing else changes.
+- **Backwards**: the clip plays in reverse; the recording itself stays as it was.
+- **Cut out the quiet**: the pauses between phrases go, each phrase keeps its place.
+
+In pro mode choose how loud the top is and from how quiet a part counts as silence. Every tool is one step to undo.

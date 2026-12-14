@@ -1,0 +1,22 @@
+{
+  "audio-tools": {
+    "name": "Audio tools",
+    "description": "Louder to the top, backwards, the quiet parts cut out – for recordings in the studio.",
+    "commands": {
+      "normalise": "Normalise a clip",
+      "reverse": "Play a clip backwards",
+      "stripSilence": "Cut the quiet parts out of a clip"
+    },
+    "terms": {
+      "normalise": {
+        "title": "Normalise",
+        "text": "Makes a recording as loud as it can be without being too loud: its loudest moment goes right up to the top."
+      }
+    }
+  },
+  "errors": {
+    "audio-tools": {
+      "allSilent": "This clip is silent all through – nothing to keep."
+    }
+  }
+}

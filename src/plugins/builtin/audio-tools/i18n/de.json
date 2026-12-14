@@ -1,0 +1,22 @@
+{
+  "audio-tools": {
+    "name": "Audio-Werkzeuge",
+    "description": "Bis oben lauter, rückwärts, die Stille raus – für Aufnahmen im Studio.",
+    "commands": {
+      "normalise": "Clip normalisieren",
+      "reverse": "Clip rückwärts abspielen",
+      "stripSilence": "Stille aus einem Clip schneiden"
+    },
+    "terms": {
+      "normalise": {
+        "title": "Normalisieren",
+        "text": "Macht eine Aufnahme so laut, wie es geht, ohne zu laut zu werden: Ihre lauteste Stelle geht genau bis oben."
+      }
+    }
+  },
+  "errors": {
+    "audio-tools": {
+      "allSilent": "Dieser Clip ist durchgehend still – nichts zu behalten."
+    }
+  }
+}

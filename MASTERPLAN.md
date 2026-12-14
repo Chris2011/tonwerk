@@ -1157,8 +1157,12 @@ Pro tools (pro mode)
 - [x] Plugin `snapshots`, first part: named states of a song to go back to – simple: keep, go back, delete; pro: rename
 - [x] `snapshots`, second part: the `.tonwerk` archive (ZIP with all audio) to save and share – simple: one button “Save
   as file”, opening it is dropping it in; pro: with or without the snapshots
-- [ ] Plugin `audio-tools`: time stretch and pitch shift (own code), transients to slice and quantise, strip silence,
-  normalise, reverse
+- [x] Plugin `audio-tools`, first part: normalise, reverse, strip silence on the chosen clip – simple: one tap each;
+  pro: the target level and the silence threshold
+- [ ] `audio-tools`, second part: time stretch and pitch shift (own code) – simple: “slower / faster”, “higher / lower”
+  in steps; pro: any amount
+- [ ] `audio-tools`, third part: transients to slice and quantise – simple: “on the beat”; pro: the sensitivity and the
+  grid
 - [ ] Tempo map with ramps, edited in the studio; audio follows by time stretch; smart tempo – simple: play without a
   click and the tempo follows; pro: the detected beats to correct
 - [ ] Pitch correction per note (`audio-tools`): simple: one slider "in tune"; pro: each note to move, lengthen,
@@ -1248,6 +1252,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Audio tools, first part** (P6, plugin `audio-tools` 1.0.0): on the chosen recording in the studio
+  “Louder to the top” (normalise: the clip's gain, no new audio; pro: −0.1 … −6 dB), “Backwards” (a reversed copy of the
+  audio takes the clip's place, the recording stays), “Cut out the quiet” (a clip for each stretch louder than the
+  threshold, pauses under 250 ms kept, 20 ms of room and 5 ms fades at the cuts; pro: −60 … −30 dB). Each one undo step:
+  plugin commands built of the core's `clip.*`, which merge into one transaction. The studio shows them when the plugin
+  is on. Glossary: “Normalise” (110 terms). Checked in Chrome with a tone, a pause and a fading tone at 0.25: +11 dB,
+  two clips at 0–1.02 s and from 1.98 s, undo to one, the reversed audio fading in first; 375 px.
 - 2026-12-14 – **Snapshots, second part: the `.tonwerk` file** (P6): “Save as a file” on the snapshots page downloads
   the song with all its recordings (and in pro mode, if chosen, its snapshots and theirs) as one ZIP: `tonwerk.json` and
   `audio/<id>.wav`. “Open a song from a file” in the studio's song list: choose or drop one, it becomes a new song and

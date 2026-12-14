@@ -10,6 +10,7 @@ import ArrangeNotes from './ArrangeNotes.vue';
 import AutomationLane from './AutomationLane.vue';
 import ArrangeTools from './ArrangeTools.vue';
 import ArrangeSections from './ArrangeSections.vue';
+import ClipAudioTools from './ClipAudioTools.vue';
 import RangeTools from './RangeTools.vue';
 import { newPart } from './sections';
 import SectionTools from './SectionTools.vue';
@@ -181,6 +182,19 @@ const loopBox = computed(() => {
   return range && { left: `${at(range.startTick)}px`, width: `${at(range.endTick) - at(range.startTick)}px` };
 });
 
+// the audio tools on the chosen recording, when that plugin is on; the clip may be replaced by others
+const canTools = studio.has('audio-tools.normalise');
+const working = shallowRef(false);
+async function tool(id: string, params: object): Promise<void> {
+  working.value = true;
+  try {
+    const result = await run<string | number>(id, { id: chosenId.value, ...params });
+    chosenId.value = typeof result === 'string' ? result : id === 'audio-tools.normalise' ? chosenId.value : undefined;
+  } finally {
+    working.value = false;
+  }
+}
+
 // the parts of the song: one chosen at a time; their bars move with the music in them
 const chosenPart = shallowRef<string>();
 const parts = computed(() => studio.project.value.sections);
@@ -266,6 +280,14 @@ watch(
       @copy="copy"
       @remove="remove"
       @notes="openNotes(chosenId!)"
+    />
+    <ClipAudioTools
+      v-if="canTools && chosen && !locked"
+      :pro="studio.pro.value"
+      :busy="working"
+      @normalise="tool('audio-tools.normalise', { targetDb: $event })"
+      @reverse="tool('audio-tools.reverse', {})"
+      @strip="tool('audio-tools.stripSilence', { thresholdDb: $event })"
     />
     <RangeTools :studio="studio" />
     <SectionTools

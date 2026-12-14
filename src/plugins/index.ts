@@ -39,6 +39,7 @@ import { mixerPlugin } from './builtin/mixer';
 import { fxBasicPlugin } from './builtin/fx-basic';
 import { routingPlugin } from './builtin/routing';
 import { snapshotsPlugin } from './builtin/snapshots';
+import { audioToolsPlugin } from './builtin/audio-tools';
 import { takesPlugin } from './builtin/takes';
 import { pitchTrainerPlugin } from './builtin/pitch-trainer';
 import { soundsPlugin } from './builtin/sounds';
@@ -98,6 +99,7 @@ export const builtinPlugins: Plugin[] = [
   takesPlugin,
   routingPlugin,
   snapshotsPlugin,
+  audioToolsPlugin,
   glossaryPlugin,
   faqPlugin,
   avatarGuidePlugin,

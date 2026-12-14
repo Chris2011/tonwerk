@@ -162,7 +162,16 @@
       "preroll": "no bar before | one bar before | {n} bars before",
       "prerollLabel": "Heard before the loop"
     },
-    "punched": "Bars recorded again – undo brings the old ones back."
+    "punched": "Bars recorded again – undo brings the old ones back.",
+    "tools": {
+      "normalise": "Louder to the top",
+      "reverse": "Backwards",
+      "strip": "Cut out the quiet",
+      "top": "Top at {db} dB",
+      "below": "Quiet below {db} dB",
+      "targetLabel": "How loud the top is",
+      "thresholdLabel": "From how quiet a part is silence"
+    }
   },
   "errors": {
     "studio": {

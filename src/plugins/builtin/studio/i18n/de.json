@@ -162,7 +162,16 @@
       "preroll": "kein Takt davor | ein Takt davor | {n} Takte davor",
       "prerollLabel": "Vor der Schleife zu hören"
     },
-    "punched": "Takte neu aufgenommen – Rückgängig holt die alten zurück."
+    "punched": "Takte neu aufgenommen – Rückgängig holt die alten zurück.",
+    "tools": {
+      "normalise": "Bis oben lauter",
+      "reverse": "Rückwärts",
+      "strip": "Stille raus",
+      "top": "Oben bei {db} dB",
+      "below": "Still unter {db} dB",
+      "targetLabel": "Wie laut oben ist",
+      "thresholdLabel": "Ab wie leise es still ist"
+    }
   },
   "errors": {
     "studio": {
