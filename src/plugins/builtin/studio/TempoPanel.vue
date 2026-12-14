@@ -7,7 +7,7 @@ import type { Studio } from './studio';
 
 /**
  * The tempo through the song. Simple mode: from the bar of the playhead, a little slower or faster. Pro mode: every
- * change, each one jumping or gliding to the next.
+ * change, each one jumping or gliding to the next, a beat a minute slower or faster.
  */
 const { studio } = defineProps<{ studio: Studio }>();
 const { t } = useI18n();
@@ -69,7 +69,25 @@ const barOf = (tick: number) => timeline.value.bar(tick) + 1;
     <ul v-if="studio.pro.value && tempos.length > 1" class="mx-auto max-w-md space-y-1" data-testid="studio-tempo-list">
       <li v-for="(tempo, i) in tempos" :key="tempo.tick" class="flex flex-wrap items-center gap-2">
         <span class="w-16 whitespace-nowrap">{{ t('studio.tempo.bar', { bar: barOf(tempo.tick) }) }}</span>
-        <span class="w-20 whitespace-nowrap tabular-nums">{{ t('studio.tempo.bpm', { bpm: Math.round(tempo.bpm) }) }}</span>
+        <TwIconButton
+          size="xs"
+          :disabled="!idle"
+          :label="t('studio.tempo.slower')"
+          data-testid="studio-tempo-event-down"
+          @click="set(tempo.tick, Math.round(tempo.bpm) - 1)"
+          >−</TwIconButton
+        >
+        <span class="w-20 text-center whitespace-nowrap tabular-nums" data-testid="studio-tempo-event">{{
+          t('studio.tempo.bpm', { bpm: Math.round(tempo.bpm) })
+        }}</span>
+        <TwIconButton
+          size="xs"
+          :disabled="!idle"
+          :label="t('studio.tempo.faster')"
+          data-testid="studio-tempo-event-up"
+          @click="set(tempo.tick, Math.round(tempo.bpm) + 1)"
+          >+</TwIconButton
+        >
         <TwToggle
           v-if="i < tempos.length - 1"
           :model-value="!!tempo.ramp"

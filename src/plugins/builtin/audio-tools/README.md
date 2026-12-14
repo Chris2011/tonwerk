@@ -7,5 +7,6 @@ Tools for a recording in the studio: tap a clip, then
 - **Cut out the quiet**: the pauses between phrases go, each phrase keeps its place.
 - **Slower / Faster** by a tenth, **A semitone higher / lower** – the one without the other.
 - **On the beat**: cut at every attack, each note moved to the nearest line of the studio's grid.
+- **Tempo follows this take**: played without a click? The song takes your tempo, bar by bar; the take stays as it is.
 
 In pro mode choose how loud the top is and from how quiet a part counts as silence. Every tool is one step to undo.

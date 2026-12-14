@@ -188,7 +188,8 @@
         "soft": "Auch leise Anschläge",
         "normal": "Deutliche Anschläge",
         "hard": "Nur harte Anschläge"
-      }
+      },
+      "smartTempo": "Tempo folgt dieser Aufnahme"
     },
     "tempo": {
       "from": "Ab Takt {bar}:",
@@ -196,7 +197,9 @@
       "glide": "Zum nächsten gleiten",
       "remove": "Entfernen",
       "bpm": "{bpm} BPM",
-      "following": "Die Aufnahmen folgen dem neuen Tempo …"
+      "following": "Die Aufnahmen folgen dem neuen Tempo …",
+      "slower": "1 BPM langsamer",
+      "faster": "1 BPM schneller"
     }
   },
   "errors": {

@@ -540,3 +540,23 @@ test('studio: a recording follows a new tempo by itself', async ({ page }) => {
   }
   await expect.poll(width, { timeout: 10_000 }).toBeGreaterThan(before * 1.1);
 });
+
+test('studio: the tempo follows a take played without a click, its bars corrected in pro mode', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(6500);
+  await page.getByTestId('studio-stop').click();
+  await page.getByTestId('studio-clip').first().click();
+  // Chrome's fake microphone beeps once a second: 60 beats a minute, a tempo for each bar
+  await page.getByTestId('studio-smart-tempo').click();
+  await page.getByTestId('mode-pro').click();
+  const events = page.getByTestId('studio-tempo-event');
+  await expect.poll(() => events.count()).toBeGreaterThan(1);
+  await expect(events.first()).toHaveText(/^(59|60|61) /);
+  const first = await events.first().textContent();
+  await page.getByTestId('studio-tempo-event-up').first().click();
+  await expect(events.first()).not.toHaveText(first!);
+});

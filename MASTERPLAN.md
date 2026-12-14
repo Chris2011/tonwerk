@@ -1167,7 +1167,7 @@ Pro tools (pro mode)
   slower or faster; pro: every change, jumping or gliding to the next
 - [x] Tempo map, second part: recordings follow a new tempo by time stretch – simple: by themselves; pro: per clip
   “follows the tempo” on or off
-- [ ] Tempo map, third part: smart tempo – simple: play without a click and the tempo follows; pro: the detected beats
+- [x] Tempo map, third part: smart tempo – simple: play without a click and the tempo follows; pro: the detected beats
   to correct
 - [ ] Pitch correction per note (`audio-tools`): simple: one slider "in tune"; pro: each note to move, lengthen,
   straighten
@@ -1256,6 +1256,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Tempo map, third part: smart tempo** (P6): `audio-tools.smartTempo` hears the attacks of a take
+  (the onset detector), finds the steady pulse they keep (60–180 a minute; of half and double the one nearest 120) and
+  follows it beat by beat, each pulled to a near attack; the clip moves so its first beat is on the nearest bar, each bar
+  it covers gets the tempo it was played in, the clip keeps its speed (`fixedTempo`) and other recordings follow. Simple:
+  “Tempo follows this take”; pro: which attacks count, and in the tempo list each change ±1 BPM to correct it. Glossary
+  “Smart tempo” (111). Shortcuts: one tempo a bar; the first attack is the first beat (a pickup is not known).
 - 2026-12-14 – **Tempo map, second part: recordings follow** (P6): `tempo.set` and `tempo.remove` keep the tempo map
   the recordings were made for (`Project.followFrom`); the new core command `audio.followTempo` stretches each clip
   (WSOLA, now in the core as `src/audio/stretch.ts`, used by the audio tools through the plugin API) to the beats it

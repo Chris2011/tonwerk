@@ -8,19 +8,25 @@
       "stripSilence": "Cut the quiet parts out of a clip",
       "tempo": "Change the tempo of a clip",
       "pitch": "Change the pitch of a clip",
-      "quantise": "Put a clip on the beat"
+      "quantise": "Put a clip on the beat",
+      "smartTempo": "Let the tempo follow a take"
     },
     "terms": {
       "normalise": {
         "title": "Normalise",
         "text": "Makes a recording as loud as it can be without being too loud: its loudest moment goes right up to the top."
+      },
+      "smart-tempo": {
+        "title": "Smart tempo",
+        "text": "Play without a click and let the song follow you: Tonwerk hears the beats of your take and gives each bar the tempo you played it in."
       }
     }
   },
   "errors": {
     "audio-tools": {
       "allSilent": "This clip is silent all through – nothing to keep.",
-      "invalid": "That amount is outside what the tool does."
+      "invalid": "That amount is outside what the tool does.",
+      "noBeat": "No steady beat of a whole bar heard in this clip."
     }
   }
 }

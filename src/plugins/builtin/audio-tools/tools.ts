@@ -1,5 +1,6 @@
 import { AppError, GRIDS, pitchShift, stretch, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
 import { normaliseDb, peakOf, soundRanges } from './analyse';
+import { beatsOf, bpmOf } from './beats';
 import { attacksOf, slicesOf } from './quantise';
 
 /** Fades where silence was cut away (ms): no click at the new edges. */
@@ -231,6 +232,61 @@ export function registerAudioTools(ctx: PluginContext): void {
       }
       await run('clip.remove', { id: clip.id });
       return slices.length;
+    },
+  });
+  ctx.commands.register({
+    id: 'audio-tools.smartTempo',
+    title: 'audio-tools.commands.smartTempo',
+    palette: false,
+    undoable: true,
+    description:
+      "Lets the song's tempo follow a take played without a click: its beats are heard, the clip moves so that its first beat is on a bar, and each bar it covers gets the tempo it was played in. The clip keeps its speed; other recordings follow the new tempo. `sensitivity` as for quantise. Returns the clip id.",
+    params: { type: 'object', properties: { id: CLIP, sensitivity: { type: 'number', minimum: 1.2, maximum: 2.5 } }, required: ['id'] },
+    run: async (p: { id: string; sensitivity?: number }) => {
+      const { clip } = find(p?.id);
+      const { channels, rate } = await audioOf(clip);
+      const beats = beatsOf(
+        attacksOf(channels, rate, p.sensitivity)
+          .filter((at) => at > 0)
+          .map((at) => at / rate),
+      );
+      const timeline = timelineOf(ctx.project.get());
+      const lead = (beats[0] ?? 0) * 1000;
+      // the bar line nearest the first beat, and not so early that the clip would have to begin before the song
+      const at = timeline.tick(timeline.ms(clip.startTick) + lead);
+      let bar = timeline.bar(at);
+      if (at - timeline.barStart(bar) > (timeline.barStart(bar + 1) - timeline.barStart(bar)) / 2) {
+        bar++;
+      }
+      while (timeline.ms(timeline.barStart(bar)) < lead) {
+        bar++;
+      }
+      if (beats.length <= timeline.meter(bar).numerator) {
+        throw new AppError('audio-tools.noBeat', 'No steady beat of a whole bar heard in the clip');
+      }
+      // shortcut: one tempo a bar – the beats inside a bar fall evenly; a change a beat when players drift within bars
+      const tempos: { tick: number; bpm: number }[] = [];
+      for (let b = bar, i = 0; i < beats.length - 1; b++) {
+        const { numerator, denominator } = timeline.meter(b);
+        const j = Math.min(i + numerator, beats.length - 1);
+        const bpm = Math.min(400, Math.max(20, bpmOf(beats[j]! - beats[i]!, j - i, denominator)));
+        tempos.push({ tick: timeline.barStart(b), bpm });
+        i = j;
+      }
+      const from = tempos[0]!.tick;
+      const ours = new Set(tempos.map((t) => t.tick));
+      const stale = ctx.project.get().tempoMap.filter((t) => t.tick > from && !ours.has(t.tick));
+      for (const tempo of tempos) {
+        await run('tempo.set', { ...tempo, ramp: false });
+      }
+      for (const old of stale) {
+        await run('tempo.remove', { tick: old.tick });
+      }
+      // the time before the first bar kept its tempo, so the old timeline still places the clip
+      await run('clip.move', { id: clip.id, startTick: Math.max(0, Math.round(timeline.tick(timeline.ms(from) - lead))) });
+      await run('clip.set', { id: clip.id, fixedTempo: true });
+      await run('audio.followTempo', {});
+      return clip.id;
     },
   });
 }

@@ -31,7 +31,8 @@ version, fixes and translations the patch version.
   you hear before.
 - **The tempo from here**: a little slower or faster from the bar of the playhead; in pro mode every change, jumping or
   gliding to the next. The click, the notes and the ruler follow, and so do the recordings – stretched without going
-  higher or lower; in pro mode a clip can keep its speed (“Follows the tempo” off).
+  higher or lower; in pro mode a clip can keep its speed (“Follows the tempo” off). In pro mode each change a beat a minute slower
+  or faster – to correct the tempo a take played without a click was given.
 - Pro mode: the bars of the loop over every track – remove them, put empty bars before them, move or copy them to the
   playhead.
 - Your songs in a list: open, rename, copy and delete them.

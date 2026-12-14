@@ -5,7 +5,7 @@ import { TwButton, TwSelect } from '@/shared/ui';
 
 /**
  * For the chosen recording, when the audio tools are on: louder to the top, backwards, the quiet cut out, slower or
- * faster, higher or lower – in simple mode by a step, in pro mode by any amount.
+ * faster, higher or lower – in simple mode by a step, in pro mode by any amount; and the song's tempo following a take.
  */
 /** `grid`: the studio's, for simple mode (none: quarter beats). */
 const { pro, busy, grid } = defineProps<{ pro: boolean; busy: boolean; grid: string }>();
@@ -16,6 +16,7 @@ const emit = defineEmits<{
   tempo: [percent: number];
   pitch: [semitones: number];
   quantise: [grid: string, sensitivity: number];
+  smartTempo: [sensitivity: number];
 }>();
 const { t } = useI18n();
 
@@ -62,6 +63,14 @@ const thresholds = computed(() => ['-60', '-50', '-40', '-30'].map((v) => ({ val
     <TwButton size="sm" variant="outline" :disabled="busy" data-testid="studio-quantise" @click="onTheBeat">{{
       t('studio.tools.quantise')
     }}</TwButton>
+    <TwButton
+      size="sm"
+      variant="outline"
+      :disabled="busy"
+      data-testid="studio-smart-tempo"
+      @click="emit('smartTempo', pro ? Number(sensitivity) : 1.5)"
+      >{{ t('studio.tools.smartTempo') }}</TwButton
+    >
     <template v-if="pro">
       <TwSelect v-model="quantiseGrid" size="sm" :options="grids" :label="t('studio.tools.quantiseGrid')" />
       <TwSelect v-model="sensitivity" size="sm" :options="sensitivities" :label="t('studio.tools.sensitivity')" />

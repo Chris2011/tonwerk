@@ -294,6 +294,7 @@ watch(
       @tempo="tool('audio-tools.tempo', { percent: $event })"
       @pitch="tool('audio-tools.pitch', { semitones: $event })"
       @quantise="(grid, sensitivity) => tool('audio-tools.quantise', { grid, sensitivity })"
+      @smart-tempo="tool('audio-tools.smartTempo', { sensitivity: $event })"
     />
     <RangeTools :studio="studio" />
     <SectionTools

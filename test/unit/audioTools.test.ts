@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normaliseDb, peakOf, soundRanges } from '@/plugins/builtin/audio-tools/analyse';
 import { pitchShift, stretch } from '@/audio/stretch';
 import { attacksOf, slicesOf } from '@/plugins/builtin/audio-tools/quantise';
+import { beatsOf, bpmOf } from '@/plugins/builtin/audio-tools/beats';
 import { PPQ, timelineOf } from '@/plugin-api';
 
 it('finds the peak over all channels, and the gain that brings it to a target', () => {
@@ -88,5 +89,33 @@ describe('on the beat', () => {
       { offset: 3840, length: 4000, tick: PPQ },
       { offset: 8240, length: 7760, tick: PPQ * 2 },
     ]);
+  });
+});
+
+describe('smart tempo', () => {
+  // a player at about 100 BPM, a little early and late, slowing to 90 in the second half
+  const played = Array.from({ length: 16 }, (_, i) => i).reduce<number[]>((at, i) => {
+    const beat = i < 8 ? 0.6 : 60 / 90;
+    return [...at, (at.at(-1) ?? 0.25 - beat) + beat + (i % 2 ? 0.01 : -0.01)];
+  }, []);
+
+  it('follows the beats of a take played without a click, drifting with the player', () => {
+    const beats = beatsOf(played);
+    expect(beats).toHaveLength(16);
+    expect(beats[0]).toBeCloseTo(played[0]!, 6);
+    expect(bpmOf(beats[4]! - beats[0]!, 4, 4)).toBeCloseTo(100, -1);
+    expect(bpmOf(beats[15]! - beats[11]!, 4, 4)).toBeCloseTo(90, -1);
+  });
+
+  it('counts eighths played over the beat as the beat, not as a pulse twice as fast', () => {
+    const eighths = Array.from({ length: 32 }, (_, i) => i * (60 / 90 / 2));
+    const beats = beatsOf(eighths);
+    expect(bpmOf(beats.at(-1)! - beats[0]!, beats.length - 1, 4)).toBeCloseTo(90, 0);
+  });
+
+  it('hears no beat in too few attacks, and counts tempo in quarter notes', () => {
+    expect(beatsOf([0, 0.5])).toEqual([]);
+    expect(bpmOf(2, 4, 4)).toBe(120);
+    expect(bpmOf(1, 4, 8)).toBe(120);
   });
 });

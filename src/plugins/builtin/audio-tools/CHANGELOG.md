@@ -13,4 +13,7 @@ version, fixes and translations the patch version.
   amount from 50 to 200 % and ±12 semitones in pro mode.
 - **On the beat**: a recording cut at every attack, each note moved to the nearest beat – in pro mode with the grid and
   which attacks count.
-- The glossary explains “Normalise”.
+- **Tempo follows this take**: play without a click, and the song takes your tempo – the beats of the recording heard,
+  its first beat put on a bar, each bar at the tempo you played it; the take keeps its speed, other recordings follow.
+  In pro mode with which attacks count.
+- The glossary explains “Normalise” and “Smart tempo”.

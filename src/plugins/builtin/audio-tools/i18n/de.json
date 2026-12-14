@@ -8,19 +8,25 @@
       "stripSilence": "Stille aus einem Clip schneiden",
       "tempo": "Tempo eines Clips ändern",
       "pitch": "Tonhöhe eines Clips ändern",
-      "quantise": "Clip auf den Schlag legen"
+      "quantise": "Clip auf den Schlag legen",
+      "smartTempo": "Tempo einer Aufnahme folgen lassen"
     },
     "terms": {
       "normalise": {
         "title": "Normalisieren",
         "text": "Macht eine Aufnahme so laut, wie es geht, ohne zu laut zu werden: Ihre lauteste Stelle geht genau bis oben."
+      },
+      "smart-tempo": {
+        "title": "Smart Tempo",
+        "text": "Spiel ohne Klick, und der Song folgt dir: Tonwerk hört die Schläge deiner Aufnahme und gibt jedem Takt das Tempo, in dem du ihn gespielt hast."
       }
     }
   },
   "errors": {
     "audio-tools": {
       "allSilent": "Dieser Clip ist durchgehend still – nichts zu behalten.",
-      "invalid": "Dieser Wert liegt außerhalb dessen, was das Werkzeug kann."
+      "invalid": "Dieser Wert liegt außerhalb dessen, was das Werkzeug kann.",
+      "noBeat": "In diesem Clip ist kein gleichmäßiger Schlag über einen ganzen Takt zu hören."
     }
   }
 }

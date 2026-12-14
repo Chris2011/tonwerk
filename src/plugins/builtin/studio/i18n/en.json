@@ -188,7 +188,8 @@
         "soft": "Soft attacks too",
         "normal": "Clear attacks",
         "hard": "Only hard attacks"
-      }
+      },
+      "smartTempo": "Tempo follows this take"
     },
     "tempo": {
       "from": "From bar {bar}:",
@@ -196,7 +197,9 @@
       "glide": "Glide to the next",
       "remove": "Remove",
       "bpm": "{bpm} BPM",
-      "following": "The recordings follow the new tempo …"
+      "following": "The recordings follow the new tempo …",
+      "slower": "1 BPM slower",
+      "faster": "1 BPM faster"
     }
   },
   "errors": {

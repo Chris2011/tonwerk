@@ -21,5 +21,10 @@ export const audioToolsPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     registerAudioTools(ctx);
     ctx.glossary.registerTerm({ id: 'normalise', title: 'audio-tools.terms.normalise.title', text: 'audio-tools.terms.normalise.text' });
+    ctx.glossary.registerTerm({
+      id: 'smart-tempo',
+      title: 'audio-tools.terms.smart-tempo.title',
+      text: 'audio-tools.terms.smart-tempo.text',
+    });
   },
 };
