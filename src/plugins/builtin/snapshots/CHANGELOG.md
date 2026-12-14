@@ -9,4 +9,6 @@ version, fixes and translations the patch version.
 
 - Keep the state of a song under a name, go back to it (undo brings back what was there), delete it; in pro mode
   rename it. Their recordings are kept as long as a snapshot needs them.
+- **Save as a file**: the song with all its recordings in one `.tonwerk` file – in pro mode with its snapshots if you
+  like. **Open a song from a file** in the studio's song list makes it a new song again.
 - The glossary explains “Snapshot”.

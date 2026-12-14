@@ -24,7 +24,8 @@
       "deleteTitle": "Delete this song?",
       "deleteText": "“{title}” will be gone for good. This cannot be undone.",
       "empty": "Nothing here yet. Start your first recording!",
-      "room": "Room left for about {hours} hours of recordings."
+      "room": "Room left for about {hours} hours of recordings.",
+      "openFile": "Open a song from a file"
     },
     "song": {
       "back": "Your songs",

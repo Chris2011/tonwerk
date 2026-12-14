@@ -421,3 +421,27 @@ test('studio: a snapshot kept, the song changed, and back to it', async ({ page 
   await page.getByTestId('studio-undo').click();
   await expect(page.getByTestId('studio-track')).toHaveCount(2);
 });
+
+test('studio: a song saved as a .tonwerk file and opened again as a new song', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(1500);
+  await page.getByTestId('studio-stop').click();
+  await expect(page.getByTestId('studio-clip')).toHaveCount(1);
+  await page.getByTestId('studio-snapshots').click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('snapshots-save-file').click()]);
+  expect(download.suggestedFilename()).toMatch(/\.tonwerk$/);
+  const path = await download.path();
+
+  await page.goto('/studio');
+  await page.getByTestId('studio-open-file').click();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByTestId('snapshots-choose-file').click()]);
+  await chooser.setFiles(path);
+  await expect(page).toHaveURL(/\/studio\/song$/);
+  await expect(page.getByTestId('studio-clip')).toHaveCount(1);
+  await page.goto('/studio');
+  await expect(page.getByTestId('studio-list').getByRole('listitem')).toHaveCount(2);
+});

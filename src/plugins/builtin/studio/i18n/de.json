@@ -24,7 +24,8 @@
       "deleteTitle": "Diesen Song löschen?",
       "deleteText": "„{title}“ ist dann endgültig weg. Das lässt sich nicht rückgängig machen.",
       "empty": "Noch nichts da. Starte deine erste Aufnahme!",
-      "room": "Platz für noch etwa {hours} Stunden Aufnahmen."
+      "room": "Platz für noch etwa {hours} Stunden Aufnahmen.",
+      "openFile": "Song aus Datei öffnen"
     },
     "song": {
       "back": "Deine Songs",

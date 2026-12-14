@@ -105,6 +105,20 @@ describe('audio store', () => {
     await expect(nowhere.create({ sampleRate: RATE, channels: 1 })).rejects.toMatchObject({ code: 'audio.noStorage' });
   });
 
+  it('hands out a stored file, and takes one back under its id – only its own kind, under a plain name', async () => {
+    const { files } = disk();
+    const store = createAudioStore(files);
+    const writer = await store.create({ sampleRate: RATE, channels: 1 }, undefined, 'rec-1');
+    feed(writer, [ramp(300)]);
+    await writer.finish();
+    const file = await store.file('rec-1');
+    const other = createAudioStore(disk().files);
+    await other.put('rec-1', file);
+    expect(await other.read('rec-1', 0, 300)).toEqual([ramp(300)]);
+    await expect(other.put('../x', file)).rejects.toMatchObject({ code: 'audio.invalid' });
+    await expect(other.put('x', new Blob(['not a wav']))).rejects.toMatchObject({ code: 'audio.invalid' });
+  });
+
   it('clears what nothing uses – but not before it is a week old', async () => {
     const { files, content, age } = disk();
     const store = createAudioStore(files);

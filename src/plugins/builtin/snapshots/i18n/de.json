@@ -21,18 +21,31 @@
       "take": "Stand merken",
       "restore": "Zu einem Stand zurück",
       "rename": "Stand umbenennen",
-      "remove": "Stand löschen"
+      "remove": "Stand löschen",
+      "openFile": "Song aus Datei öffnen",
+      "save": "Song als Datei sichern"
     },
     "terms": {
       "snapshot": {
         "title": "Stand (Snapshot)",
         "text": "Der ganze Song, wie er in einem Moment war, unter einem Namen gemerkt – um nach einem Versuch zu ihm zurückzukehren."
       }
-    }
+    },
+    "saveFile": "Als Datei sichern",
+    "saveFileHint": "Der Song mit allen Aufnahmen in einer .tonwerk-Datei – zum Aufheben oder Weitergeben.",
+    "withSnapshots": "Mit den Ständen",
+    "saved": "Gesichert als {name}.",
+    "opened": "{name} ist offen.",
+    "toSongs": "Zurück zu deinen Songs",
+    "openTitle": "Song aus einer Datei öffnen",
+    "openSubtitle": "Eine .tonwerk-Datei wird ein neuer Song, mit ihren Aufnahmen und Ständen.",
+    "dropHere": "Leg eine .tonwerk-Datei hier ab – oder wähl eine.",
+    "chooseFile": "Datei wählen"
   },
   "errors": {
     "snapshots": {
-      "notFound": "Diesen Stand gibt es nicht mehr."
+      "notFound": "Diesen Stand gibt es nicht mehr.",
+      "notArchive": "Das ist keine .tonwerk-Datei."
     }
   }
 }

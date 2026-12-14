@@ -21,18 +21,31 @@
       "take": "Keep a snapshot",
       "restore": "Go back to a snapshot",
       "rename": "Rename a snapshot",
-      "remove": "Delete a snapshot"
+      "remove": "Delete a snapshot",
+      "openFile": "Open a song from a file",
+      "save": "Save the song as a file"
     },
     "terms": {
       "snapshot": {
         "title": "Snapshot",
         "text": "The whole song kept as it was at one moment, under a name – to go back to it after trying something."
       }
-    }
+    },
+    "saveFile": "Save as a file",
+    "saveFileHint": "The song with all its recordings in one .tonwerk file – to keep it safe or give it to someone.",
+    "withSnapshots": "With the snapshots",
+    "saved": "Saved as {name}.",
+    "opened": "{name} is open.",
+    "toSongs": "Back to your songs",
+    "openTitle": "Open a song from a file",
+    "openSubtitle": "A .tonwerk file becomes a new song, with its recordings and snapshots.",
+    "dropHere": "Drop a .tonwerk file here – or choose one.",
+    "chooseFile": "Choose a file"
   },
   "errors": {
     "snapshots": {
-      "notFound": "This snapshot is not there any more."
+      "notFound": "This snapshot is not there any more.",
+      "notArchive": "This is not a .tonwerk file."
     }
   }
 }

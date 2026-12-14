@@ -114,7 +114,8 @@
     "vcaSet": "Change a VCA fader",
     "vcaRemove": "Remove a VCA fader",
     "listenSet": "Change how the mix is heard",
-    "projectRestore": "Go back to a kept state"
+    "projectRestore": "Go back to a kept state",
+    "projectImport": "Add a song from a file"
   },
   "categories": {
     "app": "App",
@@ -200,7 +201,8 @@
       "full": "The disk is full – no more audio can be saved.",
       "failed": "The audio could not be saved. ({detail})",
       "noStorage": "This browser keeps no files – a private window, perhaps. Recording needs them.",
-      "notFound": "The audio is not on this device."
+      "notFound": "The audio is not on this device.",
+      "invalid": "This is not a recording of Tonwerk."
     },
     "song": {
       "invalidPosition": "The position must be a number of seconds."

@@ -86,6 +86,33 @@ export function createAudioStore(files: AudioFiles) {
     info,
     remove,
 
+    /** The stored file of a source as it is (a WAV), e.g. to put it in an archive; throws `audio.notFound`. */
+    async file(id: string): Promise<Blob> {
+      return (await opened(id)).file;
+    },
+
+    /**
+     * Keeps a WAV file as a source under its id – one from an archive; one already there stays as it is. Throws
+     * `audio.invalid` for an id that is no plain name or a file this store did not write.
+     */
+    async put(id: string, data: Blob): Promise<void> {
+      if (!/^[\w-]{1,80}$/.test(id) || !formatOf(await data.slice(0, HEADER_BYTES).arrayBuffer())) {
+        throw new AppError('audio.invalid', 'Not a recording of this app', { id });
+      }
+      if (await files.read(audioFile(id))) {
+        return;
+      }
+      const file = await files.open(audioFile(id));
+      try {
+        const PIECE = 8 << 20;
+        for (let at = 0; at < data.size; at += PIECE) {
+          await file.write(await data.slice(at, at + PIECE).arrayBuffer());
+        }
+      } finally {
+        await file.close();
+      }
+    },
+
     /** Room left for audio, in bytes; undefined when the browser does not say. */
     async free(): Promise<number | undefined> {
       const { quota, usage } = (await navigator.storage?.estimate?.()) ?? {};

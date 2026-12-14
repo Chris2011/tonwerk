@@ -9,7 +9,7 @@ export interface Snapshot {
 }
 
 /** Where the snapshots of a song are kept, in the plugin's storage. */
-const keyOf = (projectId: string) => `project:${projectId}`;
+export const keyOf = (projectId: string) => `project:${projectId}`;
 
 /** The snapshots of the open song, newest first, kept in the plugin's storage – not in the song, so undo stays light. */
 export function createSnapshots(ctx: PluginContext) {

@@ -114,7 +114,8 @@
     "vcaSet": "VCA-Fader ändern",
     "vcaRemove": "VCA-Fader entfernen",
     "listenSet": "Ändern, wie der Mix klingt",
-    "projectRestore": "Zu einem gemerkten Stand zurück"
+    "projectRestore": "Zu einem gemerkten Stand zurück",
+    "projectImport": "Song aus einer Datei hinzufügen"
   },
   "categories": {
     "app": "App",
@@ -200,7 +201,8 @@
       "full": "Der Speicher ist voll – mehr Audio lässt sich nicht speichern.",
       "failed": "Das Audio konnte nicht gespeichert werden. ({detail})",
       "noStorage": "Dieser Browser behält keine Dateien – vielleicht ein privates Fenster. Zum Aufnehmen werden sie gebraucht.",
-      "notFound": "Das Audio ist nicht auf diesem Gerät."
+      "notFound": "Das Audio ist nicht auf diesem Gerät.",
+      "invalid": "Das ist keine Aufnahme von Tonwerk."
     },
     "song": {
       "invalidPosition": "Die Stelle muss eine Zahl in Sekunden sein."

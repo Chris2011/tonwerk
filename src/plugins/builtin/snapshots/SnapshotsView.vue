@@ -2,7 +2,7 @@
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
-import { TwButton, TwCard, TwInput, TwPageHeader } from '@/shared/ui';
+import { TwButton, TwCard, TwInput, TwPageHeader, TwToggle } from '@/shared/ui';
 import type { Snapshot } from './snapshots';
 
 /** The kept states of the open song: keep one, go back to one, delete one – in pro mode also rename them. */
@@ -38,6 +38,21 @@ async function take(): Promise<void> {
 async function restore(snapshot: { id: string; name: string }): Promise<void> {
   if (await run('snapshots.restore', { id: snapshot.id })) {
     ctx.ui.toast({ kind: 'success', text: 'snapshots.restored', params: { name: snapshot.name } });
+  }
+}
+const withSnapshots = shallowRef(false);
+const saving = shallowRef(false);
+async function save(): Promise<void> {
+  saving.value = true;
+  try {
+    const result = await ctx.commands.execute<{ name: string }>('snapshots.save', { snapshots: pro.value && withSnapshots.value });
+    ctx.ui.toast(
+      result.ok
+        ? { kind: 'success', text: 'snapshots.saved', params: { name: result.value.name } }
+        : { kind: 'error', text: `errors.${result.error.code}`, params: result.error.params },
+    );
+  } finally {
+    saving.value = false;
   }
 }
 const rename = (id: string, event: Event) => run('snapshots.rename', { id, name: (event.target as HTMLInputElement).value });
@@ -82,5 +97,14 @@ const rename = (id: string, event: Event) => run('snapshots.rename', { id, name:
         </div>
       </TwCard>
     </ul>
+    <TwCard class="space-y-2" data-testid="snapshots-save">
+      <p class="text-sm opacity-80">{{ t('snapshots.saveFileHint') }}</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <TwButton variant="outline" :disabled="saving" data-testid="snapshots-save-file" @click="save"
+          >⤓ {{ t('snapshots.saveFile') }}</TwButton
+        >
+        <TwToggle v-if="pro" v-model="withSnapshots" :label="t('snapshots.withSnapshots')" data-testid="snapshots-with" />
+      </div>
+    </TwCard>
   </section>
 </template>

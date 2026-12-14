@@ -122,6 +122,20 @@ export function registerProjectCommands(
       run: (p: { id: string }) => session.remove(String(p?.id)),
     }),
     commands.register({
+      id: 'project.import',
+      title: 'commands.projectImport',
+      palette: false,
+      description: 'Saves project data from elsewhere (a `.tonwerk` archive) as a new project, without opening it. Returns its id.',
+      params: { type: 'object', properties: { project: { type: 'object' } }, required: ['project'] },
+      run: (p: { project: unknown }) => {
+        const result = migrateProject(p?.project);
+        if (!result.ok) {
+          throw result.error;
+        }
+        return session.add(result.value);
+      },
+    }),
+    commands.register({
       id: 'project.restore',
       title: 'commands.projectRestore',
       palette: false,

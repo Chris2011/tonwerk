@@ -1155,7 +1155,7 @@ Pro tools (pro mode)
 - [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
 - [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
 - [x] Plugin `snapshots`, first part: named states of a song to go back to – simple: keep, go back, delete; pro: rename
-- [ ] `snapshots`, second part: the `.tonwerk` archive (ZIP with all audio) to save and share – simple: one button “Save
+- [x] `snapshots`, second part: the `.tonwerk` archive (ZIP with all audio) to save and share – simple: one button “Save
   as file”, opening it is dropping it in; pro: with or without the snapshots
 - [ ] Plugin `audio-tools`: time stretch and pitch shift (own code), transients to slice and quantise, strip silence,
   normalise, reverse
@@ -1248,6 +1248,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Snapshots, second part: the `.tonwerk` file** (P6): “Save as a file” on the snapshots page downloads
+  the song with all its recordings (and in pro mode, if chosen, its snapshots and theirs) as one ZIP: `tonwerk.json` and
+  `audio/<id>.wav`. “Open a song from a file” in the studio's song list: choose or drop one, it becomes a new song and
+  opens. A small ZIP of our own in `src/shared/zip.ts` (stored when written, stored or deflated when read through the
+  browser's `DecompressionStream`; no ZIP64) – no new library. Core: `store.file`, `store.put` (a plain id and our own
+  WAV only, `audio.invalid`; one already there stays), command `project.import` (checked like a loaded project, a new
+  id). Checked in Chrome: saved, the song and its recording deleted, the file dropped – the song back with its 48 000
+  frames and its snapshot; a wrong file says so; 375 px. Learned: the ZIP holds the recordings as files of the store, read
+  when the download starts – so it must not be kept for later.
 - 2026-12-14 – **Snapshots, first part** (P6, plugin `snapshots` 1.0.0): “📌 Snapshots” in the studio – keep the song
   under a name, go back to it, delete it; pro mode renames. Kept in the plugin's storage, not in the song, so undo stays
   light. Going back is the new core command `project.restore` (everything but the id, checked like a loaded project,

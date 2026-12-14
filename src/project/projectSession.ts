@@ -190,6 +190,14 @@ export function createProjectSession(
       }
     },
 
+    /** Saves a project from elsewhere (an archive) as a new one, without opening it; gives back its id. */
+    async add(project: Project): Promise<string> {
+      const now = new Date().toISOString();
+      const added = { ...project, id: newId(), meta: { ...project.meta, createdAt: now, updatedAt: now } };
+      await repo.save(added);
+      return added.id;
+    },
+
     /** Copies a project under another name; gives back the copy's id. */
     async copy(id: string, title?: string): Promise<string> {
       await save();

@@ -2,6 +2,7 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
+import { saveArchive } from './archive';
 import { createSnapshots } from './snapshots';
 
 const ID = { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } as const;
@@ -64,6 +65,28 @@ export const snapshotsPlugin: Plugin = {
       description: 'Deletes a kept state for good; the song stays as it is.',
       params: ID,
       run: (p: { id: string }) => snapshots.remove(String(p?.id)),
+    });
+    ctx.ui.registerRoute({ path: '/snapshots/open', component: () => import('./OpenArchiveView.vue'), props: { ctx } });
+    ctx.commands.register({
+      id: 'snapshots.openFile',
+      title: 'snapshots.commands.openFile',
+      category: 'project',
+      description: 'Shows where a `.tonwerk` file is opened as a new song.',
+      run: () => ctx.ui.navigate('/snapshots/open'),
+    });
+    ctx.commands.register({
+      id: 'snapshots.save',
+      title: 'snapshots.commands.save',
+      palette: false,
+      description: 'Downloads the open song as a `.tonwerk` file with all its recordings; with `snapshots` its snapshots too.',
+      params: { type: 'object', properties: { snapshots: { type: 'boolean' } } },
+      run: async (p?: { snapshots?: boolean }) => {
+        const { data, name } = await saveArchive(ctx, p?.snapshots ? await snapshots.list() : []);
+        const url = URL.createObjectURL(data);
+        Object.assign(document.createElement('a'), { href: url, download: name }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        return { name, bytes: data.size };
+      },
     });
     ctx.glossary.registerTerm({ id: 'snapshot', title: 'snapshots.terms.snapshot.title', text: 'snapshots.terms.snapshot.text' });
   },

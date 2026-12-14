@@ -62,6 +62,9 @@ async function remove(): Promise<void> {
     <TwButton size="lg" variant="primary" data-testid="studio-new" @click="show('project.new', { title: t('studio.newTitle') })">
       {{ t('studio.songs.new') }}
     </TwButton>
+    <TwButton v-if="studio.has('snapshots.openFile')" variant="ghost" data-testid="studio-open-file" @click="run('snapshots.openFile')">
+      📂 {{ t('studio.songs.openFile') }}
+    </TwButton>
     <ul v-if="songs?.length" class="mt-8 grid gap-3 sm:grid-cols-2" data-testid="studio-list">
       <TwCard v-for="song in songs" :key="song.id" as="li">
         <TwButton variant="bare" class="cursor-pointer text-start" data-testid="studio-open" @click="show('project.open', { id: song.id })">
