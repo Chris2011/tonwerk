@@ -649,6 +649,51 @@ export function registerProjectCommands(
       },
     }),
     commands.register({
+      id: 'tempo.set',
+      title: 'commands.tempoSet',
+      palette: false,
+      undoable: true,
+      merge: (p: { tick: number }) => `tempo.set:${p?.tick}`,
+      description:
+        'Sets the tempo from a tick on (20–400 beats per minute), a change of its own or the one there; with `ramp` it glides from there to the next change.',
+      params: {
+        type: 'object',
+        properties: { tick: { type: 'number', minimum: 0 }, bpm: { type: 'number', minimum: 20, maximum: 400 }, ramp: { type: 'boolean' } },
+        required: ['tick', 'bpm'],
+      },
+      run: (p: { tick: number; bpm: number; ramp?: boolean }) => {
+        if (!(p?.bpm >= 20 && p.bpm <= 400) || !(p.tick >= 0)) {
+          throw new AppError('project.invalidTempo', 'Tempo outside 20–400 BPM');
+        }
+        const map = store.project.tempoMap;
+        const there = map.find((t) => t.tick === p.tick);
+        const ramp = p.ramp ?? there?.ramp;
+        const event = ramp ? { tick: p.tick, bpm: p.bpm, ramp: true } : { tick: p.tick, bpm: p.bpm };
+        if (there) {
+          map.splice(map.indexOf(there), 1, event);
+        } else {
+          map.push(event);
+          map.sort((a, b) => a.tick - b.tick);
+        }
+      },
+    }),
+    commands.register({
+      id: 'tempo.remove',
+      title: 'commands.tempoRemove',
+      palette: false,
+      undoable: true,
+      description: 'Removes the tempo change at a tick (not the first): the tempo before it goes on.',
+      params: { type: 'object', properties: { tick: { type: 'number', minimum: 0 } }, required: ['tick'] },
+      run: (p: { tick: number }) => {
+        const map = store.project.tempoMap;
+        const at = map.findIndex((t) => t.tick === p?.tick);
+        if (at < 0 || p.tick === Math.min(...map.map((t) => t.tick))) {
+          throw new AppError('tempo.notFound', 'No tempo change there to remove', { tick: p?.tick });
+        }
+        map.splice(at, 1);
+      },
+    }),
+    commands.register({
       id: 'edit.undo',
       title: 'commands.undo',
       category: 'edit',

@@ -504,3 +504,20 @@ test('studio: a recording put on the beat – cut at its attacks', async ({ page
   await page.getByTestId('studio-undo').click();
   await expect(clips).toHaveCount(1);
 });
+
+test('studio: the tempo changed from a bar on, gliding there in pro mode', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  const ruler = (await page.getByTestId('studio-ruler').boundingBox())!;
+  // at 120 BPM and 40 pixels a second a bar is 80 pixels: the playhead into bar 3
+  await page.mouse.click(ruler.x + 165, ruler.y + ruler.height / 2);
+  await expect(page.getByTestId('studio-tempo-panel')).toContainText('bar 3');
+  await page.getByTestId('studio-tempo-down').click();
+  await expect(page.getByTestId('studio-tempo-here')).toHaveText('115 beats per minute');
+  await page.getByTestId('mode-pro').click();
+  await expect(page.getByTestId('studio-tempo-list').getByRole('listitem')).toHaveCount(2);
+  await page.getByTestId('studio-tempo-ramp').getByRole('switch').check();
+  await page.getByTestId('studio-tempo-remove').click();
+  await expect(page.getByTestId('studio-tempo-list')).toHaveCount(0);
+});

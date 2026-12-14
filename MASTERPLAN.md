@@ -1163,8 +1163,12 @@ Pro tools (pro mode)
   in steps; pro: any amount
 - [x] `audio-tools`, third part: transients to slice and quantise – simple: “on the beat”; pro: the sensitivity and the
   grid
-- [ ] Tempo map with ramps, edited in the studio; audio follows by time stretch; smart tempo – simple: play without a
-  click and the tempo follows; pro: the detected beats to correct
+- [x] Tempo map, first part: changes and ramps, edited in the studio – simple: from the bar of the playhead a little
+  slower or faster; pro: every change, jumping or gliding to the next
+- [ ] Tempo map, second part: recordings follow a new tempo by time stretch – simple: by themselves; pro: per clip
+  “follows the tempo” on or off
+- [ ] Tempo map, third part: smart tempo – simple: play without a click and the tempo follows; pro: the detected beats
+  to correct
 - [ ] Pitch correction per note (`audio-tools`): simple: one slider "in tune"; pro: each note to move, lengthen,
   straighten
 - [ ] Acceptance (8): the four-track song with a comped guitar, a sidechain and −14 LUFS, and back to the start by undo
@@ -1252,6 +1256,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Tempo map, first part** (P6): `TempoEvent.ramp` – from there the tempo glides evenly to the next
+  change; the timeline works out a ramp's time as the integral of 1/bpm (a logarithm, and back by its exponential), and
+  everything that asks it (transport, click, player, notes, ruler) follows without a change of its own. Commands
+  `tempo.set` (a change at a tick or the one there; a drag one undo step) and `tempo.remove` (not the first). Cutting
+  time inside a ramp keeps it gliding from the tempo reached there. Studio: “From bar n: − 120 +” at the playhead
+  (simple), the list of changes with “Glide to the next” and “Remove” (pro); a note that recordings keep their speed.
+  Checked in Chrome: 100 BPM from bar 3, a ramp from 120 making bars 1–2 grow from 83.5 to 91.5 px, 96 px at 100 BPM;
+  375 px (the list shows “BPM”, short).
 - 2026-12-14 – **Audio tools, third part: on the beat** (P6): command `audio-tools.quantise` – the core's onset detector
   (spectral flux, now in the plugin API, windows of about 21 ms at any rate) finds the attacks of a clip; it is cut there
   and each piece moved to the nearest line of the grid, ending where the next one now begins, 5 ms fades at the cuts;

@@ -118,6 +118,19 @@ describe('time commands', () => {
     ]);
   });
 
+  it('cuts a ramp where bars are removed, the tempo reached there gliding on', async () => {
+    const { store, run } = await setUp();
+    store.project.tempoMap = [
+      { tick: 0, bpm: 60, ramp: true },
+      { tick: BAR * 2, bpm: 120 },
+    ];
+    await run('time.remove', { startBar: 0, endBar: 1 });
+    expect(store.project.tempoMap).toEqual([
+      { tick: 0, bpm: 90, ramp: true },
+      { tick: BAR, bpm: 120 },
+    ]);
+  });
+
   it('refuses what does not fit', async () => {
     const { store, run } = await setUp();
     await expect(run('time.move', { startBar: 0, endBar: 3, toBar: 1 })).rejects.toMatchObject({ code: 'time.invalid' });

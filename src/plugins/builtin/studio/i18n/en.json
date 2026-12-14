@@ -188,6 +188,14 @@
         "normal": "Clear attacks",
         "hard": "Only hard attacks"
       }
+    },
+    "tempo": {
+      "from": "From bar {bar}:",
+      "recordingsStay": "Recordings keep their own speed – they do not follow a new tempo yet.",
+      "bar": "Bar {bar}",
+      "glide": "Glide to the next",
+      "remove": "Remove",
+      "bpm": "{bpm} BPM"
     }
   },
   "errors": {

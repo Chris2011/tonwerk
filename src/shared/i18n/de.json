@@ -115,7 +115,9 @@
     "vcaRemove": "VCA-Fader entfernen",
     "listenSet": "Ändern, wie der Mix klingt",
     "projectRestore": "Zu einem gemerkten Stand zurück",
-    "projectImport": "Song aus einer Datei hinzufügen"
+    "projectImport": "Song aus einer Datei hinzufügen",
+    "tempoSet": "Tempo ab hier ändern",
+    "tempoRemove": "Tempowechsel entfernen"
   },
   "categories": {
     "app": "App",
@@ -243,6 +245,9 @@
     },
     "vca": {
       "notFound": "Diesen VCA-Fader gibt es nicht mehr."
+    },
+    "tempo": {
+      "notFound": "Dort gibt es keinen Tempowechsel zum Entfernen."
     }
   },
   "plugins": {

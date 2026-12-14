@@ -79,8 +79,15 @@ export function cutAt(project: Project, tick: number, c: TimeContext): void {
     }
   }
   if (tick > 0 && !project.tempoMap.some((t) => t.tick === tick)) {
-    const before = [...project.tempoMap].sort((a, b) => a.tick - b.tick).filter((t) => t.tick < tick);
-    project.tempoMap.push({ tick, bpm: before.at(-1)?.bpm ?? project.tempoMap[0]?.bpm ?? 120 });
+    const sorted = [...project.tempoMap].sort((a, b) => a.tick - b.tick);
+    const last = sorted.filter((t) => t.tick < tick).at(-1);
+    const next = sorted.find((t) => t.tick > tick);
+    // inside a ramp: the tempo it has reached here, gliding on to the next change
+    const gliding = last?.ramp && next;
+    const bpm = gliding
+      ? last.bpm + ((next.bpm - last.bpm) * (tick - last.tick)) / (next.tick - last.tick)
+      : (last?.bpm ?? sorted[0]?.bpm ?? 120);
+    project.tempoMap.push(gliding ? { tick, bpm, ramp: true } : { tick, bpm });
   }
 }
 
@@ -238,6 +245,8 @@ export function tidyTempos(project: Project): void {
   project.tempoMap.sort((a, b) => a.tick - b.tick);
   keepOnly(project.tempoMap, (t) => {
     const i = project.tempoMap.indexOf(t);
-    return i === 0 || project.tempoMap[i - 1]!.bpm !== t.bpm;
+    const before = project.tempoMap[i - 1];
+    // the same tempo again changes nothing – unless a ramp leads to it or from it
+    return i === 0 || before!.bpm !== t.bpm || !!before!.ramp || !!t.ramp;
   });
 }

@@ -10,6 +10,7 @@ import MicPanel from './MicPanel.vue';
 import { AUDIO_FILES } from './importAudio';
 import SongSettings from './SongSettings.vue';
 import SongTransportBar from './SongTransportBar.vue';
+import TempoPanel from './TempoPanel.vue';
 import type { Studio } from './studio';
 
 /** The open song: the red button, play and stop, its tracks. */
@@ -93,6 +94,7 @@ onBeforeUnmount(studio.stop);
       t('studio.song.headphones')
     }}</TwAlert>
     <SongSettings :studio="studio" @tempo="run('project.setTempo', { bpm: $event })" />
+    <TempoPanel :studio="studio" />
     <MicPanel :studio="studio" />
     <InstrumentPanel :studio="studio" @instrument="run('track.set', { id: studio.armed.value, instrumentId: $event })" />
     <ArrangeView :studio="studio" />

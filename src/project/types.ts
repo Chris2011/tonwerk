@@ -43,6 +43,8 @@ export interface SourceInfo {
 export interface TempoEvent {
   tick: number;
   bpm: number;
+  /** From here the tempo glides evenly (by the beat) to the next change, instead of jumping there. */
+  ramp?: boolean;
 }
 
 export interface MeterEvent {

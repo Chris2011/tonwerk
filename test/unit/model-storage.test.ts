@@ -179,6 +179,30 @@ describe('project commands', () => {
     await expect(run('project.restore', { project: { schema: 99 } })).rejects.toMatchObject({ code: 'project.tooNew' });
   });
 
+  it('sets tempo changes and ramps, and removes them again', async () => {
+    const { store, commands } = setup();
+    const run = async (id: string, params?: unknown) => {
+      const result = await commands.execute(id, params);
+      if (!result.ok) {
+        throw result.error;
+      }
+    };
+    await run('tempo.set', { tick: 3840, bpm: 90 });
+    await run('tempo.set', { tick: 0, bpm: 120, ramp: true });
+    expect(store.project.tempoMap).toEqual([
+      { tick: 0, bpm: 120, ramp: true },
+      { tick: 3840, bpm: 90 },
+    ]);
+    await run('tempo.set', { tick: 0, bpm: 100 });
+    expect(store.project.tempoMap[0]).toEqual({ tick: 0, bpm: 100, ramp: true });
+    await run('tempo.set', { tick: 0, bpm: 100, ramp: false });
+    expect(store.project.tempoMap[0]).toEqual({ tick: 0, bpm: 100 });
+    await expect(run('tempo.remove', { tick: 0 })).rejects.toMatchObject({ code: 'tempo.notFound' });
+    await run('tempo.remove', { tick: 3840 });
+    expect(store.project.tempoMap).toEqual([{ tick: 0, bpm: 100 }]);
+    await expect(run('tempo.set', { tick: 0, bpm: 500 })).rejects.toMatchObject({ code: 'project.invalidTempo' });
+  });
+
   it('removes one track of several', async () => {
     const { store, history, commands } = setup();
     const ids = [];

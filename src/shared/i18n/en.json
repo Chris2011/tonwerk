@@ -115,7 +115,9 @@
     "vcaRemove": "Remove a VCA fader",
     "listenSet": "Change how the mix is heard",
     "projectRestore": "Go back to a kept state",
-    "projectImport": "Add a song from a file"
+    "projectImport": "Add a song from a file",
+    "tempoSet": "Change the tempo from here",
+    "tempoRemove": "Remove a tempo change"
   },
   "categories": {
     "app": "App",
@@ -243,6 +245,9 @@
     },
     "vca": {
       "notFound": "This VCA fader is not there any more."
+    },
+    "tempo": {
+      "notFound": "There is no tempo change there to remove."
     }
   },
   "plugins": {
