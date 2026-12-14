@@ -1,8 +1,8 @@
 import { paramsOf, type AutomatedParam, type Effect, type EffectRegistry } from '@/effects/effects';
 import { activeLanes, AUTOMATION_RANGE, insertTarget } from '@/project/automation';
-import type { AutomationTarget, TrackBase } from '@/project/types';
+import type { AutomationTarget, TrackBase, Vca } from '@/project/types';
 
-type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends' | 'trimDb' | 'phase'> & {
+type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends' | 'trimDb' | 'phase' | 'vca'> & {
   kind?: string;
   inserts?: TrackBase['inserts'];
   automation?: TrackBase['automation'];
@@ -55,6 +55,8 @@ export class Channels {
   /** Tracks into the keys of effects that listen to them (sidechain), and what they were made from. */
   private keys: { from: AudioNode; to: AudioNode }[] = [];
   private keyed = '';
+  /** What each track's VCA adds to its level (dB), also under a line of automation. */
+  private vcaDb = new Map<string, number>();
   private readonly buffer = new Float32Array(METER_SIZE);
 
   constructor(
@@ -68,8 +70,18 @@ export class Channels {
     this.master.connect(out);
   }
 
-  /** Makes the channels those of these tracks, with their sends; the master at `masterDb`. */
-  update(tracks: readonly ChannelTrack[], masterDb = 0): void {
+  /** Makes the channels those of these tracks, with their sends; the master at `masterDb`; VCAs add to their tracks. */
+  update(given: readonly ChannelTrack[], masterDb = 0, vcas: readonly Vca[] = []): void {
+    const byId = new Map(vcas.map((v) => [v.id, v]));
+    this.vcaDb = new Map();
+    const tracks = given.map((t) => {
+      const vca = t.vca ? byId.get(t.vca) : undefined;
+      if (!vca) {
+        return t;
+      }
+      this.vcaDb.set(t.id, vca.volumeDb);
+      return { ...t, mute: t.mute || vca.mute, volumeDb: t.volumeDb + vca.volumeDb };
+    });
     const audible = audibleOf(tracks);
     this.follow(this.master.gain, gainOf(masterDb));
     for (const [id, channel] of this.nodes) {
@@ -115,7 +127,7 @@ export class Channels {
       return channel.slots.get(knob.slot)?.instance.params?.(knob.knob) ?? [];
     }
     return target === 'volume'
-      ? [{ param: channel.fader.gain, scale: (db) => (db <= AUTOMATION_RANGE.volume[0] ? 0 : gainOf(db)) }]
+      ? [{ param: channel.fader.gain, scale: (db) => (db <= AUTOMATION_RANGE.volume[0] ? 0 : gainOf(db + (this.vcaDb.get(trackId) ?? 0))) }]
       : [{ param: channel.pan.pan, scale: (pan) => Math.max(-1, Math.min(1, pan)) }];
   }
 

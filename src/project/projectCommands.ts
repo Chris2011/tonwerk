@@ -47,6 +47,13 @@ export function registerProjectCommands(
     }
     return slot;
   };
+  const vcaOf = (id: string) => {
+    const vca = store.project.vcas?.find((v) => v.id === id);
+    if (!vca) {
+      throw new AppError('vca.notFound', 'VCA fader not found', { id });
+    }
+    return vca;
+  };
   /** Knobs as given: only numbers. */
   const numbers = (given: unknown): Record<string, number> =>
     Object.fromEntries(
@@ -201,6 +208,7 @@ export function registerProjectCommands(
           pan: { type: 'number', minimum: -1, maximum: 1 },
           trimDb: { type: 'number', minimum: -24, maximum: 24 },
           phase: { type: 'boolean' },
+          vca: { type: 'string', description: 'Id of a VCA fader to follow; an empty string for none' },
           instrumentId: { type: 'string', description: 'An instrument track only; ids from the instruments service' },
         },
         required: ['id'],
@@ -215,6 +223,7 @@ export function registerProjectCommands(
         pan?: number;
         trimDb?: number;
         phase?: boolean;
+        vca?: string;
         instrumentId?: string;
       }) => {
         const t = track(p?.id);
@@ -248,6 +257,68 @@ export function registerProjectCommands(
         if (p.phase !== undefined) {
           t.phase = !!p.phase;
         }
+        if (p.vca) {
+          vcaOf(p.vca);
+          t.vca = p.vca;
+        } else if (p.vca === '') {
+          delete t.vca;
+        }
+      },
+    }),
+    commands.register({
+      id: 'vca.add',
+      title: 'commands.vcaAdd',
+      palette: false,
+      undoable: true,
+      description: 'Adds a VCA fader: tracks that follow it (`track.set` `vca`) get its level added to theirs. Returns its id.',
+      params: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+      run: (p: { name: string }) => {
+        const id = newId();
+        (store.project.vcas ??= []).push({ id, name: String(p?.name || 'VCA'), volumeDb: 0, mute: false });
+        return id;
+      },
+    }),
+    commands.register({
+      id: 'vca.set',
+      title: 'commands.vcaSet',
+      palette: false,
+      undoable: true,
+      description: 'Changes a VCA fader: its level (dB, −96 … 12), mute or name.',
+      merge: (p: { id: string; volumeDb?: number }) => (p?.volumeDb !== undefined ? `vca.set:${p.id}` : undefined),
+      params: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          volumeDb: { type: 'number', minimum: -96, maximum: 12 },
+          mute: { type: 'boolean' },
+          name: { type: 'string' },
+        },
+        required: ['id'],
+      },
+      run: (p: { id: string; volumeDb?: number; mute?: boolean; name?: string }) => {
+        const vca = vcaOf(p?.id);
+        if (p.volumeDb !== undefined) {
+          vca.volumeDb = clampDb(p.volumeDb);
+        }
+        if (p.mute !== undefined) {
+          vca.mute = !!p.mute;
+        }
+        if (p.name) {
+          vca.name = String(p.name);
+        }
+      },
+    }),
+    commands.register({
+      id: 'vca.remove',
+      title: 'commands.vcaRemove',
+      palette: false,
+      undoable: true,
+      description: 'Removes a VCA fader; its tracks keep their own levels.',
+      params: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+      run: (p: { id: string }) => {
+        const vcas = store.project.vcas!;
+        vcas.splice(vcas.indexOf(vcaOf(p?.id)), 1);
+        store.project.tracks.filter((t) => t.vca === p.id).forEach((t) => delete t.vca);
       },
     }),
     commands.register({

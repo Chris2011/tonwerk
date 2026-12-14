@@ -43,6 +43,10 @@
       "phase": {
         "title": "Phase",
         "text": "Which way a waveform swings. Turned (Ø), it swings the other way: two microphones on one drum that cancel each other out sound full again."
+      },
+      "vca": {
+        "title": "VCA fader",
+        "text": "A fader for several tracks at once: it makes them all louder or softer together, their own faders stay where they are."
       }
     },
     "addEffect": "＋ Effect …",
@@ -62,6 +66,10 @@
     "trim": "Trim of {name}",
     "trimDb": "Trim {db} dB",
     "phase": "Turn the phase of {name}",
-    "routing": "Where the sound goes"
+    "routing": "Where the sound goes",
+    "noVca": "No VCA",
+    "vcaOf": "VCA fader of {name}",
+    "vcaName": "VCA {n}",
+    "vcaRemove": "Remove {name}"
   }
 }

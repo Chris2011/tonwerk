@@ -6,6 +6,7 @@ import { persisted, type AutomationTarget, type PluginContext } from '@/plugin-a
 import { TwButton, TwPageHeader, TwToggle } from '@/shared/ui';
 import { dbOf, holdPeak } from './levels';
 import MixerStrip from './MixerStrip.vue';
+import MixerVca from './MixerVca.vue';
 
 /** The mix of the open song: a strip for each track, the buses, the master. */
 const { ctx } = defineProps<{ ctx: PluginContext }>();
@@ -46,6 +47,8 @@ async function run(id: string, params?: unknown): Promise<void> {
     ctx.ui.toast({ kind: 'error', text: `errors.${result.error.code}`, params: result.error.params });
   }
 }
+const vcas = computed(() => project.value.vcas ?? []);
+const addVca = () => run('vca.add', { name: t('mixer.vcaName', { n: vcas.value.length + 1 }) });
 const addBus = () => run('track.add', { kind: 'bus', name: t('mixer.busName', { n: buses.value.length + 1 }) });
 
 // levels, read once a frame; the highest held a moment
@@ -128,9 +131,12 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         :inserts="track.inserts"
         :trim-db="track.trimDb"
         :phase="track.phase"
+        :vca="track.vca"
+        :vcas="vcas"
         v-bind="{ ...level(track.id), ...inserting(track.id) }"
         @trim="run('track.set', { id: track.id, trimDb: $event })"
         @phase="run('track.set', { id: track.id, phase: $event })"
+        @vca="run('track.set', { id: track.id, vca: $event })"
         @volume="turn(track.id, 'volume', $event, track.volumeDb, () => run('track.set', { id: track.id, volumeDb: $event }))"
         @pan="turn(track.id, 'pan', $event, track.pan, () => run('track.set', { id: track.id, pan: $event }))"
         @mute="run('track.set', { id: track.id, mute: !track.mute })"
@@ -151,16 +157,32 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         :inserts="bus.inserts"
         :trim-db="bus.trimDb"
         :phase="bus.phase"
+        :vca="bus.vca"
+        :vcas="vcas"
         v-bind="{ ...level(bus.id), ...inserting(bus.id) }"
         @trim="run('track.set', { id: bus.id, trimDb: $event })"
         @phase="run('track.set', { id: bus.id, phase: $event })"
+        @vca="run('track.set', { id: bus.id, vca: $event })"
         class="bg-base-200"
         @volume="turn(bus.id, 'volume', $event, bus.volumeDb, () => run('track.set', { id: bus.id, volumeDb: $event }))"
         @pan="turn(bus.id, 'pan', $event, bus.pan, () => run('track.set', { id: bus.id, pan: $event }))"
         @mute="run('track.set', { id: bus.id, mute: !bus.mute })"
       />
-      <li class="flex w-28 shrink-0 flex-col items-center justify-center">
+      <template v-if="pro">
+        <MixerVca
+          v-for="vca in vcas"
+          :key="vca.id"
+          :name="vca.name"
+          :volume-db="vca.volumeDb"
+          :mute="vca.mute"
+          @volume="run('vca.set', { id: vca.id, volumeDb: $event })"
+          @mute="run('vca.set', { id: vca.id, mute: !vca.mute })"
+          @remove="run('vca.remove', { id: vca.id })"
+        />
+      </template>
+      <li class="flex w-28 shrink-0 flex-col items-center justify-center gap-2">
         <TwButton size="sm" variant="outline" data-testid="mixer-add-bus" @click="addBus">＋ {{ t('mixer.addBus') }}</TwButton>
+        <TwButton v-if="pro" size="sm" variant="outline" data-testid="mixer-add-vca" @click="addVca">＋ VCA</TwButton>
       </li>
       <MixerStrip
         kind="master"

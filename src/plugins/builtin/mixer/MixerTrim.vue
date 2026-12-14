@@ -1,12 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwButton, TwRange } from '@/shared/ui';
+import { TwButton, TwRange, TwSelect } from '@/shared/ui';
 
-/** Pro mode, the top of a strip: the gain before the effects (trim), and the waveform turned upside down (phase). */
-const { trimDb = 0, phase = false, name } = defineProps<{ trimDb?: number; phase?: boolean; name: string }>();
-const emit = defineEmits<{ trim: [db: number]; phase: [on: boolean] }>();
+/**
+ * Pro mode, the top of a strip: the gain before the effects (trim), the waveform turned upside down (phase), and the
+ * VCA fader it follows.
+ */
+const {
+  trimDb = 0,
+  phase = false,
+  name,
+  vca = '',
+  vcas = [],
+} = defineProps<{ trimDb?: number; phase?: boolean; name: string; vca?: string; vcas?: readonly { id: string; name: string }[] }>();
+const emit = defineEmits<{ trim: [db: number]; phase: [on: boolean]; vca: [id: string] }>();
 const { t } = useI18n();
+const vcaOptions = computed(() => [{ value: '', label: t('mixer.noVca') }, ...vcas.map((v) => ({ value: v.id, label: v.name }))]);
 
 const trim = computed({ get: () => trimDb, set: (db: number) => emit('trim', db) });
 </script>
@@ -26,5 +36,15 @@ const trim = computed({ get: () => trimDb, set: (db: number) => emit('trim', db)
         >Ø</TwButton
       >
     </div>
+    <TwSelect
+      v-if="vcas.length"
+      :model-value="vca"
+      size="sm"
+      class="w-full"
+      :options="vcaOptions"
+      :label="t('mixer.vcaOf', { name })"
+      data-testid="mixer-vca-choose"
+      @update:model-value="emit('vca', $event)"
+    />
   </div>
 </template>

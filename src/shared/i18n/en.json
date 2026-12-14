@@ -109,7 +109,10 @@
     "sectionAdd": "Add a part",
     "sectionRename": "Rename a part",
     "sectionRemove": "Remove a part's name",
-    "clipPunch": "Record over a part of a track"
+    "clipPunch": "Record over a part of a track",
+    "vcaAdd": "Add a VCA fader",
+    "vcaSet": "Change a VCA fader",
+    "vcaRemove": "Remove a VCA fader"
   },
   "categories": {
     "app": "App",
@@ -233,6 +236,9 @@
       "notFound": "This part is not there any more.",
       "invalid": "A part needs a name and at least one whole bar.",
       "overlap": "Parts cannot overlap – there is one there already."
+    },
+    "vca": {
+      "notFound": "This VCA fader is not there any more."
     }
   },
   "plugins": {

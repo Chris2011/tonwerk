@@ -287,6 +287,19 @@ describe('channels', () => {
     expect(faders[1]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(-gainOf(6), 10, 0.01);
   });
 
+  it('add the level of a VCA fader to its tracks, and mute them with it', () => {
+    const { ctx, faders } = fakeContext();
+    const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode);
+    const vca = { id: 'v', name: 'Drums', volumeDb: -6, mute: false };
+    const track = { ...createTrack('audio', 'a'), volumeDb: -3, vca: 'v' };
+    channels.update([track], 0, [vca]);
+    // master, then input, post and fader of the channel
+    expect(faders[3]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-9), 10, 0.01);
+    expect(channels.automatable(track.id, 'volume')[0]!.scale(-3)).toBeCloseTo(gainOf(-9));
+    channels.update([track], 0, [{ ...vca, mute: true }]);
+    expect(faders[1]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 10, 0.01);
+  });
+
   it('send tracks to buses, before or after the fader, and only there', () => {
     const { ctx, faders } = fakeContext();
     const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode);

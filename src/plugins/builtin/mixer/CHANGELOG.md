@@ -13,6 +13,8 @@ version, fixes and translations the patch version.
 - An effect that listens to another track (ducking, gate) shows which one drives it, to choose.
 - Pro mode: trim before the effects and the phase turned (Ø), at the top of each strip; **Where the sound goes** opens
   the routing page. The glossary explains “Trim” and “Phase”.
+- Pro mode: VCA faders – one fader for several tracks at once; choose at the top of a strip which one it follows. The
+  glossary explains “VCA fader”.
 - Effects in up to eight slots on each track and bus: a preset each, on and off, and in pro mode every knob.
 - **Record moves:** while the song plays, the faders, pans and knobs you move are written as lines.
 - The glossary explains “Fader”, “Bus” and “Send”.

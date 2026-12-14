@@ -21,6 +21,8 @@ export interface Project {
   sections: Section[];
   /** The master fader (dB); 0 when not set. */
   masterDb?: number;
+  /** Faders that move the level of several tracks at once (pro mode). */
+  vcas?: Vca[];
   meta: ProjectMeta;
 }
 
@@ -63,6 +65,14 @@ export interface Marker {
   name: string;
 }
 
+/** A VCA fader: its level is added to that of each track that follows it, its mute mutes them. Plays no sound itself. */
+export interface Vca {
+  id: string;
+  name: string;
+  volumeDb: number;
+  mute: boolean;
+}
+
 /** Intro, verse, chorus … used for looping and practice. */
 export interface Section {
   id: string;
@@ -89,6 +99,8 @@ export interface TrackBase {
   trimDb?: number;
   /** The waveform turned upside down – two microphones on one instrument that cancel each other no longer do. */
   phase?: boolean;
+  /** The VCA fader it follows, if any. */
+  vca?: string;
   inserts: EffectSlot[];
   sends: Send[];
   /** How volume or pan change over the song; a lane with points wins over the fader's own value. */

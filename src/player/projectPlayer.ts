@@ -81,7 +81,7 @@ export class ProjectPlayer {
       return () => {};
     }
     this.channels ??= new Channels(engine.context, engine.master, this.deps.effects);
-    this.channels.update(this.project.tracks, this.project.masterDb);
+    this.channels.update(this.project.tracks, this.project.masterDb, this.project.vcas);
     const input = this.channels.input(trackId);
     if (!input) {
       return () => {};
@@ -105,7 +105,7 @@ export class ProjectPlayer {
       return () => {};
     }
     this.channels ??= new Channels(engine.context, engine.master, this.deps.effects);
-    this.channels.update(this.project.tracks, this.project.masterDb);
+    this.channels.update(this.project.tracks, this.project.masterDb, this.project.vcas);
     this.makeInstruments();
     const instrument = this.instruments.get(trackId)?.instrument;
     const release = instrument?.hold({ pitch, velocity, time: engine.context.currentTime });
@@ -124,7 +124,7 @@ export class ProjectPlayer {
       this.failed.clear();
     }
     this.project = project;
-    this.channels?.update(project.tracks, project.masterDb);
+    this.channels?.update(project.tracks, project.masterDb, project.vcas);
 
     const clips = JSON.stringify(
       project.tracks.map((t) => [t.id, t.kind === 'audio' && t.clips, t.kind === 'instrument' && [t.clips, t.instrument], t.automation]),
@@ -156,7 +156,7 @@ export class ProjectPlayer {
       return;
     }
     this.channels ??= new Channels(engine.context, engine.master, this.deps.effects);
-    this.channels.update(this.project.tracks, this.project.masterDb);
+    this.channels.update(this.project.tracks, this.project.masterDb, this.project.vcas);
     this.makeInstruments();
     this.cursor = engine.context.currentTime + delay;
     this.begins = true;

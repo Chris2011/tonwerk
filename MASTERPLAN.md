@@ -1150,7 +1150,7 @@ Pro tools (pro mode)
 - [x] Routing, first part: sidechain – an effect driven by another track; simple: a ducking “quieter while … plays”;
   pro: the gate opened by another track, every knob
 - [x] Routing, second part (plugin `routing`): a page with the matrix of tracks, buses and keys; trim and phase per strip
-- [ ] Routing, third part: VCA faders – simple: none; pro: a fader that moves the level of several tracks at once
+- [x] Routing, third part: VCA faders – simple: none; pro: a fader that moves the level of several tracks at once
 - [ ] Routing, fourth part: monitor section – dim, mono, solo in place or listen; simple: a “check in mono” button
 - [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
 - [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
@@ -1246,6 +1246,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Routing, third part: VCA faders** (P6): `Project.vcas` (name, level, mute) and `track.vca`; commands
+  `vca.add`, `vca.set` (a drag one undo step), `vca.remove` (its tracks keep their own levels), `track.set` `vca`. The
+  channels add a VCA's level to each of its tracks and mute them with it; a line of volume automation gets the VCA's
+  level on top. Pro mode only: VCA strips after the buses, “+ VCA”, and at the top of each strip the VCA it follows;
+  simple mode shows none. Glossary: “VCA fader” (107 terms). Checked in Chrome with an offline render of two tracks of
+  0.3: 0.30 at −6 dB on their VCA, 0 when it is muted, 0.60 at 0 dB; 375 px (the VCA's slider was too wide in its column,
+  put in a row like a strip's). Not done: a VCA moved while a line of automation plays is heard from the next window.
 - 2026-12-14 – **Routing, second part** (P6, plugin `routing` 1.0.0): a page “Where the sound goes”, opened from the
   mixer. Simple mode: a sentence per track (“Voice → Mix · Reverb”, “Ducking – driven by Voice”); pro mode: a matrix,
   a row per track and a column per bus, a tap switches a send (`send.add` / `send.remove`, so a loop is still refused),

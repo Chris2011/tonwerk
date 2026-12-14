@@ -43,6 +43,10 @@
       "phase": {
         "title": "Phase",
         "text": "In welche Richtung eine Welle schwingt. Gedreht (Ø) schwingt sie andersherum: Zwei Mikrofone an einer Trommel, die sich gegenseitig auslöschen, klingen wieder voll."
+      },
+      "vca": {
+        "title": "VCA-Fader",
+        "text": "Ein Fader für mehrere Spuren zugleich: Er macht sie alle gemeinsam lauter oder leiser, ihre eigenen Fader bleiben, wo sie sind."
       }
     },
     "addEffect": "＋ Effekt …",
@@ -62,6 +66,10 @@
     "trim": "Trim von {name}",
     "trimDb": "Trim {db} dB",
     "phase": "Phase von {name} drehen",
-    "routing": "Wohin der Klang geht"
+    "routing": "Wohin der Klang geht",
+    "noVca": "Kein VCA",
+    "vcaOf": "VCA-Fader von {name}",
+    "vcaName": "VCA {n}",
+    "vcaRemove": "{name} entfernen"
   }
 }

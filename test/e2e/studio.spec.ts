@@ -366,3 +366,20 @@ test('studio: where the sound goes – in sentences, and as a matrix in pro mode
   await expect(send).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('routing-matrix')).toContainText('Bus 1');
 });
+
+test('studio: a VCA fader in pro mode, followed by a track', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('studio-mixer').click();
+  await expect(page.getByTestId('mixer-add-vca')).toHaveCount(0);
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('mixer-add-vca').click();
+  await expect(page.getByTestId('mixer-vca')).toHaveCount(1);
+  await page.getByTestId('mixer-vca-choose').selectOption({ label: 'VCA 1' });
+  await expect(page.getByTestId('mixer-vca-choose')).not.toHaveValue('');
+  await page.getByTestId('mixer-vca-mute').click();
+  await expect(page.getByTestId('mixer-vca-mute')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('mixer-vca-remove').click();
+  await expect(page.getByTestId('mixer-vca-choose')).toHaveCount(0);
+});

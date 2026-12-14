@@ -134,6 +134,14 @@ describe('project commands', () => {
     expect(store.project.tracks[0]!.sends).toEqual([{ id: send, target: bus, levelDb: -3, preFader: true }]);
     await run('track.set', { id: voice, trimDb: 30, phase: true });
     expect(store.project.tracks[0]).toMatchObject({ trimDb: 24, phase: true });
+    // a VCA fader: tracks follow it until it goes
+    const vca = await run<string>('vca.add', { name: 'All' });
+    await run('track.set', { id: voice, vca });
+    await run('vca.set', { id: vca, volumeDb: -6, mute: true });
+    expect(store.project.vcas).toEqual([{ id: vca, name: 'All', volumeDb: -6, mute: true }]);
+    await expect(run('track.set', { id: voice, vca: 'x' })).rejects.toMatchObject({ code: 'vca.notFound' });
+    await run('vca.remove', { id: vca });
+    expect([store.project.vcas, store.project.tracks[0]!.vca]).toEqual([[], undefined]);
     // a key (sidechain): the bus drives an effect of the voice – unless the sound would go round
     const duck = await run<string>('insert.add', { trackId: voice, effect: 'fx-basic.duck' });
     await expect(run('insert.set', { trackId: voice, id: duck, key: bus })).rejects.toMatchObject({ code: 'insert.loop' });

@@ -9,31 +9,34 @@ import MixerMeter from './MixerMeter.vue';
 import MixerTrim from './MixerTrim.vue';
 
 /** One channel: meter, fader, pan, mute and solo, and – for a track – its sends to buses. */
-const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro, keys, trimDb, phase } = defineProps<{
-  name: string;
-  volumeDb: number;
-  pan?: number;
-  mute?: boolean;
-  solo?: boolean;
-  db: number;
-  held: number;
-  sends?: readonly { readonly id: string; readonly target: string; readonly levelDb: number; readonly preFader: boolean }[];
-  buses?: readonly { readonly id: string; readonly name: string }[];
-  kind: 'track' | 'bus' | 'master';
-  inserts?: readonly {
-    readonly id: string;
-    readonly effect: string;
-    readonly bypass: boolean;
-    readonly params: Readonly<Record<string, number>>;
-    readonly key?: string;
-  }[];
-  effects?: readonly EffectType[];
-  pro?: boolean;
-  /** Tracks that may drive an effect of this one (sidechain). */
-  keys?: readonly { readonly id: string; readonly name: string }[];
-  trimDb?: number;
-  phase?: boolean;
-}>();
+const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro, keys, trimDb, phase, vca, vcas } =
+  defineProps<{
+    name: string;
+    volumeDb: number;
+    pan?: number;
+    mute?: boolean;
+    solo?: boolean;
+    db: number;
+    held: number;
+    sends?: readonly { readonly id: string; readonly target: string; readonly levelDb: number; readonly preFader: boolean }[];
+    buses?: readonly { readonly id: string; readonly name: string }[];
+    kind: 'track' | 'bus' | 'master';
+    inserts?: readonly {
+      readonly id: string;
+      readonly effect: string;
+      readonly bypass: boolean;
+      readonly params: Readonly<Record<string, number>>;
+      readonly key?: string;
+    }[];
+    effects?: readonly EffectType[];
+    pro?: boolean;
+    /** Tracks that may drive an effect of this one (sidechain). */
+    keys?: readonly { readonly id: string; readonly name: string }[];
+    trimDb?: number;
+    phase?: boolean;
+    vca?: string;
+    vcas?: readonly { id: string; name: string }[];
+  }>();
 const emit = defineEmits<{
   volume: [db: number];
   pan: [pan: number];
@@ -46,6 +49,7 @@ const emit = defineEmits<{
   insertAdd: [effect: string];
   trim: [db: number];
   phase: [on: boolean];
+  vca: [id: string];
   insertKey: [id: string, key: string];
   insertSet: [id: string, params: Record<string, number>];
   insertBypass: [id: string, bypass: boolean];
@@ -80,8 +84,11 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
       :trim-db="trimDb"
       :phase="phase"
       :name="name"
+      :vca="vca"
+      :vcas="vcas"
       @trim="emit('trim', $event)"
       @phase="emit('phase', $event)"
+      @vca="emit('vca', $event)"
     />
     <div class="flex items-end gap-2">
       <MixerMeter :db="db" :held="held" />

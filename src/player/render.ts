@@ -69,7 +69,7 @@ export async function renderProject(
     tracks.flatMap((t) => t.inserts.map((slot) => slot.effect)),
   );
   const channels = new Channels(ctx, ctx.destination, effects);
-  channels.update(tracks, project.masterDb);
+  channels.update(tracks, project.masterDb, project.vcas);
   const ticks = { secondsAt: (tick: number) => timeline.ms(tick) / 1000, tickAt: (s: number) => timeline.tick(s * 1000) };
   for (const track of tracks) {
     for (const lane of activeLanes(track.automation)) {

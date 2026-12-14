@@ -109,7 +109,10 @@
     "sectionAdd": "Teil hinzufügen",
     "sectionRename": "Teil umbenennen",
     "sectionRemove": "Namen eines Teils entfernen",
-    "clipPunch": "Teil einer Spur neu aufnehmen"
+    "clipPunch": "Teil einer Spur neu aufnehmen",
+    "vcaAdd": "VCA-Fader hinzufügen",
+    "vcaSet": "VCA-Fader ändern",
+    "vcaRemove": "VCA-Fader entfernen"
   },
   "categories": {
     "app": "App",
@@ -233,6 +236,9 @@
       "notFound": "Diesen Teil gibt es nicht mehr.",
       "invalid": "Ein Teil braucht einen Namen und mindestens einen ganzen Takt.",
       "overlap": "Teile können sich nicht überlappen – dort ist schon einer."
+    },
+    "vca": {
+      "notFound": "Diesen VCA-Fader gibt es nicht mehr."
     }
   },
   "plugins": {
