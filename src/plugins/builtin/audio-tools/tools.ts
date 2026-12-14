@@ -1,6 +1,5 @@
-import { AppError, GRIDS, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
+import { AppError, GRIDS, pitchShift, stretch, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
 import { normaliseDb, peakOf, soundRanges } from './analyse';
-import { pitchShift, stretch } from './dsp';
 import { attacksOf, slicesOf } from './quantise';
 
 /** Fades where silence was cut away (ms): no click at the new edges. */

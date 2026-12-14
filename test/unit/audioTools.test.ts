@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normaliseDb, peakOf, soundRanges } from '@/plugins/builtin/audio-tools/analyse';
-import { pitchShift, stretch } from '@/plugins/builtin/audio-tools/dsp';
+import { pitchShift, stretch } from '@/audio/stretch';
 import { attacksOf, slicesOf } from '@/plugins/builtin/audio-tools/quantise';
 import { PPQ, timelineOf } from '@/plugin-api';
 

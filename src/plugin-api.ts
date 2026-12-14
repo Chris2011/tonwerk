@@ -42,6 +42,7 @@ export { timelineOf, type Timeline } from '@/project/timeline';
 export { COMP_FADE_MS } from '@/project/comp';
 export { GRIDS, nextTick, snapTick, type Grid } from '@/project/grid';
 export { createOnsetDetector, type Onset } from '@/analysis/onset';
+export { pitchShift, resample, stretch } from '@/audio/stretch';
 export { AUTOMATION_RANGE, insertTarget, valueAt } from '@/project/automation';
 export type { AutomationTarget } from '@/project/types';
 export type { ProvideOptions, ServiceId, ServiceMap } from '@/plugin-host/serviceRegistry';
