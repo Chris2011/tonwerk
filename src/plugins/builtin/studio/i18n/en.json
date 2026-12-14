@@ -189,7 +189,8 @@
         "normal": "Clear attacks",
         "hard": "Only hard attacks"
       },
-      "smartTempo": "Tempo follows this take"
+      "smartTempo": "Tempo follows this take",
+      "tune": "In tune"
     },
     "tempo": {
       "from": "From bar {bar}:",
@@ -200,6 +201,16 @@
       "following": "The recordings follow the new tempo …",
       "slower": "1 BPM slower",
       "faster": "1 BPM faster"
+    },
+    "tune": {
+      "amount": "How far the notes go to the right pitch",
+      "show": "Show the sung notes",
+      "notes": "Sung notes",
+      "off": "{note} {cents} ct",
+      "lower": "A semitone lower",
+      "higher": "A semitone higher",
+      "straighten": "Straight",
+      "none": "No sung notes heard in this clip."
     }
   },
   "errors": {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwButton, TwSelect } from '@/shared/ui';
+import { TwButton, TwRange, TwSelect } from '@/shared/ui';
 
 /**
  * For the chosen recording, when the audio tools are on: louder to the top, backwards, the quiet cut out, slower or
@@ -17,6 +17,7 @@ const emit = defineEmits<{
   pitch: [semitones: number];
   quantise: [grid: string, sensitivity: number];
   smartTempo: [sensitivity: number];
+  tune: [amount: number];
 }>();
 const { t } = useI18n();
 
@@ -32,6 +33,8 @@ const steps = computed(() =>
     .filter((v) => v !== '0')
     .map((v) => ({ value: v, label: t('studio.tools.semitones', { n: Number(v) > 0 ? `+${v}` : v }) })),
 );
+// simple mode: how far the notes go to the right pitch, in percent
+const inTune = shallowRef(100);
 const quantiseGrid = shallowRef('quarter');
 const sensitivity = shallowRef('1.5');
 const grids = computed(() => ['bar', 'beat', 'half', 'quarter'].map((v) => ({ value: v, label: t(`studio.arrange.grid.${v}`) })));
@@ -86,6 +89,13 @@ const thresholds = computed(() => ['-60', '-50', '-40', '-30'].map((v) => ({ val
       <TwSelect v-model="semitones" size="sm" :options="steps" :label="t('studio.tools.pitchLabel')" />
     </template>
     <template v-else>
+      <span class="flex w-48 items-center gap-2">
+        <TwRange v-model="inTune" :min="10" :max="100" :step="10" :label="t('studio.tune.amount')" data-testid="studio-tune-amount" />
+        <span class="w-12 text-right whitespace-nowrap tabular-nums">{{ inTune }} %</span>
+      </span>
+      <TwButton size="sm" variant="outline" :disabled="busy" data-testid="studio-tune" @click="emit('tune', inTune / 100)">{{
+        t('studio.tools.tune')
+      }}</TwButton>
       <TwButton size="sm" variant="outline" :disabled="busy" data-testid="studio-slower" @click="emit('tempo', 90)">{{
         t('studio.tools.slower')
       }}</TwButton>

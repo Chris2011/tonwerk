@@ -101,7 +101,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Snapshots**: keep the state of a song under a name and go back to it; save the song with its recordings as one
   `.tonwerk` file and open it again _(Snapshots 1.0.0, Studio 1.0.0)_
 - **Audio tools**: a recording louder to the top, backwards, with the quiet cut out, slower or faster, higher or
-  lower, or its notes on the beat – one tap each; or play without a click and let the song's tempo follow you
+  lower, or its notes on the beat – one tap each; or play without a click and let the song's tempo follow you; a sung take put in tune, in pro mode
+  note by note
   _(Audio tools 1.0.0, Studio 1.0.0)_
 - **Hit the note**: hear a note, sing or play it until it holds – notes, octaves, intervals, phrases _(Hit the note
   1.0.0)_

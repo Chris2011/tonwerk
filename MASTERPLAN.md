@@ -1169,8 +1169,10 @@ Pro tools (pro mode)
   “follows the tempo” on or off
 - [x] Tempo map, third part: smart tempo – simple: play without a click and the tempo follows; pro: the detected beats
   to correct
-- [ ] Pitch correction per note (`audio-tools`): simple: one slider "in tune"; pro: each note to move, lengthen,
+- [x] Pitch correction per note (`audio-tools`), first part: simple: one slider "in tune"; pro: each note to move and
   straighten
+- [ ] Pitch correction per note, second part: pro: a note longer or shorter (time stretch of the note, the rest after
+  it moving)
 - [ ] Acceptance (8): the four-track song with a comped guitar, a sidechain and −14 LUFS, and back to the start by undo
   (Playwright, generated signals as the microphone)
 
@@ -1256,6 +1258,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Pitch correction per note, first part** (P6): `audio-tools.notes` hears the sung notes of a clip
+  (YIN every 10 ms, runs without a jump of more than 0.7 semitones, at least 50 ms; each at its median pitch) and
+  `audio-tools.tune` moves them – `amount` of the way to the nearest semitone, drift and vibrato out by `straighten`,
+  single notes by `move` – with PSOLA (grains of two periods, the period from the pitch track), so the voice keeps its
+  colour and audio between notes stays exactly as it was. Grains of fixed length were tried first: small moves washed
+  out. Simple: a slider “In tune” (10–100 %); pro: the notes as bars, each ± a semitone and “Straight”. Glossary
+  “Pitch correction” (112). Shortcut: PSOLA marks a period apart, not on the voice's pulses. Lengthening a note is the
+  second part.
 - 2026-12-14 – **Tempo map, third part: smart tempo** (P6): `audio-tools.smartTempo` hears the attacks of a take
   (the onset detector), finds the steady pulse they keep (60–180 a minute; of half and double the one nearest 120) and
   follows it beat by beat, each pulled to a near attack; the clip moves so its first beat is on the nearest bar, each bar

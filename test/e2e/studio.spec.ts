@@ -560,3 +560,26 @@ test('studio: the tempo follows a take played without a click, its bars correcte
   await page.getByTestId('studio-tempo-event-up').first().click();
   await expect(events.first()).not.toHaveText(first!);
 });
+
+test('studio: a sung clip in tune – by a slider, and note by note in pro mode', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('studio-add-file').click();
+  await (await chooser).setFiles([{ name: 'Tone.wav', mimeType: 'audio/wav', buffer: toneWav() }]);
+  const clips = page.getByTestId('studio-clip');
+  await clips.first().click();
+  await page.getByTestId('studio-tune').click();
+  await expect(clips).toHaveCount(1);
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('studio-tune-load').click();
+  // the file is an A at 440 Hz: one note, right on it
+  await expect(page.getByTestId('studio-tune-note')).toHaveCount(1);
+  await expect(page.getByTestId('studio-tune-note')).toContainText('A4');
+  await page.getByTestId('studio-tune-up').click();
+  await expect(page.getByTestId('studio-tune-target')).toHaveText('A#4');
+  await page.getByTestId('studio-tune-apply').click();
+  await expect(page.getByTestId('studio-tune-load')).toBeVisible();
+  await page.getByTestId('studio-undo').click();
+  await expect(clips).toHaveCount(1);
+});

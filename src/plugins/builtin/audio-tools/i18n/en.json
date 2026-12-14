@@ -9,7 +9,9 @@
       "tempo": "Change the tempo of a clip",
       "pitch": "Change the pitch of a clip",
       "quantise": "Put a clip on the beat",
-      "smartTempo": "Let the tempo follow a take"
+      "smartTempo": "Let the tempo follow a take",
+      "notes": "Show the sung notes of a clip",
+      "tune": "Put a sung clip in tune"
     },
     "terms": {
       "normalise": {
@@ -19,6 +21,10 @@
       "smart-tempo": {
         "title": "Smart tempo",
         "text": "Play without a click and let the song follow you: Tonwerk hears the beats of your take and gives each bar the tempo you played it in."
+      },
+      "pitch-correction": {
+        "title": "Pitch correction",
+        "text": "Moves sung notes to the right pitch afterwards. A little of it keeps the voice natural; all of it makes every note dead straight."
       }
     }
   },
@@ -26,7 +32,8 @@
     "audio-tools": {
       "allSilent": "This clip is silent all through – nothing to keep.",
       "invalid": "That amount is outside what the tool does.",
-      "noBeat": "No steady beat of a whole bar heard in this clip."
+      "noBeat": "No steady beat of a whole bar heard in this clip.",
+      "noNotes": "No sung notes heard in this clip."
     }
   }
 }

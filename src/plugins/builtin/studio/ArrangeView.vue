@@ -11,6 +11,7 @@ import AutomationLane from './AutomationLane.vue';
 import ArrangeTools from './ArrangeTools.vue';
 import ArrangeSections from './ArrangeSections.vue';
 import ClipAudioTools from './ClipAudioTools.vue';
+import TuneNotes from './TuneNotes.vue';
 import RangeTools from './RangeTools.vue';
 import { newPart } from './sections';
 import SectionTools from './SectionTools.vue';
@@ -295,6 +296,14 @@ watch(
       @pitch="tool('audio-tools.pitch', { semitones: $event })"
       @quantise="(grid, sensitivity) => tool('audio-tools.quantise', { grid, sensitivity })"
       @smart-tempo="tool('audio-tools.smartTempo', { sensitivity: $event })"
+      @tune="tool('audio-tools.tune', { amount: $event })"
+    />
+    <TuneNotes
+      v-if="canTools && chosen && !locked && studio.pro.value"
+      :studio="studio"
+      :clip-id="chosenId!"
+      :busy="working"
+      @tune="tool('audio-tools.tune', { notes: $event })"
     />
     <RangeTools :studio="studio" />
     <SectionTools

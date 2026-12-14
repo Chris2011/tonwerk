@@ -26,5 +26,10 @@ export const audioToolsPlugin: Plugin = {
       title: 'audio-tools.terms.smart-tempo.title',
       text: 'audio-tools.terms.smart-tempo.text',
     });
+    ctx.glossary.registerTerm({
+      id: 'pitch-correction',
+      title: 'audio-tools.terms.pitch-correction.title',
+      text: 'audio-tools.terms.pitch-correction.text',
+    });
   },
 };

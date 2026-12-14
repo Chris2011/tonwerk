@@ -189,7 +189,8 @@
         "normal": "Deutliche Anschläge",
         "hard": "Nur harte Anschläge"
       },
-      "smartTempo": "Tempo folgt dieser Aufnahme"
+      "smartTempo": "Tempo folgt dieser Aufnahme",
+      "tune": "Sauber singen"
     },
     "tempo": {
       "from": "Ab Takt {bar}:",
@@ -200,6 +201,16 @@
       "following": "Die Aufnahmen folgen dem neuen Tempo …",
       "slower": "1 BPM langsamer",
       "faster": "1 BPM schneller"
+    },
+    "tune": {
+      "amount": "Wie weit die Noten auf den richtigen Ton gehen",
+      "show": "Gesungene Noten zeigen",
+      "notes": "Gesungene Noten",
+      "off": "{note} {cents} ct",
+      "lower": "Einen Halbton tiefer",
+      "higher": "Einen Halbton höher",
+      "straighten": "Gerade",
+      "none": "In diesem Clip sind keine gesungenen Noten zu hören."
     }
   },
   "errors": {

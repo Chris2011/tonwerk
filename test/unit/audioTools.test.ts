@@ -3,6 +3,7 @@ import { normaliseDb, peakOf, soundRanges } from '@/plugins/builtin/audio-tools/
 import { pitchShift, stretch } from '@/audio/stretch';
 import { attacksOf, slicesOf } from '@/plugins/builtin/audio-tools/quantise';
 import { beatsOf, bpmOf } from '@/plugins/builtin/audio-tools/beats';
+import { notesOf, pitchTrack, shiftPitch, shiftsOf } from '@/plugins/builtin/audio-tools/tune';
 import { PPQ, timelineOf } from '@/plugin-api';
 
 it('finds the peak over all channels, and the gain that brings it to a target', () => {
@@ -117,5 +118,62 @@ describe('smart tempo', () => {
     expect(beatsOf([0, 0.5])).toEqual([]);
     expect(bpmOf(2, 4, 4)).toBe(120);
     expect(bpmOf(1, 4, 8)).toBe(120);
+  });
+});
+
+describe('pitch correction', () => {
+  const rate = 16000;
+  /** A voice-like tone: `midi` (with cents), a vibrato of `depth` semitones, for `seconds`. */
+  const sing = (midi: number, seconds: number, depth = 0) => {
+    const out = new Float32Array(Math.round(seconds * rate));
+    let phase = 0;
+    out.forEach((_, i) => {
+      const hz = 440 * 2 ** ((midi - 69 + depth * Math.sin((2 * Math.PI * 5 * i) / rate)) / 12);
+      phase += (2 * Math.PI * hz) / rate;
+      out[i] = 0.5 * Math.sin(phase) + 0.2 * Math.sin(2 * phase);
+    });
+    return out;
+  };
+  const median = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1]!;
+
+  it('hears two notes with a pause between, each at its pitch', () => {
+    const voice = new Float32Array(rate * 1.4);
+    voice.set(sing(57.3, 0.5), 0);
+    voice.set(sing(64, 0.5), rate * 0.8);
+    const notes = notesOf(pitchTrack(voice, rate));
+    expect(notes).toHaveLength(2);
+    expect(notes[0]!.midi).toBeCloseTo(57.3, 1);
+    expect(notes[1]!.midi).toBeCloseTo(64, 1);
+  });
+
+  it('pulls a sharp note to the semitone, and a moved one a semitone further, its length kept', () => {
+    const voice = sing(57.3, 0.6);
+    const track = pitchTrack(voice, rate);
+    const notes = notesOf(track);
+    const tuned = shiftPitch(voice, rate, track, shiftsOf(track, notes, 1));
+    expect(tuned).toHaveLength(voice.length);
+    expect(median(pitchTrack(tuned, rate).filter((m) => m !== null))).toBeCloseTo(57, 1);
+    const moved = shiftPitch(voice, rate, track, shiftsOf(track, notes, 1, [{ move: 1 }]));
+    expect(median(pitchTrack(moved, rate).filter((m) => m !== null))).toBeCloseTo(58, 1);
+  });
+
+  it('takes the vibrato out when straightened, and keeps it when not', () => {
+    const voice = sing(60, 0.8, 0.5);
+    const track = pitchTrack(voice, rate);
+    const notes = notesOf(track);
+    const spread = (audio: Float32Array) => {
+      const pitches = pitchTrack(audio, rate)
+        .slice(10, -10)
+        .filter((m) => m !== null);
+      return Math.max(...pitches) - Math.min(...pitches);
+    };
+    expect(spread(shiftPitch(voice, rate, track, shiftsOf(track, notes, 1, [{ straighten: 0 }])))).toBeGreaterThan(0.7);
+    expect(spread(shiftPitch(voice, rate, track, shiftsOf(track, notes, 1, [{ straighten: 1 }])))).toBeLessThan(0.4);
+  });
+
+  it('leaves audio alone where nothing moves', () => {
+    const voice = sing(60, 0.3);
+    const same = shiftPitch(voice, rate, pitchTrack(voice, rate), new Float32Array(30));
+    expect(Math.max(...same.map((v, i) => Math.abs(v - voice[i]!)))).toBeLessThan(1e-5);
   });
 });

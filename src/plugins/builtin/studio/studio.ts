@@ -539,6 +539,8 @@ export function createStudio(ctx: PluginContext) {
     pro: computed(() => settings.mode() === 'pro'),
     /** Whether a command is there – one of another plugin, which may be switched off. */
     has: (id: string) => ctx.commands.list().some((c) => c.id === id),
+    /** "A3", "F#4" … of a MIDI note. */
+    noteName: (note: number) => ctx.services.get('theory').noteName(note),
     play,
     record,
     addFiles,

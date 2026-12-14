@@ -1,6 +1,7 @@
 import { AppError, GRIDS, pitchShift, stretch, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
 import { normaliseDb, peakOf, soundRanges } from './analyse';
 import { beatsOf, bpmOf } from './beats';
+import { notesOf, pitchTrack, shiftPitch, shiftsOf, type NoteEdit } from './tune';
 import { attacksOf, slicesOf } from './quantise';
 
 /** Fades where silence was cut away (ms): no click at the new edges. */
@@ -287,6 +288,70 @@ export function registerAudioTools(ctx: PluginContext): void {
       await run('clip.set', { id: clip.id, fixedTempo: true });
       await run('audio.followTempo', {});
       return clip.id;
+    },
+  });
+
+  /** The voice of a clip: one channel of it, its pitch every 10 ms, and the notes in it. */
+  async function voiceOf(clip: Found['clip']) {
+    const { channels, rate } = await audioOf(clip);
+    const mono = new Float32Array(clip.lengthSamples);
+    channels.forEach((c) => c.forEach((v, i) => (mono[i]! += v / channels.length)));
+    const track = pitchTrack(mono, rate);
+    return { channels, rate, track, notes: notesOf(track) };
+  }
+
+  ctx.commands.register({
+    id: 'audio-tools.notes',
+    title: 'audio-tools.commands.notes',
+    palette: false,
+    description:
+      'The sung notes of an audio clip, in order: where each begins and how long it lasts (seconds into the clip) and its pitch (MIDI, with cents). Changes nothing.',
+    params: { type: 'object', properties: { id: CLIP }, required: ['id'] },
+    run: async (p: { id: string }) => {
+      const { notes } = await voiceOf(find(p?.id).clip);
+      return notes.map((n) => ({ start: n.from / 100, length: (n.to - n.from) / 100, midi: Math.round(n.midi * 100) / 100 }));
+    },
+  });
+
+  ctx.commands.register({
+    id: 'audio-tools.tune',
+    title: 'audio-tools.commands.tune',
+    palette: false,
+    undoable: true,
+    description:
+      'Puts the sung notes of an audio clip in tune: each goes `amount` (0 … 1, default 1) of the way to the nearest semitone, its drift and vibrato taken out as much. `notes`, in the order of audio-tools.notes, changes single notes: `move` semitones from the nearest one, `straighten` 0 … 1. Returns the new clip id.',
+    params: {
+      type: 'object',
+      properties: {
+        id: CLIP,
+        amount: { type: 'number', minimum: 0, maximum: 1 },
+        notes: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { move: { type: 'number', minimum: -12, maximum: 12 }, straighten: { type: 'number', minimum: 0, maximum: 1 } },
+          },
+        },
+      },
+      required: ['id'],
+    },
+    run: async (p: { id: string; amount?: number; notes?: NoteEdit[] }) => {
+      const amount = p?.amount ?? 1;
+      const fine = (v: number | undefined, lo: number, hi: number) => v === undefined || (v >= lo && v <= hi);
+      if (!fine(amount, 0, 1) || !(p.notes ?? []).every((n) => fine(n?.move, -12, 12) && fine(n?.straighten, 0, 1))) {
+        throw new AppError('audio-tools.invalid', 'An amount from 0 to 1, notes moved by up to 12 semitones');
+      }
+      const found = find(p.id);
+      const { channels, rate, track, notes } = await voiceOf(found.clip);
+      if (!notes.length) {
+        throw new AppError('audio-tools.noNotes', 'No sung notes heard in the clip');
+      }
+      const shifts = shiftsOf(track, notes, amount, p.notes);
+      return replaceWith(
+        found,
+        channels.map((c) => shiftPitch(c, rate, track, shifts)),
+        rate,
+      );
     },
   });
 }

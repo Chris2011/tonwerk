@@ -16,4 +16,6 @@ version, fixes and translations the patch version.
 - **Tempo follows this take**: play without a click, and the song takes your tempo – the beats of the recording heard,
   its first beat put on a bar, each bar at the tempo you played it; the take keeps its speed, other recordings follow.
   In pro mode with which attacks count.
-- The glossary explains “Normalise” and “Smart tempo”.
+- **In tune**: the sung notes of a clip moved to the right pitch, the voice keeping its colour – in simple mode as far
+  as a slider says; in pro mode note by note, a semitone higher or lower and its drift and vibrato straightened.
+- The glossary explains “Normalise”, “Smart tempo” and “Pitch correction”.

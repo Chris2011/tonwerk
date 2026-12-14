@@ -9,7 +9,9 @@
       "tempo": "Tempo eines Clips ändern",
       "pitch": "Tonhöhe eines Clips ändern",
       "quantise": "Clip auf den Schlag legen",
-      "smartTempo": "Tempo einer Aufnahme folgen lassen"
+      "smartTempo": "Tempo einer Aufnahme folgen lassen",
+      "notes": "Gesungene Noten eines Clips zeigen",
+      "tune": "Gesungenen Clip sauber stimmen"
     },
     "terms": {
       "normalise": {
@@ -19,6 +21,10 @@
       "smart-tempo": {
         "title": "Smart Tempo",
         "text": "Spiel ohne Klick, und der Song folgt dir: Tonwerk hört die Schläge deiner Aufnahme und gibt jedem Takt das Tempo, in dem du ihn gespielt hast."
+      },
+      "pitch-correction": {
+        "title": "Tonhöhenkorrektur",
+        "text": "Rückt gesungene Noten nachträglich auf den richtigen Ton. Ein wenig davon lässt die Stimme natürlich; ganz macht es jeden Ton schnurgerade."
       }
     }
   },
@@ -26,7 +32,8 @@
     "audio-tools": {
       "allSilent": "Dieser Clip ist durchgehend still – nichts zu behalten.",
       "invalid": "Dieser Wert liegt außerhalb dessen, was das Werkzeug kann.",
-      "noBeat": "In diesem Clip ist kein gleichmäßiger Schlag über einen ganzen Takt zu hören."
+      "noBeat": "In diesem Clip ist kein gleichmäßiger Schlag über einen ganzen Takt zu hören.",
+      "noNotes": "In diesem Clip sind keine gesungenen Noten zu hören."
     }
   }
 }
