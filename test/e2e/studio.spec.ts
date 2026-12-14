@@ -521,3 +521,22 @@ test('studio: the tempo changed from a bar on, gliding there in pro mode', async
   await page.getByTestId('studio-tempo-remove').click();
   await expect(page.getByTestId('studio-tempo-list')).toHaveCount(0);
 });
+
+test('studio: a recording follows a new tempo by itself', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(2000);
+  await page.getByTestId('studio-stop').click();
+  const clip = page.getByTestId('studio-clip').first();
+  const width = async () => (await clip.boundingBox())!.width;
+  const before = await width();
+  await page.getByTestId('studio-start').click();
+  // 20 BPM slower: the same beats last longer, and so does the recording
+  for (let i = 0; i < 4; i++) {
+    await page.getByTestId('studio-tempo-down').click();
+  }
+  await expect.poll(width, { timeout: 10_000 }).toBeGreaterThan(before * 1.1);
+});

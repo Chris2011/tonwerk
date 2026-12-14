@@ -117,7 +117,8 @@
     "projectRestore": "Go back to a kept state",
     "projectImport": "Add a song from a file",
     "tempoSet": "Change the tempo from here",
-    "tempoRemove": "Remove a tempo change"
+    "tempoRemove": "Remove a tempo change",
+    "followTempo": "Let the recordings follow the tempo"
   },
   "categories": {
     "app": "App",

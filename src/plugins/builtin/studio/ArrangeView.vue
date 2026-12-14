@@ -280,6 +280,8 @@ watch(
       @copy="copy"
       @remove="remove"
       @notes="openNotes(chosenId!)"
+      :follows="studio.pro.value && chosen ? !chosen.clip.fixedTempo : undefined"
+      @follow="run('clip.set', { id: chosenId, fixedTempo: !$event })"
     />
     <ClipAudioTools
       v-if="canTools && chosen && !locked"

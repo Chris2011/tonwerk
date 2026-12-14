@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwButton, TwIconButton, TwSelect } from '@/shared/ui';
+import { TwButton, TwIconButton, TwSelect, TwToggle } from '@/shared/ui';
 import { GRIDS, type Grid } from '@/plugin-api';
 import { ZOOMS } from './arrange';
 
 /** Above the tracks: zoom, grid, and what can be done with the chosen clip. */
 const zoom = defineModel<number>('zoom', { required: true });
 const grid = defineModel<Grid>('grid', { required: true });
-const { chosen, canSplit, notes } = defineProps<{ chosen: boolean; canSplit: boolean; notes?: boolean }>();
-const emit = defineEmits<{ split: []; copy: []; remove: []; notes: [] }>();
+/** `follows`: pro mode, a recording chosen – whether it follows the tempo; undefined hides the switch. */
+const { chosen, canSplit, notes, follows } = defineProps<{ chosen: boolean; canSplit: boolean; notes?: boolean; follows?: boolean }>();
+const emit = defineEmits<{ split: []; copy: []; remove: []; notes: []; follow: [on: boolean] }>();
 const { t } = useI18n();
 
 const grids = computed(() => GRIDS.map((value) => ({ value, label: t(`studio.arrange.grid.${value}`) })));
@@ -47,6 +48,13 @@ const grids = computed(() => GRIDS.map((value) => ({ value, label: t(`studio.arr
       <TwButton size="sm" variant="outline" data-testid="studio-clip-delete" @click="emit('remove')">{{
         t('studio.arrange.delete')
       }}</TwButton>
+      <TwToggle
+        v-if="follows !== undefined"
+        :model-value="follows"
+        :label="t('studio.arrange.followsTempo')"
+        data-testid="studio-clip-follows"
+        @update:model-value="emit('follow', $event)"
+      />
     </div>
   </div>
 </template>

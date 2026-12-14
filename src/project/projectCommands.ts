@@ -54,6 +54,10 @@ export function registerProjectCommands(
     }
     return vca;
   };
+  /** The tempo the recordings were made for, kept until they follow the new one (`audio.followTempo`). */
+  const rememberTempo = () => {
+    store.project.followFrom ??= store.project.tempoMap.map((t) => ({ ...t }));
+  };
   /** Knobs as given: only numbers. */
   const numbers = (given: unknown): Record<string, number> =>
     Object.fromEntries(
@@ -665,6 +669,7 @@ export function registerProjectCommands(
         if (!(p?.bpm >= 20 && p.bpm <= 400) || !(p.tick >= 0)) {
           throw new AppError('project.invalidTempo', 'Tempo outside 20–400 BPM');
         }
+        rememberTempo();
         const map = store.project.tempoMap;
         const there = map.find((t) => t.tick === p.tick);
         const ramp = p.ramp ?? there?.ramp;
@@ -690,6 +695,7 @@ export function registerProjectCommands(
         if (at < 0 || p.tick === Math.min(...map.map((t) => t.tick))) {
           throw new AppError('tempo.notFound', 'No tempo change there to remove', { tick: p?.tick });
         }
+        rememberTempo();
         map.splice(at, 1);
       },
     }),

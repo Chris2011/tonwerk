@@ -1165,7 +1165,7 @@ Pro tools (pro mode)
   grid
 - [x] Tempo map, first part: changes and ramps, edited in the studio – simple: from the bar of the playhead a little
   slower or faster; pro: every change, jumping or gliding to the next
-- [ ] Tempo map, second part: recordings follow a new tempo by time stretch – simple: by themselves; pro: per clip
+- [x] Tempo map, second part: recordings follow a new tempo by time stretch – simple: by themselves; pro: per clip
   “follows the tempo” on or off
 - [ ] Tempo map, third part: smart tempo – simple: play without a click and the tempo follows; pro: the detected beats
   to correct
@@ -1256,6 +1256,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Tempo map, second part: recordings follow** (P6): `tempo.set` and `tempo.remove` keep the tempo map
+  the recordings were made for (`Project.followFrom`); the new core command `audio.followTempo` stretches each clip
+  (WSOLA, now in the core as `src/audio/stretch.ts`, used by the audio tools through the plugin API) to the beats it
+  covered, its pitch kept – the stretched audio a recording of its own in the clip's place, the clip's id, gain and fades
+  kept – and forgets the old map; one undo step. The studio runs it 0.7 s after the last tempo click, with a note while it
+  works. Pro mode: “Follows the tempo” on the chosen clip (`clip.set` `fixedTempo`). Checked in Chrome: 4 s of 220 Hz at
+  120 → 115 BPM became 4.174 s at 220 Hz; a clip set not to follow kept its length; 375 px. Shortcut: one factor a
+  clip, so across a ramp its middle is a little off.
 - 2026-12-14 – **Tempo map, first part** (P6): `TempoEvent.ramp` – from there the tempo glides evenly to the next
   change; the timeline works out a ramp's time as the integral of 1/bpm (a logarithm, and back by its exponential), and
   everything that asks it (transport, click, player, notes, ruler) follows without a change of its own. Commands

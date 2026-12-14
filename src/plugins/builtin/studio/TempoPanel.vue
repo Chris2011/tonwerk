@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { useDebounceFn } from '@vueuse/core';
+import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwButton, TwIconButton, TwToggle } from '@/shared/ui';
 import type { Studio } from './studio';
@@ -20,11 +21,23 @@ const here = computed(() => {
   const tick = timeline.value.barStart(bar);
   return { bar, tick, bpm: Math.round(tempos.value.filter((x) => x.tick <= tick).at(-1)?.bpm ?? 120) };
 });
-/** Recordings keep their speed: their bars no longer meet the new ones. */
-const recordings = computed(() => studio.project.value.tracks.some((tr) => tr.kind === 'audio' && tr.clips.length));
 const idle = computed(() => studio.state.value === 'idle');
-const run = (id: string, params: unknown) => studio.execute(id, params).catch(studio.tell);
-const set = (tick: number, bpm: number, ramp?: boolean) => run('tempo.set', { tick, bpm: Math.min(400, Math.max(20, bpm)), ramp });
+const run = (id: string, params?: unknown) => studio.execute(id, params).catch(studio.tell);
+// a moment after the last change the recordings follow it: stretched once, not at every click
+const following = shallowRef(false);
+const follow = useDebounceFn(async () => {
+  if (!studio.project.value.followFrom) {
+    return;
+  }
+  following.value = true;
+  await run('audio.followTempo');
+  following.value = false;
+}, 700);
+const change = async (id: string, params: unknown) => {
+  await run(id, params);
+  void follow();
+};
+const set = (tick: number, bpm: number, ramp?: boolean) => change('tempo.set', { tick, bpm: Math.min(400, Math.max(20, bpm)), ramp });
 const barOf = (tick: number) => timeline.value.bar(tick) + 1;
 </script>
 
@@ -50,7 +63,9 @@ const barOf = (tick: number) => timeline.value.bar(tick) + 1;
         >+</TwIconButton
       >
     </div>
-    <p v-if="recordings && tempos.length > 1" class="text-center opacity-70">{{ t('studio.tempo.recordingsStay') }}</p>
+    <p v-if="following" class="text-center opacity-70" role="status" data-testid="studio-tempo-following">
+      {{ t('studio.tempo.following') }}
+    </p>
     <ul v-if="studio.pro.value && tempos.length > 1" class="mx-auto max-w-md space-y-1" data-testid="studio-tempo-list">
       <li v-for="(tempo, i) in tempos" :key="tempo.tick" class="flex flex-wrap items-center gap-2">
         <span class="w-16 whitespace-nowrap">{{ t('studio.tempo.bar', { bar: barOf(tempo.tick) }) }}</span>
@@ -69,7 +84,7 @@ const barOf = (tick: number) => timeline.value.bar(tick) + 1;
           variant="ghost"
           :disabled="!idle"
           data-testid="studio-tempo-remove"
-          @click="run('tempo.remove', { tick: tempo.tick })"
+          @click="change('tempo.remove', { tick: tempo.tick })"
           >{{ t('studio.tempo.remove') }}</TwButton
         >
       </li>

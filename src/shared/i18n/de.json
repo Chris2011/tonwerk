@@ -117,7 +117,8 @@
     "projectRestore": "Zu einem gemerkten Stand zurück",
     "projectImport": "Song aus einer Datei hinzufügen",
     "tempoSet": "Tempo ab hier ändern",
-    "tempoRemove": "Tempowechsel entfernen"
+    "tempoRemove": "Tempowechsel entfernen",
+    "followTempo": "Aufnahmen dem Tempo folgen lassen"
   },
   "categories": {
     "app": "App",

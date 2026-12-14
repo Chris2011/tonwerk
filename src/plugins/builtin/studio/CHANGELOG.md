@@ -30,7 +30,8 @@ version, fixes and translations the patch version.
   the bars of the loop into the track, crossfaded with the rest – and stops by itself; in pro mode choose how many bars
   you hear before.
 - **The tempo from here**: a little slower or faster from the bar of the playhead; in pro mode every change, jumping or
-  gliding to the next. The click, the notes and the ruler follow; recordings keep their speed for now.
+  gliding to the next. The click, the notes and the ruler follow, and so do the recordings – stretched without going
+  higher or lower; in pro mode a clip can keep its speed (“Follows the tempo” off).
 - Pro mode: the bars of the loop over every track – remove them, put empty bars before them, move or copy them to the
   playhead.
 - Your songs in a list: open, rename, copy and delete them.

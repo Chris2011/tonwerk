@@ -496,7 +496,7 @@ export function registerClipCommands(
       palette: false,
       undoable: true,
       description:
-        'Changes an audio clip: where it begins in the song and in its audio, how long it is, its fades (all in samples of its audio) and its volume.',
+        'Changes an audio clip: where it begins in the song and in its audio, how long it is, its fades (all in samples of its audio), its volume, and whether it keeps its speed when the tempo changes (`fixedTempo`).',
       params: {
         type: 'object',
         properties: {
@@ -507,6 +507,7 @@ export function registerClipCommands(
           fadeInSamples: { type: 'integer', minimum: 0 },
           fadeOutSamples: { type: 'integer', minimum: 0 },
           gainDb: { type: 'number', minimum: -60, maximum: 12 },
+          fixedTempo: { type: 'boolean' },
         },
         required: ['id'],
       },
@@ -531,6 +532,13 @@ export function registerClipCommands(
           throw new AppError('clip.invalid', 'The clip would not fit its audio', { id: clip.id });
         }
         Object.assign(clip, next);
+        if (p.fixedTempo !== undefined) {
+          if (p.fixedTempo) {
+            clip.fixedTempo = true;
+          } else {
+            delete clip.fixedTempo;
+          }
+        }
       },
     }),
     commands.register({

@@ -23,6 +23,8 @@ export interface Project {
   masterDb?: number;
   /** Faders that move the level of several tracks at once (pro mode). */
   vcas?: Vca[];
+  /** The tempo map the recordings were made for, while they have not followed a change of it yet (`audio.followTempo`). */
+  followFrom?: TempoEvent[];
   meta: ProjectMeta;
 }
 
@@ -180,6 +182,8 @@ export interface AudioClip {
   gainDb: number;
   fadeInSamples: number;
   fadeOutSamples: number;
+  /** It keeps its speed when the tempo changes (pro mode): a sound effect, a sample that must not stretch. */
+  fixedTempo?: boolean;
 }
 
 export interface InstrumentTrack extends TrackBase {

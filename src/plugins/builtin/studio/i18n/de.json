@@ -85,7 +85,8 @@
       "copy": "Kopieren",
       "delete": "Löschen",
       "notes": "Noten {n} von {track}",
-      "editNotes": "Noten bearbeiten"
+      "editNotes": "Noten bearbeiten",
+      "followsTempo": "Folgt dem Tempo"
     },
     "keys": {
       "instrument": "Instrument",
@@ -191,11 +192,11 @@
     },
     "tempo": {
       "from": "Ab Takt {bar}:",
-      "recordingsStay": "Aufnahmen behalten ihr eigenes Tempo – einem neuen folgen sie noch nicht.",
       "bar": "Takt {bar}",
       "glide": "Zum nächsten gleiten",
       "remove": "Entfernen",
-      "bpm": "{bpm} BPM"
+      "bpm": "{bpm} BPM",
+      "following": "Die Aufnahmen folgen dem neuen Tempo …"
     }
   },
   "errors": {

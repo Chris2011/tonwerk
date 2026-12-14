@@ -22,6 +22,7 @@ import { startPlugins } from '@/plugin-host/pluginManager';
 import { registerClipCommands } from '@/project/clipCommands';
 import { registerSectionCommands } from '@/project/sectionCommands';
 import { registerTimeCommands } from '@/project/timeCommands';
+import { registerFollowTempo } from '@/player/followTempo';
 import { registerProjectCommands } from '@/project/projectCommands';
 import { startProject } from '@/project/projectStore';
 import { startPwa } from '@/pwa/startPwa';
@@ -72,6 +73,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   registerClipCommands(commands, project, (id) => audio.store.info(id));
   registerTimeCommands(commands, project, (id) => audio.store.info(id));
   registerSectionCommands(commands, project);
+  registerFollowTempo(commands, project, audio.store);
   registerPlayerCommands(commands, startPlayer(audio, project, startInstruments(), startEffects()), audio.song);
   registerPaletteCommands(commands, paletteOpen);
   registerHelpCommands(commands, helpOpen);
