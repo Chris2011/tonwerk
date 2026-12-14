@@ -487,3 +487,20 @@ test('studio: a recording slower and a semitone higher', async ({ page }) => {
   await page.getByTestId('studio-undo').click();
   await expect.poll(width).toBeCloseTo(before, 0);
 });
+
+test('studio: a recording put on the beat – cut at its attacks', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(3500);
+  await page.getByTestId('studio-stop').click();
+  const clips = page.getByTestId('studio-clip');
+  await clips.first().click();
+  // Chrome's fake microphone beeps once a second: a piece for each beep
+  await page.getByTestId('studio-quantise').click();
+  await expect.poll(() => clips.count()).toBeGreaterThan(1);
+  await page.getByTestId('studio-undo').click();
+  await expect(clips).toHaveCount(1);
+});

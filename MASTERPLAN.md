@@ -1161,7 +1161,7 @@ Pro tools (pro mode)
   pro: the target level and the silence threshold
 - [x] `audio-tools`, second part: time stretch and pitch shift (own code) – simple: “slower / faster”, “higher / lower”
   in steps; pro: any amount
-- [ ] `audio-tools`, third part: transients to slice and quantise – simple: “on the beat”; pro: the sensitivity and the
+- [x] `audio-tools`, third part: transients to slice and quantise – simple: “on the beat”; pro: the sensitivity and the
   grid
 - [ ] Tempo map with ramps, edited in the studio; audio follows by time stretch; smart tempo – simple: play without a
   click and the tempo follows; pro: the detected beats to correct
@@ -1252,6 +1252,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Audio tools, third part: on the beat** (P6): command `audio-tools.quantise` – the core's onset detector
+  (spectral flux, now in the plugin API, windows of about 21 ms at any rate) finds the attacks of a clip; it is cut there
+  and each piece moved to the nearest line of the grid, ending where the next one now begins, 5 ms fades at the cuts;
+  one undo step. Simple mode: “On the beat” on the studio's grid (none: quarter beats); pro mode: the grid and which
+  attacks count (soft, clear, hard). Checked in Chrome with four plucks at 0.02, 0.48, 1.03 and 1.51 s at 120 BPM: pieces
+  on beats 1–4, cut 3–4 ms before each attack; 375 px. Not done: the very first note stays where it is (the clip's start
+  is its piece's start), and pieces moved apart leave short gaps.
 - 2026-12-14 – **Audio tools, second part: tempo and pitch** (P6): own code in `audio-tools/dsp.ts` – a time stretch
   by WSOLA (Hann windows of 40 ms laid half over each other, each moved up to ±12 ms to where it fits best; the search
   compares every fourth sample), pitch as a stretch read faster or slower (linear between samples). Commands

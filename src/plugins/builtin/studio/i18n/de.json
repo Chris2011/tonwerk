@@ -179,7 +179,15 @@
       "tempoLabel": "Geschwindigkeit des Clips",
       "pitch": "Tonhöhe",
       "pitchLabel": "Halbtöne höher oder tiefer",
-      "semitones": "{n} Halbtöne"
+      "semitones": "{n} Halbtöne",
+      "quantise": "Auf den Schlag",
+      "quantiseGrid": "Raster für die Töne",
+      "sensitivity": "Welche Anschläge zählen",
+      "attacks": {
+        "soft": "Auch leise Anschläge",
+        "normal": "Deutliche Anschläge",
+        "hard": "Nur harte Anschläge"
+      }
     }
   },
   "errors": {

@@ -285,11 +285,13 @@ watch(
       v-if="canTools && chosen && !locked"
       :pro="studio.pro.value"
       :busy="working"
+      :grid="studio.grid.value"
       @normalise="tool('audio-tools.normalise', { targetDb: $event })"
       @reverse="tool('audio-tools.reverse', {})"
       @strip="tool('audio-tools.stripSilence', { thresholdDb: $event })"
       @tempo="tool('audio-tools.tempo', { percent: $event })"
       @pitch="tool('audio-tools.pitch', { semitones: $event })"
+      @quantise="(grid, sensitivity) => tool('audio-tools.quantise', { grid, sensitivity })"
     />
     <RangeTools :studio="studio" />
     <SectionTools

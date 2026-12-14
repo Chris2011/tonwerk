@@ -7,13 +7,15 @@ import { TwButton, TwSelect } from '@/shared/ui';
  * For the chosen recording, when the audio tools are on: louder to the top, backwards, the quiet cut out, slower or
  * faster, higher or lower – in simple mode by a step, in pro mode by any amount.
  */
-const { pro, busy } = defineProps<{ pro: boolean; busy: boolean }>();
+/** `grid`: the studio's, for simple mode (none: quarter beats). */
+const { pro, busy, grid } = defineProps<{ pro: boolean; busy: boolean; grid: string }>();
 const emit = defineEmits<{
   normalise: [targetDb: number];
   reverse: [];
   strip: [thresholdDb: number];
   tempo: [percent: number];
   pitch: [semitones: number];
+  quantise: [grid: string, sensitivity: number];
 }>();
 const { t } = useI18n();
 
@@ -29,6 +31,18 @@ const steps = computed(() =>
     .filter((v) => v !== '0')
     .map((v) => ({ value: v, label: t('studio.tools.semitones', { n: Number(v) > 0 ? `+${v}` : v }) })),
 );
+const quantiseGrid = shallowRef('quarter');
+const sensitivity = shallowRef('1.5');
+const grids = computed(() => ['bar', 'beat', 'half', 'quarter'].map((v) => ({ value: v, label: t(`studio.arrange.grid.${v}`) })));
+const sensitivities = computed(() =>
+  [
+    ['1.2', 'soft'],
+    ['1.5', 'normal'],
+    ['2', 'hard'],
+  ].map(([value, key]) => ({ value: value!, label: t(`studio.tools.attacks.${key}`) })),
+);
+const onTheBeat = () =>
+  emit('quantise', pro ? quantiseGrid.value : grid === 'off' ? 'quarter' : grid, pro ? Number(sensitivity.value) : 1.5);
 const thresholds = computed(() => ['-60', '-50', '-40', '-30'].map((v) => ({ value: v, label: t('studio.tools.below', { db: v }) })));
 </script>
 
@@ -45,6 +59,13 @@ const thresholds = computed(() => ['-60', '-50', '-40', '-30'].map((v) => ({ val
       t('studio.tools.strip')
     }}</TwButton>
     <TwSelect v-if="pro" v-model="threshold" size="sm" :options="thresholds" :label="t('studio.tools.thresholdLabel')" />
+    <TwButton size="sm" variant="outline" :disabled="busy" data-testid="studio-quantise" @click="onTheBeat">{{
+      t('studio.tools.quantise')
+    }}</TwButton>
+    <template v-if="pro">
+      <TwSelect v-model="quantiseGrid" size="sm" :options="grids" :label="t('studio.tools.quantiseGrid')" />
+      <TwSelect v-model="sensitivity" size="sm" :options="sensitivities" :label="t('studio.tools.sensitivity')" />
+    </template>
     <template v-if="pro">
       <TwButton size="sm" variant="outline" :disabled="busy" data-testid="studio-tempo" @click="emit('tempo', Number(percent))">{{
         t('studio.tools.tempo')

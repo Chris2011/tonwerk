@@ -179,7 +179,15 @@
       "tempoLabel": "Speed of the clip",
       "pitch": "Pitch",
       "pitchLabel": "Semitones higher or lower",
-      "semitones": "{n} semitones"
+      "semitones": "{n} semitones",
+      "quantise": "On the beat",
+      "quantiseGrid": "Grid to put the notes on",
+      "sensitivity": "Which attacks count",
+      "attacks": {
+        "soft": "Soft attacks too",
+        "normal": "Clear attacks",
+        "hard": "Only hard attacks"
+      }
     }
   },
   "errors": {

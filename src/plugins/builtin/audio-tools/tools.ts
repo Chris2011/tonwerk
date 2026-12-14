@@ -1,6 +1,7 @@
-import { AppError, timelineOf, type PluginContext } from '@/plugin-api';
+import { AppError, GRIDS, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
 import { normaliseDb, peakOf, soundRanges } from './analyse';
 import { pitchShift, stretch } from './dsp';
+import { attacksOf, slicesOf } from './quantise';
 
 /** Fades where silence was cut away (ms): no click at the new edges. */
 const EDGE_MS = 5;
@@ -178,6 +179,59 @@ export function registerAudioTools(ctx: PluginContext): void {
       }
       await run('clip.remove', { id: clip.id });
       return ranges.length;
+    },
+  });
+
+  ctx.commands.register({
+    id: 'audio-tools.quantise',
+    title: 'audio-tools.commands.quantise',
+    palette: false,
+    undoable: true,
+    description:
+      'Puts the notes of an audio clip on the beat: cut at every attack, each piece moved to the nearest line of `grid` (bar, beat, half, quarter; default quarter). `sensitivity` 1.2 … 2.5 (higher: only hard attacks). Returns how many pieces.',
+    params: {
+      type: 'object',
+      properties: {
+        id: CLIP,
+        grid: { type: 'string', enum: GRIDS.filter((g) => g !== 'off') },
+        sensitivity: { type: 'number', minimum: 1.2, maximum: 2.5 },
+      },
+      required: ['id'],
+    },
+    run: async (p: { id: string; grid?: Grid; sensitivity?: number }) => {
+      const grid = p?.grid ?? 'quarter';
+      if (grid === 'off' || !GRIDS.includes(grid)) {
+        throw new AppError('audio-tools.invalid', 'A grid of bars, beats, halves or quarters');
+      }
+      const { trackId, clip } = find(p.id);
+      const { channels, rate } = await audioOf(clip);
+      const timeline = timelineOf(ctx.project.get());
+      const slices = slicesOf(
+        attacksOf(channels, rate, p.sensitivity),
+        clip.lengthSamples,
+        rate,
+        timeline.ms(clip.startTick),
+        grid,
+        timeline,
+      );
+      const fade = Math.round((EDGE_MS / 1000) * rate);
+      for (const [i, slice] of slices.entries()) {
+        const id = await run<string>('clip.add', {
+          trackId,
+          sourceId: clip.sourceId,
+          startTick: slice.tick,
+          offsetSamples: clip.offsetSamples + slice.offset,
+          lengthSamples: slice.length,
+        });
+        await run('clip.set', {
+          id,
+          gainDb: clip.gainDb,
+          fadeInSamples: Math.min(slice.length, i === 0 ? clip.fadeInSamples : fade),
+          fadeOutSamples: Math.min(slice.length, i === slices.length - 1 ? clip.fadeOutSamples : fade),
+        });
+      }
+      await run('clip.remove', { id: clip.id });
+      return slices.length;
     },
   });
 }

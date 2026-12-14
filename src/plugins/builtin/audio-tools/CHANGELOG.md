@@ -11,4 +11,6 @@ version, fixes and translations the patch version.
   target level and the silence threshold to choose. Each one step to undo.
 - Slower or faster without going higher, higher or lower without going faster – a step at a time in simple mode, any
   amount from 50 to 200 % and ±12 semitones in pro mode.
+- **On the beat**: a recording cut at every attack, each note moved to the nearest beat – in pro mode with the grid and
+  which attacks count.
 - The glossary explains “Normalise”.

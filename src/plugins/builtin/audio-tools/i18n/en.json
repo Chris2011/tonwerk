@@ -7,7 +7,8 @@
       "reverse": "Play a clip backwards",
       "stripSilence": "Cut the quiet parts out of a clip",
       "tempo": "Change the tempo of a clip",
-      "pitch": "Change the pitch of a clip"
+      "pitch": "Change the pitch of a clip",
+      "quantise": "Put a clip on the beat"
     },
     "terms": {
       "normalise": {

@@ -7,7 +7,8 @@
       "reverse": "Clip rückwärts abspielen",
       "stripSilence": "Stille aus einem Clip schneiden",
       "tempo": "Tempo eines Clips ändern",
-      "pitch": "Tonhöhe eines Clips ändern"
+      "pitch": "Tonhöhe eines Clips ändern",
+      "quantise": "Clip auf den Schlag legen"
     },
     "terms": {
       "normalise": {

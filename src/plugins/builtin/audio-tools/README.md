@@ -6,5 +6,6 @@ Tools for a recording in the studio: tap a clip, then
 - **Backwards**: the clip plays in reverse; the recording itself stays as it was.
 - **Cut out the quiet**: the pauses between phrases go, each phrase keeps its place.
 - **Slower / Faster** by a tenth, **A semitone higher / lower** – the one without the other.
+- **On the beat**: cut at every attack, each note moved to the nearest line of the studio's grid.
 
 In pro mode choose how loud the top is and from how quiet a part counts as silence. Every tool is one step to undo.
