@@ -5,7 +5,9 @@
     "commands": {
       "normalise": "Clip normalisieren",
       "reverse": "Clip rückwärts abspielen",
-      "stripSilence": "Stille aus einem Clip schneiden"
+      "stripSilence": "Stille aus einem Clip schneiden",
+      "tempo": "Tempo eines Clips ändern",
+      "pitch": "Tonhöhe eines Clips ändern"
     },
     "terms": {
       "normalise": {
@@ -16,7 +18,8 @@
   },
   "errors": {
     "audio-tools": {
-      "allSilent": "Dieser Clip ist durchgehend still – nichts zu behalten."
+      "allSilent": "Dieser Clip ist durchgehend still – nichts zu behalten.",
+      "invalid": "Dieser Wert liegt außerhalb dessen, was das Werkzeug kann."
     }
   }
 }

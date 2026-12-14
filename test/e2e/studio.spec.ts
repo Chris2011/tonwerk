@@ -466,3 +466,24 @@ test('studio: audio tools on a recording – louder, backwards, the quiet cut ou
   await page.getByTestId('studio-undo').click();
   await expect(clips).toHaveCount(1);
 });
+
+test('studio: a recording slower and a semitone higher', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(2000);
+  await page.getByTestId('studio-stop').click();
+  const clip = page.getByTestId('studio-clip');
+  const width = async () => (await clip.first().boundingBox())!.width;
+  const before = await width();
+  await clip.first().click();
+  await page.getByTestId('studio-slower').click();
+  await expect.poll(width).toBeGreaterThan(before * 1.05);
+  await page.getByTestId('studio-higher').click();
+  await expect(clip).toHaveCount(1);
+  await page.getByTestId('studio-undo').click();
+  await page.getByTestId('studio-undo').click();
+  await expect.poll(width).toBeCloseTo(before, 0);
+});

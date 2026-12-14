@@ -1,5 +1,6 @@
 import { AppError, timelineOf, type PluginContext } from '@/plugin-api';
 import { normaliseDb, peakOf, soundRanges } from './analyse';
+import { pitchShift, stretch } from './dsp';
 
 /** Fades where silence was cut away (ms): no click at the new edges. */
 const EDGE_MS = 5;
@@ -28,6 +29,29 @@ export function registerAudioTools(ctx: PluginContext): void {
     rate: (await store.info(clip.sourceId)).sampleRate,
   });
   const CLIP = { type: 'string', description: 'Clip id' } as const;
+  type Found = ReturnType<typeof find>;
+  /** New audio in the place of a clip: kept as a recording of its own, the clip's gain and fades kept. Returns the new clip id. */
+  async function replaceWith({ trackId, clip }: Found, channels: Float32Array[], rate: number, swapFades = false): Promise<string> {
+    const writer = await store.create({ sampleRate: rate, channels: channels.length });
+    writer.write(channels);
+    const source = await writer.finish();
+    const id = await run<string>('clip.add', {
+      trackId,
+      sourceId: source.id,
+      startTick: clip.startTick,
+      offsetSamples: 0,
+      lengthSamples: source.frames,
+    });
+    const [fadeIn, fadeOut] = swapFades ? [clip.fadeOutSamples, clip.fadeInSamples] : [clip.fadeInSamples, clip.fadeOutSamples];
+    await run('clip.set', {
+      id,
+      gainDb: clip.gainDb,
+      fadeInSamples: Math.min(fadeIn, source.frames),
+      fadeOutSamples: Math.min(fadeOut, source.frames),
+    });
+    await run('clip.remove', { id: clip.id });
+    return id;
+  }
 
   ctx.commands.register({
     id: 'audio-tools.normalise',
@@ -54,21 +78,65 @@ export function registerAudioTools(ctx: PluginContext): void {
       'Plays an audio clip backwards: a reversed copy of its audio takes its place (the recording itself stays). Returns the new clip id.',
     params: { type: 'object', properties: { id: CLIP }, required: ['id'] },
     run: async (p: { id: string }) => {
-      const { trackId, clip } = find(p?.id);
-      const { channels, rate } = await audioOf(clip);
-      const writer = await store.create({ sampleRate: rate, channels: channels.length });
-      writer.write(channels.map((c) => c.slice().reverse()));
-      const source = await writer.finish();
-      const id = await run<string>('clip.add', {
-        trackId,
-        sourceId: source.id,
-        startTick: clip.startTick,
-        offsetSamples: 0,
-        lengthSamples: source.frames,
-      });
-      await run('clip.set', { id, gainDb: clip.gainDb, fadeInSamples: clip.fadeOutSamples, fadeOutSamples: clip.fadeInSamples });
-      await run('clip.remove', { id: clip.id });
-      return id;
+      const found = find(p?.id);
+      const { channels, rate } = await audioOf(found.clip);
+      return replaceWith(
+        found,
+        channels.map((c) => c.slice().reverse()),
+        rate,
+        true,
+      );
+    },
+  });
+
+  ctx.commands.register({
+    id: 'audio-tools.tempo',
+    title: 'audio-tools.commands.tempo',
+    palette: false,
+    undoable: true,
+    description:
+      'Plays an audio clip slower or faster without changing its pitch: `percent` of its speed (50 … 200; 90 is a tenth slower). Returns the new clip id.',
+    params: {
+      type: 'object',
+      properties: { id: CLIP, percent: { type: 'number', minimum: 50, maximum: 200 } },
+      required: ['id', 'percent'],
+    },
+    run: async (p: { id: string; percent: number }) => {
+      if (!(p?.percent >= 50 && p.percent <= 200)) {
+        throw new AppError('audio-tools.invalid', 'Tempo goes from 50 to 200 %');
+      }
+      const found = find(p.id);
+      const { channels, rate } = await audioOf(found.clip);
+      return replaceWith(
+        found,
+        channels.map((c) => stretch(c, 100 / p.percent, rate)),
+        rate,
+      );
+    },
+  });
+
+  ctx.commands.register({
+    id: 'audio-tools.pitch',
+    title: 'audio-tools.commands.pitch',
+    palette: false,
+    undoable: true,
+    description: 'Makes an audio clip higher or lower by `semitones` (−12 … 12) without changing its length. Returns the new clip id.',
+    params: {
+      type: 'object',
+      properties: { id: CLIP, semitones: { type: 'number', minimum: -12, maximum: 12 } },
+      required: ['id', 'semitones'],
+    },
+    run: async (p: { id: string; semitones: number }) => {
+      if (!(p?.semitones >= -12 && p.semitones <= 12) || p.semitones === 0) {
+        throw new AppError('audio-tools.invalid', 'From −12 to 12 semitones, not 0');
+      }
+      const found = find(p.id);
+      const { channels, rate } = await audioOf(found.clip);
+      return replaceWith(
+        found,
+        channels.map((c) => pitchShift(c, p.semitones, rate)),
+        rate,
+      );
     },
   });
 

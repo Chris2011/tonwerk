@@ -1159,7 +1159,7 @@ Pro tools (pro mode)
   as file”, opening it is dropping it in; pro: with or without the snapshots
 - [x] Plugin `audio-tools`, first part: normalise, reverse, strip silence on the chosen clip – simple: one tap each;
   pro: the target level and the silence threshold
-- [ ] `audio-tools`, second part: time stretch and pitch shift (own code) – simple: “slower / faster”, “higher / lower”
+- [x] `audio-tools`, second part: time stretch and pitch shift (own code) – simple: “slower / faster”, “higher / lower”
   in steps; pro: any amount
 - [ ] `audio-tools`, third part: transients to slice and quantise – simple: “on the beat”; pro: the sensitivity and the
   grid
@@ -1252,6 +1252,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Audio tools, second part: tempo and pitch** (P6): own code in `audio-tools/dsp.ts` – a time stretch
+  by WSOLA (Hann windows of 40 ms laid half over each other, each moved up to ±12 ms to where it fits best; the search
+  compares every fourth sample), pitch as a stretch read faster or slower (linear between samples). Commands
+  `audio-tools.tempo` (50 … 200 %) and `audio-tools.pitch` (−12 … 12 semitones): the result is a recording of its own in
+  the clip's place, one undo step. Simple mode: “Slower”, “Faster” (10 %), “A semitone higher / lower”; pro mode: any
+  step from the lists. Checked in Chrome with 4 s of 220 Hz: 90 % → 4.44 s at 220 Hz, +1 → 233 Hz at the same length;
+  86 ms for the tempo; 375 px. Shortcuts: on the main thread (a worker when long songs stall), linear resampling, and
+  each step works on the last result, so many steps on one clip lose a little each time.
 - 2026-12-14 – **Audio tools, first part** (P6, plugin `audio-tools` 1.0.0): on the chosen recording in the studio
   “Louder to the top” (normalise: the clip's gain, no new audio; pro: −0.1 … −6 dB), “Backwards” (a reversed copy of the
   audio takes the clip's place, the recording stays), “Cut out the quiet” (a clip for each stretch louder than the

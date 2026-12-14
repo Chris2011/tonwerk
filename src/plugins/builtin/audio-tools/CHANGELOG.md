@@ -9,4 +9,6 @@ version, fixes and translations the patch version.
 
 - For a clip in the studio: louder to the top (normalise), backwards, the quiet parts cut out; in pro mode with the
   target level and the silence threshold to choose. Each one step to undo.
+- Slower or faster without going higher, higher or lower without going faster – a step at a time in simple mode, any
+  amount from 50 to 200 % and ±12 semitones in pro mode.
 - The glossary explains “Normalise”.

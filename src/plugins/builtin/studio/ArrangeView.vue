@@ -288,6 +288,8 @@ watch(
       @normalise="tool('audio-tools.normalise', { targetDb: $event })"
       @reverse="tool('audio-tools.reverse', {})"
       @strip="tool('audio-tools.stripSilence', { thresholdDb: $event })"
+      @tempo="tool('audio-tools.tempo', { percent: $event })"
+      @pitch="tool('audio-tools.pitch', { semitones: $event })"
     />
     <RangeTools :studio="studio" />
     <SectionTools

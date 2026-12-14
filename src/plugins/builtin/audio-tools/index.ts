@@ -4,7 +4,7 @@ import en from './i18n/en.json';
 import icon from './icon.svg';
 import { registerAudioTools } from './tools';
 
-/** Tools for recordings in the studio: louder to the top, backwards, the quiet parts cut out. */
+/** Tools for recordings in the studio: louder to the top, backwards, the quiet parts cut out, tempo and pitch. */
 export const audioToolsPlugin: Plugin = {
   manifest: {
     id: 'audio-tools',

@@ -170,7 +170,16 @@
       "top": "Top at {db} dB",
       "below": "Quiet below {db} dB",
       "targetLabel": "How loud the top is",
-      "thresholdLabel": "From how quiet a part is silence"
+      "thresholdLabel": "From how quiet a part is silence",
+      "slower": "Slower",
+      "faster": "Faster",
+      "higher": "A semitone higher",
+      "lower": "A semitone lower",
+      "tempo": "Tempo",
+      "tempoLabel": "Speed of the clip",
+      "pitch": "Pitch",
+      "pitchLabel": "Semitones higher or lower",
+      "semitones": "{n} semitones"
     }
   },
   "errors": {

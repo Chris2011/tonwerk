@@ -100,7 +100,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   and phase per track and VCA faders in the pro mixer; check the mix in mono _(Routing 1.0.0, Mixer 1.0.0)_
 - **Snapshots**: keep the state of a song under a name and go back to it; save the song with its recordings as one
   `.tonwerk` file and open it again _(Snapshots 1.0.0, Studio 1.0.0)_
-- **Audio tools**: a recording louder to the top, backwards, or with the quiet cut out – one tap each
+- **Audio tools**: a recording louder to the top, backwards, with the quiet cut out, slower or faster, higher or
+  lower – one tap each
   _(Audio tools 1.0.0, Studio 1.0.0)_
 - **Hit the note**: hear a note, sing or play it until it holds – notes, octaves, intervals, phrases _(Hit the note
   1.0.0)_

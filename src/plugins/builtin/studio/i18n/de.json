@@ -170,7 +170,16 @@
       "top": "Oben bei {db} dB",
       "below": "Still unter {db} dB",
       "targetLabel": "Wie laut oben ist",
-      "thresholdLabel": "Ab wie leise es still ist"
+      "thresholdLabel": "Ab wie leise es still ist",
+      "slower": "Langsamer",
+      "faster": "Schneller",
+      "higher": "Halbton höher",
+      "lower": "Halbton tiefer",
+      "tempo": "Tempo",
+      "tempoLabel": "Geschwindigkeit des Clips",
+      "pitch": "Tonhöhe",
+      "pitchLabel": "Halbtöne höher oder tiefer",
+      "semitones": "{n} Halbtöne"
     }
   },
   "errors": {

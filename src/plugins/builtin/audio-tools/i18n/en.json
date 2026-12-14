@@ -5,7 +5,9 @@
     "commands": {
       "normalise": "Normalise a clip",
       "reverse": "Play a clip backwards",
-      "stripSilence": "Cut the quiet parts out of a clip"
+      "stripSilence": "Cut the quiet parts out of a clip",
+      "tempo": "Change the tempo of a clip",
+      "pitch": "Change the pitch of a clip"
     },
     "terms": {
       "normalise": {
@@ -16,7 +18,8 @@
   },
   "errors": {
     "audio-tools": {
-      "allSilent": "This clip is silent all through – nothing to keep."
+      "allSilent": "This clip is silent all through – nothing to keep.",
+      "invalid": "That amount is outside what the tool does."
     }
   }
 }
