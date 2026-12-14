@@ -132,6 +132,8 @@ describe('project commands', () => {
     await expect(run('send.add', { trackId: bus, target: voice })).rejects.toMatchObject({ code: 'send.invalid' });
     await run('send.set', { trackId: voice, id: send, levelDb: -3, preFader: true });
     expect(store.project.tracks[0]!.sends).toEqual([{ id: send, target: bus, levelDb: -3, preFader: true }]);
+    await run('track.set', { id: voice, trimDb: 30, phase: true });
+    expect(store.project.tracks[0]).toMatchObject({ trimDb: 24, phase: true });
     // a key (sidechain): the bus drives an effect of the voice – unless the sound would go round
     const duck = await run<string>('insert.add', { trackId: voice, effect: 'fx-basic.duck' });
     await expect(run('insert.set', { trackId: voice, id: duck, key: bus })).rejects.toMatchObject({ code: 'insert.loop' });

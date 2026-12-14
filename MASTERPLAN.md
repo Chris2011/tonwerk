@@ -1149,7 +1149,7 @@ Pro tools (pro mode)
 - [x] Range editing, third part: punch in and out – recording starts and stops by itself at the bars of the loop
 - [x] Routing, first part: sidechain – an effect driven by another track; simple: a ducking “quieter while … plays”;
   pro: the gate opened by another track, every knob
-- [ ] Routing, second part (plugin `routing`): a page with the matrix of tracks, buses and keys; trim and phase per strip
+- [x] Routing, second part (plugin `routing`): a page with the matrix of tracks, buses and keys; trim and phase per strip
 - [ ] Routing, third part: VCA faders – simple: none; pro: a fader that moves the level of several tracks at once
 - [ ] Routing, fourth part: monitor section – dim, mono, solo in place or listen; simple: a “check in mono” button
 - [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
@@ -1246,6 +1246,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Routing, second part** (P6, plugin `routing` 1.0.0): a page “Where the sound goes”, opened from the
+  mixer. Simple mode: a sentence per track (“Voice → Mix · Reverb”, “Ducking – driven by Voice”); pro mode: a matrix,
+  a row per track and a column per bus, a tap switches a send (`send.add` / `send.remove`, so a loop is still refused),
+  the last column the effects other tracks drive. Trim (−24 … 24 dB) and phase per track (`track.set` `trimDb`,
+  `phase`; the input gain of the channel, a negative gain turns the phase), shown at the top of a strip in pro mode.
+  Glossary: “Trim”, “Phase”, “Routing” (106 terms). Checked in Chrome: the sentences, a send switched in the matrix,
+  trim +6 dB and phase in the mixer; 375 px.
 - 2026-12-13 – **Routing, first part: sidechain** (P6): an effect may listen to another track (`EffectSlot.key`,
   `insert.set` with `key`; the effect's `key` input, fed from that track after its effects, before its fader). New
   effect “Ducking” (`fx-basic.duck`, a worklet: quieter by an amount while the key is louder than a threshold); the gate

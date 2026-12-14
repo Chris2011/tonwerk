@@ -182,10 +182,13 @@ export function registerProjectCommands(
       title: 'commands.trackSet',
       palette: false,
       undoable: true,
-      description: 'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1); the instrument of an instrument track.',
+      description:
+        'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1), trim before the effects (dB, −24 … 24), phase turned; the instrument of an instrument track.',
       // a fader or a knob moved: one undo step for the whole move
-      merge: (p: { id: string; volumeDb?: number; pan?: number }) =>
-        p && (p.volumeDb !== undefined || p.pan !== undefined) ? `track.set:${p.id}:${Object.keys(p).sort().join()}` : undefined,
+      merge: (p: { id: string; volumeDb?: number; pan?: number; trimDb?: number }) =>
+        p && (p.volumeDb !== undefined || p.pan !== undefined || p.trimDb !== undefined)
+          ? `track.set:${p.id}:${Object.keys(p).sort().join()}`
+          : undefined,
       params: {
         type: 'object',
         properties: {
@@ -196,6 +199,8 @@ export function registerProjectCommands(
           name: { type: 'string' },
           volumeDb: { type: 'number' },
           pan: { type: 'number', minimum: -1, maximum: 1 },
+          trimDb: { type: 'number', minimum: -24, maximum: 24 },
+          phase: { type: 'boolean' },
           instrumentId: { type: 'string', description: 'An instrument track only; ids from the instruments service' },
         },
         required: ['id'],
@@ -208,6 +213,8 @@ export function registerProjectCommands(
         name?: string;
         volumeDb?: number;
         pan?: number;
+        trimDb?: number;
+        phase?: boolean;
         instrumentId?: string;
       }) => {
         const t = track(p?.id);
@@ -234,6 +241,12 @@ export function registerProjectCommands(
         }
         if (p.pan !== undefined) {
           t.pan = Math.max(-1, Math.min(1, p.pan));
+        }
+        if (p.trimDb !== undefined) {
+          t.trimDb = Math.max(-24, Math.min(24, Number(p.trimDb) || 0));
+        }
+        if (p.phase !== undefined) {
+          t.phase = !!p.phase;
         }
       },
     }),

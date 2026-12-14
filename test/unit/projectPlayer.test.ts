@@ -279,6 +279,14 @@ describe('channels', () => {
     expect(channels.input(track.id)).toBeUndefined();
   });
 
+  it('bring a track in with its trim, its phase turned by a negative gain', () => {
+    const { ctx, faders } = fakeContext();
+    const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode);
+    channels.update([{ ...createTrack('audio', 'a'), trimDb: 6, phase: true }]);
+    // master, then the input of the channel
+    expect(faders[1]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(-gainOf(6), 10, 0.01);
+  });
+
   it('send tracks to buses, before or after the fader, and only there', () => {
     const { ctx, faders } = fakeContext();
     const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode);

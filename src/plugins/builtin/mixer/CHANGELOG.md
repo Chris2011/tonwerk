@@ -11,6 +11,8 @@ version, fixes and translations the patch version.
   master. Buses – a shared reverb, say – get what tracks send them, before or after the fader. A fader move is one
   step to undo.
 - An effect that listens to another track (ducking, gate) shows which one drives it, to choose.
+- Pro mode: trim before the effects and the phase turned (Ø), at the top of each strip; **Where the sound goes** opens
+  the routing page. The glossary explains “Trim” and “Phase”.
 - Effects in up to eight slots on each track and bus: a preset each, on and off, and in pro mode every knob.
 - **Record moves:** while the song plays, the faders, pans and knobs you move are written as lines.
 - The glossary explains “Fader”, “Bus” and “Send”.

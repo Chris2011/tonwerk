@@ -1,0 +1,24 @@
+{
+  "routing": {
+    "name": "Routing",
+    "description": "Where the sound of each track goes: the master, buses, the effects of other tracks.",
+    "open": "Where the sound goes",
+    "back": "Back to the mixer",
+    "title": "Where the sound goes",
+    "subtitle": "Every track plays into the mix; some also into a bus, or drive an effect of another track.",
+    "subtitlePro": "A row per track, a column per bus: tap a cell to send the track there. Keys (sidechain) are chosen in the mixer.",
+    "empty": "No tracks yet.",
+    "master": "Mix",
+    "track": "Track",
+    "keys": "Drives",
+    "toMaster": "{name} plays into the mix",
+    "send": "Send {from} to {to}",
+    "drivenBy": "{effect} – driven by {track}",
+    "terms": {
+      "routing": {
+        "title": "Routing",
+        "text": "Where the sound of each track goes: into the mix, into buses, into the effects of other tracks."
+      }
+    }
+  }
+}

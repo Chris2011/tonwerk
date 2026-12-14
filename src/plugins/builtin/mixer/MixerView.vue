@@ -78,6 +78,8 @@ const effects = (() => {
 })();
 const settings = ctx.services.get('settings');
 const pro = computed(() => settings.mode() === 'pro');
+/** The routing page, when its plugin is on. */
+const canRoute = ctx.commands.list().some((c) => c.id === 'routing.open');
 const inserting = (trackId: string) => ({
   effects,
   pro: pro.value,
@@ -103,7 +105,12 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
   <section class="space-y-4 pb-20" data-testid="mixer">
     <TwButton variant="ghost" size="sm" to="/studio/song">← {{ t('mixer.back') }}</TwButton>
     <TwPageHeader :title="t('mixer.title', { title: project.title })" :subtitle="t('mixer.subtitle')" />
-    <TwToggle v-model="writing" :label="t('mixer.writeMoves')" data-testid="mixer-write" />
+    <div class="flex flex-wrap items-center gap-3">
+      <TwToggle v-model="writing" :label="t('mixer.writeMoves')" data-testid="mixer-write" />
+      <TwButton v-if="canRoute" size="sm" variant="outline" data-testid="mixer-routing" @click="run('routing.open')">{{
+        t('mixer.routing')
+      }}</TwButton>
+    </div>
     <p v-if="writing" class="text-sm opacity-70">{{ t('mixer.writeHint') }}</p>
     <p v-if="!tracks.length" class="opacity-70">{{ t('mixer.empty') }}</p>
     <ul v-else class="flex gap-2 overflow-x-auto pb-2" data-testid="mixer-strips">
@@ -119,7 +126,11 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         :sends="track.sends"
         :buses="buses"
         :inserts="track.inserts"
+        :trim-db="track.trimDb"
+        :phase="track.phase"
         v-bind="{ ...level(track.id), ...inserting(track.id) }"
+        @trim="run('track.set', { id: track.id, trimDb: $event })"
+        @phase="run('track.set', { id: track.id, phase: $event })"
         @volume="turn(track.id, 'volume', $event, track.volumeDb, () => run('track.set', { id: track.id, volumeDb: $event }))"
         @pan="turn(track.id, 'pan', $event, track.pan, () => run('track.set', { id: track.id, pan: $event }))"
         @mute="run('track.set', { id: track.id, mute: !track.mute })"
@@ -138,7 +149,11 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         :pan="bus.pan"
         :mute="bus.mute"
         :inserts="bus.inserts"
+        :trim-db="bus.trimDb"
+        :phase="bus.phase"
         v-bind="{ ...level(bus.id), ...inserting(bus.id) }"
+        @trim="run('track.set', { id: bus.id, trimDb: $event })"
+        @phase="run('track.set', { id: bus.id, phase: $event })"
         class="bg-base-200"
         @volume="turn(bus.id, 'volume', $event, bus.volumeDb, () => run('track.set', { id: bus.id, volumeDb: $event }))"
         @pan="turn(bus.id, 'pan', $event, bus.pan, () => run('track.set', { id: bus.id, pan: $event }))"

@@ -65,6 +65,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Effects](src/plugins/builtin/fx-basic/CHANGELOG.md) (`fx-basic`) | – | – | – | – | – | **1.0.0** |
 | [Hit the note](src/plugins/builtin/pitch-trainer/CHANGELOG.md) (`pitch-trainer`) | – | – | – | – | – | **1.0.0** |
 | [Takes](src/plugins/builtin/takes/CHANGELOG.md) (`takes`) | – | – | – | – | – | **1.0.0** |
+| [Routing](src/plugins/builtin/routing/CHANGELOG.md) (`routing`) | – | – | – | – | – | **1.0.0** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
@@ -93,6 +94,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Guitar lessons 1.1.0, Learn an instrument 1.2.0)_
 - **Takes**: record over a loop, every pass a take; listen and keep the best, or swipe the best parts of several
   together _(Takes 1.0.0)_
+- **Routing**: where the sound of each track goes – in sentences, or in pro mode as a matrix to switch sends; trim
+  and phase per track in the pro mixer _(Routing 1.0.0, Mixer 1.0.0)_
 - **Hit the note**: hear a note, sing or play it until it holds – notes, octaves, intervals, phrases _(Hit the note
   1.0.0)_
 - **Effects**: EQ, compressor, gate, delay and reverb in the mixer, as presets in plain words or with every knob;

@@ -85,6 +85,10 @@ export interface TrackBase {
   volumeDb: number;
   /** -1 (left) … 1 (right). */
   pan: number;
+  /** Gain before the effects (dB, −24 … 24): a quiet recording brought up to where the effects work well. */
+  trimDb?: number;
+  /** The waveform turned upside down – two microphones on one instrument that cancel each other no longer do. */
+  phase?: boolean;
   inserts: EffectSlot[];
   sends: Send[];
   /** How volume or pan change over the song; a lane with points wins over the fader's own value. */

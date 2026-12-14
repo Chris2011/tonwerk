@@ -1,0 +1,24 @@
+{
+  "routing": {
+    "name": "Routing",
+    "description": "Wohin der Klang jeder Spur geht: in den Mix, in Busse, in die Effekte anderer Spuren.",
+    "open": "Wohin der Klang geht",
+    "back": "Zurück zum Mixer",
+    "title": "Wohin der Klang geht",
+    "subtitle": "Jede Spur spielt in den Mix; manche auch in einen Bus, oder sie steuern einen Effekt einer anderen Spur.",
+    "subtitlePro": "Eine Zeile je Spur, eine Spalte je Bus: tipp auf ein Feld, um die Spur dorthin zu senden. Steuer-Spuren (Sidechain) wählst du im Mixer.",
+    "empty": "Noch keine Spuren.",
+    "master": "Mix",
+    "track": "Spur",
+    "keys": "Gesteuert",
+    "toMaster": "{name} spielt in den Mix",
+    "send": "{from} an {to} senden",
+    "drivenBy": "{effect} – gesteuert von {track}",
+    "terms": {
+      "routing": {
+        "title": "Routing",
+        "text": "Wohin der Klang jeder Spur geht: in den Mix, in Busse, in die Effekte anderer Spuren."
+      }
+    }
+  }
+}

@@ -6,9 +6,10 @@ import { TwButton, TwRange, TwSelect } from '@/shared/ui';
 import { dbText, FADER, faderDb, faderPlace } from './levels';
 import MixerInserts from './MixerInserts.vue';
 import MixerMeter from './MixerMeter.vue';
+import MixerTrim from './MixerTrim.vue';
 
 /** One channel: meter, fader, pan, mute and solo, and – for a track – its sends to buses. */
-const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro, keys } = defineProps<{
+const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro, keys, trimDb, phase } = defineProps<{
   name: string;
   volumeDb: number;
   pan?: number;
@@ -30,6 +31,8 @@ const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, 
   pro?: boolean;
   /** Tracks that may drive an effect of this one (sidechain). */
   keys?: readonly { readonly id: string; readonly name: string }[];
+  trimDb?: number;
+  phase?: boolean;
 }>();
 const emit = defineEmits<{
   volume: [db: number];
@@ -41,6 +44,8 @@ const emit = defineEmits<{
   sendPre: [id: string, pre: boolean];
   sendRemove: [id: string];
   insertAdd: [effect: string];
+  trim: [db: number];
+  phase: [on: boolean];
   insertKey: [id: string, key: string];
   insertSet: [id: string, params: Record<string, number>];
   insertBypass: [id: string, bypass: boolean];
@@ -70,6 +75,14 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
 <template>
   <li class="flex w-28 shrink-0 flex-col items-center gap-2 rounded-xl border border-base-300 bg-base-100 p-2" data-testid="mixer-strip">
     <span class="w-full truncate text-center text-sm font-semibold" :title="name">{{ name }}</span>
+    <MixerTrim
+      v-if="pro && kind !== 'master'"
+      :trim-db="trimDb"
+      :phase="phase"
+      :name="name"
+      @trim="emit('trim', $event)"
+      @phase="emit('phase', $event)"
+    />
     <div class="flex items-end gap-2">
       <MixerMeter :db="db" :held="held" />
       <TwRange

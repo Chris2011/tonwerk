@@ -349,3 +349,20 @@ test('studio: a track ducks while another one plays (sidechain)', async ({ page 
   await second.getByTestId('mixer-insert-key').getByRole('combobox').selectOption({ index: 1 });
   await expect(page.getByText('the sound would go round in a loop')).toBeVisible();
 });
+
+test('studio: where the sound goes – in sentences, and as a matrix in pro mode', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('studio-mixer').click();
+  await page.getByTestId('mixer-add-bus').click();
+  await page.getByTestId('mixer-routing').click();
+  await expect(page.getByTestId('routing-route')).toHaveCount(2);
+  await expect(page.getByTestId('routing-route').first()).toContainText('→ Mix');
+  await page.getByTestId('mode-pro').click();
+  const send = page.getByTestId('routing-send');
+  await expect(send).toHaveAttribute('aria-pressed', 'false');
+  await send.click();
+  await expect(send).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('routing-matrix')).toContainText('Bus 1');
+});

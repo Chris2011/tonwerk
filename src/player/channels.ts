@@ -2,7 +2,7 @@ import { paramsOf, type AutomatedParam, type Effect, type EffectRegistry } from 
 import { activeLanes, AUTOMATION_RANGE, insertTarget } from '@/project/automation';
 import type { AutomationTarget, TrackBase } from '@/project/types';
 
-type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends'> & {
+type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends' | 'trimDb' | 'phase'> & {
   kind?: string;
   inserts?: TrackBase['inserts'];
   automation?: TrackBase['automation'];
@@ -42,7 +42,7 @@ interface Channel {
 }
 
 /**
- * The channels of a project: one a track, input → inserts → fader → pan → master → `out`, with sends to buses before
+ * The channels of a project: one a track, input (mute, solo, trim, phase) → inserts → fader → pan → master → `out`, with sends to buses before
  * or after the fader. Built in the context it is given, so an export sounds like the player (ADR-007).
  */
 export class Channels {
@@ -83,7 +83,8 @@ export class Channels {
     }
     for (const track of tracks) {
       const channel = this.nodes.get(track.id) ?? this.make(track.id);
-      this.follow(channel.input.gain, audible.get(track.id) ? 1 : 0);
+      // heard or not, its trim, and its phase turned by a negative gain
+      this.follow(channel.input.gain, audible.get(track.id) ? gainOf(track.trimDb ?? 0) * (track.phase ? -1 : 1) : 0);
       // a lane of automation moves these while it plays
       const lanes = activeLanes(track.automation).map((lane) => lane.target);
       if (!lanes.includes('volume')) {

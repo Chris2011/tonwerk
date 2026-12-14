@@ -35,6 +35,14 @@
       "send": {
         "title": "Send",
         "text": "A part of a track’s sound sent on to a bus as well, before or after its fader."
+      },
+      "trim": {
+        "title": "Trim",
+        "text": "Makes a track louder or softer before its effects – a quiet recording brought up to where they work well."
+      },
+      "phase": {
+        "title": "Phase",
+        "text": "Which way a waveform swings. Turned (Ø), it swings the other way: two microphones on one drum that cancel each other out sound full again."
       }
     },
     "addEffect": "＋ Effect …",
@@ -50,6 +58,10 @@
     "effectGone": "An effect that is switched off",
     "writeMoves": "Record moves",
     "writeHint": "While the song plays, every fader, pan and knob you move is written as a line (〰 in the studio).",
-    "noKey": "– none, itself –"
+    "noKey": "– none, itself –",
+    "trim": "Trim of {name}",
+    "trimDb": "Trim {db} dB",
+    "phase": "Turn the phase of {name}",
+    "routing": "Where the sound goes"
   }
 }
