@@ -95,7 +95,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Takes**: record over a loop, every pass a take; listen and keep the best, or swipe the best parts of several
   together _(Takes 1.0.0)_
 - **Routing**: where the sound of each track goes – in sentences, or in pro mode as a matrix to switch sends; trim
-  and phase per track and VCA faders in the pro mixer _(Routing 1.0.0, Mixer 1.0.0)_
+  and phase per track and VCA faders in the pro mixer; check the mix in mono _(Routing 1.0.0, Mixer 1.0.0)_
 - **Hit the note**: hear a note, sing or play it until it holds – notes, octaves, intervals, phrases _(Hit the note
   1.0.0)_
 - **Effects**: EQ, compressor, gate, delay and reverb in the mixer, as presets in plain words or with every knob;

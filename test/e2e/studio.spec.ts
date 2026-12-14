@@ -383,3 +383,22 @@ test('studio: a VCA fader in pro mode, followed by a track', async ({ page }) =>
   await page.getByTestId('mixer-vca-remove').click();
   await expect(page.getByTestId('mixer-vca-choose')).toHaveCount(0);
 });
+
+test('studio: the mix checked in mono, a track heard alone in pro mode – the song stays as it is', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('studio-mixer').click();
+  await page.getByTestId('mixer-mono').getByRole('switch').check();
+  await expect(page.getByTestId('mixer-dim')).toHaveCount(0);
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('mixer-dim').getByRole('switch').check();
+  await page.getByTestId('mixer-alone').click();
+  await expect(page.getByTestId('mixer-alone')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('mixer-solo')).toHaveAttribute('aria-pressed', 'false');
+  // away from the mixer and back: heard as it is again
+  await page.getByTestId('mixer').getByRole('link').first().click();
+  await page.getByTestId('studio-mixer').click();
+  await expect(page.getByTestId('mixer-mono').getByRole('switch')).not.toBeChecked();
+  await expect(page.getByTestId('mixer-alone')).toHaveAttribute('aria-pressed', 'false');
+});

@@ -7,6 +7,7 @@ import { provideService } from '@/plugin-host/serviceRegistry';
 import type { EffectRegistry } from '@/effects/effects';
 import type { InstrumentRegistry } from '@/instruments/instruments';
 import { ProjectPlayer } from './projectPlayer';
+import type { Listening } from './listening';
 import { renderProject } from './render';
 
 /** The player for plugins: `ctx.services.get('player')`. */
@@ -22,6 +23,8 @@ export interface PlayerService {
   monitor(trackId: string, source: AudioNode): () => void;
   /** How loud each track is now – its highest sample after the fader, 0 … 1 – and `master`. */
   meters(): Map<string, number>;
+  /** How the mix is heard now (dim, mono, a track alone) – reactive; changed with the command `listen.set`. */
+  listening(): Readonly<Listening>;
 }
 
 declare module '@/plugin-api' {
@@ -55,6 +58,7 @@ export function startPlayer(
   );
   provideService('player', {
     meters: () => player.meters(),
+    listening: () => player.listening(),
     monitor: (trackId, source) => player.monitor(trackId, source),
     hold: (trackId, pitch, velocity) => player.hold(trackId, pitch, velocity),
     render: ({ trackId } = {}) => renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments, effects),

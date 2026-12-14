@@ -7,6 +7,7 @@ import type { AudioClip, InstrumentTrack, Project } from '@/project/types';
 import type { EffectRegistry } from '@/effects/effects';
 import type { Instrument, InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
+import { ListenNode, type Listening } from './listening';
 import { activeLanes, automationEvents, valueAt } from '@/project/automation';
 import { notesIn } from './notes';
 import { piecesOf, shapeGain, type Piece, type PlayedClip } from './pieces';
@@ -54,6 +55,8 @@ export class ProjectPlayer {
   private tempo = '';
   private readonly sources = new Map<string, Promise<PlayableSource>>();
   private readonly failed = new Set<string>();
+  /** Between the mix and the speakers: made with the channels. */
+  private listenNode: ListenNode | undefined;
   /** The instrument of each instrument track, and what it was made from. */
   private readonly instruments = new Map<string, { made: string; instrument: Instrument }>();
 
@@ -76,18 +79,41 @@ export class ProjectPlayer {
    * recording. Gives back how to stop.
    */
   monitor(trackId: string, source: AudioNode): () => void {
-    const { engine } = this.deps;
     if (!this.project) {
       return () => {};
     }
-    this.channels ??= new Channels(engine.context, engine.master, this.deps.effects);
-    this.channels.update(this.project.tracks, this.project.masterDb, this.project.vcas);
-    const input = this.channels.input(trackId);
+    const input = this.update().input(trackId);
     if (!input) {
       return () => {};
     }
     source.connect(input);
     return () => source.disconnect(input);
+  }
+
+  /** The channels of the open project, made the first time; a track listened to alone is soloed here only. */
+  private update(): Channels {
+    const { engine } = this.deps;
+    this.listenNode ??= new ListenNode(engine.context, engine.master);
+    this.channels ??= new Channels(engine.context, this.listenNode.input, this.deps.effects);
+    const alone = this.listenNode.state.trackId;
+    const tracks = alone ? this.project!.tracks.map((t) => ({ ...t, solo: t.id === alone })) : this.project!.tracks;
+    this.channels.update(tracks, this.project!.masterDb, this.project!.vcas);
+    return this.channels;
+  }
+
+  /** How the mix is heard (`dim`, `mono`, a track alone): only here, never in the project or an export. */
+  listen(listening: Partial<Listening>): void {
+    const { engine } = this.deps;
+    this.listenNode ??= new ListenNode(engine.context, engine.master);
+    this.listenNode.set(listening);
+    if (this.project) {
+      this.update();
+    }
+  }
+
+  /** How the mix is heard now. */
+  listening(): Readonly<Listening> {
+    return (this.listenNode ??= new ListenNode(this.deps.engine.context, this.deps.engine.master)).state;
   }
 
   /** How loud each channel is now (its highest sample after the fader), and `master`; empty while nothing has played. */
@@ -104,8 +130,7 @@ export class ProjectPlayer {
     if (!this.project) {
       return () => {};
     }
-    this.channels ??= new Channels(engine.context, engine.master, this.deps.effects);
-    this.channels.update(this.project.tracks, this.project.masterDb, this.project.vcas);
+    this.update();
     this.makeInstruments();
     const instrument = this.instruments.get(trackId)?.instrument;
     const release = instrument?.hold({ pitch, velocity, time: engine.context.currentTime });
@@ -124,7 +149,9 @@ export class ProjectPlayer {
       this.failed.clear();
     }
     this.project = project;
-    this.channels?.update(project.tracks, project.masterDb, project.vcas);
+    if (this.channels) {
+      this.update();
+    }
 
     const clips = JSON.stringify(
       project.tracks.map((t) => [t.id, t.kind === 'audio' && t.clips, t.kind === 'instrument' && [t.clips, t.instrument], t.automation]),
@@ -155,8 +182,7 @@ export class ProjectPlayer {
     if (!song.playing || !this.project) {
       return;
     }
-    this.channels ??= new Channels(engine.context, engine.master, this.deps.effects);
-    this.channels.update(this.project.tracks, this.project.masterDb, this.project.vcas);
+    this.update();
     this.makeInstruments();
     this.cursor = engine.context.currentTime + delay;
     this.begins = true;

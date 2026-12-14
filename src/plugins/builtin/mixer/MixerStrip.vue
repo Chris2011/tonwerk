@@ -9,7 +9,7 @@ import MixerMeter from './MixerMeter.vue';
 import MixerTrim from './MixerTrim.vue';
 
 /** One channel: meter, fader, pan, mute and solo, and – for a track – its sends to buses. */
-const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro, keys, trimDb, phase, vca, vcas } =
+const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro, keys, trimDb, phase, vca, vcas, alone } =
   defineProps<{
     name: string;
     volumeDb: number;
@@ -36,6 +36,8 @@ const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, 
     phase?: boolean;
     vca?: string;
     vcas?: readonly { id: string; name: string }[];
+    /** Heard alone right now (pro mode's 🎧): only here, the song's solos stay. */
+    alone?: boolean;
   }>();
 const emit = defineEmits<{
   volume: [db: number];
@@ -50,6 +52,7 @@ const emit = defineEmits<{
   trim: [db: number];
   phase: [on: boolean];
   vca: [id: string];
+  alone: [];
   insertKey: [id: string, key: string];
   insertSet: [id: string, params: Record<string, number>];
   insertBypass: [id: string, bypass: boolean];
@@ -125,6 +128,17 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
           data-testid="mixer-solo"
           @click="emit('solo')"
           >S</TwButton
+        >
+        <TwButton
+          v-if="pro || alone"
+          size="xs"
+          :variant="alone ? 'primary' : 'outline'"
+          :aria-pressed="!!alone"
+          :aria-label="t('mixer.alone', { name })"
+          :title="t('mixer.aloneHint')"
+          data-testid="mixer-alone"
+          @click="emit('alone')"
+          ><span aria-hidden="true">🎧</span></TwButton
         >
       </div>
     </template>

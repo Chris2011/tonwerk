@@ -1151,7 +1151,7 @@ Pro tools (pro mode)
   pro: the gate opened by another track, every knob
 - [x] Routing, second part (plugin `routing`): a page with the matrix of tracks, buses and keys; trim and phase per strip
 - [x] Routing, third part: VCA faders – simple: none; pro: a fader that moves the level of several tracks at once
-- [ ] Routing, fourth part: monitor section – dim, mono, solo in place or listen; simple: a “check in mono” button
+- [x] Routing, fourth part: monitor section – dim, mono, solo in place or listen; simple: a “check in mono” button
 - [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
 - [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
 - [ ] Plugin `snapshots`: named versions of a project; the `.tonwerk` archive (ZIP with all audio) to save and share
@@ -1246,6 +1246,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Routing, fourth part: monitor section** (P6): how the mix is heard, only in the live player – never in
+  the project, never in an export (`ListenNode` between the channels and the speakers; command `listen.set`, not
+  undoable; reactive state from `player.listening()`). Simple mode: “Check in mono” (left and right as one: a gain of
+  one channel, explicit, the browser mixes them). Pro mode: “Quieter (−20 dB)” and 🎧 on each strip – that track alone,
+  soloed in the player only, the song's solos untouched (solo in place stays the S button). Switches that are on show in
+  simple mode too, and everything goes back when the mixer is left, so the studio never plays dimmed or one track alone.
+  Glossary: “Mono” (108 terms). Checked in Chrome: the switches, 🎧, the song's solos untouched, the reset; 375 px.
+  The sound itself is checked by a unit test of the nodes, not by ear.
 - 2026-12-14 – **Routing, third part: VCA faders** (P6): `Project.vcas` (name, level, mute) and `track.vca`; commands
   `vca.add`, `vca.set` (a drag one undo step), `vca.remove` (its tracks keep their own levels), `track.set` `vca`. The
   channels add a VCA's level to each of its tracks and mute them with it; a line of volume automation gets the VCA's

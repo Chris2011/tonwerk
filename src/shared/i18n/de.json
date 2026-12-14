@@ -112,7 +112,8 @@
     "clipPunch": "Teil einer Spur neu aufnehmen",
     "vcaAdd": "VCA-Fader hinzufügen",
     "vcaSet": "VCA-Fader ändern",
-    "vcaRemove": "VCA-Fader entfernen"
+    "vcaRemove": "VCA-Fader entfernen",
+    "listenSet": "Ändern, wie der Mix klingt"
   },
   "categories": {
     "app": "App",

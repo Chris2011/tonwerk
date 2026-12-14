@@ -195,7 +195,8 @@ describe('project player', () => {
     player.setProject(project);
     await settle();
     expect(sources).toHaveLength(1);
-    expect(faders[3]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-6), 10, 0.01);
+    // the listening (input, stereo, mono), master, then input, post and fader of the channel
+    expect(faders[6]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-6), 10, 0.01);
     track.clips[0]!.startTick = 0;
     player.setProject(project);
     await settle();
@@ -405,7 +406,7 @@ describe('automation in the player', () => {
     player.setProject(project);
     await player.play();
     wake();
-    const fader = faders[3]!.gain;
+    const fader = faders[6]!.gain;
     // set at the start, then down to nothing at second 2 – followed every 50 ms
     expect(fader.setValueAtTime).toHaveBeenCalledWith(1, 10.05);
     expect(fader.linearRampToValueAtTime).toHaveBeenCalledWith(0, expect.closeTo(12.05));

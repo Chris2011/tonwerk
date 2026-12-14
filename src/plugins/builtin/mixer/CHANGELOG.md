@@ -13,6 +13,9 @@ version, fixes and translations the patch version.
 - An effect that listens to another track (ducking, gate) shows which one drives it, to choose.
 - Pro mode: trim before the effects and the phase turned (Ø), at the top of each strip; **Where the sound goes** opens
   the routing page. The glossary explains “Trim” and “Phase”.
+- **Check in mono**: hear the mix as a phone speaker plays it. In pro mode also 20 dB quieter, and 🎧 to hear one
+  track alone – only while you listen in the mixer, nothing changes in the song or the export. The glossary explains
+  “Mono”.
 - Pro mode: VCA faders – one fader for several tracks at once; choose at the top of a strip which one it follows. The
   glossary explains “VCA fader”.
 - Effects in up to eight slots on each track and bus: a preset each, on and off, and in pro mode every knob.

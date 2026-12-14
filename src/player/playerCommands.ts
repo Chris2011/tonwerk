@@ -23,6 +23,30 @@ export function registerPlayerCommands(commands: CommandRegistry, player: Projec
       run: () => song.stop(),
     }),
     commands.register({
+      id: 'listen.set',
+      title: 'commands.listenSet',
+      palette: false,
+      description:
+        'How the mix is heard, not saved or exported: `dim` (20 dB quieter), `mono` (left and right as one), `trackId` (that track alone; empty for all).',
+      params: {
+        type: 'object',
+        properties: { dim: { type: 'boolean' }, mono: { type: 'boolean' }, trackId: { type: 'string' } },
+      },
+      run: (p?: { dim?: boolean; mono?: boolean; trackId?: string }) => {
+        const change: { dim?: boolean; mono?: boolean; trackId?: string } = {};
+        if (p?.dim !== undefined) {
+          change.dim = !!p.dim;
+        }
+        if (p?.mono !== undefined) {
+          change.mono = !!p.mono;
+        }
+        if (p?.trackId !== undefined) {
+          change.trackId = p.trackId || undefined;
+        }
+        player.listen(change);
+      },
+    }),
+    commands.register({
       id: 'song.seek',
       title: 'commands.songSeek',
       palette: false,

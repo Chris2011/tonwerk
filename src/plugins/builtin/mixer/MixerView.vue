@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useRafFn } from '@vueuse/core';
-import { computed, shallowRef } from 'vue';
+import { computed, onUnmounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { persisted, type AutomationTarget, type PluginContext } from '@/plugin-api';
 import { TwButton, TwPageHeader, TwToggle } from '@/shared/ui';
 import { dbOf, holdPeak } from './levels';
+import MixerListen from './MixerListen.vue';
 import MixerStrip from './MixerStrip.vue';
 import MixerVca from './MixerVca.vue';
 
@@ -61,6 +62,11 @@ const meters = (() => {
     return undefined;
   }
 })();
+/** How the mix is heard now: only while listening here, never saved. */
+const listening = computed(() => meters?.listening() ?? { dim: false, mono: false, trackId: undefined });
+// these are for the mix: away from it the song sounds as it is again
+onUnmounted(() => void run('listen.set', { dim: false, mono: false, trackId: '' }));
+const alone = (id: string) => run('listen.set', { trackId: listening.value.trackId === id ? '' : id });
 useRafFn(() => {
   const now = performance.now();
   const next = new Map<string, { db: number; held: number }>();
@@ -110,6 +116,7 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
     <TwPageHeader :title="t('mixer.title', { title: project.title })" :subtitle="t('mixer.subtitle')" />
     <div class="flex flex-wrap items-center gap-3">
       <TwToggle v-model="writing" :label="t('mixer.writeMoves')" data-testid="mixer-write" />
+      <MixerListen v-if="meters" :mono="listening.mono" :dim="listening.dim" :pro="pro" @set="run('listen.set', $event)" />
       <TwButton v-if="canRoute" size="sm" variant="outline" data-testid="mixer-routing" @click="run('routing.open')">{{
         t('mixer.routing')
       }}</TwButton>
@@ -137,6 +144,8 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         @trim="run('track.set', { id: track.id, trimDb: $event })"
         @phase="run('track.set', { id: track.id, phase: $event })"
         @vca="run('track.set', { id: track.id, vca: $event })"
+        :alone="listening.trackId === track.id"
+        @alone="alone(track.id)"
         @volume="turn(track.id, 'volume', $event, track.volumeDb, () => run('track.set', { id: track.id, volumeDb: $event }))"
         @pan="turn(track.id, 'pan', $event, track.pan, () => run('track.set', { id: track.id, pan: $event }))"
         @mute="run('track.set', { id: track.id, mute: !track.mute })"
@@ -163,6 +172,8 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         @trim="run('track.set', { id: bus.id, trimDb: $event })"
         @phase="run('track.set', { id: bus.id, phase: $event })"
         @vca="run('track.set', { id: bus.id, vca: $event })"
+        :alone="listening.trackId === bus.id"
+        @alone="alone(bus.id)"
         class="bg-base-200"
         @volume="turn(bus.id, 'volume', $event, bus.volumeDb, () => run('track.set', { id: bus.id, volumeDb: $event }))"
         @pan="turn(bus.id, 'pan', $event, bus.pan, () => run('track.set', { id: bus.id, pan: $event }))"

@@ -47,6 +47,10 @@
       "vca": {
         "title": "VCA-Fader",
         "text": "Ein Fader für mehrere Spuren zugleich: Er macht sie alle gemeinsam lauter oder leiser, ihre eigenen Fader bleiben, wo sie sind."
+      },
+      "mono": {
+        "title": "Mono",
+        "text": "Ein Klang für beide Ohren statt links und rechts getrennt – so spielt ein Handy-Lautsprecher. Ein guter Mix klingt auch in Mono."
       }
     },
     "addEffect": "＋ Effekt …",
@@ -70,6 +74,11 @@
     "noVca": "Kein VCA",
     "vcaOf": "VCA-Fader von {name}",
     "vcaName": "VCA {n}",
-    "vcaRemove": "{name} entfernen"
+    "vcaRemove": "{name} entfernen",
+    "mono": "In Mono prüfen",
+    "monoHint": "Links und rechts als eins, wie ein Handy-Lautsprecher spielt – nur beim Hören hier, der Song bleibt stereo.",
+    "dim": "Leiser (−20 dB)",
+    "alone": "{name} allein hören",
+    "aloneHint": "Nur du hörst sie allein: Die Solos des Songs bleiben, nichts wird gespeichert oder exportiert."
   }
 }

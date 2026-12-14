@@ -47,6 +47,10 @@
       "vca": {
         "title": "VCA fader",
         "text": "A fader for several tracks at once: it makes them all louder or softer together, their own faders stay where they are."
+      },
+      "mono": {
+        "title": "Mono",
+        "text": "One sound for both ears instead of left and right apart – as a phone speaker plays it. A good mix still works in mono."
       }
     },
     "addEffect": "＋ Effect …",
@@ -70,6 +74,11 @@
     "noVca": "No VCA",
     "vcaOf": "VCA fader of {name}",
     "vcaName": "VCA {n}",
-    "vcaRemove": "Remove {name}"
+    "vcaRemove": "Remove {name}",
+    "mono": "Check in mono",
+    "monoHint": "Left and right as one, as a phone speaker plays it – only while you listen here, the song stays stereo.",
+    "dim": "Quieter (−20 dB)",
+    "alone": "Listen to {name} alone",
+    "aloneHint": "Only you hear it alone: the solos of the song stay, nothing is saved or exported."
   }
 }

@@ -112,7 +112,8 @@
     "clipPunch": "Record over a part of a track",
     "vcaAdd": "Add a VCA fader",
     "vcaSet": "Change a VCA fader",
-    "vcaRemove": "Remove a VCA fader"
+    "vcaRemove": "Remove a VCA fader",
+    "listenSet": "Change how the mix is heard"
   },
   "categories": {
     "app": "App",
