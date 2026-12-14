@@ -1,0 +1,38 @@
+{
+  "snapshots": {
+    "name": "Stände",
+    "description": "Merk dir den Stand eines Songs unter einem Namen und geh zu ihm zurück.",
+    "open": "Stände",
+    "back": "Zurück zum Song",
+    "title": "Stände von {title}",
+    "subtitle": "Merk dir den Song, bevor du etwas ausprobierst – und geh zurück, wann du willst.",
+    "namePlaceholder": "z. B. vor dem Mischen",
+    "nameLabel": "Name des Stands",
+    "take": "Diesen Stand merken",
+    "taken": "Gemerkt – du kannst jederzeit zurück.",
+    "none": "Noch keine Stände.",
+    "restore": "Zurück zu diesem Stand",
+    "restored": "Der Song ist wie bei „{name}“ – Rückgängig holt zurück, was da war.",
+    "remove": "Löschen",
+    "renameLabel": "Name des Stands",
+    "defaultName": "Stand {n}",
+    "commands": {
+      "list": "Stände auflisten",
+      "take": "Stand merken",
+      "restore": "Zu einem Stand zurück",
+      "rename": "Stand umbenennen",
+      "remove": "Stand löschen"
+    },
+    "terms": {
+      "snapshot": {
+        "title": "Stand (Snapshot)",
+        "text": "Der ganze Song, wie er in einem Moment war, unter einem Namen gemerkt – um nach einem Versuch zu ihm zurückzukehren."
+      }
+    }
+  },
+  "errors": {
+    "snapshots": {
+      "notFound": "Diesen Stand gibt es nicht mehr."
+    }
+  }
+}

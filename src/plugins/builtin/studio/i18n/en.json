@@ -47,7 +47,8 @@
       "dropHint": "or drop files here – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument track",
       "recordNotes": "Record notes",
-      "mixer": "Mixer"
+      "mixer": "Mixer",
+      "snapshots": "Snapshots"
     },
     "state": {
       "idle": "Ready",

@@ -38,6 +38,7 @@ import { pianoRollPlugin } from './builtin/piano-roll';
 import { mixerPlugin } from './builtin/mixer';
 import { fxBasicPlugin } from './builtin/fx-basic';
 import { routingPlugin } from './builtin/routing';
+import { snapshotsPlugin } from './builtin/snapshots';
 import { takesPlugin } from './builtin/takes';
 import { pitchTrainerPlugin } from './builtin/pitch-trainer';
 import { soundsPlugin } from './builtin/sounds';
@@ -96,6 +97,7 @@ export const builtinPlugins: Plugin[] = [
   fxBasicPlugin,
   takesPlugin,
   routingPlugin,
+  snapshotsPlugin,
   glossaryPlugin,
   faqPlugin,
   avatarGuidePlugin,

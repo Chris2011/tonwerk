@@ -1,0 +1,38 @@
+{
+  "snapshots": {
+    "name": "Snapshots",
+    "description": "Keep the state of a song under a name, and go back to it.",
+    "open": "Snapshots",
+    "back": "Back to the song",
+    "title": "Snapshots of {title}",
+    "subtitle": "Keep the song as it is before you try something – and go back to it when you like.",
+    "namePlaceholder": "e.g. before mixing",
+    "nameLabel": "Name of the snapshot",
+    "take": "Keep this state",
+    "taken": "Kept – go back to it whenever you like.",
+    "none": "No snapshots yet.",
+    "restore": "Go back to it",
+    "restored": "The song is as it was at “{name}” – undo brings back what was there.",
+    "remove": "Delete",
+    "renameLabel": "Name of the snapshot",
+    "defaultName": "State {n}",
+    "commands": {
+      "list": "List snapshots",
+      "take": "Keep a snapshot",
+      "restore": "Go back to a snapshot",
+      "rename": "Rename a snapshot",
+      "remove": "Delete a snapshot"
+    },
+    "terms": {
+      "snapshot": {
+        "title": "Snapshot",
+        "text": "The whole song kept as it was at one moment, under a name – to go back to it after trying something."
+      }
+    }
+  },
+  "errors": {
+    "snapshots": {
+      "notFound": "This snapshot is not there any more."
+    }
+  }
+}

@@ -113,7 +113,8 @@
     "vcaAdd": "Add a VCA fader",
     "vcaSet": "Change a VCA fader",
     "vcaRemove": "Remove a VCA fader",
-    "listenSet": "Change how the mix is heard"
+    "listenSet": "Change how the mix is heard",
+    "projectRestore": "Go back to a kept state"
   },
   "categories": {
     "app": "App",

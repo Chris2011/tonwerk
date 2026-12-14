@@ -154,6 +154,31 @@ describe('project commands', () => {
     expect(store.project.tracks[0]!.inserts[0]!.key).toBeUndefined();
   });
 
+  it('puts a kept state of the open project back, and undoes that', async () => {
+    const { store, history, commands } = setup();
+    const run = async (id: string, params?: unknown) => {
+      const result = await commands.execute(id, params);
+      if (!result.ok) {
+        throw result.error;
+      }
+    };
+    await run('track.add', { kind: 'audio', name: 'Kept' });
+    const kept = JSON.parse(JSON.stringify({ ...store.project, id: 'elsewhere', title: 'Before' }));
+    await run('track.add', { kind: 'audio', name: 'Later' });
+    store.project.vcas = [{ id: 'v', name: 'VCA', volumeDb: 0, mute: false }];
+    const id = store.project.id;
+    await run('project.restore', { project: kept });
+    expect([store.project.id, store.project.title, store.project.tracks.map((t) => t.name), store.project.vcas]).toEqual([
+      id,
+      'Before',
+      ['Kept'],
+      undefined,
+    ]);
+    history.undo();
+    expect(store.project.tracks.map((t) => t.name)).toEqual(['Kept', 'Later']);
+    await expect(run('project.restore', { project: { schema: 99 } })).rejects.toMatchObject({ code: 'project.tooNew' });
+  });
+
   it('removes one track of several', async () => {
     const { store, history, commands } = setup();
     const ids = [];
@@ -220,6 +245,17 @@ describe('storage', () => {
     await repo.remove(p.id);
     const gone = await repo.load(p.id);
     expect(gone.ok || gone.error.code).toBe('project.notFound');
+  });
+
+  it('counts an audio source as used when a saved project or a plugin’s data mentions it', async () => {
+    const db = freshDb();
+    const repo = createProjectRepo(db);
+    const p = createProject('Song');
+    p.tracks.push(createTrack('audio', 'a'));
+    await repo.save({ ...p, title: 'rec-in-song' });
+    await createPluginStorage(db, 'snapshots').set('kept', { project: { note: 'rec-in-snapshot' } });
+    const used = await repo.mentions();
+    expect([used('rec-in-song'), used('rec-in-snapshot'), used('rec-gone')]).toEqual([true, true, false]);
   });
 
   it('gives each plugin its own key space', async () => {

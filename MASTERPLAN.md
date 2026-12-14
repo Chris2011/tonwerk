@@ -1154,7 +1154,9 @@ Pro tools (pro mode)
 - [x] Routing, fourth part: monitor section – dim, mono, solo in place or listen; simple: a “check in mono” button
 - [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
 - [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
-- [ ] Plugin `snapshots`: named versions of a project; the `.tonwerk` archive (ZIP with all audio) to save and share
+- [x] Plugin `snapshots`, first part: named states of a song to go back to – simple: keep, go back, delete; pro: rename
+- [ ] `snapshots`, second part: the `.tonwerk` archive (ZIP with all audio) to save and share – simple: one button “Save
+  as file”, opening it is dropping it in; pro: with or without the snapshots
 - [ ] Plugin `audio-tools`: time stretch and pitch shift (own code), transients to slice and quantise, strip silence,
   normalise, reverse
 - [ ] Tempo map with ramps, edited in the studio; audio follows by time stretch; smart tempo – simple: play without a
@@ -1246,6 +1248,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-14 – **Snapshots, first part** (P6, plugin `snapshots` 1.0.0): “📌 Snapshots” in the studio – keep the song
+  under a name, go back to it, delete it; pro mode renames. Kept in the plugin's storage, not in the song, so undo stays
+  light. Going back is the new core command `project.restore` (everything but the id, checked like a loaded project,
+  undoable). Recordings stay as long as plugin data mentions them (`mentions` reads `pluginData` too); snapshots of songs
+  that are gone are cleared at the start (`prune`), so their recordings can go. Glossary: “Snapshot” (109 terms).
+  Checked in Chrome: kept, two tracks added, back to one, undo to three; renamed in pro mode; 375 px.
 - 2026-12-14 – **Routing, fourth part: monitor section** (P6): how the mix is heard, only in the live player – never in
   the project, never in an export (`ListenNode` between the channels and the speakers; command `listen.set`, not
   undoable; reactive state from `player.listening()`). Simple mode: “Check in mono” (left and right as one: a gain of

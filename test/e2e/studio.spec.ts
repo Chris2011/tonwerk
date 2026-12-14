@@ -402,3 +402,22 @@ test('studio: the mix checked in mono, a track heard alone in pro mode – the s
   await expect(page.getByTestId('mixer-mono').getByRole('switch')).not.toBeChecked();
   await expect(page.getByTestId('mixer-alone')).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('studio: a snapshot kept, the song changed, and back to it', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('studio-snapshots').click();
+  await page.getByTestId('snapshot-name').fill('Before');
+  await page.getByTestId('snapshot-take').click();
+  await expect(page.getByTestId('snapshot')).toContainText('Before');
+  await page.getByTestId('snapshots').getByRole('link').first().click();
+  await page.getByTestId('studio-add-instrument').click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(2);
+  await page.getByTestId('studio-snapshots').click();
+  await page.getByTestId('snapshot-restore').click();
+  await page.getByTestId('snapshots').getByRole('link').first().click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(1);
+  await page.getByTestId('studio-undo').click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(2);
+});

@@ -19,6 +19,7 @@ const { t } = useI18n();
 const project = computed(() => studio.project.value);
 const canExport = studio.has('export-audio.open');
 const canMix = studio.has('mixer.open');
+const canSnap = studio.has('snapshots.open');
 const run = (id: string, params?: unknown) => studio.execute(id, params).catch(studio.tell);
 const undo = () =>
   studio
@@ -81,6 +82,9 @@ onBeforeUnmount(studio.stop);
         data-testid="studio-export"
         @click="run('export-audio.open')"
         >⤓ {{ t('studio.song.export') }}</TwButton
+      >
+      <TwButton v-if="canSnap" variant="ghost" size="sm" data-testid="studio-snapshots" @click="run('snapshots.open')"
+        >📌 {{ t('studio.song.snapshots') }}</TwButton
       >
     </div>
 

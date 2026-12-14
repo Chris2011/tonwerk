@@ -5,7 +5,7 @@ import type { Disposable } from '@/shared/events';
 import { toast } from '@/toast/toasts';
 import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
-import { createTrack, newId } from './schema';
+import { createTrack, migrateProject, newId } from './schema';
 import { AUTOMATION_RANGE, insertTarget } from './automation';
 import type { AutomationTarget, Project, TrackKind } from './types';
 import { feeds } from './routing';
@@ -120,6 +120,30 @@ export function registerProjectCommands(
       description: 'Deletes a project for good – this cannot be undone. Instead of the open one a new one begins.',
       params: idParams,
       run: (p: { id: string }) => session.remove(String(p?.id)),
+    }),
+    commands.register({
+      id: 'project.restore',
+      title: 'commands.projectRestore',
+      palette: false,
+      undoable: true,
+      description: 'Puts a kept state of the open project back (a snapshot): everything but its id. Undo brings back what was there.',
+      params: {
+        type: 'object',
+        properties: { project: { type: 'object', description: 'Project data, as `project.get` gives it' } },
+        required: ['project'],
+      },
+      run: (p: { project: unknown }) => {
+        const result = migrateProject(p?.project);
+        if (!result.ok) {
+          throw result.error;
+        }
+        const next: Record<string, unknown> = { ...structuredClone(result.value), id: store.project.id };
+        const now = store.project as unknown as Record<string, unknown>;
+        for (const key of Object.keys(now).filter((k) => !(k in next))) {
+          delete now[key];
+        }
+        Object.assign(now, next);
+      },
     }),
     commands.register({
       id: 'project.rename',
