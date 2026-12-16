@@ -210,6 +210,8 @@
       "lower": "Einen Halbton tiefer",
       "higher": "Einen Halbton höher",
       "straighten": "Gerade",
+      "shorter": "Kürzer",
+      "longer": "Länger, in die Pause danach",
       "none": "In diesem Clip sind keine gesungenen Noten zu hören."
     }
   },

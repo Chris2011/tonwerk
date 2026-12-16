@@ -5,20 +5,31 @@ import { TwButton, TwIconButton, TwToggle } from '@/shared/ui';
 import type { Studio } from './studio';
 
 /**
- * Pro mode: each sung note of the chosen recording as a bar – how far off it is, a semitone higher or lower, and its
- * drift and vibrato straightened. Nothing changes until “In tune”.
+ * Pro mode: each sung note of the chosen recording as a bar – how far off it is, a semitone higher or lower, longer
+ * or shorter, and its drift and vibrato straightened. Nothing changes until “In tune”.
  */
 const { studio, clipId, busy } = defineProps<{ studio: Studio; clipId: string; busy: boolean }>();
-const emit = defineEmits<{ tune: [notes: { move: number; straighten: number }[]] }>();
+const emit = defineEmits<{ tune: [notes: Edit[]] }>();
 const { t } = useI18n();
 
+interface Edit {
+  move: number;
+  straighten: number;
+  /** Times as long. */
+  length: number;
+}
+/** A click makes a note this much longer or shorter, between these. */
+const STEP = 0.1;
+const [SHORTEST, LONGEST] = [0.3, 4];
 interface Sung {
   start: number;
   length: number;
+  /** How long it can get, into the pause after it. */
+  longest: number;
   midi: number;
 }
 const notes = shallowRef<Sung[]>();
-const edits = shallowRef<{ move: number; straighten: number }[]>([]);
+const edits = shallowRef<Edit[]>([]);
 const loading = shallowRef(false);
 watch(
   () => clipId,
@@ -28,15 +39,15 @@ async function load(): Promise<void> {
   loading.value = true;
   try {
     notes.value = await studio.execute<Sung[]>('audio-tools.notes', { id: clipId });
-    edits.value = notes.value.map(() => ({ move: 0, straighten: 0 }));
+    edits.value = notes.value.map(() => ({ move: 0, straighten: 0, length: 1 }));
   } catch (error) {
     studio.tell(error);
   } finally {
     loading.value = false;
   }
 }
-const edit = (i: number, change: Partial<{ move: number; straighten: number }>) =>
-  (edits.value = edits.value.map((e, n) => (n === i ? { ...e, ...change } : e)));
+const edit = (i: number, change: Partial<Edit>) => (edits.value = edits.value.map((e, n) => (n === i ? { ...e, ...change } : e)));
+const lengthen = (i: number, by: number) => edit(i, { length: Math.round((edits.value[i]!.length + by) * 10) / 10 });
 // the bars: as long as the notes, as high as their pitch, over the time of the take
 const rows = computed(() => {
   const all = notes.value ?? [];
@@ -44,14 +55,18 @@ const rows = computed(() => {
   const low = Math.min(...all.map((n) => n.midi)) - 1;
   const span = Math.max(...all.map((n) => n.midi)) + 1 - low;
   return all.map((n, i) => {
-    const target = Math.round(n.midi) + (edits.value[i]?.move ?? 0);
+    const { move = 0, length = 1 } = edits.value[i] ?? {};
+    const target = Math.round(n.midi) + move;
+    const long = Math.min(n.longest, n.length * length);
     return {
       cents: Math.round((n.midi - Math.round(n.midi)) * 100),
       from: studio.noteName(Math.round(n.midi)),
       to: studio.noteName(target),
+      percent: Math.round(length * 100),
+      full: length >= LONGEST || (length >= 1 && n.length * length >= n.longest),
       style: {
         left: `${(n.start / end) * 100}%`,
-        width: `${Math.max(1, (n.length / end) * 100)}%`,
+        width: `${Math.max(1, (long / end) * 100)}%`,
         bottom: `${((target - low) / span) * 100}%`,
       },
     };
@@ -85,6 +100,25 @@ const cents = (c: number) => (c > 0 ? `+${c}` : String(c));
             @click="edit(i, { move: edits[i]!.move + 1 })"
             >+</TwIconButton
           >
+          <span class="flex items-center gap-2">
+            <TwIconButton
+              size="xs"
+              :disabled="busy || edits[i]!.length <= SHORTEST"
+              :label="t('studio.tune.shorter')"
+              data-testid="studio-tune-shorter"
+              @click="lengthen(i, -STEP)"
+              >−</TwIconButton
+            >
+            <span class="w-12 text-center whitespace-nowrap tabular-nums" data-testid="studio-tune-length">{{ row.percent }} %</span>
+            <TwIconButton
+              size="xs"
+              :disabled="busy || row.full"
+              :label="t('studio.tune.longer')"
+              data-testid="studio-tune-longer"
+              @click="lengthen(i, STEP)"
+              >+</TwIconButton
+            >
+          </span>
           <TwToggle
             :model-value="edits[i]!.straighten > 0"
             :disabled="busy"

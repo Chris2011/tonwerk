@@ -1,7 +1,7 @@
 import { AppError, GRIDS, pitchShift, stretch, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
 import { normaliseDb, peakOf, soundRanges } from './analyse';
 import { beatsOf, bpmOf } from './beats';
-import { notesOf, pitchTrack, shiftPitch, shiftsOf, type NoteEdit } from './tune';
+import { endsOf, notesOf, pitchTrack, shiftPitch, shiftsOf, sourceOf, type NoteEdit } from './tune';
 import { attacksOf, slicesOf } from './quantise';
 
 /** Fades where silence was cut away (ms): no click at the new edges. */
@@ -305,11 +305,17 @@ export function registerAudioTools(ctx: PluginContext): void {
     title: 'audio-tools.commands.notes',
     palette: false,
     description:
-      'The sung notes of an audio clip, in order: where each begins and how long it lasts (seconds into the clip) and its pitch (MIDI, with cents). Changes nothing.',
+      'The sung notes of an audio clip, in order: where each begins and how long it lasts (seconds into the clip), how long it could at most (`longest`) and its pitch (MIDI, with cents). Changes nothing.',
     params: { type: 'object', properties: { id: CLIP }, required: ['id'] },
     run: async (p: { id: string }) => {
-      const { notes } = await voiceOf(find(p?.id).clip);
-      return notes.map((n) => ({ start: n.from / 100, length: (n.to - n.from) / 100, midi: Math.round(n.midi * 100) / 100 }));
+      const { notes, track } = await voiceOf(find(p?.id).clip);
+      const ends = endsOf(notes, track.length);
+      return notes.map((n, i) => ({
+        start: n.from / 100,
+        length: (n.to - n.from) / 100,
+        longest: (ends[i]! - n.from) / 100,
+        midi: Math.round(n.midi * 100) / 100,
+      }));
     },
   });
 
@@ -319,7 +325,7 @@ export function registerAudioTools(ctx: PluginContext): void {
     palette: false,
     undoable: true,
     description:
-      'Puts the sung notes of an audio clip in tune: each goes `amount` (0 … 1, default 1) of the way to the nearest semitone, its drift and vibrato taken out as much. `notes`, in the order of audio-tools.notes, changes single notes: `move` semitones from the nearest one, `straighten` 0 … 1. Returns the new clip id.',
+      'Puts the sung notes of an audio clip in tune: each goes `amount` (0 … 1, default 1) of the way to the nearest semitone, its drift and vibrato taken out as much. `notes`, in the order of audio-tools.notes, changes single notes: `move` semitones from the nearest one, `straighten` 0 … 1, `length` times as long (0.25 … 4) – into the pause after it and at most up to the next note, so the others stay in time. Returns the new clip id.',
     params: {
       type: 'object',
       properties: {
@@ -329,7 +335,11 @@ export function registerAudioTools(ctx: PluginContext): void {
           type: 'array',
           items: {
             type: 'object',
-            properties: { move: { type: 'number', minimum: -12, maximum: 12 }, straighten: { type: 'number', minimum: 0, maximum: 1 } },
+            properties: {
+              move: { type: 'number', minimum: -12, maximum: 12 },
+              straighten: { type: 'number', minimum: 0, maximum: 1 },
+              length: { type: 'number', minimum: 0.25, maximum: 4 },
+            },
           },
         },
       },
@@ -338,8 +348,11 @@ export function registerAudioTools(ctx: PluginContext): void {
     run: async (p: { id: string; amount?: number; notes?: NoteEdit[] }) => {
       const amount = p?.amount ?? 1;
       const fine = (v: number | undefined, lo: number, hi: number) => v === undefined || (v >= lo && v <= hi);
-      if (!fine(amount, 0, 1) || !(p.notes ?? []).every((n) => fine(n?.move, -12, 12) && fine(n?.straighten, 0, 1))) {
-        throw new AppError('audio-tools.invalid', 'An amount from 0 to 1, notes moved by up to 12 semitones');
+      if (
+        !fine(amount, 0, 1) ||
+        !(p.notes ?? []).every((n) => fine(n?.move, -12, 12) && fine(n?.straighten, 0, 1) && fine(n?.length, 0.25, 4))
+      ) {
+        throw new AppError('audio-tools.invalid', 'An amount from 0 to 1, notes moved by up to 12 semitones, 0.25 to 4 times as long');
       }
       const found = find(p.id);
       const { channels, rate, track, notes } = await voiceOf(found.clip);
@@ -347,9 +360,10 @@ export function registerAudioTools(ctx: PluginContext): void {
         throw new AppError('audio-tools.noNotes', 'No sung notes heard in the clip');
       }
       const shifts = shiftsOf(track, notes, amount, p.notes);
+      const source = sourceOf(notes, p.notes ?? [], track.length);
       return replaceWith(
         found,
-        channels.map((c) => shiftPitch(c, rate, track, shifts)),
+        channels.map((c) => shiftPitch(c, rate, track, shifts, source)),
         rate,
       );
     },

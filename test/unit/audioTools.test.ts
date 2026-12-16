@@ -3,7 +3,7 @@ import { normaliseDb, peakOf, soundRanges } from '@/plugins/builtin/audio-tools/
 import { pitchShift, stretch } from '@/audio/stretch';
 import { attacksOf, slicesOf } from '@/plugins/builtin/audio-tools/quantise';
 import { beatsOf, bpmOf } from '@/plugins/builtin/audio-tools/beats';
-import { notesOf, pitchTrack, shiftPitch, shiftsOf } from '@/plugins/builtin/audio-tools/tune';
+import { notesOf, pitchTrack, shiftPitch, shiftsOf, sourceOf } from '@/plugins/builtin/audio-tools/tune';
 import { PPQ, timelineOf } from '@/plugin-api';
 
 it('finds the peak over all channels, and the gain that brings it to a target', () => {
@@ -169,6 +169,60 @@ describe('pitch correction', () => {
     };
     expect(spread(shiftPitch(voice, rate, track, shiftsOf(track, notes, 1, [{ straighten: 0 }])))).toBeGreaterThan(0.7);
     expect(spread(shiftPitch(voice, rate, track, shiftsOf(track, notes, 1, [{ straighten: 1 }])))).toBeLessThan(0.4);
+  });
+
+  it('makes a note longer into the pause, its pitch kept, and the next one still on time', () => {
+    const voice = new Float32Array(rate * 1.6);
+    voice.set(sing(57, 0.4), 0);
+    voice.set(sing(64, 0.4), rate);
+    const track = pitchTrack(voice, rate);
+    const notes = notesOf(track);
+    const change = (length: number) =>
+      shiftPitch(voice, rate, track, new Float32Array(track.length), sourceOf(notes, [{ length }], track.length));
+    for (const length of [1.5, 0.5]) {
+      const out = change(length);
+      const now = notesOf(pitchTrack(out, rate));
+      expect(now).toHaveLength(2);
+      expect(Math.abs(now[0]!.to - now[0]!.from - (notes[0]!.to - notes[0]!.from) * length)).toBeLessThan(5);
+      expect(now[0]!.midi).toBeCloseTo(57, 1);
+      expect(Math.abs(now[1]!.from - notes[1]!.from)).toBeLessThanOrEqual(1);
+      // from the next note on it is the very same audio
+      const from = rate * 1.05;
+      expect(Math.max(...out.slice(from).map((v, i) => Math.abs(v - voice[from + i]!)))).toBeLessThan(1e-5);
+    }
+  });
+
+  it('leaves silence where a note sung without a pause gets shorter, and the next note as it was', () => {
+    const voice = new Float32Array(rate * 0.8);
+    voice.set(sing(57, 0.4), 0);
+    voice.set(sing(64, 0.4), rate * 0.4);
+    const track = pitchTrack(voice, rate);
+    const notes = [
+      { from: 0, to: 40, midi: 57 },
+      { from: 40, to: 80, midi: 64 },
+    ];
+    const out = shiftPitch(voice, rate, track, new Float32Array(track.length), sourceOf(notes, [{ length: 0.5 }], track.length));
+    expect(peakOf([out.subarray(rate * 0.24, rate * 0.36)])).toBe(0);
+    expect(peakOf([out.subarray(0, rate * 0.18)])).toBeGreaterThan(0.4);
+    const from = rate * 0.45;
+    expect(Math.max(...out.slice(from).map((v, i) => Math.abs(v - voice[from + i]!)))).toBeLessThan(1e-5);
+  });
+
+  it('lets a note grow up to the next one only, and leaves silence when there is no pause to draw out', () => {
+    const notes = [
+      { from: 0, to: 40, midi: 60 },
+      { from: 60, to: 90, midi: 62 },
+      { from: 90, to: 120, midi: 64 },
+    ];
+    const longer = sourceOf(notes, [{ length: 4 }], 130);
+    expect(longer(25)).toBe(20);
+    // the last 100 ms before a note are its own
+    expect(longer(49)).toBeCloseTo(39.2, 5);
+    expect(longer(50)).toBe(50);
+    const shorter = sourceOf(notes, [{}, { length: 0.5 }], 130);
+    expect(shorter(70)).toBe(80);
+    expect(shorter(80)).toBeNull();
+    expect(shorter(90)).toBe(90);
   });
 
   it('leaves audio alone where nothing moves', () => {

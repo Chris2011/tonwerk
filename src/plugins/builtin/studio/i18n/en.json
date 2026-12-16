@@ -210,6 +210,8 @@
       "lower": "A semitone lower",
       "higher": "A semitone higher",
       "straighten": "Straight",
+      "shorter": "Shorter",
+      "longer": "Longer, into the pause after it",
       "none": "No sung notes heard in this clip."
     }
   },

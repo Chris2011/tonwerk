@@ -7,10 +7,14 @@ export interface SungNote {
   midi: number;
 }
 
-/** How a note is changed: `move` semitones from the nearest one, `straighten` 0 … 1 of its drift and vibrato taken out. */
+/**
+ * How a note is changed: `move` semitones from the nearest one, `straighten` 0 … 1 of its drift and vibrato taken out,
+ * `length` times as long.
+ */
 export interface NoteEdit {
   move?: number;
   straighten?: number;
+  length?: number;
 }
 
 /** A pitch every 10 ms. */
@@ -89,13 +93,55 @@ export function shiftsOf(
   return shifts;
 }
 
+/** A pause shorter than this (frames) is not drawn out when the note before it gets shorter: silence fills the gap. */
+const PAUSE = 4;
+/** The last frames before a note stay as they are: its consonant, and the start of the tone. */
+const ONSET = 10;
+
+/** Up to where each note can last (frames): into the pause after it, not into what belongs to the next note. */
+export const endsOf = (notes: readonly SungNote[], frames: number): number[] =>
+  notes.map((note, n) => (notes[n + 1] ? Math.max(note.to, notes[n + 1]!.from - ONSET) : frames));
+
+/**
+ * Where the sound at a time comes from (both in frames; `null`: silence), with the notes made longer or shorter. The
+ * pause after a note gives or takes the time, so every note still begins when it was sung; a note grows up to the
+ * next one at most.
+ */
+export function sourceOf(notes: readonly SungNote[], edits: readonly NoteEdit[], frames: number): (at: number) => number | null {
+  const ends = endsOf(notes, frames);
+  const pieces = notes.flatMap((note, n) => {
+    const { length = 1 } = edits[n] ?? {};
+    const next = ends[n]!;
+    const end = Math.min(next, note.from + (note.to - note.from) * length);
+    return end === note.to ? [] : [{ ...note, end, next }];
+  });
+  return (at) => {
+    const piece = pieces.find((p) => at >= p.from && at < p.next);
+    if (!piece) {
+      return at;
+    }
+    const { from, to, end, next } = piece;
+    if (at < end) {
+      return from + ((at - from) * (to - from)) / (end - from);
+    }
+    return end < to && next - to < PAUSE ? null : to + ((at - end) * (next - to)) / (next - end);
+  };
+}
+
 /**
  * Audio with its pitch moved by `shifts` (semitones, one a frame of the pitch track), its length kept (PSOLA): grains
  * of two periods, taken a period apart and laid down closer together (higher) or further apart (lower), so the voice
- * keeps its colour. Where nothing moves the grains go back where they came from and the audio stays as it was.
+ * keeps its colour. With `source` (see `sourceOf`) grains come again or are left out, so notes last longer or shorter.
+ * Where nothing changes the grains go back where they came from and the audio stays as it was.
  * shortcut: the marks are a period apart, not on the voice's pulses – fine for a clean voice; pulse marks if it is rough.
  */
-export function shiftPitch(input: Float32Array, rate: number, track: readonly (number | null)[], shifts: Float32Array): Float32Array {
+export function shiftPitch(
+  input: Float32Array,
+  rate: number,
+  track: readonly (number | null)[],
+  shifts: Float32Array,
+  source: (at: number) => number | null = (at) => at,
+): Float32Array {
   const hop = hopOf(rate);
   const frame = (at: number) => Math.min(track.length - 1, Math.max(0, Math.round(at / hop)));
   // a period at a sample: the voice's where it sings, 10 ms elsewhere
@@ -111,25 +157,31 @@ export function shiftPitch(input: Float32Array, rate: number, track: readonly (n
   const weight = new Float32Array(input.length);
   let k = 0;
   for (let at = 0; at < input.length;) {
-    while (k + 1 < marks.length && Math.abs(marks[k + 1]! - at) <= Math.abs(marks[k]! - at)) {
+    const now = at / hop;
+    const there = source(now);
+    const silent = there === null;
+    // in silence `from` waits where the grains left off
+    const from = silent ? marks[k]! : there === now ? at : there * hop;
+    while (k + 1 < marks.length && Math.abs(marks[k + 1]! - from) <= Math.abs(marks[k]! - from)) {
       k++;
     }
-    const ratio = 2 ** ((shifts[frame(at)] ?? 0) / 12);
-    if (ratio === 1) {
-      // nothing moves here: back on the marks, so the grains add up to the audio itself
+    const ratio = silent ? 1 : 2 ** ((shifts[frame(from)] ?? 0) / 12);
+    if (ratio === 1 && there === now) {
+      // nothing changes here: back on the marks, so the grains add up to the audio itself
       at = marks[k]!;
     }
-    const size = Math.round(period(marks[k]!));
+    // silence is laid down in grains too: the sound before and after it fades
+    const size = silent ? hop : Math.round(period(marks[k]!));
     for (let i = -size; i <= size; i++) {
       const w = 0.5 + 0.5 * Math.cos((Math.PI * i) / size);
       const to = Math.round(at) + i;
-      const from = Math.round(marks[k]!) + i;
-      if (to >= 0 && to < input.length && from >= 0 && from < input.length) {
-        out[to]! += input[from]! * w;
+      const taken = Math.round(marks[k]!) + i;
+      if (to >= 0 && to < input.length && taken >= 0 && taken < input.length) {
+        out[to]! += silent ? 0 : input[taken]! * w;
         weight[to]! += w;
       }
     }
-    at += period(at) / ratio;
+    at += silent ? hop : period(from) / ratio;
   }
-  return out.map((v, i) => (weight[i]! > 1e-3 ? v / weight[i]! : input[i]!));
+  return out.map((v, i) => (weight[i]! > 1e-3 ? v / weight[i]! : 0));
 }

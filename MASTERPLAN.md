@@ -1171,8 +1171,7 @@ Pro tools (pro mode)
   to correct
 - [x] Pitch correction per note (`audio-tools`), first part: simple: one slider "in tune"; pro: each note to move and
   straighten
-- [ ] Pitch correction per note, second part: pro: a note longer or shorter (time stretch of the note, the rest after
-  it moving)
+- [x] Pitch correction per note, second part: pro: a note longer or shorter, the pause after it giving the time
 - [ ] Acceptance (8): the four-track song with a comped guitar, a sidechain and −14 LUFS, and back to the start by undo
   (Playwright, generated signals as the microphone)
 
@@ -1258,6 +1257,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-15 – **Pitch correction per note, second part** (P6): `audio-tools.tune` takes `length` per note (0.25–4 times
+  as long), `audio-tools.notes` says how long each can get (`longest`). Not as first planned with the rest moving: the
+  pause after the note gives or takes the time, so every other note stays where it was sung, in time with the other
+  tracks. The last 100 ms before a note are never touched (its consonant, the start of the tone); sung without a pause a
+  note cannot grow, and a shorter one leaves silence. PSOLA does it in the same pass: a time map (`sourceOf`) says which
+  grain comes where, so there are no cuts to hide. Pro only: − / + 10 % a note, the bars show it.
 - 2026-12-14 – **Pitch correction per note, first part** (P6): `audio-tools.notes` hears the sung notes of a clip
   (YIN every 10 ms, runs without a jump of more than 0.7 semitones, at least 50 ms; each at its median pitch) and
   `audio-tools.tune` moves them – `amount` of the way to the nearest semitone, drift and vibrato out by `straighten`,
