@@ -53,6 +53,50 @@ describe('project commands', () => {
     return { store, history, commands };
   }
 
+  it('tracks go into folders and out again, next to each other; a folder sends, but is none to send to', async () => {
+    const { store, history, commands } = setup();
+    const run = async <R>(id: string, params: unknown) => {
+      const r = await commands.execute<R>(id, params);
+      if (!r.ok) {
+        throw r.error;
+      }
+      return r.value;
+    };
+    const add = (name: string, kind = 'audio') => run<string>('track.add', { kind, name });
+    const names = () => store.project.tracks.map((t) => (t.folder ? `-${t.name}` : t.name)).join(' ');
+    const [voice, kick, , snare] = [await add('Voice'), await add('Kick'), await add('Bass'), await add('Snare')];
+    const bus = await add('Reverb', 'bus');
+    const drums = await run<string>('folder.add', { name: 'Drums', trackIds: [kick, snare] });
+    expect(names()).toBe('Voice Drums -Kick -Snare Bass Reverb');
+    await run('folder.put', { trackId: voice, folder: drums });
+    expect(names()).toBe('Drums -Kick -Snare -Voice Bass Reverb');
+    await run('folder.put', { trackId: kick, folder: '' });
+    expect(names()).toBe('Drums -Snare -Voice Kick Bass Reverb');
+    // a new folder for a track in the middle of another one
+    const other = await run<string>('folder.add', { name: 'Other', trackIds: [snare] });
+    expect(names()).toBe('Drums -Voice Other -Snare Kick Bass Reverb');
+    history.undo();
+    expect(names()).toBe('Drums -Snare -Voice Kick Bass Reverb');
+
+    await run('track.set', { id: drums, folded: true });
+    await run('send.add', { trackId: drums, target: bus });
+    await expect(run('track.set', { id: bus, folded: true })).rejects.toMatchObject({ code: 'folder.invalid' });
+    await expect(run('send.add', { trackId: kick, target: drums })).rejects.toMatchObject({ code: 'send.invalid' });
+    await expect(run('folder.put', { trackId: bus, folder: drums })).rejects.toMatchObject({ code: 'folder.invalid' });
+    await expect(run('folder.add', { name: 'Empty', trackIds: [] })).rejects.toMatchObject({ code: 'folder.invalid' });
+    expect(other).toBeTruthy();
+    // an effect of the kick that listens to the folder would hear itself
+    await run('insert.add', { trackId: kick, effect: 'x.duck' });
+    const slot = store.project.tracks.find((t) => t.id === kick)!.inserts[0]!.id;
+    await run('insert.set', { trackId: kick, id: slot, key: drums });
+    await expect(run('folder.put', { trackId: kick, folder: drums })).rejects.toMatchObject({ code: 'insert.loop' });
+
+    await run('track.remove', { id: drums });
+    expect(names()).toBe('Snare Voice Kick Bass Reverb');
+    history.undo();
+    expect(names()).toBe('Drums -Snare -Voice Kick Bass Reverb');
+  });
+
   it('a fader moved is one undo step; sends go to buses only, and away with them', async () => {
     const { store, history, commands } = setup();
     const run = async <R>(id: string, params: unknown) => {

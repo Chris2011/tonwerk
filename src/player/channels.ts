@@ -1,9 +1,11 @@
 import { paramsOf, type AutomatedParam, type Effect, type EffectRegistry } from '@/effects/effects';
 import { activeLanes, AUTOMATION_RANGE, insertTarget } from '@/project/automation';
+import { isFolder } from '@/project/routing';
 import type { AutomationTarget, TrackBase, Vca } from '@/project/types';
 
-type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends' | 'trimDb' | 'phase' | 'vca'> & {
+type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends' | 'trimDb' | 'phase' | 'vca' | 'folder'> & {
   kind?: string;
+  folded?: boolean;
   inserts?: TrackBase['inserts'];
   automation?: TrackBase['automation'];
 };
@@ -16,10 +18,19 @@ const METER_SIZE = 1024;
 
 export const gainOf = (db: number): number => (db <= SILENT_DB ? 0 : 10 ** (db / 20));
 
-/** Whether each track is heard: not muted, and soloed if any is. Buses are always heard unless muted – they carry the soloed. */
+/**
+ * Whether each track is heard: not muted, and soloed if any is – itself or the folder it lies in, for both. Buses are
+ * always heard unless muted: they carry the soloed.
+ */
 export function audibleOf(tracks: readonly ChannelTrack[]): Map<string, boolean> {
-  const solo = tracks.some((t) => t.solo && t.kind !== 'bus');
-  return new Map(tracks.map((t) => [t.id, !t.mute && (!solo || t.solo || t.kind === 'bus')]));
+  const solo = tracks.some((t) => t.solo && (t.kind !== 'bus' || isFolder(t)));
+  const folders = new Map(tracks.filter(isFolder).map((t) => [t.id, t]));
+  return new Map(
+    tracks.map((t) => {
+      const folder = t.folder ? folders.get(t.folder) : undefined;
+      return [t.id, !t.mute && !folder?.mute && (!solo || t.solo || !!folder?.solo || t.kind === 'bus')];
+    }),
+  );
 }
 
 /** How loud each track is in the mix, 0 for one that is not heard. */
@@ -38,11 +49,13 @@ interface Channel {
   chain: string;
   fader: GainNode;
   pan: StereoPannerNode;
+  /** Where it plays into: the master, or its folder. */
+  out: AudioNode;
   meter: AnalyserNode;
 }
 
 /**
- * The channels of a project: one a track, input (mute, solo, trim, phase) → inserts → fader → pan → master → `out`, with sends to buses before
+ * The channels of a project: one a track, input (mute, solo, trim, phase) → inserts → fader → pan → its folder or the master → `out`, with sends to buses before
  * or after the fader. Built in the context it is given, so an export sounds like the player (ADR-007).
  */
 export class Channels {
@@ -107,6 +120,16 @@ export class Channels {
       }
       this.insert(channel, track.inserts ?? [], lanes);
     }
+    const folders = new Set(tracks.filter(isFolder).map((t) => t.id));
+    for (const { id, folder } of tracks) {
+      const channel = this.nodes.get(id)!;
+      const out = (folder && folders.has(folder) && this.nodes.get(folder)?.input) || this.master;
+      if (out !== channel.out) {
+        channel.pan.disconnect(channel.out);
+        channel.pan.connect(out);
+        channel.out = out;
+      }
+    }
     this.connectSends(tracks);
     this.connectKeys(tracks);
   }
@@ -148,7 +171,7 @@ export class Channels {
     input.channelCountMode = 'explicit';
     input.connect(post);
     post.connect(fader).connect(pan).connect(this.master);
-    const channel = { input, post, fader, pan, meter: this.meterOn(pan), slots: new Map(), chain: '' };
+    const channel = { input, post, fader, pan, out: this.master, meter: this.meterOn(pan), slots: new Map(), chain: '' };
     this.nodes.set(id, channel);
     return channel;
   }
@@ -193,9 +216,10 @@ export class Channels {
     from.connect(channel.post);
   }
 
-  /** Every send anew: cheap, and nothing is left over when one goes. Only tracks send, only to buses. */
+  /** Every send anew: cheap, and nothing is left over when one goes. Only tracks and folders send, only to buses. */
   private connectSends(tracks: readonly ChannelTrack[]): void {
-    const wanted = tracks.flatMap((t) => (t.kind === 'bus' ? [] : t.sends.map((s) => ({ ...s, from: t.id }))));
+    const sends = (t: ChannelTrack) => t.kind !== 'bus' || isFolder(t);
+    const wanted = tracks.flatMap((t) => (!sends(t) ? [] : t.sends.map((s) => ({ ...s, from: t.id }))));
     const routing = JSON.stringify([tracks.map((t) => [t.id, t.kind]), wanted.map((s) => [s.from, s.target, s.preFader])]);
     if (routing === this.routing) {
       // the same sends: only their levels may have moved
@@ -208,9 +232,9 @@ export class Channels {
       from.disconnect(gain);
       gain.disconnect();
     });
-    const buses = new Set(tracks.filter((t) => t.kind === 'bus').map((t) => t.id));
+    const buses = new Set(tracks.filter((t) => t.kind === 'bus' && !isFolder(t)).map((t) => t.id));
     this.sends = tracks.flatMap((track) =>
-      track.kind === 'bus'
+      !sends(track)
         ? []
         : track.sends.flatMap(({ target, levelDb, preFader }) => {
             const from = this.nodes.get(track.id)!;

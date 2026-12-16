@@ -11,4 +11,6 @@ it('follows sends and keys to see whether one track reaches another', () => {
   expect(feeds(tracks, 'voice', 'music')).toBe(true);
   expect(feeds(tracks, 'music', 'voice')).toBe(false);
   expect(feeds(tracks, 'bus', 'voice')).toBe(false);
+  // through its folder too
+  expect(feeds([{ id: 'drum', folder: 'bus', sends: [], inserts: [] }, ...tracks], 'drum', 'music')).toBe(true);
 });

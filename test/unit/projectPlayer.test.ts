@@ -301,6 +301,24 @@ describe('channels', () => {
     expect(faders[1]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 10, 0.01);
   });
 
+  it('play the tracks of a folder through it, and back into the mix when they leave it', () => {
+    const { ctx, faders } = fakeContext();
+    const made = vi.spyOn(ctx, 'createStereoPanner');
+    const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode);
+    const folder = { ...createTrack('bus', 'Drums'), folded: false };
+    const kick = { ...createTrack('audio', 'Kick'), folder: folder.id };
+    channels.update([folder, kick]);
+    const pan = made.mock.results[1]!.value;
+    expect(pan.connect).toHaveBeenLastCalledWith(channels.input(folder.id));
+    channels.update([folder, { ...kick, folder: undefined }]);
+    expect(pan.disconnect).toHaveBeenLastCalledWith(channels.input(folder.id));
+    expect(pan.connect).toHaveBeenLastCalledWith(faders[0]);
+    // the folder went, the track that still names it plays into the mix
+    channels.update([folder, kick]);
+    channels.update([kick]);
+    expect(pan.connect).toHaveBeenLastCalledWith(faders[0]);
+  });
+
   it('send tracks to buses, before or after the fader, and only there', () => {
     const { ctx, faders } = fakeContext();
     const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode);
@@ -420,5 +438,9 @@ describe('levels with buses', () => {
   it('a solo keeps the buses: they carry what is soloed', () => {
     expect([...audibleOf([t('a', { solo: true }), t('b'), t('bus', { kind: 'bus' })]).values()]).toEqual([true, false, true]);
     expect([...audibleOf([t('a'), t('bus', { kind: 'bus', mute: true })]).values()]).toEqual([true, false]);
+    // a folder's mute and solo are those of the tracks in it
+    const folder = (more: object) => t('f', { kind: 'bus', folded: false, ...more });
+    expect([...audibleOf([folder({ mute: true }), t('in', { folder: 'f' }), t('out')]).values()]).toEqual([false, false, true]);
+    expect([...audibleOf([folder({ solo: true }), t('in', { folder: 'f' }), t('out')]).values()]).toEqual([true, true, false]);
   });
 });

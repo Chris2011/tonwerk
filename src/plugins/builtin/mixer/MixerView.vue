@@ -2,7 +2,7 @@
 import { useRafFn } from '@vueuse/core';
 import { computed, onUnmounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { persisted, type AutomationTarget, type PluginContext } from '@/plugin-api';
+import { isFolder, persisted, type AutomationTarget, type PluginContext } from '@/plugin-api';
 import { TwButton, TwPageHeader, TwToggle } from '@/shared/ui';
 import { dbOf, holdPeak } from './levels';
 import MixerListen from './MixerListen.vue';
@@ -15,7 +15,9 @@ const { t } = useI18n();
 
 const project = computed(() => ctx.project.get());
 const tracks = computed(() => project.value.tracks.filter((tr) => tr.kind !== 'bus'));
-const buses = computed(() => project.value.tracks.filter((tr) => tr.kind === 'bus'));
+const buses = computed(() => project.value.tracks.filter((tr) => tr.kind === 'bus' && !isFolder(tr)));
+/** Folders first: the buses the tracks play through, then those they send to. */
+const groups = computed(() => [...project.value.tracks.filter(isFolder), ...buses.value]);
 
 /** Moves are written into lines while the song plays. */
 const writing = persisted(ctx.storage, 'writeMoves', false);
@@ -156,13 +158,16 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         @send-remove="run('send.remove', { trackId: track.id, id: $event })"
       />
       <MixerStrip
-        v-for="bus in buses"
+        v-for="bus in groups"
         :key="bus.id"
-        kind="bus"
-        :name="bus.name"
+        :kind="isFolder(bus) ? 'folder' : 'bus'"
+        :name="isFolder(bus) ? `📁 ${bus.name}` : bus.name"
         :volume-db="bus.volumeDb"
         :pan="bus.pan"
         :mute="bus.mute"
+        :solo="bus.solo"
+        :sends="bus.sends"
+        :buses="buses"
         :inserts="bus.inserts"
         :trim-db="bus.trimDb"
         :phase="bus.phase"
@@ -178,6 +183,11 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         @volume="turn(bus.id, 'volume', $event, bus.volumeDb, () => run('track.set', { id: bus.id, volumeDb: $event }))"
         @pan="turn(bus.id, 'pan', $event, bus.pan, () => run('track.set', { id: bus.id, pan: $event }))"
         @mute="run('track.set', { id: bus.id, mute: !bus.mute })"
+        @solo="run('track.set', { id: bus.id, solo: !bus.solo })"
+        @send-add="run('send.add', { trackId: bus.id, target: $event })"
+        @send-level="(id, levelDb) => run('send.set', { trackId: bus.id, id, levelDb })"
+        @send-pre="(id, preFader) => run('send.set', { trackId: bus.id, id, preFader })"
+        @send-remove="run('send.remove', { trackId: bus.id, id: $event })"
       />
       <template v-if="pro">
         <MixerVca

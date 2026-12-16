@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { AUTOMATION_RANGE, insertTarget, valueAt, type AutomationTarget } from '@/plugin-api';
+import { AUTOMATION_RANGE, insertTarget, isFolder, valueAt, type AutomationTarget } from '@/plugin-api';
 import { TwButton, TwSelect } from '@/shared/ui';
 import { barLines, HEAD, LANE, PARTS, RULER, ZOOMS } from './arrange';
 import ArrangeClip from './ArrangeClip.vue';
@@ -11,6 +11,7 @@ import AutomationLane from './AutomationLane.vue';
 import ArrangeTools from './ArrangeTools.vue';
 import ArrangeSections from './ArrangeSections.vue';
 import ClipAudioTools from './ClipAudioTools.vue';
+import TrackFolder from './TrackFolder.vue';
 import TuneNotes from './TuneNotes.vue';
 import RangeTools from './RangeTools.vue';
 import { newPart } from './sections';
@@ -26,7 +27,46 @@ const REST_S = 10;
 /** Bar numbers are no closer than this (pixels). */
 const LINE_GAP = 48;
 
-const tracks = computed(() => studio.project.value.tracks);
+const folders = computed(
+  () => new Map(studio.project.value.tracks.flatMap((tr) => (isFolder(tr) && tr.kind === 'bus' ? [[tr.id, tr]] : []))),
+);
+const folderOf = (track: { readonly folder?: string }) => (track.folder ? folders.value.get(track.folder) : undefined);
+/** The rows: every track but those in a folded folder. */
+const tracks = computed(() => studio.project.value.tracks.filter((tr) => !folderOf(tr)?.folded));
+const silent = (track: { readonly mute: boolean; readonly folder?: string }) => track.mute || !!folderOf(track)?.mute;
+/** What plays in a folded folder, in its row: a thin line for each track in it. */
+const within = computed(() =>
+  tracks.value.flatMap((row, lane) => {
+    const inside = folders.value.get(row.id)?.folded ? studio.project.value.tracks.filter((tr) => tr.folder === row.id) : [];
+    return inside.flatMap((track, i) => {
+      const spans =
+        track.kind === 'audio'
+          ? track.clips.map((c) => ({ id: c.id, at: studio.timeline.value.ms(c.startTick) / 1000, length: studio.clipSeconds(c) }))
+          : track.kind === 'instrument'
+            ? track.clips.map((c) => {
+                const at = studio.timeline.value.ms(c.startTick) / 1000;
+                return { id: c.id, at, length: studio.timeline.value.ms(c.startTick + c.lengthTicks) / 1000 - at };
+              })
+            : [];
+      const height = (LANE - 8) / inside.length;
+      return spans.map(({ id, at, length }) => ({
+        id,
+        muted: silent(track) || row.mute,
+        style: {
+          left: `${at * zoom.value}px`,
+          width: `${length * zoom.value}px`,
+          top: `${lane * LANE + 4 + i * height}px`,
+          height: `${Math.max(1, height - 2)}px`,
+        },
+      }));
+    });
+  }),
+);
+/** The track whose folder is being chosen. */
+const placingId = shallowRef<string>();
+const placing = computed(() => tracks.value.find((tr) => tr.id === placingId.value));
+const addFolder = (trackId: string) =>
+  run('folder.add', { name: t('studio.folder.newName', { n: folders.value.size + 1 }), trackIds: [trackId] });
 /** Every line a track can have: volume, pan, and each knob of its effects that can follow one. */
 function targetsOf(trackId: string) {
   const track = tracks.value.find((tr) => tr.id === trackId);
@@ -64,7 +104,7 @@ const clips = computed(() =>
       ? track.clips.map((clip, i) => ({
           clip,
           lane,
-          muted: track.mute,
+          muted: silent(track),
           label: t('studio.arrange.clip', { n: i + 1, track: track.name }),
           source: studio.sources.get(clip.sourceId),
         }))
@@ -75,7 +115,12 @@ const clips = computed(() =>
 const noteClips = computed(() =>
   tracks.value.flatMap((track, lane) =>
     track.kind === 'instrument'
-      ? track.clips.map((clip, i) => ({ clip, lane, muted: track.mute, label: t('studio.arrange.notes', { n: i + 1, track: track.name }) }))
+      ? track.clips.map((clip, i) => ({
+          clip,
+          lane,
+          muted: silent(track),
+          label: t('studio.arrange.notes', { n: i + 1, track: track.name }),
+        }))
       : [],
   ),
 );
@@ -305,6 +350,16 @@ watch(
       :busy="working"
       @tune="tool('audio-tools.tune', { notes: $event })"
     />
+    <TrackFolder
+      v-if="placing && !locked"
+      :track="placing"
+      :is-folder="folders.has(placing.id)"
+      :folders="[...folders.values()]"
+      @add="addFolder(placing.id)"
+      @put="run('folder.put', { trackId: placing.id, folder: $event })"
+      @rename="run('track.set', { id: placing.id, name: $event })"
+      @close="placingId = undefined"
+    />
     <RangeTools :studio="studio" />
     <SectionTools
       :studio="studio"
@@ -356,6 +411,14 @@ watch(
             :key="line.bar"
             class="absolute inset-y-0 border-s border-base-content/10"
             :style="{ left: `${line.at * zoom}px` }"
+          ></span>
+          <span
+            v-for="part in within"
+            :key="part.id"
+            class="absolute rounded-sm bg-primary"
+            :class="part.muted ? 'opacity-20' : 'opacity-60'"
+            :style="part.style"
+            data-testid="studio-folded-clip"
           ></span>
           <ArrangeNotes
             v-for="{ clip, lane, muted, label } in noteClips"
@@ -431,6 +494,11 @@ watch(
               :name="track.name"
               :mute="track.mute"
               :locked="locked"
+              :folded="folders.get(track.id)?.folded"
+              :inside="!!folderOf(track)"
+              :placing="placingId === track.id"
+              @fold="run('track.set', { id: track.id, folded: !folders.get(track.id)?.folded })"
+              @place="placingId = placingId === track.id ? undefined : track.id"
               @mute="run('track.set', { id: track.id, mute: !track.mute })"
               @remove="run('track.remove', { id: track.id })"
               :arm="track.kind === 'instrument' ? 'keys' : track.kind === 'audio' ? 'mic' : undefined"

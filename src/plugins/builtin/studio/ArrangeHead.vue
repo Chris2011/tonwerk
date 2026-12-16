@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { TwButton } from '@/shared/ui';
 
 /** The head of a track, left of its clips: its name, mute, delete. */
-const { name, mute, locked, arm, armed, lines, takes } = defineProps<{
+const { name, mute, locked, arm, armed, lines, takes, folded, inside, placing } = defineProps<{
   name: string;
   mute: boolean;
   locked: boolean;
@@ -14,14 +14,46 @@ const { name, mute, locked, arm, armed, lines, takes } = defineProps<{
   lines?: boolean;
   /** How many takes it has (none: no button). */
   takes?: number;
+  /** A folder only: whether its tracks are shown as one row. */
+  folded?: boolean | undefined;
+  /** It lies in a folder. */
+  inside?: boolean;
+  /** Where it lies is being chosen. */
+  placing?: boolean;
 }>();
-const emit = defineEmits<{ mute: []; remove: []; arm: []; lines: []; takes: [] }>();
+const emit = defineEmits<{ mute: []; remove: []; arm: []; lines: []; takes: []; fold: []; place: [] }>();
 const { t } = useI18n();
 </script>
 
 <template>
-  <div class="flex flex-col justify-center gap-1 px-2">
-    <span class="truncate text-sm font-semibold" :class="{ 'opacity-50': mute }" :title="name">{{ name }}</span>
+  <div class="flex flex-col justify-center gap-1 px-2" :class="{ 'border-s-4 border-s-primary': inside }">
+    <div class="flex items-center gap-1">
+      <TwButton
+        v-if="folded !== undefined"
+        size="xs"
+        variant="ghost"
+        square
+        :aria-label="t('studio.folder.tracks', { name })"
+        :title="t(folded ? 'studio.folder.unfold' : 'studio.folder.fold')"
+        :aria-expanded="!folded"
+        data-testid="studio-fold"
+        @click="emit('fold')"
+        >{{ folded ? '▸' : '▾' }}</TwButton
+      >
+      <span class="min-w-0 flex-1 truncate text-sm font-semibold" :class="{ 'opacity-50': mute }" :title="name">{{ name }}</span>
+      <TwButton
+        size="xs"
+        :variant="placing ? 'primary' : 'ghost'"
+        square
+        :aria-label="t('studio.folder.place', { name })"
+        :title="t('studio.folder.place', { name })"
+        :aria-pressed="!!placing"
+        :disabled="locked"
+        data-testid="studio-place"
+        @click="emit('place')"
+        >📁</TwButton
+      >
+    </div>
     <div class="flex gap-1">
       <TwButton
         size="xs"

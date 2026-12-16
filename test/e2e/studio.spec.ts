@@ -585,3 +585,25 @@ test('studio: a sung clip in tune – by a slider, and note by note in pro mode'
   await page.getByTestId('studio-undo').click();
   await expect(clips).toHaveCount(1);
 });
+
+test('studio: tracks in a folder, folded into one row, its fader in the mixer', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('studio-add-instrument').click();
+  const tracks = page.getByTestId('studio-track');
+  await expect(tracks).toHaveCount(2);
+  await tracks.nth(0).getByTestId('studio-place').click();
+  await page.getByTestId('studio-folder-add').click();
+  await expect(tracks).toHaveCount(3);
+  await tracks.nth(2).getByTestId('studio-place').click();
+  await page.getByTestId('studio-folder-put').click();
+  await tracks.nth(0).getByTestId('studio-place').click();
+  await page.getByTestId('studio-folder-name').fill('Keys');
+  await page.getByTestId('studio-folder-name').press('Enter');
+  await expect(tracks.nth(0)).toContainText('Keys');
+  await page.getByTestId('studio-fold').click();
+  await expect(tracks).toHaveCount(1);
+  await page.goto('/mixer');
+  await expect(page.getByTestId('mixer-strip').filter({ hasText: 'Keys' }).getByTestId('mixer-solo')).toBeVisible();
+});

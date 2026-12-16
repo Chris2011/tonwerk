@@ -213,6 +213,18 @@
       "shorter": "Kürzer",
       "longer": "Länger, in die Pause danach",
       "none": "In diesem Clip sind keine gesungenen Noten zu hören."
+    },
+    "folder": {
+      "name": "Name des Ordners",
+      "where": "Wohin mit „{name}“?",
+      "add": "Neuer Ordner",
+      "newName": "Ordner {n}",
+      "out": "Heraus aus dem Ordner",
+      "close": "Fertig",
+      "tracks": "Spuren in {name}",
+      "fold": "Einklappen: eine Zeile für alle",
+      "unfold": "Aufklappen",
+      "place": "Ordner für {name}"
     }
   },
   "errors": {

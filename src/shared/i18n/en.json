@@ -118,7 +118,9 @@
     "projectImport": "Add a song from a file",
     "tempoSet": "Change the tempo from here",
     "tempoRemove": "Remove a tempo change",
-    "followTempo": "Let the recordings follow the tempo"
+    "followTempo": "Let the recordings follow the tempo",
+    "folderAdd": "Put tracks into a folder",
+    "folderPut": "Put a track into a folder or out of it"
   },
   "categories": {
     "app": "App",
@@ -249,6 +251,9 @@
     },
     "tempo": {
       "notFound": "There is no tempo change there to remove."
+    },
+    "folder": {
+      "invalid": "Only tracks go into a folder – no bus and no other folder."
     }
   },
   "plugins": {

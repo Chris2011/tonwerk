@@ -105,6 +105,8 @@ export interface TrackBase {
   phase?: boolean;
   /** The VCA fader it follows, if any. */
   vca?: string;
+  /** The folder it lies in (a bus with `folded`): it plays through that instead of straight into the mix. */
+  folder?: string;
   inserts: EffectSlot[];
   sends: Send[];
   /** How volume or pan change over the song; a lane with points wins over the fader's own value. */
@@ -139,9 +141,11 @@ export interface Send {
   preFader: boolean;
 }
 
-/** A bus: plays nothing itself, only what tracks send to it (a shared reverb, say). It sends to nothing itself. */
+/** A bus: plays nothing itself, only what tracks send to it (a shared reverb, say). It sends to nothing itself, unless it is a folder. */
 export interface BusTrack extends TrackBase {
   kind: 'bus';
+  /** Set on a folder only: the tracks in it (`folder`), which follow it in the list, are shown as one row. */
+  folded?: boolean;
 }
 
 export interface AudioTrack extends TrackBase {

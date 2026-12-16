@@ -118,7 +118,9 @@
     "projectImport": "Song aus einer Datei hinzufügen",
     "tempoSet": "Tempo ab hier ändern",
     "tempoRemove": "Tempowechsel entfernen",
-    "followTempo": "Aufnahmen dem Tempo folgen lassen"
+    "followTempo": "Aufnahmen dem Tempo folgen lassen",
+    "folderAdd": "Spuren in einen Ordner legen",
+    "folderPut": "Spur in einen Ordner oder heraus legen"
   },
   "categories": {
     "app": "App",
@@ -249,6 +251,9 @@
     },
     "tempo": {
       "notFound": "Dort gibt es keinen Tempowechsel zum Entfernen."
+    },
+    "folder": {
+      "invalid": "In einen Ordner kommen nur Spuren – kein Bus und kein anderer Ordner."
     }
   },
   "plugins": {

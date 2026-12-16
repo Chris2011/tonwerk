@@ -39,7 +39,9 @@ function toggle(trackId: string, busId: string): Promise<void> {
   return send ? run('send.remove', { trackId, id: send.id }) : run('send.add', { trackId, target: busId });
 }
 const where = (route: (typeof routes.value)[number]) =>
-  [t('routing.master'), ...buses.value.filter((b) => route.sends.has(b.id)).map((b) => b.name)].join(' · ');
+  [route.folder ? `📁 ${route.folder}` : t('routing.master'), ...buses.value.filter((b) => route.sends.has(b.id)).map((b) => b.name)].join(
+    ' · ',
+  );
 </script>
 
 <template>
@@ -72,7 +74,8 @@ const where = (route: (typeof routes.value)[number]) =>
         <tbody>
           <tr v-for="route in routes" :key="route.id" class="border-b border-base-300 last:border-0">
             <th scope="row" class="p-2 text-start font-semibold">{{ route.name }}</th>
-            <td class="p-2 text-center" :aria-label="t('routing.toMaster', { name: route.name })">●</td>
+            <td v-if="route.folder" class="p-2 text-center whitespace-nowrap">📁 {{ route.folder }}</td>
+            <td v-else class="p-2 text-center" :aria-label="t('routing.toMaster', { name: route.name })">●</td>
             <td v-for="bus in buses" :key="bus.id" class="p-2 text-center">
               <TwButton
                 v-if="!route.bus"

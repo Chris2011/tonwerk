@@ -108,6 +108,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   1.0.0)_
 - **Effects**: EQ, compressor, gate, delay and reverb in the mixer, as presets in plain words or with every knob;
   ducking makes a track quieter while another one plays _(Effects 1.0.0, Mixer 1.0.0)_
+- **Folders**: put tracks together, all the drums say – fold them into one row, with one fader, mute and effects for
+  them all _(Studio 1.0.0, Mixer 1.0.0)_
 - **Mixer**: faders, pan, mute, solo, meters, buses with sends, the master _(Mixer 1.0.0)_
 - **Piano roll**: draw, move and lengthen notes, set how hard each is played, quantise and transpose _(Piano roll
   1.0.0)_

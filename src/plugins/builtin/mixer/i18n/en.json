@@ -51,6 +51,10 @@
       "mono": {
         "title": "Mono",
         "text": "One sound for both ears instead of left and right apart – as a phone speaker plays it. A good mix still works in mono."
+      },
+      "folder": {
+        "title": "Folder",
+        "text": "Several tracks together – all the drums, say: one row in the studio, and one fader, one mute and the same effects for them all."
       }
     },
     "addEffect": "＋ Effect …",

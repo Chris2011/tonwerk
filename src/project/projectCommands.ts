@@ -7,8 +7,8 @@ import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
 import { createTrack, migrateProject, newId } from './schema';
 import { AUTOMATION_RANGE, insertTarget } from './automation';
-import type { AutomationTarget, Project, TrackKind } from './types';
-import { feeds } from './routing';
+import type { AutomationTarget, BusTrack, Project, Track, TrackKind } from './types';
+import { feeds, isFolder } from './routing';
 
 const idParams = {
   type: 'object',
@@ -53,6 +53,39 @@ export function registerProjectCommands(
       throw new AppError('vca.notFound', 'VCA fader not found', { id });
     }
     return vca;
+  };
+  const folderOf = (id: string) => {
+    const t = track(id);
+    if (!isFolder(t)) {
+      throw new AppError('folder.invalid', 'Tracks go into a folder, folders into none', { id });
+    }
+    return t;
+  };
+  /** Puts a track right behind another one, or first. */
+  const placeAfter = (t: Track, before: Track | undefined) => {
+    const { tracks } = store.project;
+    const [taken] = tracks.splice(tracks.indexOf(t), 1);
+    tracks.splice(before ? tracks.indexOf(before) + 1 : 0, 0, taken!);
+  };
+  /** A track into a folder, behind what is in it, or with `undefined` out of its own, behind that folder. */
+  const putInto = (t: Track, folder: Track | undefined) => {
+    if (t.kind === 'bus') {
+      throw new AppError('folder.invalid', 'Tracks go into a folder, folders into none', { id: t.id });
+    }
+    if (folder && feeds(store.project.tracks, folder.id, t.id)) {
+      throw new AppError('insert.loop', 'The folder drives an effect of this track: the sound would go round in a loop');
+    }
+    const around = folder ?? store.project.tracks.find((x) => x.id === t.folder);
+    if (!around || t.folder === folder?.id) {
+      return;
+    }
+    const last = store.project.tracks.filter((x) => x.folder === around.id && x !== t).at(-1) ?? around;
+    placeAfter(t, last);
+    if (folder) {
+      t.folder = folder.id;
+    } else {
+      delete t.folder;
+    }
   };
   /** The tempo the recordings were made for, kept until they follow the new one (`audio.followTempo`). */
   const rememberTempo = () => {
@@ -207,7 +240,7 @@ export function registerProjectCommands(
       title: 'commands.trackRemove',
       palette: false,
       undoable: true,
-      description: 'Removes a track from the project.',
+      description: 'Removes a track from the project. The tracks in a folder stay, without it.',
       params: { type: 'object', properties: { id: { type: 'string', description: 'Track id' } }, required: ['id'] },
       run: (p: { id: string }) => {
         track(p?.id);
@@ -218,6 +251,9 @@ export function registerProjectCommands(
             t.sends.splice(at, 1);
           }
           t.inserts.filter((slot) => slot.key === p.id).forEach((slot) => delete slot.key);
+          if (t.folder === p.id) {
+            delete t.folder;
+          }
         }
         // in place: `filter` would put Vue's proxies into the project, and those cannot be cloned for undo
         store.project.tracks.splice(
@@ -232,7 +268,7 @@ export function registerProjectCommands(
       palette: false,
       undoable: true,
       description:
-        'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1), trim before the effects (dB, −24 … 24), phase turned; the instrument of an instrument track.',
+        'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1), trim before the effects (dB, −24 … 24), phase turned; the instrument of an instrument track; whether a folder is folded.',
       // a fader or a knob moved: one undo step for the whole move
       merge: (p: { id: string; volumeDb?: number; pan?: number; trimDb?: number }) =>
         p && (p.volumeDb !== undefined || p.pan !== undefined || p.trimDb !== undefined)
@@ -251,6 +287,7 @@ export function registerProjectCommands(
           trimDb: { type: 'number', minimum: -24, maximum: 24 },
           phase: { type: 'boolean' },
           vca: { type: 'string', description: 'Id of a VCA fader to follow; an empty string for none' },
+          folded: { type: 'boolean', description: 'A folder only: its tracks shown as one row' },
           instrumentId: { type: 'string', description: 'An instrument track only; ids from the instruments service' },
         },
         required: ['id'],
@@ -266,9 +303,13 @@ export function registerProjectCommands(
         trimDb?: number;
         phase?: boolean;
         vca?: string;
+        folded?: boolean;
         instrumentId?: string;
       }) => {
         const t = track(p?.id);
+        if (p.folded !== undefined) {
+          (folderOf(p.id) as BusTrack).folded = !!p.folded;
+        }
         if (p.instrumentId !== undefined) {
           if (t.kind !== 'instrument') {
             throw new AppError('track.invalidKind', 'Only an instrument track has an instrument', { kind: t.kind });
@@ -306,6 +347,47 @@ export function registerProjectCommands(
           delete t.vca;
         }
       },
+    }),
+    commands.register({
+      id: 'folder.add',
+      title: 'commands.folderAdd',
+      palette: false,
+      undoable: true,
+      description:
+        'Adds a folder with tracks in it, where the first of them was. They play through it: it is a bus with a fader, effects and sends of its own. Returns its id.',
+      params: {
+        type: 'object',
+        properties: { name: { type: 'string' }, trackIds: { type: 'array', items: { type: 'string' } } },
+        required: ['name', 'trackIds'],
+      },
+      run: (p: { name: string; trackIds: string[] }) => {
+        const inside = (Array.isArray(p?.trackIds) ? p.trackIds : []).map(track);
+        const { tracks } = store.project;
+        const first = inside[0];
+        if (!first || inside.some((t) => t.kind === 'bus')) {
+          throw new AppError('folder.invalid', 'Tracks go into a folder, folders into none');
+        }
+        // out of another folder first, so the new one does not land in the middle of it
+        putInto(first, undefined);
+        const at = tracks.indexOf(first);
+        tracks.splice(at, 0, { ...(createTrack('bus', String(p.name || 'Folder'), tracks.length) as BusTrack), folded: false });
+        const folder = tracks[at]!;
+        inside.forEach((t) => putInto(t, folder));
+        return folder.id;
+      },
+    }),
+    commands.register({
+      id: 'folder.put',
+      title: 'commands.folderPut',
+      palette: false,
+      undoable: true,
+      description: 'Puts a track into a folder, behind the tracks in it; with an empty `folder` out of the one it lies in.',
+      params: {
+        type: 'object',
+        properties: { trackId: { type: 'string' }, folder: { type: 'string', description: 'Id of a folder; empty for none' } },
+        required: ['trackId', 'folder'],
+      },
+      run: (p: { trackId: string; folder: string }) => putInto(track(p?.trackId), p.folder ? folderOf(p.folder) : undefined),
     }),
     commands.register({
       id: 'vca.add',
@@ -572,7 +654,7 @@ export function registerProjectCommands(
       title: 'commands.sendAdd',
       palette: false,
       undoable: true,
-      description: 'Sends a track to a bus, before or after its fader; returns the id of the send.',
+      description: 'Sends a track or a folder to a bus, before or after its fader; returns the id of the send.',
       params: {
         type: 'object',
         properties: {
@@ -586,8 +668,8 @@ export function registerProjectCommands(
       run: (p: { trackId: string; target: string; levelDb?: number; preFader?: boolean }) => {
         const from = track(p?.trackId);
         const to = track(p.target);
-        if (from.kind === 'bus' || to.kind !== 'bus') {
-          throw new AppError('send.invalid', 'Tracks send to buses, buses to nothing');
+        if ((from.kind === 'bus' && !isFolder(from)) || to.kind !== 'bus' || isFolder(to)) {
+          throw new AppError('send.invalid', 'Tracks and folders send to buses, buses to nothing');
         }
         if (from.sends.some((s) => s.target === to.id)) {
           throw new AppError('send.twice', 'This track sends to that bus already');

@@ -14,3 +14,16 @@ it('lists each track with its buses and the effects other tracks drive, the buse
     ['Reverb', true, [], []],
   ]);
 });
+
+it('shows a folder before the buses, as none to send to, and where the tracks in it play', () => {
+  const tracks = [
+    { id: 'bus', name: 'Reverb', kind: 'bus', sends: [], inserts: [] },
+    { id: 'drums', name: 'Drums', kind: 'bus', folded: true, sends: [{ target: 'bus' }], inserts: [] },
+    { id: 'kick', name: 'Kick', kind: 'audio', folder: 'drums', sends: [], inserts: [] },
+  ];
+  expect(routesOf(tracks, String).map((r) => [r.name, r.bus, r.folder])).toEqual([
+    ['Kick', false, 'Drums'],
+    ['Drums', false, undefined],
+    ['Reverb', true, undefined],
+  ]);
+});

@@ -213,6 +213,18 @@
       "shorter": "Shorter",
       "longer": "Longer, into the pause after it",
       "none": "No sung notes heard in this clip."
+    },
+    "folder": {
+      "name": "Name of the folder",
+      "where": "Where does “{name}” go?",
+      "add": "New folder",
+      "newName": "Folder {n}",
+      "out": "Out of the folder",
+      "close": "Done",
+      "tracks": "Tracks in {name}",
+      "fold": "Fold: one row for them all",
+      "unfold": "Unfold",
+      "place": "Folder for {name}"
     }
   },
   "errors": {

@@ -51,6 +51,10 @@
       "mono": {
         "title": "Mono",
         "text": "Ein Klang für beide Ohren statt links und rechts getrennt – so spielt ein Handy-Lautsprecher. Ein guter Mix klingt auch in Mono."
+      },
+      "folder": {
+        "title": "Ordner",
+        "text": "Mehrere Spuren zusammen, zum Beispiel das ganze Schlagzeug: eine Zeile im Studio und ein Fader, ein Stumm-Knopf und dieselben Effekte für alle."
       }
     },
     "addEffect": "＋ Effekt …",

@@ -1152,7 +1152,7 @@ Pro tools (pro mode)
 - [x] Routing, second part (plugin `routing`): a page with the matrix of tracks, buses and keys; trim and phase per strip
 - [x] Routing, third part: VCA faders – simple: none; pro: a fader that moves the level of several tracks at once
 - [x] Routing, fourth part: monitor section – dim, mono, solo in place or listen; simple: a “check in mono” button
-- [ ] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
+- [x] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
 - [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
 - [x] Plugin `snapshots`, first part: named states of a song to go back to – simple: keep, go back, delete; pro: rename
 - [x] `snapshots`, second part: the `.tonwerk` archive (ZIP with all audio) to save and share – simple: one button “Save
@@ -1257,6 +1257,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-16 – **Folder tracks** (P6): no new kind of track – a folder is a bus with `folded`, a track in it names it in
+  `folder` and plays through it instead of straight into the master. So fader, effects, automation and VCA came for free;
+  a folder may also send to buses, but is none to send to, and folders do not lie in folders: no loops (`feeds` follows
+  the folder too). Its mute and solo are those of its tracks. `folder.add`, `folder.put`, `track.set` `folded`; the tracks
+  in a folder follow it in the list, and stay when it is deleted. Studio: 📁 at a track, ▾ folds, a folded row shows a thin
+  line per track. Glossary “Folder” (113). Shortcuts: folding is an undo step; a track exported alone leaves out the
+  effects of its folder, as it does those of buses.
 - 2026-12-15 – **Pitch correction per note, second part** (P6): `audio-tools.tune` takes `length` per note (0.25–4 times
   as long), `audio-tools.notes` says how long each can get (`longest`). Not as first planned with the rest moving: the
   pause after the note gives or takes the time, so every other note stays where it was sung, in time with the other

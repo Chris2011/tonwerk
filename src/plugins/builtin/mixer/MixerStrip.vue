@@ -8,7 +8,7 @@ import MixerInserts from './MixerInserts.vue';
 import MixerMeter from './MixerMeter.vue';
 import MixerTrim from './MixerTrim.vue';
 
-/** One channel: meter, fader, pan, mute and solo, and – for a track – its sends to buses. */
+/** One channel: meter, fader, pan, mute and solo, and – for a track or a folder – its sends to buses. */
 const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro, keys, trimDb, phase, vca, vcas, alone } =
   defineProps<{
     name: string;
@@ -20,7 +20,7 @@ const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, 
     held: number;
     sends?: readonly { readonly id: string; readonly target: string; readonly levelDb: number; readonly preFader: boolean }[];
     buses?: readonly { readonly id: string; readonly name: string }[];
-    kind: 'track' | 'bus' | 'master';
+    kind: 'track' | 'folder' | 'bus' | 'master';
     inserts?: readonly {
       readonly id: string;
       readonly effect: string;
@@ -120,7 +120,7 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
           >M</TwButton
         >
         <TwButton
-          v-if="kind === 'track'"
+          v-if="kind === 'track' || kind === 'folder'"
           size="xs"
           :variant="solo ? 'primary' : 'outline'"
           :aria-pressed="solo"
@@ -155,7 +155,11 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
       @bypass="(id, bypass) => emit('insertBypass', id, bypass)"
       @remove="emit('insertRemove', $event)"
     />
-    <div v-if="kind === 'track' && buses?.length" class="w-full space-y-1 border-t border-base-300 pt-2" data-testid="mixer-sends">
+    <div
+      v-if="(kind === 'track' || (kind === 'folder' && pro)) && buses?.length"
+      class="w-full space-y-1 border-t border-base-300 pt-2"
+      data-testid="mixer-sends"
+    >
       <div v-for="send in sends" :key="send.id" class="space-y-1" data-testid="mixer-send">
         <div class="flex items-center gap-1 text-xs">
           <span class="min-w-0 flex-1 truncate">→ {{ nameOf(send.target) }}</span>

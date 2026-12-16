@@ -23,7 +23,9 @@ export async function exportAudio(ctx: PluginContext, { bits, stems }: ExportOpt
   const project = ctx.project.get();
   const files: { name: string; trackId?: string }[] = [{ name: fileName(project.title) }];
   if (stems) {
-    const audible = project.tracks.filter((t) => t.kind === 'audio' && t.clips.length && !t.mute);
+    const audible = project.tracks.filter(
+      (t) => t.kind === 'audio' && t.clips.length && !t.mute && !project.tracks.some((f) => f.id === t.folder && f.mute),
+    );
     files.push(...audible.map((t) => ({ name: fileName(project.title, t.name), trackId: t.id })));
   }
   let clipped = 0;
