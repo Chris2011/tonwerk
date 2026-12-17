@@ -642,3 +642,20 @@ test('mixer: knobs in plain words in simple mode, a knob of your own in pro mode
   await expect(page.getByTestId('mixer-control')).toHaveCount(2);
   await expect(page.getByTestId('mixer-control').nth(1)).toContainText('Width');
 });
+
+test('studio: the song mastered in one step – a character, and in pro mode the chain on the master', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('studio-mastering').click();
+  await page.getByTestId('mastering-character-warm').click();
+  await page.getByTestId('mastering-apply').click();
+  await expect(page.getByTestId('mastering-now')).toContainText('Warm');
+  await page.getByTestId('mode-pro').click();
+  await expect(page.getByTestId('mastering-chain').getByRole('listitem')).toHaveCount(3);
+  await page.getByTestId('mastering-mixer').click();
+  await expect(page.getByTestId('mixer-master')).toContainText('Limiter');
+  await page.goto('/mastering');
+  await page.getByTestId('mastering-off').click();
+  await expect(page.getByTestId('mastering-now')).toHaveCount(0);
+});

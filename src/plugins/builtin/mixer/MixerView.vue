@@ -2,7 +2,7 @@
 import { useRafFn } from '@vueuse/core';
 import { computed, onUnmounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { isFolder, persisted, type AutomationTarget, type PluginContext } from '@/plugin-api';
+import { isFolder, MASTER, persisted, type AutomationTarget, type PluginContext } from '@/plugin-api';
 import { TwButton, TwPageHeader, TwToggle } from '@/shared/ui';
 import { dbOf, holdPeak } from './levels';
 import MixerListen from './MixerListen.vue';
@@ -96,15 +96,16 @@ const canRoute = ctx.commands.list().some((c) => c.id === 'routing.open');
 const inserting = (trackId: string) => ({
   effects,
   pro: pro.value,
-  // the tracks that may drive an effect of this one (sidechain)
-  keys: project.value.tracks.filter((tr) => tr.id !== trackId).map((tr) => ({ id: tr.id, name: tr.name })),
+  // the tracks that may drive an effect of this one (sidechain); none for the master, which hears them all
+  keys: trackId === MASTER ? [] : project.value.tracks.filter((tr) => tr.id !== trackId).map((tr) => ({ id: tr.id, name: tr.name })),
   onInsertKey: (id: string, key: string) => run('insert.set', { trackId, id, key }),
   onInsertAdd: (effect: string) => run('insert.add', { trackId, effect }),
   onInsertSet: (id: string, params: Record<string, number>) => {
     const [knob, value] = Object.entries(params)[0] ?? [];
     const slot = project.value.tracks.find((tr) => tr.id === trackId)?.inserts.find((s) => s.id === id);
     // one knob turned (pro mode): it may be written; a preset sets them all
-    return Object.keys(params).length === 1 && knob !== undefined
+    // the master has no lines of automation
+    return Object.keys(params).length === 1 && knob !== undefined && trackId !== MASTER
       ? turn(trackId, `insert:${id}:${knob}`, value!, slot?.params[knob] ?? value!, () => run('insert.set', { trackId, id, params }))
       : run('insert.set', { trackId, id, params });
   },
@@ -238,7 +239,8 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         kind="master"
         :name="t('mixer.master')"
         :volume-db="project.masterDb ?? 0"
-        v-bind="level('master')"
+        :inserts="project.masterInserts ?? []"
+        v-bind="{ ...level(MASTER), ...inserting(MASTER) }"
         class="ms-auto border-primary"
         data-testid="mixer-master"
         @volume="run('project.setMaster', { volumeDb: $event })"

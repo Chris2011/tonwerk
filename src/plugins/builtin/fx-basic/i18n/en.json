@@ -26,6 +26,14 @@
       "punchy": "Punchy",
       "squash": "Squashed"
     },
+    "limiter": {
+      "name": "Limiter",
+      "gain": "Louder by",
+      "ceiling": "Never over",
+      "safe": "Safe",
+      "louder": "Louder",
+      "loud": "Loud"
+    },
     "gate": {
       "name": "Gate",
       "threshold": "Opens at",
@@ -77,6 +85,10 @@
       "duck": {
         "title": "Ducking",
         "text": "Turns a track down while another one plays – music under a voice, a bass under the kick drum."
+      },
+      "limiter": {
+        "title": "Limiter",
+        "text": "Lets nothing get louder than a line, however loud it comes in – so the whole song can be turned up without clipping."
       }
     },
     "rate": "Speed",

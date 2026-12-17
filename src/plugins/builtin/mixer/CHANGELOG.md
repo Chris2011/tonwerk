@@ -24,5 +24,6 @@ version, fixes and translations the patch version.
 - A strip for each folder of tracks: one fader, mute, solo and effects for all in it; in pro mode it sends to buses too.
   The glossary explains “Folder”.
 - Effects in up to eight slots on each track and bus: a preset each, on and off, and in pro mode every knob.
+- The master has effect slots too – where the mastering puts its chain, to turn each knob.
 - **Record moves:** while the song plays, the faders, pans and knobs you move are written as lines.
 - The glossary explains “Fader”, “Bus” and “Send”.

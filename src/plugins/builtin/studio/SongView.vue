@@ -19,6 +19,7 @@ const { t } = useI18n();
 
 const project = computed(() => studio.project.value);
 const canExport = studio.has('export-audio.open');
+const canMaster = studio.has('mastering.open');
 const canMix = studio.has('mixer.open');
 const canSnap = studio.has('snapshots.open');
 const run = (id: string, params?: unknown) => studio.execute(id, params).catch(studio.tell);
@@ -74,6 +75,15 @@ onBeforeUnmount(studio.stop);
         data-testid="studio-mixer"
         @click="run('mixer.open')"
         >🎚 {{ t('studio.song.mixer') }}</TwButton
+      >
+      <TwButton
+        v-if="canMaster"
+        variant="ghost"
+        size="sm"
+        :disabled="!project.tracks.length"
+        data-testid="studio-mastering"
+        @click="run('mastering.open')"
+        >✨ {{ t('studio.song.mastering') }}</TwButton
       >
       <TwButton
         v-if="canExport"

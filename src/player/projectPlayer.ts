@@ -138,7 +138,7 @@ export class ProjectPlayer {
     const alone = this.listenNode.state.trackId;
     const given = this.project!.tracks.map((t) => (this.freezer?.clipOf(t) ? withoutEffects(t) : t));
     const tracks = alone ? given.map((t) => ({ ...t, solo: t.id === alone })) : given;
-    this.channels.update(tracks, this.project!.masterDb, this.project!.vcas);
+    this.channels.update(tracks, this.project!.masterDb, this.project!.vcas, this.project!.masterInserts);
     return this.channels;
   }
 

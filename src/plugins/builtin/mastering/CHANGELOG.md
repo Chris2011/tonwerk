@@ -1,0 +1,13 @@
+# Changelog – Mastering
+
+The plugin `mastering`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- Master the song in one step: choose a character – Clear, Warm or Loud – and an EQ, a compressor and a limiter for
+  it go on the master; once more takes them off. One step to undo.
+- In pro mode the chain it built, knob by knob, with a way to the mixer to turn each of them.
+- The glossary explains “Mastering”.

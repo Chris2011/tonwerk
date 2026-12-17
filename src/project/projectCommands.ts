@@ -7,7 +7,7 @@ import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
 import { createTrack, migrateProject, newId } from './schema';
 import { AUTOMATION_RANGE, controlTarget, insertTarget } from './automation';
-import type { AutomationTarget, BusTrack, Project, SmartControl, Track, TrackKind } from './types';
+import { MASTER, type AutomationTarget, type BusTrack, type Project, type SmartControl, type Track, type TrackKind } from './types';
 import { feeds, isFolder } from './routing';
 
 const idParams = {
@@ -40,8 +40,10 @@ export function registerProjectCommands(
     }
     return send;
   };
+  // the master's effects (mastering) are reached as the track `master`
+  const slotsOf = (trackId: string) => (trackId === MASTER ? (store.project.masterInserts ??= []) : track(trackId).inserts);
   const insertOf = (trackId: string, id: string) => {
-    const slot = track(trackId).inserts.find((s) => s.id === id);
+    const slot = slotsOf(trackId).find((s) => s.id === id);
     if (!slot) {
       throw new AppError('insert.notFound', 'Insert not found', { id });
     }
@@ -704,7 +706,8 @@ export function registerProjectCommands(
       title: 'commands.insertAdd',
       palette: false,
       undoable: true,
-      description: 'Puts an effect in the next free insert slot of a track (8 at most); returns the id of the slot.',
+      description:
+        'Puts an effect in the next free insert slot of a track (8 at most; `master` for the whole mix); returns the id of the slot.',
       params: {
         type: 'object',
         properties: {
@@ -715,15 +718,15 @@ export function registerProjectCommands(
         required: ['trackId', 'effect'],
       },
       run: (p: { trackId: string; effect: string; params?: Record<string, number> }) => {
-        const t = track(p?.trackId);
-        if (t.inserts.length >= MAX_INSERTS) {
+        const inserts = slotsOf(p?.trackId);
+        if (inserts.length >= MAX_INSERTS) {
           throw new AppError('insert.full', 'A track has eight insert slots');
         }
         if (!p.effect || typeof p.effect !== 'string') {
           throw new AppError('insert.invalid', 'An insert needs an effect');
         }
         const id = newId();
-        t.inserts.push({ id, effect: p.effect, bypass: false, params: numbers(p.params) });
+        inserts.push({ id, effect: p.effect, bypass: false, params: numbers(p.params) });
         return id;
       },
     }),
@@ -751,7 +754,7 @@ export function registerProjectCommands(
         const slot = insertOf(p?.trackId, p.id);
         if (p.key) {
           track(p.key);
-          if (p.key === p.trackId || feeds(store.project.tracks, p.trackId, p.key)) {
+          if (p.trackId === MASTER || p.key === p.trackId || feeds(store.project.tracks, p.trackId, p.key)) {
             throw new AppError('insert.loop', 'That track hears this one already: the sound would go round in a loop');
           }
           slot.key = p.key;
@@ -775,6 +778,14 @@ export function registerProjectCommands(
       params: { type: 'object', properties: { trackId: { type: 'string' }, id: { type: 'string' } }, required: ['trackId', 'id'] },
       run: (p: { trackId: string; id: string }) => {
         insertOf(p?.trackId, p.id);
+        const inserts = slotsOf(p.trackId);
+        inserts.splice(
+          inserts.findIndex((slot) => slot.id === p.id),
+          1,
+        );
+        if (p.trackId === MASTER) {
+          return;
+        }
         const t = track(p.trackId);
         const lanes = t.automation ?? [];
         for (let i = lanes.length - 1; i >= 0; i--) {
@@ -791,11 +802,6 @@ export function registerProjectCommands(
             }
           }
         }
-        const inserts = t.inserts;
-        inserts.splice(
-          inserts.findIndex((slot) => slot.id === p.id),
-          1,
-        );
       },
     }),
     commands.register({

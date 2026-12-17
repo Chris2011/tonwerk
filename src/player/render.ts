@@ -57,7 +57,10 @@ export async function renderProject(
     noteEnd ? Math.ceil((noteEnd + RELEASE_S) * sampleRate) : 0,
   );
   // what still rings after the last sound – a reverb, echoes – belongs in the file too
-  const tail = frames ? Math.ceil((effects?.tail(tracks.flatMap((t) => t.inserts)) ?? 0) * sampleRate) : 0;
+  // a track alone (a stem) is for mixing elsewhere: without the mastering on the whole mix
+  const master = trackId ? [] : (project.masterInserts ?? []);
+  const inserts = [...tracks.flatMap((t) => t.inserts), ...master];
+  const tail = frames ? Math.ceil((effects?.tail(inserts) ?? 0) * sampleRate) : 0;
   if (!frames) {
     throw new AppError('export.empty', 'There is nothing to play');
   }
@@ -66,10 +69,10 @@ export async function renderProject(
   // a worklet an effect needs is loaded first, or it would let the sound through untouched
   await effects?.prepare(
     ctx,
-    tracks.flatMap((t) => t.inserts.map((slot) => slot.effect)),
+    inserts.map((slot) => slot.effect),
   );
   const channels = new Channels(ctx, ctx.destination, effects);
-  channels.update(tracks, project.masterDb, project.vcas);
+  channels.update(tracks, project.masterDb, project.vcas, master);
   const ticks = { secondsAt: (tick: number) => timeline.ms(tick) / 1000, tickAt: (s: number) => timeline.tick(s * 1000) };
   for (const track of tracks) {
     for (const lane of activeLanes(track.automation)) {

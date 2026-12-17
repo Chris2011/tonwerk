@@ -196,7 +196,7 @@ describe('project player', () => {
     await settle();
     expect(sources).toHaveLength(1);
     // the listening (input, stereo, mono), master, then input, post and fader of the channel
-    expect(faders[6]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-6), 10, 0.01);
+    expect(faders[8]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-6), 10, 0.01);
     track.clips[0]!.startTick = 0;
     player.setProject(project);
     await settle();
@@ -319,7 +319,7 @@ describe('channels', () => {
     const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode);
     channels.update([{ ...createTrack('audio', 'a'), trimDb: 6, phase: true }]);
     // master, then the input of the channel
-    expect(faders[1]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(-gainOf(6), 10, 0.01);
+    expect(faders[3]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(-gainOf(6), 10, 0.01);
   });
 
   it('add the level of a VCA fader to its tracks, and mute them with it', () => {
@@ -329,10 +329,10 @@ describe('channels', () => {
     const track = { ...createTrack('audio', 'a'), volumeDb: -3, vca: 'v' };
     channels.update([track], 0, [vca]);
     // master, then input, post and fader of the channel
-    expect(faders[3]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-9), 10, 0.01);
+    expect(faders[5]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-9), 10, 0.01);
     expect(channels.automatable(track.id, 'volume')[0]!.scale(-3)).toBeCloseTo(gainOf(-9));
     channels.update([track], 0, [{ ...vca, mute: true }]);
-    expect(faders[1]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 10, 0.01);
+    expect(faders[3]!.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 10, 0.01);
   });
 
   it('play the tracks of a folder through it, and back into the mix when they leave it', () => {
@@ -346,11 +346,12 @@ describe('channels', () => {
     expect(pan.connect).toHaveBeenLastCalledWith(channels.input(folder.id));
     channels.update([folder, { ...kick, folder: undefined }]);
     expect(pan.disconnect).toHaveBeenLastCalledWith(channels.input(folder.id));
-    expect(pan.connect).toHaveBeenLastCalledWith(faders[0]);
+    // the mix: before the master's effects
+    expect(pan.connect).toHaveBeenLastCalledWith(faders[1]);
     // the folder went, the track that still names it plays into the mix
     channels.update([folder, kick]);
     channels.update([kick]);
-    expect(pan.connect).toHaveBeenLastCalledWith(faders[0]);
+    expect(pan.connect).toHaveBeenLastCalledWith(faders[1]);
   });
 
   it('send tracks to buses, before or after the fader, and only there', () => {
@@ -360,12 +361,12 @@ describe('channels', () => {
     const voice = { ...createTrack('audio', 'Voice'), sends: [{ id: 's', target: bus.id, levelDb: -6, preFader: false }] };
     const stray = { ...createTrack('audio', 'Stray'), sends: [{ id: 'x', target: voice.id, levelDb: 0, preFader: true }] };
     channels.update([voice, stray, bus]);
-    // master, then input, post (after the inserts) and fader of each channel, then the one send there may be
-    expect(faders).toHaveLength(1 + 3 * 3 + 1);
+    // master, the mix before it (in, after its effects), then input, post (after the inserts) and fader of each channel, then the one send there may be
+    expect(faders).toHaveLength(3 + 3 * 3 + 1);
     expect(faders.at(-1)!.gain.value).toBeCloseTo(gainOf(-6));
     voice.sends[0]!.levelDb = -12;
     channels.update([voice, stray, bus]);
-    expect(faders).toHaveLength(11); // the same send, only its level follows
+    expect(faders).toHaveLength(13); // the same send, only its level follows
     expect(faders.at(-1)!.gain.setTargetAtTime).toHaveBeenLastCalledWith(gainOf(-12), 10, 0.01);
     expect(channels.peaks().get('master')).toBe(0.25);
   });
@@ -391,7 +392,7 @@ describe('inserts', () => {
     music.inserts = [{ id: 'd', effect: 'x.duck', bypass: false, params: {}, key: voice.id }];
     channels.update([voice, music]);
     // master, then the voice's input and post: its post leads into the key
-    const post = faders[2]! as unknown as { connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> };
+    const post = faders[4]! as unknown as { connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> };
     expect(post.connect).toHaveBeenCalledWith(key);
     channels.update([voice, music]);
     expect(post.connect).toHaveBeenCalledTimes(2); // its fader, the key – made once
@@ -442,10 +443,10 @@ describe('inserts', () => {
     channels.update([track]);
     expect(automated.at(-1)).toEqual(new Set(['mix']));
     const moved = channels.automatable(track.id, 'control:k');
-    expect(moved.map((m) => m.param)).toEqual([knob, faders[3]!.gain]);
+    expect(moved.map((m) => m.param)).toEqual([knob, faders[5]!.gain]);
     expect(moved.map((m) => m.scale(0.5))).toEqual([0.3, gainOf(-6)]);
     // the fader is left to the line
-    expect(faders[3]!.gain.setTargetAtTime).not.toHaveBeenCalled();
+    expect(faders[5]!.gain.setTargetAtTime).not.toHaveBeenCalled();
   });
 
   it('join their effects in order, leave out the bypassed, and let go of the removed', () => {
@@ -506,7 +507,7 @@ describe('automation in the player', () => {
     player.setProject(project);
     await player.play();
     wake();
-    const fader = faders[6]!.gain;
+    const fader = faders[8]!.gain;
     // set at the start, then down to nothing at second 2 – followed every 50 ms
     expect(fader.setValueAtTime).toHaveBeenCalledWith(1, 10.05);
     expect(fader.linearRampToValueAtTime).toHaveBeenCalledWith(0, expect.closeTo(12.05));

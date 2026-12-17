@@ -1,0 +1,47 @@
+{
+  "mastering": {
+    "name": "Mastering",
+    "description": "Macht den ganzen Song in einem Schritt fertig: ein Charakter, und die Effekte auf dem Mix dafür.",
+    "open": "Song mastern",
+    "back": "Song",
+    "title": "„{title}“ mastern",
+    "subtitle": "Der letzte Schritt vor dem Export: der ganze Song klarer, wärmer oder lauter – und nie übersteuert.",
+    "character": "Charakter",
+    "characters": {
+      "clear": {
+        "name": "Klar",
+        "text": "Weniger Matsch in der Mitte, etwas mehr Luft oben. Natürliche Lautstärke."
+      },
+      "warm": {
+        "name": "Warm",
+        "text": "Vollerer Bass, weichere Höhen, sanft zusammengehalten."
+      },
+      "loud": {
+        "name": "Laut",
+        "text": "Zusammengedrückt und aufgedreht, wie im Radio."
+      }
+    },
+    "apply": "Mastern",
+    "again": "Neu mastern",
+    "off": "Mastering entfernen",
+    "now": "Gemastert: {name}. Spiel den Song ab, um es zu hören – der Export hat es auch.",
+    "own": "Mit eigenen Einstellungen gemastert.",
+    "chain": "Die Kette auf dem Master",
+    "bypassed": "aus",
+    "inMixer": "Jeden Regler im Mixer drehen",
+    "commands": {
+      "set": "Song mastern"
+    },
+    "terms": {
+      "mastering": {
+        "title": "Mastering",
+        "text": "Der letzte Schritt eines Songs: Effekte auf dem ganzen Mix, damit er fertig klingt und so laut wie andere Songs."
+      }
+    }
+  },
+  "errors": {
+    "mastering": {
+      "invalid": "Wähle einen Charakter: Klar, Warm oder Laut."
+    }
+  }
+}

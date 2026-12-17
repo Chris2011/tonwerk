@@ -62,6 +62,8 @@ interface Channel {
 export class Channels {
   private readonly nodes = new Map<string, Channel>();
   private readonly master: GainNode;
+  /** The whole mix before the master fader: the channels play in here, through its effects (mastering). */
+  private readonly mix: Pick<Channel, 'input' | 'post' | 'slots' | 'chain'>;
   private readonly masterMeter: AnalyserNode;
   private sends: { from: AudioNode; gain: GainNode }[] = [];
   /** What the sends were made from: made anew only when that changes, else only their levels follow. */
@@ -84,10 +86,15 @@ export class Channels {
     this.master = ctx.createGain();
     this.masterMeter = this.meterOn(this.master);
     this.master.connect(out);
+    this.mix = { input: ctx.createGain(), post: ctx.createGain(), slots: new Map(), chain: '' };
+    this.mix.input.connect(this.mix.post).connect(this.master);
   }
 
-  /** Makes the channels those of these tracks, with their sends; the master at `masterDb`; VCAs add to their tracks. */
-  update(given: readonly ChannelTrack[], masterDb = 0, vcas: readonly Vca[] = []): void {
+  /**
+   * Makes the channels those of these tracks, with their sends; the master at `masterDb` after its effects
+   * (`masterInserts`); VCAs add to their tracks.
+   */
+  update(given: readonly ChannelTrack[], masterDb = 0, vcas: readonly Vca[] = [], masterInserts: TrackBase['inserts'] = []): void {
     const byId = new Map(vcas.map((v) => [v.id, v]));
     this.vcaDb = new Map();
     const tracks = given.map((t) => {
@@ -101,6 +108,7 @@ export class Channels {
     const audible = audibleOf(tracks);
     this.controls = new Map(tracks.map((t) => [t.id, t.controls]));
     this.follow(this.master.gain, gainOf(masterDb));
+    this.insert(this.mix, masterInserts, []);
     for (const [id, channel] of this.nodes) {
       if (!audible.has(id)) {
         channel.pan.disconnect();
@@ -128,7 +136,7 @@ export class Channels {
     const folders = new Set(tracks.filter(isFolder).map((t) => t.id));
     for (const { id, folder } of tracks) {
       const channel = this.nodes.get(id)!;
-      const out = (folder && folders.has(folder) && this.nodes.get(folder)?.input) || this.master;
+      const out = (folder && folders.has(folder) && this.nodes.get(folder)?.input) || this.mix.input;
       if (out !== channel.out) {
         channel.pan.disconnect(channel.out);
         channel.pan.connect(out);
@@ -181,14 +189,18 @@ export class Channels {
     input.channelCount = 2;
     input.channelCountMode = 'explicit';
     input.connect(post);
-    post.connect(fader).connect(pan).connect(this.master);
-    const channel = { input, post, fader, pan, out: this.master, meter: this.meterOn(pan), slots: new Map(), chain: '' };
+    post.connect(fader).connect(pan).connect(this.mix.input);
+    const channel = { input, post, fader, pan, out: this.mix.input, meter: this.meterOn(pan), slots: new Map(), chain: '' };
     this.nodes.set(id, channel);
     return channel;
   }
 
   /** The effects of a channel's slots: made, set, and joined in their order between input and post. */
-  private insert(channel: Channel, inserts: NonNullable<ChannelTrack['inserts']>, lanes: readonly string[]): void {
+  private insert(
+    channel: Pick<Channel, 'input' | 'post' | 'slots' | 'chain'>,
+    inserts: NonNullable<ChannelTrack['inserts']>,
+    lanes: readonly string[],
+  ): void {
     const wanted = inserts.filter((slot) => this.effects?.get(slot.effect));
     for (const [id, { effect, instance }] of channel.slots) {
       if (!wanted.some((slot) => slot.id === id && slot.effect === effect)) {

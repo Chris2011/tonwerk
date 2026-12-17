@@ -26,6 +26,14 @@
       "punchy": "Druckvoll",
       "squash": "Gequetscht"
     },
+    "limiter": {
+      "name": "Limiter",
+      "gain": "Lauter um",
+      "ceiling": "Nie über",
+      "safe": "Sicher",
+      "louder": "Lauter",
+      "loud": "Laut"
+    },
     "gate": {
       "name": "Gate",
       "threshold": "Öffnet bei",
@@ -77,6 +85,10 @@
       "duck": {
         "title": "Ducking",
         "text": "Macht eine Spur leiser, solange eine andere spielt – Musik unter einer Stimme, den Bass unter der Bassdrum."
+      },
+      "limiter": {
+        "title": "Limiter",
+        "text": "Lässt nichts lauter werden als eine Grenze, wie laut es auch hereinkommt – so lässt sich der ganze Song lauter machen, ohne zu übersteuern."
       }
     },
     "rate": "Tempo",

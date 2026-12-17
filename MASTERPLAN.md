@@ -1132,11 +1132,12 @@ The mix
 - [x] `fx-basic`, second part: chorus, flanger, phaser, distortion, amp sim with cabinet; recording heard through it
 - [x] Automation, first part: volume and pan as envelopes, drawn
 - [x] Automation, second part: every effect parameter, and moves of a fader recorded while it plays
-- [ ] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target;
+- [ ] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target
+  (the mastering's limiter reaching it: its target loudness, a true-peak ceiling);
   ranges; FLAC
 - [x] Smart controls: simple: four big knobs per track in plain words; pro: map a knob to any parameters, automate it
-- [ ] Plugin `mastering`: simple: one button and a character ("Clear", "Warm", "Loud"); pro: the chain it built
-  (EQ, compressor, limiter) with every knob and the target loudness
+- [x] Plugin `mastering`: simple: one button and a character ("Clear", "Warm", "Loud"); pro: the chain it built
+  (EQ, compressor, limiter) with every knob – the target loudness comes with the loudness of `export-audio`
 
 Pro tools (pro mode)
 - [x] Plugin `takes`, first part: a loop in the studio, a take per pass of it, the takes of a track to listen to and choose
@@ -1257,6 +1258,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-17 – **Mastering** (P6): the master has effect slots of its own (`Project.masterInserts`), between the mix
+  and the master fader; `insert.add/set/remove` reach them as the track `master` (`MASTER` in the plugin API), never
+  driven by a track, without lines of automation. A stem is exported without them. New effect `fx-basic.limiter`: a
+  drive and a ceiling – the compressor node with a hard knee, ratio 20 and no attack; its own make-up gain (spec:
+  (1 / gain at full scale)^0.6) is taken back on its output. Plugin `mastering`: `mastering.set` replaces the
+  master's effects with the chain of a character (Clear, Warm, Loud: EQ → compressor → limiter) or takes them off,
+  one undo step; the page shows which character the master is at (or "own settings"), in pro mode the chain knob by
+  knob, and leads to the mixer, whose master strip now has its insert slots. Glossary: limiter, mastering. Not yet:
+  the target loudness and a look-ahead true-peak limiter (with the loudness part of `export-audio`).
 - 2026-12-17 – **Smart controls** (P6): one model for both faces – `Track.controls`, a knob (0 … 1) mapped to volume,
   pan or knobs of the track's effects, each between two numbers. `control.add` (it starts where its first target is),
   `control.set` (turning writes the targets; one undo step a turn), `control.remove`; an effect taken out leaves its

@@ -21,7 +21,7 @@ export const fxBasicPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     const effects = ctx.services.get('effects');
     EFFECTS.forEach((type) => effects.register(type));
-    for (const id of ['eq', 'compressor', 'gate', 'duck', 'reverb', 'amp'] as const) {
+    for (const id of ['eq', 'compressor', 'limiter', 'gate', 'duck', 'reverb', 'amp'] as const) {
       ctx.glossary.registerTerm({ id: `fx-${id}`, title: `fx-basic.terms.${id}.title`, text: `fx-basic.terms.${id}.text` });
     }
   },

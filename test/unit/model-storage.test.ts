@@ -139,6 +139,26 @@ describe('project commands', () => {
     expect([voice().controls, voice().automation]).toEqual([[], []]);
   });
 
+  it('the master has effects of its own, reached as the track `master`, never driven by a track', async () => {
+    const { store, history, commands } = setup();
+    const run = async <R>(id: string, params: unknown) => {
+      const r = await commands.execute<R>(id, params);
+      if (!r.ok) {
+        throw r.error;
+      }
+      return r.value;
+    };
+    const voice = await run<string>('track.add', { kind: 'audio', name: 'Voice' });
+    const id = await run<string>('insert.add', { trackId: 'master', effect: 'x.limiter', params: { gain: 3 } });
+    await run('insert.set', { trackId: 'master', id, params: { gain: 6 } });
+    expect(store.project.masterInserts).toEqual([{ id, effect: 'x.limiter', bypass: false, params: { gain: 6 } }]);
+    await expect(run('insert.set', { trackId: 'master', id, key: voice })).rejects.toMatchObject({ code: 'insert.loop' });
+    await run('insert.remove', { trackId: 'master', id });
+    expect(store.project.masterInserts).toEqual([]);
+    history.undo();
+    expect(store.project.masterInserts?.[0]?.params.gain).toBe(6);
+  });
+
   it('a fader moved is one undo step; sends go to buses only, and away with them', async () => {
     const { store, history, commands } = setup();
     const run = async <R>(id: string, params: unknown) => {

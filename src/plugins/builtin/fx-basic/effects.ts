@@ -120,6 +120,44 @@ export const compressor: EffectType = {
   },
 };
 
+/**
+ * A limiter: louder by `gain`, but no peak over `ceiling` – a compressor with a hard knee, its highest ratio and the
+ * fastest attack. The node lifts its own output by (1 / its gain at full scale)^0.6 (Web Audio spec); `out` takes that back.
+ */
+export const limiter: EffectType = {
+  id: 'fx-basic.limiter',
+  name: 'fx-basic.limiter.name',
+  params: [
+    { id: 'gain', name: 'fx-basic.limiter.gain', min: 0, max: 18, step: 0.5, default: 3, unit: 'dB' },
+    { id: 'ceiling', name: 'fx-basic.limiter.ceiling', min: -12, max: 0, step: 0.1, default: -1, unit: 'dB' },
+  ],
+  presets: [
+    { id: 'safe', name: 'fx-basic.limiter.safe', params: { gain: 0, ceiling: -1 } },
+    { id: 'louder', name: 'fx-basic.limiter.louder', params: { gain: 4, ceiling: -1 } },
+    { id: 'loud', name: 'fx-basic.limiter.loud', params: { gain: 8, ceiling: -1 } },
+  ],
+  create(ctx, params) {
+    const drive = ctx.createGain();
+    const comp = ctx.createDynamicsCompressor();
+    const out = ctx.createGain();
+    comp.knee.value = 0;
+    comp.ratio.value = 20;
+    comp.attack.value = 0;
+    comp.release.value = 0.05;
+    drive.connect(comp).connect(out);
+    const k = knobs(ctx);
+    const set = (p: Params, automated?: ReadonlySet<string>) => {
+      k.hold(automated);
+      k.knob('gain', drive.gain, (v) => gain(v), p.gain!);
+      k.knob('ceiling', comp.threshold, (v) => v, p.ceiling!);
+      // shortcut: ratio 20, no look-ahead – driven hard, peaks end up to ~1 dB over the ceiling; a true-peak limiter comes with loudness
+      k.knob('ceiling', out.gain, (v) => gain(0.6 * v * (1 - 1 / 20)), p.ceiling!);
+    };
+    set(params);
+    return effect(drive, out, set, [drive, comp, out], k);
+  },
+};
+
 /** Worklets loaded into a context, by URL: each once. */
 const loaded = new WeakMap<BaseAudioContext, Map<string, Promise<void>>>();
 const loader = (url: string) => (ctx: BaseAudioContext) => {
@@ -554,4 +592,4 @@ export const amp: EffectType = {
   },
 };
 
-export const EFFECTS = [eq, compressor, gate, duck, delay, reverb, chorus, flanger, phaser, distortion, amp];
+export const EFFECTS = [eq, compressor, limiter, gate, duck, delay, reverb, chorus, flanger, phaser, distortion, amp];

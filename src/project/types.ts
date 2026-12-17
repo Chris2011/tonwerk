@@ -6,6 +6,9 @@
 
 export const PPQ = 960;
 
+/** The id the master is reached by where a track's would go: its effects (`insert.*`), its meter. */
+export const MASTER = 'master';
+
 export interface Project {
   schema: 1;
   id: string;
@@ -21,6 +24,8 @@ export interface Project {
   sections: Section[];
   /** The master fader (dB); 0 when not set. */
   masterDb?: number;
+  /** The effects on the whole mix, before the master fader (mastering); none when not set. */
+  masterInserts?: EffectSlot[];
   /** Faders that move the level of several tracks at once (pro mode). */
   vcas?: Vca[];
   /** The tempo map the recordings were made for, while they have not followed a change of it yet (`audio.followTempo`). */

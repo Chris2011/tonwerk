@@ -44,6 +44,7 @@
       "countIn": "Count-in",
       "click": "Click while recording",
       "export": "Export",
+      "mastering": "Mastering",
       "addFile": "Add an audio file",
       "dropHint": "or drop files here – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument track",

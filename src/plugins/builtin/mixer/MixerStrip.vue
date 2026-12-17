@@ -182,7 +182,7 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
       @edit="emit('editControl', $event)"
     />
     <MixerInserts
-      v-if="kind !== 'master' && effects?.length"
+      v-if="effects?.length"
       :inserts="inserts ?? []"
       :effects="effects"
       :pro="!!pro"

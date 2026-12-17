@@ -36,7 +36,7 @@ export type { InstrumentRef, Lyric, Project, Track, TrackKind } from '@/project/
 export type { Instrument, InstrumentType, NoteToPlay } from '@/instruments/startInstruments';
 export type { AutomatedParam, Effect, EffectParam, EffectPreset, EffectType } from '@/effects/startEffects';
 export { paramsOf } from '@/effects/effects';
-export { GM_DRUMS, PPQ } from '@/project/types';
+export { GM_DRUMS, MASTER, PPQ } from '@/project/types';
 export { gmFamily } from '@/project/gm';
 export { timelineOf, type Timeline } from '@/project/timeline';
 export { isFolder } from '@/project/routing';

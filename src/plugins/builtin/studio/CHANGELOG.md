@@ -11,7 +11,8 @@ version, fixes and translations the patch version.
   in time with the ones before.
 - The tracks along the time, with their waveforms: move a clip (mouse, finger or arrow keys, on the beat if you like),
   split it at the red line, copy or delete it; shorten it at its edges and fade it in and out.
-- **Export** takes you to the export of the song, when the plugin “Export audio” is on.
+- **Export** takes you to the export of the song, when the plugin “Export audio” is on; **Mastering** to the mastering,
+  when its plugin is on.
 - Audio files as tracks: choose them or drop them on the song – WAV, MP3, FLAC, OGG and what else the browser plays.
 - Instrument tracks show their notes, and sound with the instruments that are on.
 - Instrument tracks to play: tap 🎹 and play the keys on the screen or a MIDI keyboard – the red button records your

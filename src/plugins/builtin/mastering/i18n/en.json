@@ -1,0 +1,47 @@
+{
+  "mastering": {
+    "name": "Mastering",
+    "description": "Finishes the whole song in one step: a character, and the effects on the mix for it.",
+    "open": "Master the song",
+    "back": "Song",
+    "title": "Master “{title}”",
+    "subtitle": "The last step before export: the whole song clearer, warmer or louder – and never clipping.",
+    "character": "Character",
+    "characters": {
+      "clear": {
+        "name": "Clear",
+        "text": "Less mud in the middle, a little more air on top. Natural loudness."
+      },
+      "warm": {
+        "name": "Warm",
+        "text": "Fuller bass, softer treble, gently held together."
+      },
+      "loud": {
+        "name": "Loud",
+        "text": "Pressed together and turned up, as on the radio."
+      }
+    },
+    "apply": "Master it",
+    "again": "Master it again",
+    "off": "Take the mastering off",
+    "now": "Mastered: {name}. Play the song to hear it – the export has it too.",
+    "own": "Mastered with your own settings.",
+    "chain": "The chain on the master",
+    "bypassed": "off",
+    "inMixer": "Turn every knob in the mixer",
+    "commands": {
+      "set": "Master the song"
+    },
+    "terms": {
+      "mastering": {
+        "title": "Mastering",
+        "text": "The last step of a song: effects on the whole mix, so that it sounds finished and as loud as other songs."
+      }
+    }
+  },
+  "errors": {
+    "mastering": {
+      "invalid": "Choose a character: Clear, Warm or Loud."
+    }
+  }
+}

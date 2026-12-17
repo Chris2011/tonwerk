@@ -66,6 +66,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Hit the note](src/plugins/builtin/pitch-trainer/CHANGELOG.md) (`pitch-trainer`) | – | – | – | – | – | **1.0.0** |
 | [Takes](src/plugins/builtin/takes/CHANGELOG.md) (`takes`) | – | – | – | – | – | **1.0.0** |
 | [Routing](src/plugins/builtin/routing/CHANGELOG.md) (`routing`) | – | – | – | – | – | **1.0.0** |
+| [Mastering](src/plugins/builtin/mastering/CHANGELOG.md) (`mastering`) | – | – | – | – | – | **1.0.0** |
 | [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** |
 | [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
@@ -110,6 +111,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   ducking makes a track quieter while another one plays _(Effects 1.0.0, Mixer 1.0.0)_
 - **Knobs in plain words**: Brightness, Warmth, Punch and Room for every track in the mixer; in pro mode knobs of your
   own that turn several things at once, to automate _(Mixer 1.0.0, Studio 1.0.0)_
+- **Mastering**: the whole song finished in one step – choose Clear, Warm or Loud; an EQ, a compressor and a new
+  limiter go on the master, and the export has them too. In pro mode the chain knob by knob, each knob in the
+  mixer's master strip _(Mastering 1.0.0, Effects 1.0.0, Mixer 1.0.0, Studio 1.0.0)_
 - **Smooth on slow computers**: when playback stutters, heavy tracks are worked out beforehand by themselves; in pro mode
   you freeze a track with ❄ _(Studio 1.0.0)_
 - **Folders**: put tracks together, all the drums say – fold them into one row, with one fader, mute and effects for
