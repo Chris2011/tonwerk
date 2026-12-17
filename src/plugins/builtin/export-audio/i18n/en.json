@@ -23,6 +23,31 @@
     "busy": "Exporting …",
     "done": "Done – {n} file is in your downloads. | Done – {n} files are in your downloads.",
     "clipped": "The song is too loud in places: those were cut off. Turn tracks down, or export with 32 bits.",
+    "loudness": "Loudness",
+    "targets": {
+      "off": {
+        "name": "As it is",
+        "text": "The song as loud as it is in the mix."
+      },
+      "-14": {
+        "name": "Streaming",
+        "text": "−14 LUFS, as streaming services play songs – no louder, so nothing is turned down there."
+      },
+      "-16": {
+        "name": "Podcast",
+        "text": "−16 LUFS, the usual loudness of podcasts and spoken word."
+      },
+      "-23": {
+        "name": "Broadcast",
+        "text": "−23 LUFS, as radio and TV in Europe want it (EBU R128)."
+      }
+    },
+    "short": "Louder, its peaks would go over −1 dBTP: it stayed {db} dB under the target. Master it with “Loud” to get there.",
+    "measured": {
+      "integrated": "Loudness",
+      "range": "Loudness range",
+      "truePeak": "True peak"
+    },
     "terms": {
       "wav": {
         "title": "WAV",
@@ -31,6 +56,14 @@
       "bits": {
         "title": "Bit depth",
         "text": "How finely each sample is stored: 16 bits are CD quality, 24 and 32 bits keep more detail for mixing further."
+      },
+      "lufs": {
+        "title": "LUFS",
+        "text": "How loud a song sounds as a whole, measured the way the ear hears it. Streaming services play songs at about −14 LUFS."
+      },
+      "truePeak": {
+        "title": "True peak",
+        "text": "The highest level of the sound wave, also between the stored samples – where a song turned into MP3 would clip."
       }
     }
   }

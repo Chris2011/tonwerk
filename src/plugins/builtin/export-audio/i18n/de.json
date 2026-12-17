@@ -23,6 +23,31 @@
     "busy": "Wird exportiert …",
     "done": "Fertig – {n} Datei liegt in deinen Downloads. | Fertig – {n} Dateien liegen in deinen Downloads.",
     "clipped": "Der Song ist stellenweise zu laut: Dort wurde abgeschnitten. Dreh Spuren leiser oder exportiere mit 32 Bit.",
+    "loudness": "Lautheit",
+    "targets": {
+      "off": {
+        "name": "Wie er ist",
+        "text": "Der Song so laut, wie er im Mix ist."
+      },
+      "-14": {
+        "name": "Streaming",
+        "text": "−14 LUFS, wie Streamingdienste Songs abspielen – nicht lauter, damit dort nichts leiser gedreht wird."
+      },
+      "-16": {
+        "name": "Podcast",
+        "text": "−16 LUFS, die übliche Lautheit von Podcasts und Sprache."
+      },
+      "-23": {
+        "name": "Rundfunk",
+        "text": "−23 LUFS, wie Radio und Fernsehen in Europa es wollen (EBU R128)."
+      }
+    },
+    "short": "Lauter würden seine Spitzen über −1 dBTP gehen: Er blieb {db} dB unter dem Ziel. Mit „Laut“ mastern, um hinzukommen.",
+    "measured": {
+      "integrated": "Lautheit",
+      "range": "Lautheitsbereich",
+      "truePeak": "True Peak"
+    },
     "terms": {
       "wav": {
         "title": "WAV",
@@ -31,6 +56,14 @@
       "bits": {
         "title": "Bittiefe",
         "text": "Wie fein jedes Sample gespeichert wird: 16 Bit sind CD-Qualität, 24 und 32 Bit bewahren mehr Details zum Weitermischen."
+      },
+      "lufs": {
+        "title": "LUFS",
+        "text": "Wie laut ein Song als Ganzes klingt, gemessen so, wie das Ohr hört. Streamingdienste spielen Songs mit etwa −14 LUFS."
+      },
+      "truePeak": {
+        "title": "True Peak",
+        "text": "Der höchste Pegel der Schallwelle, auch zwischen den gespeicherten Samples – dort, wo ein Song als MP3 übersteuern würde."
       }
     }
   }

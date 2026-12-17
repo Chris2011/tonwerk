@@ -55,10 +55,12 @@ test('studio: record a song, hear it, undo, find it again', async ({ page }) => 
   // out as a file
   await page.getByTestId('studio-export').click();
   await page.getByTestId('export-bits-16').click();
+  await page.getByTestId('export-target--14').click();
   const download = page.waitForEvent('download');
   await page.getByTestId('export-start').click();
   expect((await download).suggestedFilename()).toBe('New song.wav');
   await expect(page.getByTestId('export-done')).toContainText('1 file');
+  await expect(page.getByTestId('export-loudness')).toContainText('LUFS');
   await page.getByRole('link', { name: 'Back to the song' }).click();
 
   await page.getByTestId('studio-title').fill('My first song');

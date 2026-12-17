@@ -10,4 +10,7 @@ version, fixes and translations the patch version.
 - No file of its own for a track in a muted folder.
 - Your song as a WAV file: the mix, and a file for each track if you like – in 16 bits (for CDs and most uses),
   24 bits or 32 bits (for more mixing elsewhere). It sounds exactly as in the studio.
-- The glossary explains “WAV” and “Bit depth”.
+- **Loudness**: the song brought to a loudness – Streaming (−14 LUFS), Podcast (−16) or Broadcast (−23) – with its
+  peaks kept under −1 dBTP; afterwards how loud it is, in pro mode with its loudness range and true peak (EBU R128).
+  Track files are turned by as much as the mix.
+- The glossary explains “WAV”, “Bit depth”, “LUFS” and “True peak”.

@@ -1132,9 +1132,9 @@ The mix
 - [x] `fx-basic`, second part: chorus, flanger, phaser, distortion, amp sim with cabinet; recording heard through it
 - [x] Automation, first part: volume and pan as envelopes, drawn
 - [x] Automation, second part: every effect parameter, and moves of a fader recorded while it plays
-- [ ] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target
-  (the mastering's limiter reaching it: its target loudness, a true-peak ceiling);
-  ranges; FLAC
+- [x] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target
+- [ ] `export-audio`, third part: the mastering's limiter reaching the target (its target loudness, a true-peak
+  ceiling); ranges; FLAC
 - [x] Smart controls: simple: four big knobs per track in plain words; pro: map a knob to any parameters, automate it
 - [x] Plugin `mastering`: simple: one button and a character ("Clear", "Warm", "Loud"); pro: the chain it built
   (EQ, compressor, limiter) with every knob – the target loudness comes with the loudness of `export-audio`
@@ -1258,6 +1258,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-17 – **Loudness on export** (P6, `export-audio` part 2): `measureLoudness` after ITU-R BS.1770-4 / EBU R128
+  as a pure function – K-weighting as two biquads for any sample rate (coefficients after libebur128), the energy of
+  each 100 ms, of which 400 ms blocks (4, gated at −70 LUFS and −10 LU: integrated) and 3 s windows (30, gated at
+  −70 LUFS and −20 LU, 10th to 95th percentile: range) are sums; true peak 4× oversampled with a windowed sinc over 12
+  samples, skipped between two samples under a quarter of the peak. Checked against EBU Tech 3341 (1 kHz at −23 dBFS
+  = −23 LUFS) and 3342 (−20/−30 LUFS = 10 LU). Export: a target (Streaming −14, Podcast −16, Broadcast −23 or as it is);
+  the gain is the target minus the measured loudness, but never more than brings the true peak to −1 dBTP – then it
+  says how far under the target the song stayed and points to the mastering. Stems by the same gain. The command
+  `export-audio.wav` takes `target` and returns the loudness. Glossary: LUFS, true peak. Not yet: the limiter driven
+  to the target, ranges, FLAC (third part).
 - 2026-12-17 – **Mastering** (P6): the master has effect slots of its own (`Project.masterInserts`), between the mix
   and the master fader; `insert.add/set/remove` reach them as the track `master` (`MASTER` in the plugin API), never
   driven by a track, without lines of automation. A stem is exported without them. New effect `fx-basic.limiter`: a
