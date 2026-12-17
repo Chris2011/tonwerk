@@ -249,6 +249,40 @@ describe('project player', () => {
     expect(instrument.dispose).toHaveBeenCalledTimes(1);
   });
 
+  it('plays a frozen instrument track from its file, the instrument itself silent', async () => {
+    const fake = fakeContext();
+    const project = createProject();
+    const song = new SongTransport(() => fake.ctx.currentTime, timelineOf(project), { set: () => 1, clear: () => {} });
+    const instrument = { play: vi.fn(), hold: vi.fn(), silence: vi.fn(), dispose: vi.fn() };
+    const keys = { ...createTrack('instrument', 'Keys'), frozen: true } as InstrumentTrack;
+    keys.clips = [{ id: 'n', startTick: 0, lengthTicks: PPQ * 8, notes: [{ tick: 0, durationTicks: PPQ, pitch: 60, velocity: 100 }] }];
+    project.tracks = [keys];
+    const read = vi.fn(async (_id: string, _start: number, count: number) => [new Float32Array(count)]);
+    const remove = vi.fn(async () => {});
+    vi.useFakeTimers();
+    const player = new ProjectPlayer({
+      engine: { context: fake.ctx, master: {}, resume: async () => {} } as unknown as AudioEngine,
+      song,
+      store: { atRate: async (id: string) => ({ id, sampleRate: 1000, channels: 2, frames: 9000, originalRate: 1000 }), read },
+      onError: vi.fn(),
+      instruments: { forTrack: () => ({ id: 'x.synth', name: 'x', create: () => instrument }) },
+      timer: { set: () => 1, clear: () => {} },
+      freeze: { render: async () => ({ id: 'ice', frames: 9000 }), remove },
+    });
+    player.setProject(project);
+    await vi.advanceTimersByTimeAsync(1100);
+    vi.useRealTimers();
+    await player.play();
+    await settle();
+    expect(read.mock.calls[0]![0]).toBe('ice');
+    expect(instrument.play).not.toHaveBeenCalled();
+    // a note changed in the middle of the song: live at once
+    keys.clips[0]!.notes.push({ tick: PPQ, durationTicks: PPQ, pitch: 64, velocity: 100 });
+    player.setProject(project);
+    expect(instrument.play).toHaveBeenCalled();
+    song.stop();
+  });
+
   it('says once when audio is missing, and plays the rest', async () => {
     const { player, project, track, store, onError, sources } = setUp();
     track.clips.push({ ...track.clips[0]!, id: 'd', sourceId: 'gone' });

@@ -175,7 +175,8 @@
     },
     "track": {
       "notFound": "Track not found.",
-      "invalidKind": "Unknown track kind: {kind}"
+      "invalidKind": "Unknown track kind: {kind}",
+      "cannotFreeze": "It cannot be frozen: it plays nothing itself, or an effect on it listens to another track."
     },
     "app": {
       "invalidMode": "Unknown mode: {mode}",

@@ -268,7 +268,7 @@ export function registerProjectCommands(
       palette: false,
       undoable: true,
       description:
-        'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1), trim before the effects (dB, −24 … 24), phase turned; the instrument of an instrument track; whether a folder is folded.',
+        'Changes a track: mute, solo, hidden, name, volume (dB), pan (-1 … 1), trim before the effects (dB, −24 … 24), phase turned; the instrument of an instrument track; whether a folder is folded; whether a track is frozen (played as audio made beforehand, to save work).',
       // a fader or a knob moved: one undo step for the whole move
       merge: (p: { id: string; volumeDb?: number; pan?: number; trimDb?: number }) =>
         p && (p.volumeDb !== undefined || p.pan !== undefined || p.trimDb !== undefined)
@@ -287,6 +287,7 @@ export function registerProjectCommands(
           trimDb: { type: 'number', minimum: -24, maximum: 24 },
           phase: { type: 'boolean' },
           vca: { type: 'string', description: 'Id of a VCA fader to follow; an empty string for none' },
+          frozen: { type: 'boolean', description: 'An audio or instrument track whose effects listen to no other track' },
           folded: { type: 'boolean', description: 'A folder only: its tracks shown as one row' },
           instrumentId: { type: 'string', description: 'An instrument track only; ids from the instruments service' },
         },
@@ -303,12 +304,21 @@ export function registerProjectCommands(
         trimDb?: number;
         phase?: boolean;
         vca?: string;
+        frozen?: boolean;
         folded?: boolean;
         instrumentId?: string;
       }) => {
         const t = track(p?.id);
         if (p.folded !== undefined) {
           (folderOf(p.id) as BusTrack).folded = !!p.folded;
+        }
+        if (p.frozen) {
+          if ((t.kind !== 'audio' && t.kind !== 'instrument') || t.inserts.some((slot) => slot.key && !slot.bypass)) {
+            throw new AppError('track.cannotFreeze', 'An effect of it listens to another track, or it plays nothing itself');
+          }
+          t.frozen = true;
+        } else if (p.frozen === false) {
+          delete t.frozen;
         }
         if (p.instrumentId !== undefined) {
           if (t.kind !== 'instrument') {

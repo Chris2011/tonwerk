@@ -607,3 +607,18 @@ test('studio: tracks in a folder, folded into one row, its fader in the mixer', 
   await page.goto('/mixer');
   await expect(page.getByTestId('mixer-strip').filter({ hasText: 'Keys' }).getByTestId('mixer-solo')).toBeVisible();
 });
+
+test('studio: a track frozen in pro mode still plays, and can be changed', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('studio-add-file').click();
+  await (await chooser).setFiles([{ name: 'Tone.wav', mimeType: 'audio/wav', buffer: toneWav() }]);
+  await expect(page.getByTestId('studio-clip')).toHaveCount(1);
+  await expect(page.getByTestId('studio-freeze')).toHaveCount(0);
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('studio-freeze').click();
+  await expect(page.getByTestId('studio-freeze')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('studio-play').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Playing');
+});

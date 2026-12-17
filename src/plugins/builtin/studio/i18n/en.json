@@ -66,7 +66,9 @@
       "deleteTrack": "Delete {name}",
       "empty": "Press the red button and play or sing.",
       "playTrack": "Play {name} on the keys",
-      "recordInto": "Record into {name}"
+      "recordInto": "Record into {name}",
+      "freeze": "Freeze {name}",
+      "freezeHint": "Freeze: instrument and effects worked out beforehand, to save the computer work. You can still change everything – it is made anew when the song stops."
     },
     "arrange": {
       "zoomIn": "Bigger",

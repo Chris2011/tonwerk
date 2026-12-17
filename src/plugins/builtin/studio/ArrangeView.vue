@@ -497,6 +497,8 @@ watch(
               :folded="folders.get(track.id)?.folded"
               :inside="!!folderOf(track)"
               :placing="placingId === track.id"
+              :frozen="studio.pro.value && (track.kind === 'audio' || track.kind === 'instrument') ? !!track.frozen : undefined"
+              @freeze="run('track.set', { id: track.id, frozen: !track.frozen })"
               @fold="run('track.set', { id: track.id, folded: !folders.get(track.id)?.folded })"
               @place="placingId = placingId === track.id ? undefined : track.id"
               @mute="run('track.set', { id: track.id, mute: !track.mute })"

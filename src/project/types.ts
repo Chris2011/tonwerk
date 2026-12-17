@@ -107,6 +107,8 @@ export interface TrackBase {
   vca?: string;
   /** The folder it lies in (a bus with `folded`): it plays through that instead of straight into the mix. */
   folder?: string;
+  /** Played as audio made beforehand, with its instrument and effects in it, to save the computer work (pro mode). */
+  frozen?: boolean;
   inserts: EffectSlot[];
   sends: Send[];
   /** How volume or pan change over the song; a lane with points wins over the fader's own value. */

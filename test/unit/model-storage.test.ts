@@ -85,6 +85,10 @@ describe('project commands', () => {
     await expect(run('folder.put', { trackId: bus, folder: drums })).rejects.toMatchObject({ code: 'folder.invalid' });
     await expect(run('folder.add', { name: 'Empty', trackIds: [] })).rejects.toMatchObject({ code: 'folder.invalid' });
     expect(other).toBeTruthy();
+    await run('track.set', { id: kick, frozen: true });
+    await expect(run('track.set', { id: bus, frozen: true })).rejects.toMatchObject({ code: 'track.cannotFreeze' });
+    await run('track.set', { id: kick, frozen: false });
+    expect(store.project.tracks.find((t) => t.id === kick)).not.toHaveProperty('frozen');
     // an effect of the kick that listens to the folder would hear itself
     await run('insert.add', { trackId: kick, effect: 'x.duck' });
     const slot = store.project.tracks.find((t) => t.id === kick)!.inserts[0]!.id;

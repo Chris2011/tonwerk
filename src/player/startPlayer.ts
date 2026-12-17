@@ -46,6 +46,21 @@ export function startPlayer(
     effects,
     song,
     store,
+    freeze: {
+      remove: (id) => store.remove(id),
+      async render(one) {
+        const { sampleRate } = engine.context;
+        const buffer = await renderProject(one, store, sampleRate, undefined, instruments, effects);
+        const writer = await store.create({ sampleRate, channels: buffer.numberOfChannels });
+        writer.write(Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c)));
+        const { id, frames } = await writer.finish();
+        if (frames < buffer.length) {
+          await store.remove(id);
+          throw new AppError('audio.noStorage', 'No room for the whole track');
+        }
+        return { id, frames };
+      },
+    },
     onError: (error) =>
       error instanceof AppError
         ? toast({ kind: 'error', text: `errors.${error.code}`, params: error.params })

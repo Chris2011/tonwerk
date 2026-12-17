@@ -3,10 +3,11 @@ import type { SongTransport, Stretch } from '@/audio/songTransport';
 import type { AudioStore, PlayableSource } from '@/audio/store/audioStore';
 import { systemTimer, type Timer } from '@/audio/transport';
 import { timelineOf } from '@/project/timeline';
-import type { AudioClip, InstrumentTrack, Project } from '@/project/types';
+import type { AudioClip, InstrumentTrack, Project, Track } from '@/project/types';
 import type { EffectRegistry } from '@/effects/effects';
 import type { Instrument, InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
+import { Freezer, withoutEffects, type FreezerDeps } from './freezer';
 import { ListenNode, type Listening } from './listening';
 import { activeLanes, automationEvents, valueAt } from '@/project/automation';
 import { notesIn } from './notes';
@@ -33,6 +34,8 @@ export interface PlayerDeps {
   /** A source that cannot be played; told once. */
   onError(error: unknown): void;
   timer?: Timer;
+  /** Makes the audio of frozen tracks; without it they play live. */
+  freeze?: Pick<FreezerDeps, 'render' | 'remove'>;
 }
 
 /** What is scheduled between two changes, so that it can be dropped as one. */
@@ -60,7 +63,17 @@ export class ProjectPlayer {
   /** The instrument of each instrument track, and what it was made from. */
   private readonly instruments = new Map<string, { made: string; instrument: Instrument }>();
 
+  private readonly freezer: Freezer | undefined;
+
   constructor(private readonly deps: PlayerDeps) {
+    this.freezer =
+      deps.freeze &&
+      new Freezer({
+        ...deps.freeze,
+        project: () => this.project,
+        idle: () => !deps.song.playing,
+        changed: () => this.setProject(this.project!),
+      });
     deps.song.changed.on(() => this.restart(0));
   }
 
@@ -69,7 +82,7 @@ export class ProjectPlayer {
     const { engine } = this.deps;
     await engine.resume();
     // sources at another rate are resampled first, or the beginning would be missing; errors come when they should sound
-    const clips = this.project?.tracks.flatMap((t) => (t.kind === 'audio' ? t.clips : [])) ?? [];
+    const clips = this.project?.tracks.flatMap((t) => this.clipsOf(t)) ?? [];
     await Promise.allSettled(clips.map((clip) => this.sourceOf(clip.sourceId, engine.context.sampleRate)));
     this.deps.song.play(countInBars);
   }
@@ -82,6 +95,7 @@ export class ProjectPlayer {
     if (!this.project) {
       return () => {};
     }
+    this.thaw(trackId);
     const input = this.update().input(trackId);
     if (!input) {
       return () => {};
@@ -90,13 +104,40 @@ export class ProjectPlayer {
     return () => source.disconnect(input);
   }
 
+  /** What plays on a track: the audio it was frozen to, or its clips. */
+  private clipsOf(track: Track): readonly AudioClip[] {
+    const frozen = this.freezer?.clipOf(track);
+    return frozen ? [frozen] : track.kind === 'audio' ? track.clips : [];
+  }
+
+  /** A track that is played live needs its effects, not what they made. */
+  private thaw(trackId: string): void {
+    const track = this.project?.tracks.find((t) => t.id === trackId);
+    if (track && this.freezer?.take(track)) {
+      this.setProject(this.project!);
+    }
+  }
+
+  /** What is scheduled, so that a change of it is seen. */
+  private look(): string {
+    return JSON.stringify(
+      this.project!.tracks.map((t) => [
+        t.id,
+        this.clipsOf(t),
+        t.kind === 'instrument' && !this.freezer?.clipOf(t) && [t.clips, t.instrument],
+        t.automation,
+      ]),
+    );
+  }
+
   /** The channels of the open project, made the first time; a track listened to alone is soloed here only. */
   private update(): Channels {
     const { engine } = this.deps;
     this.listenNode ??= new ListenNode(engine.context, engine.master);
     this.channels ??= new Channels(engine.context, this.listenNode.input, this.deps.effects);
     const alone = this.listenNode.state.trackId;
-    const tracks = alone ? this.project!.tracks.map((t) => ({ ...t, solo: t.id === alone })) : this.project!.tracks;
+    const given = this.project!.tracks.map((t) => (this.freezer?.clipOf(t) ? withoutEffects(t) : t));
+    const tracks = alone ? given.map((t) => ({ ...t, solo: t.id === alone })) : given;
     this.channels.update(tracks, this.project!.masterDb, this.project!.vcas);
     return this.channels;
   }
@@ -130,6 +171,7 @@ export class ProjectPlayer {
     if (!this.project) {
       return () => {};
     }
+    this.thaw(trackId);
     this.update();
     this.makeInstruments();
     const instrument = this.instruments.get(trackId)?.instrument;
@@ -147,15 +189,14 @@ export class ProjectPlayer {
       song.seek(0);
       this.sources.clear();
       this.failed.clear();
+      this.freezer?.reset();
     }
     this.project = project;
     if (this.channels) {
       this.update();
     }
 
-    const clips = JSON.stringify(
-      project.tracks.map((t) => [t.id, t.kind === 'audio' && t.clips, t.kind === 'instrument' && [t.clips, t.instrument], t.automation]),
-    );
+    const clips = this.look();
     const tempo = JSON.stringify([project.tempoMap, project.meterMap]);
     const edited = clips !== this.clips;
     this.clips = clips;
@@ -168,6 +209,7 @@ export class ProjectPlayer {
       // stopped: what the lanes say at the position, so that a fader shows what will play
       this.holdAutomation(this.deps.engine.context.currentTime);
     }
+    this.freezer?.later();
   }
 
   /** Drops what is scheduled and, while the song plays, begins anew – both in `delay` seconds. */
@@ -179,14 +221,20 @@ export class ProjectPlayer {
       timer.clear(this.handle);
       this.handle = undefined;
     }
+    this.freezer?.swap();
     if (!song.playing || !this.project) {
+      this.freezer?.later();
       return;
     }
     this.update();
     this.makeInstruments();
+    this.clips = this.look();
     this.cursor = engine.context.currentTime + delay;
     this.begins = true;
-    this.handle = timer.set(() => this.schedule(), WAKE_MS);
+    this.handle = timer.set(() => {
+      this.freezer?.watch(engine.context.currentTime, performance.now() / 1000);
+      this.schedule();
+    }, WAKE_MS);
     this.schedule();
   }
 
@@ -250,9 +298,8 @@ export class ProjectPlayer {
       this.begins = false;
       for (const track of this.project!.tracks) {
         this.automate(track.id, activeLanes(track.automation), stretches, begins);
-        if (track.kind === 'audio') {
-          track.clips.forEach((clip) => void this.playClip(track.id, clip, stretches, begins, pass));
-        } else if (track.kind === 'instrument') {
+        this.clipsOf(track).forEach((clip) => void this.playClip(track.id, clip, stretches, begins, pass));
+        if (track.kind === 'instrument' && !this.freezer?.clipOf(track)) {
           this.playNotes(track, stretches, now);
         }
       }
@@ -318,6 +365,10 @@ export class ProjectPlayer {
         this.sound(trackId, pass, played, piece, audio, gainOf(gainDb));
       }
     } catch (error) {
+      if (this.freezer?.lost(sourceId)) {
+        this.setProject(this.project!);
+        return;
+      }
       if (!this.failed.has(sourceId)) {
         this.failed.add(sourceId);
         this.deps.onError(error);

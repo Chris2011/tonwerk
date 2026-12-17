@@ -175,7 +175,8 @@
     },
     "track": {
       "notFound": "Spur nicht gefunden.",
-      "invalidKind": "Unbekannte Spurart: {kind}"
+      "invalidKind": "Unbekannte Spurart: {kind}",
+      "cannotFreeze": "Das lässt sich nicht einfrieren: Es spielt selbst nichts, oder ein Effekt darauf hört auf eine andere Spur."
     },
     "app": {
       "invalidMode": "Unbekannter Modus: {mode}",

@@ -1153,7 +1153,7 @@ Pro tools (pro mode)
 - [x] Routing, third part: VCA faders – simple: none; pro: a fader that moves the level of several tracks at once
 - [x] Routing, fourth part: monitor section – dim, mono, solo in place or listen; simple: a “check in mono” button
 - [x] Folder tracks: simple: fold tracks into one row; pro: the folder is a bus with fader, inserts and sends
-- [ ] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
+- [x] Freeze: pro: a track frozen to audio and back; simple: done by itself when playback stutters
 - [x] Plugin `snapshots`, first part: named states of a song to go back to – simple: keep, go back, delete; pro: rename
 - [x] `snapshots`, second part: the `.tonwerk` archive (ZIP with all audio) to save and share – simple: one button “Save
   as file”, opening it is dropping it in; pro: with or without the snapshots
@@ -1257,6 +1257,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-16 – **Freeze** (P6): the project only says `Track.frozen`; the audio is a file the player keeps aside
+  (`src/player/freezer.ts`), so nothing is locked and no archive grows. It is used while it matches what it was made of
+  (clips, instrument, effects and their lines, trim, phase, tempo); after a change the track plays live, and it is made
+  anew a second after the last change, only while nothing plays. Made before the fader: fader, pan, sends, mute, folder
+  and lines of volume still work. Played by hand or through the microphone a track gets its effects back. Simple mode, by
+  itself: when the audio clock falls 0.1 s behind the clock on the wall within 5 s, the track with the most effects or an
+  instrument is frozen for this session once the song stops; at the next stutter another one. Not for buses, folders and
+  tracks with an effect that listens to another track. An export never uses the files.
 - 2026-12-16 – **Folder tracks** (P6): no new kind of track – a folder is a bus with `folded`, a track in it names it in
   `folder` and plays through it instead of straight into the master. So fader, effects, automation and VCA came for free;
   a folder may also send to buses, but is none to send to, and folders do not lie in folders: no loops (`feeds` follows

@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { TwButton } from '@/shared/ui';
 
 /** The head of a track, left of its clips: its name, mute, delete. */
-const { name, mute, locked, arm, armed, lines, takes, folded, inside, placing } = defineProps<{
+const { name, mute, locked, arm, armed, lines, takes, folded, inside, placing, frozen } = defineProps<{
   name: string;
   mute: boolean;
   locked: boolean;
@@ -18,10 +18,12 @@ const { name, mute, locked, arm, armed, lines, takes, folded, inside, placing } 
   folded?: boolean | undefined;
   /** It lies in a folder. */
   inside?: boolean;
+  /** Played as audio made beforehand; undefined: no button. */
+  frozen?: boolean | undefined;
   /** Where it lies is being chosen. */
   placing?: boolean;
 }>();
-const emit = defineEmits<{ mute: []; remove: []; arm: []; lines: []; takes: []; fold: []; place: [] }>();
+const emit = defineEmits<{ mute: []; remove: []; arm: []; lines: []; takes: []; fold: []; place: []; freeze: [] }>();
 const { t } = useI18n();
 </script>
 
@@ -41,6 +43,19 @@ const { t } = useI18n();
         >{{ folded ? '▸' : '▾' }}</TwButton
       >
       <span class="min-w-0 flex-1 truncate text-sm font-semibold" :class="{ 'opacity-50': mute }" :title="name">{{ name }}</span>
+      <TwButton
+        v-if="frozen !== undefined"
+        size="xs"
+        :variant="frozen ? 'primary' : 'ghost'"
+        square
+        :aria-label="t('studio.tracks.freeze', { name })"
+        :title="t('studio.tracks.freezeHint')"
+        :aria-pressed="frozen"
+        :disabled="locked"
+        data-testid="studio-freeze"
+        @click="emit('freeze')"
+        >❄</TwButton
+      >
       <TwButton
         size="xs"
         :variant="placing ? 'primary' : 'ghost'"
