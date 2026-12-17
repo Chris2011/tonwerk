@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeLanes, automationEvents, valueAt } from '@/project/automation';
+import { activeLanes, automationEvents, controlTarget, reach, valueAt } from '@/project/automation';
 
 const points = [
   { tick: 100, value: -10 },
@@ -9,6 +9,29 @@ const points = [
 ];
 
 describe('automation', () => {
+  it('reaches through a smart control to what it turns, each between its two ends', () => {
+    const controls = [
+      {
+        id: 'k',
+        name: 'Room',
+        value: 0,
+        maps: [
+          { target: 'insert:r:mix' as const, from: 0, to: 60 },
+          { target: 'volume' as const, from: -6, to: 0 },
+        ],
+      },
+    ];
+    expect(controlTarget('control:k')).toBe('k');
+    expect(controlTarget('insert:r:mix')).toBeUndefined();
+    const reached = reach('control:k', controls);
+    expect(reached.map((r) => [r.target, r.scale(0.5)])).toEqual([
+      ['insert:r:mix', 30],
+      ['volume', -3],
+    ]);
+    expect(reach('pan', controls).map((r) => [r.target, r.scale(0.2)])).toEqual([['pan', 0.2]]);
+    expect(reach('control:gone', controls)).toEqual([]);
+  });
+
   it('is a straight line between points, held before the first and after the last', () => {
     expect(valueAt(points, 0)).toBe(-10);
     expect(valueAt(points, 200)).toBe(-5);

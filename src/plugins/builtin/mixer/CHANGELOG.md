@@ -18,6 +18,9 @@ version, fixes and translations the patch version.
   “Mono”.
 - Pro mode: VCA faders – one fader for several tracks at once; choose at the top of a strip which one it follows. The
   glossary explains “VCA fader”.
+- **Knobs in plain words**: Brightness, Warmth, Punch and Room on every track – the effect a knob needs comes by
+  itself. In pro mode your own knobs, each turning whatever you choose between two numbers; its line can be drawn in
+  the studio and written while the song plays. The glossary explains “Smart control”.
 - A strip for each folder of tracks: one fader, mute, solo and effects for all in it; in pro mode it sends to buses too.
   The glossary explains “Folder”.
 - Effects in up to eight slots on each track and bus: a preset each, on and off, and in pro mode every knob.

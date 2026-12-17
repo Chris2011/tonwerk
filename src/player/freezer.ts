@@ -1,4 +1,4 @@
-import { insertTarget } from '@/project/automation';
+import { controlTarget, insertTarget } from '@/project/automation';
 import type { AudioClip, Project, Track } from '@/project/types';
 
 /** From the last change to the work (ms): not in the middle of an edit. */
@@ -32,7 +32,8 @@ const madeOf = (project: Project, track: Track): string =>
     track.inserts,
     track.trimDb,
     track.phase,
-    track.automation?.filter((lane) => insertTarget(lane.target)),
+    track.controls,
+    track.automation?.filter((lane) => insertTarget(lane.target) || controlTarget(lane.target)),
     project.tempoMap,
     project.meterMap,
   ]);
@@ -44,6 +45,8 @@ export const withoutEffects = (track: Track): Track => ({
   phase: false,
   inserts: [],
   automation: track.automation?.filter((lane) => !insertTarget(lane.target)) ?? [],
+  // a smart control still turns the fader and the pan
+  controls: track.controls?.map((c) => ({ ...c, maps: c.maps.filter((m) => !insertTarget(m.target)) })),
 });
 
 /** A project of one track as it sounds before its fader. */
@@ -62,7 +65,9 @@ const alone = (project: Project, track: Track): Project =>
         vca: undefined,
         folder: undefined,
         sends: [],
-        automation: track.automation?.filter((lane) => insertTarget(lane.target)) ?? [],
+        automation: track.automation?.filter((lane) => insertTarget(lane.target) || controlTarget(lane.target)) ?? [],
+        // its effects in the file, its fader and pan not
+        controls: track.controls?.map((c) => ({ ...c, maps: c.maps.filter((m) => insertTarget(m.target)) })),
       },
     ],
   });

@@ -45,8 +45,8 @@ export { GRIDS, nextTick, snapTick, type Grid } from '@/project/grid';
 export { createOnsetDetector, type Onset } from '@/analysis/onset';
 export { createPitchDetector, type Pitch } from '@/analysis/pitch';
 export { pitchShift, resample, stretch } from '@/audio/stretch';
-export { AUTOMATION_RANGE, insertTarget, valueAt } from '@/project/automation';
-export type { AutomationTarget } from '@/project/types';
+export { AUTOMATION_RANGE, controlTarget, insertTarget, valueAt } from '@/project/automation';
+export type { AutomationTarget, SmartControl } from '@/project/types';
 export type { ProvideOptions, ServiceId, ServiceMap } from '@/plugin-host/serviceRegistry';
 
 /** A Tonwerk plugin: a manifest plus `activate(ctx)` and an optional `deactivate()`. */

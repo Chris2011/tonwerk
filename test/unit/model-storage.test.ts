@@ -101,6 +101,44 @@ describe('project commands', () => {
     expect(names()).toBe('Drums -Snare -Voice Kick Bass Reverb');
   });
 
+  it('a smart control turns what it is mapped to, one undo step a turn, and lets go of an effect that goes', async () => {
+    const { store, history, commands } = setup();
+    const run = async <R>(id: string, params: unknown) => {
+      const r = await commands.execute<R>(id, params);
+      if (!r.ok) {
+        throw r.error;
+      }
+      return r.value;
+    };
+    const trackId = await run<string>('track.add', { kind: 'audio', name: 'Voice' });
+    const verb = await run<string>('insert.add', { trackId, effect: 'x.verb', params: { mix: 15 } });
+    const maps = [
+      { target: `insert:${verb}:mix`, from: 0, to: 60 },
+      { target: 'pan', from: 0, to: -1 },
+    ];
+    const id = await run<string>('control.add', { trackId, name: 'Room', maps });
+    const voice = () => store.project.tracks[0]!;
+    // the knob starts where its first target is
+    expect(voice().controls![0]!.value).toBe(0.25);
+    for (const value of [0.4, 0.6, 0.5]) {
+      await run('control.set', { trackId, id, value });
+    }
+    expect([voice().inserts[0]!.params.mix, voice().pan]).toEqual([30, -0.5]);
+    history.undo();
+    expect([voice().inserts[0]!.params.mix, voice().controls![0]!.value]).toEqual([15, 0.25]);
+    await expect(run('control.add', { trackId, name: 'Bad', maps: [{ target: 'insert:nope:mix', from: 0, to: 1 }] })).rejects.toMatchObject(
+      {
+        code: 'control.invalid',
+      },
+    );
+    await run('automation.set', { trackId, target: `control:${id}`, points: [{ tick: 0, value: 3 }] });
+    expect(voice().automation![0]!.points[0]!.value).toBe(1);
+    await run('insert.remove', { trackId, id: verb });
+    expect(voice().controls![0]!.maps).toEqual([{ target: 'pan', from: 0, to: -1 }]);
+    await run('control.remove', { trackId, id });
+    expect([voice().controls, voice().automation]).toEqual([[], []]);
+  });
+
   it('a fader moved is one undo step; sends go to buses only, and away with them', async () => {
     const { store, history, commands } = setup();
     const run = async <R>(id: string, params: unknown) => {

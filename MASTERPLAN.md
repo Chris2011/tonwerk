@@ -1134,7 +1134,7 @@ The mix
 - [x] Automation, second part: every effect parameter, and moves of a fader recorded while it plays
 - [ ] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target;
   ranges; FLAC
-- [ ] Smart controls: simple: four big knobs per track in plain words; pro: map a knob to any parameters, automate it
+- [x] Smart controls: simple: four big knobs per track in plain words; pro: map a knob to any parameters, automate it
 - [ ] Plugin `mastering`: simple: one button and a character ("Clear", "Warm", "Loud"); pro: the chain it built
   (EQ, compressor, limiter) with every knob and the target loudness
 
@@ -1257,6 +1257,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-17 – **Smart controls** (P6): one model for both faces – `Track.controls`, a knob (0 … 1) mapped to volume,
+  pan or knobs of the track's effects, each between two numbers. `control.add` (it starts where its first target is),
+  `control.set` (turning writes the targets; one undo step a turn), `control.remove`; an effect taken out leaves its
+  maps. A line `control:<id>` moves every target in the player (`reach`), and the effect leaves those knobs to it.
+  Simple mode: Brightness, Warmth, Punch, Room in the mixer – `mixer.smart` puts the effect it needs on the track the
+  first time and makes the control behind it, one undo step. Pro mode: own knobs mapped in a dialog; their lines in the
+  studio and written while the song plays. Sliders, not round knobs: the UI library has them, and they are easier to
+  reach by keyboard and finger. Glossary “Smart control” (114).
 - 2026-12-16 – **Freeze** (P6): the project only says `Track.frozen`; the audio is a file the player keeps aside
   (`src/player/freezer.ts`), so nothing is locked and no archive grows. It is used while it matches what it was made of
   (clips, instrument, effects and their lines, trim, phase, tempo); after a change the track plays live, and it is made

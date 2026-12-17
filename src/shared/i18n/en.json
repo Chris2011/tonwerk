@@ -120,7 +120,10 @@
     "tempoRemove": "Remove a tempo change",
     "followTempo": "Let the recordings follow the tempo",
     "folderAdd": "Put tracks into a folder",
-    "folderPut": "Put a track into a folder or out of it"
+    "folderPut": "Put a track into a folder or out of it",
+    "controlAdd": "Add a smart control",
+    "controlSet": "Turn a smart control",
+    "controlRemove": "Remove a smart control"
   },
   "categories": {
     "app": "App",
@@ -255,6 +258,10 @@
     },
     "folder": {
       "invalid": "Only tracks go into a folder – no bus and no other folder."
+    },
+    "control": {
+      "notFound": "This knob is not there any more.",
+      "invalid": "A knob turns the volume, the pan or a knob of an effect on its own track, between two numbers."
     }
   },
   "plugins": {

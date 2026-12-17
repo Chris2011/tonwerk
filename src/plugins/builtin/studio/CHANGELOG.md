@@ -34,6 +34,7 @@ version, fixes and translations the patch version.
   higher or lower; in pro mode a clip can keep its speed (“Follows the tempo” off). In pro mode each change a beat a minute slower
   or faster – to correct the tempo a take played without a click was given.
 - **In tune** for a sung recording, when the audio tools are on; in pro mode its notes as bars to change one by one.
+- The lines of automation can follow a knob of the mixer too.
 - When playback stutters, the tracks with the most work are worked out beforehand by themselves, once the song stops.
   In pro mode ❄ does that for a track you choose (freeze); you can still change everything.
 - **Folders**: 📁 at a track puts it into a folder – all the drums, say; folded, they are one row that still shows where

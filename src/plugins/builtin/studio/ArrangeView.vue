@@ -20,7 +20,7 @@ import type { Studio } from './studio';
 
 /** The tracks of the song along the time, with their clips to move, split, copy and delete. */
 const { studio } = defineProps<{ studio: Studio }>();
-const { t } = useI18n();
+const { t, te } = useI18n();
 
 /** Room after the last clip (seconds). */
 const REST_S = 10;
@@ -92,6 +92,14 @@ function targetsOf(trackId: string) {
     { value: 'volume' as AutomationTarget, label: t('studio.automation.volume'), range: AUTOMATION_RANGE.volume, step: 1, format: db },
     { value: 'pan' as AutomationTarget, label: t('studio.automation.pan'), range: AUTOMATION_RANGE.pan, step: 0.05, format: pan },
     ...knobs,
+    // smart controls: 0 … 1
+    ...(track?.controls ?? []).map((control) => ({
+      value: `control:${control.id}` as AutomationTarget,
+      label: te(control.name) ? t(control.name) : control.name,
+      range: [0, 1] as const,
+      step: 0.01,
+      format: (v: number) => `${Math.round(v * 100)} %`,
+    })),
   ];
 }
 const locked = computed(() => studio.state.value !== 'idle' && studio.state.value !== 'playing');

@@ -7,7 +7,9 @@ import { TwButton, TwPageHeader, TwToggle } from '@/shared/ui';
 import { dbOf, holdPeak } from './levels';
 import MixerListen from './MixerListen.vue';
 import MixerStrip from './MixerStrip.vue';
+import MixerControlEditor from './MixerControlEditor.vue';
 import MixerVca from './MixerVca.vue';
+import { placeOf, SMART_KNOBS } from './smart';
 
 /** The mix of the open song: a strip for each track, the buses, the master. */
 const { ctx } = defineProps<{ ctx: PluginContext }>();
@@ -109,6 +111,33 @@ const inserting = (trackId: string) => ({
   onInsertBypass: (id: string, bypass: boolean) => run('insert.set', { trackId, id, bypass }),
   onInsertRemove: (id: string) => run('insert.remove', { trackId, id }),
 });
+// knobs that turn several things at once: the four of simple mode where their effect is there, and each track's own
+const knobsOf = (trackId: string) => {
+  const track = project.value.tracks.find((tr) => tr.id === trackId)!;
+  return SMART_KNOBS.filter((k) => effects.some((e) => e.id === k.effect)).map((knob) => ({ knob, value: placeOf(track, knob) }));
+};
+const smartOf = (track: (typeof tracks.value)[number]) => ({
+  controls: track.controls ?? [],
+  knobs: knobsOf(track.id),
+  onSmart: (knob: string, value: number) => run('mixer.smart', { trackId: track.id, knob, value }),
+  onControl: (id: string, value: number) =>
+    turn(track.id, `control:${id}`, value, track.controls?.find((c) => c.id === id)?.value ?? value, () =>
+      run('control.set', { trackId: track.id, id, value }),
+    ),
+  onEditControl: (id?: string) => (editing.value = { trackId: track.id, id }),
+});
+/** The smart control being mapped (pro mode); no id: a new one. */
+const editing = shallowRef<{ trackId: string; id?: string }>();
+const editingTrack = computed(() => project.value.tracks.find((tr) => tr.id === editing.value?.trackId));
+const editingOpen = computed({ get: () => !!editingTrack.value, set: (on) => !on && (editing.value = undefined) });
+async function saveControl(name: string, maps: unknown[]): Promise<void> {
+  const { trackId, id } = editing.value!;
+  if (id) {
+    await run('control.set', { trackId, id, name, maps });
+  } else {
+    await run('control.add', { trackId, name, maps });
+  }
+}
 const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -Infinity };
 </script>
 
@@ -142,7 +171,7 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         :phase="track.phase"
         :vca="track.vca"
         :vcas="vcas"
-        v-bind="{ ...level(track.id), ...inserting(track.id) }"
+        v-bind="{ ...level(track.id), ...inserting(track.id), ...smartOf(track) }"
         @trim="run('track.set', { id: track.id, trimDb: $event })"
         @phase="run('track.set', { id: track.id, phase: $event })"
         @vca="run('track.set', { id: track.id, vca: $event })"
@@ -216,5 +245,14 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
       />
     </ul>
     <p class="text-sm opacity-70">{{ t('mixer.hint') }}</p>
+    <MixerControlEditor
+      v-if="editingTrack"
+      v-model:open="editingOpen"
+      :control="editingTrack.controls?.find((c) => c.id === editing?.id)"
+      :track="editingTrack"
+      :effects="effects"
+      @save="saveControl"
+      @remove="run('control.remove', { trackId: editingTrack.id, id: editing!.id })"
+    />
   </section>
 </template>

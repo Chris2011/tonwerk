@@ -622,3 +622,23 @@ test('studio: a track frozen in pro mode still plays, and can be changed', async
   await page.getByTestId('studio-play').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Playing');
 });
+
+test('mixer: knobs in plain words in simple mode, a knob of your own in pro mode', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.goto('/mixer');
+  const room = page.getByTestId('mixer-smart').filter({ hasText: 'Room' });
+  await room.getByRole('slider').fill('50');
+  // the reverb it needs came by itself
+  await expect(page.getByTestId('mixer-strip').first()).toContainText('Reverb');
+  await expect(room).toContainText('50');
+  await page.getByTestId('mode-pro').click();
+  await expect(page.getByTestId('mixer-control')).toHaveCount(1);
+  await page.getByTestId('mixer-control-add').first().click();
+  await page.getByTestId('mixer-control-name').fill('Width');
+  await page.getByTestId('mixer-control-map-add').click();
+  await page.getByTestId('mixer-control-save').click();
+  await expect(page.getByTestId('mixer-control')).toHaveCount(2);
+  await expect(page.getByTestId('mixer-control').nth(1)).toContainText('Width');
+});

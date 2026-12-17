@@ -400,6 +400,54 @@ describe('inserts', () => {
     expect(post.disconnect).toHaveBeenCalledWith(key);
   });
 
+  it('follow the line of a smart control on every knob it turns, which the effect then leaves alone', () => {
+    const { ctx, faders } = fakeContext();
+    const knob = { value: 0, setValueAtTime: vi.fn() };
+    const automated: unknown[] = [];
+    const node = () => ({ connect: vi.fn((next: unknown) => next), disconnect: vi.fn() });
+    const effects = {
+      get: (id: string) => ({
+        id,
+        name: id,
+        params: [{ id: 'mix', name: 'm', min: 0, max: 100, default: 0 }],
+        presets: [],
+        create: () =>
+          ({
+            input: node(),
+            output: node(),
+            set: (_p: unknown, a: unknown) => automated.push(a),
+            params: () => [{ param: knob, scale: (v: number) => v / 100 }],
+            dispose: () => {},
+          }) as never,
+      }),
+    };
+    const channels = new Channels(ctx as unknown as BaseAudioContext, {} as AudioNode, effects);
+    const track = {
+      ...createTrack('audio', 'a'),
+      inserts: [{ id: 'r', effect: 'x.verb', bypass: false, params: {} }],
+      controls: [
+        {
+          id: 'k',
+          name: 'Room',
+          value: 0,
+          maps: [
+            { target: 'insert:r:mix' as const, from: 0, to: 60 },
+            { target: 'volume' as const, from: -12, to: 0 },
+          ],
+        },
+      ],
+      automation: [{ target: 'control:k' as const, points: [{ tick: 0, value: 1 }] }],
+    };
+    channels.update([track]);
+    channels.update([track]);
+    expect(automated.at(-1)).toEqual(new Set(['mix']));
+    const moved = channels.automatable(track.id, 'control:k');
+    expect(moved.map((m) => m.param)).toEqual([knob, faders[3]!.gain]);
+    expect(moved.map((m) => m.scale(0.5))).toEqual([0.3, gainOf(-6)]);
+    // the fader is left to the line
+    expect(faders[3]!.gain.setTargetAtTime).not.toHaveBeenCalled();
+  });
+
   it('join their effects in order, leave out the bypassed, and let go of the removed', () => {
     const { ctx } = fakeContext();
     const made: { id: string; disposed: boolean; params: unknown }[] = [];

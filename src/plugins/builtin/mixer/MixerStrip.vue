@@ -6,39 +6,65 @@ import { TwButton, TwRange, TwSelect } from '@/shared/ui';
 import { dbText, FADER, faderDb, faderPlace } from './levels';
 import MixerInserts from './MixerInserts.vue';
 import MixerMeter from './MixerMeter.vue';
+import MixerControls from './MixerControls.vue';
 import MixerTrim from './MixerTrim.vue';
+import type { Knob, SmartKnob } from './smart';
 
 /** One channel: meter, fader, pan, mute and solo, and – for a track or a folder – its sends to buses. */
-const { name, volumeDb, pan, mute, solo, db, held, sends, buses, kind, inserts, effects, pro, keys, trimDb, phase, vca, vcas, alone } =
-  defineProps<{
-    name: string;
-    volumeDb: number;
-    pan?: number;
-    mute?: boolean;
-    solo?: boolean;
-    db: number;
-    held: number;
-    sends?: readonly { readonly id: string; readonly target: string; readonly levelDb: number; readonly preFader: boolean }[];
-    buses?: readonly { readonly id: string; readonly name: string }[];
-    kind: 'track' | 'folder' | 'bus' | 'master';
-    inserts?: readonly {
-      readonly id: string;
-      readonly effect: string;
-      readonly bypass: boolean;
-      readonly params: Readonly<Record<string, number>>;
-      readonly key?: string;
-    }[];
-    effects?: readonly EffectType[];
-    pro?: boolean;
-    /** Tracks that may drive an effect of this one (sidechain). */
-    keys?: readonly { readonly id: string; readonly name: string }[];
-    trimDb?: number;
-    phase?: boolean;
-    vca?: string;
-    vcas?: readonly { id: string; name: string }[];
-    /** Heard alone right now (pro mode's 🎧): only here, the song's solos stay. */
-    alone?: boolean;
-  }>();
+const {
+  name,
+  volumeDb,
+  pan,
+  mute,
+  solo,
+  db,
+  held,
+  sends,
+  buses,
+  kind,
+  inserts,
+  effects,
+  pro,
+  keys,
+  trimDb,
+  phase,
+  vca,
+  vcas,
+  alone,
+  controls,
+  knobs,
+} = defineProps<{
+  name: string;
+  volumeDb: number;
+  pan?: number;
+  mute?: boolean;
+  solo?: boolean;
+  db: number;
+  held: number;
+  sends?: readonly { readonly id: string; readonly target: string; readonly levelDb: number; readonly preFader: boolean }[];
+  buses?: readonly { readonly id: string; readonly name: string }[];
+  kind: 'track' | 'folder' | 'bus' | 'master';
+  inserts?: readonly {
+    readonly id: string;
+    readonly effect: string;
+    readonly bypass: boolean;
+    readonly params: Readonly<Record<string, number>>;
+    readonly key?: string;
+  }[];
+  effects?: readonly EffectType[];
+  pro?: boolean;
+  /** Tracks that may drive an effect of this one (sidechain). */
+  keys?: readonly { readonly id: string; readonly name: string }[];
+  trimDb?: number;
+  phase?: boolean;
+  vca?: string;
+  vcas?: readonly { id: string; name: string }[];
+  /** Heard alone right now (pro mode's 🎧): only here, the song's solos stay. */
+  alone?: boolean;
+  /** Its smart controls (pro mode), and where the four of simple mode are; none: no knobs. */
+  controls?: readonly Knob[];
+  knobs?: readonly { knob: SmartKnob; value: number }[];
+}>();
 const emit = defineEmits<{
   volume: [db: number];
   pan: [pan: number];
@@ -57,6 +83,9 @@ const emit = defineEmits<{
   insertSet: [id: string, params: Record<string, number>];
   insertBypass: [id: string, bypass: boolean];
   insertRemove: [id: string];
+  smart: [knob: SmartKnob['id'], value: number];
+  control: [id: string, value: number];
+  editControl: [id?: string];
 }>();
 const { t } = useI18n();
 
@@ -142,6 +171,16 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
         >
       </div>
     </template>
+    <MixerControls
+      v-if="knobs"
+      :controls="controls ?? []"
+      :knobs="knobs"
+      :pro="!!pro"
+      :name="name"
+      @smart="(knob, value) => emit('smart', knob, value)"
+      @turn="(id, value) => emit('control', id, value)"
+      @edit="emit('editControl', $event)"
+    />
     <MixerInserts
       v-if="kind !== 'master' && effects?.length"
       :inserts="inserts ?? []"

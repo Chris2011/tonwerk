@@ -55,6 +55,10 @@
       "folder": {
         "title": "Ordner",
         "text": "Mehrere Spuren zusammen, zum Beispiel das ganze Schlagzeug: eine Zeile im Studio und ein Fader, ein Stumm-Knopf und dieselben Effekte für alle."
+      },
+      "smart": {
+        "title": "Smart Control",
+        "text": "Ein Knopf, der mehreres zugleich dreht – „Raum“ dreht den Hall auf. Im Profi-Modus bestimmst du, was ein Knopf dreht, und seine Linie lässt sich wie die eines Faders zeichnen."
       }
     },
     "addEffect": "＋ Effekt …",
@@ -83,6 +87,33 @@
     "monoHint": "Links und rechts als eins, wie ein Handy-Lautsprecher spielt – nur beim Hören hier, der Song bleibt stereo.",
     "dim": "Leiser (−20 dB)",
     "alone": "{name} allein hören",
-    "aloneHint": "Nur du hörst sie allein: Die Solos des Songs bleiben, nichts wird gespeichert oder exportiert."
+    "aloneHint": "Nur du hörst sie allein: Die Solos des Songs bleiben, nichts wird gespeichert oder exportiert.",
+    "smart": {
+      "bright": "Helligkeit",
+      "warm": "Wärme",
+      "punch": "Druck",
+      "room": "Raum",
+      "of": "{knob} von {name}",
+      "none": "Schalte das Plugin „Effekte“ für diese Knöpfe ein.",
+      "edit": "Was {knob} dreht",
+      "add": "Knopf",
+      "newName": "Mein Knopf",
+      "editTitle": "Ein Knopf für {name}",
+      "cancel": "Abbrechen",
+      "name": "Name des Knopfs",
+      "mapHint": "Was er dreht, und von wo bis wo: die erste Zahl mit dem Knopf ganz unten, die zweite ganz oben.",
+      "target": "Dreht",
+      "from": "Bei 0",
+      "to": "Bei 100",
+      "removeTarget": "Entfernen",
+      "addTarget": "Noch etwas",
+      "remove": "Knopf entfernen",
+      "save": "Speichern",
+      "volume": "Lautstärke (dB)",
+      "pan": "Pan (−1 links … 1 rechts)"
+    },
+    "commands": {
+      "smart": "Knopf einer Spur drehen"
+    }
   }
 }

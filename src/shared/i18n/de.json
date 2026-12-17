@@ -120,7 +120,10 @@
     "tempoRemove": "Tempowechsel entfernen",
     "followTempo": "Aufnahmen dem Tempo folgen lassen",
     "folderAdd": "Spuren in einen Ordner legen",
-    "folderPut": "Spur in einen Ordner oder heraus legen"
+    "folderPut": "Spur in einen Ordner oder heraus legen",
+    "controlAdd": "Smart Control hinzufügen",
+    "controlSet": "Smart Control drehen",
+    "controlRemove": "Smart Control entfernen"
   },
   "categories": {
     "app": "App",
@@ -255,6 +258,10 @@
     },
     "folder": {
       "invalid": "In einen Ordner kommen nur Spuren – kein Bus und kein anderer Ordner."
+    },
+    "control": {
+      "notFound": "Diesen Knopf gibt es nicht mehr.",
+      "invalid": "Ein Knopf dreht Lautstärke, Pan oder einen Regler eines Effekts auf seiner Spur, zwischen zwei Zahlen."
     }
   },
   "plugins": {

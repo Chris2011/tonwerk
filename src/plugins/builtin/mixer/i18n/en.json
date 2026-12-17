@@ -55,6 +55,10 @@
       "folder": {
         "title": "Folder",
         "text": "Several tracks together – all the drums, say: one row in the studio, and one fader, one mute and the same effects for them all."
+      },
+      "smart": {
+        "title": "Smart control",
+        "text": "One knob that turns several things at once – “Room” turns up the reverb. In pro mode you choose what a knob turns, and its line can be drawn like a fader’s."
       }
     },
     "addEffect": "＋ Effect …",
@@ -83,6 +87,33 @@
     "monoHint": "Left and right as one, as a phone speaker plays it – only while you listen here, the song stays stereo.",
     "dim": "Quieter (−20 dB)",
     "alone": "Listen to {name} alone",
-    "aloneHint": "Only you hear it alone: the solos of the song stay, nothing is saved or exported."
+    "aloneHint": "Only you hear it alone: the solos of the song stay, nothing is saved or exported.",
+    "smart": {
+      "bright": "Brightness",
+      "warm": "Warmth",
+      "punch": "Punch",
+      "room": "Room",
+      "of": "{knob} of {name}",
+      "none": "Switch on the plugin “Effects” for these knobs.",
+      "edit": "What {knob} turns",
+      "add": "Knob",
+      "newName": "My knob",
+      "editTitle": "A knob for {name}",
+      "cancel": "Cancel",
+      "name": "Name of the knob",
+      "mapHint": "What it turns, and from where to where: the first number with the knob all the way down, the second all the way up.",
+      "target": "Turns",
+      "from": "At 0",
+      "to": "At 100",
+      "removeTarget": "Remove",
+      "addTarget": "Something more",
+      "remove": "Remove the knob",
+      "save": "Save",
+      "volume": "Volume (dB)",
+      "pan": "Pan (−1 left … 1 right)"
+    },
+    "commands": {
+      "smart": "Turn a knob of a track"
+    }
   }
 }

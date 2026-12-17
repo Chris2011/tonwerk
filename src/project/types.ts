@@ -111,12 +111,24 @@ export interface TrackBase {
   frozen?: boolean;
   inserts: EffectSlot[];
   sends: Send[];
+  /** Knobs that turn several things at once (smart controls): plain words in simple mode, any parameters in pro mode. */
+  controls?: SmartControl[];
   /** How volume or pan change over the song; a lane with points wins over the fader's own value. */
   automation?: AutomationLane[];
 }
 
+/** A knob that turns several things at once: each of its targets from `from` (knob at 0) to `to` (knob at 1). */
+export interface SmartControl {
+  id: string;
+  /** As the user named it, or an i18n key for the knobs simple mode offers. */
+  name: string;
+  /** 0 … 1. */
+  value: number;
+  maps: { target: Exclude<AutomationTarget, `control:${string}`>; from: number; to: number }[];
+}
+
 /** What a lane of automation moves. */
-export type AutomationTarget = 'volume' | 'pan' | `insert:${string}:${string}`;
+export type AutomationTarget = 'volume' | 'pan' | `insert:${string}:${string}` | `control:${string}`;
 
 /** A line through points: the value at a tick, straight from one point to the next, held before the first and after the last. */
 export interface AutomationLane {

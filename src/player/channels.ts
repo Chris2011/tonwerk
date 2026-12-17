@@ -1,5 +1,5 @@
 import { paramsOf, type AutomatedParam, type Effect, type EffectRegistry } from '@/effects/effects';
-import { activeLanes, AUTOMATION_RANGE, insertTarget } from '@/project/automation';
+import { activeLanes, AUTOMATION_RANGE, insertTarget, reach } from '@/project/automation';
 import { isFolder } from '@/project/routing';
 import type { AutomationTarget, TrackBase, Vca } from '@/project/types';
 
@@ -8,6 +8,7 @@ type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' 
   folded?: boolean;
   inserts?: TrackBase['inserts'];
   automation?: TrackBase['automation'];
+  controls?: TrackBase['controls'];
 };
 
 /** Quiet enough to be nothing (dB). */
@@ -70,6 +71,8 @@ export class Channels {
   private keyed = '';
   /** What each track's VCA adds to its level (dB), also under a line of automation. */
   private vcaDb = new Map<string, number>();
+  /** The smart controls of each track, for their lines. */
+  private controls = new Map<string, TrackBase['controls']>();
   private readonly buffer = new Float32Array(METER_SIZE);
 
   constructor(
@@ -96,6 +99,7 @@ export class Channels {
       return { ...t, mute: t.mute || vca.mute, volumeDb: t.volumeDb + vca.volumeDb };
     });
     const audible = audibleOf(tracks);
+    this.controls = new Map(tracks.map((t) => [t.id, t.controls]));
     this.follow(this.master.gain, gainOf(masterDb));
     for (const [id, channel] of this.nodes) {
       if (!audible.has(id)) {
@@ -111,7 +115,8 @@ export class Channels {
       // heard or not, its trim, and its phase turned by a negative gain
       this.follow(channel.input.gain, audible.get(track.id) ? gainOf(track.trimDb ?? 0) * (track.phase ? -1 : 1) : 0);
       // a lane of automation moves these while it plays
-      const lanes = activeLanes(track.automation).map((lane) => lane.target);
+      // a smart control's line moves what it is turned to
+      const lanes = activeLanes(track.automation).flatMap((lane) => reach(lane.target, track.controls).map((r) => r.target));
       if (!lanes.includes('volume')) {
         this.follow(channel.fader.gain, gainOf(track.volumeDb));
       }
@@ -141,6 +146,12 @@ export class Channels {
 
   /** What a lane of a track moves, and how a lane's value becomes each parameter's: dB → gain for volume, an effect's own. */
   automatable(trackId: string, target: AutomationTarget): readonly AutomatedParam[] {
+    const reached = reach(target, this.controls.get(trackId));
+    if (reached.length !== 1 || reached[0]!.target !== target) {
+      return reached.flatMap((r) =>
+        this.automatable(trackId, r.target).map(({ param, scale }) => ({ param, scale: (v: number) => scale(r.scale(v)) })),
+      );
+    }
     const channel = this.nodes.get(trackId);
     const knob = insertTarget(target);
     if (!channel) {

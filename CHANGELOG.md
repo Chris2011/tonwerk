@@ -108,6 +108,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   1.0.0)_
 - **Effects**: EQ, compressor, gate, delay and reverb in the mixer, as presets in plain words or with every knob;
   ducking makes a track quieter while another one plays _(Effects 1.0.0, Mixer 1.0.0)_
+- **Knobs in plain words**: Brightness, Warmth, Punch and Room for every track in the mixer; in pro mode knobs of your
+  own that turn several things at once, to automate _(Mixer 1.0.0, Studio 1.0.0)_
 - **Smooth on slow computers**: when playback stutters, heavy tracks are worked out beforehand by themselves; in pro mode
   you freeze a track with ❄ _(Studio 1.0.0)_
 - **Folders**: put tracks together, all the drums say – fold them into one row, with one fader, mute and effects for

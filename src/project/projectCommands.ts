@@ -6,8 +6,8 @@ import { toast } from '@/toast/toasts';
 import type { ProjectSession } from './projectSession';
 import type { ProjectStore } from './projectStore';
 import { createTrack, migrateProject, newId } from './schema';
-import { AUTOMATION_RANGE, insertTarget } from './automation';
-import type { AutomationTarget, BusTrack, Project, Track, TrackKind } from './types';
+import { AUTOMATION_RANGE, controlTarget, insertTarget } from './automation';
+import type { AutomationTarget, BusTrack, Project, SmartControl, Track, TrackKind } from './types';
 import { feeds, isFolder } from './routing';
 
 const idParams = {
@@ -85,6 +85,40 @@ export function registerProjectCommands(
       t.folder = folder.id;
     } else {
       delete t.folder;
+    }
+  };
+  const controlOf = (t: Track, id: string) => {
+    const control = t.controls?.find((c) => c.id === id);
+    if (!control) {
+      throw new AppError('control.notFound', 'Smart control not found', { id });
+    }
+    return control;
+  };
+  /** Targets of a smart control as given: volume, pan or a knob of an effect the track has, with two numbers. */
+  const mapsOf = (t: Track, given: unknown): SmartControl['maps'] => {
+    const maps = (Array.isArray(given) ? given : []).map((m) => ({ target: m?.target, from: Number(m?.from), to: Number(m?.to) }));
+    const there = (target: string) =>
+      target === 'volume' || target === 'pan' || t.inserts.some((slot) => slot.id === insertTarget(target as AutomationTarget)?.slot);
+    if (!maps.every((m) => typeof m.target === 'string' && there(m.target) && Number.isFinite(m.from) && Number.isFinite(m.to))) {
+      throw new AppError('control.invalid', 'A control turns volume, pan or a knob of an effect on its track, between two numbers');
+    }
+    return maps;
+  };
+  /** Turns what a control is mapped to: each target at its place between its two ends. */
+  const turn = (t: Track, control: SmartControl) => {
+    for (const { target, from, to } of control.maps) {
+      const value = from + (to - from) * control.value;
+      const knob = insertTarget(target);
+      if (knob) {
+        const slot = t.inserts.find((s) => s.id === knob.slot);
+        if (slot) {
+          slot.params[knob.knob] = value;
+        }
+      } else if (target === 'volume') {
+        t.volumeDb = clampDb(value);
+      } else {
+        t.pan = Math.max(-1, Math.min(1, value));
+      }
     }
   };
   /** The tempo the recordings were made for, kept until they follow the new one (`audio.followTempo`). */
@@ -477,12 +511,12 @@ export function registerProjectCommands(
       undoable: true,
       merge: (p: { trackId: string; target: string }) => `automation.set:${p?.trackId}:${p?.target}`,
       description:
-        "Sets the line of a track's volume (dB) or pan (−1 … 1) over the song: points of tick and value; no points takes the lane away.",
+        "Sets the line of a track's volume (dB), pan (−1 … 1), an effect's knob or a smart control (0 … 1) over the song: points of tick and value; no points takes the lane away.",
       params: {
         type: 'object',
         properties: {
           trackId: { type: 'string' },
-          target: { type: 'string', description: '`volume`, `pan` or `insert:<slot id>:<knob id>`' },
+          target: { type: 'string', description: '`volume`, `pan`, `insert:<slot id>:<knob id>` or `control:<control id>`' },
           points: {
             type: 'array',
             items: {
@@ -501,7 +535,11 @@ export function registerProjectCommands(
           throw new AppError('insert.notFound', 'Insert not found', { id: knob.slot });
         }
         // an effect's range is the effect's: its own knob keeps the value in it
-        const range = knob ? [-Infinity, Infinity] : AUTOMATION_RANGE[p.target as 'volume' | 'pan'];
+        const control = controlTarget(p.target);
+        if (control) {
+          controlOf(t, control);
+        }
+        const range = knob ? [-Infinity, Infinity] : control ? [0, 1] : AUTOMATION_RANGE[p.target as 'volume' | 'pan'];
         if (!range) {
           throw new AppError('automation.invalid', "Volume, pan or an effect's knob can be automated");
         }
@@ -544,7 +582,7 @@ export function registerProjectCommands(
         const t = track(p?.trackId);
         if (
           !(p.tick >= 0 && p.from >= 0 && Number.isFinite(p.value)) ||
-          (p.target !== 'volume' && p.target !== 'pan' && !insertTarget(p.target))
+          (p.target !== 'volume' && p.target !== 'pan' && !insertTarget(p.target) && !controlTarget(p.target))
         ) {
           throw new AppError('automation.invalid', 'A move needs a place and a value');
         }
@@ -567,6 +605,98 @@ export function registerProjectCommands(
         }
         const at = lane.points.findIndex((point) => point.tick > p.tick);
         lane.points.splice(at < 0 ? lane.points.length : at, 0, { tick: p.tick, value: p.value });
+      },
+    }),
+    commands.register({
+      id: 'control.add',
+      title: 'commands.controlAdd',
+      palette: false,
+      undoable: true,
+      description:
+        'Adds a smart control to a track: one knob (0 … 1) that turns several things at once – volume, pan or knobs of its effects, each between `from` and `to`. Its knob starts where the first of them is now. Returns its id.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          name: { type: 'string' },
+          maps: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: { target: { type: 'string' }, from: { type: 'number' }, to: { type: 'number' } },
+              required: ['target', 'from', 'to'],
+            },
+          },
+        },
+        required: ['trackId', 'name'],
+      },
+      run: (p: { trackId: string; name: string; maps?: SmartControl['maps'] }) => {
+        const t = track(p?.trackId);
+        const maps = mapsOf(t, p.maps);
+        const first = maps[0];
+        const knob = first && insertTarget(first.target);
+        const now = !first
+          ? 0
+          : knob
+            ? t.inserts.find((s) => s.id === knob.slot)?.params[knob.knob]
+            : first.target === 'volume'
+              ? t.volumeDb
+              : t.pan;
+        const value = first && first.to !== first.from && now !== undefined ? (now - first.from) / (first.to - first.from) : 0;
+        const id = newId();
+        (t.controls ??= []).push({ id, name: String(p.name || 'Control'), value: Math.max(0, Math.min(1, value)), maps });
+        return id;
+      },
+    }),
+    commands.register({
+      id: 'control.set',
+      title: 'commands.controlSet',
+      palette: false,
+      undoable: true,
+      merge: (p: { id: string; value?: number }) => (p?.value !== undefined ? `control.set:${p.id}` : undefined),
+      description: 'Turns a smart control (`value` 0 … 1, and with it what it is mapped to), renames it or maps it anew.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          id: { type: 'string' },
+          value: { type: 'number', minimum: 0, maximum: 1 },
+          name: { type: 'string' },
+          maps: { type: 'array', items: { type: 'object' } },
+        },
+        required: ['trackId', 'id'],
+      },
+      run: (p: { trackId: string; id: string; value?: number; name?: string; maps?: SmartControl['maps'] }) => {
+        const t = track(p?.trackId);
+        const control = controlOf(t, p.id);
+        if (p.maps !== undefined) {
+          control.maps = mapsOf(t, p.maps);
+        }
+        if (p.name) {
+          control.name = String(p.name);
+        }
+        if (p.value !== undefined) {
+          control.value = Math.max(0, Math.min(1, Number(p.value) || 0));
+          turn(t, control);
+        }
+      },
+    }),
+    commands.register({
+      id: 'control.remove',
+      title: 'commands.controlRemove',
+      palette: false,
+      undoable: true,
+      description: 'Removes a smart control and its line; what it turned stays where it is.',
+      params: { type: 'object', properties: { trackId: { type: 'string' }, id: { type: 'string' } }, required: ['trackId', 'id'] },
+      run: (p: { trackId: string; id: string }) => {
+        const t = track(p?.trackId);
+        const controls = t.controls!;
+        controls.splice(controls.indexOf(controlOf(t, p.id)), 1);
+        const lanes = t.automation ?? [];
+        const at = lanes.findIndex((lane) => lane.target === `control:${p.id}`);
+        if (at >= 0) {
+          lanes.splice(at, 1);
+        }
       },
     }),
     commands.register({
@@ -650,6 +780,15 @@ export function registerProjectCommands(
         for (let i = lanes.length - 1; i >= 0; i--) {
           if (insertTarget(lanes[i]!.target)?.slot === p.id) {
             lanes.splice(i, 1);
+          }
+        }
+        // the knobs that turned it turn the rest
+        // in place: `filter` would put Vue's proxies into the project, and those cannot be cloned for undo
+        for (const { maps } of t.controls ?? []) {
+          for (let i = maps.length - 1; i >= 0; i--) {
+            if (insertTarget(maps[i]!.target)?.slot === p.id) {
+              maps.splice(i, 1);
+            }
           }
         }
         const inserts = t.inserts;

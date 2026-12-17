@@ -1,9 +1,32 @@
-import type { AutomationLane, AutomationTarget } from './types';
+import type { AutomationLane, AutomationTarget, SmartControl } from './types';
 
 type Points = readonly { readonly tick: number; readonly value: number }[];
 
 /** Where a lane's values lie: volume in dB (its lowest is "off"), pan from left to right. */
 export const AUTOMATION_RANGE: Record<'volume' | 'pan', readonly [number, number]> = { volume: [-60, 6], pan: [-1, 1] };
+
+/** The id of a smart control's line, or undefined for anything else. */
+export function controlTarget(target: AutomationTarget): string | undefined {
+  return /^control:([^:]+)$/.exec(target)?.[1];
+}
+
+/**
+ * What a line moves in the end, and how its value becomes theirs: itself, or – for a smart control (0 … 1) – each of
+ * the control's targets between its two ends.
+ */
+export function reach(
+  target: AutomationTarget,
+  controls: readonly SmartControl[] | undefined,
+): { target: SmartControl['maps'][number]['target']; scale(value: number): number }[] {
+  const id = controlTarget(target);
+  if (!id) {
+    return [{ target: target as SmartControl['maps'][number]['target'], scale: (value) => value }];
+  }
+  return (controls?.find((c) => c.id === id)?.maps ?? []).map(({ target: to, from, to: end }) => ({
+    target: to,
+    scale: (value) => from + (end - from) * value,
+  }));
+}
 
 /** The slot and knob of an effect's line, or undefined for volume and pan. */
 export function insertTarget(target: AutomationTarget): { slot: string; knob: string } | undefined {
