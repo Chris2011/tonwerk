@@ -71,7 +71,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
-| [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
+| [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** |
 | [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 |
 | [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [AI assistant](plugins/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 |
@@ -111,6 +111,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   ducking makes a track quieter while another one plays _(Effects 1.0.0, Mixer 1.0.0)_
 - **Knobs in plain words**: Brightness, Warmth, Punch and Room for every track in the mixer; in pro mode knobs of your
   own that turn several things at once, to automate _(Mixer 1.0.0, Studio 1.0.0)_
+- **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
+  imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
 - **Export a part, and as FLAC**: one part of the song, the loop or some bars instead of all of it; FLAC files hold the
   same sound in less space _(Export audio 1.0.0)_
 - **Loudness on export**: the song brought to −14 LUFS for streaming, −16 for podcasts or −23 for broadcast, its peaks

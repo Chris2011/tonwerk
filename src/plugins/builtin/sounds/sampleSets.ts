@@ -85,6 +85,10 @@ export function chooseSample(set: string, frequency: number, bank = BANK, offset
 }
 
 const decoded = new Map<string, Promise<AudioBuffer>>();
+const ready = new Map<string, AudioBuffer>();
+
+/** A recording that is loaded already, at once. */
+export const readySample = (url: string): AudioBuffer | undefined => ready.get(url);
 
 /** Fetches and decodes a recording once; later calls reuse it. */
 export function loadSample(context: BaseAudioContext, url: string): Promise<AudioBuffer> {
@@ -94,7 +98,10 @@ export function loadSample(context: BaseAudioContext, url: string): Promise<Audi
       .then((response) => response.arrayBuffer())
       .then((data) => context.decodeAudioData(data));
     // A failed load may succeed later (offline at first): do not keep the rejection.
-    buffer.catch(() => decoded.delete(url));
+    buffer.then(
+      (audio) => ready.set(url, audio),
+      () => decoded.delete(url),
+    );
     decoded.set(url, buffer);
   }
   return buffer;

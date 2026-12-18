@@ -1120,8 +1120,8 @@ One track, from the red button to a file
 More kinds of tracks
 - [x] Plugin `instruments-basic`, first part: subtractive synth and drum synth; instrument tracks play in the studio
   and in the export
-- [ ] `instruments-basic`, second part: a sampler on the recordings the app has (`sounds`), and choosing a track's
-  instrument in the studio
+- [x] A sampler on the recordings the app has – in `sounds`, which owns them, not in `instruments-basic`; a track's
+  instrument is chosen in the studio
 - [x] MIDI recording from a keyboard or the screen keys, quantise; MIDI through to the chosen track
 - [x] Plugin `piano-roll`: draw, move, resize notes; velocity lane, quantise, transpose
 
@@ -1258,6 +1258,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-18 – **Sampler** (P6): the plugin `sounds` offers its recordings as instruments for tracks (`sampler.ts`: piano,
+  guitar, bass, banjo, ukulele): each note from the nearest recording, shifted, levelled, quiet 80 ms after its key. It
+  lives there, not in `instruments-basic`, because plugins do not import each other. `InstrumentType` gained `prepare`
+  (loads the recordings of the pitches; awaited before the song plays and before an export – then a missing one is an
+  error, `sounds.notLoaded`) and `programs` (the General MIDI programs of imported files it plays: piano 0–7, guitar
+  24–31, bass 32–39, banjo 105; all else stays with the synth). `instruments.forTrack` tells plugins what plays a track.
+  New tracks still start with the synth.
 - 2026-12-18 – **Export of a part, FLAC** (P6, `export-audio` part 3): a FLAC encoder of our own after RFC 9639 (`flac.ts`,
   no library): frames of 4096, fixed predictors of order 0 … 4, Rice codes in 16 parts, stereo as left/right or with the
   difference, constant and verbatim frames, both checksums, no MD5. No LPC, so files some percent larger than the

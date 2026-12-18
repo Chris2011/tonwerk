@@ -84,6 +84,19 @@ export class ProjectPlayer {
     // sources at another rate are resampled first, or the beginning would be missing; errors come when they should sound
     const clips = this.project?.tracks.flatMap((t) => this.clipsOf(t)) ?? [];
     await Promise.allSettled(clips.map((clip) => this.sourceOf(clip.sourceId, engine.context.sampleRate)));
+    // and so are the recordings instruments play; without them the rest plays
+    const tracks = this.project?.tracks.flatMap((t) => (t.kind === 'instrument' && !this.freezer?.clipOf(t) ? [t] : [])) ?? [];
+    await Promise.all(
+      tracks.map((t) =>
+        this.deps.instruments
+          ?.forTrack(t.instrument)
+          ?.prepare?.(
+            engine.context,
+            t.clips.flatMap((c) => c.notes.map((n) => n.pitch)),
+          )
+          .catch(this.deps.onError),
+      ),
+    );
     this.deps.song.play(countInBars);
   }
 

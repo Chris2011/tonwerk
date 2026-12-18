@@ -1,11 +1,14 @@
 import { provideService } from '@/plugin-host/serviceRegistry';
 import { InstrumentRegistry, type InstrumentType } from './instruments';
+import type { InstrumentRef } from '@/project/types';
 import type { Disposable } from '@/shared/events';
 
 /** Instruments for plugins: `ctx.services.get('instruments')`. What a plugin registers goes away with it. */
 export interface InstrumentsService {
   register(type: InstrumentType): Disposable;
   list(): InstrumentType[];
+  /** What plays a track: the instrument it names, or one that fits. */
+  forTrack(ref: InstrumentRef): InstrumentType | undefined;
 }
 
 export type { Instrument, InstrumentType, NoteToPlay } from './instruments';
@@ -21,8 +24,14 @@ export function startInstruments(): InstrumentRegistry {
   const registry = new InstrumentRegistry();
   provideService(
     'instruments',
-    { register: (type) => registry.register(type), list: () => registry.list() },
-    { forPlugin: (_plugin, track) => ({ register: (type) => track(registry.register(type)), list: () => registry.list() }) },
+    { register: (type) => registry.register(type), list: () => registry.list(), forTrack: (ref) => registry.forTrack(ref) },
+    {
+      forPlugin: (_plugin, track) => ({
+        register: (type) => track(registry.register(type)),
+        list: () => registry.list(),
+        forTrack: (ref) => registry.forTrack(ref),
+      }),
+    },
   );
   return registry;
 }

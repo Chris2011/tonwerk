@@ -166,6 +166,16 @@ test('studio: an instrument track, played on the screen keys and recorded', asyn
   await expect(page.getByTestId('studio-notes')).toHaveCount(1);
   await expect(page.getByTestId('studio-notes').locator('rect')).toHaveCount(3);
 
+  // a real piano plays it, from the file too
+  await page.getByTestId('studio-instrument-choice').selectOption('sounds.piano');
+  await page.getByTestId('studio-export').click();
+  const download = page.waitForEvent('download');
+  await page.getByTestId('export-start').click();
+  await download;
+  await expect(page.getByTestId('export-loudness')).toContainText('LUFS');
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await page.getByTestId('studio-undo').click();
+
   // another instrument for the track, then undo
   await page.getByTestId('studio-instrument-choice').selectOption('instruments-basic.drums');
   await expect(page.getByTestId('studio-instrument-choice')).toHaveValue('instruments-basic.drums');

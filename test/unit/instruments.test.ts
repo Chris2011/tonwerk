@@ -19,6 +19,12 @@ describe('instruments', () => {
     expect(registry.forTrack({ gmProgram: 25 })).toBe(synth);
     expect(registry.forTrack({ instrumentId: GM_DRUMS })).toBe(kit);
     expect(registry.forTrack({ instrumentId: 'switched.off' })).toBe(synth);
+    const piano = { ...type('a.piano'), programs: [0, 1] };
+    const uke = { ...type('a.uke'), programs: [] };
+    registry.register(piano);
+    registry.register(uke);
+    expect(registry.forTrack({ gmProgram: 1 })).toBe(piano);
+    expect(registry.forTrack({ gmProgram: 48 })).toBe(synth);
     gone.dispose();
     expect(registry.forTrack({ gmProgram: 25 })).toBe(organ);
   });

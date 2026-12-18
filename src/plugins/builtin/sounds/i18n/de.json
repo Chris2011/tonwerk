@@ -1,6 +1,18 @@
 {
   "sounds": {
     "name": "Instrumentenklänge",
-    "description": "Aufgenommene Instrumente (Klavier, Gitarre, Ukulele, Bass, Banjo) für Lektionen, Tasten und Stimmgerät, in jeder Tonhöhe gespielt."
+    "description": "Aufgenommene Instrumente (Klavier, Gitarre, Ukulele, Bass, Banjo) für Lektionen, Tasten, Stimmgerät und die Spuren im Studio, in jeder Tonhöhe gespielt.",
+    "instruments": {
+      "piano": "Klavier",
+      "guitar": "Gitarre",
+      "bass": "Bass",
+      "banjo": "Banjo",
+      "ukulele": "Ukulele"
+    }
+  },
+  "errors": {
+    "sounds": {
+      "notLoaded": "Eine Aufnahme dieses Instruments ließ sich nicht laden – bist du offline? Versuch es noch einmal."
+    }
   }
 }

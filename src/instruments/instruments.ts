@@ -29,6 +29,10 @@ export interface InstrumentType {
   name: string;
   /** A drum kit: General MIDI drums by note number. */
   drums?: boolean;
+  /** The General MIDI programs (0 … 127) of imported files it plays; a type without them plays any. */
+  programs?: readonly number[];
+  /** Loads what it needs for these pitches: awaited before the song plays and before an export. */
+  prepare?(ctx: BaseAudioContext, pitches: Iterable<number>): Promise<void>;
   /** Makes one in this context, sounding into `out` – the app's, or an offline one for export (ADR-007). */
   create(ctx: BaseAudioContext, out: AudioNode, params?: Readonly<Record<string, number>>): Instrument;
 }
@@ -47,12 +51,14 @@ export class InstrumentRegistry {
   }
 
   /**
-   * The instrument for a track: the one it names; else – a General MIDI program from an imported file, or one that is
-   * switched off – the first drum kit for drums and the first other instrument for the rest. Undefined when there is none.
+   * The instrument for a track: the one it names, or the one for its General MIDI program (imported files); else – or
+   * when that is switched off – the first drum kit for drums and for the rest the first other instrument, rather one
+   * that is for any program. Undefined when there is none.
    */
   forTrack(ref: InstrumentRef): InstrumentType | undefined {
-    const named = 'instrumentId' in ref ? this.types.get(ref.instrumentId) : undefined;
+    const named = 'instrumentId' in ref ? this.types.get(ref.instrumentId) : this.list().find((t) => t.programs?.includes(ref.gmProgram));
     const drums = 'instrumentId' in ref && ref.instrumentId === GM_DRUMS;
-    return named ?? this.list().find((t) => !!t.drums === drums);
+    const fits = this.list().filter((t) => !!t.drums === drums);
+    return named ?? fits.find((t) => !t.programs) ?? fits[0];
   }
 }

@@ -222,6 +222,7 @@ describe('project player', () => {
     const song = new SongTransport(() => fake.ctx.currentTime, timelineOf(project), { set: () => 1, clear: () => {} });
     const instrument = { play: vi.fn(), hold: vi.fn(), silence: vi.fn(), dispose: vi.fn() };
     const create = vi.fn(() => instrument);
+    const prepare = vi.fn(async (_ctx: BaseAudioContext, _pitches: Iterable<number>) => expect(instrument.play).not.toHaveBeenCalled());
     const keys = createTrack('instrument', 'Keys') as InstrumentTrack;
     keys.clips = [
       { id: 'n', startTick: PPQ * 2, lengthTicks: PPQ * 2, notes: [{ tick: 0, durationTicks: PPQ, pitch: 60, velocity: 100 }] },
@@ -232,18 +233,20 @@ describe('project player', () => {
       song,
       store: { atRate: vi.fn(), read: vi.fn() },
       onError: vi.fn(),
-      instruments: { forTrack: () => ({ id: 'x.synth', name: 'x', create }) },
+      instruments: { forTrack: () => ({ id: 'x.synth', name: 'x', prepare, create }) },
       timer: { set: () => 1, clear: () => {} },
     });
     player.setProject(project);
     await player.play();
     expect(create).toHaveBeenCalledTimes(1);
+    expect(prepare).toHaveBeenCalledWith(fake.ctx, [60]);
     expect(instrument.play).toHaveBeenCalledWith({ pitch: 60, velocity: 100, time: 11.05, duration: 0.5 });
     song.stop();
     expect(instrument.silence).toHaveBeenCalledWith(10);
     // another instrument for the track: the old one goes
     keys.instrument = { instrumentId: 'x.organ' };
     player.setProject(project);
+    instrument.play.mockClear();
     await player.play();
     expect(create).toHaveBeenCalledTimes(2);
     expect(instrument.dispose).toHaveBeenCalledTimes(1);

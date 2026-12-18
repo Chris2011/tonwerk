@@ -11,6 +11,8 @@ version, fixes and translations the patch version.
   in time with the ones before.
 - The tracks along the time, with their waveforms: move a clip (mouse, finger or arrow keys, on the beat if you like),
   split it at the red line, copy or delete it; shorten it at its edges and fade it in and out.
+- Instrument tracks play real recordings too, when the plugin “Instrument sounds” is on; an imported track shows the
+  instrument that plays it.
 - **Export** takes you to the export of the song, when the plugin “Export audio” is on; **Mastering** to the mastering,
   when its plugin is on.
 - Audio files as tracks: choose them or drop them on the song – WAV, MP3, FLAC, OGG and what else the browser plays.

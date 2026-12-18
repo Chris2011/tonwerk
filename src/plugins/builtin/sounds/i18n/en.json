@@ -1,6 +1,18 @@
 {
   "sounds": {
     "name": "Instrument sounds",
-    "description": "Recorded instruments (piano, guitar, ukulele, bass, banjo) for lessons, keys and the tuner, played at any pitch."
+    "description": "Recorded instruments (piano, guitar, ukulele, bass, banjo) for lessons, keys, the tuner and the tracks of the studio, played at any pitch.",
+    "instruments": {
+      "piano": "Piano",
+      "guitar": "Guitar",
+      "bass": "Bass",
+      "banjo": "Banjo",
+      "ukulele": "Ukulele"
+    }
+  },
+  "errors": {
+    "sounds": {
+      "notLoaded": "A recording of this instrument could not be loaded – are you offline? Try again."
+    }
   }
 }

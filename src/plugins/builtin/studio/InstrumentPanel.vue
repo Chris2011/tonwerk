@@ -14,7 +14,7 @@ const choices = computed(() => studio.instruments().map((i) => ({ value: i.id, l
 const chosen = computed({
   get: () => {
     const ref = track.value?.kind === 'instrument' ? track.value.instrument : undefined;
-    return ref && 'instrumentId' in ref ? ref.instrumentId : (choices.value[0]?.value ?? '');
+    return (ref && studio.instrumentOf(ref)?.id) ?? '';
   },
   set: (id: string) => emit('instrument', id),
 });

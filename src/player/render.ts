@@ -73,6 +73,14 @@ export async function renderProject(
     ctx,
     inserts.map((slot) => slot.effect),
   );
+  await Promise.all(
+    notes.map(({ type, notes: all }) =>
+      type.prepare?.(
+        ctx,
+        all.map((n) => n.pitch),
+      ),
+    ),
+  );
   const channels = new Channels(ctx, ctx.destination, effects);
   channels.update(tracks, project.masterDb, project.vcas, master);
   // effects in a worklet join their channel a moment after they are made: before the rendering starts

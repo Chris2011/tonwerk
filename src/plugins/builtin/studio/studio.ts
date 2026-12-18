@@ -7,6 +7,7 @@ import {
   type AutomationTarget,
   type Disposable,
   type Grid,
+  type InstrumentRef,
   type PluginContext,
   type ServiceMap,
 } from '@/plugin-api';
@@ -577,6 +578,14 @@ export function createStudio(ctx: PluginContext) {
         return ctx.services.get('instruments').list();
       } catch {
         return [];
+      }
+    },
+    /** What plays a track: the instrument it names, or one that fits. */
+    instrumentOf: (ref: InstrumentRef) => {
+      try {
+        return ctx.services.get('instruments').forTrack(ref);
+      } catch {
+        return undefined;
       }
     },
     midiSupported: () => input.midi.supported(),
