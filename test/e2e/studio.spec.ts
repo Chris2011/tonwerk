@@ -700,3 +700,32 @@ test('studio: the song mastered in one step – a character, and in pro mode the
   await page.getByTestId('mastering-off').click();
   await expect(page.getByTestId('mastering-now')).toHaveCount(0);
 });
+
+test('beat maker: a beat for a new song, tapped while it plays, found again in the studio', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('tile-beat-maker.open').click();
+  await page.getByTestId('beat-begin-rock').click();
+  await expect(page.getByTestId('beat-row')).toHaveCount(5);
+  const kick = page.getByTestId('beat-kick-0');
+  await expect(kick).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('beat-play').click();
+  await expect(page.getByTestId('beat-play')).toContainText('Stop');
+  await kick.click();
+  await expect(kick).toHaveAttribute('aria-pressed', 'false');
+  await page.getByTestId('beat-undo').click();
+  await expect(kick).toHaveAttribute('aria-pressed', 'true');
+  // by keyboard: the next step
+  await kick.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Space');
+  await expect(page.getByTestId('beat-kick-1')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByTestId('mode-pro').click();
+  await expect(page.getByTestId('beat-row')).toHaveCount(9);
+  await page.getByTestId('beat-length-2').click();
+  await expect(page.getByTestId('beat-kick-16')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await page.getByTestId('studio-notes').dblclick();
+  await expect(page.getByTestId('beat-grid')).toBeVisible();
+});

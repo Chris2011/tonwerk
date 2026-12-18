@@ -135,7 +135,12 @@ const noteClips = computed(() =>
 const chosenNotes = computed(() => noteClips.value.some(({ clip }) => clip.id === chosenId.value));
 const canEditNotes = studio.has('piano-roll.open');
 const canTakes = studio.has('takes.open');
-const openNotes = (id: string) => void run('piano-roll.open', { clipId: id });
+/** A beat opens in the grid of the beat maker, other notes in the piano roll. */
+function openNotes(id: string): void {
+  const track = tracks.value.find((tr) => tr.kind === 'instrument' && tr.clips.some((c) => c.id === id));
+  const beat = track?.kind === 'instrument' && studio.instrumentOf(track.instrument)?.drums && studio.has('beat-maker.open');
+  void run(beat ? 'beat-maker.open' : 'piano-roll.open', { clipId: id });
+}
 
 const chosenId = shallowRef<string>();
 const chosen = computed(() => clips.value.find(({ clip }) => clip.id === chosenId.value));

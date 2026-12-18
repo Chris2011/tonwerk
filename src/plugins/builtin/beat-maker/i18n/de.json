@@ -1,0 +1,86 @@
+{
+  "beat-maker": {
+    "name": "Beat-Maker",
+    "description": "Tippe einen Beat in ein Raster: Bassdrum, Snare, Hi-Hat und mehr, Schritt für Schritt.",
+    "new": "Beat bauen",
+    "open": "Beat bearbeiten",
+    "add": "Beat hinzufügen",
+    "tile": "Tippe Schlagzeug in ein Raster – es spielt, während du baust.",
+    "startSubtitle": "Fang mit einem davon an und ändere ihn, wie du willst.",
+    "where": "Wohin",
+    "newSong": "Neuer Song",
+    "songTitle": "Neuer Beat",
+    "beats": {
+      "rock": {
+        "name": "Rock",
+        "text": "Gerade und kräftig, für Gitarren."
+      },
+      "hiphop": {
+        "name": "Hip-Hop",
+        "text": "Langsam und entspannt, mit Swing."
+      },
+      "house": {
+        "name": "House",
+        "text": "Auf jeden Schlag die Bassdrum, zum Tanzen."
+      },
+      "empty": {
+        "name": "Leer",
+        "text": "Jeder Schritt von dir."
+      }
+    },
+    "back": "Zurück zum Song",
+    "title": "Beat für „{title}“",
+    "subtitle": "Tippe die Schritte an: eine Zeile je Trommel, vier Schritte je Schlag.",
+    "gone": "Diesen Beat gibt es nicht mehr – er wurde aus dem Song entfernt.",
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "slower": "Langsamer",
+    "faster": "Schneller",
+    "bpm": "{n} bpm",
+    "template": "Anderer Beat …",
+    "undo": "Rückgängig",
+    "length": "Länge",
+    "bars": "{n} Takt | {n} Takte",
+    "earlier": "Frühere Takte",
+    "later": "Spätere Takte",
+    "page": "Teil {n} von {of}",
+    "stroke": "Anschlag",
+    "strokes": {
+      "soft": "Leise",
+      "normal": "Normal",
+      "accent": "Betont"
+    },
+    "off": "aus",
+    "swing": "Swing {n} %",
+    "roll": "Piano-Roll",
+    "grid": "Schritte des Beats",
+    "step": "{drum}, Schritt {step}: {state}",
+    "hint": "Tippe auf den Namen einer Trommel, um sie zu hören. Hier läuft der Beat immer weiter; im Song spielt er einmal – kopiere ihn dort.",
+    "drums": {
+      "kick": "Bassdrum",
+      "snare": "Snare",
+      "clap": "Clap",
+      "hat": "Hi-Hat",
+      "openHat": "Offene Hi-Hat",
+      "highTom": "Hohe Tom",
+      "lowTom": "Tiefe Tom",
+      "ride": "Ride",
+      "crash": "Crash"
+    },
+    "terms": {
+      "steps": {
+        "title": "Step-Sequenzer",
+        "text": "Ein Raster für Beats: Jede Zeile ist eine Trommel, jede Spalte ein kurzer Schritt. Ist ein Schritt an, spielt seine Trommel, und das Raster läuft immer wieder von vorn."
+      },
+      "swing": {
+        "title": "Swing",
+        "text": "Jeder zweite kurze Schritt kommt ein wenig später: Der Beat rollt, statt zu marschieren."
+      }
+    }
+  },
+  "errors": {
+    "beat-maker": {
+      "unknown": "Einen Beat mit diesem Namen gibt es nicht."
+    }
+  }
+}

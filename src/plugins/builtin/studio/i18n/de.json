@@ -48,6 +48,7 @@
       "addFile": "Audiodatei hinzufügen",
       "dropHint": "oder Dateien hierher ziehen – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument-Spur",
+      "addBeat": "Beat",
       "recordNotes": "Noten aufnehmen",
       "mixer": "Mixer",
       "snapshots": "Stände"

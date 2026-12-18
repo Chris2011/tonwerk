@@ -11,6 +11,7 @@ version, fixes and translations the patch version.
   in time with the ones before.
 - The tracks along the time, with their waveforms: move a clip (mouse, finger or arrow keys, on the beat if you like),
   split it at the red line, copy or delete it; shorten it at its edges and fade it in and out.
+- **＋ Beat** makes a beat for the song, and a clip on a drum track opens in the grid, when the plugin “Beat maker” is on.
 - Instrument tracks play real recordings too, when the plugin “Instrument sounds” is on; an imported track shows the
   instrument that plays it.
 - **Export** takes you to the export of the song, when the plugin “Export audio” is on; **Mastering** to the mastering,

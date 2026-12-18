@@ -1,0 +1,86 @@
+{
+  "beat-maker": {
+    "name": "Beat maker",
+    "description": "Tap a beat into a grid: kick, snare, hi-hat and more, step by step.",
+    "new": "Make a beat",
+    "open": "Edit the beat",
+    "add": "Add a beat",
+    "tile": "Tap drums into a grid – it plays while you build it.",
+    "startSubtitle": "Begin with one of these and change it as you like.",
+    "where": "Where to",
+    "newSong": "New song",
+    "songTitle": "New beat",
+    "beats": {
+      "rock": {
+        "name": "Rock",
+        "text": "Straight and strong, for guitars."
+      },
+      "hiphop": {
+        "name": "Hip-hop",
+        "text": "Slow and laid back, with swing."
+      },
+      "house": {
+        "name": "House",
+        "text": "Four on the floor, to dance."
+      },
+      "empty": {
+        "name": "Empty",
+        "text": "Every step yours."
+      }
+    },
+    "back": "Back to the song",
+    "title": "Beat for “{title}”",
+    "subtitle": "Tap the steps: one row a drum, four steps a beat.",
+    "gone": "This beat is gone – it was removed from the song.",
+    "play": "Play",
+    "stop": "Stop",
+    "slower": "Slower",
+    "faster": "Faster",
+    "bpm": "{n} bpm",
+    "template": "Another beat …",
+    "undo": "Undo",
+    "length": "Length",
+    "bars": "{n} bar | {n} bars",
+    "earlier": "Earlier bars",
+    "later": "Later bars",
+    "page": "Part {n} of {of}",
+    "stroke": "Stroke",
+    "strokes": {
+      "soft": "Soft",
+      "normal": "Normal",
+      "accent": "Accent"
+    },
+    "off": "off",
+    "swing": "Swing {n} %",
+    "roll": "Piano roll",
+    "grid": "Steps of the beat",
+    "step": "{drum}, step {step}: {state}",
+    "hint": "Tap the name of a drum to hear it. The beat plays over and over here; in the song it plays once – copy it there.",
+    "drums": {
+      "kick": "Kick",
+      "snare": "Snare",
+      "clap": "Clap",
+      "hat": "Hi-hat",
+      "openHat": "Open hat",
+      "highTom": "High tom",
+      "lowTom": "Low tom",
+      "ride": "Ride",
+      "crash": "Crash"
+    },
+    "terms": {
+      "steps": {
+        "title": "Step sequencer",
+        "text": "A grid for beats: each row is a drum, each column a short step in time. A step that is on plays its drum, and the grid runs over and over."
+      },
+      "swing": {
+        "title": "Swing",
+        "text": "Every second short step comes a little late: the beat rolls instead of marching."
+      }
+    }
+  },
+  "errors": {
+    "beat-maker": {
+      "unknown": "There is no beat with this name."
+    }
+  }
+}

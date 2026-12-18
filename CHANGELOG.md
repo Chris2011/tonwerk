@@ -67,6 +67,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Takes](src/plugins/builtin/takes/CHANGELOG.md) (`takes`) | – | – | – | – | – | **1.0.0** |
 | [Routing](src/plugins/builtin/routing/CHANGELOG.md) (`routing`) | – | – | – | – | – | **1.0.0** |
 | [Mastering](src/plugins/builtin/mastering/CHANGELOG.md) (`mastering`) | – | – | – | – | – | **1.0.0** |
+| [Beat maker](src/plugins/builtin/beat-maker/CHANGELOG.md) (`beat-maker`) | – | – | – | – | – | **1.0.0** |
 | [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** |
 | [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
@@ -111,6 +112,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   ducking makes a track quieter while another one plays _(Effects 1.0.0, Mixer 1.0.0)_
 - **Knobs in plain words**: Brightness, Warmth, Punch and Room for every track in the mixer; in pro mode knobs of your
   own that turn several things at once, to automate _(Mixer 1.0.0, Studio 1.0.0)_
+- **Make a beat**: tap drums into a grid while it plays – begin with Rock, Hip-hop, House or nothing; it is a track of
+  your song, to record to _(Beat maker 1.0.0, Studio 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
 - **Export a part, and as FLAC**: one part of the song, the loop or some bars instead of all of it; FLAC files hold the

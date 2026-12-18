@@ -1176,7 +1176,29 @@ Pro tools (pro mode)
 - [x] Acceptance (8): the four-track song with a comped guitar, a sidechain and −14 LUFS, and back to the start by undo
   (Playwright, generated signals as the microphone)
 
-### P7 – P12
+### P7 Beats and loops
+Goal (7.7): a beat in a minute, songs from ready parts, and playing with clips. Acceptance (8): a beat built and combined
+with a guitar recording; jamming with clips, the jam recorded into the arrangement. Order: first the beat, then what
+makes a song of it, then what plays by itself, the clip grid last. What is there already: drum kit, note clips, loop,
+sections, recordings, tempo-following clips. No pattern model of its own: a beat is a note clip.
+- [x] Plugin `beat-maker`, first part: a grid of 16 steps a bar on a note clip of a drum track; simple: beats to begin
+  with, steps on and off while it plays; pro: every drum, strokes, swing, two bars, the piano roll
+- [ ] `beat-maker`, second part: the beat through the song – simple: “play it for the whole song” and a fill before a
+  part; pro: variations A/B/C per section
+- [ ] Plugin `templates`: songs to begin with ("Rock band", "Hip-hop beat", "Acoustic song", "Podcast") – simple: one
+  tap; pro: a song or a track of your own as a template
+- [ ] Plugin `loops`: own CC0 loops, heard in the song's tempo and key before they are taken – simple: by mood and
+  instrument; pro: your own clips as loops
+- [ ] Chord track: a row of chords over the song – simple: chosen from the key's chords; pro: typed, from a chord sheet
+- [ ] Plugin `session-players`: drummer, bassist and keys player who follow the chords – simple: a style and one pad
+  loud–soft, plain–busy; pro: fills, swing, feel per part; as notes to edit
+- [ ] MIDI effects before the instrument: arpeggiator, chord trigger, stay in key – simple: a switch each; pro: every
+  setting, several in a row
+- [ ] Plugin `clip-launcher`, first part: a grid of clips and scenes started in time
+- [ ] `clip-launcher`, second part: the jam recorded into the arrangement
+- [ ] Acceptance (8): a beat with a guitar recording, a jam into the arrangement (Playwright)
+
+### P8 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Next after P6: pitch trainer (asked for by the maintainer)
@@ -1258,6 +1280,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-19 – **P7 begins: the beat maker** (first part): tasks of P7 broken down. Plugin `beat-maker`: a grid on a note
+  clip of a drum track (`GM_DRUMS`, so the first kit there is) – no pattern model of its own, so studio, mixer, freeze,
+  export and undo know beats already. `steps.ts` is pure: rows by General MIDI pitches, a note belongs to the step it is
+  nearest to (swing and hand-played notes too), tap sets, changes or clears, swing read from and written to the notes,
+  one and two bars. The page loops the clip and gives the song its own loop back when left. `beat-maker.add` puts a beat
+  into the open song (an empty one takes its tempo). In the studio “＋ Beat”, and clips of drum tracks open in the grid.
+  Glossary: step sequencer, swing (121 terms).
 - 2026-12-18 – **P6, acceptance** written as a browser test (CI): `studio.acceptance.spec.ts` – four tracks recorded with
   a generated voice as the microphone, the fourth over a loop, put together from three takes; ducking driven by the
   first track; mastered, exported at −14 LUFS; nine undos back to the empty song. Played through in Chrome before: each
