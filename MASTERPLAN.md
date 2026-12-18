@@ -1134,7 +1134,7 @@ The mix
 - [x] Automation, second part: every effect parameter, and moves of a fader recorded while it plays
 - [x] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target
 - [x] The mastering reaches a target loudness; a look-ahead limiter with a true-peak ceiling
-- [ ] `export-audio`, third part: ranges; FLAC
+- [x] `export-audio`, third part: ranges; FLAC
 - [x] Smart controls: simple: four big knobs per track in plain words; pro: map a knob to any parameters, automate it
 - [x] Plugin `mastering`: simple: one button and a character ("Clear", "Warm", "Loud"); pro: the chain it built
   (EQ, compressor, limiter) with every knob and the target loudness
@@ -1258,6 +1258,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-18 – **Export of a part, FLAC** (P6, `export-audio` part 3): a FLAC encoder of our own after RFC 9639 (`flac.ts`,
+  no library): frames of 4096, fixed predictors of order 0 … 4, Rice codes in 16 parts, stereo as left/right or with the
+  difference, constant and verbatim frames, both checksums, no MD5. No LPC, so files some percent larger than the
+  reference encoder's. Tested by a small decoder in `flac.test.ts`, and bit for bit against Chrome's. A part: a section,
+  the loop, or bars in pro mode; the whole song is rendered and cut, so what rings from before is in it, and the file
+  is exactly as long as the part. Loudness is measured over the part. The command is now `export-audio.save` (`format`,
+  `part`; was `export-audio.wav`). Glossary: FLAC (119 terms).
 - 2026-12-18 – **Play in the mixer** (P6): the studio stops the song when it is left, and the mixer had no way to start
   it – the meters and “Record moves” could not be used from the UI. The mixer now has ⏮, play/stop and the time, over
   `song.play`/`song.stop`; at its end the studio plugin takes the song back to the start, as before. Leaving the mixer

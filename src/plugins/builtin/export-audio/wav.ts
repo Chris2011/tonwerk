@@ -1,9 +1,32 @@
 /** Bits a sample: whole numbers (16, 24) or floating point (32). */
 export type WavBits = 16 | 24 | 32;
+export type AudioFormat = 'wav' | 'flac';
 
 /**
- * Audio as a WAV file. 16 bits get a little noise (TPDF dither) so that quiet parts fade out smoothly instead of
- * in steps; 32 bits keep every sample as it is, also beyond full scale. `clipped`: samples cut off at full scale.
+ * Audio in whole numbers of 16 or 24 bits. 16 bits get a little noise (TPDF dither) so that quiet parts fade out
+ * smoothly instead of in steps. `clipped`: samples cut off at full scale.
+ */
+export function wholeSamples(
+  channels: readonly Float32Array[],
+  bits: 16 | 24,
+  random: () => number = Math.random,
+): { samples: Int32Array[]; clipped: number } {
+  const full = bits === 16 ? 32767 : 8388607;
+  let clipped = 0;
+  const samples = channels.map((channel) =>
+    Int32Array.from(channel, (v) => {
+      const whole = Math.round(v * full + (bits === 16 ? random() - random() : 0));
+      if (whole > full || whole < -full) {
+        clipped++;
+      }
+      return Math.max(-full, Math.min(full, whole));
+    }),
+  );
+  return { samples, clipped };
+}
+
+/**
+ * Audio as a WAV file: 16 and 24 bits as `wholeSamples`; 32 bits keep every sample as it is, also beyond full scale.
  */
 export function encodeWav(
   channels: readonly Float32Array[],
@@ -29,27 +52,18 @@ export function encodeWav(
   text(36, 'data');
   view.setUint32(40, size, true);
 
-  const full = bits === 16 ? 32767 : 8388607;
-  let clipped = 0;
+  const { samples, clipped } = bits === 32 ? { samples: channels, clipped: 0 } : wholeSamples(channels, bits, random);
   let at = 44;
   for (let i = 0; i < frames; i++) {
-    for (const channel of channels) {
+    for (const channel of samples) {
       const v = channel[i]!;
       if (bits === 32) {
         view.setFloat32(at, v, true);
+      } else if (bits === 16) {
+        view.setInt16(at, v, true);
       } else {
-        const dither = bits === 16 ? random() - random() : 0;
-        const whole = Math.round(v * full + dither);
-        if (whole > full || whole < -full) {
-          clipped++;
-        }
-        const s = Math.max(-full, Math.min(full, whole));
-        if (bits === 16) {
-          view.setInt16(at, s, true);
-        } else {
-          view.setUint8(at, s & 0xff);
-          view.setInt16(at + 1, s >> 8, true);
-        }
+        view.setUint8(at, v & 0xff);
+        view.setInt16(at + 1, v >> 8, true);
       }
       at += bytes;
     }
@@ -58,10 +72,10 @@ export function encodeWav(
 }
 
 /** A name for a file, without the characters file systems refuse. */
-export const fileName = (...parts: string[]): string =>
+export const fileName = (format: AudioFormat, ...parts: string[]): string =>
   `${
     parts
       .map((p) => p.replace(/[\\/:*?"<>|]+/g, '_').trim())
       .filter(Boolean)
       .join(' - ') || 'Tonwerk'
-  }.wav`;
+  }.${format}`;

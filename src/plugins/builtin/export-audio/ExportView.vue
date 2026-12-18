@@ -1,16 +1,23 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { persisted, type PluginContext } from '@/plugin-api';
-import { TwAlert, TwButton, TwCard, TwPageHeader, TwSegmentedControl, TwToggle } from '@/shared/ui';
-import type { ExportResult } from './exportAudio';
-import type { WavBits } from './wav';
+import { persisted, timelineOf, type PluginContext } from '@/plugin-api';
+import { TwAlert, TwButton, TwCard, TwInput, TwPageHeader, TwSegmentedControl, TwSelect, TwToggle } from '@/shared/ui';
+import type { ExportPart, ExportResult } from './exportAudio';
+import type { AudioFormat, WavBits } from './wav';
 
-/** How the open song is exported: bits, one file per track or not. */
+/** How the open song is exported: all or a part, format and bits, loudness, one file per track or not. */
 const { ctx } = defineProps<{ ctx: PluginContext }>();
 const { t } = useI18n();
 
+const format = persisted<AudioFormat>(ctx.storage, 'format', 'wav');
+const formats = (['wav', 'flac'] as const).map((value) => ({ value, label: value.toUpperCase() }));
 const bits = persisted(ctx.storage, 'bits', '24');
+/** FLAC knows no 32 bits. */
+const depth = computed({
+  get: () => (format.value === 'flac' && bits.value === '32' ? '24' : bits.value),
+  set: (value) => (bits.value = value),
+});
 const stems = persisted(ctx.storage, 'stems', false);
 /** The loudness to bring the mix to (LUFS), or `off`. */
 const target = persisted(ctx.storage, 'target', 'off');
@@ -18,17 +25,57 @@ const targets = computed(() => ['off', '-14', '-16', '-23'].map((value) => ({ va
 const pro = computed(() => ctx.services.get('settings').mode() === 'pro');
 const fixed = (n: number) => (n === -Infinity ? '−∞' : n.toFixed(1).replace('-', '−'));
 const options = computed(() =>
-  ['16', '24', '32'].map((value) => ({ value, label: t(`export-audio.bits.${value}`), title: t(`export-audio.bitsHint.${value}`) })),
+  (format.value === 'flac' ? ['16', '24'] : ['16', '24', '32']).map((value) => ({
+    value,
+    label: t(`export-audio.bits.${value}`),
+    title: t(`export-audio.bitsHint.${value}`),
+  })),
 );
 const project = computed(() => ctx.project.get());
+
+// what of it: all, the loop, a part with a name – and from bar to bar in pro mode
+const timeline = computed(() => timelineOf(project.value));
+const loop = ctx.services.get('audio').song.loop;
+const bars = shallowRef({ from: '1', to: '4' });
+const named = (from: number, to: number) => (from === to ? `${from}` : `${from}–${to}`);
+const barsOf = (startTick: number, endTick: number) => named(timeline.value.bar(startTick) + 1, timeline.value.bar(endTick - 1) + 1);
+const parts = computed(() => [
+  { value: 'all', label: t('export-audio.part.all') },
+  ...(loop ? [{ value: 'loop', label: t('export-audio.part.loop', { bars: barsOf(loop.startTick, loop.endTick) }) }] : []),
+  ...project.value.sections.map((s) => ({ value: s.id, label: s.name })),
+  ...(pro.value ? [{ value: 'bars', label: t('export-audio.part.bars') }] : []),
+]);
+const picked = shallowRef('all');
+/** Back in simple mode the bars are no choice any more. */
+const choice = computed({
+  get: () => (parts.value.some((p) => p.value === picked.value) ? picked.value : 'all'),
+  set: (value) => (picked.value = value),
+});
+/** The part to export; undefined: all of it; null: the bars typed make none. */
+const part = computed((): ExportPart | undefined | null => {
+  if (choice.value === 'loop') {
+    return { ...loop!, name: barsOf(loop!.startTick, loop!.endTick) };
+  }
+  if (choice.value === 'bars') {
+    const from = Number(bars.value.from);
+    const to = Number(bars.value.to);
+    return Number.isInteger(from) && Number.isInteger(to) && from >= 1 && to >= from
+      ? { startTick: timeline.value.barStart(from - 1), endTick: timeline.value.barStart(to), name: named(from, to) }
+      : null;
+  }
+  const section = project.value.sections.find((s) => s.id === choice.value);
+  return section && { startTick: section.startTick, endTick: section.endTick, name: section.name };
+});
 const busy = shallowRef(false);
 const done = shallowRef<ExportResult>();
 
 async function start(): Promise<void> {
   busy.value = true;
   done.value = undefined;
-  const result = await ctx.commands.execute<ExportResult>('export-audio.wav', {
-    bits: Number(bits.value) as WavBits,
+  const result = await ctx.commands.execute<ExportResult>('export-audio.save', {
+    format: format.value,
+    part: part.value ?? undefined,
+    bits: Number(depth.value) as WavBits,
     stems: stems.value,
     target: target.value === 'off' ? undefined : Number(target.value),
   });
@@ -47,10 +94,32 @@ async function start(): Promise<void> {
     <TwPageHeader :title="t('export-audio.title', { title: project.title })" :subtitle="t('export-audio.subtitle')" />
     <TwCard>
       <div class="space-y-5">
+        <div v-if="parts.length > 1" class="space-y-2">
+          <p class="text-sm font-semibold">{{ t('export-audio.part.title') }}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <TwSelect v-model="choice" :options="parts" :label="t('export-audio.part.title')" data-testid="export-part" />
+            <template v-if="choice === 'bars'">
+              <span v-for="end in ['from', 'to'] as const" :key="end" class="w-16">
+                <TwInput
+                  :model-value="bars[end]"
+                  inputmode="numeric"
+                  :aria-label="t(`export-audio.part.${end}`)"
+                  :data-testid="`export-${end}`"
+                  @update:model-value="bars = { ...bars, [end]: $event }"
+                />
+              </span>
+            </template>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <p class="text-sm font-semibold">{{ t('export-audio.format') }}</p>
+          <TwSegmentedControl v-model="format" :options="formats" :label="t('export-audio.format')" test-id-prefix="export-format" />
+          <p class="text-sm opacity-70">{{ t(`export-audio.formats.${format}`) }}</p>
+        </div>
         <div class="space-y-2">
           <p class="text-sm font-semibold">{{ t('export-audio.quality') }}</p>
-          <TwSegmentedControl v-model="bits" :options="options" :label="t('export-audio.quality')" test-id-prefix="export-bits" />
-          <p class="text-sm opacity-70">{{ t(`export-audio.bitsHint.${bits}`) }}</p>
+          <TwSegmentedControl v-model="depth" :options="options" :label="t('export-audio.quality')" test-id-prefix="export-bits" />
+          <p class="text-sm opacity-70">{{ t(`export-audio.bitsHint.${depth}`) }}</p>
         </div>
         <div class="space-y-2">
           <p class="text-sm font-semibold">{{ t('export-audio.loudness') }}</p>
@@ -58,7 +127,7 @@ async function start(): Promise<void> {
           <p class="text-sm opacity-70">{{ t(`export-audio.targets.${target}.text`) }}</p>
         </div>
         <TwToggle v-model="stems" :label="t('export-audio.stems')" data-testid="export-stems" />
-        <TwButton variant="primary" size="lg" block :disabled="busy" data-testid="export-start" @click="start">
+        <TwButton variant="primary" size="lg" block :disabled="busy || part === null" data-testid="export-start" @click="start">
           {{ t(busy ? 'export-audio.busy' : 'export-audio.start') }}
         </TwButton>
       </div>

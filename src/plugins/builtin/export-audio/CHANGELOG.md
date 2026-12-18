@@ -13,4 +13,7 @@ version, fixes and translations the patch version.
 - **Loudness**: the song brought to a loudness – Streaming (−14 LUFS), Podcast (−16) or Broadcast (−23) – with its
   peaks kept under −1 dBTP; afterwards how loud it is, in pro mode with its loudness range and true peak (EBU R128).
   Track files are turned by as much as the mix.
-- The glossary explains “WAV”, “Bit depth”, “LUFS” and “True peak”.
+- **FLAC** as well as WAV: the same sound in less space, nothing lost (16 or 24 bits).
+- Only a part of the song: one with a name, the loop, or in pro mode from bar to bar – exactly as long as it is, so a
+  loop stays one.
+- The glossary explains “WAV”, “FLAC”, “Bit depth”, “LUFS” and “True peak”.

@@ -42,7 +42,7 @@ describe('WAV export', () => {
   });
 
   it('names files so that every system takes them', () => {
-    expect(fileName('My: song?', 'Voice / take 2')).toBe('My_ song_ - Voice _ take 2.wav');
-    expect(fileName('  ')).toBe('Tonwerk.wav');
+    expect(fileName('wav', 'My: song?', 'Voice / take 2')).toBe('My_ song_ - Voice _ take 2.wav');
+    expect(fileName('wav', '  ')).toBe('Tonwerk.wav');
   });
 });

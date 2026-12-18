@@ -1,12 +1,25 @@
 {
   "export-audio": {
     "name": "Audio exportieren",
-    "description": "Dein Song als WAV-Datei: der Mix, und auf Wunsch jede Spur.",
+    "description": "Dein Song als WAV- oder FLAC-Dateien: der Mix oder ein Teil davon, auf Wunsch auch jede Spur.",
     "open": "Song exportieren",
-    "wav": "Song als WAV exportieren",
+    "save": "Song als Datei exportieren",
     "back": "Zurück zum Song",
     "title": "„{title}“ exportieren",
-    "subtitle": "Als WAV-Datei, zum Verschicken, Brennen oder Weitermischen.",
+    "subtitle": "Als Datei, zum Verschicken, Brennen oder Weitermischen.",
+    "part": {
+      "title": "Was",
+      "all": "Der ganze Song",
+      "loop": "Die Schleife (Takt {bars})",
+      "bars": "Von Takt bis Takt",
+      "from": "Erster Takt",
+      "to": "Letzter Takt"
+    },
+    "format": "Format",
+    "formats": {
+      "wav": "Lässt sich überall öffnen.",
+      "flac": "Derselbe Klang in weniger Platz – nichts geht verloren."
+    },
     "quality": "Qualität",
     "bits": {
       "16": "16 Bit",
@@ -53,6 +66,10 @@
         "title": "WAV",
         "text": "Eine Audiodatei, die jedes Sample so behält, wie es ist – nichts wird weggelassen, um sie kleiner zu machen. Jedes Audioprogramm öffnet sie."
       },
+      "flac": {
+        "title": "FLAC",
+        "text": "Eine Klangdatei, kleiner gemacht, ohne etwas wegzulassen: Ausgepackt ist jedes Sample wie vorher. Die meisten Player und Programme öffnen sie."
+      },
       "bits": {
         "title": "Bittiefe",
         "text": "Wie fein jedes Sample gespeichert wird: 16 Bit sind CD-Qualität, 24 und 32 Bit bewahren mehr Details zum Weitermischen."
@@ -65,6 +82,12 @@
         "title": "True Peak",
         "text": "Der höchste Pegel der Schallwelle, auch zwischen den gespeicherten Samples – dort, wo ein Song als MP3 übersteuern würde."
       }
+    }
+  },
+  "errors": {
+    "export-audio": {
+      "part": "Ein Teil muss nach seinem Anfang enden.",
+      "silent": "Der Song ist vor diesem Teil zu Ende."
     }
   }
 }

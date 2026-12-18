@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 // Chrome's fake microphone plays a beep every second.
@@ -69,6 +70,23 @@ test('studio: record a song, hear it, undo, find it again', async ({ page }) => 
   expect((await download).suggestedFilename()).toBe('New song.wav');
   await expect(page.getByTestId('export-done')).toContainText('1 file');
   await expect(page.getByTestId('export-loudness')).toContainText('LUFS');
+  // the first bar as FLAC, which the browser can read: two seconds at 120 bpm
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('export-part').selectOption('bars');
+  await page.getByTestId('export-to').fill('0');
+  await expect(page.getByTestId('export-start')).toBeDisabled();
+  await page.getByTestId('export-to').fill('1');
+  await page.getByTestId('export-format-flac').click();
+  const flac = page.waitForEvent('download');
+  await page.getByTestId('export-start').click();
+  expect((await flac).suggestedFilename()).toBe('New song - 1.flac');
+  const bytes = [...(await readFile((await (await flac).path())!))];
+  const seconds = await page.evaluate(
+    async (all) => (await new OfflineAudioContext(2, 1, 48_000).decodeAudioData(Uint8Array.from(all).buffer)).duration,
+    bytes,
+  );
+  expect(seconds).toBeCloseTo(2, 2);
+  await page.getByTestId('mode-simple').click();
   await page.getByRole('link', { name: 'Back to the song' }).click();
 
   await page.getByTestId('studio-title').fill('My first song');
