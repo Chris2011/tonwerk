@@ -1258,6 +1258,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-18 – **Play in the mixer** (P6): the studio stops the song when it is left, and the mixer had no way to start
+  it – the meters and “Record moves” could not be used from the UI. The mixer now has ⏮, play/stop and the time, over
+  `song.play`/`song.stop`; at its end the studio plugin takes the song back to the start, as before. Leaving the mixer
+  stops it.
 - 2026-12-18 – **Mastering to a loudness** (P6): `fx-basic.limiter` is now an audio worklet (`limiterCore.ts`) with 1.5 ms
   look-ahead: the gain each sample allows (its peak 4× oversampled), released over 100 ms, its lowest held and averaged
   over the look-ahead, so it has arrived when the peak comes out; the sound is late by about 1.6 ms. Its knobs follow no

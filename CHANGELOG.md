@@ -120,7 +120,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   you freeze a track with ❄ _(Studio 1.0.0)_
 - **Folders**: put tracks together, all the drums say – fold them into one row, with one fader, mute and effects for
   them all _(Studio 1.0.0, Mixer 1.0.0)_
-- **Mixer**: faders, pan, mute, solo, meters, buses with sends, the master _(Mixer 1.0.0)_
+- **Mixer**: faders, pan, mute, solo, meters, buses with sends, the master; play the song right there _(Mixer 1.0.0)_
 - **Piano roll**: draw, move and lengthen notes, set how hard each is played, quantise and transpose _(Piano roll
   1.0.0)_
 - **Instruments**: a synthesizer and a drum kit for instrument tracks _(Instruments 1.0.0)_

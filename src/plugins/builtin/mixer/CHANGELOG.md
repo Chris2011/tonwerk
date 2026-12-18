@@ -25,5 +25,6 @@ version, fixes and translations the patch version.
   The glossary explains “Folder”.
 - Effects in up to eight slots on each track and bus: a preset each, on and off, and in pro mode every knob.
 - The master has effect slots too – where the mastering puts its chain, to turn each knob.
+- Play and stop right in the mixer, to hear the mix, see the meters and record moves.
 - **Record moves:** while the song plays, the faders, pans and knobs you move are written as lines.
 - The glossary explains “Fader”, “Bus” and “Send”.

@@ -53,6 +53,14 @@ test('studio: record a song, hear it, undo, find it again', async ({ page }) => 
   await expect(page.getByTestId('studio-time')).toHaveText('0:00.0');
 
   // out as a file
+  // the mixer plays it too, and is quiet when it is left
+  await page.getByTestId('studio-mixer').click();
+  await page.getByTestId('mixer-play').click();
+  await expect(page.getByTestId('mixer-play')).toContainText('Stop');
+  await expect(page.getByTestId('mixer-time')).not.toHaveText('0:00.0');
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Ready');
+
   await page.getByTestId('studio-export').click();
   await page.getByTestId('export-bits-16').click();
   await page.getByTestId('export-target--14').click();

@@ -2,6 +2,7 @@
 
 How loud each track is, and where it sits: in the studio press **Mixer**.
 
+- **▶ Play** plays the song while you mix; ⏮ goes back to its start.
 - **Fader** up and down, **pan** left and right, **M** mutes, **S** plays only the soloed tracks.
 - The **meters** show how loud each track is; the line holds the highest level a moment. Red: too loud.
 - **Buses** take what several tracks send them – one reverb for all. **Send to** adds a send; **Pre** takes it before

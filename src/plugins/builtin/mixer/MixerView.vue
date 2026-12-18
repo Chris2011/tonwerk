@@ -3,7 +3,7 @@ import { useRafFn } from '@vueuse/core';
 import { computed, onUnmounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { isFolder, MASTER, persisted, type AutomationTarget, type PluginContext } from '@/plugin-api';
-import { TwButton, TwPageHeader, TwToggle } from '@/shared/ui';
+import { TwButton, TwIconButton, TwPageHeader, TwToggle } from '@/shared/ui';
 import { dbOf, holdPeak } from './levels';
 import MixerListen from './MixerListen.vue';
 import MixerStrip from './MixerStrip.vue';
@@ -68,10 +68,19 @@ const meters = (() => {
 })();
 /** How the mix is heard now: only while listening here, never saved. */
 const listening = computed(() => meters?.listening() ?? { dim: false, mono: false, trackId: undefined });
-// these are for the mix: away from it the song sounds as it is again
-onUnmounted(() => void run('listen.set', { dim: false, mono: false, trackId: '' }));
+// these are for the mix: away from it the song sounds as it is again, and nothing is there to stop it with
+onUnmounted(() => {
+  void run('listen.set', { dim: false, mono: false, trackId: '' });
+  song.stop();
+});
+/** Whether the song plays, and where it is (seconds), read once a frame. */
+const playing = shallowRef(song.playing);
+const position = shallowRef(song.position);
+const time = computed(() => `${Math.floor(position.value / 60)}:${(position.value % 60).toFixed(1).padStart(4, '0')}`);
 const alone = (id: string) => run('listen.set', { trackId: listening.value.trackId === id ? '' : id });
 useRafFn(() => {
+  playing.value = song.playing;
+  position.value = song.position;
   const now = performance.now();
   const next = new Map<string, { db: number; held: number }>();
   for (const [id, peak] of meters?.meters() ?? []) {
@@ -146,6 +155,16 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
   <section class="space-y-4 pb-20" data-testid="mixer">
     <TwButton variant="ghost" size="sm" to="/studio/song">← {{ t('mixer.back') }}</TwButton>
     <TwPageHeader :title="t('mixer.title', { title: project.title })" :subtitle="t('mixer.subtitle')" />
+    <div v-if="tracks.length" class="flex items-center gap-3">
+      <TwIconButton :label="t('mixer.toStart')" data-testid="mixer-start" @click="song.seek(0)">⏮</TwIconButton>
+      <TwButton
+        :variant="playing ? 'default' : 'primary'"
+        data-testid="mixer-play"
+        @click="run(song.playing ? 'song.stop' : 'song.play')"
+        >{{ playing ? `■ ${t('mixer.stop')}` : `▶ ${t('mixer.play')}` }}</TwButton
+      >
+      <span class="tabular-nums" data-testid="mixer-time">{{ time }}</span>
+    </div>
     <div class="flex flex-wrap items-center gap-3">
       <TwToggle v-model="writing" :label="t('mixer.writeMoves')" data-testid="mixer-write" />
       <MixerListen v-if="meters" :mono="listening.mono" :dim="listening.dim" :pro="pro" @set="run('listen.set', $event)" />
