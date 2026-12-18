@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { measureLoudness } from '@/plugins/builtin/export-audio/loudness';
+import { measureLoudness } from '@/analysis/loudness';
 
 const RATE = 48000;
 const sine = (seconds: number, db: number, hz = 1000, phase = 0) =>

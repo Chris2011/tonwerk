@@ -29,8 +29,13 @@
     "chain": "The chain on the master",
     "bypassed": "off",
     "inMixer": "Turn every knob in the mixer",
+    "target": "Loudness (LUFS)",
+    "targetOwn": "Its own",
+    "busy": "Listening and mastering …",
+    "loudness": "Loudness: {lufs} LUFS.",
     "commands": {
-      "set": "Master the song"
+      "set": "Master the song",
+      "run": "Master the song to a loudness"
     },
     "terms": {
       "mastering": {
@@ -41,7 +46,8 @@
   },
   "errors": {
     "mastering": {
-      "invalid": "Choose a character: Clear, Warm or Loud."
+      "invalid": "Choose a character: Clear, Warm or Loud.",
+      "changed": "Another song was opened meanwhile – master this one again."
     }
   }
 }

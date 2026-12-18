@@ -1,5 +1,4 @@
-import type { PluginContext } from '@/plugin-api';
-import { measureLoudness, type Loudness } from './loudness';
+import { measureLoudness, type Loudness, type PluginContext } from '@/plugin-api';
 import { encodeWav, fileName, type WavBits } from './wav';
 
 export interface ExportOptions {

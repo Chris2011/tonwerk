@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue';
+import { computed, nextTick, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { EffectType, PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwCard, TwPageHeader, TwSegmentedControl } from '@/shared/ui';
@@ -32,14 +32,40 @@ const chain = computed(() =>
     return { id: slot.id, name: type ? t(type.name) : slot.effect, knobs: knobs.join(' · '), bypass: slot.bypass };
   }),
 );
+/** The loudness to reach (pro mode): the character's own, or one chosen (LUFS). */
+const target = shallowRef('own');
+const targets = computed(() => [
+  { value: 'own', label: t('mastering.targetOwn') },
+  ...['-10', '-14', '-16', '-23'].map((value) => ({ value, label: value.replace('-', '−') })),
+]);
+const busy = shallowRef(false);
+/** How loud the song came out, until its mastering changes. */
+const loudness = shallowRef<number>();
 const canMix = ctx.commands.list().some((c) => c.id === 'mixer.open');
 
-async function run(id: string, params?: unknown): Promise<void> {
-  const result = await ctx.commands.execute(id, params);
+async function run<R>(id: string, params?: unknown): Promise<R | undefined> {
+  const result = await ctx.commands.execute<R>(id, params);
   if (!result.ok) {
     ctx.ui.toast({ kind: 'error', text: `errors.${result.error.code}`, params: result.error.params });
   }
+  return result.ok ? result.value : undefined;
 }
+async function master(): Promise<void> {
+  busy.value = true;
+  loudness.value = undefined;
+  const reached = await run<number>('mastering.run', {
+    character: chosen.value,
+    target: pro.value && target.value !== 'own' ? Number(target.value) : undefined,
+  });
+  // after the watcher below saw the new chain
+  await nextTick();
+  loudness.value = reached;
+  busy.value = false;
+}
+watch(
+  () => JSON.stringify(project.value.masterInserts),
+  () => (loudness.value = undefined),
+);
 </script>
 
 <template>
@@ -53,15 +79,27 @@ async function run(id: string, params?: unknown): Promise<void> {
           <TwSegmentedControl v-model="chosen" :options="options" :label="t('mastering.character')" test-id-prefix="mastering-character" />
           <p class="text-sm opacity-70">{{ t(`mastering.characters.${chosen}.text`) }}</p>
         </div>
-        <TwButton variant="primary" size="lg" block data-testid="mastering-apply" @click="run('mastering.set', { character: chosen })">
-          {{ t(now ? 'mastering.again' : 'mastering.apply') }}
+        <div v-if="pro" class="space-y-2">
+          <p class="text-sm font-semibold">{{ t('mastering.target') }}</p>
+          <TwSegmentedControl v-model="target" :options="targets" :label="t('mastering.target')" test-id-prefix="mastering-target" />
+        </div>
+        <TwButton variant="primary" size="lg" block :disabled="busy" data-testid="mastering-apply" @click="master">
+          {{ t(busy ? 'mastering.busy' : now ? 'mastering.again' : 'mastering.apply') }}
         </TwButton>
-        <TwButton v-if="now" variant="ghost" block data-testid="mastering-off" @click="run('mastering.set', { character: 'off' })">
+        <TwButton
+          v-if="now"
+          variant="ghost"
+          block
+          :disabled="busy"
+          data-testid="mastering-off"
+          @click="run('mastering.set', { character: 'off' })"
+        >
           {{ t('mastering.off') }}
         </TwButton>
       </div>
     </TwCard>
     <TwAlert v-if="now" class="mt-4" tone="success" role="status" data-testid="mastering-now">
+      <template v-if="loudness !== undefined">{{ t('mastering.loudness', { lufs: loudness.toFixed(1).replace('-', '−') }) }} </template>
       {{ now === 'own' ? t('mastering.own') : t('mastering.now', { name: t(`mastering.characters.${now}.name`) }) }}
     </TwAlert>
     <TwCard v-if="pro && chain.length" class="mt-4" data-testid="mastering-chain">

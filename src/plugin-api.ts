@@ -42,6 +42,7 @@ export { timelineOf, type Timeline } from '@/project/timeline';
 export { isFolder } from '@/project/routing';
 export { COMP_FADE_MS } from '@/project/comp';
 export { GRIDS, nextTick, snapTick, type Grid } from '@/project/grid';
+export { measureLoudness, type Loudness } from '@/analysis/loudness';
 export { createOnsetDetector, type Onset } from '@/analysis/onset';
 export { createPitchDetector, type Pitch } from '@/analysis/pitch';
 export { pitchShift, resample, stretch } from '@/audio/stretch';

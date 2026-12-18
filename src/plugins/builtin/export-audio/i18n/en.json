@@ -42,7 +42,7 @@
         "text": "−23 LUFS, as radio and TV in Europe want it (EBU R128)."
       }
     },
-    "short": "Louder, its peaks would go over −1 dBTP: it stayed {db} dB under the target. Master it with “Loud” to get there.",
+    "short": "Its peaks would go too high for more: it stayed {db} dB under the target. Master the song to get there.",
     "measured": {
       "integrated": "Loudness",
       "range": "Loudness range",

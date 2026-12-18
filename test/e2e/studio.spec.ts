@@ -655,6 +655,9 @@ test('studio: the song mastered in one step – a character, and in pro mode the
   await expect(page.getByTestId('mastering-now')).toContainText('Warm');
   await page.getByTestId('mode-pro').click();
   await expect(page.getByTestId('mastering-chain').getByRole('listitem')).toHaveCount(3);
+  await page.getByTestId('mastering-target--16').click();
+  await page.getByTestId('mastering-apply').click();
+  await expect(page.getByTestId('mastering-apply')).toBeEnabled();
   await page.getByTestId('mastering-mixer').click();
   await expect(page.getByTestId('mixer-master')).toContainText('Limiter');
   await page.goto('/mastering');

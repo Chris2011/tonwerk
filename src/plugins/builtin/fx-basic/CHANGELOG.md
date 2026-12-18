@@ -13,5 +13,5 @@ version, fixes and translations the patch version.
 - Most knobs follow lines of automation – drawn in the studio, or recorded from the mixer.
 - **Ducking**: a track gets quieter while another one plays – music under a voice, a bass under the kick drum. The
   gate can be opened by another track too.
-- A **limiter**: louder by a few dB, but never over a line – for the master before the export.
+- A **limiter**: louder by a few dB, but never over a line, not even between the samples – for the master before the export.
 - The glossary explains “EQ”, “Compressor”, “Limiter”, “Gate”, “Ducking”, “Reverb” and “Amp simulation”.

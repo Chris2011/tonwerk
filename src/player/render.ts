@@ -15,7 +15,8 @@ const RELEASE_S = 1;
 
 /**
  * A project played into a buffer, faster than it sounds: the same clips, fades and channels as the player, in an
- * `OfflineAudioContext` (ADR-007), so the file holds what was heard. With `trackId` only that track, muted or not.
+ * `OfflineAudioContext` (ADR-007), so the file holds what was heard. With `trackId` only that track, muted or not;
+ * with `masterInserts` the mix through those effects instead of the project's.
  * Throws `export.empty` when there is nothing to play.
  */
 export async function renderProject(
@@ -25,6 +26,7 @@ export async function renderProject(
   trackId?: string,
   instruments?: Pick<InstrumentRegistry, 'forTrack'>,
   effects?: Pick<EffectRegistry, 'get' | 'prepare' | 'tail'>,
+  masterInserts = project.masterInserts,
 ): Promise<AudioBuffer> {
   const timeline = timelineOf(project);
   const tracks = trackId ? project.tracks.filter((t) => t.id === trackId).map((t) => ({ ...t, mute: false, solo: false })) : project.tracks;
@@ -58,7 +60,7 @@ export async function renderProject(
   );
   // what still rings after the last sound – a reverb, echoes – belongs in the file too
   // a track alone (a stem) is for mixing elsewhere: without the mastering on the whole mix
-  const master = trackId ? [] : (project.masterInserts ?? []);
+  const master = trackId ? [] : (masterInserts ?? []);
   const inserts = [...tracks.flatMap((t) => t.inserts), ...master];
   const tail = frames ? Math.ceil((effects?.tail(inserts) ?? 0) * sampleRate) : 0;
   if (!frames) {
@@ -73,6 +75,8 @@ export async function renderProject(
   );
   const channels = new Channels(ctx, ctx.destination, effects);
   channels.update(tracks, project.masterDb, project.vcas, master);
+  // effects in a worklet join their channel a moment after they are made: before the rendering starts
+  await Promise.resolve();
   const ticks = { secondsAt: (tick: number) => timeline.ms(tick) / 1000, tickAt: (s: number) => timeline.tick(s * 1000) };
   for (const track of tracks) {
     for (const lane of activeLanes(track.automation)) {

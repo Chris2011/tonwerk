@@ -29,8 +29,13 @@
     "chain": "Die Kette auf dem Master",
     "bypassed": "aus",
     "inMixer": "Jeden Regler im Mixer drehen",
+    "target": "Lautheit (LUFS)",
+    "targetOwn": "Passend",
+    "busy": "Hört zu und mastert …",
+    "loudness": "Lautheit: {lufs} LUFS.",
     "commands": {
-      "set": "Song mastern"
+      "set": "Song mastern",
+      "run": "Song auf eine Lautheit mastern"
     },
     "terms": {
       "mastering": {
@@ -41,7 +46,8 @@
   },
   "errors": {
     "mastering": {
-      "invalid": "Wähle einen Charakter: Klar, Warm oder Laut."
+      "invalid": "Wähle einen Charakter: Klar, Warm oder Laut.",
+      "changed": "Inzwischen wurde ein anderer Song geöffnet – mastere diesen noch einmal."
     }
   }
 }

@@ -5,15 +5,16 @@ import { duckBlock, newDuckState, type DuckParams } from './duckCore';
 declare abstract class AudioWorkletProcessor {
   readonly port: MessagePort;
 }
-declare function registerProcessor(name: string, processor: new () => AudioWorkletProcessor): void;
+declare function registerProcessor(name: string, processor: new (options: AudioWorkletNodeOptions) => AudioWorkletProcessor): void;
 declare const sampleRate: number;
 
 class DuckProcessor extends AudioWorkletProcessor {
-  private params: DuckParams = { threshold: -30, amount: -12, attack: 10, release: 250 };
+  private params: DuckParams;
   private readonly state = newDuckState();
 
-  constructor() {
+  constructor({ processorOptions }: AudioWorkletNodeOptions) {
     super();
+    this.params = processorOptions as DuckParams;
     this.port.onmessage = ({ data }: MessageEvent<DuckParams>) => (this.params = data);
   }
 

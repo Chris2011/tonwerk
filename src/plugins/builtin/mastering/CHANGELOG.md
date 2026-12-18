@@ -9,5 +9,7 @@ version, fixes and translations the patch version.
 
 - Master the song in one step: choose a character – Clear, Warm or Loud – and an EQ, a compressor and a limiter for
   it go on the master; once more takes them off. One step to undo.
+- It listens to the song and brings it to a loudness: −14 LUFS for Clear and Warm, −10 for Loud – in pro mode to the one
+  you choose – and says how loud it came out.
 - In pro mode the chain it built, knob by knob, with a way to the mixer to turn each of them.
 - The glossary explains “Mastering”.

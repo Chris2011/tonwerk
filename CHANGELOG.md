@@ -113,9 +113,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   own that turn several things at once, to automate _(Mixer 1.0.0, Studio 1.0.0)_
 - **Loudness on export**: the song brought to −14 LUFS for streaming, −16 for podcasts or −23 for broadcast, its peaks
   under −1 dBTP; how loud it came out, in pro mode with loudness range and true peak _(Export audio 1.0.0)_
-- **Mastering**: the whole song finished in one step – choose Clear, Warm or Loud; an EQ, a compressor and a new
-  limiter go on the master, and the export has them too. In pro mode the chain knob by knob, each knob in the
-  mixer's master strip _(Mastering 1.0.0, Effects 1.0.0, Mixer 1.0.0, Studio 1.0.0)_
+- **Mastering**: the whole song finished in one step – choose Clear, Warm or Loud, and it is brought to the loudness
+  for it; an EQ, a compressor and a new limiter go on the master, and the export has them too. In pro mode the chain
+  knob by knob, each knob in the mixer's master strip _(Mastering 1.0.0, Effects 1.0.0, Mixer 1.0.0, Studio 1.0.0)_
 - **Smooth on slow computers**: when playback stutters, heavy tracks are worked out beforehand by themselves; in pro mode
   you freeze a track with ❄ _(Studio 1.0.0)_
 - **Folders**: put tracks together, all the drums say – fold them into one row, with one fader, mute and effects for

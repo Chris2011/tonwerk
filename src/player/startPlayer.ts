@@ -1,6 +1,7 @@
 import { toRaw, watch } from 'vue';
 import type { AudioService } from '@/audio/startAudio';
 import type { ProjectStore } from '@/project/projectStore';
+import type { Project } from '@/project/types';
 import { AppError } from '@/shared/errors';
 import { toast } from '@/toast/toasts';
 import { provideService } from '@/plugin-host/serviceRegistry';
@@ -16,7 +17,7 @@ export interface PlayerService {
    * The open project played into a buffer (stereo, at the project's sample rate): the mix, or one track with `trackId`.
    * Throws `export.empty`, or `audio.notFound` when a recording is missing.
    */
-  render(options?: { trackId?: string }): Promise<AudioBuffer>;
+  render(options?: { trackId?: string; masterInserts?: Project['masterInserts'] }): Promise<AudioBuffer>;
   /** A note on a track's instrument, now (live, from a keyboard); gives back how to let go of it. */
   hold(trackId: string, pitch: number, velocity: number): () => void;
   /** Listens to a sound live through a track's channel (effects, fader); gives back how to stop. */
@@ -76,7 +77,8 @@ export function startPlayer(
     listening: () => player.listening(),
     monitor: (trackId, source) => player.monitor(trackId, source),
     hold: (trackId, pitch, velocity) => player.hold(trackId, pitch, velocity),
-    render: ({ trackId } = {}) => renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments, effects),
+    render: ({ trackId, masterInserts } = {}) =>
+      renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments, effects, masterInserts),
   });
   return player;
 }

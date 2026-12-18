@@ -6,6 +6,8 @@ import { driveCurve } from './shapes';
 import gateUrl from './gate.worklet.ts?worker&url';
 // oxlint-disable-next-line import/default
 import duckUrl from './duck.worklet.ts?worker&url';
+// oxlint-disable-next-line import/default
+import limiterUrl from './limiter.worklet.ts?worker&url';
 
 type Params = Readonly<Record<string, number>>;
 const at = (ctx: BaseAudioContext) => ctx.currentTime;
@@ -120,44 +122,6 @@ export const compressor: EffectType = {
   },
 };
 
-/**
- * A limiter: louder by `gain`, but no peak over `ceiling` – a compressor with a hard knee, its highest ratio and the
- * fastest attack. The node lifts its own output by (1 / its gain at full scale)^0.6 (Web Audio spec); `out` takes that back.
- */
-export const limiter: EffectType = {
-  id: 'fx-basic.limiter',
-  name: 'fx-basic.limiter.name',
-  params: [
-    { id: 'gain', name: 'fx-basic.limiter.gain', min: 0, max: 18, step: 0.5, default: 3, unit: 'dB' },
-    { id: 'ceiling', name: 'fx-basic.limiter.ceiling', min: -12, max: 0, step: 0.1, default: -1, unit: 'dB' },
-  ],
-  presets: [
-    { id: 'safe', name: 'fx-basic.limiter.safe', params: { gain: 0, ceiling: -1 } },
-    { id: 'louder', name: 'fx-basic.limiter.louder', params: { gain: 4, ceiling: -1 } },
-    { id: 'loud', name: 'fx-basic.limiter.loud', params: { gain: 8, ceiling: -1 } },
-  ],
-  create(ctx, params) {
-    const drive = ctx.createGain();
-    const comp = ctx.createDynamicsCompressor();
-    const out = ctx.createGain();
-    comp.knee.value = 0;
-    comp.ratio.value = 20;
-    comp.attack.value = 0;
-    comp.release.value = 0.05;
-    drive.connect(comp).connect(out);
-    const k = knobs(ctx);
-    const set = (p: Params, automated?: ReadonlySet<string>) => {
-      k.hold(automated);
-      k.knob('gain', drive.gain, (v) => gain(v), p.gain!);
-      k.knob('ceiling', comp.threshold, (v) => v, p.ceiling!);
-      // shortcut: ratio 20, no look-ahead – driven hard, peaks end up to ~1 dB over the ceiling; a true-peak limiter comes with loudness
-      k.knob('ceiling', out.gain, (v) => gain(0.6 * v * (1 - 1 / 20)), p.ceiling!);
-    };
-    set(params);
-    return effect(drive, out, set, [drive, comp, out], k);
-  },
-};
-
 /** Worklets loaded into a context, by URL: each once. */
 const loaded = new WeakMap<BaseAudioContext, Map<string, Promise<void>>>();
 const loader = (url: string) => (ctx: BaseAudioContext) => {
@@ -170,6 +134,7 @@ const loader = (url: string) => (ctx: BaseAudioContext) => {
 };
 const loadGate = loader(gateUrl);
 const loadDuck = loader(duckUrl);
+const loadLimiter = loader(limiterUrl);
 
 /**
  * An effect in an audio worklet whose knobs come by message, with a key (input 1) for the track that drives it. Until
@@ -187,10 +152,12 @@ function workletEffect(ctx: BaseAudioContext, processor: string, load: (ctx: Bas
     if (gone) {
       return;
     }
-    node = new AudioWorkletNode(ctx, processor, { numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [2] });
-    // MessagePort.postMessage has no target origin; the rule is meant for window.postMessage.
-    // oxlint-disable-next-line unicorn/require-post-message-target-origin
-    node.port.postMessage(current);
+    node = new AudioWorkletNode(ctx, processor, {
+      numberOfInputs: 2,
+      numberOfOutputs: 1,
+      outputChannelCount: [2],
+      processorOptions: current,
+    });
     input.disconnect();
     input.connect(node, 0, 0).connect(output);
     key.connect(node, 0, 1);
@@ -201,6 +168,7 @@ function workletEffect(ctx: BaseAudioContext, processor: string, load: (ctx: Bas
     key,
     set(p) {
       current = p;
+      // MessagePort.postMessage has no target origin; the rule is meant for window.postMessage.
       // oxlint-disable-next-line unicorn/require-post-message-target-origin
       node?.port.postMessage(p);
     },
@@ -247,6 +215,25 @@ export const duck: EffectType = {
   key: 'fx-basic.duck.key',
   prepare: loadDuck,
   create: (ctx, params) => workletEffect(ctx, 'tonwerk-duck', loadDuck, params),
+};
+
+/** Louder by `gain`, but no peak over `ceiling`, also between the samples: it looks ahead (`limiterCore.ts`). */
+export const limiter: EffectType = {
+  id: 'fx-basic.limiter',
+  name: 'fx-basic.limiter.name',
+  params: [
+    { id: 'gain', name: 'fx-basic.limiter.gain', min: -12, max: 24, step: 0.1, default: 3, unit: 'dB', automatable: false },
+    { id: 'ceiling', name: 'fx-basic.limiter.ceiling', min: -12, max: 0, step: 0.1, default: -1, unit: 'dB', automatable: false },
+  ],
+  presets: [
+    { id: 'safe', name: 'fx-basic.limiter.safe', params: { gain: 0, ceiling: -1 } },
+    { id: 'louder', name: 'fx-basic.limiter.louder', params: { gain: 4, ceiling: -1 } },
+    { id: 'loud', name: 'fx-basic.limiter.loud', params: { gain: 8, ceiling: -1 } },
+  ],
+  // what it still holds back when the sound stops
+  tail: () => 0.005,
+  prepare: loadLimiter,
+  create: (ctx, params) => workletEffect(ctx, 'tonwerk-limiter', loadLimiter, params),
 };
 
 export const delay: EffectType = {

@@ -42,7 +42,7 @@
         "text": "−23 LUFS, wie Radio und Fernsehen in Europa es wollen (EBU R128)."
       }
     },
-    "short": "Lauter würden seine Spitzen über −1 dBTP gehen: Er blieb {db} dB unter dem Ziel. Mit „Laut“ mastern, um hinzukommen.",
+    "short": "Lauter würden seine Spitzen zu hoch: Er blieb {db} dB unter dem Ziel. Mastere den Song, um hinzukommen.",
     "measured": {
       "integrated": "Lautheit",
       "range": "Lautheitsbereich",

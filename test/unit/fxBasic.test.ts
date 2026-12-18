@@ -3,6 +3,8 @@ import { paramsOf } from '@/plugin-api';
 import { EFFECTS } from '@/plugins/builtin/fx-basic/effects';
 import { duckBlock, newDuckState } from '@/plugins/builtin/fx-basic/duckCore';
 import { gateBlock, newGateState } from '@/plugins/builtin/fx-basic/gateCore';
+import { delayOf, limiterBlock, newLimiterState } from '@/plugins/builtin/fx-basic/limiterCore';
+import { measureLoudness } from '@/analysis/loudness';
 import { impulseSamples } from '@/plugins/builtin/fx-basic/impulse';
 import { driveCurve } from '@/plugins/builtin/fx-basic/shapes';
 
@@ -117,5 +119,47 @@ describe('the ducking', () => {
     const out = [new Float32Array(100)];
     duckBlock([new Float32Array(100).fill(0.001)], [], out, p, state, rate);
     expect(out[0]![99]).toBeCloseTo(0.001, 5);
+  });
+});
+
+describe('the limiter', () => {
+  const rate = 48_000;
+  const play = (input: Float32Array, p: { gain: number; ceiling: number }, size = 128) => {
+    const state = newLimiterState(rate, p);
+    const out = [new Float32Array(input.length), new Float32Array(input.length)];
+    for (let at = 0; at < input.length; at += size) {
+      limiterBlock(
+        [input.subarray(at, at + size)],
+        out.map((o) => o.subarray(at, at + size)),
+        p,
+        state,
+        rate,
+      );
+    }
+    return { out, delay: delayOf(state) };
+  };
+
+  it('leaves what is under the ceiling as it is, only later, on both sides', () => {
+    const input = Float32Array.from({ length: 4800 }, (_, i) => 0.5 * Math.sin(i / 10));
+    const { out, delay } = play(input, { gain: 0, ceiling: -1 });
+    for (const side of out) {
+      for (let i = delay; i < input.length; i += 97) {
+        expect(side[i]).toBeCloseTo(input[i - delay]!, 5);
+      }
+    }
+  });
+
+  it('keeps every peak under the ceiling, also between the samples, however hard it is driven', () => {
+    // drum hits and a tone whose peaks lie between the samples
+    let seed = 1;
+    const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    const input = Float32Array.from(
+      { length: rate },
+      (_, i) => 0.5 * Math.sin((Math.PI * i) / 2 + Math.PI / 4) + noise() * Math.exp(-(i % 9600) / 800),
+    );
+    const { out } = play(input, { gain: 12, ceiling: -1 });
+    const { truePeak } = measureLoudness(out, rate);
+    expect(truePeak).toBeLessThan(-0.9);
+    expect(truePeak).toBeGreaterThan(-2);
   });
 });

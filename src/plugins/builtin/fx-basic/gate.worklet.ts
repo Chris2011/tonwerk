@@ -5,15 +5,16 @@ import { gateBlock, newGateState, type GateParams } from './gateCore';
 declare abstract class AudioWorkletProcessor {
   readonly port: MessagePort;
 }
-declare function registerProcessor(name: string, processor: new () => AudioWorkletProcessor): void;
+declare function registerProcessor(name: string, processor: new (options: AudioWorkletNodeOptions) => AudioWorkletProcessor): void;
 declare const sampleRate: number;
 
 class GateProcessor extends AudioWorkletProcessor {
-  private params: GateParams = { threshold: -45, floor: -60, attack: 2, release: 120, hold: 30 };
+  private params: GateParams;
   private readonly state = newGateState();
 
-  constructor() {
+  constructor({ processorOptions }: AudioWorkletNodeOptions) {
     super();
+    this.params = processorOptions as GateParams;
     this.port.onmessage = ({ data }: MessageEvent<GateParams>) => (this.params = data);
   }
 

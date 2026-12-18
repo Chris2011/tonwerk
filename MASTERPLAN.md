@@ -1133,11 +1133,11 @@ The mix
 - [x] Automation, first part: volume and pan as envelopes, drawn
 - [x] Automation, second part: every effect parameter, and moves of a fader recorded while it plays
 - [x] `export-audio`, second part: loudness (EBU R128: integrated, range, true peak) shown and normalised to a target
-- [ ] `export-audio`, third part: the mastering's limiter reaching the target (its target loudness, a true-peak
-  ceiling); ranges; FLAC
+- [x] The mastering reaches a target loudness; a look-ahead limiter with a true-peak ceiling
+- [ ] `export-audio`, third part: ranges; FLAC
 - [x] Smart controls: simple: four big knobs per track in plain words; pro: map a knob to any parameters, automate it
 - [x] Plugin `mastering`: simple: one button and a character ("Clear", "Warm", "Loud"); pro: the chain it built
-  (EQ, compressor, limiter) with every knob – the target loudness comes with the loudness of `export-audio`
+  (EQ, compressor, limiter) with every knob and the target loudness
 
 Pro tools (pro mode)
 - [x] Plugin `takes`, first part: a loop in the studio, a take per pass of it, the takes of a track to listen to and choose
@@ -1258,6 +1258,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-18 – **Mastering to a loudness** (P6): `fx-basic.limiter` is now an audio worklet (`limiterCore.ts`) with 1.5 ms
+  look-ahead: the gain each sample allows (its peak 4× oversampled), released over 100 ms, its lowest held and averaged
+  over the look-ahead, so it has arrived when the peak comes out; the sound is late by about 1.6 ms. Its knobs follow no
+  lines of automation any more. `mastering.run` renders the song through a chain (`player.render({ masterInserts })`),
+  measures it and turns the limiter's gain until it is within 0.2 LU of the target (five renders at most), then puts
+  the chain on the master with `mastering.set` – only that is an undo step, so a change made meanwhile keeps its own.
+  Loudness by character (−14, −14, −10 LUFS), chosen in pro mode. `measureLoudness` moved to `src/analysis/`, in the
+  plugin API. Fixed on the way: effects in worklets (gate, ducking) get their knobs when they are made, and an export
+  waits for them to join – a song of instruments only could be rendered without them.
 - 2026-12-17 – **Loudness on export** (P6, `export-audio` part 2): `measureLoudness` after ITU-R BS.1770-4 / EBU R128
   as a pure function – K-weighting as two biquads for any sample rate (coefficients after libebur128), the energy of
   each 100 ms, of which 400 ms blocks (4, gated at −70 LUFS and −10 LU: integrated) and 3 s windows (30, gated at
