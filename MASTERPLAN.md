@@ -1173,7 +1173,7 @@ Pro tools (pro mode)
 - [x] Pitch correction per note (`audio-tools`), first part: simple: one slider "in tune"; pro: each note to move and
   straighten
 - [x] Pitch correction per note, second part: pro: a note longer or shorter, the pause after it giving the time
-- [ ] Acceptance (8): the four-track song with a comped guitar, a sidechain and −14 LUFS, and back to the start by undo
+- [x] Acceptance (8): the four-track song with a comped guitar, a sidechain and −14 LUFS, and back to the start by undo
   (Playwright, generated signals as the microphone)
 
 ### P7 – P12
@@ -1258,6 +1258,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-18 – **P6, acceptance** written as a browser test (CI): `studio.acceptance.spec.ts` – four tracks recorded with
+  a generated voice as the microphone, the fourth over a loop, put together from three takes; ducking driven by the
+  first track; mastered, exported at −14 LUFS; nine undos back to the empty song. Played through in Chrome before: each
+  part of the guitar has the pitch of its take, −14.0 LUFS, and nine redos bring it all back. Found by it: once the
+  sounds of a driving track were over, its key had no channels, and the ducking (or gate) listened to the track itself
+  – music stayed quiet after the voice ended. Now silence that never ends is led into every driven key (`Channels`).
 - 2026-12-18 – **Sampler** (P6): the plugin `sounds` offers its recordings as instruments for tracks (`sampler.ts`: piano,
   guitar, bass, banjo, ukulele): each note from the nearest recording, shifted, levelled, quiet 80 ms after its key. It
   lives there, not in `instruments-basic`, because plugins do not import each other. `InstrumentType` gained `prepare`

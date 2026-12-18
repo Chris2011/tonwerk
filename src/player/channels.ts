@@ -71,6 +71,8 @@ export class Channels {
   /** Tracks into the keys of effects that listen to them (sidechain), and what they were made from. */
   private keys: { from: AudioNode; to: AudioNode }[] = [];
   private keyed = '';
+  /** Silence that never ends, led into every driven key: once its track's sounds are over, the key would have no channels, as if nothing drove the effect. */
+  private silence: ConstantSourceNode | undefined;
   /** What each track's VCA adds to its level (dB), also under a line of automation. */
   private vcaDb = new Map<string, number>();
   /** The smart controls of each track, for their lines. */
@@ -285,6 +287,7 @@ export class Channels {
     }
     this.keyed = keyed;
     for (const { from, to } of this.keys) {
+      this.silence?.disconnect(to);
       try {
         from.disconnect(to);
       } catch {
@@ -298,6 +301,12 @@ export class Channels {
         return [];
       }
       from.connect(to);
+      if (!this.silence) {
+        this.silence = this.ctx.createConstantSource();
+        this.silence.offset.value = 0;
+        this.silence.start();
+      }
+      this.silence.connect(to);
       return [{ from, to }];
     });
   }

@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-19: Plugins and commands: first knobs of a worklet, and a sidechain key whose source is over – ducking stuck down after the voice ended.
 - 2026-12-14: Plugins and commands: plugin data that names a recording keeps it; data kept per song goes with the song.
 - 2026-12-13: Vue components: a select used as an action resets in `nextTick` – the mixer's “+ effect” kept showing what was added.
 - 2026-12-13: Vue components: swipes over an element go through VueUse `usePointerSwipe` – pointer capture and touch scrolling come with it.

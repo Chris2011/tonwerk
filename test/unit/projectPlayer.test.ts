@@ -88,6 +88,7 @@ function fakeContext() {
       faders.push(gain);
       return gain;
     },
+    createConstantSource: vi.fn(() => ({ ...node(), offset: param(), start: vi.fn() })),
     createStereoPanner: () => ({ ...node(), pan: param() }),
     createAnalyser: () => ({ ...node(), fftSize: 0, getFloatTimeDomainData: (a: Float32Array) => a.fill(0.25) }),
     createBuffer: (_c: number, length: number) => ({ length, copyToChannel: vi.fn() }),
@@ -397,11 +398,15 @@ describe('inserts', () => {
     // master, then the voice's input and post: its post leads into the key
     const post = faders[4]! as unknown as { connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> };
     expect(post.connect).toHaveBeenCalledWith(key);
+    // and silence with it: a key whose track has ended stays one
+    const silence = ctx.createConstantSource.mock.results[0]!.value;
+    expect(silence.connect).toHaveBeenCalledWith(key);
     channels.update([voice, music]);
     expect(post.connect).toHaveBeenCalledTimes(2); // its fader, the key – made once
     music.inserts = [{ id: 'd', effect: 'x.duck', bypass: false, params: {} }];
     channels.update([voice, music]);
     expect(post.disconnect).toHaveBeenCalledWith(key);
+    expect(silence.disconnect).toHaveBeenCalledWith(key);
   });
 
   it('follow the line of a smart control on every knob it turns, which the effect then leaves alone', () => {
