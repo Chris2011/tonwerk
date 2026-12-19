@@ -928,6 +928,27 @@ export function registerProjectCommands(
       },
     }),
     commands.register({
+      id: 'project.setKey',
+      title: 'commands.projectSetKey',
+      palette: false,
+      undoable: true,
+      description: 'Sets one key for the whole project; the notes there are stay as they are.',
+      params: {
+        type: 'object',
+        properties: {
+          tonic: { type: 'integer', minimum: 0, maximum: 11, description: '0 = C … 11 = B' },
+          mode: { type: 'string', enum: ['major', 'minor'] },
+        },
+        required: ['tonic', 'mode'],
+      },
+      run: (p: { tonic: number; mode: 'major' | 'minor' }) => {
+        if (!(Number.isInteger(p?.tonic) && p.tonic >= 0 && p.tonic <= 11 && (p.mode === 'major' || p.mode === 'minor'))) {
+          throw new AppError('project.invalidKey', 'A key is a tonic 0–11, major or minor');
+        }
+        store.project.keyMap = [{ tick: 0, tonic: p.tonic, mode: p.mode }];
+      },
+    }),
+    commands.register({
       id: 'tempo.set',
       title: 'commands.tempoSet',
       palette: false,

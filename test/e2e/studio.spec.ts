@@ -768,3 +768,38 @@ test('song templates: a rock band in one tap, taken back in one step; in pro mod
   await expect(page.getByTestId('studio-title')).toHaveValue('My band');
   await expect(page.getByTestId('studio-track')).toHaveCount(4);
 });
+
+test('loops: heard, added to a song, one exchanged in a part, and in pro mode a clip kept as a loop', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-loops').click();
+  const bass = page.getByTestId('loops-bass');
+  await bass.getByTestId('loop-hear').first().click();
+  await expect(bass.getByTestId('loop-hear').first()).toHaveAttribute('aria-pressed', 'true');
+  await bass.getByTestId('loop-hear').first().click();
+  await expect(bass.getByTestId('loop-hear').first()).toHaveAttribute('aria-pressed', 'false');
+
+  // 16 bars: four times four
+  await bass.getByTestId('loop-add').first().click();
+  await page.getByTestId('loops-drums').getByTestId('loop-add').first().click();
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(2);
+  await expect(page.getByTestId('studio-notes')).toHaveCount(4 + 16);
+
+  // the part at the start of the song: only its bass is another one
+  await page.getByTestId('studio-part-add').click();
+  await page.getByTestId('studio-loops').click();
+  await page.getByTestId('loops-where').selectOption({ index: 1 });
+  await page.getByTestId('loops-bass').getByTestId('loop-add').nth(1).click();
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(2);
+  await expect(page.getByTestId('studio-notes').first()).toHaveAccessibleName(/Strolling bass/);
+  await expect(page.getByTestId('studio-notes').nth(3)).toHaveAccessibleName(/Bouncing bass/);
+
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('studio-notes').first().click();
+  await page.getByTestId('studio-clip-loop').click();
+  await page.getByTestId('studio-loops').click();
+  await page.getByTestId('loops-mood-own').click();
+  await expect(page.getByTestId('loop-rename')).toHaveValue('Bass – Strolling bass');
+});

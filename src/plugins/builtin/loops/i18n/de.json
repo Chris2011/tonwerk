@@ -1,0 +1,79 @@
+{
+  "loops": {
+    "name": "Loops",
+    "description": "Kurze Phrasen für Schlagzeug, Bass, Klavier, Gitarre und Synth, aus denen du einen Song baust – in seinem Tempo und seiner Tonart.",
+    "open": "Loops",
+    "title": "Loops für „{title}“",
+    "subtitle": "Tipp auf ▶ zum Anhören, auf ＋ zum Hinzufügen. Alle Loops einer Stimmung passen zusammen.",
+    "back": "Zurück zum Song",
+    "playSong": "Song abspielen",
+    "stopSong": "Song stoppen",
+    "undo": "Rückgängig",
+    "mood": "Stimmung",
+    "hear": "{name} anhören",
+    "stop": "{name} stoppen",
+    "add": "Dazu",
+    "addNamed": "{name} zum Song hinzufügen",
+    "added": "Ist jetzt im Song.",
+    "kept": "Als eigener Loop gemerkt.",
+    "rename": "Name des Loops",
+    "remove": "Loop {name} löschen",
+    "hint": "Ein anderer Loop desselben Instruments ersetzt den vorherigen. Loops sind Noten: Im Song kannst du jede ändern. Schon hinzugefügte Loops bleiben in ihrer Tonart.",
+    "moods": { "happy": "Fröhlich", "calm": "Ruhig", "dark": "Düster", "driving": "Treibend", "own": "Eigene" },
+    "players": { "drums": "Schlagzeug", "bass": "Bass", "keys": "Klavier", "guitar": "Gitarre", "synth": "Synth" },
+    "where": {
+      "label": "Wohin damit",
+      "whole": "Ganzer Song",
+      "part": "{name}, Takt {from}–{to}",
+      "cycle": "Schleife, Takt {from}–{to}"
+    },
+    "key": { "label": "Tonart des Songs", "major": "{note}-Dur", "minor": "{note}-Moll" },
+    "names": {
+      "clapPop": "Mitklatschen",
+      "sunny": "Sonnenseite",
+      "bounce": "Hüpfender Bass",
+      "stroll": "Bummel-Bass",
+      "bright": "Helle Akkorde",
+      "broken": "Auf und ab",
+      "campfire": "Lagerfeuer",
+      "brushes": "Leise Schritte",
+      "anchor": "Anker",
+      "sway": "Wiegender Bass",
+      "held": "Lange Akkorde",
+      "ripple": "Wellen",
+      "picking": "Gezupfte Saiten",
+      "warmPad": "Warmer Teppich",
+      "halfTime": "Halbes Tempo",
+      "cracked": "Brüchiger Beat",
+      "deep": "Tiefes Wasser",
+      "pulse": "Herzschlag",
+      "low": "Tiefe Akkorde",
+      "night": "Nachtsaiten",
+      "fog": "Nebel",
+      "floor": "Auf jeden Schlag",
+      "rush": "Volle Fahrt",
+      "engine": "Motor",
+      "gallop": "Galopp",
+      "stabs": "Akkord-Schläge",
+      "wall": "Saitenwand",
+      "sparks": "Funken"
+    },
+    "term": {
+      "title": "Loop (Phrase)",
+      "text": "Eine kurze Phrase von ein bis vier Takten, die zum Wiederholen gemacht ist: ein Beat, eine Basslinie, ein paar Akkorde. Mehrere übereinander ergeben das Gerüst eines Songs."
+    },
+    "commands": {
+      "list": "Loops auflisten",
+      "listen": "Loop anhören",
+      "add": "Loop hinzufügen",
+      "keep": "Clip als Loop merken",
+      "rename": "Loop umbenennen",
+      "remove": "Loop löschen"
+    }
+  },
+  "errors": {
+    "loops": {
+      "notFound": "Diesen Loop gibt es nicht mehr."
+    }
+  }
+}

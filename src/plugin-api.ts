@@ -38,6 +38,7 @@ export type { AutomatedParam, Effect, EffectParam, EffectPreset, EffectType } fr
 export { paramsOf } from '@/effects/effects';
 export { GM_DRUMS, MASTER, PPQ } from '@/project/types';
 export { gmFamily } from '@/project/gm';
+export { songEnd } from '@/project/songEnd';
 export { timelineOf, type Timeline } from '@/project/timeline';
 export { isFolder } from '@/project/routing';
 export { COMP_FADE_MS } from '@/project/comp';

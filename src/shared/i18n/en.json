@@ -83,6 +83,7 @@
     "songSeek": "Jump in the song",
     "clipAdd": "Add a clip",
     "projectSetTempo": "Set the tempo",
+    "projectSetKey": "Set the key",
     "clipMove": "Move the clip",
     "clipSplit": "Split the clip",
     "clipCopy": "Copy the clip",
@@ -175,6 +176,7 @@
       "emptyTitle": "Please enter a name.",
       "notSaved": "The project could not be saved – is the disk full? ({detail})",
       "openElsewhere": "This project is open in another tab. Close it there first.",
+      "invalidKey": "A key has a tonic from 0 (C) to 11 (B) and is major or minor.",
       "invalidTempo": "The tempo must be between 20 and 400 beats per minute.",
       "invalidVolume": "The master goes from −96 to 12 dB."
     },

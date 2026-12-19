@@ -51,6 +51,7 @@
       "dropHint": "or drop files here – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument track",
       "addBeat": "Beat",
+      "loops": "Loops",
       "templates": "Templates",
       "recordNotes": "Record notes",
       "mixer": "Mixer",
@@ -93,6 +94,7 @@
       "delete": "Delete",
       "notes": "Notes {n} of {track}",
       "editNotes": "Edit notes",
+      "keepLoop": "Keep as a loop",
       "followsTempo": "Follows the tempo"
     },
     "keys": {

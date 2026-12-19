@@ -1187,8 +1187,9 @@ sections, recordings, tempo-following clips. No pattern model of its own: a beat
   part; pro: variations A/B/C per section
 - [x] Plugin `templates`: songs to begin with ("Rock band", "Hip-hop beat", "Acoustic song", "Podcast") – simple: one
   tap; pro: a song or a track of your own as a template
-- [ ] Plugin `loops`: own CC0 loops, heard in the song's tempo and key before they are taken – simple: by mood and
-  instrument; pro: your own clips as loops
+- [x] Plugin `loops`, first part: own CC0 loops as notes, heard in the song's tempo and key before they are taken –
+  simple: by mood and instrument; pro: your own clips of notes as loops
+- [ ] `loops`, second part (pro): recordings as loops of your own – stretched to the tempo and shifted to the key
 - [ ] Chord track: a row of chords over the song – simple: chosen from the key's chords; pro: typed, from a chord sheet
 - [ ] Plugin `session-players`: drummer, bassist and keys player who follow the chords – simple: a style and one pad
   loud–soft, plain–busy; pro: fills, swing, feel per part; as notes to edit
@@ -1280,6 +1281,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-19 – **Loops, first part** (P7, plugin `loops`): 28 loops written as steps over chords (`loops.ts`, pure), so tempo
+  and key cost nothing and no audio is bundled. Each mood is four chords that all its loops play, so they go together;
+  all are diatonic in C major / A minor and shifted by the key (minor: its relative major). `preview.ts` plays one
+  without touching the song: by the song's `stretches` while it plays, by its own clock else. `loops.add` repeats it
+  through the song, a part or the studio's loop on the track with its sound; other loops there give way, also in the
+  middle, played notes do not. New in the core: `project.setKey` and `songEnd` (shared with the beat maker). Recordings
+  as loops need stretching and pitch: split off as a second part. Glossary: loop (123 terms).
 - 2026-12-19 – **Song templates** (P7, plugin `templates`): Rock band, Hip-hop beat, Acoustic song, Podcast. A template is
   a short description (`songs.ts`) that `fill.ts` carries out through commands – `section.add`, `beat-maker.add` and
   `.through`, `mixer.smart`, `insert.add` with the effects' own presets – so no beat or effect setting exists twice, and a

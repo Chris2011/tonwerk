@@ -134,6 +134,7 @@ const noteClips = computed(() =>
 );
 const chosenNotes = computed(() => noteClips.value.some(({ clip }) => clip.id === chosenId.value));
 const canEditNotes = studio.has('piano-roll.open');
+const canKeepLoop = studio.has('loops.keep');
 const canTakes = studio.has('takes.open');
 /** A beat opens in the grid of the beat maker, other notes in the piano roll. */
 function openNotes(id: string): void {
@@ -335,6 +336,8 @@ watch(
       :chosen="(!!chosen || chosenNotes) && !locked"
       :notes="chosenNotes && canEditNotes"
       :can-split="canSplit"
+      :loops="studio.pro.value && chosenNotes && canKeepLoop"
+      @loop="run('loops.keep', { clipId: chosenId })"
       @split="split"
       @copy="copy"
       @remove="remove"

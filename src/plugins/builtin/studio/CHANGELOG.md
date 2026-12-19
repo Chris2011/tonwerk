@@ -13,6 +13,8 @@ version, fixes and translations the patch version.
   split it at the red line, copy or delete it; shorten it at its edges and fade it in and out.
 - **＋ Beat** makes a beat for the song, and a clip on a drum track opens in the grid, when the plugin “Beat maker” is on;
   clips with a name (the beats A, B, C) show it.
+- **＋ Loops** opens the loops for the song, when the plugin “Loops” is on; in pro mode **Keep as a loop** makes one of a
+  clip of notes.
 - **Start with a template** begins a song with tracks, parts and a beat, when the plugin “Song templates” is on; in pro
   mode **Templates** in a song keeps it, or one of its tracks, as one of your own.
 - Instrument tracks play real recordings too, when the plugin “Instrument sounds” is on; an imported track shows the

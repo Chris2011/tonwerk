@@ -9,8 +9,15 @@ import { ZOOMS } from './arrange';
 const zoom = defineModel<number>('zoom', { required: true });
 const grid = defineModel<Grid>('grid', { required: true });
 /** `follows`: pro mode, a recording chosen – whether it follows the tempo; undefined hides the switch. */
-const { chosen, canSplit, notes, follows } = defineProps<{ chosen: boolean; canSplit: boolean; notes?: boolean; follows?: boolean }>();
-const emit = defineEmits<{ split: []; copy: []; remove: []; notes: []; follow: [on: boolean] }>();
+/** `loops`: pro mode, notes chosen that can be kept as a loop. */
+const { chosen, canSplit, notes, follows, loops } = defineProps<{
+  chosen: boolean;
+  canSplit: boolean;
+  notes?: boolean;
+  follows?: boolean;
+  loops?: boolean;
+}>();
+const emit = defineEmits<{ split: []; copy: []; remove: []; notes: []; follow: [on: boolean]; loop: [] }>();
 const { t } = useI18n();
 
 const grids = computed(() => GRIDS.map((value) => ({ value, label: t(`studio.arrange.grid.${value}`) })));
@@ -47,6 +54,9 @@ const grids = computed(() => GRIDS.map((value) => ({ value, label: t(`studio.arr
       <TwButton size="sm" variant="outline" data-testid="studio-clip-copy" @click="emit('copy')">{{ t('studio.arrange.copy') }}</TwButton>
       <TwButton size="sm" variant="outline" data-testid="studio-clip-delete" @click="emit('remove')">{{
         t('studio.arrange.delete')
+      }}</TwButton>
+      <TwButton v-if="loops" size="sm" variant="outline" data-testid="studio-clip-loop" @click="emit('loop')">{{
+        t('studio.arrange.keepLoop')
       }}</TwButton>
       <TwToggle
         v-if="follows !== undefined"
