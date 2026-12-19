@@ -1185,7 +1185,7 @@ sections, recordings, tempo-following clips. No pattern model of its own: a beat
   with, steps on and off while it plays; pro: every drum, strokes, swing, two bars, the piano roll
 - [x] `beat-maker`, second part: the beat through the song – simple: “play it for the whole song” and a fill before a
   part; pro: variations A/B/C per section
-- [ ] Plugin `templates`: songs to begin with ("Rock band", "Hip-hop beat", "Acoustic song", "Podcast") – simple: one
+- [x] Plugin `templates`: songs to begin with ("Rock band", "Hip-hop beat", "Acoustic song", "Podcast") – simple: one
   tap; pro: a song or a track of your own as a template
 - [ ] Plugin `loops`: own CC0 loops, heard in the song's tempo and key before they are taken – simple: by mood and
   instrument; pro: your own clips as loops
@@ -1280,6 +1280,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-19 – **Song templates** (P7, plugin `templates`): Rock band, Hip-hop beat, Acoustic song, Podcast. A template is
+  a short description (`songs.ts`) that `fill.ts` carries out through commands – `section.add`, `beat-maker.add` and
+  `.through`, `mixer.smart`, `insert.add` with the effects' own presets – so no beat or effect setting exists twice, and a
+  plugin switched off leaves only its part out. All of it is one undo step. The podcast's music is ducked by the folder
+  of the voices. Pro: the open song (recordings on request) or a track as a template, in the plugin's storage. New:
+  `track.addLike` in the core (a track set up like another, without its clips; sends and keys only to what is there) and
+  `studio.arm`, so the red button records into the template's first track.
 - 2026-12-19 – **Beat maker, second part: the beat through the song.** “Play it for the whole song” lays the beat out as
   clips to the end of the other tracks (16 bars alone), with a fill in the last half bar before each new part; parts are
   the sections, or eight bars. Pro: a beat for each part – A, a new variation, none. No link is stored: clips with the

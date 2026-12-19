@@ -36,6 +36,7 @@ import { exportAudioPlugin } from './builtin/export-audio';
 import { instrumentsBasicPlugin } from './builtin/instruments-basic';
 import { pianoRollPlugin } from './builtin/piano-roll';
 import { beatMakerPlugin } from './builtin/beat-maker';
+import { templatesPlugin } from './builtin/templates';
 import { mixerPlugin } from './builtin/mixer';
 import { fxBasicPlugin } from './builtin/fx-basic';
 import { masteringPlugin } from './builtin/mastering';
@@ -97,6 +98,7 @@ export const builtinPlugins: Plugin[] = [
   instrumentsBasicPlugin,
   pianoRollPlugin,
   beatMakerPlugin,
+  templatesPlugin,
   mixerPlugin,
   fxBasicPlugin,
   takesPlugin,

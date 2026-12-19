@@ -5,6 +5,7 @@
     "open": "Studio: deine Songs",
     "record": "Neue Spur aufnehmen",
     "addRecording": "Aufnahme",
+    "arm": "Spur scharf schalten",
     "trackName": "Aufnahme {n}",
     "newTitle": "Neuer Song",
     "tooShort": "Das war zu kurz zum Behalten.",
@@ -25,6 +26,7 @@
       "deleteText": "„{title}“ ist dann endgültig weg. Das lässt sich nicht rückgängig machen.",
       "empty": "Noch nichts da. Starte deine erste Aufnahme!",
       "room": "Platz für noch etwa {hours} Stunden Aufnahmen.",
+      "template": "Mit einer Vorlage starten",
       "openFile": "Song aus Datei öffnen"
     },
     "song": {
@@ -49,6 +51,7 @@
       "dropHint": "oder Dateien hierher ziehen – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument-Spur",
       "addBeat": "Beat",
+      "templates": "Vorlagen",
       "recordNotes": "Noten aufnehmen",
       "mixer": "Mixer",
       "snapshots": "Stände"

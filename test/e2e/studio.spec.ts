@@ -740,3 +740,31 @@ test('beat maker: a beat for a new song, tapped while it plays, found again in t
   await page.getByTestId('studio-notes').first().dblclick();
   await expect(page.getByTestId('beat-grid')).toBeVisible();
 });
+
+test('song templates: a rock band in one tap, taken back in one step; in pro mode a song and a track of one’s own', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-templates').click();
+  await expect(page.getByTestId('templates-keep')).toHaveCount(0);
+  await page.getByTestId('template-rock').click();
+  await expect(page.getByTestId('studio-title')).toHaveValue('Rock band');
+  await expect(page.getByTestId('studio-track')).toHaveCount(4);
+  await expect(page.getByTestId('studio-notes')).toHaveCount(40);
+  await expect(page.getByText('The next recording goes into Electric guitar')).toBeVisible();
+
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('studio-add-template').click();
+  await page.getByTestId('template-name').fill('My band');
+  await page.getByTestId('template-keep-song').click();
+  await page.getByTestId('template-keep-track').nth(2).click();
+  await page.getByTestId('templates-own-track').getByTestId('template-use').click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(5);
+  await page.getByTestId('studio-undo').click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(4);
+  await page.getByTestId('studio-undo').click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(0);
+
+  await page.getByTestId('studio-add-template').click();
+  await page.getByTestId('templates-own-song').getByTestId('template-use').click();
+  await expect(page.getByTestId('studio-title')).toHaveValue('My band');
+  await expect(page.getByTestId('studio-track')).toHaveCount(4);
+});

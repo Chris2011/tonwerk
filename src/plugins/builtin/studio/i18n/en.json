@@ -5,6 +5,7 @@
     "open": "Studio: your songs",
     "record": "Record a new track",
     "addRecording": "Recording",
+    "arm": "Arm a track",
     "trackName": "Recording {n}",
     "newTitle": "New song",
     "tooShort": "That was too short to keep.",
@@ -25,6 +26,7 @@
       "deleteText": "“{title}” will be gone for good. This cannot be undone.",
       "empty": "Nothing here yet. Start your first recording!",
       "room": "Room left for about {hours} hours of recordings.",
+      "template": "Start with a template",
       "openFile": "Open a song from a file"
     },
     "song": {
@@ -49,6 +51,7 @@
       "dropHint": "or drop files here – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument track",
       "addBeat": "Beat",
+      "templates": "Templates",
       "recordNotes": "Record notes",
       "mixer": "Mixer",
       "snapshots": "Snapshots"

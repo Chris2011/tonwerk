@@ -272,6 +272,44 @@ export function registerProjectCommands(
       },
     }),
     commands.register({
+      id: 'track.addLike',
+      title: 'commands.trackAddLike',
+      palette: false,
+      undoable: true,
+      description:
+        'Adds an audio, instrument or bus track set up like the one given (as `project.get` shows it, of any song): its sound, effects, knobs, levels and sends, without its clips. Returns its id.',
+      params: { type: 'object', properties: { track: { type: 'object' } }, required: ['track'] },
+      run: (p: { track: Track }) => {
+        // a copy of its own, free of Vue's proxies
+        const like = JSON.parse(JSON.stringify(p?.track ?? {})) as Track;
+        const { tracks } = store.project;
+        if (like.kind !== 'audio' && like.kind !== 'instrument' && like.kind !== 'bus') {
+          throw new AppError('track.invalidKind', 'Only audio, instrument and bus tracks', { kind: String(like.kind) });
+        }
+        const t = createTrack(like.kind, String(like.name || like.kind), tracks.length);
+        t.volumeDb = clampDb(like.volumeDb);
+        t.pan = Math.max(-1, Math.min(1, Number(like.pan) || 0));
+        if (like.trimDb !== undefined) {
+          t.trimDb = Math.max(-24, Math.min(24, Number(like.trimDb) || 0));
+        }
+        if (like.phase !== undefined) {
+          t.phase = !!like.phase;
+        }
+        if (like.controls) {
+          t.controls = like.controls;
+        }
+        // what it sends to or listens to may belong to another song
+        const there = (id: string) => tracks.some((x) => x.id === id);
+        t.inserts = (like.inserts ?? []).slice(0, MAX_INSERTS).map(({ key, ...slot }) => (key && there(key) ? { ...slot, key } : slot));
+        t.sends = t.kind === 'bus' ? [] : (like.sends ?? []).filter((send) => there(send.target));
+        if (t.kind === 'instrument' && like.kind === 'instrument' && like.instrument) {
+          t.instrument = like.instrument;
+        }
+        tracks.push(t);
+        return t.id;
+      },
+    }),
+    commands.register({
       id: 'track.remove',
       title: 'commands.trackRemove',
       palette: false,

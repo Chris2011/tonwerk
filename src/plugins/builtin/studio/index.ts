@@ -1,4 +1,4 @@
-import { API_VERSION, type Plugin } from '@/plugin-api';
+import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
@@ -65,6 +65,20 @@ export const studioPlugin: Plugin = {
         const trackId = await own.execute<string>('track.add', { kind: 'instrument', name: name ?? 'Instrument' });
         await own.execute('track.set', { id: trackId, instrumentId: FIRST_INSTRUMENT });
         return trackId;
+      },
+    });
+    ctx.commands.register({
+      id: 'studio.arm',
+      title: 'studio.arm',
+      palette: false,
+      description: 'Arms an audio or instrument track: the red button records into it, the keys play it.',
+      params: { type: 'object', properties: { trackId: { type: 'string' } }, required: ['trackId'] },
+      run: (p: { trackId: string }) => {
+        const kind = ctx.project.get().tracks.find((t) => t.id === p?.trackId)?.kind;
+        if (kind !== 'audio' && kind !== 'instrument') {
+          throw new AppError('track.notFound', 'No audio or instrument track with this id', { id: String(p?.trackId) });
+        }
+        own.armed.value = p.trackId;
       },
     });
     ctx.ui.registerHomeTile({

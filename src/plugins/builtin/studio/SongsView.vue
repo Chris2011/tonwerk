@@ -62,6 +62,9 @@ async function remove(): Promise<void> {
     <TwButton size="lg" variant="primary" data-testid="studio-new" @click="show('project.new', { title: t('studio.newTitle') })">
       {{ t('studio.songs.new') }}
     </TwButton>
+    <TwButton v-if="studio.has('templates.open')" size="lg" variant="outline" to="/templates" data-testid="studio-templates">
+      {{ t('studio.songs.template') }}
+    </TwButton>
     <TwButton v-if="studio.has('snapshots.openFile')" variant="ghost" data-testid="studio-open-file" @click="run('snapshots.openFile')">
       📂 {{ t('studio.songs.openFile') }}
     </TwButton>

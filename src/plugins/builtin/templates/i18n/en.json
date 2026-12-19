@@ -1,0 +1,62 @@
+{
+  "templates": {
+    "name": "Song templates",
+    "description": "Songs to begin with: a beat, the parts and tracks that sound right – and templates of your own.",
+    "open": "Start with a template",
+    "subtitle": "Tap one, then press the red button.",
+    "back": "Your songs",
+    "kept": "Kept as a template.",
+    "songs": {
+      "rock": { "name": "Rock band", "text": "Drums through the whole song, guitar through an amp, bass and voice." },
+      "hiphop": { "name": "Hip-hop beat", "text": "A laid-back beat, your voice up front, piano and bass." },
+      "acoustic": { "name": "Acoustic song", "text": "Guitar, voice and a second voice in a small room. No drums." },
+      "podcast": {
+        "name": "Podcast",
+        "text": "Two voices, and music that steps back while someone talks. You can turn the click off in the song."
+      }
+    },
+    "parts": { "intro": "Intro", "verse": "Verse", "chorus": "Chorus", "outro": "Outro" },
+    "tracks": {
+      "guitar": "Electric guitar",
+      "acousticGuitar": "Guitar",
+      "bass": "Bass",
+      "keys": "Piano",
+      "voice": "Voice",
+      "secondVoice": "Second voice",
+      "host": "Host",
+      "guest": "Guest",
+      "music": "Music",
+      "voices": "Voices"
+    },
+    "own": {
+      "song": { "title": "Your own templates", "use": "Begin" },
+      "track": { "title": "Your tracks", "use": "Add to the open song" },
+      "name": "Name of the template",
+      "remove": "Delete",
+      "removeNamed": "Delete the template {name}"
+    },
+    "keep": {
+      "title": "Make a template of the open song",
+      "empty": "Open or begin a song first.",
+      "song": "Keep the song",
+      "recordings": "With its recordings",
+      "track": "Keep the track {name} as a template",
+      "tracksHint": "Or a single track, with its sound, effects and levels:"
+    },
+    "commands": {
+      "list": "List templates",
+      "begin": "Begin a song from a template",
+      "fill": "Template",
+      "keepSong": "Keep the song as a template",
+      "keepTrack": "Keep a track as a template",
+      "addTrack": "Track from a template",
+      "rename": "Rename a template",
+      "remove": "Delete a template"
+    }
+  },
+  "errors": {
+    "templates": {
+      "notFound": "This template is not there any more."
+    }
+  }
+}

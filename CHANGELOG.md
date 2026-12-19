@@ -68,6 +68,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Routing](src/plugins/builtin/routing/CHANGELOG.md) (`routing`) | – | – | – | – | – | **1.0.0** |
 | [Mastering](src/plugins/builtin/mastering/CHANGELOG.md) (`mastering`) | – | – | – | – | – | **1.0.0** |
 | [Beat maker](src/plugins/builtin/beat-maker/CHANGELOG.md) (`beat-maker`) | – | – | – | – | – | **1.0.0** |
+| [Song templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`) | – | – | – | – | – | **1.0.0** |
 | [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** |
 | [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** |
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
@@ -114,6 +115,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   own that turn several things at once, to automate _(Mixer 1.0.0, Studio 1.0.0)_
 - **Make a beat**: tap drums into a grid while it plays – begin with Rock, Hip-hop, House or nothing; it is a track of
   your song, to record to – for the whole song with one tap, with fills and a variation for each part _(Beat maker 1.0.0, Studio 1.0.0)_
+- **Start with a template**: Rock band, Hip-hop beat, Acoustic song or Podcast – tempo, parts, beat and tracks that sound
+  right, ready to record; in pro mode your own songs and tracks as templates _(Song templates 1.0.0, Studio 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
 - **Export a part, and as FLAC**: one part of the song, the loop or some bars instead of all of it; FLAC files hold the

@@ -1,0 +1,62 @@
+{
+  "templates": {
+    "name": "Song-Vorlagen",
+    "description": "Songs zum Loslegen: ein Beat, die Teile und Spuren, die gleich gut klingen – und eigene Vorlagen.",
+    "open": "Mit einer Vorlage starten",
+    "subtitle": "Eine antippen, dann den roten Knopf drücken.",
+    "back": "Deine Songs",
+    "kept": "Als Vorlage gemerkt.",
+    "songs": {
+      "rock": { "name": "Rockband", "text": "Schlagzeug durch den ganzen Song, Gitarre durch einen Verstärker, Bass und Gesang." },
+      "hiphop": { "name": "Hip-Hop-Beat", "text": "Ein lässiger Beat, deine Stimme ganz vorn, Klavier und Bass." },
+      "acoustic": { "name": "Akustik-Song", "text": "Gitarre, Gesang und eine zweite Stimme in einem kleinen Raum. Ohne Schlagzeug." },
+      "podcast": {
+        "name": "Podcast",
+        "text": "Zwei Stimmen und Musik, die leiser wird, solange jemand spricht. Den Klick kannst du im Song ausschalten."
+      }
+    },
+    "parts": { "intro": "Intro", "verse": "Strophe", "chorus": "Refrain", "outro": "Outro" },
+    "tracks": {
+      "guitar": "E-Gitarre",
+      "acousticGuitar": "Gitarre",
+      "bass": "Bass",
+      "keys": "Klavier",
+      "voice": "Gesang",
+      "secondVoice": "Zweite Stimme",
+      "host": "Moderation",
+      "guest": "Gast",
+      "music": "Musik",
+      "voices": "Stimmen"
+    },
+    "own": {
+      "song": { "title": "Deine eigenen Vorlagen", "use": "Loslegen" },
+      "track": { "title": "Deine Spuren", "use": "In den offenen Song" },
+      "name": "Name der Vorlage",
+      "remove": "Löschen",
+      "removeNamed": "Vorlage {name} löschen"
+    },
+    "keep": {
+      "title": "Aus dem offenen Song eine Vorlage machen",
+      "empty": "Öffne oder beginne zuerst einen Song.",
+      "song": "Song merken",
+      "recordings": "Mit den Aufnahmen",
+      "track": "Spur {name} als Vorlage merken",
+      "tracksHint": "Oder eine einzelne Spur, mit Klang, Effekten und Lautstärke:"
+    },
+    "commands": {
+      "list": "Vorlagen auflisten",
+      "begin": "Song aus einer Vorlage beginnen",
+      "fill": "Vorlage",
+      "keepSong": "Song als Vorlage merken",
+      "keepTrack": "Spur als Vorlage merken",
+      "addTrack": "Spur aus einer Vorlage",
+      "rename": "Vorlage umbenennen",
+      "remove": "Vorlage löschen"
+    }
+  },
+  "errors": {
+    "templates": {
+      "notFound": "Diese Vorlage gibt es nicht mehr."
+    }
+  }
+}

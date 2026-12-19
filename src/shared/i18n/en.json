@@ -58,6 +58,7 @@
     "projectNew": "New project",
     "projectRename": "Rename project",
     "trackAdd": "Add track",
+    "trackAddLike": "Add a track like another",
     "trackRemove": "Remove track",
     "trackSet": "Change track",
     "setMode": "Set mode",
