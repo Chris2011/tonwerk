@@ -3,6 +3,7 @@ import { computed, effectScope, shallowReactive, shallowRef, watch } from 'vue';
 import {
   AppError,
   persisted,
+  songEnd,
   timelineOf,
   type AutomationTarget,
   type Disposable,
@@ -110,6 +111,8 @@ export function createStudio(ctx: PluginContext) {
     song.setLoop(range);
     loop.value = range && { ...range };
   }
+  /** The tools for the chords of the song are open. */
+  const chordTools = shallowRef(false);
   /** The microphone is heard through the armed audio track's effects. */
   const monitoring = shallowRef(false);
   let unmonitor: (() => void) | undefined;
@@ -544,6 +547,24 @@ export function createStudio(ctx: PluginContext) {
     noteName: (note: number) => ctx.services.get('theory').noteName(note),
     play,
     record,
+    chordTools,
+    /** The three-note chords of a key. */
+    keyChords: (key: Parameters<ServiceMap['theory']['keyChords']>[0]) => ctx.services.get('theory').keyChords(key),
+    /** A chord on the piano, to know what it sounds like – not into a playing song. */
+    hearChord(symbol: string): void {
+      const chord = ctx.services.get('theory').chordTones(symbol);
+      if (!chord || song.playing) {
+        return;
+      }
+      const from = (low: number, pc: number) => low + ((((pc - low) % 12) + 12) % 12);
+      try {
+        void ctx.services.get('sounds').play('piano', [from(40, chord.bass), ...chord.tones.map((pc) => from(57, pc))]);
+      } catch {
+        // the plugin with the sounds is off: silent
+      }
+    },
+    /** The tick the song ends at, in whole bars. */
+    end: () => songEnd(project.value, (id) => store.info(id)),
     addFiles,
     automation,
     loop,

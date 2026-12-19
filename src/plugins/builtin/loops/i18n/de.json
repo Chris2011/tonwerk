@@ -27,7 +27,6 @@
       "part": "{name}, Takt {from}–{to}",
       "cycle": "Schleife, Takt {from}–{to}"
     },
-    "key": { "label": "Tonart des Songs", "major": "{note}-Dur", "minor": "{note}-Moll" },
     "names": {
       "clapPop": "Mitklatschen",
       "sunny": "Sonnenseite",

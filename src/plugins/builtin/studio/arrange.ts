@@ -7,6 +7,8 @@ export const LANE = 72;
 export const RULER = 28;
 /** Height of the row of song parts under the ruler. */
 export const PARTS = 28;
+/** Height of the row of chords under that. */
+export const CHORDS = 28;
 export const HEAD = 148;
 
 /** What can change of a clip's shape. */

@@ -38,6 +38,8 @@ export type { AutomatedParam, Effect, EffectParam, EffectPreset, EffectType } fr
 export { paramsOf } from '@/effects/effects';
 export { GM_DRUMS, MASTER, PPQ } from '@/project/types';
 export { gmFamily } from '@/project/gm';
+export { chordAt, chordsToText, repeatChords, textToChords } from '@/project/chords';
+export { useSongKey } from '@/project/useSongKey';
 export { songEnd } from '@/project/songEnd';
 export { timelineOf, type Timeline } from '@/project/timeline';
 export { isFolder } from '@/project/routing';

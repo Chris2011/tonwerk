@@ -13,6 +13,9 @@ version, fixes and translations the patch version.
   split it at the red line, copy or delete it; shorten it at its edges and fade it in and out.
 - **＋ Beat** makes a beat for the song, and a clip on a drum track opens in the grid, when the plugin “Beat maker” is on;
   clips with a name (the beats A, B, C) show it.
+- **＋ Chords**: the chords of the song in a row over the tracks. Tap those of the key, a bar each, hear them, repeat them
+  to the end; while the song plays you see the chord now and the next. In pro mode all of them as text – several a bar,
+  or from a pasted chord sheet.
 - **＋ Loops** opens the loops for the song, when the plugin “Loops” is on; in pro mode **Keep as a loop** makes one of a
   clip of notes.
 - **Start with a template** begins a song with tracks, parts and a beat, when the plugin “Song templates” is on; in pro

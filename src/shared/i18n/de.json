@@ -41,6 +41,11 @@
     "title": "Einstellungen",
     "subtitle": "Wie Tonwerk aussieht und sich verhält."
   },
+  "songKey": {
+    "label": "Tonart des Songs",
+    "major": "{note}-Dur",
+    "minor": "{note}-Moll"
+  },
   "palette": {
     "title": "Befehle",
     "placeholder": "Befehl suchen …",
@@ -111,6 +116,9 @@
     "timeMove": "Takte verschieben oder kopieren",
     "sectionAdd": "Teil hinzufügen",
     "sectionRename": "Teil umbenennen",
+    "chordSet": "Akkord setzen",
+    "chordRemove": "Akkord entfernen",
+    "chordWrite": "Akkorde schreiben",
     "sectionRemove": "Namen eines Teils entfernen",
     "clipPunch": "Teil einer Spur neu aufnehmen",
     "vcaAdd": "VCA-Fader hinzufügen",
@@ -244,6 +252,9 @@
     },
     "take": {
       "notFound": "Diesen Take gibt es nicht mehr."
+    },
+    "chords": {
+      "unknown": "„{text}“ ist kein Akkord."
     },
     "time": {
       "unsupported": "Takte lassen sich nur in einem Song mit einer Taktart und ohne Tab- oder Akkordspuren bearbeiten.",

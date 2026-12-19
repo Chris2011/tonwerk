@@ -20,6 +20,8 @@ export interface Project {
   meterMap: MeterEvent[];
   keyMap: KeyEvent[];
   tracks: Track[];
+  /** The chords of the song, in order: which one sounds from when, until the next. None when not set. */
+  chords?: ChordEvent[];
   markers: Marker[];
   sections: Section[];
   /** The master fader (dB); 0 when not set. */
@@ -66,6 +68,12 @@ export interface KeyEvent {
   /** Tonic as pitch class 0–11 (0 = C). */
   tonic: number;
   mode: 'major' | 'minor';
+}
+
+export interface ChordEvent {
+  tick: number;
+  /** A chord symbol (`Am7`, `C/G`); empty: no chord from here on. */
+  chord: string;
 }
 
 export interface Marker {

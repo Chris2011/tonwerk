@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-19: Plugins and commands: new data of the project with times in it goes through `timeEdit.ts` – the chords did not move with their bars at first.
 - 2026-12-19: Plugins and commands: first knobs of a worklet, and a sidechain key whose source is over – ducking stuck down after the voice ended.
 - 2026-12-14: Plugins and commands: plugin data that names a recording keeps it; data kept per song goes with the song.
 - 2026-12-13: Vue components: a select used as an action resets in `nextTick` – the mixer's “+ effect” kept showing what was added.

@@ -27,7 +27,6 @@
       "part": "{name}, bars {from}–{to}",
       "cycle": "Loop, bars {from}–{to}"
     },
-    "key": { "label": "Key of the song", "major": "{note} major", "minor": "{note} minor" },
     "names": {
       "clapPop": "Clap along",
       "sunny": "Sunny side",

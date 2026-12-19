@@ -2,7 +2,7 @@
 import { useIntervalFn } from '@vueuse/core';
 import { computed, onUnmounted, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { timelineOf, type PluginContext } from '@/plugin-api';
+import { timelineOf, useSongKey, type PluginContext } from '@/plugin-api';
 import { TwButton, TwPageHeader, TwSegmentedControl, TwSelect } from '@/shared/ui';
 import LoopRow from './LoopRow.vue';
 import { LOOPS, MOODS, PLAYERS, type Mood, type Player } from './loops';
@@ -12,7 +12,6 @@ import type { createPreview } from './preview';
 const { ctx, listen } = defineProps<{ ctx: PluginContext; listen: ReturnType<typeof createPreview> }>();
 const { t } = useI18n();
 const settings = ctx.services.get('settings');
-const theory = ctx.services.get('theory');
 const { song } = ctx.services.get('audio');
 const project = computed(() => ctx.project.get());
 
@@ -84,23 +83,7 @@ const range = computed(() => {
   return found && 'range' in found ? found.range : undefined;
 });
 
-const key = computed({
-  get: () => {
-    const now = project.value.keyMap[0];
-    return now ? `${now.tonic}:${now.mode}` : '0:major';
-  },
-  set: (value) => {
-    const [tonic, mode] = value.split(':');
-    void run('project.setKey', { tonic: Number(tonic), mode });
-  },
-});
-const keys = (['major', 'minor'] as const).flatMap((mode) =>
-  Array.from({ length: 12 }, (_, tonic) => {
-    const { letter, accidental } = theory.keyFor(tonic, mode);
-    return { value: `${tonic}:${mode}`, note: theory.noteText(letter, accidental), mode };
-  }),
-);
-const keyOptions = computed(() => keys.map(({ value, note, mode }) => ({ value, label: t(`loops.key.${mode}`, { note }) })));
+const { key, options: keys, label: keyLabel } = useSongKey(() => project.value, run);
 
 const hear = (id: string) => run('loops.listen', listen.playing.value === id ? {} : { id, startTick: range.value?.startTick ?? 0 });
 // another key or place: the loop that is heard goes there too
@@ -154,7 +137,7 @@ onUnmounted(() => {
         playing ? `■ ${t('loops.stopSong')}` : `▶ ${t('loops.playSong')}`
       }}</TwButton>
       <TwSelect v-if="places.length > 1" v-model="place" :options="places" :label="t('loops.where.label')" data-testid="loops-where" />
-      <TwSelect v-model="key" :options="keyOptions" :label="t('loops.key.label')" data-testid="loops-key" />
+      <TwSelect v-model="key" :options="keys" :label="keyLabel" data-testid="loops-key" />
       <TwButton size="sm" variant="ghost" data-testid="loops-undo" @click="run('edit.undo')">↶ {{ t('loops.undo') }}</TwButton>
     </div>
     <TwSegmentedControl v-model="mood" :options="moods" :label="t('loops.mood')" test-id-prefix="loops-mood" />

@@ -3,13 +3,15 @@ import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AUTOMATION_RANGE, insertTarget, isFolder, valueAt, type AutomationTarget } from '@/plugin-api';
 import { TwButton, TwSelect } from '@/shared/ui';
-import { barLines, HEAD, LANE, PARTS, RULER, ZOOMS } from './arrange';
+import { barLines, CHORDS, HEAD, LANE, PARTS, RULER, ZOOMS } from './arrange';
+import ArrangeChords from './ArrangeChords.vue';
 import ArrangeClip from './ArrangeClip.vue';
 import ArrangeHead from './ArrangeHead.vue';
 import ArrangeNotes from './ArrangeNotes.vue';
 import AutomationLane from './AutomationLane.vue';
 import ArrangeTools from './ArrangeTools.vue';
 import ArrangeSections from './ArrangeSections.vue';
+import ChordTools from './ChordTools.vue';
 import ClipAudioTools from './ClipAudioTools.vue';
 import TrackFolder from './TrackFolder.vue';
 import TuneNotes from './TuneNotes.vue';
@@ -104,7 +106,10 @@ function targetsOf(trackId: string) {
 }
 const locked = computed(() => studio.state.value !== 'idle' && studio.state.value !== 'playing');
 const zoom = computed(() => ZOOMS[studio.zoom.value] ?? 40);
-const seconds = computed(() => studio.length.value + REST_S);
+/** The row of chords is there once there are some, or while they are being added. */
+const chords = computed(() => studio.project.value.chords ?? []);
+const withChords = computed(() => studio.chordTools.value || chords.value.length > 0);
+const seconds = computed(() => Math.max(studio.length.value, studio.timeline.value.ms(chords.value.at(-1)?.tick ?? 0) / 1000) + REST_S);
 const lines = computed(() => barLines(studio.timeline.value, seconds.value, LINE_GAP / zoom.value));
 const clips = computed(() =>
   tracks.value.flatMap((track, lane) =>
@@ -306,7 +311,7 @@ watch(
 </script>
 
 <template>
-  <div v-if="tracks.length" class="space-y-3">
+  <div v-if="tracks.length || withChords" class="space-y-3">
     <div v-if="envelope" class="flex flex-wrap items-center gap-2 text-sm" data-testid="studio-automation-tools">
       <span class="font-semibold">〰 {{ envelope.name }}</span>
       <TwSelect
@@ -387,6 +392,7 @@ watch(
       @unname="partTool('unname')"
       @rename="run('section.rename', { id: chosenPart, name: $event })"
     />
+    <ChordTools v-if="studio.chordTools.value" :studio="studio" @close="studio.chordTools.value = false" />
     <div ref="scroller" class="overflow-x-auto rounded-xl border border-base-300 bg-base-100" data-testid="studio-arrange">
       <div class="relative min-w-full" :style="{ width: `${HEAD + seconds * zoom}px` }" @pointerdown="chosenId = undefined">
         <div
@@ -420,7 +426,23 @@ watch(
           @copy="partTool('copy', $event)"
           @remove="partTool('remove', $event)"
         />
-        <div class="pointer-events-none absolute end-0 bottom-0" :style="{ left: `${HEAD}px`, top: `${RULER + PARTS}px` }">
+        <ArrangeChords
+          v-if="withChords"
+          :style="{ height: `${CHORDS}px`, marginLeft: `${HEAD}px` }"
+          :chords="chords"
+          :zoom="zoom"
+          :timeline="studio.timeline.value"
+          :end="seconds"
+          :position="studio.position.value"
+          :locked="locked"
+          @pointerdown.stop
+          @go="studio.seek(studio.timeline.value.ms($event) / 1000)"
+          @remove="run('chord.remove', { tick: $event })"
+        />
+        <div
+          class="pointer-events-none absolute end-0 bottom-0"
+          :style="{ left: `${HEAD}px`, top: `${RULER + PARTS + (withChords ? CHORDS : 0)}px` }"
+        >
           <span v-if="loopBox" class="absolute inset-y-0 bg-info/10" :style="loopBox"></span>
           <span
             v-for="line in lines"

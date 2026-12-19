@@ -51,6 +51,7 @@
       "dropHint": "oder Dateien hierher ziehen – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument-Spur",
       "addBeat": "Beat",
+      "chords": "Akkorde",
       "loops": "Loops",
       "templates": "Vorlagen",
       "recordNotes": "Noten aufnehmen",
@@ -143,6 +144,19 @@
       "copy": "An die Abspielposition kopieren",
       "move": "An die Abspielposition verschieben",
       "hint": "Über alle Spuren. Die Abspielposition steht in Takt {bar}."
+    },
+    "chords": {
+      "empty": "Akkorde des Songs – füg sie mit den Akkord-Knöpfen hinzu",
+      "at": "{chord} ab Takt {bar}",
+      "bar": "Takt {bar}:",
+      "choose": "Akkorde der Tonart",
+      "close": "Fertig",
+      "remove": "Entfernen",
+      "repeat": "Bis zum Ende wiederholen",
+      "hint": "Tipp auf einen Akkord: Er kommt in diesen Takt, und der Song rückt einen Takt weiter.",
+      "text": "Die Akkorde als Text",
+      "apply": "Übernehmen",
+      "textHint": "Ein Takt steht zwischen zwei Strichen; . oder % hält den Akkord, - heißt keiner. Aus einem eingefügten Akkordblatt bekommt jeder Akkord einen Takt."
     },
     "parts": {
       "empty": "Teile des Songs – füg einen hinzu und zieh ihn",

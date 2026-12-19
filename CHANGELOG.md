@@ -116,6 +116,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   own that turn several things at once, to automate _(Mixer 1.0.0, Studio 1.0.0)_
 - **Make a beat**: tap drums into a grid while it plays – begin with Rock, Hip-hop, House or nothing; it is a track of
   your song, to record to – for the whole song with one tap, with fills and a variation for each part _(Beat maker 1.0.0, Studio 1.0.0)_
+- **Chords of the song** in a row over the tracks: tapped from the key, in pro mode written as text or taken from a chord
+  sheet; you see the chord now and the next while you play along _(Studio 1.0.0)_
 - **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and key of your
   song, added to all of it or one part; in pro mode your own clips as loops _(Loops 1.0.0, Studio 1.0.0)_
 - **Start with a template**: Rock band, Hip-hop beat, Acoustic song or Podcast – tempo, parts, beat and tracks that sound

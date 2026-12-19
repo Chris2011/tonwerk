@@ -126,6 +126,13 @@ onBeforeUnmount(studio.stop);
       <TwButton v-if="canBeat" variant="outline" to="/beat-maker?song" data-testid="studio-add-beat"
         >＋ {{ t('studio.song.addBeat') }}</TwButton
       >
+      <TwButton
+        variant="outline"
+        :aria-expanded="studio.chordTools.value"
+        data-testid="studio-add-chords"
+        @click="studio.chordTools.value = !studio.chordTools.value"
+        >＋ {{ t('studio.song.chords') }}</TwButton
+      >
       <TwButton v-if="canLoops" variant="outline" to="/loops" data-testid="studio-loops">＋ {{ t('studio.song.loops') }}</TwButton>
       <TwButton v-if="canTemplate && studio.pro.value" variant="outline" to="/templates" data-testid="studio-add-template"
         >▤ {{ t('studio.song.templates') }}</TwButton

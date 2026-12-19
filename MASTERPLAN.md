@@ -1190,7 +1190,7 @@ sections, recordings, tempo-following clips. No pattern model of its own: a beat
 - [x] Plugin `loops`, first part: own CC0 loops as notes, heard in the song's tempo and key before they are taken –
   simple: by mood and instrument; pro: your own clips of notes as loops
 - [ ] `loops`, second part (pro): recordings as loops of your own – stretched to the tempo and shifted to the key
-- [ ] Chord track: a row of chords over the song – simple: chosen from the key's chords; pro: typed, from a chord sheet
+- [x] Chord track: a row of chords over the song – simple: chosen from the key's chords; pro: typed, from a chord sheet
 - [ ] Plugin `session-players`: drummer, bassist and keys player who follow the chords – simple: a style and one pad
   loud–soft, plain–busy; pro: fills, swing, feel per part; as notes to edit
 - [ ] MIDI effects before the instrument: arpeggiator, chord trigger, stay in key – simple: a switch each; pro: every
@@ -1281,6 +1281,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-19 – **Chords of the song** (P7, studio + core): `project.chords`, a map of changes like the tempo map and not a
+  track, as it makes no sound; each chord goes on until the next, the same one twice is one. `chords.ts` (pure): written
+  over a stretch, repeated to the end, as text and back (`C | Am | F G | %`, ChordPro, chords over words, the German H).
+  Commands `chord.set`, `.remove`, `.write`; bars that move, are copied or go take their chords along (`timeEdit.ts`).
+  Simple: the chords of the key, tap after tap a bar further; pro: the diminished one and the text. `useSongKey` is the
+  key select for the studio and the loops. Open for the session players: who follows the chords (loops do not yet).
 - 2026-12-19 – **Loops, first part** (P7, plugin `loops`): 28 loops written as steps over chords (`loops.ts`, pure), so tempo
   and key cost nothing and no audio is bundled. Each mood is four chords that all its loops play, so they go together;
   all are diatonic in C major / A minor and shifted by the key (minor: its relative major). `preview.ts` plays one

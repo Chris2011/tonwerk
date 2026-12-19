@@ -1,7 +1,7 @@
 ---
 title: Plugins and commands
 sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, plugins/example/src/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md, docs/adr/003-service-registry.md, src/plugin-host/serviceRegistry.ts, src/audio/startAudio.ts, src/input/startInput.ts, src/analysis/startAnalysis.ts, src/plugins/builtin/tuner/index.ts]
-updated: 2026-12-05
+updated: 2026-12-19
 ---
 
 # Plugins and commands
@@ -65,6 +65,7 @@ ctx.commands.register({
 - Schedule musical events on the audio clock with `audio.transport.beat.on(({ time }) => …)`, not with timers: the transport announces every beat ahead with its exact time (`src/audio/transport.ts`).
 - The open project saves itself as it changes (`src/project/projectSession.ts`): change it through commands and it is kept – nothing else to call. A long gesture (a drag) is one command at its end, else every step is an undo step.
 - Studio audio ([ADR-007](../adr/007-studio-audio.md)): an effect or instrument builds its nodes in the `BaseAudioContext` it is given, never in `audio.engine.context` – export renders the same chain offline. Clip starts are rounded to the sample frame; else chunks click at their seams.
+- New data in the project that lies at ticks (`Project` in `src/project/types.ts`) must move with the bars: add it to `cutAt`, `extract`, `remap` and `place` in `src/project/timeEdit.ts`, with a test that moves, copies and removes bars.
 - What sounds in a song is scheduled from `audio.song.stretches(from, to)` (`src/audio/songTransport.ts`), which already knows the loop; on `changed` drop what is scheduled and begin anew. Nobody works out loops or tempo on their own.
 - A gain that starts at 0 for a source (a fade-in) also gets `gain.value = 0` right away: an event at the very first frame may take hold one frame late, and that frame sounds at full level – a click.
 - The microphone's node is shared by everyone who opened it: disconnect your own node from it (`source.disconnect(node)`), never `source.disconnect()` – that silences the others. Record with `input.tap`.

@@ -4,7 +4,7 @@ import type { Disposable } from '@/shared/events';
 import type { ProjectStore } from './projectStore';
 import { newId } from './schema';
 import { timelineOf } from './timeline';
-import { cutAt, extract, insertTime, place, removeTime, tidyTempos, type TimeContext } from './timeEdit';
+import { cutAt, extract, insertTime, place, removeTime, tidyMaps, type TimeContext } from './timeEdit';
 
 const BAR = { type: 'integer', minimum: 0, description: 'Zero-based bar' } satisfies JsonSchema;
 
@@ -54,7 +54,7 @@ export function registerTimeCommands(
         cutAt(store.project, start, c);
         cutAt(store.project, end, c);
         removeTime(store.project, start, end);
-        tidyTempos(store.project);
+        tidyMaps(store.project);
       },
     }),
     commands.register({
@@ -73,7 +73,7 @@ export function registerTimeCommands(
         const at = tickOf(p.atBar);
         cutAt(store.project, at, c);
         insertTime(store.project, at, tickOf(p.atBar + p.bars) - at);
-        tidyTempos(store.project);
+        tidyMaps(store.project);
       },
     }),
     commands.register({
@@ -106,7 +106,7 @@ export function registerTimeCommands(
         cutAt(store.project, to, c);
         insertTime(store.project, to, piece.length);
         place(store.project, piece, to, c, !!p.copy);
-        tidyTempos(store.project);
+        tidyMaps(store.project);
       },
     }),
   ];

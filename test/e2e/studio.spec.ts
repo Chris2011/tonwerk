@@ -803,3 +803,30 @@ test('loops: heard, added to a song, one exchanged in a part, and in pro mode a 
   await page.getByTestId('loops-mood-own').click();
   await expect(page.getByTestId('loop-rename')).toHaveValue('Bass – Strolling bass');
 });
+
+test('chords of the song: tapped a bar each, repeated, changed – and in pro mode written as text', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-chords').click();
+  const row = page.getByTestId('studio-chord');
+  for (const [i, chord] of ['C', 'G', 'Am', 'F'].entries()) {
+    await page.getByTestId(`studio-chord-${chord}`).click();
+    await expect(page.getByTestId('studio-chord-now')).toContainText(`Bar ${i + 2}`);
+  }
+  await expect(row).toHaveText(['C', 'G', 'Am', 'F']);
+  await page.getByTestId('studio-chord-repeat').click();
+  await expect(row).toHaveCount(16);
+  await row.nth(1).click();
+  await page.getByTestId('studio-chord-Em').click();
+  await expect(row.nth(1)).toHaveText('Em');
+  await page.getByTestId('studio-undo').click();
+  await expect(row.nth(1)).toHaveText('G');
+
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('studio-chord-text').fill('D | Hm | G A7');
+  await page.getByTestId('studio-chord-apply').click();
+  await expect(row).toHaveText(['D', 'Bm', 'G', 'A7']);
+  await row.nth(1).focus();
+  await page.keyboard.press('Delete');
+  await expect(row).toHaveText(['D', 'G', 'A7']);
+});

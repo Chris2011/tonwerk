@@ -41,6 +41,11 @@
     "title": "Settings",
     "subtitle": "How Tonwerk looks and behaves."
   },
+  "songKey": {
+    "label": "Key of the song",
+    "major": "{note} major",
+    "minor": "{note} minor"
+  },
   "palette": {
     "title": "Commands",
     "placeholder": "Search commands …",
@@ -111,6 +116,9 @@
     "timeMove": "Move or copy bars",
     "sectionAdd": "Add a part",
     "sectionRename": "Rename a part",
+    "chordSet": "Set a chord",
+    "chordRemove": "Remove a chord",
+    "chordWrite": "Write chords",
     "sectionRemove": "Remove a part's name",
     "clipPunch": "Record over a part of a track",
     "vcaAdd": "Add a VCA fader",
@@ -244,6 +252,9 @@
     },
     "take": {
       "notFound": "This take is not there any more."
+    },
+    "chords": {
+      "unknown": "“{text}” is no chord."
     },
     "time": {
       "unsupported": "Bars can be edited only in a song of one meter, without tab or chord tracks.",

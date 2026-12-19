@@ -51,6 +51,7 @@
       "dropHint": "or drop files here – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument track",
       "addBeat": "Beat",
+      "chords": "Chords",
       "loops": "Loops",
       "templates": "Templates",
       "recordNotes": "Record notes",
@@ -143,6 +144,19 @@
       "copy": "Copy to the playhead",
       "move": "Move to the playhead",
       "hint": "Over every track. The playhead is in bar {bar}."
+    },
+    "chords": {
+      "empty": "Chords of the song – add them with the chord buttons",
+      "at": "{chord} from bar {bar}",
+      "bar": "Bar {bar}:",
+      "choose": "Chords of the key",
+      "close": "Done",
+      "remove": "Remove",
+      "repeat": "Repeat to the end",
+      "hint": "Tap a chord: it goes into this bar, and the song moves on to the next one.",
+      "text": "The chords as text",
+      "apply": "Take over",
+      "textHint": "A bar between two lines; . or % holds the chord, - is none. A pasted chord sheet gives a bar to each chord."
     },
     "parts": {
       "empty": "Parts of the song – add one, then drag it",

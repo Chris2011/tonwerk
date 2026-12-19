@@ -20,6 +20,7 @@ import type { PluginContext } from '@/plugin-host/context';
 import type { Plugin } from '@/plugin-host/host';
 import { startPlugins } from '@/plugin-host/pluginManager';
 import { registerClipCommands } from '@/project/clipCommands';
+import { registerChordCommands } from '@/project/chordCommands';
 import { registerSectionCommands } from '@/project/sectionCommands';
 import { registerTimeCommands } from '@/project/timeCommands';
 import { registerFollowTempo } from '@/player/followTempo';
@@ -73,6 +74,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   registerClipCommands(commands, project, (id) => audio.store.info(id));
   registerTimeCommands(commands, project, (id) => audio.store.info(id));
   registerSectionCommands(commands, project);
+  registerChordCommands(commands, project);
   registerFollowTempo(commands, project, audio.store);
   registerPlayerCommands(commands, startPlayer(audio, project, startInstruments(), startEffects()), audio.song);
   registerPaletteCommands(commands, paletteOpen);

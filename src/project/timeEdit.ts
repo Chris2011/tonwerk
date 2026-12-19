@@ -1,4 +1,5 @@
-import type { AudioClip, AudioTrack, CompPart, InstrumentTrack, Marker, NoteClip, Project, Section, TempoEvent } from './types';
+import { chordAt, tidyChords } from './chords';
+import type { AudioClip, AudioTrack, ChordEvent, CompPart, InstrumentTrack, Marker, NoteClip, Project, Section, TempoEvent } from './types';
 
 /** What time edits need besides the project: song time of a tick, the rate of a recording, fresh ids. */
 export interface TimeContext {
@@ -18,6 +19,7 @@ export interface TimePiece {
   lyrics: Map<string, { tick: number; text: string; line?: boolean }[]>;
   sections: Section[];
   markers: Marker[];
+  chords: ChordEvent[];
   tempos: TempoEvent[];
 }
 
@@ -39,7 +41,7 @@ function keepOnly<T>(list: T[], keep: (item: T) => boolean): void {
   }
 }
 
-/** Every clip that runs over `tick` is cut in two there, and the tempo there is written down, so ranges cut cleanly. */
+/** Every clip that runs over `tick` is cut in two there, and the tempo and the chord there are written down, so ranges cut cleanly. */
 export function cutAt(project: Project, tick: number, c: TimeContext): void {
   for (const track of audioTracks(project)) {
     for (const clips of clipLists(track)) {
@@ -79,6 +81,10 @@ export function cutAt(project: Project, tick: number, c: TimeContext): void {
       }
     }
   }
+  if (project.chords?.length && !project.chords.some((chord) => chord.tick === tick)) {
+    project.chords.push({ tick, chord: chordAt(project.chords, tick) });
+    project.chords.sort((a, b) => a.tick - b.tick);
+  }
   if (tick > 0 && !project.tempoMap.some((t) => t.tick === tick)) {
     const sorted = [...project.tempoMap].sort((a, b) => a.tick - b.tick);
     const last = sorted.filter((t) => t.tick < tick).at(-1);
@@ -108,6 +114,7 @@ export function extract(project: Project, start: number, end: number): TimePiece
       .filter((s) => s.startTick >= start && s.endTick <= end)
       .map((s) => ({ ...s, startTick: s.startTick - start, endTick: s.endTick - start })),
     markers: from(project.markers),
+    chords: from(project.chords ?? []),
     tempos: from(project.tempoMap),
   };
   for (const track of audioTracks(project)) {
@@ -170,6 +177,7 @@ function remap(project: Project, map: (tick: number) => number, drop: (tick: num
     track.automation?.forEach((lane) => move(lane.points));
   }
   move(project.markers);
+  move(project.chords ?? []);
   move(project.keyMap);
   move(project.tempoMap);
   ranges(project.sections);
@@ -236,13 +244,16 @@ export function place(project: Project, piece: TimePiece, at: number, c: TimeCon
   project.sections.push(...piece.sections.map((s) => ({ ...s, id: id(s.id), startTick: s.startTick + at, endTick: s.endTick + at })));
   project.sections.sort((a, b) => a.startTick - b.startTick);
   project.markers.push(...piece.markers.map((m) => ({ ...copy(m, at), id: id(m.id) })));
+  project.chords?.push(...piece.chords.map((chord) => copy(chord, at)));
+  project.chords?.sort((a, b) => a.tick - b.tick);
   keepOnly(project.tempoMap, (t) => !piece.tempos.some((p) => p.tick + at === t.tick));
   project.tempoMap.push(...piece.tempos.map((t) => copy(t, at)));
   project.tempoMap.sort((a, b) => a.tick - b.tick);
 }
 
-/** Tempo changes that change nothing go. */
-export function tidyTempos(project: Project): void {
+/** Tempo and chord changes that change nothing go. */
+export function tidyMaps(project: Project): void {
+  project.chords?.splice(0, project.chords.length, ...tidyChords(project.chords));
   project.tempoMap.sort((a, b) => a.tick - b.tick);
   keepOnly(project.tempoMap, (t) => {
     const i = project.tempoMap.indexOf(t);
