@@ -1183,7 +1183,7 @@ makes a song of it, then what plays by itself, the clip grid last. What is there
 sections, recordings, tempo-following clips. No pattern model of its own: a beat is a note clip.
 - [x] Plugin `beat-maker`, first part: a grid of 16 steps a bar on a note clip of a drum track; simple: beats to begin
   with, steps on and off while it plays; pro: every drum, strokes, swing, two bars, the piano roll
-- [ ] `beat-maker`, second part: the beat through the song – simple: “play it for the whole song” and a fill before a
+- [x] `beat-maker`, second part: the beat through the song – simple: “play it for the whole song” and a fill before a
   part; pro: variations A/B/C per section
 - [ ] Plugin `templates`: songs to begin with ("Rock band", "Hip-hop beat", "Acoustic song", "Podcast") – simple: one
   tap; pro: a song or a track of your own as a template
@@ -1280,6 +1280,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-19 – **Beat maker, second part: the beat through the song.** “Play it for the whole song” lays the beat out as
+  clips to the end of the other tracks (16 bars alone), with a fill in the last half bar before each new part; parts are
+  the sections, or eight bars. Pro: a beat for each part – A, a new variation, none. No link is stored: clips with the
+  same name whose notes are the beat's (whole, cut short, with the fill) are the same beat, so a change reaches them and
+  a clip edited by itself is left alone (`song.ts`, pure). New in the core: `NoteClip.name`, shown in the studio, and
+  `noteClip.setAll`, which lays out an instrument track in one step (for loops and session players too). Glossary: fill
+  (122 terms).
 - 2026-12-19 – **P7 begins: the beat maker** (first part): tasks of P7 broken down. Plugin `beat-maker`: a grid on a note
   clip of a drum track (`GM_DRUMS`, so the first kit there is) – no pattern model of its own, so studio, mixer, freeze,
   export and undo know beats already. `steps.ts` is pure: rows by General MIDI pitches, a note belongs to the step it is

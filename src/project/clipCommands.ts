@@ -40,6 +40,24 @@ function notesFrom(given: unknown): Note[] {
   return notes;
 }
 
+/** A clip of notes as given by a caller. */
+interface GivenClip {
+  id?: string;
+  name?: string;
+  startTick: number;
+  lengthTicks?: number;
+  notes: unknown;
+}
+/** A new clip from it, checked. */
+function noteClipFrom({ name, startTick, lengthTicks, notes: given }: GivenClip): NoteClip {
+  const notes = notesFrom(given);
+  const length = lengthTicks ?? Math.max(0, ...notes.map((n) => n.tick + n.durationTicks));
+  if (!(startTick >= 0 && length > 0)) {
+    throw new AppError('clip.invalid', 'A clip needs a start and a length');
+  }
+  return { id: newId(), ...(name && { name: String(name) }), startTick, lengthTicks: length, notes };
+}
+
 /** Editing audio clips. `sourceOf`: an audio source's rate and length, as clips count in its samples. */
 export function registerClipCommands(
   commands: CommandRegistry,
@@ -53,6 +71,16 @@ export function registerClipCommands(
     }
     if (track.kind !== 'audio') {
       throw new AppError('track.invalidKind', 'Audio clips need an audio track', { kind: track.kind });
+    }
+    return track;
+  }
+  function instrumentTrack(id: string): InstrumentTrack {
+    const track = store.project.tracks.find((t) => t.id === id);
+    if (!track) {
+      throw new AppError('track.notFound', 'Track not found', { id: String(id) });
+    }
+    if (track.kind !== 'instrument') {
+      throw new AppError('track.invalidKind', 'Notes need an instrument track', { kind: track.kind });
     }
     return track;
   }
@@ -247,29 +275,51 @@ export function registerClipCommands(
         },
         required: ['trackId', 'startTick', 'notes'],
       },
-      run: (p: { trackId: string; startTick: number; lengthTicks?: number; notes: (Omit<Note, 'velocity'> & { velocity?: number })[] }) => {
-        const track = store.project.tracks.find((t) => t.id === p?.trackId);
-        if (!track) {
-          throw new AppError('track.notFound', 'Track not found', { id: String(p?.trackId) });
-        }
-        if (track.kind !== 'instrument') {
-          throw new AppError('track.invalidKind', 'Notes need an instrument track', { kind: track.kind });
-        }
-        const notes = (Array.isArray(p.notes) ? p.notes : []).map(({ tick, durationTicks, pitch, velocity = 100 }) => ({
-          tick: Number(tick),
-          durationTicks: Number(durationTicks),
-          pitch: Math.round(Number(pitch)),
-          velocity: Math.round(Number(velocity)),
+      run: (p: GivenClip & { trackId: string }) => {
+        const track = instrumentTrack(p?.trackId);
+        const clip = noteClipFrom(p);
+        track.clips.push(clip);
+        return clip.id;
+      },
+    }),
+    commands.register({
+      id: 'noteClip.setAll',
+      title: 'commands.noteClipSetAll',
+      palette: false,
+      undoable: true,
+      description:
+        'Puts these clips on an instrument track in place of all it has (a part laid out anew). A clip with the `id` of one on the track stays that one. Returns the ids.',
+      params: {
+        type: 'object',
+        properties: {
+          trackId: { type: 'string' },
+          clips: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: CLIP_ID,
+                name: { type: 'string' },
+                startTick: START_TICK,
+                lengthTicks: { type: 'number', minimum: 1 },
+                notes: NOTES,
+              },
+              required: ['startTick', 'notes'],
+            },
+          },
+        },
+        required: ['trackId', 'clips'],
+      },
+      run: (p: { trackId: string; clips: GivenClip[] }) => {
+        const track = instrumentTrack(p?.trackId);
+        const free = new Set(track.clips.map((c) => c.id));
+        const clips = (Array.isArray(p.clips) ? p.clips : []).map((given) => ({
+          ...noteClipFrom(given),
+          // each id once, and none of another track
+          ...(given.id !== undefined && free.delete(given.id) && { id: given.id }),
         }));
-        const fine = (n: Note) =>
-          n.tick >= 0 && n.durationTicks > 0 && n.pitch >= 0 && n.pitch <= 127 && n.velocity >= 1 && n.velocity <= 127;
-        const lengthTicks = p.lengthTicks ?? Math.max(0, ...notes.map((n) => n.tick + n.durationTicks));
-        if (!(p.startTick >= 0 && lengthTicks > 0) || !notes.every(fine)) {
-          throw new AppError('clip.invalid', 'Notes need a time, a length and a pitch');
-        }
-        const id = newId();
-        track.clips.push({ id, startTick: p.startTick, lengthTicks, notes });
-        return id;
+        track.clips.splice(0, track.clips.length, ...clips);
+        return clips.map((c) => c.id);
       },
     }),
     commands.register({

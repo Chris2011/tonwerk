@@ -68,6 +68,7 @@ export function cutAt(project: Project, tick: number, c: TimeContext): void {
       const at = tick - clip.startTick;
       if (at > 0 && at < clip.lengthTicks) {
         track.clips.push({
+          ...clip,
           id: c.newId(),
           startTick: tick,
           lengthTicks: clip.lengthTicks - at,

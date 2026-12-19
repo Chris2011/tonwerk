@@ -89,6 +89,7 @@
     "clipSet": "Change the clip",
     "noteClipAdd": "Add notes",
     "noteClipSetNotes": "Change the notes",
+    "noteClipSetAll": "Arrange the notes",
     "projectSetMaster": "Set the master",
     "sendAdd": "Add a send",
     "sendSet": "Change a send",

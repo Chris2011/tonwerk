@@ -122,6 +122,30 @@ describe('clip commands', () => {
     expect(clipOf(-1)).toEqual([]);
   });
 
+  it('lays an instrument track out anew, with undo', async () => {
+    const { run, history, a } = await setUp();
+    const store = useProjectStore();
+    store.project.tracks.push(createTrack('instrument', 'Keys'));
+    const trackId = store.project.tracks.at(-1)!.id;
+    const clips = () => (store.project.tracks.at(-1) as InstrumentTrack).clips;
+    const notes = [{ tick: 0, durationTicks: PPQ, pitch: 60, velocity: 100 }];
+    const id = await run<string>('noteClip.add', { trackId, startTick: 0, notes });
+    const given = [
+      { id, name: 'A', startTick: PPQ, notes },
+      { id, startTick: PPQ * 2, lengthTicks: PPQ * 2, notes },
+      { id: 'not mine', startTick: PPQ * 4, notes },
+    ];
+    const ids = await run<string[]>('noteClip.setAll', { trackId, clips: given });
+    expect(clips()).toMatchObject([{ id, name: 'A', startTick: PPQ, lengthTicks: PPQ }, { startTick: PPQ * 2 }, { startTick: PPQ * 4 }]);
+    expect(new Set(ids).size).toBe(3);
+    expect(ids).not.toContain('not mine');
+    history.undo();
+    expect(clips()).toMatchObject([{ id, startTick: 0 }]);
+    await expect(run('noteClip.setAll', { trackId, clips: [{ startTick: -1, notes }] })).rejects.toMatchObject({ code: 'clip.invalid' });
+    await expect(run('noteClip.setAll', { trackId: a, clips: [] })).rejects.toMatchObject({ code: 'track.invalidKind' });
+    expect(clips()).toHaveLength(1);
+  });
+
   it('adds takes from passes, plays the last, chooses another and removes them', async () => {
     const { run } = await setUp();
     const store = useProjectStore();

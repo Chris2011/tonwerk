@@ -7,6 +7,7 @@ import { LANE } from './arrange';
 /** A clip of notes on its track, as a small picture of them: chosen with a tap, opened with a double tap, moved by keys. */
 const { clip, lane, zoom, timeline, grid, label, selected, locked, muted } = defineProps<{
   clip: {
+    readonly name?: string;
     readonly startTick: number;
     readonly lengthTicks: number;
     readonly notes: readonly { readonly tick: number; readonly durationTicks: number; readonly pitch: number }[];
@@ -84,5 +85,6 @@ function key(event: KeyboardEvent): void {
     <svg class="size-full p-1" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
       <rect v-for="(bar, i) in bars" :key="i" :x="bar.x" :y="bar.y" :width="bar.w" :height="Math.max(bar.h, 0.03)" fill="currentColor" />
     </svg>
+    <span v-if="clip.name" class="absolute left-1 top-0 text-xs font-semibold" aria-hidden="true">{{ clip.name }}</span>
   </TwButton>
 </template>

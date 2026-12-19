@@ -127,7 +127,7 @@ const noteClips = computed(() =>
           clip,
           lane,
           muted: silent(track),
-          label: t('studio.arrange.notes', { n: i + 1, track: track.name }),
+          label: t('studio.arrange.notes', { n: i + 1, track: track.name }) + (clip.name ? ` – ${clip.name}` : ''),
         }))
       : [],
   ),

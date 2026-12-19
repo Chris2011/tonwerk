@@ -76,6 +76,23 @@ export function withLength(notes: readonly DrumNote[], from: number, to: number)
   return out;
 }
 
+/** The last half bar of a beat with a fill: snare and toms lead on to what comes next, the kick goes on. */
+const FILL = { snare: 'x.xx....', highTom: '....xx..', lowTom: '......xX' };
+export function withFill(notes: readonly DrumNote[], lengthTicks: number): DrumNote[] {
+  const from = Math.round(lengthTicks / STEP) - 8;
+  if (from < 0) {
+    return [...notes];
+  }
+  const swing = swingOf(notes);
+  const kick = ROWS.find((r) => r.id === 'kick')!;
+  const fill = ROWS.flatMap((row) =>
+    [...((FILL as Partial<Record<Row['id'], string>>)[row.id] ?? '')].flatMap((c, i) =>
+      c === '.' ? [] : tapStep([], row, from + i, c === 'X' ? 'accent' : 'normal', swing),
+    ),
+  );
+  return [...notes.filter((n) => stepOf(n) < from || plays(kick, n)), ...fill];
+}
+
 /** Beats to begin with: a step a character – `x` played, `o` soft, `X` accent. */
 export const BEATS = [
   { id: 'rock', icon: '🎸', bpm: 112, swing: 0, rows: { kick: 'x.......x.x.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' } },

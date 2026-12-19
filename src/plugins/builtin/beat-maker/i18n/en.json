@@ -55,7 +55,7 @@
     "roll": "Piano roll",
     "grid": "Steps of the beat",
     "step": "{drum}, step {step}: {state}",
-    "hint": "Tap the name of a drum to hear it. The beat plays over and over here; in the song it plays once – copy it there.",
+    "hint": "Tap the name of a drum to hear it. The beat plays over and over here.",
     "drums": {
       "kick": "Kick",
       "snare": "Snare",
@@ -67,6 +67,20 @@
       "ride": "Ride",
       "crash": "Crash"
     },
+    "song": {
+      "title": "In the song",
+      "through": "Play it for the whole song",
+      "fills": "A fill before each new part",
+      "part": "Beat of a part",
+      "which": "Beat",
+      "beat": "Beat {name}",
+      "variation": "New variation {name}",
+      "none": "No beat",
+      "bars": "Bars {from}–{to}",
+      "beatOf": "Beat for {part}",
+      "hint": "It plays as long as your other tracks, or 16 bars if there are none yet. Change the beat here, and it changes everywhere.",
+      "hintPro": "Parts are the sections of the song, or eight bars each. A variation begins as a copy; a beat no part plays is gone."
+    },
     "terms": {
       "steps": {
         "title": "Step sequencer",
@@ -75,12 +89,18 @@
       "swing": {
         "title": "Swing",
         "text": "Every second short step comes a little late: the beat rolls instead of marching."
+      },
+      "fill": {
+        "title": "Fill",
+        "text": "A few quick drum hits at the end of a part. They tell everyone that something new begins."
       }
     }
   },
   "errors": {
     "beat-maker": {
-      "unknown": "There is no beat with this name."
+      "unknown": "There is no beat with this name.",
+      "noPart": "No part of the song begins there.",
+      "last": "One part has to keep a beat."
     }
   }
 }

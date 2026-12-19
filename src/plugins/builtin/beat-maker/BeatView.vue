@@ -6,6 +6,8 @@ import { useRoute } from 'vue-router';
 import { type PluginContext } from '@/plugin-api';
 import { TwButton, TwIconButton, TwPageHeader, TwRange, TwSegmentedControl, TwSelect } from '@/shared/ui';
 import BeatGrid from './BeatGrid.vue';
+import BeatSong from './BeatSong.vue';
+import { beatsOf, nameOf } from './song';
 import {
   BEATS,
   noteAt,
@@ -35,7 +37,7 @@ const found = computed(() => {
   for (const track of project.value.tracks) {
     const clip = track.kind === 'instrument' ? track.clips.find((c) => c.id === clipId.value) : undefined;
     if (clip) {
-      return { track, clip };
+      return { track, clip, clips: track.kind === 'instrument' ? track.clips : [] };
     }
   }
   return undefined;
@@ -65,7 +67,21 @@ async function run(id: string, params?: unknown): Promise<void> {
   }
 }
 const save = (next: DrumNote[], lengthTicks = found.value?.clip.lengthTicks) =>
-  run('noteClip.setNotes', { id: clipId.value, notes: next, lengthTicks });
+  run('beat-maker.change', { clipId: clipId.value, notes: next, lengthTicks });
+
+/** The beats of the track, when it has more than one: each by a clip that plays it. */
+const others = computed(() => {
+  const all = found.value ? beatsOf(found.value.clips) : [];
+  return all.length > 1 ? all.map((b) => ({ value: nameOf(b), label: nameOf(b) })) : [];
+});
+const shown = computed<string>({
+  get: () => (found.value ? nameOf(found.value.clip) : ''),
+  set: (name) => open(beatsOf(found.value!.clips).find((b) => nameOf(b) === name)!.id),
+});
+function open(id: string): void {
+  page.value = 0;
+  ctx.ui.navigate(`/beat-maker/${encodeURIComponent(id)}`);
+}
 
 /** A hit right now, to hear what a tap sets. */
 function hear(row: Row, velocity: number = STROKES.normal): void {
@@ -140,7 +156,7 @@ function loop(): void {
   song.setLoop({ startTick, endTick: startTick + lengthTicks });
 }
 // longer or shorter while it plays: the loop with it
-watch(steps, () => song.playing && found.value && loop());
+watch([steps, clipId], () => song.playing && found.value && loop());
 onUnmounted(() => {
   song.stop();
   song.setLoop(before);
@@ -175,6 +191,13 @@ const canRoll = ctx.commands.list().some((c) => c.id === 'piano-roll.open');
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <TwSegmentedControl
+          v-if="others.length"
+          v-model="shown"
+          :options="others"
+          :label="t('beat-maker.song.which')"
+          test-id-prefix="beat-show"
+        />
+        <TwSegmentedControl
           v-if="steps === BAR || steps === BAR * 2"
           v-model="length"
           :options="lengths"
@@ -207,6 +230,7 @@ const canRoll = ctx.commands.list().some((c) => c.id === 'piano-roll.open');
       </div>
       <BeatGrid :rows="rows" :notes="notes" :from="from" :count="Math.min(BAR * 2, steps - from)" :playing="now" @tap="tap" @hear="hear" />
       <p class="text-sm opacity-70">{{ t('beat-maker.hint') }}</p>
+      <BeatSong v-if="steps <= BAR * 2" :ctx="ctx" :clip-id="clipId" :clips="found.clips" :pro="pro" @open="open" />
     </template>
   </section>
 </template>

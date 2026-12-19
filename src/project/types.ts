@@ -233,6 +233,8 @@ export const GM_DRUMS = 'gm-drums';
 
 export interface NoteClip {
   id: string;
+  /** Shown on the clip; the beat maker tells its beats apart by it (A, B, C). */
+  name?: string;
   startTick: number;
   lengthTicks: number;
   notes: Note[];

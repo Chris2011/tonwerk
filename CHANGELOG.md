@@ -113,7 +113,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Knobs in plain words**: Brightness, Warmth, Punch and Room for every track in the mixer; in pro mode knobs of your
   own that turn several things at once, to automate _(Mixer 1.0.0, Studio 1.0.0)_
 - **Make a beat**: tap drums into a grid while it plays – begin with Rock, Hip-hop, House or nothing; it is a track of
-  your song, to record to _(Beat maker 1.0.0, Studio 1.0.0)_
+  your song, to record to – for the whole song with one tap, with fills and a variation for each part _(Beat maker 1.0.0, Studio 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
 - **Export a part, and as FLAC**: one part of the song, the loop or some bars instead of all of it; FLAC files hold the

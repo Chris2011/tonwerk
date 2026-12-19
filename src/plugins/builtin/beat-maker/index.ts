@@ -2,7 +2,9 @@ import { API_VERSION, AppError, GM_DRUMS, PPQ, type Plugin } from '@/plugin-api'
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
-import { BEATS, notesOf } from './steps';
+import { arrange, beatIn, beatsOf, change, hasFills, nameOf, type BeatClip } from './song';
+import { songParts } from './songParts';
+import { BEATS, notesOf, type DrumNote } from './steps';
 
 /** A beat tapped into a grid of steps. It is a clip of notes on a drum track, so the studio, the mixer and the export know it. */
 export const beatMakerPlugin: Plugin = {
@@ -67,6 +69,92 @@ export const beatMakerPlugin: Plugin = {
         return run<string>('noteClip.add', { trackId, startTick: 0, lengthTicks: PPQ * 4, notes: notesOf(beat) });
       },
     });
+    /** The drum track a clip lies on. */
+    function trackOf(clipId: string) {
+      for (const track of ctx.project.get().tracks) {
+        if (track.kind === 'instrument' && track.clips.some((c) => c.id === clipId)) {
+          return { trackId: track.id, clips: track.clips as readonly BeatClip[] };
+        }
+      }
+      throw new AppError('clip.notFound', 'Clip not found', { id: String(clipId) });
+    }
+    ctx.commands.register({
+      id: 'beat-maker.change',
+      title: 'beat-maker.open',
+      palette: false,
+      undoable: true,
+      description:
+        'Changes the notes of a beat (ticks from the clip start, 960 a quarter note), and with it every clip of its track that plays the same beat, cut ends and fills too.',
+      params: {
+        type: 'object',
+        properties: {
+          clipId: { type: 'string' },
+          notes: { type: 'array', items: { type: 'object' } },
+          lengthTicks: { type: 'number', minimum: 1 },
+        },
+        required: ['clipId', 'notes'],
+      },
+      run: async (p: { clipId: string; notes: DrumNote[]; lengthTicks?: number }) => {
+        const { trackId, clips } = trackOf(p?.clipId);
+        const length = p.lengthTicks ?? clips.find((c) => c.id === p.clipId)!.lengthTicks;
+        const breaks = (await songParts(ctx)).map((part) => part.startTick);
+        await run('noteClip.setAll', { trackId, clips: change(clips, p.clipId, p.notes, length, breaks) });
+      },
+    });
+    ctx.commands.register({
+      id: 'beat-maker.through',
+      title: 'beat-maker.song.through',
+      palette: false,
+      undoable: true,
+      description:
+        'Plays a beat through the whole song, as long as its other tracks (16 bars without any); parts that have another beat keep it. `fills`: the last half bar before each new part leads on to it (default).',
+      params: { type: 'object', properties: { clipId: { type: 'string' }, fills: { type: 'boolean' } }, required: ['clipId'] },
+      run: async (p: { clipId: string; fills?: boolean }) => {
+        const { trackId, clips } = trackOf(p?.clipId);
+        const beats = beatsOf(clips);
+        const named = (name: string) => beats.find((b) => nameOf(b) === name);
+        const open = clips.find((c) => c.id === p.clipId)!;
+        const parts = (await songParts(ctx)).map((part, i, all) => ({
+          ...part,
+          beat: named(beatIn(clips, part) ?? nameOf(open)) ?? open,
+          fill: p.fills !== false && i < all.length - 1,
+        }));
+        await run('noteClip.setAll', { trackId, clips: arrange(clips, parts, p.clipId) });
+      },
+    });
+    ctx.commands.register({
+      id: 'beat-maker.part',
+      title: 'beat-maker.song.part',
+      palette: false,
+      undoable: true,
+      description:
+        'Gives the part of the song that begins at `startTick` (a section, or eight bars) another beat by its name – A, B, C –, or none without `beat`. A name not there yet becomes a copy of the beat of `clipId`, to change. Returns the id of a clip with the beat.',
+      params: {
+        type: 'object',
+        properties: { clipId: { type: 'string' }, startTick: { type: 'number', minimum: 0 }, beat: { type: 'string' } },
+        required: ['clipId', 'startTick'],
+      },
+      run: async (p: { clipId: string; startTick: number; beat?: string }) => {
+        const { trackId, clips } = trackOf(p?.clipId);
+        const parts = await songParts(ctx);
+        const at = parts.findIndex((part) => part.startTick === p.startTick);
+        if (at < 0) {
+          throw new AppError('beat-maker.noPart', 'No part of the song begins there');
+        }
+        const beats = beatsOf(clips);
+        const open = clips.find((c) => c.id === p.clipId)!;
+        const source = beats.find((b) => nameOf(b) === nameOf(open)) ?? open;
+        const beat = p.beat ? (beats.find((b) => nameOf(b) === p.beat) ?? { ...source, name: p.beat }) : undefined;
+        const next = arrange(clips, [{ ...parts[at]!, beat, fill: hasFills(clips) && at < parts.length - 1 }], p.clipId);
+        if (!next.length) {
+          throw new AppError('beat-maker.last', 'One part keeps a beat');
+        }
+        const ids = await run<string[]>('noteClip.setAll', { trackId, clips: next });
+        const shown = beatsOf(next).find((b) => nameOf(b) === p.beat);
+        return shown ? ids[next.indexOf(shown)] : p.clipId;
+      },
+    });
+    ctx.glossary.registerTerm({ id: 'fill', title: 'beat-maker.terms.fill.title', text: 'beat-maker.terms.fill.text' });
     ctx.glossary.registerTerm({ id: 'step-sequencer', title: 'beat-maker.terms.steps.title', text: 'beat-maker.terms.steps.text' });
     ctx.glossary.registerTerm({ id: 'swing', title: 'beat-maker.terms.swing.title', text: 'beat-maker.terms.swing.text' });
     ctx.ui.registerHomeTile({

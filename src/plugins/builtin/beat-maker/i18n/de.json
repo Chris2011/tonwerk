@@ -55,7 +55,7 @@
     "roll": "Piano-Roll",
     "grid": "Schritte des Beats",
     "step": "{drum}, Schritt {step}: {state}",
-    "hint": "Tippe auf den Namen einer Trommel, um sie zu hören. Hier läuft der Beat immer weiter; im Song spielt er einmal – kopiere ihn dort.",
+    "hint": "Tippe auf den Namen einer Trommel, um sie zu hören. Hier läuft der Beat immer weiter.",
     "drums": {
       "kick": "Bassdrum",
       "snare": "Snare",
@@ -67,6 +67,20 @@
       "ride": "Ride",
       "crash": "Crash"
     },
+    "song": {
+      "title": "Im Song",
+      "through": "Im ganzen Song spielen",
+      "fills": "Ein Fill vor jedem neuen Teil",
+      "part": "Beat eines Teils",
+      "which": "Beat",
+      "beat": "Beat {name}",
+      "variation": "Neue Variante {name}",
+      "none": "Kein Beat",
+      "bars": "Takte {from}–{to}",
+      "beatOf": "Beat für {part}",
+      "hint": "Er spielt so lange wie deine anderen Spuren, oder 16 Takte, wenn es noch keine gibt. Änderst du den Beat hier, ändert er sich überall.",
+      "hintPro": "Teile sind die Abschnitte des Songs oder je acht Takte. Eine Variante beginnt als Kopie; ein Beat, den kein Teil spielt, ist weg."
+    },
     "terms": {
       "steps": {
         "title": "Step-Sequenzer",
@@ -75,12 +89,18 @@
       "swing": {
         "title": "Swing",
         "text": "Jeder zweite kurze Schritt kommt ein wenig später: Der Beat rollt, statt zu marschieren."
+      },
+      "fill": {
+        "title": "Fill",
+        "text": "Ein paar schnelle Schläge am Ende eines Teils. Sie kündigen an, dass etwas Neues beginnt."
       }
     }
   },
   "errors": {
     "beat-maker": {
-      "unknown": "Einen Beat mit diesem Namen gibt es nicht."
+      "unknown": "Einen Beat mit diesem Namen gibt es nicht.",
+      "noPart": "Dort beginnt kein Teil des Songs.",
+      "last": "Ein Teil muss einen Beat behalten."
     }
   }
 }

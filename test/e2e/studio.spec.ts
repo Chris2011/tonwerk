@@ -725,7 +725,18 @@ test('beat maker: a beat for a new song, tapped while it plays, found again in t
   await page.getByTestId('beat-length-2').click();
   await expect(page.getByTestId('beat-kick-16')).toHaveAttribute('aria-pressed', 'true');
 
+  // through the song: 16 bars, the second part with a variation of its own
+  await page.getByTestId('beat-length-1').click();
+  await page.getByTestId('beat-through').click();
+  await expect(page.getByTestId('beat-part')).toHaveCount(2);
+  await page.getByTestId('beat-part').nth(1).selectOption({ label: 'New variation B' });
+  await expect(page.getByTestId('beat-show-B')).toBeVisible();
+  await page.getByTestId('beat-snare-0').click();
+  await page.getByTestId('beat-show-A').click();
+  await expect(page.getByTestId('beat-snare-0')).toHaveAttribute('aria-pressed', 'false');
+
   await page.getByRole('link', { name: 'Back to the song' }).click();
-  await page.getByTestId('studio-notes').dblclick();
+  await expect(page.getByTestId('studio-notes')).toHaveCount(16);
+  await page.getByTestId('studio-notes').first().dblclick();
   await expect(page.getByTestId('beat-grid')).toBeVisible();
 });
