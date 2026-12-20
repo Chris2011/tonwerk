@@ -18,7 +18,7 @@
     "kept": "Kept as a loop of your own.",
     "rename": "Name of the loop",
     "remove": "Delete the loop {name}",
-    "hint": "Another loop of the same instrument takes the place of the one before. Loops are notes: in the song you can change every one. Loops already added stay in their key.",
+    "hint": "Another loop of the same instrument takes the place of the one before. Loops are notes: in the song you can change every one. They follow the chords of the song; one you changed stays as it is.",
     "moods": { "happy": "Happy", "calm": "Calm", "dark": "Dark", "driving": "Driving", "own": "Your own" },
     "players": { "drums": "Drums", "bass": "Bass", "keys": "Piano", "guitar": "Guitar", "synth": "Synth" },
     "where": {
@@ -65,6 +65,7 @@
       "list": "List loops",
       "listen": "Hear a loop",
       "add": "Add a loop",
+      "follow": "Loops follow the chords",
       "keep": "Keep a clip as a loop",
       "rename": "Rename a loop",
       "remove": "Delete a loop"

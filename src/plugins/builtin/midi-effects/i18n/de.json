@@ -1,0 +1,50 @@
+{
+  "midi-effects": {
+    "name": "Noten-Helfer",
+    "description": "Für Instrument-Spuren: keine falschen Töne, Akkorde aus einer Taste und ein Arpeggiator.",
+    "scale": {
+      "name": "Keine falschen Töne",
+      "hint": "Jede Taste spielt einen Ton, der passt.",
+      "to": "Was passt",
+      "options": { "key": "Die Tonart des Songs", "five": "Fünf Töne daraus", "chord": "Der Akkord gerade" }
+    },
+    "chords": {
+      "name": "Akkorde aus einer Taste",
+      "hint": "Drück eine Taste und hör einen ganzen Akkord.",
+      "shape": "Akkord",
+      "seventh": "Septime dazu",
+      "open": "Weit auseinander",
+      "strum": "Töne nacheinander",
+      "no": "Nein",
+      "yes": "Ja",
+      "rich": "Voll und weit",
+      "options": { "key": "Passt zur Tonart", "major": "Dur", "minor": "Moll", "power": "Grundton und Quinte", "octave": "Oktaven" }
+    },
+    "arp": {
+      "name": "Arpeggiator",
+      "hint": "Halt einen Akkord: Seine Töne spielen nacheinander.",
+      "order": "Reihenfolge",
+      "rate": "Wie schnell",
+      "octaves": "Oktaven",
+      "gate": "Länge der Töne",
+      "calm": "Auf und ab, ruhig",
+      "wide": "Zwei Oktaven",
+      "fast": "Schnell",
+      "orders": { "up": "Aufwärts", "down": "Abwärts", "upDown": "Auf und ab", "played": "Wie gespielt" },
+      "rates": {
+        "r4": "Viertel",
+        "r8": "Achtel",
+        "r8t": "Achteltriolen",
+        "r16": "Sechzehntel",
+        "r16t": "Sechzehnteltriolen",
+        "r32": "Zweiunddreißigstel"
+      }
+    },
+    "terms": {
+      "arp": {
+        "title": "Arpeggio",
+        "text": "Die Töne eines Akkords nacheinander statt zusammen gespielt. Ein Arpeggiator macht das von selbst, solange du die Tasten hältst."
+      }
+    }
+  }
+}

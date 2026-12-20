@@ -1,9 +1,10 @@
 import { AppError, type PluginContext } from '@/plugin-api';
-import { scaleOf, type Loop, type LoopNote } from './loops';
+import { scaleOf, type Loop } from './loops';
 
 /** A loop of one's own: a clip of notes, with the scale it was made in. */
 export interface OwnLoop extends Loop {
   name: string;
+  drums: boolean;
   /** The tonic (pitch class) of the major key with its notes. */
   scale: number;
 }
@@ -34,7 +35,7 @@ export function createOwn(ctx: PluginContext) {
           drums: !!type?.drums,
           scale: songScale(ctx),
           lengthTicks: clip.lengthTicks,
-          notes: clip.notes.map((n): LoopNote => ({ ...n })),
+          notes: clip.notes.map((n) => ({ ...n })),
         };
         await store([loop, ...(await list())]);
         return loop.id;

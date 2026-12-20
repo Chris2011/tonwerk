@@ -1,5 +1,7 @@
 # Beat maker
 
+![The beat maker: a row of steps for each drum](../../../../docs/screenshots/beat-maker.png)
+
 Drums tapped into a grid: a row for each drum, 16 steps a bar.
 
 - **Make a beat** on the home page: choose **Rock**, **Hip-hop**, **House** or **Empty**; with a song open, into that

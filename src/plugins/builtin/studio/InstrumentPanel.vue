@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwButton, TwCard, TwPianoKeyboard, TwSelect, TwToggle } from '@/shared/ui';
+import NoteEffects from './NoteEffects.vue';
 import type { Studio } from './studio';
 
 /** The armed instrument track: its instrument, the keys to play it with, a MIDI keyboard. */
@@ -18,6 +19,10 @@ const chosen = computed({
   },
   set: (id: string) => emit('instrument', id),
 });
+/** Drums are no pitches: nothing to put in key. */
+const pitched = computed(() =>
+  track.value?.kind === 'instrument' && !studio.instrumentOf(track.value.instrument)?.drums ? track.value : undefined,
+);
 const pressed = computed(() => [...studio.down.keys()]);
 const connect = () => studio.connectMidi().catch(studio.tell);
 </script>
@@ -49,6 +54,7 @@ const connect = () => studio.connectMidi().catch(studio.tell);
       }}</TwButton>
     </div>
     <p v-if="!choices.length" class="text-sm opacity-70">{{ t('studio.keys.noInstruments') }}</p>
+    <NoteEffects v-if="pitched" :key="pitched.id" :studio="studio" :track-id="pitched.id" :slots="pitched.noteEffects" />
     <TwPianoKeyboard
       class="h-28"
       :from="48"

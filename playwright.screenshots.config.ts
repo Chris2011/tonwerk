@@ -32,6 +32,9 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     locale: 'en-US',
     colorScheme: 'light',
+    // the same picture every time: Taktilo stands still, and no message says the app is now offline too
+    contextOptions: { reducedMotion: 'reduce' },
+    serviceWorkers: 'block',
     viewport: { width: 1280, height: 800 },
     storageState: RETURNING_USER,
     permissions: ['microphone'],

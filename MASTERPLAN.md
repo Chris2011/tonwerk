@@ -1191,9 +1191,9 @@ sections, recordings, tempo-following clips. No pattern model of its own: a beat
   simple: by mood and instrument; pro: your own clips of notes as loops
 - [ ] `loops`, second part (pro): recordings as loops of your own – stretched to the tempo and shifted to the key
 - [x] Chord track: a row of chords over the song – simple: chosen from the key's chords; pro: typed, from a chord sheet
-- [ ] Plugin `session-players`: drummer, bassist and keys player who follow the chords – simple: a style and one pad
+- [x] Plugin `session-players`: drummer, bassist and keys player who follow the chords – simple: a style and one pad
   loud–soft, plain–busy; pro: fills, swing, feel per part; as notes to edit
-- [ ] MIDI effects before the instrument: arpeggiator, chord trigger, stay in key – simple: a switch each; pro: every
+- [x] MIDI effects before the instrument: arpeggiator, chord trigger, stay in key – simple: a switch each; pro: every
   setting, several in a row
 - [ ] Plugin `clip-launcher`, first part: a grid of clips and scenes started in time
 - [ ] `clip-launcher`, second part: the jam recorded into the arrangement
@@ -1281,6 +1281,25 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-20 – **MIDI effects** (P7, plugin `midi-effects`, “Note helpers”): no wrong notes, chords from one key, arpeggiator.
+  They sit between the notes and the instrument (`InstrumentTrack.noteEffects`, commands `noteEffect.add/.set/.remove`), so
+  clips stay as played; an effect is a pure function from notes to notes, registered with the new service `noteEffects`.
+  One place applies them (`notesIn`) for playing, export and freezing; live, `LiveKeys` turns one key into several, and
+  runs an arpeggio on the song's clock or its own. Simple: a switch and a kind each; pro: a row of eight with every knob.
+  Not done: turning what they play into notes of the clip. Glossary: arpeggio (125 terms).
+- 2026-12-20 – **Screenshots stay when nothing changed**: `npm run screenshots` compares and writes only pictures with
+  something new to see; it waits for the whole page, without service worker and with Taktilo standing still.
+- 2026-12-20 – **The band, and loops that follow the chords** (P7, plugin `session-players`): drummer, bassist and pianist in
+  five styles, each three lines from plain to busy; simple: on/off, style and one pad (new `TwPad`); pro: each on their
+  own, fills, swing, laid back. One engine in the core for both: `theory/phrase.ts` plays a line of steps over any chords
+  (held notes again when the chord changes, slash basses, leading notes, bars of any length). New: `NoteClip.made` – which
+  plugin made a clip and how; `noteClip.setNotes` takes it away, so what somebody changed is never played over. Chords
+  changed in the studio go through `studio.changeChords`, which lets loops and band follow in one undo step. Loops are no
+  longer told apart by name. `songParts` and `layClips` are shared by beat maker, loops and band. Glossary: laid back
+  (124 terms).
+- 2026-12-20 – **CI green again**: 12 browser tests were red since 2026-12-12, so 0.5.0 was never released. All were the
+  tests' fault: an old number of tiles, the bare mouse outside the window or on a message (`test/e2e/mouse.ts` scrolls first),
+  pages loaded anew before the song was saved, and two wrong expectations. New screenshots of the studio pages.
 - 2026-12-19 – **Chords of the song** (P7, studio + core): `project.chords`, a map of changes like the tempo map and not a
   track, as it makes no sound; each chord goes on until the next, the same one twice is one. `chords.ts` (pure): written
   over a stretch, repeated to the end, as text and back (`C | Am | F G | %`, ChordPro, chords over words, the German H).

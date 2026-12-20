@@ -53,6 +53,7 @@
       "addBeat": "Beat",
       "chords": "Chords",
       "loops": "Loops",
+      "band": "Band",
       "templates": "Templates",
       "recordNotes": "Record notes",
       "mixer": "Mixer",
@@ -157,6 +158,13 @@
       "text": "The chords as text",
       "apply": "Take over",
       "textHint": "A bar between two lines; . or % holds the chord, - is none. A pasted chord sheet gives a bar to each chord."
+    },
+    "noteEffects": {
+      "own": "Own settings",
+      "preset": "Kind of {name}",
+      "add": "＋ Note helper …",
+      "earlier": "{name} earlier in the row",
+      "remove": "Remove {name}"
     },
     "parts": {
       "empty": "Parts of the song – add one, then drag it",

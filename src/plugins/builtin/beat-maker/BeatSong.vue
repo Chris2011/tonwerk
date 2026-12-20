@@ -2,17 +2,16 @@
 import { computedAsync } from '@vueuse/core';
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PluginContext } from '@/plugin-api';
+import { songParts, type Part, type PluginContext } from '@/plugin-api';
 import { TwButton, TwSelect, TwToggle } from '@/shared/ui';
-import { beatIn, beatsOf, hasFills, nameOf, type BeatClip, type Part } from './song';
-import { songParts } from './songParts';
+import { beatIn, beatsOf, hasFills, nameOf, type BeatClip } from './song';
 
 /** The beat through the song: everywhere with one tap, and in pro mode a beat for each part. */
 const { ctx, clipId, clips, pro } = defineProps<{ ctx: PluginContext; clipId: string; clips: readonly BeatClip[]; pro: boolean }>();
 const emit = defineEmits<{ open: [clipId: string] }>();
 const { t } = useI18n();
 
-const parts = computedAsync(() => songParts(ctx), [] as Part[]);
+const parts = computedAsync(() => songParts(ctx.project.get(), (id) => ctx.services.get('audio').store.info(id)), [] as Part[]);
 const beats = computed(() => beatsOf(clips));
 const names = computed(() => beats.value.map(nameOf));
 const open = computed(() => clips.find((c) => c.id === clipId));

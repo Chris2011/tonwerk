@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fakeSinger } from '../fixtures/singer';
+import { boxOf } from './mouse';
 
 declare global {
   interface Window {
@@ -35,7 +36,7 @@ test('acceptance: four recorded tracks, a guitar from three takes, a sidechain, 
   }
 
   // the guitar over a loop, by Shift + drag on the ruler: a take a pass
-  const ruler = (await page.getByTestId('studio-ruler').boundingBox())!;
+  const ruler = await boxOf(page.getByTestId('studio-ruler'));
   await page.keyboard.down('Shift');
   await page.mouse.move(ruler.x + 1, ruler.y + ruler.height / 2);
   await page.mouse.down();
@@ -50,12 +51,14 @@ test('acceptance: four recorded tracks, a guitar from three takes, a sidechain, 
   // a third of it from each take: the last one plays, the others are swiped in
   await page.getByTestId('studio-takes').click();
   const takes = page.getByTestId('take');
+  // the page is back at its top before the mouse goes to a place on it
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   await expect.poll(() => takes.count()).toBeGreaterThanOrEqual(3);
   for (const [n, from, to] of [
     [0, 0.02, 0.33],
     [1, 0.33, 0.66],
   ] as const) {
-    const lane = (await takes.nth(n).getByTestId('take-lane').boundingBox())!;
+    const lane = await boxOf(takes.nth(n).getByTestId('take-lane'));
     await page.mouse.move(lane.x + lane.width * from, lane.y + lane.height / 2);
     await page.mouse.down();
     await page.mouse.move(lane.x + lane.width * to, lane.y + lane.height / 2, { steps: 5 });

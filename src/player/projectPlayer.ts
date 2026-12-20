@@ -3,11 +3,13 @@ import type { SongTransport, Stretch } from '@/audio/songTransport';
 import type { AudioStore, PlayableSource } from '@/audio/store/audioStore';
 import { systemTimer, type Timer } from '@/audio/transport';
 import { timelineOf } from '@/project/timeline';
-import type { AudioClip, InstrumentTrack, Project, Track } from '@/project/types';
+import { PPQ, type AudioClip, type InstrumentTrack, type Project, type Track } from '@/project/types';
 import type { EffectRegistry } from '@/effects/effects';
+import type { NoteEffectRegistry } from '@/noteEffects/noteEffects';
 import type { Instrument, InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
 import { Freezer, withoutEffects, type FreezerDeps } from './freezer';
+import { LiveKeys, type LiveClock } from './liveKeys';
 import { ListenNode, type Listening } from './listening';
 import { activeLanes, automationEvents, valueAt } from '@/project/automation';
 import { notesIn } from './notes';
@@ -26,6 +28,8 @@ export const CURVE_S = 0.05;
 export interface PlayerDeps {
   /** Who makes the effects of the inserts; without it they are left out. */
   effects?: Pick<EffectRegistry, 'get'>;
+  /** Who changes notes on their way to the instrument; without it they are played as they are. */
+  noteEffects?: Pick<NoteEffectRegistry, 'chain'>;
   /** Who plays the instrument tracks; without it they are silent. */
   instruments?: Pick<InstrumentRegistry, 'forTrack'>;
   engine: Pick<AudioEngine, 'context' | 'master' | 'resume'>;
@@ -63,6 +67,9 @@ export class ProjectPlayer {
   /** The instrument of each instrument track, and what it was made from. */
   private readonly instruments = new Map<string, { made: string; instrument: Instrument }>();
 
+  /** Keys played live, a track each. */
+  private readonly keys = new Map<string, LiveKeys>();
+
   private readonly freezer: Freezer | undefined;
 
   constructor(private readonly deps: PlayerDeps) {
@@ -92,7 +99,7 @@ export class ProjectPlayer {
           ?.forTrack(t.instrument)
           ?.prepare?.(
             engine.context,
-            t.clips.flatMap((c) => c.notes.map((n) => n.pitch)),
+            this.notesOf(t).map((n) => n.pitch),
           )
           .catch(this.deps.onError),
       ),
@@ -137,7 +144,8 @@ export class ProjectPlayer {
       this.project!.tracks.map((t) => [
         t.id,
         this.clipsOf(t),
-        t.kind === 'instrument' && !this.freezer?.clipOf(t) && [t.clips, t.instrument],
+        t.kind === 'instrument' && !this.freezer?.clipOf(t) && [t.clips, t.instrument, t.noteEffects],
+        t.kind === 'instrument' && t.noteEffects?.length && [this.project!.keyMap, this.project!.chords],
         t.automation,
       ]),
     );
@@ -187,9 +195,46 @@ export class ProjectPlayer {
     this.thaw(trackId);
     this.update();
     this.makeInstruments();
-    const instrument = this.instruments.get(trackId)?.instrument;
-    const release = instrument?.hold({ pitch, velocity, time: engine.context.currentTime });
-    return () => release?.(engine.context.currentTime);
+    let keys = this.keys.get(trackId);
+    if (!keys) {
+      keys = new LiveKeys({
+        now: () => engine.context.currentTime,
+        timer: this.deps.timer ?? systemTimer,
+        instrument: () => this.instruments.get(trackId)?.instrument,
+        chain: () => {
+          const track = this.project?.tracks.find((t) => t.id === trackId);
+          return track?.kind === 'instrument' ? this.chainOf(track) : undefined;
+        },
+        clock: () => this.liveClock(),
+      });
+      this.keys.set(trackId, keys);
+    }
+    return keys.down(pitch, velocity);
+  }
+
+  /** The song's clock while it plays; else one that begins a bar now, at the tempo where the song is. */
+  private liveClock(): LiveClock {
+    const { engine, song } = this.deps;
+    const now = engine.context.currentTime;
+    const here = song.positionTick;
+    if (song.playing) {
+      const from = song.position;
+      return { tickAt: (time) => song.tickAt(from + time - now), timeAt: (tick) => now + song.secondsAt(tick) - from };
+    }
+    // the chord where the song stands is the one played to
+    const start = Math.round(here / PPQ) * PPQ;
+    const second = song.tickAt(song.secondsAt(start) + 1) - start;
+    return { tickAt: (time) => start + (time - now) * second, timeAt: (tick) => now + (tick - start) / second };
+  }
+
+  /** What the note effects of a track do, if it has any. */
+  private chainOf(track: InstrumentTrack) {
+    return this.deps.noteEffects?.chain(track.noteEffects, this.project!);
+  }
+
+  /** The notes a track plays in a stretch of the song, through its note effects. */
+  private notesOf(track: InstrumentTrack, from?: number, to?: number) {
+    return notesIn(track, this.deps.song.timeline, from, to, this.chainOf(track)?.apply);
   }
 
   /** The open project, whenever it changes: called with the same project again for an edit. */
@@ -203,6 +248,8 @@ export class ProjectPlayer {
       this.sources.clear();
       this.failed.clear();
       this.freezer?.reset();
+      this.keys.forEach((keys) => keys.stop());
+      this.keys.clear();
     }
     this.project = project;
     if (this.channels) {
@@ -346,7 +393,7 @@ export class ProjectPlayer {
   private playNotes(track: InstrumentTrack, stretches: Stretch[], now: number): void {
     const instrument = this.instruments.get(track.id)?.instrument;
     for (const { time, from, to } of instrument ? stretches : []) {
-      for (const note of notesIn(track, this.deps.song.timeline, from, to)) {
+      for (const note of this.notesOf(track, from, to)) {
         const at = time + note.at - from;
         if (at >= now) {
           instrument!.play({ pitch: note.pitch, velocity: note.velocity, time: at, duration: note.duration });

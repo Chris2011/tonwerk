@@ -20,6 +20,7 @@ const { t } = useI18n();
 const project = computed(() => studio.project.value);
 const canExport = studio.has('export-audio.open');
 const canBeat = studio.has('beat-maker.open');
+const canBand = studio.has('session-players.open');
 const canLoops = studio.has('loops.open');
 const canTemplate = studio.has('templates.open');
 const canMaster = studio.has('mastering.open');
@@ -133,6 +134,7 @@ onBeforeUnmount(studio.stop);
         @click="studio.chordTools.value = !studio.chordTools.value"
         >＋ {{ t('studio.song.chords') }}</TwButton
       >
+      <TwButton v-if="canBand" variant="outline" to="/session-players" data-testid="studio-band">＋ {{ t('studio.song.band') }}</TwButton>
       <TwButton v-if="canLoops" variant="outline" to="/loops" data-testid="studio-loops">＋ {{ t('studio.song.loops') }}</TwButton>
       <TwButton v-if="canTemplate && studio.pro.value" variant="outline" to="/templates" data-testid="studio-add-template"
         >▤ {{ t('studio.song.templates') }}</TwButton

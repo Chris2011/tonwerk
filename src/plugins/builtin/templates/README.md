@@ -1,5 +1,7 @@
 # Song templates
 
+![Four songs to begin with: rock band, hip-hop beat, acoustic song and podcast](../../../../docs/screenshots/templates.png)
+
 Songs to begin with, so that the first recording is one tap away.
 
 - In the studio press **Start with a template** and choose **Rock band**, **Hip-hop beat**, **Acoustic song** or

@@ -1,20 +1,43 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { differs } from './differs';
 
 /**
  * The pictures of the README and the plugin pages (`npm run screenshots`, config `playwright.screenshots.config.ts`).
  * Each test sets up a page the way a user would, then takes its picture into `docs/screenshots/`.
  */
-/** A whole page, or one element. */
-async function shot(target: Page | Locator, name: string) {
+/** Fewer visibly different pixels are no change. */
+const SAME = 500;
+/** … where something moves all the time: a needle, notes on their way. */
+const SAME_MOVING = 20_000;
+
+/** Waits until all is loaded and the page keeps its height: half a page is cut off below, and looks like a change. */
+async function settled(page: Page) {
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => document.fonts.ready);
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  for (let last = -1, now = await height(); now !== last; now = await height()) {
+    last = now;
+    await page.waitForTimeout(500);
+  }
+}
+
+/** A whole page, or one element. The picture in the repository stays as it is unless there is something new to see. */
+async function shot(target: Page | Locator, name: string, same = SAME) {
   const path = `docs/screenshots/${name}.png`;
-  if ('goto' in target) {
+  const whole = 'goto' in target;
+  const page = whole ? target : target.page();
+  const window = page.viewportSize()!;
+  await settled(page);
+  if (whole) {
     // As tall as the page, so nothing scrolls – a full-page capture misplaces the sticky header and panels.
-    const width = target.viewportSize()!.width;
-    const height = await target.evaluate(() => document.documentElement.scrollHeight);
-    await target.setViewportSize({ width, height });
-    await target.screenshot({ path, animations: 'disabled' });
-  } else {
-    await target.screenshot({ path, animations: 'disabled' });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: window.width, height });
+  }
+  const now = await target.screenshot({ animations: 'disabled' });
+  await page.setViewportSize(window);
+  if (!existsSync(path) || (await differs(page, readFileSync(path), now)) > same) {
+    writeFileSync(path, now);
   }
 }
 
@@ -31,7 +54,12 @@ async function addSongs(page: Page, files: string[]) {
 
 /** Opens a song from the library and waits until the player can play it. */
 async function openSong(page: Page, title: string) {
-  await page.getByTestId('library-list').getByRole('listitem').filter({ hasText: title }).getByRole('button', { name: 'Play' }).click();
+  await page
+    .getByTestId('library-list')
+    .getByRole('listitem')
+    .filter({ hasText: title })
+    .getByRole('button', { name: 'Play', exact: true })
+    .click();
   await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
 }
 
@@ -47,7 +75,7 @@ test('tuner', async ({ page }) => {
   await page.getByTestId('tuner-toggle').click();
   await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
   await expect(page.getByTestId('tuner-guidance')).toContainText('In tune');
-  await shot(page, 'tuner');
+  await shot(page, 'tuner', SAME_MOVING);
 });
 
 test('metronome', async ({ page }) => {
@@ -145,7 +173,7 @@ test('play along on the keys', async ({ page }) => {
   await page.getByTestId('play-along-input').selectOption('play-keys.screen');
   await page.getByTestId('play-along-start').click();
   await page.waitForTimeout(1500);
-  await shot(page, 'play-along');
+  await shot(page, 'play-along', SAME_MOVING);
 });
 
 test('play along on the guitar: the note highway', async ({ page }) => {
@@ -186,4 +214,47 @@ test('Taktilo in the corner with his bubble', async ({ page }) => {
   const corner = page.getByTestId('taktilo-corner');
   await expect(page.getByTestId('taktilo-bubble')).toBeVisible();
   await shot(corner, 'taktilo');
+});
+
+/** Templates, the band, its song with the mixer, loops and the beat maker: one song, as a user would make it. */
+test('studio', async ({ page }) => {
+  await page.goto('/templates');
+  await expect(page.getByTestId('template-rock')).toBeVisible();
+  await shot(page, 'templates');
+
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-band').click();
+  await page.getByTestId('band-play').click();
+  await expect(page.getByTestId('band-play')).toContainText('Stop');
+  await page.getByTestId('band-play').click();
+  await shot(page, 'session-players');
+
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await page.getByTestId('studio-loops').click();
+  await page.getByTestId('loops-guitar').getByTestId('loop-add').click();
+  await expect(page.getByTestId('loops-guitar').getByTestId('loop-add')).toBeEnabled();
+  await page.getByTestId('toast').getByRole('button').click();
+  await expect(page.getByTestId('toast')).toHaveCount(0);
+  await shot(page, 'loops');
+
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  for (const kind of ['verse', 'chorus']) {
+    await page.getByTestId('studio-part-kind').selectOption(kind);
+    await page.getByTestId('studio-part-add').click();
+  }
+  await page.getByTestId('studio-title').fill('Evening Light');
+  await page.getByTestId('studio-title').press('Enter');
+  await expect(page.getByTestId('studio-track')).toHaveCount(4);
+  await page.getByTestId('studio-start').click();
+  await shot(page, 'studio');
+
+  await page.getByTestId('studio-mixer').click();
+  await expect(page.getByTestId('mixer-strip')).toHaveCount(4);
+  await shot(page, 'mixer');
+
+  await page.goto('/beat-maker');
+  await page.getByTestId('beat-begin-rock').click();
+  await expect(page.getByTestId('beat-row')).toHaveCount(5);
+  await shot(page, 'beat-maker');
 });

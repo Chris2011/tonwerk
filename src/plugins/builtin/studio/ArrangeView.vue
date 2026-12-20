@@ -437,7 +437,7 @@ watch(
           :locked="locked"
           @pointerdown.stop
           @go="studio.seek(studio.timeline.value.ms($event) / 1000)"
-          @remove="run('chord.remove', { tick: $event })"
+          @remove="run('studio.changeChords', { change: 'chord.remove', params: { tick: $event } })"
         />
         <div
           class="pointer-events-none absolute end-0 bottom-0"

@@ -27,7 +27,7 @@ Then open <http://localhost:5173>. `npm install` also activates the pre-commit h
 | `npm run wiki:lint` | Checks the LLM wiki (links, files, index) |
 | `node scripts/build-app-icons.mjs` | Renders the app icons in `public/icons/` from `src/shell/logo.svg` (with Playwright's Chrome) – run it after changing the logo |
 | `npm run bump -- <name>=<level>` | Raises the versions of the app and of the plugins a change touches, with their changelogs (see Releases) |
-| `npm run screenshots` | Takes the pictures of the README and the plugin pages into `docs/screenshots/` (production build, light theme; `test/screenshots/`). Run it after visible changes |
+| `npm run screenshots` | Takes the pictures of the README and the plugin pages into `docs/screenshots/` (production build, light theme; `test/screenshots/`). Run it after visible changes; a picture with nothing new to see stays as it is |
 | `npm run portal` / `npm run portal:build` | The plugin portal (`portal/`, port 5197) with a fresh catalog of the built-in plugins / its static build in `dist-portal/` (see Releases › Plugin portal) |
 | `npm run storybook` / `npm run build-storybook` | Storybook of the `Tw*` UI library on port 6006 / static build in `storybook-static/` |
 | `node scripts/fetch-sound-samples.mjs` | Fetches the instrument samples of the `sounds` plugin again (`src/plugins/builtin/sounds/samples/`); then measure the string samples and update `OFFSETS` in `src/plugins/builtin/sounds/sampleSets.ts` – `test/e2e/soundSamples.spec.ts` tells you when it does not match |

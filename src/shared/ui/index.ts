@@ -26,6 +26,7 @@ export { default as TwPianoKeyboard } from './TwPianoKeyboard.vue';
 export { BLACK_WIDTH, pianoKeys, type PianoKey } from './pianoKeys';
 export { default as TwProgress } from './TwProgress.vue';
 export { default as TwRadio } from './TwRadio.vue';
+export { default as TwPad } from './TwPad.vue';
 export { default as TwRange } from './TwRange.vue';
 export { default as TwSegmentedControl } from './TwSegmentedControl.vue';
 export type { SegmentOption } from './TwSegmentedControl.vue';

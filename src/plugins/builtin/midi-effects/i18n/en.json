@@ -1,0 +1,50 @@
+{
+  "midi-effects": {
+    "name": "Note helpers",
+    "description": "For instrument tracks: no wrong notes, chords from one key, and an arpeggiator.",
+    "scale": {
+      "name": "No wrong notes",
+      "hint": "Every key plays a note that fits.",
+      "to": "What fits",
+      "options": { "key": "The key of the song", "five": "Five notes of it", "chord": "The chord right now" }
+    },
+    "chords": {
+      "name": "Chords from one key",
+      "hint": "Press one key, hear a whole chord.",
+      "shape": "Chord",
+      "seventh": "Seventh on top",
+      "open": "Wide apart",
+      "strum": "Notes one after the other",
+      "no": "No",
+      "yes": "Yes",
+      "rich": "Rich and wide",
+      "options": { "key": "Fits the key", "major": "Major", "minor": "Minor", "power": "Root and fifth", "octave": "Octaves" }
+    },
+    "arp": {
+      "name": "Arpeggiator",
+      "hint": "Hold a chord: its notes play one after the other.",
+      "order": "Order",
+      "rate": "How fast",
+      "octaves": "Octaves",
+      "gate": "Length of the notes",
+      "calm": "Up and down, calm",
+      "wide": "Two octaves",
+      "fast": "Fast",
+      "orders": { "up": "Up", "down": "Down", "upDown": "Up and down", "played": "As played" },
+      "rates": {
+        "r4": "Quarters",
+        "r8": "Eighths",
+        "r8t": "Eighth triplets",
+        "r16": "Sixteenths",
+        "r16t": "Sixteenth triplets",
+        "r32": "Thirty-seconds"
+      }
+    },
+    "terms": {
+      "arp": {
+        "title": "Arpeggio",
+        "text": "The notes of a chord played one after the other instead of together. An arpeggiator does that by itself while you hold the keys."
+      }
+    }
+  }
+}

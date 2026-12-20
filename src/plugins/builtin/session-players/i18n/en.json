@@ -1,0 +1,53 @@
+{
+  "session-players": {
+    "name": "Band",
+    "description": "A drummer, a bassist and a pianist who play along to the chords of your song.",
+    "open": "Band: let players join in",
+    "title": "The band for “{title}”",
+    "subtitle": "They play along to the chords of your song. You say how.",
+    "back": "Back to the song",
+    "begin": "Let the band play",
+    "listen": "Play the song",
+    "stop": "Stop",
+    "undo": "Undo",
+    "where": "Where",
+    "whole": "All of the song",
+    "part": "{name} bars {from}–{to}",
+    "whom": "For whom",
+    "all": "All",
+    "style": "Style",
+    "yours": "{names}: you changed notes here, so they stay as they are.",
+    "players": { "drums": "Drums", "bass": "Bass", "keys": "Piano" },
+    "styles": { "pop": "Pop", "rock": "Rock", "ballad": "Ballad", "funk": "Funk", "swing": "Swing" },
+    "pad": {
+      "busy": "How much they play",
+      "loud": "How loud they play",
+      "plain": "Plain",
+      "full": "Busy",
+      "soft": "Soft",
+      "strong": "Loud"
+    },
+    "fills": "Fills before a new part",
+    "swing": "Swing {n} %",
+    "feel": "Laid back {n} %",
+    "hint": "Drag the point: to the right they play more, upwards louder. Change the chords in the song, and the band changes with them.",
+    "hintPro": "What they play is notes: open them in the song to change them. Clips you changed stay as they are.",
+    "terms": {
+      "feel": {
+        "title": "Laid back",
+        "text": "To play a hair behind the beat on purpose. It sounds relaxed; right on the beat sounds tight and driving."
+      }
+    },
+    "commands": {
+      "play": "Let the band play",
+      "rest": "Let players rest",
+      "follow": "Band follows the chords"
+    }
+  },
+  "errors": {
+    "session-players": {
+      "noPart": "The song has no part there.",
+      "unknown": "The band does not know this style."
+    }
+  }
+}

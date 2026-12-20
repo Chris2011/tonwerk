@@ -9,7 +9,9 @@ import type { Studio } from './studio';
 const { studio } = defineProps<{ studio: Studio }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
-const run = (id: string, params: unknown) => studio.execute(id, params).catch(studio.tell);
+/** Changes the chords or the key – and with them the loops and the band. */
+const change = (command: string, params: unknown) => studio.execute('studio.changeChords', { change: command, params });
+const run = (id: string, params: unknown) => change(id, params).catch(studio.tell);
 
 const { key, options, label, now } = useSongKey(() => studio.project.value, run);
 const chords = computed(() => studio.project.value.chords ?? []);
@@ -61,7 +63,7 @@ const text = computed({
 });
 async function apply(): Promise<void> {
   try {
-    await studio.execute('chord.write', { chords: textToChords(text.value, studio.timeline.value) });
+    await change('chord.write', { chords: textToChords(text.value, studio.timeline.value) });
     typed.value = undefined;
   } catch (error) {
     studio.tell(error);

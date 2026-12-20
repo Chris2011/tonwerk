@@ -1,5 +1,7 @@
 # Mixer
 
+![The mixer with a strip for each track and the master](../../../../docs/screenshots/mixer.png)
+
 How loud each track is, and where it sits: in the studio press **Mixer**.
 
 - **▶ Play** plays the song while you mix; ⏮ goes back to its start.

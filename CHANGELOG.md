@@ -15,7 +15,7 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.5.0](#050--unreleased) | – | Lessons for drums and voice, skill paths, first guitar chords |
+| [0.5.0](#050--unreleased) | – | A studio: record, beats, loops, a band, mixer, mastering – and lessons for drums and voice |
 | [0.4.1](#041--2026-12-09) | 2026-12-09 | Plugin portal: cards of one size, the button inside |
 | [0.4.0](#040--2026-12-08) | 2026-12-08 | Play along on keys, guitar and bass, setlists, keys, and a plugin portal with icons |
 | [0.3.0](#030--2026-12-02) | 2026-12-02 | Chat with your local AI model, which can also act in Tonwerk, and a model search |
@@ -68,6 +68,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Routing](src/plugins/builtin/routing/CHANGELOG.md) (`routing`) | – | – | – | – | – | **1.0.0** |
 | [Mastering](src/plugins/builtin/mastering/CHANGELOG.md) (`mastering`) | – | – | – | – | – | **1.0.0** |
 | [Beat maker](src/plugins/builtin/beat-maker/CHANGELOG.md) (`beat-maker`) | – | – | – | – | – | **1.0.0** |
+| [Note helpers](src/plugins/builtin/midi-effects/CHANGELOG.md) (`midi-effects`) | – | – | – | – | – | **1.0.0** |
+| [Band](src/plugins/builtin/session-players/CHANGELOG.md) (`session-players`) | – | – | – | – | – | **1.0.0** |
 | [Loops](src/plugins/builtin/loops/CHANGELOG.md) (`loops`) | – | – | – | – | – | **1.0.0** |
 | [Song templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`) | – | – | – | – | – | **1.0.0** |
 | [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** |
@@ -118,7 +120,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   your song, to record to – for the whole song with one tap, with fills and a variation for each part _(Beat maker 1.0.0, Studio 1.0.0)_
 - **Chords of the song** in a row over the tracks: tapped from the key, in pro mode written as text or taken from a chord
   sheet; you see the chord now and the next while you play along _(Studio 1.0.0)_
-- **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and key of your
+- **Help for your fingers**: no wrong notes, whole chords from one key, and an arpeggiator for instrument tracks – while you
+  play, in the song and in the export _(Note helpers 1.0.0, Studio 1.0.0)_
+- **A band that plays along**: drums, bass and piano follow the chords of your song, in five styles; one pad for how much
+  and how loud they play, for each part; in pro mode each player on their own, with swing and fills
+  _(Band 1.0.0, Studio 1.0.0)_
+- **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and over the chords of your
   song, added to all of it or one part; in pro mode your own clips as loops _(Loops 1.0.0, Studio 1.0.0)_
 - **Start with a template**: Rock band, Hip-hop beat, Acoustic song or Podcast – tempo, parts, beat and tracks that sound
   right, ready to record; in pro mode your own songs and tracks as templates _(Song templates 1.0.0, Studio 1.0.0)_

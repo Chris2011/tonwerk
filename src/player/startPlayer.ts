@@ -6,6 +6,7 @@ import { AppError } from '@/shared/errors';
 import { toast } from '@/toast/toasts';
 import { provideService } from '@/plugin-host/serviceRegistry';
 import type { EffectRegistry } from '@/effects/effects';
+import type { NoteEffectRegistry } from '@/noteEffects/noteEffects';
 import type { InstrumentRegistry } from '@/instruments/instruments';
 import { ProjectPlayer } from './projectPlayer';
 import type { Listening } from './listening';
@@ -40,18 +41,20 @@ export function startPlayer(
   project: ProjectStore,
   instruments: InstrumentRegistry,
   effects: EffectRegistry,
+  noteEffects: NoteEffectRegistry,
 ): ProjectPlayer {
   const player = new ProjectPlayer({
     engine,
     instruments,
     effects,
+    noteEffects,
     song,
     store,
     freeze: {
       remove: (id) => store.remove(id),
       async render(one) {
         const { sampleRate } = engine.context;
-        const buffer = await renderProject(one, store, sampleRate, undefined, instruments, effects);
+        const buffer = await renderProject(one, store, sampleRate, undefined, instruments, effects, one.masterInserts, noteEffects);
         const writer = await store.create({ sampleRate, channels: buffer.numberOfChannels });
         writer.write(Array.from({ length: buffer.numberOfChannels }, (_, c) => buffer.getChannelData(c)));
         const { id, frames } = await writer.finish();
@@ -78,7 +81,7 @@ export function startPlayer(
     monitor: (trackId, source) => player.monitor(trackId, source),
     hold: (trackId, pitch, velocity) => player.hold(trackId, pitch, velocity),
     render: ({ trackId, masterInserts } = {}) =>
-      renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments, effects, masterInserts),
+      renderProject(toRaw(project.project), store, project.project.sampleRate, trackId, instruments, effects, masterInserts, noteEffects),
   });
   return player;
 }

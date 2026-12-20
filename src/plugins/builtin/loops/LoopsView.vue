@@ -83,7 +83,18 @@ const range = computed(() => {
   return found && 'range' in found ? found.range : undefined;
 });
 
-const { key, options: keys, label: keyLabel } = useSongKey(() => project.value, run);
+const {
+  key,
+  options: keys,
+  label: keyLabel,
+} = useSongKey(
+  () => project.value,
+  async (id, params) => {
+    if (await run(id, params)) {
+      await run('loops.follow');
+    }
+  },
+);
 
 const hear = (id: string) => run('loops.listen', listen.playing.value === id ? {} : { id, startTick: range.value?.startTick ?? 0 });
 // another key or place: the loop that is heard goes there too

@@ -1,5 +1,7 @@
 # Studio
 
+![A song in the studio: its parts and chords in rows, the tracks of the band below](../../../../docs/screenshots/studio.png)
+
 Record a song track by track.
 
 - **New recording:** start a song, set the tempo, press the red button. After the count-in you are recorded.

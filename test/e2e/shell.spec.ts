@@ -4,7 +4,7 @@ test('home shows the areas', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would you like to do today?');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(15);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(16);
 });
 
 test('the command palette is there in simple mode too, and runs plugin commands', async ({ page }) => {
@@ -35,7 +35,7 @@ test('plugins have their own page, and switching persists', async ({ page }) => 
   await page.reload();
   await expect(page.getByTestId('plugin-tuner')).toContainText('Turned off');
   await page.goto('/');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(14);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(15);
   await expect(page.getByTestId('tile-tuner.open')).toHaveCount(0);
 });
 
@@ -79,7 +79,7 @@ test('the glossary is a plugin with a tile, a page and a search', async ({ page 
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
   // every term the plugins register: the glossary's own and those of the others
-  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(123);
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(125);
   await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
   await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
   await expect(page.getByTestId('glossary-list')).toContainText('Capo');

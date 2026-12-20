@@ -68,6 +68,20 @@ export const studioPlugin: Plugin = {
       },
     });
     ctx.commands.register({
+      id: 'studio.changeChords',
+      title: 'studio.song.chords',
+      palette: false,
+      undoable: true,
+      remote: false,
+      run: async ({ change, params }: { change: string; params: unknown }) => {
+        await own.execute(change, params);
+        // loops and the band play along to them
+        for (const follow of ['loops.follow', 'session-players.follow'].filter(own.has)) {
+          await own.execute(follow);
+        }
+      },
+    });
+    ctx.commands.register({
       id: 'studio.arm',
       title: 'studio.arm',
       palette: false,

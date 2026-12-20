@@ -1,0 +1,53 @@
+{
+  "session-players": {
+    "name": "Begleitband",
+    "description": "Schlagzeug, Bass und Klavier spielen zu den Akkorden deines Songs mit.",
+    "open": "Begleitband: lass andere mitspielen",
+    "title": "Die Band für „{title}“",
+    "subtitle": "Sie spielt zu den Akkorden deines Songs. Du sagst, wie.",
+    "back": "Zurück zum Song",
+    "begin": "Band spielen lassen",
+    "listen": "Song abspielen",
+    "stop": "Stopp",
+    "undo": "Rückgängig",
+    "where": "Wo",
+    "whole": "Ganzer Song",
+    "part": "{name} Takt {from}–{to}",
+    "whom": "Für wen",
+    "all": "Alle",
+    "style": "Stil",
+    "yours": "{names}: Hier hast du Noten geändert, sie bleiben so.",
+    "players": { "drums": "Schlagzeug", "bass": "Bass", "keys": "Klavier" },
+    "styles": { "pop": "Pop", "rock": "Rock", "ballad": "Ballade", "funk": "Funk", "swing": "Swing" },
+    "pad": {
+      "busy": "Wie viel sie spielen",
+      "loud": "Wie laut sie spielen",
+      "plain": "Schlicht",
+      "full": "Voll",
+      "soft": "Leise",
+      "strong": "Laut"
+    },
+    "fills": "Fills vor einem neuen Teil",
+    "swing": "Swing {n} %",
+    "feel": "Laid back {n} %",
+    "hint": "Zieh den Punkt: nach rechts spielen sie mehr, nach oben lauter. Änderst du die Akkorde im Song, geht die Band mit.",
+    "hintPro": "Sie spielen Noten: Öffne sie im Song, um sie zu ändern. Clips, die du geändert hast, bleiben so.",
+    "terms": {
+      "feel": {
+        "title": "Laid back",
+        "text": "Absichtlich einen Hauch hinter dem Schlag spielen. Das klingt entspannt; genau auf dem Schlag klingt es straff und treibend."
+      }
+    },
+    "commands": {
+      "play": "Band spielen lassen",
+      "rest": "Spieler pausieren lassen",
+      "follow": "Band folgt den Akkorden"
+    }
+  },
+  "errors": {
+    "session-players": {
+      "noPart": "Dort hat der Song keinen Teil.",
+      "unknown": "Diesen Stil kennt die Band nicht."
+    }
+  }
+}

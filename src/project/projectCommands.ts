@@ -305,6 +305,9 @@ export function registerProjectCommands(
         if (t.kind === 'instrument' && like.kind === 'instrument' && like.instrument) {
           t.instrument = like.instrument;
         }
+        if (t.kind === 'instrument' && like.kind === 'instrument' && like.noteEffects) {
+          t.noteEffects = like.noteEffects;
+        }
         tracks.push(t);
         return t.id;
       },

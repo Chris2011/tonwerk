@@ -53,6 +53,7 @@
       "addBeat": "Beat",
       "chords": "Akkorde",
       "loops": "Loops",
+      "band": "Begleitband",
       "templates": "Vorlagen",
       "recordNotes": "Noten aufnehmen",
       "mixer": "Mixer",
@@ -157,6 +158,13 @@
       "text": "Die Akkorde als Text",
       "apply": "Übernehmen",
       "textHint": "Ein Takt steht zwischen zwei Strichen; . oder % hält den Akkord, - heißt keiner. Aus einem eingefügten Akkordblatt bekommt jeder Akkord einen Takt."
+    },
+    "noteEffects": {
+      "own": "Eigene Einstellung",
+      "preset": "Art von {name}",
+      "add": "＋ Noten-Helfer …",
+      "earlier": "{name} früher in der Reihe",
+      "remove": "{name} entfernen"
     },
     "parts": {
       "empty": "Teile des Songs – füg einen hinzu und zieh ihn",

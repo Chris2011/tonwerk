@@ -1,6 +1,7 @@
 import type { CommandRegistry, JsonSchema } from '@/commands/registry';
 import { AppError } from '@/shared/errors';
 import type { Disposable } from '@/shared/events';
+import { originOf } from './layClips';
 import type { ProjectStore } from './projectStore';
 import { COMP_FADE_MS, compClips, paint } from './comp';
 import { createTrack, newId } from './schema';
@@ -47,15 +48,23 @@ interface GivenClip {
   startTick: number;
   lengthTicks?: number;
   notes: unknown;
+  made?: NoteClip['made'];
 }
 /** A new clip from it, checked. */
-function noteClipFrom({ name, startTick, lengthTicks, notes: given }: GivenClip): NoteClip {
+function noteClipFrom({ name, startTick, lengthTicks, notes: given, made }: GivenClip): NoteClip {
   const notes = notesFrom(given);
   const length = lengthTicks ?? Math.max(0, ...notes.map((n) => n.tick + n.durationTicks));
   if (!(startTick >= 0 && length > 0)) {
     throw new AppError('clip.invalid', 'A clip needs a start and a length');
   }
-  return { id: newId(), ...(name && { name: String(name) }), startTick, lengthTicks: length, notes };
+  return {
+    id: newId(),
+    ...(name && { name: String(name) }),
+    startTick,
+    lengthTicks: length,
+    notes,
+    ...(typeof made?.by === 'string' && originOf({ made })),
+  };
 }
 
 /** Editing audio clips. `sourceOf`: an audio source's rate and length, as clips count in its samples. */
@@ -303,6 +312,7 @@ export function registerClipCommands(
                 startTick: START_TICK,
                 lengthTicks: { type: 'number', minimum: 1 },
                 notes: NOTES,
+                made: { type: 'object', description: 'The plugin that made it (`by`) and what it needs to play it again (`how`)' },
               },
               required: ['startTick', 'notes'],
             },
@@ -346,6 +356,8 @@ export function registerClipCommands(
           throw new AppError('clip.invalid', 'A clip needs a length');
         }
         found.clip.notes = notes;
+        // somebody's own now
+        delete found.clip.made;
         found.clip.lengthTicks = lengthTicks;
       },
     }),
@@ -638,7 +650,7 @@ export function registerClipCommands(
         if (found.audio) {
           found.track.clips.push({ ...found.clip, id, startTick });
         } else {
-          found.track.clips.push({ ...found.clip, id, startTick, notes: found.clip.notes.map((n) => ({ ...n })) });
+          found.track.clips.push({ ...found.clip, ...originOf(found.clip), id, startTick, notes: found.clip.notes.map((n) => ({ ...n })) });
         }
         return id;
       },

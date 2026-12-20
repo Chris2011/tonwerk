@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-20: Testing: the bare mouse in Playwright does not scroll, and a page loaded right after a change comes before it is saved – 12 red tests. Plugins: clips a plugin makes say so (`made`).
 - 2026-12-19: Plugins and commands: new data of the project with times in it goes through `timeEdit.ts` – the chords did not move with their bars at first.
 - 2026-12-19: Plugins and commands: first knobs of a worklet, and a sidechain key whose source is over – ducking stuck down after the voice ended.
 - 2026-12-14: Plugins and commands: plugin data that names a recording keeps it; data kept per song goes with the song.

@@ -18,7 +18,7 @@
     "kept": "Als eigener Loop gemerkt.",
     "rename": "Name des Loops",
     "remove": "Loop {name} löschen",
-    "hint": "Ein anderer Loop desselben Instruments ersetzt den vorherigen. Loops sind Noten: Im Song kannst du jede ändern. Schon hinzugefügte Loops bleiben in ihrer Tonart.",
+    "hint": "Ein anderer Loop desselben Instruments ersetzt den vorherigen. Loops sind Noten: Im Song kannst du jede ändern. Sie folgen den Akkorden des Songs; ein Loop, den du geändert hast, bleibt so.",
     "moods": { "happy": "Fröhlich", "calm": "Ruhig", "dark": "Düster", "driving": "Treibend", "own": "Eigene" },
     "players": { "drums": "Schlagzeug", "bass": "Bass", "keys": "Klavier", "guitar": "Gitarre", "synth": "Synth" },
     "where": {
@@ -65,6 +65,7 @@
       "list": "Loops auflisten",
       "listen": "Loop anhören",
       "add": "Loop hinzufügen",
+      "follow": "Loops folgen den Akkorden",
       "keep": "Clip als Loop merken",
       "rename": "Loop umbenennen",
       "remove": "Loop löschen"

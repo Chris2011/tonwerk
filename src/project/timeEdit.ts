@@ -1,4 +1,5 @@
 import { chordAt, tidyChords } from './chords';
+import { originOf } from './layClips';
 import type { AudioClip, AudioTrack, ChordEvent, CompPart, InstrumentTrack, Marker, NoteClip, Project, Section, TempoEvent } from './types';
 
 /** What time edits need besides the project: song time of a tick, the rate of a recording, fresh ids. */
@@ -75,6 +76,7 @@ export function cutAt(project: Project, tick: number, c: TimeContext): void {
           startTick: tick,
           lengthTicks: clip.lengthTicks - at,
           notes: clip.notes.filter((n) => n.tick >= at).map((n) => copy(n, -at)),
+          ...originOf(clip, at),
         });
         keepOnly(clip.notes, (n) => n.tick < at);
         clip.lengthTicks = at;
@@ -134,7 +136,7 @@ export function extract(project: Project, start: number, end: number): TimePiece
   for (const track of instrumentTracks(project)) {
     piece.notes.set(
       track.id,
-      from(track.clips, 'startTick').map((clip) => ({ ...clip, notes: clip.notes.map((n) => ({ ...n })) })),
+      from(track.clips, 'startTick').map((clip) => ({ ...clip, ...originOf(clip), notes: clip.notes.map((n) => ({ ...n })) })),
     );
     piece.lyrics.set(track.id, from(track.lyrics ?? []));
   }
@@ -223,6 +225,7 @@ export function place(project: Project, piece: TimePiece, at: number, c: TimeCon
       ...(piece.notes.get(track.id) ?? []).map((clip) => ({
         ...copy(clip, at, 'startTick'),
         id: c.newId(),
+        ...originOf(clip),
         notes: clip.notes.map((n) => ({ ...n })),
       })),
     );

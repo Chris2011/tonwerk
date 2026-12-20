@@ -16,6 +16,10 @@ version, fixes and translations the patch version.
 - **＋ Chords**: the chords of the song in a row over the tracks. Tap those of the key, a bar each, hear them, repeat them
   to the end; while the song plays you see the chord now and the next. In pro mode all of them as text – several a bar,
   or from a pasted chord sheet.
+- Over the keys of an instrument track the **note helpers**, when that plugin is on: no wrong notes, chords from one key,
+  an arpeggiator.
+- **＋ Band** lets a drummer, a bassist and a pianist join in, when the plugin “Band” is on. Change a chord, and the band
+  and the loops change with it – one step to undo.
 - **＋ Loops** opens the loops for the song, when the plugin “Loops” is on; in pro mode **Keep as a loop** makes one of a
   clip of notes.
 - **Start with a template** begins a song with tracks, parts and a beat, when the plugin “Song templates” is on; in pro

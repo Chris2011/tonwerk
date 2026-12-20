@@ -29,6 +29,8 @@ const madeOf = (project: Project, track: Track): string =>
   JSON.stringify([
     'clips' in track && track.clips,
     'instrument' in track && track.instrument,
+    // note effects go by the key and the chords of the song too
+    'noteEffects' in track && track.noteEffects?.length && [track.noteEffects, project.keyMap, project.chords],
     track.inserts,
     track.trimDb,
     track.phase,

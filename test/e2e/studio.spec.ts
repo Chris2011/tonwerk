@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { boxOf } from './mouse';
 
 // Chrome's fake microphone plays a beep every second.
 test.use({
@@ -246,7 +247,7 @@ test('studio: takes over a loop, put together by a swipe', async ({ page }) => {
   await expect(page.getByTestId('studio-track')).toHaveCount(1);
 
   // a loop of about a bar, by Shift + drag on the ruler
-  const ruler = (await page.getByTestId('studio-ruler').boundingBox())!;
+  const ruler = await boxOf(page.getByTestId('studio-ruler'));
   await page.keyboard.down('Shift');
   await page.mouse.move(ruler.x + 1, ruler.y + ruler.height / 2);
   await page.mouse.down();
@@ -261,16 +262,17 @@ test('studio: takes over a loop, put together by a swipe', async ({ page }) => {
   await page.getByTestId('studio-stop').click();
   await page.getByTestId('studio-takes').first().click();
   await expect(page).toHaveURL(/\/takes\//);
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
   await expect(page.getByTestId('take').nth(1)).toBeVisible();
 
-  // a swipe over the middle of the first take: that part plays from it
-  const lane = (await page.getByTestId('take-lane').first().boundingBox())!;
-  await page.mouse.move(lane.x + lane.width * 0.3, lane.y + lane.height / 2);
+  // a swipe over the first take: that part plays from it, behind where the last one was stopped
+  const lane = await boxOf(page.getByTestId('take-lane').first());
+  await page.mouse.move(lane.x + lane.width * 0.6, lane.y + lane.height / 2);
   await page.mouse.down();
-  await page.mouse.move(lane.x + lane.width * 0.6, lane.y + lane.height / 2, { steps: 5 });
+  await page.mouse.move(lane.x + lane.width * 0.8, lane.y + lane.height / 2, { steps: 5 });
   await page.mouse.up();
   await expect(page.getByTestId('take-in-parts').first()).toBeVisible();
-  await expect(page.getByTestId('take-part')).toHaveCount(3);
+  await expect(page.getByTestId('take-part')).toHaveCount(2);
   await expect(page.getByTestId('take-active')).toHaveCount(0);
 });
 
@@ -286,7 +288,7 @@ test('studio: in pro mode the bars of the loop are removed over every track', as
   const width = async () => (await clip.first().boundingBox())!.width;
   const before = await width();
 
-  const ruler = (await page.getByTestId('studio-ruler').boundingBox())!;
+  const ruler = await boxOf(page.getByTestId('studio-ruler'));
   await page.keyboard.down('Shift');
   await page.mouse.move(ruler.x + 2, ruler.y + ruler.height / 2);
   await page.mouse.down();
@@ -325,8 +327,8 @@ test('studio: song parts added, dragged with their music, copied and deleted', a
       .first()
       .evaluate((el) => (el as HTMLElement).style.left);
   const before = await clipLeft();
-  const chorus = (await parts.nth(1).boundingBox())!;
-  const start = (await parts.nth(0).boundingBox())!;
+  const chorus = await boxOf(parts.nth(1));
+  const start = await boxOf(parts.nth(0));
   await page.mouse.move(chorus.x + 10, chorus.y + chorus.height / 2);
   await page.mouse.down();
   await page.mouse.move(start.x + 10, chorus.y + chorus.height / 2, { steps: 8 });
@@ -354,7 +356,7 @@ test('studio: a punch records only the bars of the loop into the armed track, an
   await page.getByTestId('studio-arm-mic').click();
 
   // a loop over the second bar (two seconds at 120 BPM, 40 pixels a second)
-  const ruler = (await page.getByTestId('studio-ruler').boundingBox())!;
+  const ruler = await boxOf(page.getByTestId('studio-ruler'));
   await page.keyboard.down('Shift');
   await page.mouse.move(ruler.x + 85, ruler.y + ruler.height / 2);
   await page.mouse.down();
@@ -474,13 +476,14 @@ test('studio: a song saved as a .tonwerk file and opened again as a new song', a
   expect(download.suggestedFilename()).toMatch(/\.tonwerk$/);
   const path = await download.path();
 
-  await page.goto('/studio');
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await page.getByRole('link', { name: 'Your songs' }).click();
   await page.getByTestId('studio-open-file').click();
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByTestId('snapshots-choose-file').click()]);
   await chooser.setFiles(path);
   await expect(page).toHaveURL(/\/studio\/song$/);
   await expect(page.getByTestId('studio-clip')).toHaveCount(1);
-  await page.goto('/studio');
+  await page.getByRole('link', { name: 'Your songs' }).click();
   await expect(page.getByTestId('studio-list').getByRole('listitem')).toHaveCount(2);
 });
 
@@ -520,6 +523,8 @@ test('studio: a recording slower and a semitone higher', async ({ page }) => {
   await page.getByTestId('studio-slower').click();
   await expect.poll(width).toBeGreaterThan(before * 1.05);
   await page.getByTestId('studio-higher').click();
+  // worked out: only then there is something to undo
+  await expect(page.getByTestId('studio-higher')).toBeEnabled();
   await expect(clip).toHaveCount(1);
   await page.getByTestId('studio-undo').click();
   await page.getByTestId('studio-undo').click();
@@ -547,7 +552,7 @@ test('studio: the tempo changed from a bar on, gliding there in pro mode', async
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
   await page.getByTestId('studio-add-instrument').click();
-  const ruler = (await page.getByTestId('studio-ruler').boundingBox())!;
+  const ruler = await boxOf(page.getByTestId('studio-ruler'));
   // at 120 BPM and 40 pixels a second a bar is 80 pixels: the playhead into bar 3
   await page.mouse.click(ruler.x + 165, ruler.y + ruler.height / 2);
   await expect(page.getByTestId('studio-tempo-panel')).toContainText('bar 3');
@@ -593,10 +598,11 @@ test('studio: the tempo follows a take played without a click, its bars correcte
   await page.getByTestId('mode-pro').click();
   const events = page.getByTestId('studio-tempo-event');
   await expect.poll(() => events.count()).toBeGreaterThan(1);
-  await expect(events.first()).toHaveText(/^(59|60|61) /);
-  const first = await events.first().textContent();
-  await page.getByTestId('studio-tempo-event-up').first().click();
-  await expect(events.first()).not.toHaveText(first!);
+  // the bar before the first beep, if there is one, keeps its tempo
+  await expect(events.last()).toHaveText(/^(59|60|61) /);
+  const last = await events.last().textContent();
+  await page.getByTestId('studio-tempo-event-up').last().click();
+  await expect(events.last()).not.toHaveText(last!);
 });
 
 test('studio: a sung clip in tune – by a slider, and note by note in pro mode', async ({ page }) => {
@@ -642,7 +648,7 @@ test('studio: tracks in a folder, folded into one row, its fader in the mixer', 
   await expect(tracks.nth(0)).toContainText('Keys');
   await page.getByTestId('studio-fold').click();
   await expect(tracks).toHaveCount(1);
-  await page.goto('/mixer');
+  await page.getByTestId('studio-mixer').click();
   await expect(page.getByTestId('mixer-strip').filter({ hasText: 'Keys' }).getByTestId('mixer-solo')).toBeVisible();
 });
 
@@ -665,7 +671,7 @@ test('mixer: knobs in plain words in simple mode, a knob of your own in pro mode
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
   await page.getByTestId('studio-add-instrument').click();
-  await page.goto('/mixer');
+  await page.getByTestId('studio-mixer').click();
   const room = page.getByTestId('mixer-smart').filter({ hasText: 'Room' });
   await room.getByRole('slider').fill('50');
   // the reverb it needs came by itself
@@ -696,7 +702,8 @@ test('studio: the song mastered in one step – a character, and in pro mode the
   await expect(page.getByTestId('mastering-apply')).toBeEnabled();
   await page.getByTestId('mastering-mixer').click();
   await expect(page.getByTestId('mixer-master')).toContainText('Limiter');
-  await page.goto('/mastering');
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await page.getByTestId('studio-mastering').click();
   await page.getByTestId('mastering-off').click();
   await expect(page.getByTestId('mastering-now')).toHaveCount(0);
 });
@@ -829,4 +836,60 @@ test('chords of the song: tapped a bar each, repeated, changed – and in pro mo
   await row.nth(1).focus();
   await page.keyboard.press('Delete');
   await expect(row).toHaveText(['D', 'G', 'A7']);
+});
+
+test('band: plays to the chords with one tap, changes by part and with the chords, and leaves edited notes alone', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-band').click();
+  await page.getByTestId('band-play').click();
+  await expect(page.getByTestId('band-play')).toContainText('Stop');
+  await page.getByTestId('band-play').click();
+  await page.getByTestId('band-where').selectOption({ index: 2 });
+  await page.getByTestId('band-style-funk').click();
+  await expect(page.getByTestId('band-style-funk')).toHaveAttribute('aria-checked', 'true');
+  // the pad by keyboard: louder
+  const loud = page.getByRole('slider', { name: 'How loud they play' });
+  const before = Number(await loud.inputValue());
+  await loud.press('ArrowUp');
+  await expect.poll(async () => Number(await loud.inputValue())).toBeGreaterThan(before);
+
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  const notes = page.getByTestId('studio-notes');
+  await expect(page.getByTestId('studio-track')).toHaveCount(3);
+  await expect(notes).toHaveCount(6);
+  await expect(notes.nth(1)).toHaveAccessibleName(/Funk/);
+  // another chord: the piano plays another one
+  const piano = () => notes.nth(4).innerHTML();
+  const was = await piano();
+  await page.getByTestId('studio-add-chords').click();
+  await page.getByTestId('studio-chord-Em').click();
+  await expect(page.getByTestId('studio-chord').first()).toHaveText('Em');
+  expect(await piano()).not.toBe(was);
+  await page.getByTestId('studio-undo').click();
+  await expect(page.getByTestId('studio-chord').first()).toHaveText('C');
+  expect(await piano()).toBe(was);
+});
+
+test('note helpers: switched on over the keys, in pro mode a row to put in order, each step undone', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add-instrument').click();
+  await page.getByTestId('note-effect-midi-effects.arp').getByRole('switch').check();
+  await page.getByTestId('note-effect-midi-effects.chords').getByRole('switch').check();
+  await page.getByTestId('note-effect-midi-effects.arp').getByTestId('note-effect-preset').selectOption({ label: 'Two octaves' });
+
+  await page.getByTestId('mode-pro').click();
+  const row = page.getByTestId('note-effect');
+  await expect(row).toHaveCount(2);
+  // chords first, whatever was switched on first
+  await expect(row.nth(0)).toContainText('Chords from one key');
+  await row.nth(1).getByTestId('note-effect-earlier').click();
+  await expect(row.nth(0)).toContainText('Arpeggiator');
+  await page.getByTestId('studio-undo').click();
+  await expect(row.nth(0)).toContainText('Chords from one key');
+  await row.nth(0).getByTestId('note-effect-remove').click();
+  await expect(row).toHaveCount(1);
+  await page.getByTestId('note-effect-add').selectOption({ label: 'No wrong notes' });
+  await expect(row).toHaveCount(2);
 });

@@ -3,6 +3,7 @@ import { timelineOf } from '@/project/timeline';
 import type { Project } from '@/project/types';
 import { AppError } from '@/shared/errors';
 import type { EffectRegistry } from '@/effects/effects';
+import type { NoteEffectRegistry } from '@/noteEffects/noteEffects';
 import type { InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
 import { activeLanes, automationEvents } from '@/project/automation';
@@ -27,6 +28,7 @@ export async function renderProject(
   instruments?: Pick<InstrumentRegistry, 'forTrack'>,
   effects?: Pick<EffectRegistry, 'get' | 'prepare' | 'tail'>,
   masterInserts = project.masterInserts,
+  noteEffects?: Pick<NoteEffectRegistry, 'chain'>,
 ): Promise<AudioBuffer> {
   const timeline = timelineOf(project);
   const tracks = trackId ? project.tracks.filter((t) => t.id === trackId).map((t) => ({ ...t, mute: false, solo: false })) : project.tracks;
@@ -50,7 +52,9 @@ export async function renderProject(
   );
   const notes = tracks.flatMap((track) => {
     const type = track.kind === 'instrument' && instruments?.forTrack(track.instrument);
-    return type && track.kind === 'instrument' ? [{ track, type, notes: notesIn(track, timeline) }] : [];
+    return type && track.kind === 'instrument'
+      ? [{ track, type, notes: notesIn(track, timeline, 0, Infinity, noteEffects?.chain(track.noteEffects, project)?.apply) }]
+      : [];
   });
   const noteEnd = Math.max(0, ...notes.flatMap(({ notes: all }) => all.map((n) => n.at + n.duration)));
   const frames = Math.max(

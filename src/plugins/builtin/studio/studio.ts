@@ -593,6 +593,14 @@ export function createStudio(ctx: PluginContext) {
         return [];
       }
     },
+    /** The note effects there are, in the order they make sense. */
+    noteEffects: () => {
+      try {
+        return ctx.services.get('noteEffects').list();
+      } catch {
+        return [];
+      }
+    },
     /** The instruments there are to choose from. */
     instruments: () => {
       try {

@@ -1,4 +1,4 @@
-import type { Timeline } from '@/plugin-api';
+import type { Part } from '@/plugin-api';
 import { STEP, withFill, type DrumNote } from './steps';
 
 /**
@@ -14,16 +14,6 @@ export interface BeatClip {
   lengthTicks: number;
   notes: readonly Readonly<DrumNote>[];
 }
-/** A stretch of the song with one beat: a section, or eight bars where there is none. */
-export interface Part {
-  startTick: number;
-  endTick: number;
-  /** Of the section; a part without one is named by its bars (zero-based, the last not in it). */
-  name?: string;
-  bars: [number, number];
-}
-
-const PART_BARS = 8;
 /** Longer clips are not beats but music of their own (an imported drum track): they stay as they are. */
 const LONGEST = 32 * STEP;
 export const nameOf = (clip: BeatClip) => clip.name ?? 'A';
@@ -80,32 +70,6 @@ function repeat(beat: BeatClip, start: number, end: number, fill: boolean): Beat
     out.push({ name: nameOf(beat), startTick: at, lengthTicks, notes: fill && last ? withFill(notes, lengthTicks) : notes });
   }
   return out;
-}
-
-/** The parts of a song up to `end`: its sections, and eight bars at a time between and after them. */
-export function partsOf(
-  sections: readonly { name: string; startTick: number; endTick: number }[],
-  end: number,
-  timeline: Timeline,
-): Part[] {
-  const parts: Part[] = [];
-  const bar = (tick: number) => timeline.bar(tick - 1) + 1;
-  let at = 0;
-  const upTo = (tick: number) => {
-    while (at < tick) {
-      const first = timeline.bar(at);
-      const endTick = Math.min(tick, timeline.barStart(first + PART_BARS));
-      parts.push({ startTick: at, endTick, bars: [first, bar(endTick)] });
-      at = endTick;
-    }
-  };
-  for (const { name, startTick, endTick } of sections) {
-    upTo(startTick);
-    parts.push({ name, startTick, endTick, bars: [timeline.bar(startTick), bar(endTick)] });
-    at = endTick;
-  }
-  upTo(end);
-  return parts;
 }
 
 /** The name of the beat a part plays, if any. */

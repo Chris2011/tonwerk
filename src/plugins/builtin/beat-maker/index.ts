@@ -1,9 +1,8 @@
-import { API_VERSION, AppError, GM_DRUMS, PPQ, type Plugin } from '@/plugin-api';
+import { API_VERSION, AppError, GM_DRUMS, PPQ, songParts, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 import { arrange, beatIn, beatsOf, change, hasFills, nameOf, type BeatClip } from './song';
-import { songParts } from './songParts';
 import { BEATS, notesOf, type DrumNote } from './steps';
 
 /** A beat tapped into a grid of steps. It is a clip of notes on a drum track, so the studio, the mixer and the export know it. */
@@ -69,6 +68,10 @@ export const beatMakerPlugin: Plugin = {
         return run<string>('noteClip.add', { trackId, startTick: 0, lengthTicks: PPQ * 4, notes: notesOf(beat) });
       },
     });
+    const { store } = ctx.services.get('audio');
+    const parts = () => songParts(ctx.project.get(), (id) => store.info(id));
+    /** A clip as it goes back into the song: changed by hand now, so nobody plays it anew. */
+    const plain = ({ id, name, startTick, lengthTicks, notes }: BeatClip) => ({ id, name, startTick, lengthTicks, notes });
     /** The drum track a clip lies on. */
     function trackOf(clipId: string) {
       for (const track of ctx.project.get().tracks) {
@@ -97,8 +100,8 @@ export const beatMakerPlugin: Plugin = {
       run: async (p: { clipId: string; notes: DrumNote[]; lengthTicks?: number }) => {
         const { trackId, clips } = trackOf(p?.clipId);
         const length = p.lengthTicks ?? clips.find((c) => c.id === p.clipId)!.lengthTicks;
-        const breaks = (await songParts(ctx)).map((part) => part.startTick);
-        await run('noteClip.setAll', { trackId, clips: change(clips, p.clipId, p.notes, length, breaks) });
+        const breaks = (await parts()).map((part) => part.startTick);
+        await run('noteClip.setAll', { trackId, clips: change(clips, p.clipId, p.notes, length, breaks).map(plain) });
       },
     });
     ctx.commands.register({
@@ -114,12 +117,12 @@ export const beatMakerPlugin: Plugin = {
         const beats = beatsOf(clips);
         const named = (name: string) => beats.find((b) => nameOf(b) === name);
         const open = clips.find((c) => c.id === p.clipId)!;
-        const parts = (await songParts(ctx)).map((part, i, all) => ({
+        const laid = (await parts()).map((part, i, all) => ({
           ...part,
           beat: named(beatIn(clips, part) ?? nameOf(open)) ?? open,
           fill: p.fills !== false && i < all.length - 1,
         }));
-        await run('noteClip.setAll', { trackId, clips: arrange(clips, parts, p.clipId) });
+        await run('noteClip.setAll', { trackId, clips: arrange(clips, laid, p.clipId).map(plain) });
       },
     });
     ctx.commands.register({
@@ -136,8 +139,8 @@ export const beatMakerPlugin: Plugin = {
       },
       run: async (p: { clipId: string; startTick: number; beat?: string }) => {
         const { trackId, clips } = trackOf(p?.clipId);
-        const parts = await songParts(ctx);
-        const at = parts.findIndex((part) => part.startTick === p.startTick);
+        const all = await parts();
+        const at = all.findIndex((part) => part.startTick === p.startTick);
         if (at < 0) {
           throw new AppError('beat-maker.noPart', 'No part of the song begins there');
         }
@@ -145,11 +148,11 @@ export const beatMakerPlugin: Plugin = {
         const open = clips.find((c) => c.id === p.clipId)!;
         const source = beats.find((b) => nameOf(b) === nameOf(open)) ?? open;
         const beat = p.beat ? (beats.find((b) => nameOf(b) === p.beat) ?? { ...source, name: p.beat }) : undefined;
-        const next = arrange(clips, [{ ...parts[at]!, beat, fill: hasFills(clips) && at < parts.length - 1 }], p.clipId);
+        const next = arrange(clips, [{ ...all[at]!, beat, fill: hasFills(clips) && at < all.length - 1 }], p.clipId);
         if (!next.length) {
           throw new AppError('beat-maker.last', 'One part keeps a beat');
         }
-        const ids = await run<string[]>('noteClip.setAll', { trackId, clips: next });
+        const ids = await run<string[]>('noteClip.setAll', { trackId, clips: next.map(plain) });
         const shown = beatsOf(next).find((b) => nameOf(b) === p.beat);
         return shown ? ids[next.indexOf(shown)] : p.clipId;
       },

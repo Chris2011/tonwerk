@@ -160,6 +160,14 @@ export interface EffectSlot {
   key?: string;
 }
 
+export interface NoteEffectSlot {
+  id: string;
+  /** Note effect id registered by a plugin, e.g. `midi-effects.arp`. */
+  effect: string;
+  bypass: boolean;
+  params: Record<string, number>;
+}
+
 export interface Send {
   id: string;
   /** Target track id (bus) */
@@ -221,6 +229,8 @@ export interface InstrumentTrack extends TrackBase {
   kind: 'instrument';
   instrument: InstrumentRef;
   clips: NoteClip[];
+  /** What happens to its notes on their way to the instrument, one after the other; the clips keep what was played. */
+  noteEffects?: NoteEffectSlot[];
   /** The words sung to this part (karaoke): syllables in time, a syllable on a note sits at that note's tick. */
   lyrics?: Lyric[];
 }
@@ -246,6 +256,17 @@ export interface NoteClip {
   startTick: number;
   lengthTicks: number;
   notes: Note[];
+  /** Made by a plugin (a loop, the band), which plays it anew when the chords change; gone once its notes are edited. */
+  made?: ClipOrigin;
+}
+
+export interface ClipOrigin {
+  /** Plugin id. */
+  by: string;
+  /** What it needs to play it again; its own business. */
+  how: Record<string, string | number | boolean>;
+  /** The clip begins this far into what was played (ticks), where it was cut. */
+  skip?: number;
 }
 
 export interface Note {

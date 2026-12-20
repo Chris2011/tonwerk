@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { timelineOf } from '@/plugin-api';
-import { arrange, beatIn, beatsOf, change, hasFills, partsOf, type BeatClip, type Part } from '@/plugins/builtin/beat-maker/song';
+import { partsOf, type Part } from '@/plugin-api';
+import { arrange, beatIn, beatsOf, change, hasFills, type BeatClip } from '@/plugins/builtin/beat-maker/song';
 import { BEATS, notesOf, ROWS, STEP, tapStep, withFill, withLength, type DrumNote } from '@/plugins/builtin/beat-maker/steps';
 import { createProject } from '@/project/schema';
 
@@ -88,9 +88,10 @@ describe('a beat through the song', () => {
   });
 
   it('parts are the sections, and eight bars at a time where there is none', () => {
-    const timeline = timelineOf(createProject());
-    const verse = { name: 'Verse', startTick: BAR * 4, endTick: BAR * 8 };
-    expect(partsOf([verse], BAR * 18, timeline).map((p) => [p.name, p.startTick / BAR, p.endTick / BAR, ...p.bars])).toEqual([
+    const verse = { id: 'v', name: 'Verse', startTick: BAR * 4, endTick: BAR * 8 };
+    expect(
+      partsOf({ ...createProject(), sections: [verse] }, BAR * 18).map((p) => [p.name, p.startTick / BAR, p.endTick / BAR, ...p.bars]),
+    ).toEqual([
       [undefined, 0, 4, 0, 4],
       ['Verse', 4, 8, 4, 8],
       [undefined, 8, 16, 8, 16],

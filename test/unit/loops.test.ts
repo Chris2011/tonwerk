@@ -1,48 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import de from '@/plugins/builtin/loops/i18n/de.json';
 import en from '@/plugins/builtin/loops/i18n/en.json';
-import { inScale, lay, LOOPS, MOODS, notesBetween, PLAYERS, scaleOf, type LoopClip } from '@/plugins/builtin/loops/loops';
+import { BAR, inScale, lengthOf, LOOPS, MOODS, notesBetween, notesOf, PLAYERS, scaleOf } from '@/plugins/builtin/loops/loops';
 import { createProject, createTrack } from '@/project/schema';
 import { songEnd } from '@/project/songEnd';
 import type { AudioTrack, InstrumentTrack } from '@/project/types';
 
-const BAR = 3840;
-const loop = (id: string) => ({ ...LOOPS.find((l) => l.id === id)!, name: en.loops.names[id as 'bounce'] });
-const names = new Set(Object.values(en.loops.names));
-const isLoop = (c: LoopClip) => !!c.name && names.has(c.name);
-const spans = (clips: readonly LoopClip[]) => clips.map((c) => [c.name, c.startTick / BAR, c.lengthTicks / BAR]);
+const C_AM = ['C', 'G', 'Am', 'F'];
+const notes = (id: string, length = 4 * BAR, chords = C_AM) =>
+  notesOf(
+    LOOPS.find((l) => l.id === id)!,
+    length,
+    (tick) => chords[Math.floor(tick / BAR) % chords.length]!,
+  );
 
 describe('the loops of the app', () => {
-  it('have names and whole bars of notes that can be played', () => {
+  it('have names, steps for whole bars, and notes that can be played', () => {
     expect(new Set(LOOPS.map((l) => l.id)).size).toBe(LOOPS.length);
     expect(Object.keys(en.loops.names).sort()).toEqual(LOOPS.map((l) => l.id).sort());
     expect(Object.keys(de.loops.names)).toEqual(Object.keys(en.loops.names));
-    for (const { id, notes, lengthTicks } of LOOPS) {
-      expect(notes.length, id).toBeGreaterThan(0);
-      expect(lengthTicks % BAR, id).toBe(0);
-      for (const n of notes) {
-        expect(n.tick >= 0 && n.durationTicks > 0 && n.tick + n.durationTicks <= lengthTicks, id).toBe(true);
-        expect(n.velocity >= 1 && n.velocity <= 127, id).toBe(true);
+    for (const loop of LOOPS) {
+      for (const line of typeof loop.steps === 'string' ? [loop.steps] : Object.values(loop.steps)) {
+        expect(line, loop.id).toHaveLength(16);
+      }
+      const length = lengthOf(loop);
+      const played = notesOf(loop, length, (tick) => C_AM[Math.floor(tick / BAR)]!);
+      expect(played.length, loop.id).toBeGreaterThan(0);
+      for (const n of played) {
+        expect(n.tick >= 0 && n.durationTicks > 0 && n.tick + n.durationTicks <= length, loop.id).toBe(true);
+        expect(n.velocity >= 1 && n.velocity <= 127, loop.id).toBe(true);
       }
     }
-  });
-
-  it('stay in the scale of C major, in other keys in theirs, and near where they were', () => {
-    const scale = new Set([0, 2, 4, 5, 7, 9, 11]);
-    for (const l of LOOPS.filter((one) => !one.drums)) {
-      expect(
-        l.notes.every((n) => scale.has(n.pitch % 12)),
-        l.id,
-      ).toBe(true);
-      for (let to = 0; to < 12; to++) {
-        const moved = inScale(l, 0, to);
-        expect(moved.notes.every((n) => scale.has((((n.pitch - to) % 12) + 12) % 12))).toBe(true);
-        expect(Math.abs(moved.notes[0]!.pitch - l.notes[0]!.pitch)).toBeLessThanOrEqual(6);
-      }
-    }
-    expect(scaleOf({ tonic: 9, mode: 'minor' })).toBe(0);
-    expect(scaleOf({ tonic: 7, mode: 'major' })).toBe(7);
-    expect(inScale(loop('floor'), 0, 5).notes).toEqual(loop('floor').notes);
   });
 
   it('every mood has drums, a bass and something with chords', () => {
@@ -52,37 +40,28 @@ describe('the loops of the app', () => {
       expect(players.every((p) => p in PLAYERS)).toBe(true);
     }
   });
-});
 
-describe('loops in a song', () => {
-  it('repeat through a stretch, the last one cut', () => {
-    const clips = lay([], loop('bounce'), 0, 6 * BAR, isLoop)!;
-    expect(spans(clips)).toEqual([
-      ['Bouncing bass', 0, 4],
-      ['Bouncing bass', 4, 2],
-    ]);
-    expect(clips[1]!.notes.every((n) => n.tick + n.durationTicks <= 2 * BAR)).toBe(true);
+  it('play the chords they are given', () => {
+    const pcs = (bar: number, played: ReturnType<typeof notes>) =>
+      [...new Set(played.filter((n) => Math.floor(n.tick / BAR) === bar).map((n) => n.pitch % 12))].sort((a, b) => a - b);
+    expect(pcs(0, notes('held'))).toEqual([0, 4, 7]);
+    expect(pcs(2, notes('held'))).toEqual([0, 4, 9]);
+    expect(pcs(0, notes('held', BAR, ['Dm7']))).toEqual([0, 2, 5, 9]);
+    expect(pcs(0, notes('anchor', BAR, ['E']))).toEqual([4, 11]);
+    expect(notes('held', BAR, [''])).toEqual([]);
+    // drums do not mind
+    expect(notes('floor', BAR, ['']).length).toBeGreaterThan(0);
   });
 
-  it('take the place of other loops there, also in the middle of one; what was played stays', () => {
-    const first = lay([], loop('bounce'), 0, 8 * BAR, isLoop)!.map((c, i) => ({ ...c, id: `c${i}` }));
-    const second = lay(first, loop('stroll'), 2 * BAR, 6 * BAR, isLoop)!;
-    expect(spans(second)).toEqual([
-      ['Bouncing bass', 0, 2],
-      ['Strolling bass', 2, 4],
-      ['Bouncing bass', 6, 2],
-    ]);
-    // the third bar of the loop is now the first of its rest: A minor
-    expect(second[2]!.notes[0]).toMatchObject({ tick: 0, pitch: first[0]!.notes.find((n) => n.tick === 2 * BAR)!.pitch });
-    expect(second.map((c) => c.id)).toEqual(['c0', undefined, undefined]);
-
-    const played: LoopClip = { id: 'p', startTick: 0, lengthTicks: BAR, notes: [] };
-    expect(lay([played], loop('bounce'), 0, 4 * BAR, isLoop)).toBeUndefined();
-    expect(lay([played], loop('bounce'), BAR, 2 * BAR, isLoop)).toHaveLength(2);
+  it('one of your own goes to another key, whichever way is nearer', () => {
+    expect(scaleOf({ tonic: 9, mode: 'minor' })).toBe(0);
+    expect(scaleOf({ tonic: 7, mode: 'major' })).toBe(7);
+    const c = [{ tick: 0, durationTicks: 1, pitch: 60, velocity: 100 }];
+    expect([5, 7, 0].map((to) => inScale(c, 0, to)[0]!.pitch)).toEqual([65, 55, 60]);
   });
 
   it('are heard note by note, over and over', () => {
-    const one = loop('floor');
+    const one = { id: 'floor', instrumentId: '', lengthTicks: BAR, notes: notes('floor', BAR) };
     const twice = notesBetween(one, 0, 2 * BAR);
     expect(twice).toHaveLength(2 * one.notes.length);
     // in pieces: each note once

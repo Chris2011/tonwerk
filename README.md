@@ -19,8 +19,8 @@ Tonwerk is made for people who have never played an instrument, and it grows wit
 mode** with big buttons and no jargon, and a **pro mode** with every detail. It runs in the browser
 and keeps your data on your own device.
 
-> **Status:** early development. Tuner, metronome, lessons, your song library and the tab player work today;
-> tiles marked "Coming soon" show what is on the way.
+> **Status:** early development. Tuner, metronome, lessons, your song library, the tab player, playing along and the
+> studio work today.
 
 <p align="center">
   <img src="docs/screenshots/home.png" alt="Tonwerk's start page: a tile for each thing you can do" width="720">
@@ -42,6 +42,12 @@ and keeps your data on your own device.
   music. Slow it down, loop the hard bars, hide or mute tracks, and read the name of every line and note.
 - **[Play along](src/plugins/builtin/play-along/README.md)** – play a song from the library on a MIDI keyboard, the
   screen keyboard, your guitar or bass, and see note by note whether you hit it.
+- **[Studio](src/plugins/builtin/studio/README.md)** – record your own songs, track by track. Begin with a
+  **[template](src/plugins/builtin/templates/README.md)**, tap a **[beat](src/plugins/builtin/beat-maker/README.md)**, add
+  **[loops](src/plugins/builtin/loops/README.md)**, or choose a few chords and let a
+  **[band](src/plugins/builtin/session-players/README.md)** play along. Then the
+  **[mixer](src/plugins/builtin/mixer/README.md)** with effects, **[mastering](src/plugins/builtin/mastering/README.md)** in one
+  step, and the **[export](src/plugins/builtin/export-audio/README.md)** as WAV or FLAC.
 - **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points
   and a daily streak; **[My progress](src/plugins/builtin/progress/README.md)** shows your daily goal and how far you got.
 - **[Getting started](src/plugins/builtin/onboarding/README.md)** – a short assistant on the first start sets Tonwerk up for
@@ -76,14 +82,11 @@ and keeps your data on your own device.
   <img src="docs/screenshots/tab-player.png" alt="The tab player with notation, tab, the track list and the fretboard" width="720">
 </p>
 
-**Coming next**
+<p align="center">
+  <img src="docs/screenshots/studio.png" alt="A song in the studio: its parts and chords in rows, the tracks of the band below" width="720">
+</p>
 
-| | Feature |
-|---|---|
-| 🎮 | **Play along** on drums and with your voice – karaoke included – and as a band |
-| 🎛️ | **Make music** – record, build beats, mix and export |
-
-Later: a notation editor (visual and as text), live coding, speech input for Taktilo, apps
+Later: jamming with clips, a notation editor (visual and as text), live coding, speech input for Taktilo, apps
 for Windows, macOS, Linux, iPad and Android, and more. The full plan is in [MASTERPLAN.md](MASTERPLAN.md).
 
 ## Try it
