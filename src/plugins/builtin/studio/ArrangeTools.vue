@@ -9,7 +9,7 @@ import { ZOOMS } from './arrange';
 const zoom = defineModel<number>('zoom', { required: true });
 const grid = defineModel<Grid>('grid', { required: true });
 /** `follows`: pro mode, a recording chosen – whether it follows the tempo; undefined hides the switch. */
-/** `loops`: pro mode, notes chosen that can be kept as a loop. */
+/** `loops`: pro mode, a clip chosen that can be kept as a loop. */
 const { chosen, canSplit, notes, follows, loops } = defineProps<{
   chosen: boolean;
   canSplit: boolean;

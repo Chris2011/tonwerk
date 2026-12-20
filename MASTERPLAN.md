@@ -64,7 +64,8 @@ attribution in `NOTICE` and `docs/wiki/credits-and-legal.md`).
 | **Logic Pro** (ideas only) | Only what the plan lacks, each with a simple and a pro face: session players (drums, bass, keys) that follow a chord track, smart tempo, pitch correction per note, smart controls (a few big knobs over many parameters), MIDI effects, folder tracks, freeze, a mastering assistant. Already planned, so not taken twice: Live Loops → `clip-launcher`, step sequencer → `beat-maker`, stem splitter → `stem-split`, swipe comping → `takes`, arrangement markers → range editing | P6, P7 (7.6, 7.7) |
 | **BandLab** | Very simple multitrack recording, loop library, templates, "start a song in 30 s" | P6, P7 |
 | **LMMS** | Pattern/beat editor (step sequencer), piano roll, song editor, built-in synths | P7 |
-| **MuseScore Studio 4** | Engraving, score, playback, MusicXML | P9 |
+| **MuseScore Studio 4** (GPL-3 – ideas only) | Engraving, score, playback, MusicXML; its files open here and can be saved for it | P8, P9 |
+| **MuseSounds** (closed – ideas only) | Playback that reads the score: strings, brass, winds, choir and guitars that play legato, staccato, pizzicato and dynamics as written, not each note by itself | P8, P9 |
 | **TuxGuitar** | Tab editor, multitrack tabs, GP import | P3, P9 |
 | **Songsterr** | Interactive tab player: show/hide tracks, solo/mute, tempo, loop, cursor follows | P3 |
 | **Ultimate Guitar** | Chord sheets, transposing, capo, autoscroll, chord diagrams, simplifying | P4 |
@@ -210,7 +211,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `templates` | Song templates "Rock song", "Podcast", "Beat"; track templates | P7 |
 | `clip-launcher` | Clip and scene grid for jamming and live performance, record into the arrangement (7.6) | P7 |
 | `format-lmms` | LMMS `.mmp`/`.mmpz` (note patterns, tempo, tracks) | P8 |
-| `format-musescore` | MuseScore `.mscz`/`.mscx` (partial import) | P8 |
+| `format-musescore` | MuseScore `.mscz`/`.mscx`, import and export, with the sounds chosen in the score | P8 |
 | `format-tuxguitar` | TuxGuitar `.tg` | P8 |
 | `format-powertab` | Power Tab `.ptb` | P8 |
 | `format-abc` | ABC notation `.abc` | P8 |
@@ -373,7 +374,10 @@ tonwerk/
 | Capella | `.capx` | ✅ | – | alphaTab |
 | TuxGuitar | `.tg` | ✅ | ⏳ | own parser (plugin) |
 | Power Tab | `.ptb` | ✅ | – | own parser (plugin) |
-| MuseScore | `.mscz .mscx` | ⚠️ partial | – | ZIP + XML, notes/tracks/tempo; no layout |
+| MuseScore | `.mscz .mscx` | ✅ | ✅ | ZIP + XML, own reader and writer from self-made files (MuseScore is GPL: no code taken): notes, tracks, tempo, chords, lyrics, articulations; no page layout |
+| MuseSounds in a score | `audiosettings.json` in `.mscz` | ✅ choice only | ✅ choice only | which sound a track uses: mapped to the nearest one here, and written back, so MuseScore plays its own again |
+| MuseSounds libraries | – | ❌ | ❌ | closed sampler and samples, licensed to the person who installed them: not read, not copied. Their sound comes in as audio exported from MuseScore |
+| SoundFonts | `.sf2 .sf3 .sfz` | ✅ | – | the open way to more sounds, MuseScore's own among them (check the licence of each) |
 | ABC | `.abc` | ✅ | ✅ | abcjs parser → model |
 | LilyPond | `.ly` | ⚠️ subset | ✅ | own parser and writer (LilyPond is GPL: no code taken); engraving with an installed LilyPond only in the desktop app |
 | MEI | `.mei` | ✅ | ✅ | open XML (music encoding for editions), own reader/writer |
@@ -852,7 +856,7 @@ something visible and useful early.
 | **P5 Play-along + learning game** | `play-along` (engine, tracks on/off, wait/band mode), adapters `play-guitar`/`-bass`/`-drums`/`-keys`/`-vocals`/`-other`, `format-karaoke`, `chord-trainer`, `learn-path` extension (drums, voice, songs on the play-along engine, more skill paths), real-time feedback per note and "practise these bars", `arrangements` (levels 1–5), `progress` (daily workout, weekly challenges), `lessons`, statistics | Acceptance values from 7.5 and 7.5c; the same song playable with guitar, MIDI keyboard, e-drums and voice |
 | **P6 Studio** | `studio`, `mixer`, `fx-basic`, `instruments-basic`, `piano-roll`, recording, automation, `export-audio`, autosave/recovery; Ardour-like pro features: `takes` (playlists, comping), range editing, `routing`, `snapshots`, `audio-tools`, tempo ramps, MIDI controller recording; from Logic Pro: smart tempo, pitch correction per note, smart controls, folder tracks, freeze, `mastering` | Record a 4-track song, comp a guitar part from 3 takes, mix with a sidechain, export normalised to −14 LUFS; undo for everything |
 | **P7 Beats + loops** | `beat-maker`, `loops`, `templates`, `clip-launcher`, chord track + `session-players`, MIDI effects | Build a beat and combine it with a guitar recording; jam with clips and record the jam into the arrangement |
-| **P8 Format breadth** | `format-tuxguitar`, `-powertab`, `-musescore`, `-abc`, `-lilypond`, `-mei`, `-tabledit`, `-lmms`, `-soundcraft`, `-ffmpeg`, GP7/MusicXML export, GP3–5 and GPX export (own writers), MP3/OGG export, PDF/print, `source-*` for free libraries, `wam-host`, `docs/formats.md` | Format matrix from chapter 6 fulfilled, a fixture test per format |
+| **P8 Format breadth** | `format-tuxguitar`, `-powertab`, `-musescore`, `-abc`, `-lilypond`, `-mei`, `-tabledit`, `-lmms`, `-soundcraft`, `-ffmpeg`, GP7/MusicXML export, GP3–5 and GPX export (own writers), MuseScore export, sounds that play articulations as written, MP3/OGG export, PDF/print, `source-*` for free libraries, `wam-host`, `docs/formats.md` | Format matrix from chapter 6 fulfilled, a fixture test per format |
 | **P9 Notation editor** | `notation-editor` (visual: tab first, then notation, drums), `notation-text` (TonScript, ABC, alphaTex, LilyPond import), both in sync | Write a song visually **or** as text, both stay in sync; export GP7, MusicXML, MIDI, ABC |
 | **P10 Codewerk + remote control** | `live-coding`, `scripting` (script API `tw`), `remote-api` (bridge, REST, MCP, approval dialog) | Change a beat live in pattern code; an external agent builds a song via MCP and exports it |
 | **P11 AI** | `ai-assistant` (local Ollama, optionally cloud), `stem-split` (Demucs/ONNX), `transcribe` (Basic Pitch) | "Make me a rock beat" → preview → insert; MP3 → isolate the guitar → tab draft |
@@ -1189,7 +1193,7 @@ sections, recordings, tempo-following clips. No pattern model of its own: a beat
   tap; pro: a song or a track of your own as a template
 - [x] Plugin `loops`, first part: own CC0 loops as notes, heard in the song's tempo and key before they are taken –
   simple: by mood and instrument; pro: your own clips of notes as loops
-- [ ] `loops`, second part (pro): recordings as loops of your own – stretched to the tempo and shifted to the key
+- [x] `loops`, second part (pro): recordings as loops of your own – stretched to the tempo and shifted to the key
 - [x] Chord track: a row of chords over the song – simple: chosen from the key's chords; pro: typed, from a chord sheet
 - [x] Plugin `session-players`: drummer, bassist and keys player who follow the chords – simple: a style and one pad
   loud–soft, plain–busy; pro: fills, swing, feel per part; as notes to edit
@@ -1281,6 +1285,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-20 – **MuseScore and MuseSounds in the plan** (asked for by the maintainer): `.mscz`/`.mscx` import and export (P8);
+  of MuseSounds the choice of sound in a score, since its libraries are closed; its playing of articulations as an idea.
+- 2026-12-20 – **Recordings as loops** (P7, `loops`, second part): in pro mode a recorded clip is kept as a loop, a copy cut to
+  whole beats (64 at most). Laid into a song it is stretched to the tempo of each place and moved to the key, both in one
+  go (`recorded.ts`); a switch leaves the pitch of a beat alone. What is made is a recording named after loop, length and
+  semitones: made once, kept through cutting and copying, and moved again when the key changes. Limit: after a later change
+  of tempo `audio.followTempo` makes a recording like any other of it, which no longer follows the key. Fixed on the way: the
+  tempo of a song without recordings was remembered as the one they were made for, so later ones were stretched wrongly.
 - 2026-12-20 – **MIDI effects** (P7, plugin `midi-effects`, “Note helpers”): no wrong notes, chords from one key, arpeggiator.
   They sit between the notes and the instrument (`InstrumentTrack.noteEffects`, commands `noteEffect.add/.set/.remove`), so
   clips stay as played; an effect is a pure function from notes to notes, registered with the new service `noteEffects`.

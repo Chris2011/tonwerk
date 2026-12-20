@@ -135,10 +135,15 @@ export interface SongKey {
 /** The major key with the same notes. */
 export const scaleOf = ({ tonic, mode }: SongKey): number => (tonic + (mode === 'minor' ? 3 : 0)) % 12;
 
-/** Notes from one scale in another, up or down, whichever is nearer. */
-export function inScale(notes: Loop['notes'], from: number, to: number): PhraseNote[] {
+/** Semitones from one scale to another, up or down, whichever is nearer. */
+export function shiftOf(from: number, to: number): number {
   const up = (((to - from) % 12) + 12) % 12;
-  const by = up > 6 ? up - 12 : up;
+  return up > 6 ? up - 12 : up;
+}
+
+/** Notes from one scale in another. */
+export function inScale(notes: Loop['notes'], from: number, to: number): PhraseNote[] {
+  const by = shiftOf(from, to);
   return notes.map((n) => ({ ...n, pitch: Math.max(0, Math.min(127, n.pitch + by)) }));
 }
 

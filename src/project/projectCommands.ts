@@ -123,9 +123,11 @@ export function registerProjectCommands(
       }
     }
   };
-  /** The tempo the recordings were made for, kept until they follow the new one (`audio.followTempo`). */
+  /** The tempo the recordings were made for, kept until they follow the new one (`audio.followTempo`); without any there is nothing to follow. */
   const rememberTempo = () => {
-    store.project.followFrom ??= store.project.tempoMap.map((t) => ({ ...t }));
+    if (store.project.tracks.some((t) => t.kind === 'audio' && t.clips.length)) {
+      store.project.followFrom ??= store.project.tempoMap.map((t) => ({ ...t }));
+    }
   };
   /** Knobs as given: only numbers. */
   const numbers = (given: unknown): Record<string, number> =>

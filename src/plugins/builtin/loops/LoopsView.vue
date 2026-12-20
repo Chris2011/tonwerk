@@ -24,7 +24,7 @@ async function run(id: string, params?: unknown): Promise<boolean> {
 }
 
 // the loops of one's own: made in pro mode, there for all
-const own = shallowRef<{ id: string; name: string; own?: boolean }[]>([]);
+const own = shallowRef<{ id: string; name: string; own?: boolean; inKey?: boolean }[]>([]);
 async function load(): Promise<void> {
   const result = await ctx.commands.execute<typeof own.value>('loops.list');
   own.value = result.ok ? result.value.filter((l) => l.own) : [];
@@ -53,7 +53,11 @@ const groups = computed(() =>
         .map((id) => ({
           id,
           title: `${PLAYERS[id].icon} ${t(`loops.players.${id}`)}`,
-          loops: LOOPS.filter((l) => l.mood === mood.value && l.player === id).map((l) => ({ id: l.id, name: t(`loops.names.${l.id}`) })),
+          loops: LOOPS.filter((l) => l.mood === mood.value && l.player === id).map((l) => ({
+            id: l.id,
+            name: t(`loops.names.${l.id}`),
+            inKey: undefined,
+          })),
         }))
         .filter((group) => group.loops.length),
 );
@@ -104,6 +108,16 @@ watch(
 );
 
 const busy = shallowRef(false);
+/** Where the loop plays in the song, and where it is heard, it goes along. */
+async function setInKey(id: string, inKey: boolean): Promise<void> {
+  busy.value = true;
+  await change('loops.setInKey', { id, inKey });
+  await run('loops.follow');
+  if (listen.playing.value === id) {
+    await run('loops.listen', { id, startTick: range.value?.startTick ?? 0 });
+  }
+  busy.value = false;
+}
 async function add(id: string): Promise<void> {
   busy.value = true;
   if (await run('loops.add', { id, ...range.value })) {
@@ -157,12 +171,14 @@ onUnmounted(() => {
         <h2 v-if="group.title" class="font-semibold">{{ group.title }}</h2>
         <ul class="space-y-2">
           <LoopRow
-            v-for="{ id, name } in group.loops"
+            v-for="{ id, name, inKey } in group.loops"
             :key="id"
             :name="name"
             :heard="listen.playing.value === id"
             :own="group.id === OWN"
             :busy="busy"
+            :in-key="settings.mode() === 'pro' ? inKey : undefined"
+            @in-key="setInKey(id, $event)"
             @hear="hear(id)"
             @add="add(id)"
             @rename="change('loops.rename', { id, name: $event })"
@@ -171,6 +187,6 @@ onUnmounted(() => {
         </ul>
       </section>
     </div>
-    <p class="text-sm opacity-70">{{ t('loops.hint') }}</p>
+    <p class="text-sm opacity-70">{{ t(mood === OWN && own.some((l) => l.inKey !== undefined) ? 'loops.hintOwn' : 'loops.hint') }}</p>
   </section>
 </template>

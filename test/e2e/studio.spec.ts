@@ -811,6 +811,36 @@ test('loops: heard, added to a song, one exchanged in a part, and in pro mode a 
   await expect(page.getByTestId('loop-rename')).toHaveValue('Bass – Strolling bass');
 });
 
+test('loops: a recording kept as a loop in pro mode, and laid through the song', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-record').click();
+  await expect(page.getByTestId('studio-state')).toHaveText('Recording');
+  await page.waitForTimeout(2000);
+  await page.getByTestId('studio-stop').click();
+  const clips = page.getByTestId('studio-clip');
+  await expect(clips).toHaveCount(1);
+  await page.getByTestId('mode-pro').click();
+  await clips.first().click();
+  await page.getByTestId('studio-clip-loop').click();
+  await expect(page.getByText('Kept as a loop of your own.')).toBeVisible();
+
+  await page.getByTestId('studio-loops').click();
+  await page.getByTestId('loops-mood-own').click();
+  await page.getByTestId('loops-key').selectOption({ index: 2 });
+  await page.getByTestId('loop-hear').click();
+  await expect(page.getByTestId('loop-hear')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('loop-add').click();
+  await expect(page.getByText('Added to the song.')).toBeVisible();
+  // a beat: it keeps its pitch
+  await page.getByTestId('loop-in-key').getByRole('switch').uncheck();
+  await expect(page.getByTestId('loop-add')).toBeEnabled();
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(2);
+  await expect.poll(() => clips.count()).toBeGreaterThan(2);
+});
+
 test('chords of the song: tapped a bar each, repeated, changed – and in pro mode written as text', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();

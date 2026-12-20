@@ -18,7 +18,9 @@
     "kept": "Als eigener Loop gemerkt.",
     "rename": "Name des Loops",
     "remove": "Loop {name} löschen",
+    "inKey": "Geht in die Tonart des Songs (aus bei einem Beat)",
     "hint": "Ein anderer Loop desselben Instruments ersetzt den vorherigen. Loops sind Noten: Im Song kannst du jede ändern. Sie folgen den Akkorden des Songs; ein Loop, den du geändert hast, bleibt so.",
+    "hintOwn": "Eine Aufnahme wird beim Hinzufügen auf das Tempo des Songs gestreckt und in seine Tonart verschoben. Ändert sich die Tonart, geht sie mit – außer das Tempo hat sich seitdem geändert: Dann füge sie neu hinzu.",
     "moods": { "happy": "Fröhlich", "calm": "Ruhig", "dark": "Düster", "driving": "Treibend", "own": "Eigene" },
     "players": { "drums": "Schlagzeug", "bass": "Bass", "keys": "Klavier", "guitar": "Gitarre", "synth": "Synth" },
     "where": {
@@ -68,12 +70,14 @@
       "follow": "Loops folgen den Akkorden",
       "keep": "Clip als Loop merken",
       "rename": "Loop umbenennen",
+      "setInKey": "Loop folgt der Tonart",
       "remove": "Loop löschen"
     }
   },
   "errors": {
     "loops": {
-      "notFound": "Diesen Loop gibt es nicht mehr."
+      "notFound": "Diesen Loop gibt es nicht mehr.",
+      "tooLong": "Ein Loop ist höchstens {max} Schläge lang. Schneide den Clip erst zu."
     }
   }
 }

@@ -1,7 +1,8 @@
 import { useIntervalFn } from '@vueuse/core';
 import { effectScope, shallowRef } from 'vue';
-import { PPQ, type Instrument, type PluginContext } from '@/plugin-api';
+import { PPQ, type PluginContext } from '@/plugin-api';
 import { notesBetween, type Loop } from './loops';
+import type { MakePlayer, Player } from './recorded';
 
 /** Notes are handed over this long before they sound, checked this often. */
 const AHEAD_S = 0.3;
@@ -18,7 +19,7 @@ export function createPreview(ctx: PluginContext) {
   const instruments = ctx.services.get('instruments');
   const scope = effectScope(true);
   const playing = shallowRef<string>();
-  let now: { loop: Loop; startTick: number; bpm: number; instrument: Instrument; out: GainNode } | undefined;
+  let now: { loop: Loop; startTick: number; bpm: number; instrument: Player; out: GainNode } | undefined;
   /** Scheduled up to here, and when it began by itself (audio clock). */
   let done = 0;
   let began = 0;
@@ -79,21 +80,23 @@ export function createPreview(ctx: PluginContext) {
   return {
     /** The id of the loop that is heard. */
     playing,
-    async play(loop: Loop, startTick: number, bpm: number): Promise<void> {
+    /** `load`: gets what plays it, for a loop that is no notes for an instrument. */
+    async play(loop: Loop, startTick: number, bpm: number, load?: () => Promise<MakePlayer>): Promise<void> {
       stop();
       const start = starts;
       playing.value = loop.id;
       try {
         await engine.resume();
-        const type = instruments.forTrack({ instrumentId: loop.instrumentId });
+        const type = load ? undefined : instruments.forTrack({ instrumentId: loop.instrumentId });
         await type?.prepare?.(engine.context, new Set(loop.notes.map((n) => n.pitch)));
-        if (!type || start !== starts) {
+        const make = load ? await load() : type?.create.bind(type);
+        if (!make || start !== starts) {
           return;
         }
         const out = engine.context.createGain();
         out.gain.value = LEVEL;
         out.connect(engine.master);
-        now = { loop, startTick, bpm, out, instrument: type.create(engine.context, out) };
+        now = { loop, startTick, bpm, out, instrument: make(engine.context, out) };
         begin();
         schedule();
       } catch (error) {

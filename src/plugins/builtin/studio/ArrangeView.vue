@@ -341,7 +341,7 @@ watch(
       :chosen="(!!chosen || chosenNotes) && !locked"
       :notes="chosenNotes && canEditNotes"
       :can-split="canSplit"
-      :loops="studio.pro.value && chosenNotes && canKeepLoop"
+      :loops="studio.pro.value && (chosenNotes || !!chosen) && canKeepLoop"
       @loop="run('loops.keep', { clipId: chosenId })"
       @split="split"
       @copy="copy"
