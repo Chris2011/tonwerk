@@ -39,6 +39,7 @@ import { pianoRollPlugin } from './builtin/piano-roll';
 import { beatMakerPlugin } from './builtin/beat-maker';
 import { loopsPlugin } from './builtin/loops';
 import { sessionPlayersPlugin } from './builtin/session-players';
+import { clipLauncherPlugin } from './builtin/clip-launcher';
 import { templatesPlugin } from './builtin/templates';
 import { mixerPlugin } from './builtin/mixer';
 import { fxBasicPlugin } from './builtin/fx-basic';
@@ -104,6 +105,7 @@ export const builtinPlugins: Plugin[] = [
   beatMakerPlugin,
   loopsPlugin,
   sessionPlayersPlugin,
+  clipLauncherPlugin,
   templatesPlugin,
   mixerPlugin,
   fxBasicPlugin,

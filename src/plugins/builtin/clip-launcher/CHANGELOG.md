@@ -1,0 +1,13 @@
+# Changelog – Clip launcher
+
+The plugin `clip-launcher`. Its version goes up only when the plugin itself changes: new features raise the minor
+version, fixes and translations the patch version.
+
+## [1.0.0] – Unreleased
+
+### Added
+
+- The parts of your song as scenes to start in any order, each over and over; what you start while something plays
+  begins on the next bar.
+- In pro mode a grid of tracks and scenes: start or stop each track on its own.
+- The glossary explains “Scene”.

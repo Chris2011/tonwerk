@@ -1,0 +1,35 @@
+{
+  "clip-launcher": {
+    "name": "Clip launcher",
+    "description": "Jam with the parts of your song: start them in any order, always on the next bar.",
+    "open": "Clip launcher: jam with the parts of the song",
+    "title": "Jam with “{title}”",
+    "subtitle": "Each part of your song is a scene. Start one, then the next – it begins on the next bar.",
+    "back": "Back to the song",
+    "scene": "Part {n}",
+    "bars": "bars {from}–{to}",
+    "stopAll": "Stop",
+    "stopTrack": "Stop {name}",
+    "launchScene": "Play {name}",
+    "launchSlot": "Play {name} in {scene}",
+    "empty": "There are no notes in the song yet. Add a beat, loops or the band, then come back.",
+    "hint": "Every part plays over and over until you start another one. In pro mode you start each track on its own.",
+    "hintPro": "▶ beside a part starts the whole scene, a ▶ in the grid only that track. ■ stops a track on the next bar.",
+    "commands": {
+      "grid": "Clip launcher: the song as a grid",
+      "launch": "Clip launcher: play a scene",
+      "stop": "Clip launcher: stop"
+    },
+    "terms": {
+      "scene": {
+        "title": "Scene",
+        "text": "A row of the clip launcher: what all tracks play in one part of the song. Start scenes one after the other to jam, or to try another order of the parts."
+      }
+    }
+  },
+  "errors": {
+    "clip-launcher": {
+      "noScene": "There is no scene {n}."
+    }
+  }
+}

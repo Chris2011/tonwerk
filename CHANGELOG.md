@@ -71,6 +71,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Note helpers](src/plugins/builtin/midi-effects/CHANGELOG.md) (`midi-effects`) | – | – | – | – | – | **1.0.0** |
 | [Band](src/plugins/builtin/session-players/CHANGELOG.md) (`session-players`) | – | – | – | – | – | **1.0.0** |
 | [Loops](src/plugins/builtin/loops/CHANGELOG.md) (`loops`) | – | – | – | – | – | **1.0.0** |
+| [Clip launcher](src/plugins/builtin/clip-launcher/CHANGELOG.md) (`clip-launcher`) | – | – | – | – | – | **1.0.0** |
 | [Song templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`) | – | – | – | – | – | **1.0.0** |
 | [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** |
 | [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** |
@@ -127,6 +128,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Band 1.0.0, Studio 1.0.0)_
 - **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and over the chords of your
   song, added to all of it or one part; in pro mode your own clips as loops, recordings too _(Loops 1.0.0, Studio 1.0.0)_
+- **Jam with your song**: its parts as scenes to start in any order, each on the next bar; in pro mode a grid to start
+  and stop each track on its own _(Clip launcher 1.0.0, Studio 1.0.0)_
 - **Start with a template**: Rock band, Hip-hop beat, Acoustic song or Podcast – tempo, parts, beat and tracks that sound
   right, ready to record; in pro mode your own songs and tracks as templates _(Song templates 1.0.0, Studio 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –

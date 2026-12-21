@@ -45,7 +45,8 @@ and keeps your data on your own device.
 - **[Studio](src/plugins/builtin/studio/README.md)** – record your own songs, track by track. Begin with a
   **[template](src/plugins/builtin/templates/README.md)**, tap a **[beat](src/plugins/builtin/beat-maker/README.md)**, add
   **[loops](src/plugins/builtin/loops/README.md)**, or choose a few chords and let a
-  **[band](src/plugins/builtin/session-players/README.md)** play along. Then the
+  **[band](src/plugins/builtin/session-players/README.md)** play along, and
+  **[jam](src/plugins/builtin/clip-launcher/README.md)** with the parts of your song. Then the
   **[mixer](src/plugins/builtin/mixer/README.md)** with effects, **[mastering](src/plugins/builtin/mastering/README.md)** in one
   step, and the **[export](src/plugins/builtin/export-audio/README.md)** as WAV or FLAC.
 - **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points

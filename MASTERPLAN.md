@@ -1199,7 +1199,7 @@ sections, recordings, tempo-following clips. No pattern model of its own: a beat
   loud–soft, plain–busy; pro: fills, swing, feel per part; as notes to edit
 - [x] MIDI effects before the instrument: arpeggiator, chord trigger, stay in key – simple: a switch each; pro: every
   setting, several in a row
-- [ ] Plugin `clip-launcher`, first part: a grid of clips and scenes started in time
+- [x] Plugin `clip-launcher`, first part: a grid of clips and scenes started in time
 - [ ] `clip-launcher`, second part: the jam recorded into the arrangement
 - [ ] Acceptance (8): a beat with a guitar recording, a jam into the arrangement (Playwright)
 
@@ -1285,6 +1285,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **Clip launcher** (P7, `clip-launcher`, first part): the grid is made from the song each time – its parts
+  are the scenes, its instrument tracks the columns – so no clips are copied and nothing has to be kept in step. A scene
+  (simple mode) or a single slot (pro mode) plays over and over; launched while others play, it begins on the next bar,
+  and so does a stop. It plays in the tempo and meter at the song's start, straight to the master (past faders and
+  effects); audio tracks are not in the grid yet. Studio button **▦ Jam**, glossary “Scene”.
 - 2026-12-20 – **MuseScore and MuseSounds in the plan** (asked for by the maintainer): `.mscz`/`.mscx` import and export (P8);
   of MuseSounds the choice of sound in a score, since its libraries are closed; its playing of articulations as an idea.
 - 2026-12-20 – **Recordings as loops** (P7, `loops`, second part): in pro mode a recorded clip is kept as a loop, a copy cut to

@@ -1,0 +1,35 @@
+{
+  "clip-launcher": {
+    "name": "Clip-Launcher",
+    "description": "Jamme mit den Teilen deines Songs: starte sie in beliebiger Reihenfolge, immer auf den nächsten Takt.",
+    "open": "Clip-Launcher: mit den Teilen des Songs jammen",
+    "title": "Jammen mit „{title}“",
+    "subtitle": "Jeder Teil deines Songs ist eine Szene. Starte eine, dann die nächste – sie beginnt auf dem nächsten Takt.",
+    "back": "Zurück zum Song",
+    "scene": "Teil {n}",
+    "bars": "Takte {from}–{to}",
+    "stopAll": "Stopp",
+    "stopTrack": "{name} stoppen",
+    "launchScene": "{name} spielen",
+    "launchSlot": "{name} in {scene} spielen",
+    "empty": "Im Song sind noch keine Noten. Füge einen Beat, Loops oder die Band hinzu und komm zurück.",
+    "hint": "Jeder Teil spielt immer wieder, bis du einen anderen startest. Im Profi-Modus startest du jede Spur einzeln.",
+    "hintPro": "▶ neben einem Teil startet die ganze Szene, ein ▶ im Raster nur diese Spur. ■ stoppt eine Spur auf dem nächsten Takt.",
+    "commands": {
+      "grid": "Clip-Launcher: der Song als Raster",
+      "launch": "Clip-Launcher: Szene spielen",
+      "stop": "Clip-Launcher: stoppen"
+    },
+    "terms": {
+      "scene": {
+        "title": "Szene",
+        "text": "Eine Zeile im Clip-Launcher: was alle Spuren in einem Teil des Songs spielen. Starte Szenen nacheinander, um zu jammen oder eine andere Reihenfolge der Teile auszuprobieren."
+      }
+    }
+  },
+  "errors": {
+    "clip-launcher": {
+      "noScene": "Es gibt keine Szene {n}."
+    }
+  }
+}

@@ -868,6 +868,32 @@ test('chords of the song: tapped a bar each, repeated, changed – and in pro mo
   await expect(row).toHaveText(['D', 'G', 'A7']);
 });
 
+test('clip launcher: parts of the song as scenes, started on the next bar – in pro mode a track at a time', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-band').click();
+  await page.getByTestId('band-play').click();
+  await expect(page.getByTestId('band-play')).toContainText('Stop');
+  await page.getByTestId('band-play').click();
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await page.getByTestId('studio-jam').click();
+  const scenes = page.getByTestId('clip-launcher-scene');
+  await expect(scenes.first()).toContainText('bars 1–8');
+  await scenes.first().click();
+  await expect(scenes.first()).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('clip-launcher-stop').click();
+  await expect(page.getByTestId('clip-launcher-stop')).toBeDisabled();
+
+  await page.getByTestId('mode-pro').click();
+  const slots = page.getByTestId('clip-launcher-slot');
+  await expect(slots).toHaveCount(3 * (await scenes.count()));
+  await slots.first().click();
+  await expect(slots.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(slots.nth(1)).toHaveAttribute('aria-pressed', 'false');
+  await page.getByTestId('clip-launcher-stop-track').first().click();
+  await expect(slots.first()).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('band: plays to the chords with one tap, changes by part and with the chords, and leaves edited notes alone', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
