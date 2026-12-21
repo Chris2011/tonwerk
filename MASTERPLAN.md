@@ -1201,7 +1201,7 @@ sections, recordings, tempo-following clips. No pattern model of its own: a beat
   setting, several in a row
 - [x] Plugin `clip-launcher`, first part: a grid of clips and scenes started in time
 - [x] `clip-launcher`, second part: the jam recorded into the arrangement
-- [ ] Acceptance (8): a beat with a guitar recording, a jam into the arrangement (Playwright)
+- [x] Acceptance (8): a beat with a guitar recording, a jam into the arrangement (Playwright)
 
 ### P8 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
@@ -1285,6 +1285,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **P7, acceptance** written as a browser test (CI): `studio.acceptance.spec.ts` – a rock beat from the
+  beat maker, through the song in two parts; a guitar recorded over it with a generated voice as the microphone; in the
+  clip launcher the jam recorded – part 2, then part 1 – and kept from bar 17 on, two clips and two parts more; one undo
+  takes the jam out, the guitar stays. Played through in Chrome before (without the voice): 16 clips, 18, then 16 again.
 - 2026-12-21 – **The jam into the arrangement** (P7, `clip-launcher`, second part): recording keeps a copy of the runs of
   each column and every launch and stop, from the bar that plays (or the first launch). Kept, the jam goes after the end
   of the song – a clip for each run, a part (section) for each scene launched, a stop of all ending one – in one undo

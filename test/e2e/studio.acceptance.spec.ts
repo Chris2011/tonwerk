@@ -97,3 +97,46 @@ test('acceptance: four recorded tracks, a guitar from three takes, a sidechain, 
   }
   await expect(tracks).toHaveCount(0);
 });
+
+test('acceptance: a beat with a guitar recording, a jam with its parts recorded into the song – and taken out in one step', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto('/');
+  await page.getByTestId('tile-beat-maker.open').click();
+  await page.getByTestId('beat-begin-rock').click();
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('beat-through').click();
+  await expect(page.getByTestId('beat-part')).toHaveCount(2);
+  await page.getByTestId('mode-simple').click();
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  const tracks = page.getByTestId('studio-track');
+  const clips = page.getByTestId('studio-notes');
+  await expect(clips).toHaveCount(16);
+
+  // the guitar over the beat
+  await page.getByTestId('studio-count-in').uncheck();
+  await record(page, 52, 2500);
+  await expect(tracks).toHaveCount(2);
+
+  // the second part, then the first: each a part after the end of the song
+  await page.getByTestId('studio-jam').click();
+  const scenes = page.getByTestId('clip-launcher-scene');
+  await expect(scenes).toHaveCount(2);
+  await page.getByTestId('clip-launcher-record').click();
+  await scenes.nth(1).click();
+  await expect(scenes.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await scenes.nth(0).click();
+  await expect(scenes.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('clip-launcher-keep').click();
+  await expect(page.getByText('The jam is in the song from bar 17 on.')).toBeVisible();
+  await expect(scenes).toHaveCount(4);
+  await expect(scenes.nth(2)).toContainText('bars 17–');
+
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await expect(clips).toHaveCount(18);
+  await expect(tracks).toHaveCount(2);
+  await page.getByTestId('studio-undo').click();
+  await expect(clips).toHaveCount(16);
+  await expect(tracks).toHaveCount(2);
+});
