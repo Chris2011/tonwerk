@@ -4,7 +4,8 @@
 
 Your song files, kept in this browser: add them with **Add songs** or drop them anywhere on the page.
 
-- **Opens** Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp), MusicXML (.musicxml, .xml, .mxl), alphaTex and MIDI files.
+- **Opens** Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp), MusicXML (.musicxml, .xml, .mxl), MuseScore (.mscz, .mscx),
+  alphaTex and MIDI files.
   A file Tonwerk cannot read is refused with a message, before anything is stored.
 - **Find** songs by title, artist, file name or instrument.
 - **Save as …** downloads a copy for another program: for Guitar Pro, for other notation programs

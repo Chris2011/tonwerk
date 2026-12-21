@@ -1,0 +1,661 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<museScore version="4.50">
+  <programVersion>4.5.2</programVersion>
+  <programRevision>ac9d3bc</programRevision>
+  <Score>
+    <eid>kv1oOq9+lDK_GzWyVF4rOXK</eid>
+    <Division>480</Division>
+    <showInvisible>1</showInvisible>
+    <showUnprintable>1</showUnprintable>
+    <showFrames>1</showFrames>
+    <showMargins>0</showMargins>
+    <open>1</open>
+    <metaTag name="arranger"></metaTag>
+    <metaTag name="composer">Tonwerk</metaTag>
+    <metaTag name="copyright"></metaTag>
+    <metaTag name="creationDate">2026-12-21</metaTag>
+    <metaTag name="lyricist"></metaTag>
+    <metaTag name="movementNumber"></metaTag>
+    <metaTag name="movementTitle"></metaTag>
+    <metaTag name="originalFormat">musicxml</metaTag>
+    <metaTag name="platform">Microsoft Windows</metaTag>
+    <metaTag name="source"></metaTag>
+    <metaTag name="translator"></metaTag>
+    <metaTag name="workNumber"></metaTag>
+    <metaTag name="workTitle">Fixture Band</metaTag>
+    <Part id="1">
+      <Staff id="1">
+        <StaffType group="pitched">
+          <name>stdNormal</name>
+          </StaffType>
+        <hideWhenEmpty>3</hideWhenEmpty>
+        </Staff>
+      <trackName>Voice</trackName>
+      <Instrument id="voice">
+        <longName>Voice</longName>
+        <trackName>Voice</trackName>
+        <minPitchP>38</minPitchP>
+        <maxPitchP>84</maxPitchP>
+        <minPitchA>41</minPitchA>
+        <maxPitchA>79</maxPitchA>
+        <instrumentId>voice.vocals</instrumentId>
+        <Articulation>
+          <velocity>100</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Articulation name="staccatissimo">
+          <velocity>100</velocity>
+          <gateTime>33</gateTime>
+          </Articulation>
+        <Articulation name="staccato">
+          <velocity>100</velocity>
+          <gateTime>50</gateTime>
+          </Articulation>
+        <Articulation name="portato">
+          <velocity>100</velocity>
+          <gateTime>67</gateTime>
+          </Articulation>
+        <Articulation name="tenuto">
+          <velocity>100</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Articulation name="marcato">
+          <velocity>120</velocity>
+          <gateTime>67</gateTime>
+          </Articulation>
+        <Articulation name="sforzato">
+          <velocity>150</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Articulation name="sforzatoStaccato">
+          <velocity>150</velocity>
+          <gateTime>50</gateTime>
+          </Articulation>
+        <Articulation name="marcatoStaccato">
+          <velocity>120</velocity>
+          <gateTime>50</gateTime>
+          </Articulation>
+        <Articulation name="marcatoTenuto">
+          <velocity>120</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Channel>
+          <program value="52"/>
+          <controller ctrl="10" value="63"/>
+          <synti>Fluid</synti>
+          </Channel>
+        <Channel name="harmony">
+          <program value="0"/>
+          <controller ctrl="10" value="63"/>
+          <synti>Fluid</synti>
+          </Channel>
+        </Instrument>
+      </Part>
+    <Part id="2">
+      <Staff id="2">
+        <StaffType group="pitched">
+          <name>stdNormal</name>
+          </StaffType>
+        <hideWhenEmpty>3</hideWhenEmpty>
+        </Staff>
+      <trackName>Piano</trackName>
+      <Instrument id="piano">
+        <longName>Piano</longName>
+        <trackName>Piano</trackName>
+        <minPitchP>21</minPitchP>
+        <maxPitchP>108</maxPitchP>
+        <minPitchA>21</minPitchA>
+        <maxPitchA>108</maxPitchA>
+        <instrumentId>keyboard.piano</instrumentId>
+        <clef staff="2">F</clef>
+        <Articulation>
+          <velocity>100</velocity>
+          <gateTime>95</gateTime>
+          </Articulation>
+        <Articulation name="staccatissimo">
+          <velocity>100</velocity>
+          <gateTime>33</gateTime>
+          </Articulation>
+        <Articulation name="staccato">
+          <velocity>100</velocity>
+          <gateTime>50</gateTime>
+          </Articulation>
+        <Articulation name="portato">
+          <velocity>100</velocity>
+          <gateTime>67</gateTime>
+          </Articulation>
+        <Articulation name="tenuto">
+          <velocity>100</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Articulation name="marcato">
+          <velocity>120</velocity>
+          <gateTime>67</gateTime>
+          </Articulation>
+        <Articulation name="sforzato">
+          <velocity>150</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Articulation name="sforzatoStaccato">
+          <velocity>150</velocity>
+          <gateTime>50</gateTime>
+          </Articulation>
+        <Articulation name="marcatoStaccato">
+          <velocity>120</velocity>
+          <gateTime>50</gateTime>
+          </Articulation>
+        <Articulation name="marcatoTenuto">
+          <velocity>120</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Channel>
+          <program value="0"/>
+          <controller ctrl="10" value="63"/>
+          <synti>Fluid</synti>
+          </Channel>
+        </Instrument>
+      </Part>
+    <Part id="3">
+      <Staff id="3">
+        <StaffType group="percussion">
+          <name>perc5Line</name>
+          <lines>6</lines>
+          <keysig>0</keysig>
+          </StaffType>
+        <hideWhenEmpty>3</hideWhenEmpty>
+        </Staff>
+      <trackName>Drums</trackName>
+      <Instrument id="percussion-synthesizer">
+        <longName>Drums</longName>
+        <trackName>36</trackName>
+        <instrumentId>drum.group</instrumentId>
+        <useDrumset>1</useDrumset>
+        <Drum pitch="36">
+          <head>normal</head>
+          <line>7</line>
+          <voice>0</voice>
+          <name>36</name>
+          <stem>2</stem>
+          </Drum>
+        <Drum pitch="38">
+          <head>normal</head>
+          <line>3</line>
+          <voice>0</voice>
+          <name>38</name>
+          <stem>1</stem>
+          </Drum>
+        <Drum pitch="42">
+          <head>normal</head>
+          <line>-1</line>
+          <voice>0</voice>
+          <name>42</name>
+          <stem>1</stem>
+          </Drum>
+        <Articulation>
+          <velocity>100</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Articulation name="staccatissimo">
+          <velocity>100</velocity>
+          <gateTime>33</gateTime>
+          </Articulation>
+        <Articulation name="staccato">
+          <velocity>100</velocity>
+          <gateTime>50</gateTime>
+          </Articulation>
+        <Articulation name="portato">
+          <velocity>100</velocity>
+          <gateTime>67</gateTime>
+          </Articulation>
+        <Articulation name="tenuto">
+          <velocity>100</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Articulation name="marcato">
+          <velocity>120</velocity>
+          <gateTime>67</gateTime>
+          </Articulation>
+        <Articulation name="sforzato">
+          <velocity>150</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Articulation name="sforzatoStaccato">
+          <velocity>150</velocity>
+          <gateTime>50</gateTime>
+          </Articulation>
+        <Articulation name="marcatoStaccato">
+          <velocity>120</velocity>
+          <gateTime>50</gateTime>
+          </Articulation>
+        <Articulation name="marcatoTenuto">
+          <velocity>120</velocity>
+          <gateTime>100</gateTime>
+          </Articulation>
+        <Channel>
+          <controller ctrl="0" value="1"/>
+          <program value="0"/>
+          <controller ctrl="10" value="63"/>
+          <synti>Fluid</synti>
+          </Channel>
+        </Instrument>
+      </Part>
+    <Staff id="1">
+      <VBox>
+        <height>10</height>
+        <eid>UHJzddE9qwO_M7qVGfSx4IC</eid>
+        <Text>
+          <eid>E9zxBCX9WLJ_ubgE4fv9sHP</eid>
+          <style>title</style>
+          <text>Fixture Band</text>
+          </Text>
+        <Text>
+          <eid>rLKlAmw8SDE_js5JH7qAkEH</eid>
+          <style>composer</style>
+          <text>Tonwerk</text>
+          </Text>
+        </VBox>
+      <Measure>
+        <eid>r2I2eReUcxB_atzW6befKLE</eid>
+        <voice>
+          <Clef>
+            <concertClefType>G</concertClefType>
+            <transposingClefType>G</transposingClefType>
+            <isHeader>1</isHeader>
+            <eid>VncwqXdBxlH_qb6UcInYwFM</eid>
+            </Clef>
+          <KeySig>
+            <eid>t5cqivCImmH_mo1j+mny+MB</eid>
+            <concertKey>1</concertKey>
+            <mode>major</mode>
+            </KeySig>
+          <TimeSig>
+            <eid>u+/wVf1Bp8L_FjfYQCNz8HG</eid>
+            <sigN>4</sigN>
+            <sigD>4</sigD>
+            </TimeSig>
+          <Harmony>
+            <root>15</root>
+            <eid>9spX2qzkx/E_bsq6yboH6h</eid>
+            </Harmony>
+          <Tempo>
+            <tempo>1.666667</tempo>
+            <followText>1</followText>
+            <eid>dOLfnbQSyW_kxp8emTFXKM</eid>
+            <text><sym>metNoteQuarterUp</sym> = 100</text>
+            </Tempo>
+          <Chord>
+            <eid>dkzM9ot70TI_YrGcSFxkNrJ</eid>
+            <durationType>quarter</durationType>
+            <Lyrics>
+              <syllabic>begin</syllabic>
+              <eid>7hv2NghTIKO_jSb9ZCIZ+sI</eid>
+              <text>Sun</text>
+              </Lyrics>
+            <Note>
+              <eid>6gIzsRUhCCP_9gtAEim+quG</eid>
+              <pitch>67</pitch>
+              <tpc>15</tpc>
+              </Note>
+            </Chord>
+          <Chord>
+            <eid>U78fl0vH1ND_rUV+8crhvwM</eid>
+            <durationType>quarter</durationType>
+            <Lyrics>
+              <syllabic>end</syllabic>
+              <eid>txQCQdT6EMM_Sf09mTQKFCB</eid>
+              <text>light</text>
+              </Lyrics>
+            <Note>
+              <eid>en9e5/YvTuI_mYCDOyI2sMD</eid>
+              <pitch>71</pitch>
+              <tpc>19</tpc>
+              </Note>
+            </Chord>
+          <Chord>
+            <eid>Q9AJU75baSD_Rt0Xn1qv1aF</eid>
+            <durationType>half</durationType>
+            <Lyrics>
+              <eid>1D9wld2Id5B_9KFRshNNb7O</eid>
+              <text>falls</text>
+              </Lyrics>
+            <Note>
+              <eid>kPUH4Zx2nrK_8WvLq1OSYlN</eid>
+              <pitch>74</pitch>
+              <tpc>16</tpc>
+              </Note>
+            </Chord>
+          </voice>
+        </Measure>
+      <Measure>
+        <eid>MNbeBgyOGuN_4fTDwlgUgFP</eid>
+        <voice>
+          <Harmony>
+            <root>18</root>
+            <name>m7</name>
+            <eid>mx80CthR08L_geM8nCXsbQD</eid>
+            </Harmony>
+          <Chord>
+            <eid>Jx8D0WX7vxM_gsPfZvfKDQM</eid>
+            <durationType>whole</durationType>
+            <Note>
+              <eid>QABbyi4yZFN_pkWM9Bm4GUD</eid>
+              <pitch>76</pitch>
+              <tpc>18</tpc>
+              </Note>
+            </Chord>
+          </voice>
+        </Measure>
+      <Measure>
+        <eid>zF/2xWvMAyN_qUq5XgBUlEK</eid>
+        <voice>
+          <TimeSig>
+            <eid>sA+VVUS197D_FUOxLyyeBSI</eid>
+            <sigN>3</sigN>
+            <sigD>4</sigD>
+            </TimeSig>
+          <Harmony>
+            <root>16</root>
+            <base>20</base>
+            <eid>aEQGb0pZEMG_NhL3m3fPmCB</eid>
+            </Harmony>
+          <Tempo>
+            <tempo>2</tempo>
+            <followText>1</followText>
+            <eid>KPHunoA+q1D_F2L047q8cNJ</eid>
+            <text><sym>metNoteQuarterUp</sym> = 120</text>
+            </Tempo>
+          <Chord>
+            <eid>fh1Pd2xhZNM_frW6hZFtljJ</eid>
+            <dots>1</dots>
+            <durationType>half</durationType>
+            <Note>
+              <eid>8H+ZAfcQX1C_SNcu494wJTO</eid>
+              <pitch>74</pitch>
+              <tpc>16</tpc>
+              </Note>
+            </Chord>
+          <BarLine>
+            <eid>YRZBsBtVpDO_ZiMfTO+MsbL</eid>
+            </BarLine>
+          </voice>
+        </Measure>
+      </Staff>
+    <Staff id="2">
+      <Measure>
+        <voice>
+          <Clef>
+            <concertClefType>F</concertClefType>
+            <transposingClefType>F</transposingClefType>
+            <isHeader>1</isHeader>
+            <eid>E0RJHJXlXSN_TGmsPVXKhwP</eid>
+            </Clef>
+          <KeySig>
+            <eid>qQsUQviCPeM_VB5GsvXg2LO</eid>
+            <concertKey>1</concertKey>
+            <mode>major</mode>
+            </KeySig>
+          <TimeSig>
+            <eid>36zU8VCUBuP_3vkEjXrWmnN</eid>
+            <sigN>4</sigN>
+            <sigD>4</sigD>
+            </TimeSig>
+          <Chord>
+            <eid>HEI/PFELeCI_NaUdN2yeaaN</eid>
+            <durationType>whole</durationType>
+            <Note>
+              <eid>gDUBGL63ohD_hWFmsogOpyL</eid>
+              <pitch>43</pitch>
+              <tpc>15</tpc>
+              </Note>
+            <Note>
+              <eid>NLR/y9UUZ6K_ZvOip3oEmtK</eid>
+              <pitch>55</pitch>
+              <tpc>15</tpc>
+              </Note>
+            <Note>
+              <eid>OLq0Y/TQeoG_WanvIOobgJL</eid>
+              <pitch>59</pitch>
+              <tpc>19</tpc>
+              </Note>
+            </Chord>
+          </voice>
+        </Measure>
+      <Measure>
+        <voice>
+          <Chord>
+            <eid>bllQCMppK2P_OJVH8MfA4eB</eid>
+            <durationType>whole</durationType>
+            <Note>
+              <eid>qjhT1iJbLVB_PqjbJY5DU1N</eid>
+              <pitch>40</pitch>
+              <tpc>18</tpc>
+              </Note>
+            <Note>
+              <eid>jkUl1XvcynO_ga87zFLi0lK</eid>
+              <pitch>55</pitch>
+              <tpc>15</tpc>
+              </Note>
+            </Chord>
+          </voice>
+        </Measure>
+      <Measure>
+        <voice>
+          <TimeSig>
+            <eid>0cJwOJ9B9jO_1NZ6hr6A1iE</eid>
+            <sigN>3</sigN>
+            <sigD>4</sigD>
+            </TimeSig>
+          <Chord>
+            <eid>c2Y9zZ6lwyG_zZKQ7i/veQL</eid>
+            <dots>1</dots>
+            <durationType>half</durationType>
+            <Note>
+              <eid>b7NJkyg/qZH_vKO7hw2dnhO</eid>
+              <pitch>42</pitch>
+              <tpc>20</tpc>
+              </Note>
+            </Chord>
+          <BarLine>
+            <eid>hc4RQl//CQH_4RZN88wtgYI</eid>
+            </BarLine>
+          </voice>
+        </Measure>
+      </Staff>
+    <Staff id="3">
+      <Measure>
+        <voice>
+          <Clef>
+            <concertClefType>PERC</concertClefType>
+            <transposingClefType>PERC</transposingClefType>
+            <isHeader>1</isHeader>
+            <eid>9L1hLKgwuHK_MiGfacEskWN</eid>
+            </Clef>
+          <KeySig>
+            <eid>+GiyGV/Qsf_/9RVpatiChI</eid>
+            <concertKey>1</concertKey>
+            <mode>major</mode>
+            </KeySig>
+          <TimeSig>
+            <eid>bHgae0tU5xL_Vfzbjl3P2lD</eid>
+            <sigN>4</sigN>
+            <sigD>4</sigD>
+            </TimeSig>
+          <Chord>
+            <eid>DYVk4EQoHbE_Ye8G5XK5Q2I</eid>
+            <durationType>eighth</durationType>
+            <Note>
+              <eid>64dOBiAfIqF_F4JKV0UcE8O</eid>
+              <Fingering>
+                <eid>UBdOzWv51JJ_8ZvB57mM+qH</eid>
+                <style>string_number</style>
+                <text>NaN</text>
+                </Fingering>
+              <Spanner type="Tie">
+                <Tie>
+                  <eid>xLAhzdEE3VO_tuQI5Pn0EFO</eid>
+                  </Tie>
+                <next>
+                  <location>
+                    <fractions>1/8</fractions>
+                    </location>
+                  </next>
+                </Spanner>
+              <pitch>36</pitch>
+              <tpc>14</tpc>
+              </Note>
+            <Note>
+              <eid>xPDsxjhqiGD_Z2yOPjeUuIE</eid>
+              <Fingering>
+                <eid>+Ysqa88YkhO_SCxM8kTXbkO</eid>
+                <style>string_number</style>
+                <text>NaN</text>
+                </Fingering>
+              <pitch>42</pitch>
+              <tpc>20</tpc>
+              </Note>
+            </Chord>
+          <Chord>
+            <eid>5nwmPPJ9tBF_6q0RO/c/kpM</eid>
+            <durationType>eighth</durationType>
+            <Note>
+              <eid>+U6V3Iwk4YB_qxXzxmlgoqB</eid>
+              <Fingering>
+                <eid>YM5wX9ofFIB_63T/rtt0bND</eid>
+                <style>string_number</style>
+                <text>NaN</text>
+                </Fingering>
+              <Spanner type="Tie">
+                <prev>
+                  <location>
+                    <fractions>-1/8</fractions>
+                    </location>
+                  </prev>
+                </Spanner>
+              <pitch>36</pitch>
+              <tpc>14</tpc>
+              </Note>
+            <Note>
+              <eid>jak8YUj0e8B_dhtwEuE7uh</eid>
+              <Fingering>
+                <eid>Wts7T7pK+mO_VXjOm+R0otM</eid>
+                <style>string_number</style>
+                <text>NaN</text>
+                </Fingering>
+              <pitch>42</pitch>
+              <tpc>20</tpc>
+              </Note>
+            </Chord>
+          <Chord>
+            <eid>v/WcYpH1AVO_yoVq9iigiyI</eid>
+            <durationType>eighth</durationType>
+            <Note>
+              <eid>KbZdnlFqbaO_DdMK08KftKI</eid>
+              <Fingering>
+                <eid>wH/cF0z8SQF_SWdNUahpmqB</eid>
+                <style>string_number</style>
+                <text>NaN</text>
+                </Fingering>
+              <Spanner type="Tie">
+                <Tie>
+                  <eid>6kpZGC5+7uP_way5E/luxLK</eid>
+                  </Tie>
+                <next>
+                  <location>
+                    <fractions>1/8</fractions>
+                    </location>
+                  </next>
+                </Spanner>
+              <pitch>38</pitch>
+              <tpc>16</tpc>
+              </Note>
+            <Note>
+              <eid>Cl2isMupqnJ_Xrm7BIpxR/N</eid>
+              <Fingering>
+                <eid>M9FHhlHxPpE_LynY+5vl/MD</eid>
+                <style>string_number</style>
+                <text>NaN</text>
+                </Fingering>
+              <pitch>42</pitch>
+              <tpc>20</tpc>
+              </Note>
+            </Chord>
+          <Chord>
+            <eid>vBKjNooyjVG_/kAr2gxTTMM</eid>
+            <durationType>eighth</durationType>
+            <Note>
+              <eid>1kv6xBoc9xP_YKBOaoVNNuC</eid>
+              <Fingering>
+                <eid>eaoV8Tu1/XC_QPz1j2Z5neB</eid>
+                <style>string_number</style>
+                <text>NaN</text>
+                </Fingering>
+              <Spanner type="Tie">
+                <prev>
+                  <location>
+                    <fractions>-1/8</fractions>
+                    </location>
+                  </prev>
+                </Spanner>
+              <pitch>38</pitch>
+              <tpc>16</tpc>
+              </Note>
+            </Chord>
+          <Chord>
+            <eid>Ubt38MuJhYO_5bpFlDGGTkN</eid>
+            <durationType>quarter</durationType>
+            <Note>
+              <eid>QD3+R5s2OHE_MMd9b1XWGfJ</eid>
+              <Fingering>
+                <eid>8ZlUwbJNsPN_zt0EwmBNohF</eid>
+                <style>string_number</style>
+                <text>NaN</text>
+                </Fingering>
+              <pitch>36</pitch>
+              <tpc>14</tpc>
+              </Note>
+            </Chord>
+          <Chord>
+            <eid>ury2ITy0BuH_OPCdUoyXcAH</eid>
+            <durationType>quarter</durationType>
+            <Note>
+              <eid>1z6sXJmXwUO_AWqO5e7nSc</eid>
+              <Fingering>
+                <eid>ZyHGHBFHEz_q+D1wDGm+zB</eid>
+                <style>string_number</style>
+                <text>NaN</text>
+                </Fingering>
+              <pitch>38</pitch>
+              <tpc>16</tpc>
+              </Note>
+            </Chord>
+          </voice>
+        </Measure>
+      <Measure>
+        <voice>
+          <Rest>
+            <eid>6m8diAtA5JO_lcnY0XIGg1B</eid>
+            <durationType>measure</durationType>
+            <duration>1/1</duration>
+            </Rest>
+          </voice>
+        </Measure>
+      <Measure>
+        <voice>
+          <TimeSig>
+            <eid>Ie2GQBJPhhL_lXmxLsxBtyD</eid>
+            <sigN>3</sigN>
+            <sigD>4</sigD>
+            </TimeSig>
+          <Rest>
+            <eid>OaxjH3PZqkC_uQH4GgGqAYL</eid>
+            <dots>1</dots>
+            <durationType>half</durationType>
+            </Rest>
+          <BarLine>
+            <eid>vrz/FonCz5_fPj9zzYRH4I</eid>
+            </BarLine>
+          </voice>
+        </Measure>
+      </Staff>
+    </Score>
+  </museScore>

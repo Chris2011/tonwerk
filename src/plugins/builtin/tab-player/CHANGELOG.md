@@ -3,6 +3,13 @@
 The plugin `tab-player`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.1.2] – Unreleased
+
+### Fixed
+
+- A song with drums and no tab (from MIDI or MuseScore) no longer draws the drums on the fretboard, which showed
+  nothing and filled the console with errors.
+
 ## [1.1.1] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Changed

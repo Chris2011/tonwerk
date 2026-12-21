@@ -19,6 +19,7 @@ import { playVocalsPlugin } from './builtin/play-vocals';
 import { playOtherPlugin } from './builtin/play-other';
 import { midiFormatPlugin } from './builtin/format-midi';
 import { musicXmlPlugin } from './builtin/format-musicxml';
+import { museScorePlugin } from './builtin/format-musescore';
 import { avatarGuidePlugin } from './builtin/avatar-guide';
 import { faqPlugin } from './builtin/faq';
 import { glossaryPlugin } from './builtin/glossary';
@@ -77,6 +78,7 @@ export const builtinPlugins: Plugin[] = [
   alphaTabPlugin,
   guitarProPlugin,
   musicXmlPlugin,
+  museScorePlugin,
   alphaTexPlugin,
   midiFormatPlugin,
   ...(BUNDLE_PACKAGES ? [chordProFormatPlugin, textTabFormatPlugin, karaokeFormatPlugin] : []),

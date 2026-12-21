@@ -1,0 +1,11 @@
+{
+  "format-musescore": {
+    "name": "MuseScore files",
+    "description": "Opens MuseScore scores (.mscz, .mscx): every part with its notes or tab, drums, chord symbols, lyrics, tempo, meter and key.",
+    "format": "MuseScore",
+    "term": {
+      "title": "MuseScore",
+      "text": "A free notation program. Its scores end in .mscz – Tonwerk opens them like any other song file."
+    }
+  }
+}

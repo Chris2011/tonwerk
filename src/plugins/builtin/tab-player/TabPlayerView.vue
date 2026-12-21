@@ -52,7 +52,9 @@ const states = computed(() => mixer.tracks(songId.value) ?? []);
 const visible = computed(() => (score.value?.tracks ?? []).filter((_, i) => !states.value[i]?.hidden));
 
 /** Whether every shown track has strings; tab of a flute or a drum kit would be empty, so alphaTab picks per track then. */
-const stringed = computed(() => visible.value.every((track) => track.staves.some((staff) => staff.isStringed)));
+// alphaTab gives drum staves strings too: they are no strings to show
+const onStrings = (staff: model.Staff) => staff.isStringed && !staff.isPercussion;
+const stringed = computed(() => visible.value.every((track) => track.staves.some(onStrings)));
 /** Simple mode always shows tab, the page layout. */
 const profile = computed(() => {
   const shown = pro.value ? display.value : 'tab';
@@ -61,7 +63,7 @@ const profile = computed(() => {
 const layoutMode = computed(() => LAYOUTS[pro.value ? layout.value : 'page']);
 
 /** The first shown stringed staff, for the panels (the fretboard …): its tuning, its fret range, its notes now. */
-const stringedStaff = computed(() => visible.value.flatMap((track) => track.staves).find((staff) => staff.isStringed));
+const stringedStaff = computed(() => visible.value.flatMap((track) => track.staves).find(onStrings));
 const now = shallowRef<NowPlaying>();
 watch(stringedStaff, (staff) => (now.value = staff && { tuning: staff.tuning, frets: fretRange(staff), notes: [] }), { immediate: true });
 

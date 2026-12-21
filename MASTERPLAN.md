@@ -1213,7 +1213,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] MusicXML export (own writer): notes, tracks, tempo, chords, lyrics, tab and drums – round trip with the reader
 - [x] GP3–5 and GPX export (own writers, checked against alphaTab's reader) – GP5 and GPX; GP3/GP4 left out: every
   program that opens them opens GP5 too
-- [ ] Plugin `format-musescore`, first part: `.mscz`/`.mscx` opened – notes, tracks, tempo, chords, lyrics,
+- [x] Plugin `format-musescore`, first part: `.mscz`/`.mscx` opened – notes, tracks, tempo, chords, lyrics,
   articulations; the sound each track uses mapped to the nearest one here
 - [ ] `format-musescore`, second part: saved for MuseScore, the sounds written back so it plays its own again
 - [ ] Plugin `format-abc`: ABC notation read and written – simple: paste a tune; pro: every voice and header
@@ -1314,6 +1314,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **MuseScore files** (P8, `format-musescore` 1.0.0, first part): `.mscz` (ZIP, the score the container
+  names) and `.mscx` opened by an own reader – each part a track (its staves together): with strings a tab (`fret`,
+  `string`, string 0 the highest), percussion the General MIDI kit, else notes; ties (`Spanner type="Tie"`) as one
+  note, tuplets, chord symbols (root and bass as tonal pitch classes), lyrics with syllables, dynamics, accents and
+  staccato, tempo (quarters a second), meter, key (`concertKey`). Sound: the part's MIDI program. Fixtures made by
+  MuseScore 4.5 itself from our riff.gp5 and a MusicXML file Tonwerk wrote – which showed MuseScore opens our MusicXML
+  (chords right), but takes our tab as a plain staff: MusicXML has no TAB clef from us yet. Glossary: MuseScore.
 - 2026-12-21 – **GP5 and GPX export** (P8, `format-guitarpro`, `alphatab`): an own Guitar Pro 5 writer (version 5.10),
   laid out after what alphaTab's reader expects – header, MIDI channels, bars with meter and key, tracks with tuning,
   capo and channel, beats with chords and tempo changes (mix table), notes with ties, dead notes and techniques. Parts

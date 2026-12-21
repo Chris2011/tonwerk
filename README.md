@@ -36,7 +36,7 @@ and keeps your data on your own device.
   sound. Pro mode adds your own tuning, the concert pitch, a strobe view and the input of an audio interface.
 - **[Metronome](src/plugins/builtin/metronome-ui/README.md)** – a steady click in any tempo, with tap tempo and a light for
   each beat.
-- **[Song library](src/plugins/builtin/library/README.md)** – drop in Guitar Pro, MusicXML, alphaTex and MIDI files; find them
+- **[Song library](src/plugins/builtin/library/README.md)** – drop in Guitar Pro, MusicXML, MuseScore, alphaTex and MIDI files; find them
   by title, artist or instrument.
 - **[Tab player](src/plugins/builtin/tab-player/README.md)** – tab, notation or both, played with a cursor that follows the
   music. Slow it down, loop the hard bars, hide or mute tracks, and read the name of every line and note.

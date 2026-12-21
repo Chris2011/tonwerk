@@ -31,6 +31,7 @@ const FORMATS = [
   ['Guitar Pro 6 (GPX)', 'test/fixtures/guitarpro/riff.gpx'],
   ['MusicXML', 'test/fixtures/musicxml/melody.musicxml'],
   ['MIDI', 'test/fixtures/midi/riff.mid'],
+  ['MuseScore', 'test/fixtures/musescore/band.mscz'],
 ] as const;
 
 for (const [format, file] of FORMATS) {
