@@ -1,5 +1,5 @@
-import { API_VERSION, AppError, songParts, type Plugin } from '@/plugin-api';
-import { gridOf } from './grid';
+import { API_VERSION, AppError, songEnd, songParts, timelineOf, type Plugin } from '@/plugin-api';
+import { gridOf, jamOf } from './grid';
 import { createLauncher } from './launcher';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
@@ -26,6 +26,13 @@ export const clipLauncherPlugin: Plugin = {
     launcher = play;
     const { store } = ctx.services.get('audio');
 
+    async function run<R>(id: string, params: unknown): Promise<R> {
+      const result = await ctx.commands.execute<R>(id, params);
+      if (!result.ok) {
+        throw result.error;
+      }
+      return result.value;
+    }
     async function grid() {
       const project = ctx.project.get();
       const parts = await songParts(project, (id) => store.info(id));
@@ -38,7 +45,11 @@ export const clipLauncherPlugin: Plugin = {
       };
     }
 
-    ctx.ui.registerRoute({ path: '/clip-launcher', component: () => import('./LauncherView.vue'), props: { ctx, state: play.state } });
+    ctx.ui.registerRoute({
+      path: '/clip-launcher',
+      component: () => import('./LauncherView.vue'),
+      props: { ctx, state: play.state, recording: play.recording },
+    });
     ctx.commands.register({
       id: 'clip-launcher.open',
       title: 'clip-launcher.open',
@@ -88,6 +99,54 @@ export const clipLauncherPlugin: Plugin = {
       description: 'Stops the launched clips on the next bar: all, or those of `trackIds`.',
       params: { type: 'object', properties: { trackIds: { type: 'array', items: { type: 'string' } } } },
       run: ({ trackIds }: { trackIds?: string[] } = {}) => play.stop(trackIds),
+    });
+    ctx.commands.register({
+      id: 'clip-launcher.record',
+      title: 'clip-launcher.commands.record',
+      palette: false,
+      description:
+        'Records what is launched from now on (from the bar that plays; with nothing playing from the first launch), until `clip-launcher.keep`.',
+      run: () => play.record(),
+    });
+    ctx.commands.register({
+      id: 'clip-launcher.keep',
+      title: 'clip-launcher.commands.keep',
+      palette: false,
+      undoable: true,
+      description:
+        'Ends the recording with the bar that plays and lays the jam after the end of the song: a clip for each scene a track played, a part for each scene launched. Nothing in the song is changed. Returns the bar the jam begins at (1 = the first).',
+      run: async () => {
+        const recording = play.finish();
+        const jam = recording && jamOf(recording);
+        if (!recording || !jam?.clips.size) {
+          throw new AppError('clip-launcher.nothing', 'Nothing was launched while recording');
+        }
+        const { scenes } = await grid();
+        const name = (scene: number) => scenes[scene]?.name ?? ctx.i18n.t('clip-launcher.scene', { n: scene + 1 });
+        const project = ctx.project.get();
+        const timeline = timelineOf(project);
+        const end = await songEnd(project, (id) => store.info(id));
+        const bar = end > 0 ? timeline.bar(end - 1) + 1 : 0;
+        const at = timeline.barStart(bar);
+        for (const [trackId, clips] of jam.clips) {
+          const track = project.tracks.find((t) => t.id === trackId && t.kind === 'instrument');
+          if (track?.kind === 'instrument') {
+            const laid = clips.map(({ scene, startTick, ...clip }) => ({ ...clip, name: name(scene), startTick: at + startTick }));
+            await run('noteClip.setAll', { trackId, clips: [...track.clips, ...laid] });
+          }
+        }
+        // shortcut: bars counted in the meter at the song's start, like the launcher plays; count with the timeline when meters change
+        for (const part of jam.parts) {
+          const [startBar, endBar] = [part.startTick, part.endTick].map((tick) => bar + Math.round(tick / recording.barTicks)) as [
+            number,
+            number,
+          ];
+          if (endBar > startBar) {
+            await run('section.add', { name: name(part.scene), startBar, endBar });
+          }
+        }
+        return bar + 1;
+      },
     });
     ctx.glossary.registerTerm({ id: 'scene', title: 'clip-launcher.terms.scene.title', text: 'clip-launcher.terms.scene.text' });
   },

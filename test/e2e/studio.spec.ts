@@ -892,6 +892,17 @@ test('clip launcher: parts of the song as scenes, started on the next bar – in
   await expect(slots.nth(1)).toHaveAttribute('aria-pressed', 'false');
   await page.getByTestId('clip-launcher-stop-track').first().click();
   await expect(slots.first()).toHaveAttribute('aria-pressed', 'false');
+
+  // the jam recorded: after the end of the song, a part for the scene
+  const parts = await scenes.count();
+  await page.getByTestId('clip-launcher-record').click();
+  await expect(page.getByTestId('clip-launcher-recording')).toBeVisible();
+  await scenes.nth(1).click();
+  await expect(scenes.nth(1)).toHaveClass(/primary/);
+  await page.getByTestId('clip-launcher-keep').click();
+  await expect(page.getByText(/The jam is in the song from bar \d+ on\./)).toBeVisible();
+  await expect.poll(() => scenes.count()).toBeGreaterThan(parts);
+  await expect(scenes.nth(parts)).toContainText(await scenes.nth(1).innerText());
 });
 
 test('band: plays to the chords with one tap, changes by part and with the chords, and leaves edited notes alone', async ({ page }) => {

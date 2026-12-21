@@ -18,18 +18,25 @@
     "commands": {
       "grid": "Clip launcher: the song as a grid",
       "launch": "Clip launcher: play a scene",
-      "stop": "Clip launcher: stop"
+      "stop": "Clip launcher: stop",
+      "record": "Clip launcher: record the jam",
+      "keep": "Clip launcher: the jam into the song"
     },
     "terms": {
       "scene": {
         "title": "Scene",
         "text": "A row of the clip launcher: what all tracks play in one part of the song. Start scenes one after the other to jam, or to try another order of the parts."
       }
-    }
+    },
+    "record": "Record the jam",
+    "keep": "Into the song",
+    "recording": "Recording – what you start now goes into the song.",
+    "kept": "The jam is in the song from bar {bar} on."
   },
   "errors": {
     "clip-launcher": {
-      "noScene": "There is no scene {n}."
+      "noScene": "There is no scene {n}.",
+      "nothing": "Nothing was started while recording."
     }
   }
 }

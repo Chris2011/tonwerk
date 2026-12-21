@@ -1,7 +1,7 @@
 import { useIntervalFn } from '@vueuse/core';
 import { effectScope, shallowRef } from 'vue';
 import { PPQ, timelineOf, type Instrument, type PluginContext } from '@/plugin-api';
-import { launch, nextBar, notesOfRuns, type Column, type Run } from './grid';
+import { launch, nextBar, notesOfRuns, type Column, type Recording, type Run } from './grid';
 
 /** Notes are handed over this long before they sound, checked this often. */
 const AHEAD_S = 0.3;
@@ -31,6 +31,17 @@ export function createLauncher(ctx: PluginContext) {
   let done = 0;
   /** Counts the starts: one that took long to load does not play after a later one. */
   let starts = 0;
+  /** While recording: what was launched since; `start` waits for the first launch when nothing played. */
+  let taken:
+    | (Omit<Recording, 'start' | 'end' | 'runs'> & { start?: number; runs: Map<string, Run[]>; events: Recording['events'][number][] })
+    | undefined;
+  const recording = shallowRef(false);
+  /** Launched in a column at a tick: the recording learns it too. */
+  function took(trackId: string, at: number, scene: number, slot: Column['slots'][number]): void {
+    if (taken) {
+      taken.runs.set(trackId, launch(taken.runs.get(trackId) ?? [], at, scene, slot));
+    }
+  }
 
   const tickAt = (time: number) => (clock ? (time - clock.began) / clock.perTick : 0);
   function update(): void {
@@ -64,7 +75,8 @@ export function createLauncher(ctx: PluginContext) {
     for (const column of columns.values()) {
       column.runs = column.runs.filter((r) => (r.to ?? Infinity) > now);
     }
-    if ([...columns.values()].every((c) => !c.runs.length)) {
+    // while recording the clock goes on: a pause is part of the jam
+    if (!taken && [...columns.values()].every((c) => !c.runs.length)) {
       clock = undefined;
     }
     update();
@@ -124,7 +136,12 @@ export function createLauncher(ctx: PluginContext) {
       for (const { column, made } of ready) {
         if (made) {
           made.runs = launch(made.runs, at, scene, column.slots[scene]);
+          took(column.trackId, at, scene, column.slots[scene]);
         }
+      }
+      if (taken) {
+        taken.start ??= at;
+        taken.events.push({ at, scene, trackIds: grid.map((c) => c.trackId) });
       }
       schedule();
     },
@@ -138,13 +155,43 @@ export function createLauncher(ctx: PluginContext) {
       for (const [id, column] of columns) {
         if (!trackIds || trackIds.includes(id)) {
           column.runs = launch(column.runs, at, -1);
+          took(id, at, -1, undefined);
         }
       }
+      taken?.events.push({ at, scene: -1, trackIds });
       update();
+    },
+    recording,
+    /** Records from the bar that plays now on (with nothing playing: from the first launch) what is launched. */
+    record(): void {
+      const now = clock ? Math.floor(tickAt(engine.context.currentTime) / clock.barTicks) * clock.barTicks : undefined;
+      const playing = (runs: readonly Run[]) => runs.find((r) => now !== undefined && r.from <= now && (r.to ?? Infinity) > now);
+      const first = [...columns.values()].map((c) => playing(c.runs)).find(Boolean);
+      taken = {
+        start: now,
+        runs: new Map([...columns].map(([id, c]) => [id, [...c.runs]])),
+        events: first && now !== undefined ? [{ at: now, scene: first.scene }] : [],
+      };
+      recording.value = true;
+    },
+    /** Ends the recording with the bar that plays now; undefined when nothing was launched. */
+    finish(): (Recording & { barTicks: number }) | undefined {
+      const was = taken;
+      taken = undefined;
+      recording.value = false;
+      if (!was || was.start === undefined || !clock) {
+        return undefined;
+      }
+      // what was started just now, to begin on the next bar, gets one bar at least
+      const last = Math.max(...was.events.filter((e) => e.scene >= 0).map((e) => e.at + clock!.barTicks), 0);
+      const end = Math.max(nextBar(tickAt(engine.context.currentTime) + 1, clock.barTicks), last);
+      return { ...was, start: was.start, end, barTicks: clock.barTicks };
     },
     /** Silent at once, everything let go of. */
     halt(): void {
       starts++;
+      taken = undefined;
+      recording.value = false;
       for (const { instrument, out } of columns.values()) {
         instrument.silence(engine.context.currentTime);
         instrument.dispose();

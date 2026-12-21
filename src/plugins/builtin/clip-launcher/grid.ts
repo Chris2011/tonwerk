@@ -74,3 +74,39 @@ export function launch(runs: readonly Run[], at: number, scene: number, slot?: S
   const cut = runs.filter((r) => r.from < at).map((r) => ({ ...r, to: Math.min(r.to ?? Infinity, at) }));
   return slot ? [...cut, { scene, slot, from: at }] : cut;
 }
+
+/** What was launched while recording, from `start` (a bar line) on, until `end`: per column its runs, and each launch and stop. */
+export interface Recording {
+  start: number;
+  end: number;
+  runs: ReadonlyMap<string, readonly Run[]>;
+  /** `scene` -1: a stop. */
+  events: readonly { at: number; scene: number; trackIds?: readonly string[] }[];
+}
+
+/** A recorded jam from its start on: a clip for each run of a column, and a part for each scene launched, with a stop ending one. */
+export function jamOf({ start, end, runs, events }: Recording) {
+  const clips = new Map<string, { scene: number; startTick: number; lengthTicks: number; notes: PhraseNote[] }[]>();
+  for (const [trackId, column] of runs) {
+    const laid = column.flatMap((run) => {
+      const [a, b] = [Math.max(start, run.from), Math.min(end, run.to ?? end)];
+      const notes = a < b ? notesOfRuns([run], a, b).map((n) => ({ ...n, tick: n.tick - a })) : [];
+      return notes.length ? [{ scene: run.scene, startTick: a - start, lengthTicks: b - a, notes }] : [];
+    });
+    if (laid.length) {
+      clips.set(trackId, laid);
+    }
+  }
+  const parts: { scene: number; startTick: number; endTick: number }[] = [];
+  const marks = events.filter((e) => e.at < end && (e.scene >= 0 || !e.trackIds)).map((e) => ({ ...e, at: Math.max(e.at, start) - start }));
+  marks.forEach(({ at, scene }, i) => {
+    const last = parts.at(-1);
+    if (last?.endTick === at && last.scene === scene) {
+      // the same scene again: one part
+      last.endTick = marks[i + 1]?.at ?? end - start;
+    } else if (scene >= 0) {
+      parts.push({ scene, startTick: at, endTick: marks[i + 1]?.at ?? end - start });
+    }
+  });
+  return { clips, parts: parts.filter((p) => p.endTick > p.startTick) };
+}

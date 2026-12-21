@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gridOf, launch, nextBar, notesOfRuns, type Slot } from '@/plugins/builtin/clip-launcher/grid';
+import { gridOf, jamOf, launch, nextBar, notesOfRuns, type Slot } from '@/plugins/builtin/clip-launcher/grid';
 import type { Project } from '@/project/types';
 
 const BAR = 3840;
@@ -49,5 +49,40 @@ describe('clip launcher', () => {
     const held: Slot = { lengthTicks: BAR, notes: [note(0, 50, BAR)] };
     const runs = launch(launch([], 0, 0, held), BAR / 2, -1);
     expect(notesOfRuns(runs, 0, 4 * BAR)).toEqual([note(0, 50, BAR / 2)]);
+  });
+
+  it('turns a recorded jam into a clip per run and a part per scene, a stop ending one', () => {
+    const a: Slot = { lengthTicks: BAR, notes: [note(0, 60)] };
+    const b: Slot = { lengthTicks: BAR, notes: [note(BAR / 2, 72)] };
+    // recording began in bar 2 of a run of A; B from bar 4, A again from 5, a stop at 6, then A in one column at 7
+    let runs = launch([], 0, 0, a);
+    runs = launch(runs, 3 * BAR, 1, b);
+    runs = launch(runs, 4 * BAR, 0, a);
+    runs = launch(runs, 5 * BAR, -1);
+    runs = launch(runs, 6 * BAR, 0, a);
+    const jam = jamOf({
+      start: BAR,
+      end: 7 * BAR,
+      runs: new Map([['keys', runs]]),
+      events: [
+        { at: BAR, scene: 0 },
+        { at: 3 * BAR, scene: 1 },
+        { at: 4 * BAR, scene: 0 },
+        { at: 5 * BAR, scene: -1 },
+        { at: 6 * BAR, scene: 0, trackIds: ['keys'] },
+      ],
+    });
+    expect(jam.clips.get('keys')!.map((c) => [c.scene, c.startTick, c.lengthTicks, c.notes.map((n) => n.tick)])).toEqual([
+      [0, 0, 2 * BAR, [0, BAR]],
+      [1, 2 * BAR, BAR, [BAR / 2]],
+      [0, 3 * BAR, BAR, [0]],
+      [0, 5 * BAR, BAR, [0]],
+    ]);
+    expect(jam.parts).toEqual([
+      { scene: 0, startTick: 0, endTick: 2 * BAR },
+      { scene: 1, startTick: 2 * BAR, endTick: 3 * BAR },
+      { scene: 0, startTick: 3 * BAR, endTick: 4 * BAR },
+      { scene: 0, startTick: 5 * BAR, endTick: 6 * BAR },
+    ]);
   });
 });

@@ -129,7 +129,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and over the chords of your
   song, added to all of it or one part; in pro mode your own clips as loops, recordings too _(Loops 1.0.0, Studio 1.0.0)_
 - **Jam with your song**: its parts as scenes to start in any order, each on the next bar; in pro mode a grid to start
-  and stop each track on its own _(Clip launcher 1.0.0, Studio 1.0.0)_
+  and stop each track on its own; record the jam, and it goes after the end of your song _(Clip launcher 1.0.0, Studio
+  1.0.0)_
 - **Start with a template**: Rock band, Hip-hop beat, Acoustic song or Podcast – tempo, parts, beat and tracks that sound
   right, ready to record; in pro mode your own songs and tracks as templates _(Song templates 1.0.0, Studio 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –

@@ -18,18 +18,25 @@
     "commands": {
       "grid": "Clip-Launcher: der Song als Raster",
       "launch": "Clip-Launcher: Szene spielen",
-      "stop": "Clip-Launcher: stoppen"
+      "stop": "Clip-Launcher: stoppen",
+      "record": "Clip-Launcher: Jam aufnehmen",
+      "keep": "Clip-Launcher: Jam in den Song"
     },
     "terms": {
       "scene": {
         "title": "Szene",
         "text": "Eine Zeile im Clip-Launcher: was alle Spuren in einem Teil des Songs spielen. Starte Szenen nacheinander, um zu jammen oder eine andere Reihenfolge der Teile auszuprobieren."
       }
-    }
+    },
+    "record": "Jam aufnehmen",
+    "keep": "In den Song",
+    "recording": "Aufnahme – was du jetzt startest, kommt in den Song.",
+    "kept": "Der Jam ist ab Takt {bar} im Song."
   },
   "errors": {
     "clip-launcher": {
-      "noScene": "Es gibt keine Szene {n}."
+      "noScene": "Es gibt keine Szene {n}.",
+      "nothing": "Während der Aufnahme wurde nichts gestartet."
     }
   }
 }

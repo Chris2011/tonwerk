@@ -1200,7 +1200,7 @@ sections, recordings, tempo-following clips. No pattern model of its own: a beat
 - [x] MIDI effects before the instrument: arpeggiator, chord trigger, stay in key – simple: a switch each; pro: every
   setting, several in a row
 - [x] Plugin `clip-launcher`, first part: a grid of clips and scenes started in time
-- [ ] `clip-launcher`, second part: the jam recorded into the arrangement
+- [x] `clip-launcher`, second part: the jam recorded into the arrangement
 - [ ] Acceptance (8): a beat with a guitar recording, a jam into the arrangement (Playwright)
 
 ### P8 – P12
@@ -1285,6 +1285,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **The jam into the arrangement** (P7, `clip-launcher`, second part): recording keeps a copy of the runs of
+  each column and every launch and stop, from the bar that plays (or the first launch). Kept, the jam goes after the end
+  of the song – a clip for each run, a part (section) for each scene launched, a stop of all ending one – in one undo
+  step; nothing in the song is overwritten, so no choice is needed. A scene started just before keeping gets a bar at
+  least. While recording the clock keeps going, so a pause is part of the jam. Bars counted in the meter at the start.
 - 2026-12-21 – **Clip launcher** (P7, `clip-launcher`, first part): the grid is made from the song each time – its parts
   are the scenes, its instrument tracks the columns – so no clips are copied and nothing has to be kept in step. A scene
   (simple mode) or a single slot (pro mode) plays over and over; launched while others play, it begins on the next bar,

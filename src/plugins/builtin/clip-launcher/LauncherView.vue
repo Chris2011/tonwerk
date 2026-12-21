@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { computed, onUnmounted, shallowRef, watch, type ShallowRef } from 'vue';
+import { watchDebounced } from '@vueuse/core';
+import { computed, onUnmounted, shallowRef, type ShallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwButton, TwIconButton, TwPageHeader } from '@/shared/ui';
 import type { ColumnState } from './launcher';
 
 /** The song as a grid: a scene starts all its clips; in pro mode each clip and each column on its own. */
-const { ctx, state } = defineProps<{ ctx: PluginContext; state: ShallowRef<Record<string, ColumnState>> }>();
+const { ctx, state, recording } = defineProps<{
+  ctx: PluginContext;
+  state: ShallowRef<Record<string, ColumnState>>;
+  recording: ShallowRef<boolean>;
+}>();
 const { t } = useI18n();
 const settings = ctx.services.get('settings');
 const pro = computed(() => settings.mode() === 'pro');
@@ -25,7 +30,12 @@ async function run<R>(id: string, params?: unknown): Promise<R | undefined> {
   }
   return result.value;
 }
-watch(project, async () => (grid.value = (await run<Grid>('clip-launcher.grid')) ?? grid.value), { immediate: true });
+// the song changes in place: a jam kept, an undo – the grid goes along
+watchDebounced(project, async () => (grid.value = (await run<Grid>('clip-launcher.grid')) ?? grid.value), {
+  deep: true,
+  debounce: 100,
+  immediate: true,
+});
 const empty = computed(() => !grid.value.columns.some((c) => c.filled.some(Boolean)));
 
 const states = computed(() => Object.values(state.value));
@@ -38,7 +48,20 @@ const slotState = (trackId: string, scene: number) => {
 };
 const bars = (scene: Grid['scenes'][number]) => t('clip-launcher.bars', { from: scene.bars[0], to: scene.bars[1] });
 
-onUnmounted(() => run('clip-launcher.stop'));
+/** The jam goes into the song: after its end, so nothing there changes. */
+async function keep(): Promise<void> {
+  const bar = await run<number>('clip-launcher.keep');
+  if (bar) {
+    ctx.ui.toast({ kind: 'success', text: 'clip-launcher.kept', params: { bar } });
+  }
+}
+// leaving while recording loses nothing
+onUnmounted(async () => {
+  if (recording.value) {
+    await keep();
+  }
+  await run('clip-launcher.stop');
+});
 </script>
 
 <template>
@@ -47,9 +70,20 @@ onUnmounted(() => run('clip-launcher.stop'));
     <TwPageHeader :title="t('clip-launcher.title', { title: project.title })" :subtitle="t('clip-launcher.subtitle')" />
     <p v-if="empty" class="opacity-70" data-testid="clip-launcher-empty">{{ t('clip-launcher.empty') }}</p>
     <template v-else>
-      <TwButton :disabled="!anyPlaying" data-testid="clip-launcher-stop" @click="run('clip-launcher.stop')"
-        >■ {{ t('clip-launcher.stopAll') }}</TwButton
-      >
+      <div class="flex flex-wrap items-center gap-3">
+        <TwButton :disabled="!anyPlaying" data-testid="clip-launcher-stop" @click="run('clip-launcher.stop')"
+          >■ {{ t('clip-launcher.stopAll') }}</TwButton
+        >
+        <TwButton v-if="recording.value" variant="primary" data-testid="clip-launcher-keep" @click="keep"
+          >✓ {{ t('clip-launcher.keep') }}</TwButton
+        >
+        <TwButton v-else variant="outline" data-testid="clip-launcher-record" @click="run('clip-launcher.record')"
+          >● {{ t('clip-launcher.record') }}</TwButton
+        >
+        <span v-if="recording.value" class="text-sm text-error" role="status" data-testid="clip-launcher-recording">{{
+          t('clip-launcher.recording')
+        }}</span>
+      </div>
       <ul v-if="!pro" class="grid gap-2 sm:grid-cols-2" data-testid="clip-launcher-scenes">
         <li v-for="(scene, i) in grid.scenes" :key="i">
           <TwButton
