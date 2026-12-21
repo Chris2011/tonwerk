@@ -10,6 +10,8 @@ version, fixes and translations the patch version.
 - Writes songs as Guitar Pro 7, alphaTex and MIDI for the format plugins (`writeProject`); tab tracks go into the score
   with their tuning, capo, strings, frets, chords and techniques, not only instrument tracks.
 - Writes MusicXML (own writer, `writeMusicXml`); lyrics and the song's chords go into the score too.
+- Writes Guitar Pro 5 (own writer, `writeGp5`, version 5.10) and GPX (`writeGpx`: alphaTab's GPIF score in an
+  uncompressed BCFS container).
 
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 

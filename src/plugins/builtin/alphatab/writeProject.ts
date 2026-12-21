@@ -1,13 +1,15 @@
 import type { Project } from '@/plugin-api';
 import { projectToScore } from './projectToScore';
+import { writeGp5 } from './writeGp5';
+import { writeGpx } from './writeGpx';
 import { writeMusicXml } from './writeMusicXml';
 
 /** The files alphaTab writes from a score. */
-export type ScoreTarget = 'gp7' | 'alphatex' | 'midi' | 'musicxml';
+export type ScoreTarget = 'gp7' | 'gp5' | 'gpx' | 'alphatex' | 'midi' | 'musicxml';
 
 /**
- * A project as a file written from its alphaTab score: Guitar Pro 7, alphaTex, MIDI (type 1) by alphaTab, MusicXML by
- * our own writer. Goes through `projectToScore`, so what
+ * A project as a file written from its alphaTab score: Guitar Pro 7, alphaTex and MIDI (type 1) by alphaTab; Guitar Pro
+ * 5, GPX (alphaTab's GP7 score in Guitar Pro 6's container) and MusicXML by our own writers. Goes through `projectToScore`, so what
  * a score cannot hold stays behind (audio, effects, automation).
  * shortcut: MIDI notes come out on a sixteenth grid like the score; write MIDI from the notes themselves when a song
  * with finer timing must keep it.
@@ -16,8 +18,12 @@ export async function writeProject(project: Project, as: ScoreTarget): Promise<U
   const alphaTab = await import('@coderline/alphatab');
   const score = projectToScore(alphaTab, project);
   const settings = new alphaTab.Settings();
-  if (as === 'gp7') {
-    return new Uint8Array(new alphaTab.exporter.Gp7Exporter().export(score, settings));
+  if (as === 'gp7' || as === 'gpx') {
+    const gp7 = new Uint8Array(new alphaTab.exporter.Gp7Exporter().export(score, settings));
+    return as === 'gpx' ? writeGpx(gp7) : gp7;
+  }
+  if (as === 'gp5') {
+    return writeGp5(alphaTab, score);
   }
   if (as === 'musicxml') {
     return new TextEncoder().encode(writeMusicXml(alphaTab, score));

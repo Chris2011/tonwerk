@@ -1211,7 +1211,8 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] "Save as" for a song of the library: simple: for Guitar Pro, for MuseScore, for other programs (MusicXML), MIDI;
   pro: every writer a format plugin registers – first GP7, alphaTex and MIDI (alphaTab); `docs/formats.md` begun
 - [x] MusicXML export (own writer): notes, tracks, tempo, chords, lyrics, tab and drums – round trip with the reader
-- [ ] GP3–5 and GPX export (own writers, checked against alphaTab's reader)
+- [x] GP3–5 and GPX export (own writers, checked against alphaTab's reader) – GP5 and GPX; GP3/GP4 left out: every
+  program that opens them opens GP5 too
 - [ ] Plugin `format-musescore`, first part: `.mscz`/`.mscx` opened – notes, tracks, tempo, chords, lyrics,
   articulations; the sound each track uses mapped to the nearest one here
 - [ ] `format-musescore`, second part: saved for MuseScore, the sounds written back so it plays its own again
@@ -1313,6 +1314,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **GP5 and GPX export** (P8, `format-guitarpro`, `alphatab`): an own Guitar Pro 5 writer (version 5.10),
+  laid out after what alphaTab's reader expects – header, MIDI channels, bars with meter and key, tracks with tuning,
+  capo and channel, beats with chords and tempo changes (mix table), notes with ties, dead notes and techniques. Parts
+  without tab go on seven strings an octave apart, drums by their General MIDI number. GPX is alphaTab's GPIF score in
+  an uncompressed BCFS container. Pro mode only ("Guitar Pro 5 (.gp5)", "Guitar Pro 6 (.gpx)"); simple mode keeps "For
+  Guitar Pro" (GP7). GP3/GP4 left out – whatever opens them opens GP5. Round trips: the GP5 riff comes back bar for
+  bar from both. shortcut: one voice, seven notes at once, no lyrics, repeats or markers in GP5.
 - 2026-12-21 – **MusicXML export** (P8, `format-musicxml`, `alphatab`): an own writer from the alphaTab score (alphaTab
   only reads MusicXML) – a part per track, notes, rests, ties, tempo, meter, key, chord symbols (`harmony`, the symbol
   as the kind's text), lyrics with syllables, tabs (`staff-details` tuning and capo, `technical` string and fret),

@@ -5,8 +5,8 @@ still to come, is chapter 6 of the [master plan](../MASTERPLAN.md#6-format-suppo
 
 | Format | Extensions | Opens | Saves | Plugin | Tested with |
 | --- | --- | --- | --- | --- | --- |
-| Guitar Pro 3–5 | `.gp3 .gp4 .gp5` | ✅ | – (as GP7) | `format-guitarpro` | `test/fixtures/guitarpro/riff.gp5` |
-| Guitar Pro 6 | `.gpx` | ✅ | – (as GP7) | `format-guitarpro` | `test/fixtures/guitarpro/riff.gpx` |
+| Guitar Pro 3–5 | `.gp3 .gp4 .gp5` | ✅ | GP5 (own writer, version 5.10) | `format-guitarpro` | `riff.gp5`; GP5 → GP5 the same bars, a piano, drums, tempo, meter and key round trip |
+| Guitar Pro 6 | `.gpx` | ✅ | ✅ (GPIF in an uncompressed container) | `format-guitarpro` | `riff.gpx`; GP5 → GPX the same bars |
 | Guitar Pro 7/8 | `.gp` | ✅ | ✅ | `format-guitarpro` | `riff.gp`; GP5 → GP7 → GP5's notes again (`writeProject.test.ts`) |
 | MusicXML | `.musicxml .xml .mxl` | ✅ | ✅ (`.musicxml`, own writer) | `format-musicxml` | `melody.musicxml`; melody, GP5 tab, drums, lyrics and chords round trip (`writeProject.test.ts`) |
 | MIDI | `.mid .midi .smf .kar` | ✅ | ✅ (notes on a sixteenth grid) | `format-midi` | `test/fixtures/midi/riff.mid`, round trip |
@@ -19,4 +19,5 @@ still to come, is chapter 6 of the [master plan](../MASTERPLAN.md#6-format-suppo
 
 **Saving a song** (library › **Save as …**): simple mode names the program the copy is for, pro mode lists every
 format a plugin writes. A copy is what a song becomes in Tonwerk's model – notes, tabs, chords, tempo, meter, key –
-so what that model does not hold (page layout, every voice past the first of a tab) stays behind.
+so what that model does not hold (page layout, every voice past the first of a tab) stays behind. In Guitar Pro every
+part lies on strings: a piano saved as GP5 comes back as a tab of seven strings.

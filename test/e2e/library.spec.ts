@@ -47,6 +47,10 @@ test('save as: simple mode names the program, pro mode every format – the copy
   await page.getByTestId('mode-pro').click();
   await song.getByTestId('song-save-as').click();
   await expect(page.getByTestId('song-save-alphatex')).toBeVisible();
+  const gp5 = page.waitForEvent('download');
+  await page.getByTestId('song-save-guitar-pro-5').click();
+  expect((await gp5).suggestedFilename()).toBe('Fixture Riff.gp5');
+  await song.getByTestId('song-save-as').click();
   const midi = page.waitForEvent('download');
   await page.getByTestId('song-save-midi').click();
   expect((await midi).suggestedFilename()).toBe('Fixture Riff.mid');

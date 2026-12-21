@@ -32,5 +32,20 @@ export const guitarProPlugin: Plugin = {
       }),
       saveFor: 'format-guitarpro.saveFor',
     });
+    // Older Guitar Pro versions: saved only (the reader above opens them), offered in pro mode.
+    for (const [id, as, extension] of [
+      ['guitar-pro-5', 'gp5', 'gp5'],
+      ['guitar-pro-6', 'gpx', 'gpx'],
+    ] as const) {
+      ctx.services.get('formats').register({
+        id,
+        name: `format-guitarpro.${id}`,
+        extensions: [extension],
+        write: async (project) => ({
+          data: new Blob([await alphaTab.writeProject(project, as)], { type: 'application/x-guitar-pro' }),
+          extension,
+        }),
+      });
+    }
   },
 };

@@ -8,6 +8,8 @@ version, fixes and translations the patch version.
 ### Added
 
 - Saves songs as Guitar Pro 7/8 (`.gp`), which Guitar Pro 7 and 8 open – simple mode offers it as "For Guitar Pro".
+- In pro mode also as Guitar Pro 5 (`.gp5`, own writer – it opens in Guitar Pro 5 to 8 and most tab programs) and
+  as Guitar Pro 6 (`.gpx`, the GP7 score in Guitar Pro 6's container).
 
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 

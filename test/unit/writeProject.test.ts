@@ -26,6 +26,76 @@ describe('songs written by alphaTab (save as)', () => {
     expect(after.measures).toEqual(before.measures);
   });
 
+  it.each([
+    ['gp5', 'riff.gp5'],
+    ['gpx', 'riff.gpx'],
+  ] as const)('Guitar Pro 5 → %s (own writer) → read again: tuning, bars, strings, frets and techniques', async (as, name) => {
+    const original = await read('riff.gp5', bytes('test/fixtures/guitarpro/riff.gp5'));
+    const again = await read(name, buffer(await writeProject(original, as)));
+    expect([again.title, again.tempoMap[0]!.bpm]).toEqual([original.title, original.tempoMap[0]!.bpm]);
+    expect(tabOf(again)!.tuning).toEqual(tabOf(original)!.tuning);
+    expect(tabOf(again)!.measures).toEqual(tabOf(original)!.measures);
+  });
+
+  it('GP5 keeps notes without tab, drums, chords, tempo, meter and key changes', async () => {
+    const project = createProject('Band');
+    project.tempoMap = [
+      { tick: 0, bpm: 100 },
+      { tick: 3840, bpm: 140 },
+    ];
+    project.meterMap = [
+      { bar: 0, numerator: 4, denominator: 4 },
+      { bar: 1, numerator: 3, denominator: 4 },
+    ];
+    project.keyMap = [{ tick: 0, tonic: 2, mode: 'major' }];
+    project.chords = [{ tick: 0, chord: 'D' }];
+    const note = (tick: number, pitch: number) => ({ tick, durationTicks: 960, pitch, velocity: 90 });
+    const piano = createTrack('instrument', 'Piano');
+    const kit = createTrack('instrument', 'Drums');
+    project.tracks = [
+      {
+        ...piano,
+        kind: 'instrument',
+        instrument: { gmProgram: 0 },
+        clips: [
+          { id: 'p', startTick: 0, lengthTicks: 6720, notes: [note(0, 62), note(0, 66), note(0, 69), note(960, 30), note(3840, 74)] },
+        ],
+      },
+      {
+        ...kit,
+        kind: 'instrument',
+        instrument: { instrumentId: 'gm-drums' },
+        clips: [{ id: 'd', startTick: 0, lengthTicks: 3840, notes: [note(0, 36), note(0, 42), note(960, 38)] }],
+      },
+    ] as Project['tracks'];
+    const again = await read('band.gp5', buffer(await writeProject(project, 'gp5')));
+    expect(again.tempoMap.map((t) => t.bpm)).toEqual([100, 140]);
+    expect(again.meterMap.map((m) => [m.bar, m.numerator])).toEqual([
+      [0, 4],
+      [1, 3],
+    ]);
+    expect(again.keyMap[0]).toMatchObject({ tonic: 2, mode: 'major' });
+    const pitches = (t: Project['tracks'][number]) =>
+      t.kind === 'instrument'
+        ? t.clips.flatMap((c) => c.notes.map((n) => [c.startTick + n.tick, n.pitch])).sort((a, b) => a[0]! - b[0]! || a[1]! - b[1]!)
+        : [];
+    // In Guitar Pro every part is on strings: the piano comes back as a tab of seven strings, each note on one.
+    const tab = again.tracks[0]!;
+    expect(tab.kind).toBe('tab');
+    const sounding =
+      tab.kind === 'tab'
+        ? tab.measures.map((m) => m.beats.flatMap((b) => b.notes.map((n) => tab.tuning[n.string]! + n.fret).sort((x, y) => x - y)))
+        : [];
+    expect(sounding).toEqual([[62, 66, 69, 30], [74]]);
+    expect(tab.kind === 'tab' && tab.measures[0]!.beats[0]!.chord).toBe('D');
+    expect(again.tracks[1]).toMatchObject({ instrument: { instrumentId: 'gm-drums' } });
+    expect(pitches(again.tracks[1]!)).toEqual([
+      [0, 36],
+      [0, 42],
+      [960, 38],
+    ]);
+  });
+
   it('alphaTex out is alphaTex in', async () => {
     const original = await read('riff.atex', bytes('test/fixtures/alphatex/riff.atex'));
     const again = await read('riff.atex', buffer(await writeProject(original, 'alphatex')));
