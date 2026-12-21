@@ -11,4 +11,8 @@ version, fixes and translations the patch version.
   track (all its staves together), parts with strings as tabs with their frets, drums as the General MIDI kit; chord
   symbols, lyrics with their syllables, tied notes as one, dynamics and accents as velocity, staccato as a shorter
   note; tempo, meter and key. Each part sounds with its MIDI program, the nearest sound here.
+- Saves songs for MuseScore (`.mscz`, own writer): every track a part with MuseScore's nearest instrument – so
+  MuseScore plays it with its own sound again, MuseSounds where installed –, tabs with strings and frets, drums as a
+  drum set; notes, rests, ties, chord symbols, lyrics, tempo, meter and key. Simple mode offers it as "For
+  MuseScore".
 - Glossary: MuseScore.

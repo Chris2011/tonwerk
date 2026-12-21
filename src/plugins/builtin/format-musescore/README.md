@@ -7,4 +7,7 @@ it with **Add songs**.
 - **Chord symbols, lyrics, tempo, meter and key** come along; loud and soft, accents and short notes are heard.
 - **Each part** plays with the sound nearest to the one it has in MuseScore.
 
+**Save as … › For MuseScore** gives a `.mscz` file: each part with the MuseScore instrument nearest to its sound, so
+MuseScore plays it with its own sounds (MuseSounds, where you have them).
+
 Page layout stays behind: Tonwerk lays out the notes itself.

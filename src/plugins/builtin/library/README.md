@@ -8,9 +8,11 @@ Your song files, kept in this browser: add them with **Add songs** or drop them 
   alphaTex and MIDI files.
   A file Tonwerk cannot read is refused with a message, before anything is stored.
 - **Find** songs by title, artist, file name or instrument.
-- **Save as …** downloads a copy for another program: for Guitar Pro, for other notation programs
-  (MusicXML) or as MIDI; in pro mode every format Tonwerk
+- **Save as …** downloads a copy for another program: for Guitar Pro, for MuseScore, for other
+  notation programs (MusicXML) or as MIDI; in pro mode every format Tonwerk
   writes (alphaTex too). The song in the library stays as it is.
 - **Play** opens a song in the tab player; the trash can deletes it (after asking).
+
+Where to find songs, free and paid: [music sources](../../../../docs/wiki/music-sources.md).
 
 The files never leave your device.

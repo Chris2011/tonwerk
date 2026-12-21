@@ -130,8 +130,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and over the chords of your
   song, added to all of it or one part; in pro mode your own clips as loops, recordings too _(Loops 1.0.0, Studio 1.0.0)_
 - **MuseScore scores** (`.mscz`, `.mscx`) open in the song library: every part with its notes or tab, drums, chords,
-  lyrics, tempo, meter and key _(MuseScore files 1.0.0)_
-- **Save as …** for every song of the library: a copy for Guitar Pro, for other notation programs (MusicXML), as
+  lyrics, tempo, meter and key – and songs are saved for MuseScore, each part with MuseScore's own instrument and sound
+  _(MuseScore files 1.0.0)_
+- **Save as …** for every song of the library: a copy for Guitar Pro, for MuseScore, for other notation programs (MusicXML), as
   MIDI, or in pro mode as Guitar Pro 5, Guitar Pro 6 (GPX) and alphaTex too _(Song library 1.4.0, Guitar Pro files 1.1.0, MusicXML files 1.1.0, MIDI files
   1.2.0, alphaTex files 1.1.0, Song files 1.1.0)_
 - **Jam with your song**: its parts as scenes to start in any order, each on the next bar; in pro mode a grid to start

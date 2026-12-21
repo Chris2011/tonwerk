@@ -1,11 +1,12 @@
 {
   "format-musescore": {
     "name": "MuseScore-Dateien",
-    "description": "Öffnet MuseScore-Partituren (.mscz, .mscx): jede Stimme mit ihren Noten oder ihrer Tab, Schlagzeug, Akkordsymbole, Liedtext, Tempo, Taktart und Tonart.",
+    "description": "Öffnet MuseScore-Partituren (.mscz, .mscx): jede Stimme mit ihren Noten oder ihrer Tab, Schlagzeug, Akkordsymbole, Liedtext, Tempo, Taktart und Tonart – und speichert Songs für MuseScore.",
     "format": "MuseScore",
     "term": {
       "title": "MuseScore",
       "text": "Ein kostenloses Notenprogramm. Seine Partituren enden auf .mscz – Tonwerk öffnet sie wie jede andere Song-Datei."
-    }
+    },
+    "saveFor": "Für MuseScore"
   }
 }

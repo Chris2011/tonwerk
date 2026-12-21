@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readScore } from '@/plugins/builtin/alphatab/readScore';
 import { scoreToProject } from '@/plugins/builtin/alphatab/scoreToProject';
+import * as alphaTab from '@coderline/alphatab';
+import { projectToScore } from '@/plugins/builtin/alphatab/projectToScore';
 import { readMuseScore } from '@/plugins/builtin/format-musescore/readMuseScore';
+import { writeMscx, writeMscz } from '@/plugins/builtin/format-musescore/writeMuseScore';
 import { createProject, createTrack } from '@/project/schema';
 import type { Project } from '@/project/types';
 
@@ -78,5 +81,54 @@ describe('MuseScore files', () => {
     await expect(readMuseScore(new TextEncoder().encode('<html/>').buffer as ArrayBuffer, build, { importer: 'x' })).rejects.toThrow(
       'not a MuseScore file',
     );
+  });
+
+  describe('saved for MuseScore (own writer)', () => {
+    const again = async (project: Project) => {
+      const mscz = await writeMscz(writeMscx(alphaTab, projectToScore(alphaTab, project)));
+      return readMuseScore(await mscz.arrayBuffer(), build, { importer: 'format-musescore', fileName: 'again.mscz' });
+    };
+
+    it('a band comes back with its notes, drums, words, chords, tempo, meter and key', async () => {
+      const original = await read('band.mscz');
+      const copy = await again(original);
+      for (const key of ['title', 'artist', 'tempoMap', 'meterMap', 'keyMap', 'chords'] as const) {
+        expect(copy[key]).toEqual(original[key]);
+      }
+      copy.tracks.forEach((track, i) => {
+        expect(notesOf(track)).toEqual(notesOf(original.tracks[i]));
+        expect(track).toMatchObject({ name: original.tracks[i]!.name });
+      });
+      const words = (p: Project) => p.tracks.flatMap((t) => (t.kind === 'instrument' ? (t.lyrics ?? []) : []));
+      expect(words(copy)).toEqual(words(original));
+      expect(copy.tracks[2]).toMatchObject({ instrument: { instrumentId: 'gm-drums' } });
+    });
+
+    it('a tab keeps its tuning, strings and frets', async () => {
+      const original = await read('riff.mscz');
+      const copy = await again(original);
+      const tab = (p: Project) => p.tracks.find((t) => t.kind === 'tab')!;
+      expect(tab(copy).tuning).toEqual(tab(original).tuning);
+      expect(tab(copy).measures.map((m) => m.beats.map((b) => [b.duration, b.dots, b.notes.map((n) => [n.string, n.fret])]))).toEqual(
+        tab(original).measures.map((m) => m.beats.map((b) => [b.duration, b.dots, b.notes.map((n) => [n.string, n.fret])])),
+      );
+    });
+
+    it('names MuseScore’s own instrument for each part, so it plays its own sound', () => {
+      const project = { ...createProject('Pick'), tracks: [] as Project['tracks'] };
+      const track = (gmProgram: number) => ({
+        ...(createTrack('instrument', 'x') as Extract<Project['tracks'][number], { kind: 'instrument' }>),
+        instrument: { gmProgram },
+        clips: [{ id: 'c', startTick: 0, lengthTicks: 3840, notes: [{ tick: 0, durationTicks: 960, pitch: 60, velocity: 90 }] }],
+      });
+      project.tracks = [track(0), track(40), track(33), track(56)];
+      const xml = writeMscx(alphaTab, projectToScore(alphaTab, project));
+      expect([...xml.matchAll(/<instrumentId>([^<]+)</g)].map((m) => m[1])).toEqual([
+        'keyboard.piano',
+        'strings.violin',
+        'pluck.bass',
+        'brass.trumpet.bflat',
+      ]);
+    });
   });
 });

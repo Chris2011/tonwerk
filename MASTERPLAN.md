@@ -1215,7 +1215,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
   program that opens them opens GP5 too
 - [x] Plugin `format-musescore`, first part: `.mscz`/`.mscx` opened – notes, tracks, tempo, chords, lyrics,
   articulations; the sound each track uses mapped to the nearest one here
-- [ ] `format-musescore`, second part: saved for MuseScore, the sounds written back so it plays its own again
+- [x] `format-musescore`, second part: saved for MuseScore, the sounds written back so it plays its own again
 - [ ] Plugin `format-abc`: ABC notation read and written – simple: paste a tune; pro: every voice and header
 - [ ] Plugins `format-tuxguitar` (`.tg`) and `format-powertab` (`.ptb`): opened (own readers)
 - [ ] Plugins `format-lilypond` (a subset read, written) and `format-mei` (read, written)
@@ -1227,7 +1227,8 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [ ] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
 - [ ] Plugin `format-ffmpeg`: more audio codecs through ffmpeg.wasm; MP3, OGG and Opus export
 - [ ] PDF and print: notation, tabs and chord sheets as a print view
-- [ ] `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only)
+- [ ] `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
+  `docs/wiki/music-sources.md` › "Fit for a source plugin"
 - [ ] Plugin `wam-host`: Web Audio Modules 2 instruments and effects of others in the studio
 - [ ] Acceptance (8): a fixture of each format opened, a round trip for each writer, `docs/formats.md` complete
   (Playwright + Vitest)
@@ -1314,6 +1315,18 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **Music sources** (asked for by the maintainer): `docs/wiki/music-sources.md` – where to download scores,
+  tabs, chord sheets, MIDI, karaoke, play-alongs, stems, recordings, samples, instruments and datasets, free and paid,
+  with licence, how each gets into Tonwerk and whether it has an open API; the best candidates for `source-*` plugins.
+  Tonwerk fetches from none of them itself.
+- 2026-12-21 – **Saved for MuseScore** (P8, `format-musescore`, second part): an own `.mscx` writer from the alphaTab score,
+  in a `.mscz` with its container – a part per track, MuseScore's nearest instrument by MIDI program (ids from
+  MuseScore's own instruments.xml), so MuseScore picks its own sound again (MuseSounds where installed); tabs as tab
+  staves with strings and frets, drums as the drum set; ties as MuseScore's spanners with their distance. Simple mode:
+  "For MuseScore". Checked by hand: MuseScore 4.5 opened both of our files and saved them again with the same parts,
+  notes, ties, tab, lyrics, chords, tempo, meter and key. shortcut: concert pitch, one voice; the MuseSounds an
+  opened score had chosen are not kept (MuseScore chooses again per instrument). MuseScore's command line crashes on
+  exit after writing – the files are complete.
 - 2026-12-21 – **MusicXML tabs as tabs** (P8, `format-musicxml`): a tab part is written with the TAB clef; MuseScore
   4.5 now makes a tab staff of it, with the right tuning (before: a plain staff, tuned an octave high). Checked the
   whole way once by hand: riff.gp5 → our MusicXML → MuseScore → our MuseScore reader gives the same bars, strings and

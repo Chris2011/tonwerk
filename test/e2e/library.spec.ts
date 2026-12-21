@@ -38,6 +38,7 @@ test('save as: simple mode names the program, pro mode every format – the copy
   await song.getByTestId('song-save-as').click();
   await expect(page.getByTestId('song-save-guitar-pro')).toHaveText('For Guitar Pro');
   await expect(page.getByTestId('song-save-musicxml')).toHaveText('For other notation programs (MusicXML)');
+  await expect(page.getByTestId('song-save-musescore')).toHaveText('For MuseScore');
   await expect(page.getByTestId('song-save-alphatex')).toHaveCount(0);
   const gp = page.waitForEvent('download');
   await page.getByTestId('song-save-guitar-pro').click();
@@ -58,6 +59,10 @@ test('save as: simple mode names the program, pro mode every format – the copy
   const xml = page.waitForEvent('download');
   await page.getByTestId('song-save-musicxml').click();
   expect((await xml).suggestedFilename()).toBe('Fixture Riff.musicxml');
+  await song.getByTestId('song-save-as').click();
+  const mscz = page.waitForEvent('download');
+  await page.getByTestId('song-save-musescore').click();
+  expect((await mscz).suggestedFilename()).toBe('Fixture Riff.mscz');
   await expect(song).toHaveCount(1);
 });
 

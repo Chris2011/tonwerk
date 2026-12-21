@@ -76,7 +76,7 @@ docs/adr/          architecture decisions
 docs/llm-wiki/     code rules (for people and AI agents)
 scripts/           build-logo.mjs, build-app-icons.mjs, fetch-sound-samples.mjs, make-format-fixtures.mjs,
                    plugin-catalog.mjs
-docs/wiki/         user documentation: credits-and-legal.md
+docs/wiki/         user documentation: credits-and-legal.md, music-sources.md
 docs/formats.md    what opens and saves, by which plugin, tested with which file
 docs/screenshots/  pictures for README.md and the plugin pages (src/plugins/builtin/<id>/README.md)
 ```

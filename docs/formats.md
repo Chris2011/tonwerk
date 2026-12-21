@@ -9,7 +9,7 @@ still to come, is chapter 6 of the [master plan](../MASTERPLAN.md#6-format-suppo
 | Guitar Pro 6 | `.gpx` | ✅ | ✅ (GPIF in an uncompressed container) | `format-guitarpro` | `riff.gpx`; GP5 → GPX the same bars |
 | Guitar Pro 7/8 | `.gp` | ✅ | ✅ | `format-guitarpro` | `riff.gp`; GP5 → GP7 → GP5's notes again (`writeProject.test.ts`) |
 | MusicXML | `.musicxml .xml .mxl` | ✅ | ✅ (`.musicxml`, own writer; MuseScore 4.5 opens it, tabs as tabs) | `format-musicxml` | `melody.musicxml`; melody, GP5 tab, drums, lyrics and chords round trip (`writeProject.test.ts`) |
-| MuseScore | `.mscz .mscx` | ✅ (MuseScore 4) | – (part 2) | `format-musescore` | `test/fixtures/musescore/` – made by MuseScore 4.5 from our `riff.gp5` and a MusicXML file of ours (`museScore.test.ts`) |
+| MuseScore | `.mscz .mscx` | ✅ (MuseScore 4) | ✅ `.mscz` (own writer; MuseScore 4.5 opens it without loss) | `format-musescore` | `test/fixtures/musescore/` – made by MuseScore 4.5 from our `riff.gp5` and a MusicXML file of ours (`museScore.test.ts`) |
 | MIDI | `.mid .midi .smf .kar` | ✅ | ✅ (notes on a sixteenth grid) | `format-midi` | `test/fixtures/midi/riff.mid`, round trip |
 | alphaTex | `.atex .alphatex` | ✅ | ✅ | `format-alphatex` | `test/fixtures/alphatex/riff.atex`, round trip |
 | ChordPro | `.cho .chopro .chordpro .pro` | ✅ | ✅ | `format-chordpro` | `test/fixtures/chordpro/` |
