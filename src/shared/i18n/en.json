@@ -219,7 +219,8 @@
     },
     "format": {
       "unknown": "Tonwerk cannot open \"{name}\" – no switched-on plugin knows this kind of file.",
-      "broken": "\"{name}\" could not be read – the file seems damaged ({detail})."
+      "broken": "\"{name}\" could not be read – the file seems damaged ({detail}).",
+      "notWritten": "\"{name}\" could not be saved in this format ({detail})."
     },
     "audio": {
       "full": "The disk is full – no more audio can be saved.",

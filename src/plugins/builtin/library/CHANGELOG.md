@@ -3,6 +3,14 @@
 The plugin `library`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.4.0] – Unreleased
+
+### Added
+
+- **Save as …** on every song: a copy in another format is downloaded, the song in the library stays. Simple mode
+  names the program ("For Guitar Pro", "As MIDI, for any music program"), pro mode lists every format a plugin writes.
+  Command `library.saveAs` (the file as Base64, for the remote API).
+
 ## [1.3.0] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Added

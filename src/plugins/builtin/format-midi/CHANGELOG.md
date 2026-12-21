@@ -3,6 +3,13 @@
 The plugin `format-midi`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.0] – Unreleased
+
+### Added
+
+- Saves songs as MIDI (type 1, `.mid`) – simple mode offers it as "As MIDI, for any music program". Notes are
+  written on a sixteenth grid.
+
 ## [1.1.0] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Added

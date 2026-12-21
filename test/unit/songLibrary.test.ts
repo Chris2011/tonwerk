@@ -33,6 +33,7 @@ const formats = {
     }
     return song(file.name.replace(/\..*$/, ''));
   },
+  write: async (project: Project, id: string) => ({ data: new Blob([`${id}:${project.title}`], { type: 'text/plain' }), extension: id }),
 };
 const file = (name: string, size = 8) => ({ name, type: '', data: new ArrayBuffer(size) });
 
@@ -124,12 +125,20 @@ describe('song library', () => {
     expect(songText(sheet)).toBe('Light the lantern Am');
 
     const storage = memoryStorage();
-    const library = createSongLibrary(storage, { read: async () => sheet });
+    const library = createSongLibrary(storage, { ...formats, read: async () => sheet });
     const added = await library.add(file('S.cho'));
     expect(added.text).toBe('Light the lantern Am');
     // an older song without text gets it read once
     library.songs.splice(0, 1, { ...added, text: undefined });
     await library.readMissingTexts();
     expect(library.songs[0]!.text).toBe('Light the lantern Am');
+  });
+
+  it('saves a song in another format, named after it – a missing song is an error value', async () => {
+    const library = createSongLibrary(memoryStorage(), formats);
+    const { id } = await library.add(file('AC/DC: Live?.gp'));
+    const saved = await library.saveAs(id, 'mid');
+    expect([saved.name, saved.type, await saved.text()]).toEqual(['AC DC Live.mid', 'text/plain', 'mid:AC/DC: Live?']);
+    await expect(library.saveAs('nope', 'mid')).rejects.toMatchObject({ code: 'library.missing' });
   });
 });

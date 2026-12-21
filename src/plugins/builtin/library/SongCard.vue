@@ -5,11 +5,11 @@ import { TwBadge, TwButton, TwCard, TwIconButton } from '@/shared/ui';
 import { openersFor, type Song, type SongOpener } from './songLibrary';
 
 /**
- * One song in the list: title, artist, instruments, its tags, dates; a star, a button per opener, one to edit the tags
- * and one to delete. A tap on a tag filters the list by it.
+ * One song in the list: title, artist, instruments, its tags, dates; a star, a button per opener, one to edit the tags,
+ * one to save it in another format and one to delete. A tap on a tag filters the list by it.
  */
 const { song, openers } = defineProps<{ song: Song; openers: readonly SongOpener[] }>();
-const emit = defineEmits<{ open: [opener: string]; remove: []; favourite: [on: boolean]; editTags: []; tag: [tag: string] }>();
+const emit = defineEmits<{ open: [opener: string]; remove: []; favourite: [on: boolean]; editTags: []; tag: [tag: string]; saveAs: [] }>();
 const { t, locale } = useI18n();
 
 const offered = computed(() => openersFor(song, openers));
@@ -65,7 +65,8 @@ const when = computed(() =>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span class="text-sm opacity-60">{{ when }}</span>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
+        <TwButton size="sm" variant="ghost" data-testid="song-save-as" @click="emit('saveAs')">{{ t('library.page.saveAs') }}</TwButton>
         <TwButton v-for="opener in offered" :key="opener.id" size="sm" variant="primary" @click="emit('open', opener.id)">
           {{ t(opener.title) }}
         </TwButton>

@@ -1203,7 +1203,35 @@ sections, recordings, tempo-following clips. No pattern model of its own: a beat
 - [x] `clip-launcher`, second part: the jam recorded into the arrangement
 - [x] Acceptance (8): a beat with a guitar recording, a jam into the arrangement (Playwright)
 
-### P8 – P12
+### P8 Format breadth
+Goal (chapter 6): the format matrix fulfilled – what the other programs write opens here, and what Tonwerk writes opens
+there. Acceptance (8): a fixture test per format, a round trip where export exists, `docs/formats.md` with the status.
+Order: first saving what is already read, then MuseScore (asked for by the maintainer), then the other readers, then
+sound and print. Simple: "Save for …" with the program's name; pro: every format with its options.
+- [x] "Save as" for a song of the library: simple: for Guitar Pro, for MuseScore, for other programs (MusicXML), MIDI;
+  pro: every writer a format plugin registers – first GP7, alphaTex and MIDI (alphaTab); `docs/formats.md` begun
+- [ ] MusicXML export (own writer): notes, tracks, tempo, chords, lyrics, tab and drums – round trip with the reader
+- [ ] GP3–5 and GPX export (own writers, checked against alphaTab's reader)
+- [ ] Plugin `format-musescore`, first part: `.mscz`/`.mscx` opened – notes, tracks, tempo, chords, lyrics,
+  articulations; the sound each track uses mapped to the nearest one here
+- [ ] `format-musescore`, second part: saved for MuseScore, the sounds written back so it plays its own again
+- [ ] Plugin `format-abc`: ABC notation read and written – simple: paste a tune; pro: every voice and header
+- [ ] Plugins `format-tuxguitar` (`.tg`) and `format-powertab` (`.ptb`): opened (own readers)
+- [ ] Plugins `format-lilypond` (a subset read, written) and `format-mei` (read, written)
+- [ ] Plugin `format-tabledit` (`.tef`, own reader, reverse-engineered from self-made files)
+- [ ] Plugins `format-lmms` (`.mmp`/`.mmpz`) and `format-soundcraft` (session JSON) into the studio: patterns, notes,
+  tempo, tracks
+- [ ] SoundFonts (`.sf2`/`.sf3`, then `.sfz`) as sounds of an instrument track – simple: drop one on a track; pro: the
+  preset and the range
+- [ ] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
+- [ ] Plugin `format-ffmpeg`: more audio codecs through ffmpeg.wasm; MP3, OGG and Opus export
+- [ ] PDF and print: notation, tabs and chord sheets as a print view
+- [ ] `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only)
+- [ ] Plugin `wam-host`: Web Audio Modules 2 instruments and effects of others in the studio
+- [ ] Acceptance (8): a fixture of each format opened, a round trip for each writer, `docs/formats.md` complete
+  (Playwright + Vitest)
+
+### P9 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Next after P6: pitch trainer (asked for by the maintainer)
@@ -1285,6 +1313,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **Save as** (P8, `library`, `alphatab`, format plugins): a song of the library saved for another program –
+  simple mode names it (“For Guitar Pro”, “As MIDI, for any music program”), pro mode lists every writer (alphaTex too).
+  The writers go project → alphaTab score → alphaTab’s GP7, alphaTex and MIDI exporters; the score now holds tab tracks
+  too (tuning, capo, strings, frets, chords, techniques). A writer’s failure is `format.notWritten`. Round trips in
+  `writeProject.test.ts`: GP5 → GP7 and alphaTex give the same bars back, MIDI the same pitches. `docs/formats.md`
+  begun. shortcut: MIDI notes on a sixteenth grid (through the score).
+- 2026-12-21 – **P7 done, P8 broken down** into tasks: saving first (the writers alphaTab has), then MuseScore,
+  the other readers, SoundFonts and articulations, audio codecs, print, free libraries, WAM, and the acceptance.
 - 2026-12-21 – **P7, acceptance** written as a browser test (CI): `studio.acceptance.spec.ts` – a rock beat from the
   beat maker, through the song in two parts; a guitar recorded over it with a generated voice as the microphone; in the
   clip launcher the jam recorded – part 2, then part 1 – and kept from bar 17 on, two clips and two parts more; one undo

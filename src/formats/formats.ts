@@ -29,6 +29,8 @@ export interface SongFormat {
   recognizes?(file: SongFile): boolean;
   read?(file: SongFile): Promise<Project>;
   write?(project: Project): Promise<{ data: Blob; extension: string }>;
+  /** For a writer: i18n key of the program it saves for, in plain words ("For Guitar Pro") – what simple mode offers. */
+  saveFor?: string;
 }
 
 export const formats = shallowReactive<SongFormat[]>([]);
@@ -81,4 +83,18 @@ export async function readSong(file: SongFile): Promise<Project> {
     });
   }
   return checked.value;
+}
+
+/** A song written with the format of this id: the file's data and extension. Errors: `format.unknown`, `format.notWritten`. */
+export async function writeSong(project: Project, id: string): Promise<{ data: Blob; extension: string }> {
+  const format = formats.find((f) => f.id === id && f.write);
+  if (!format?.write) {
+    throw new AppError('format.unknown', `No format writes "${id}"`, { name: id });
+  }
+  try {
+    return await format.write(project);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new AppError('format.notWritten', `${format.id} could not write "${project.title}": ${detail}`, { name: project.title, detail });
+  }
 }

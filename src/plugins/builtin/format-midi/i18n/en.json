@@ -1,7 +1,8 @@
 {
   "format-midi": {
     "name": "MIDI files",
-    "description": "Opens MIDI files (.mid): the notes of every instrument, tempo, time signature and key.",
-    "format": "MIDI"
+    "description": "Opens MIDI files (.mid): the notes of every instrument, tempo, time signature and key – and saves songs as MIDI.",
+    "format": "MIDI",
+    "saveFor": "As MIDI, for any music program"
   }
 }

@@ -105,7 +105,7 @@ const toStoredFile = async (file: SongFile): Promise<StoredFile> =>
  * listing never loads the files. Adding reads the file once with the format plugins – a file they cannot read is
  * refused before it is stored.
  */
-export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceMap['formats'], 'read'>) {
+export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceMap['formats'], 'read' | 'write'>) {
   const songs = shallowReactive<Song[]>([]);
   const openers = shallowReactive<SongOpener[]>([]);
   const save = () => storage.set('songs', [...songs]);
@@ -190,6 +190,22 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
       }
     },
     file: (id: string) => storage.get<StoredFile | undefined>(fileKey(id), undefined),
+    /** A song written in another format (a writer's id): its file, named after the song. */
+    async saveAs(id: string, formatId: string): Promise<File> {
+      const song = songs.find((s) => s.id === id);
+      const file = song && (await storage.get<StoredFile | undefined>(fileKey(id), undefined));
+      if (!song || !file) {
+        throw new AppError('library.missing', `No song "${id}"`, { id });
+      }
+      const { data, extension } = await formats.write(await formats.read(file), formatId);
+      // what file systems refuse in a name
+      const name =
+        song.title
+          .replace(/[\\/:*?"<>|]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim() || 'Song';
+      return new File([data], `${name}.${extension}`, { type: data.type });
+    },
     registerOpener(opener: SongOpener): Disposable {
       openers.push(opener);
       return {

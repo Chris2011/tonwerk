@@ -10,7 +10,7 @@ export const alphaTexPlugin: Plugin = {
     name: 'format-alphatex.name',
     description: 'format-alphatex.description',
     icon,
-    version: '1.0.1',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],
@@ -25,6 +25,10 @@ export const alphaTexPlugin: Plugin = {
       name: 'format-alphatex.format',
       extensions: ['atex', 'alphatex'],
       read: (file) => alphaTab.readProject(file, 'format-alphatex'),
+      write: async (project) => ({
+        data: new Blob([await alphaTab.writeProject(project, 'alphatex')], { type: 'text/plain' }),
+        extension: 'atex',
+      }),
     });
   },
 };

@@ -219,7 +219,8 @@
     },
     "format": {
       "unknown": "Tonwerk kann „{name}“ nicht öffnen – kein eingeschaltetes Plugin kennt diese Art von Datei.",
-      "broken": "„{name}“ konnte nicht gelesen werden – die Datei scheint beschädigt ({detail})."
+      "broken": "„{name}“ konnte nicht gelesen werden – die Datei scheint beschädigt ({detail}).",
+      "notWritten": "„{name}“ konnte in diesem Format nicht gespeichert werden ({detail})."
     },
     "audio": {
       "full": "Der Speicher ist voll – mehr Audio lässt sich nicht speichern.",

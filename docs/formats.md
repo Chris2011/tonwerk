@@ -1,0 +1,22 @@
+# File formats
+
+What Tonwerk opens and saves today, by which plugin, and which test file checks it. The full plan, with the formats
+still to come, is chapter 6 of the [master plan](../MASTERPLAN.md#6-format-support).
+
+| Format | Extensions | Opens | Saves | Plugin | Tested with |
+| --- | --- | --- | --- | --- | --- |
+| Guitar Pro 3–5 | `.gp3 .gp4 .gp5` | ✅ | – (as GP7) | `format-guitarpro` | `test/fixtures/guitarpro/riff.gp5` |
+| Guitar Pro 6 | `.gpx` | ✅ | – (as GP7) | `format-guitarpro` | `test/fixtures/guitarpro/riff.gpx` |
+| Guitar Pro 7/8 | `.gp` | ✅ | ✅ | `format-guitarpro` | `riff.gp`; GP5 → GP7 → GP5's notes again (`writeProject.test.ts`) |
+| MusicXML | `.musicxml .xml .mxl` | ✅ | – | `format-musicxml` | `test/fixtures/musicxml/melody.musicxml` |
+| MIDI | `.mid .midi .smf .kar` | ✅ | ✅ (notes on a sixteenth grid) | `format-midi` | `test/fixtures/midi/riff.mid`, round trip |
+| alphaTex | `.atex .alphatex` | ✅ | ✅ | `format-alphatex` | `test/fixtures/alphatex/riff.atex`, round trip |
+| ChordPro | `.cho .chopro .chordpro .pro` | ✅ | ✅ | `format-chordpro` | `test/fixtures/chordpro/` |
+| Text tab, chords over lyrics | `.txt`, pasted text | ✅ | ✅ | `format-texttab` | `test/fixtures/texttab/` |
+| Karaoke | `.lrc`, UltraStar `.txt` | ✅ | – | `format-karaoke` | `test/fixtures/karaoke/` |
+| Tonwerk | `.tonwerk` | ✅ | ✅ | `snapshots` | `snapshots.test.ts` |
+| Audio | `.wav .flac .mp3 .ogg .opus .m4a .webm` | ✅ (browser decoder) | WAV, FLAC | `studio`, `export-audio` | `test/fixtures/recordings/`, `flac.test.ts` |
+
+**Saving a song** (library › **Save as …**): simple mode names the program the copy is for, pro mode lists every
+format a plugin writes. A copy is what a song becomes in Tonwerk's model – notes, tabs, chords, tempo, meter, key –
+so what that model does not hold (page layout, every voice past the first of a tab) stays behind.

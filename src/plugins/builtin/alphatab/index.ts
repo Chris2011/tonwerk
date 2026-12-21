@@ -6,6 +6,7 @@ import icon from './icon.svg';
 import { projectToScore } from './projectToScore';
 import { readScore } from './readScore';
 import { scoreToProject } from './scoreToProject';
+import { writeProject, type ScoreTarget } from './writeProject';
 
 /** Song files read by alphaTab, for the format plugins: `ctx.services.get('alphaTab')` (list `alphatab` in `dependsOn`). */
 export interface AlphaTabService {
@@ -18,6 +19,8 @@ export interface AlphaTabService {
   readScore(file: { name: string; data: ArrayBuffer }): Promise<model.Score>;
   /** A project's instrument tracks as a score (notation, notes on a sixteenth grid) – for songs alphaTab cannot read, like MIDI. */
   projectToScore(project: Project): Promise<model.Score>;
+  /** A project as a Guitar Pro 7, alphaTex or MIDI file, for the format plugins' writers. */
+  writeProject(project: Project, as: ScoreTarget): Promise<Uint8Array<ArrayBuffer>>;
 }
 
 declare module '@/plugin-api' {
@@ -36,7 +39,7 @@ export const alphaTabPlugin: Plugin = {
     name: 'alphatab.name',
     description: 'alphatab.description',
     icon,
-    version: '1.0.1',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
   },
@@ -48,6 +51,7 @@ export const alphaTabPlugin: Plugin = {
       readProject: async (file, importer) => scoreToProject(await readScore(file), formats, { importer, fileName: file.name }),
       readScore,
       projectToScore: async (project) => projectToScore(await import('@coderline/alphatab'), project),
+      writeProject,
     });
   },
 };

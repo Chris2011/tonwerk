@@ -2,7 +2,7 @@
 import { useDropZone, useFileDialog } from '@vueuse/core';
 import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PluginContext } from '@/plugin-api';
+import { AppError, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwDialog, TwInput, TwPageHeader, TwTextarea, TwToggle } from '@/shared/ui';
 import { addSongs } from './addSongs';
 import SongCard from './SongCard.vue';
@@ -11,6 +11,7 @@ import type { Song, SongLibrary } from './songLibrary';
 const { ctx, library } = defineProps<{ ctx: PluginContext; library: SongLibrary }>();
 const { t } = useI18n();
 const formats = ctx.services.get('formats');
+const settings = ctx.services.get('settings');
 
 const query = shallowRef('');
 const onlyFavourites = shallowRef(false);
@@ -96,6 +97,31 @@ async function saveTags(): Promise<void> {
   tagging.value = undefined;
   await run('library.setTags', { id: song.id, tags: tagsText.value.split(',') });
 }
+/** Save as: simple mode offers the programs a song is saved for, pro mode every writer. */
+const saving = shallowRef<Song>();
+const savingOpen = computed({ get: () => !!saving.value, set: (open) => !open && (saving.value = undefined) });
+const writers = computed(() => {
+  const all = formats.list().filter((f) => f.write);
+  const simple = all.filter((f) => f.saveFor);
+  return settings.mode() === 'pro' || !simple.length
+    ? all.map((f) => ({ id: f.id, label: t(f.name) }))
+    : simple.map((f) => ({ id: f.id, label: t(f.saveFor!) }));
+});
+async function saveAs(format: string): Promise<void> {
+  const song = saving.value!;
+  saving.value = undefined;
+  try {
+    const file = await library.saveAs(song.id, format);
+    const url = URL.createObjectURL(file);
+    Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    ctx.ui.toast({ kind: 'success', text: 'library.page.saved', params: { name: file.name } });
+  } catch (error) {
+    const known =
+      error instanceof AppError ? error : new AppError('format.notWritten', String(error), { name: song.title, detail: String(error) });
+    ctx.ui.toast({ kind: 'error', text: `errors.${known.code}`, params: known.params });
+  }
+}
 const open = (song: Song, opener: string) => void ctx.commands.execute('library.openSong', { id: song.id, opener });
 </script>
 
@@ -142,6 +168,7 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
         @favourite="setFavourite(song, $event)"
         @edit-tags="editTags(song)"
         @tag="toggleTag"
+        @save-as="saving = song"
       />
     </ul>
     <p v-if="!library.songs.length" class="opacity-70">{{ t('library.page.empty') }}</p>
@@ -170,6 +197,21 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
           <TwButton type="submit" variant="primary" data-testid="song-tags-save">{{ t('library.page.saveTags') }}</TwButton>
         </div>
       </form>
+    </TwDialog>
+
+    <TwDialog v-model:open="savingOpen" :label="t('library.page.saveAsTitle')" :close-label="t('library.page.cancelSaveAs')">
+      <div class="space-y-4 p-6">
+        <h2 class="font-display text-xl font-semibold">{{ t('library.page.saveAsTitle') }}</h2>
+        <p class="opacity-70">{{ t('library.page.saveAsText', { title: saving?.title ?? '' }) }}</p>
+        <div class="flex flex-col gap-2">
+          <TwButton v-for="writer in writers" :key="writer.id" :data-testid="`song-save-${writer.id}`" @click="saveAs(writer.id)">
+            {{ writer.label }}
+          </TwButton>
+        </div>
+        <div class="flex justify-end">
+          <TwButton variant="ghost" @click="saving = undefined">{{ t('library.page.cancelSaveAs') }}</TwButton>
+        </div>
+      </div>
     </TwDialog>
 
     <TwDialog v-model:open="pasting" :label="t('library.page.pasteTitle')" :close-label="t('library.page.cancelPaste')">

@@ -1,7 +1,7 @@
 {
   "format-alphatex": {
     "name": "alphaTex files",
-    "description": "Opens alphaTex, a plain-text way to write tabs and notes.",
+    "description": "Opens alphaTex, a plain-text way to write tabs and notes, and saves songs in it.",
     "format": "alphaTex",
     "term": {
       "title": "alphaTex",

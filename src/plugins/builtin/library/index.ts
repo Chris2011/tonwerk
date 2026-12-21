@@ -17,7 +17,7 @@ export const libraryPlugin: Plugin = {
     name: 'library.name',
     description: 'library.description',
     icon,
-    version: '1.3.0',
+    version: '1.4.0',
     apiVersion: API_VERSION,
     builtin: true,
   },
@@ -115,6 +115,23 @@ export const libraryPlugin: Plugin = {
           throw new AppError('library.missing', 'The song is not in the library', { id });
         }
         return { name: file.name, type: file.type, base64: toBase64(file.data) };
+      },
+    });
+    ctx.commands.register<{ id: string; format: string }, { name: string; type: string; base64: string }>({
+      id: 'library.saveAs',
+      title: 'library.saveAs',
+      palette: false,
+      readOnly: true,
+      description:
+        'A song of the library written in another format (a format id from the writers, e.g. guitar-pro, midi, alphatex), Base64-encoded with its name and type.',
+      params: {
+        type: 'object',
+        properties: { id: { type: 'string', description: 'Song id' }, format: { type: 'string', description: 'Format id' } },
+        required: ['id', 'format'],
+      },
+      run: async ({ id, format }) => {
+        const file = await library.saveAs(id, format);
+        return { name: file.name, type: file.type, base64: toBase64(await file.arrayBuffer()) };
       },
     });
     ctx.commands.register<{ id: string }, void>({

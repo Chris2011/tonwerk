@@ -10,7 +10,7 @@ export const guitarProPlugin: Plugin = {
     name: 'format-guitarpro.name',
     description: 'format-guitarpro.description',
     icon,
-    version: '1.0.1',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],
@@ -26,6 +26,11 @@ export const guitarProPlugin: Plugin = {
       extensions: ['gp3', 'gp4', 'gp5', 'gpx', 'gp'],
       mimeTypes: ['application/x-guitar-pro'],
       read: (file) => alphaTab.readProject(file, 'format-guitarpro'),
+      write: async (project) => ({
+        data: new Blob([await alphaTab.writeProject(project, 'gp7')], { type: 'application/x-guitar-pro' }),
+        extension: 'gp',
+      }),
+      saveFor: 'format-guitarpro.saveFor',
     });
   },
 };

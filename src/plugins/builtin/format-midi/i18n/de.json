@@ -1,7 +1,8 @@
 {
   "format-midi": {
     "name": "MIDI-Dateien",
-    "description": "Öffnet MIDI-Dateien (.mid): die Noten jedes Instruments, Tempo, Taktart und Tonart.",
-    "format": "MIDI"
+    "description": "Öffnet MIDI-Dateien (.mid): die Noten jedes Instruments, Tempo, Taktart und Tonart – und speichert Songs als MIDI.",
+    "format": "MIDI",
+    "saveFor": "Als MIDI, für jedes Musikprogramm"
   }
 }

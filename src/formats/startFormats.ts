@@ -1,7 +1,7 @@
 import { provideService } from '@/plugin-host/serviceRegistry';
 import { createProject, createTrack } from '@/project/schema';
 import type { Disposable } from '@/shared/events';
-import { acceptedExtensions, formatFor, formats, readSong, registerFormat, type SongFile, type SongFormat } from './formats';
+import { acceptedExtensions, formatFor, formats, readSong, registerFormat, writeSong, type SongFile, type SongFormat } from './formats';
 
 /** File formats for plugins: `ctx.services.get('formats')`. A plugin's formats go away when it is switched off. */
 export interface FormatsService {
@@ -13,6 +13,8 @@ export interface FormatsService {
   accept(): string;
   /** Opens a song file; throws `format.unknown` or `format.broken`. */
   read(file: SongFile | File): Promise<Project>;
+  /** Writes a song with the format of this id; throws `format.unknown` or `format.notWritten`. */
+  write(project: Project, formatId: string): Promise<{ data: Blob; extension: string }>;
   /** Building blocks for readers, so a format plugin needs no app code: an empty song and a new track. */
   newProject: typeof createProject;
   newTrack: typeof createTrack;
@@ -38,6 +40,7 @@ export function startFormats(): FormatsService {
     formatFor,
     accept: acceptedExtensions,
     read: async (file) => readSong(await toSongFile(file)),
+    write: writeSong,
     newProject: createProject,
     newTrack: createTrack,
   };

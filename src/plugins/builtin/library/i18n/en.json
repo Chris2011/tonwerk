@@ -45,7 +45,12 @@
       "tagsText": "Own words for \"{title}\", separated by commas – to find and sort your songs.",
       "tagsExample": "e.g. gig, slow, to learn",
       "saveTags": "Save",
-      "cancelTags": "Cancel"
+      "cancelTags": "Cancel",
+      "saveAs": "Save as …",
+      "saveAsTitle": "Save as",
+      "saveAsText": "Which program is “{title}” for? Tonwerk saves a copy; the song in the library stays as it is.",
+      "cancelSaveAs": "Cancel",
+      "saved": "Saved: {name} is in your downloads."
     },
     "instruments": {
       "guitar": "Guitar",
@@ -101,7 +106,8 @@
         "title": "Tag",
         "text": "An own word you give a song to find it again, e.g. \"gig\" or \"to learn\". A song can have several; tap one to see every song with it."
       }
-    }
+    },
+    "saveAs": "Save a song as"
   },
   "errors": {
     "library": {
