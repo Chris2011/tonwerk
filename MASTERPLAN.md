@@ -1314,6 +1314,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **MusicXML tabs as tabs** (P8, `format-musicxml`): a tab part is written with the TAB clef; MuseScore
+  4.5 now makes a tab staff of it, with the right tuning (before: a plain staff, tuned an octave high). Checked the
+  whole way once by hand: riff.gp5 → our MusicXML → MuseScore → our MuseScore reader gives the same bars, strings and
+  frets. Found by it: drum staves have strings in alphaTab – the writer gave drums a tuning and frets; now it does not.
 - 2026-12-21 – **MuseScore files** (P8, `format-musescore` 1.0.0, first part): `.mscz` (ZIP, the score the container
   names) and `.mscx` opened by an own reader – each part a track (its staves together): with strings a tab (`fret`,
   `string`, string 0 the highest), percussion the General MIDI kit, else notes; ties (`Spanner type="Tie"`) as one

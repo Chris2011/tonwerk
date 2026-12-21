@@ -128,7 +128,10 @@ describe('songs written by alphaTab (save as)', () => {
 
     it('a Guitar Pro tab comes back as a tab: tuning, strings and frets', async () => {
       const original = await read('riff.gp5', bytes('test/fixtures/guitarpro/riff.gp5'));
-      const again = await read('riff.musicxml', buffer(await writeProject(original, 'musicxml')));
+      const written = await writeProject(original, 'musicxml');
+      // the TAB clef makes it a tab in notation programs too (MuseScore draws strings and frets from it)
+      expect(new TextDecoder().decode(written)).toContain('<clef><sign>TAB</sign><line>5</line></clef>');
+      const again = await read('riff.musicxml', buffer(written));
       expect(tabOf(again)!.tuning).toEqual(tabOf(original)!.tuning);
       expect(frets(again)).toEqual(frets(original));
     });
@@ -165,6 +168,8 @@ describe('songs written by alphaTab (save as)', () => {
       expect(xml).toContain('<syllabic>end</syllabic><text>lo</text>');
       expect(xml).toContain('<kind text="m7">minor-seventh</kind>');
       expect(xml).toContain('<bass><bass-step>G</bass-step></bass>');
+      // drums are no strings, even where alphaTab gives their staff some
+      expect(xml).not.toContain('<staff-details>');
       const again = await read('band.musicxml', new TextEncoder().encode(xml).buffer as ArrayBuffer);
       const [, kit] = again.tracks;
       expect(kit).toMatchObject({ instrument: { instrumentId: 'gm-drums' } });

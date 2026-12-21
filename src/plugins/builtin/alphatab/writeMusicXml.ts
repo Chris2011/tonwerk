@@ -153,7 +153,8 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
   score.tracks.forEach((track, i) => {
     const id = `P${i + 1}`;
     const staff = track.staves[0]!;
-    const strings = staff.isStringed ? staff.stringTuning.tunings : [];
+    // alphaTab gives drum staves strings too: they are none to write
+    const strings = staff.isStringed && !staff.isPercussion ? staff.stringTuning.tunings : [];
     let inWord = false;
     out.push(`<part id="${id}">`);
     staff.bars.forEach((bar, b) => {
@@ -171,7 +172,8 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
         before.timeSignatureDenominator !== master.timeSignatureDenominator
           ? `<time><beats>${master.timeSignatureNumerator}</beats><beat-type>${master.timeSignatureDenominator}</beat-type></time>`
           : '',
-        b === 0 ? clef(m, bar) : '',
+        // a tab is a staff of its own kind: the TAB clef, so notation programs draw strings and frets
+        b === 0 ? (strings.length ? `<clef><sign>TAB</sign><line>5</line></clef>` : clef(m, bar)) : '',
         b === 0 && strings.length
           ? `<staff-details><staff-lines>${strings.length}</staff-lines>${[...strings]
               .reverse()

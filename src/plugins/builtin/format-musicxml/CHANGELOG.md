@@ -8,8 +8,8 @@ version, fixes and translations the patch version.
 ### Added
 
 - Saves songs as MusicXML 4.0 (`.musicxml`), with an own writer: every track a part, notes, rests and ties, tempo,
-  meter and key, chord symbols and lyrics, tabs with their tuning, capo, strings and frets, drums as General MIDI
-  instruments. Simple mode offers it as "For other notation programs (MusicXML)".
+  meter and key, chord symbols and lyrics, tabs with their tuning, capo, strings and frets (a staff with the TAB clef, which MuseScore opens as a tab), drums as
+  General MIDI instruments. Simple mode offers it as "For other notation programs (MusicXML)".
 
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 
