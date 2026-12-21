@@ -34,6 +34,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Text tabs](plugins/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
 | [Karaoke files](plugins/format-karaoke/CHANGELOG.md) (`format-karaoke`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [ABC tunes](plugins/format-abc/CHANGELOG.md) (`format-abc`) | – | – | – | – | – | **1.0.0** |
+| [TuxGuitar files](plugins/format-tuxguitar/CHANGELOG.md) (`format-tuxguitar`) | – | – | – | – | – | **1.0.0** |
 | [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | 1.1.0 |
 | [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
@@ -130,6 +131,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Band 1.0.0, Studio 1.0.0)_
 - **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and over the chords of your
   song, added to all of it or one part; in pro mode your own clips as loops, recordings too _(Loops 1.0.0, Studio 1.0.0)_
+- **TuxGuitar songs** (`.tg` of TuxGuitar 2) open: guitars and basses as tabs, drums, every other track as notes
+  _(TuxGuitar files 1.0.0)_
 - **ABC tunes** (`.abc`, or pasted as text): every voice, chord symbols, lyrics, tempo, meter and key – and songs saved
   as ABC _(ABC tunes 1.0.0)_
 - **MuseScore scores** (`.mscz`, `.mscx`) open in the song library: every part with its notes or tab, drums, chords,

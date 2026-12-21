@@ -1217,7 +1217,9 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
   articulations; the sound each track uses mapped to the nearest one here
 - [x] `format-musescore`, second part: saved for MuseScore, the sounds written back so it plays its own again
 - [x] Plugin `format-abc`: ABC notation read and written – simple: paste a tune; pro: every voice and header
-- [ ] Plugins `format-tuxguitar` (`.tg`) and `format-powertab` (`.ptb`): opened (own readers)
+- [x] Plugin `format-tuxguitar`: `.tg` of TuxGuitar 2 opened (own reader)
+- [ ] `format-tuxguitar`, second part: the binary `.tg` of TuxGuitar 1.x (1.0–1.5)
+- [ ] Plugin `format-powertab` (`.ptb`): opened (own reader) – needs self-made test files (Power Tab Editor)
 - [ ] Plugins `format-lilypond` (a subset read, written) and `format-mei` (read, written)
 - [ ] Plugin `format-tabledit` (`.tef`, own reader, reverse-engineered from self-made files)
 - [ ] Plugins `format-lmms` (`.mmp`/`.mmpz`) and `format-soundcraft` (session JSON) into the studio: patterns, notes,
@@ -1315,6 +1317,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **TuxGuitar files** (P8, package `format-tuxguitar` 1.0.0): TuxGuitar 2 saves `.tg` as a ZIP with
+  `version.txt` and `content.xml` – read by an own reader: measure headers (meter, tempo), the key (sharps 1–7, flats
+  8–14), channels (bank 128 or MIDI channel 10: drums), tracks with their strings (string 1 the highest) – guitars and
+  basses as tabs, the rest as notes from string and fret, ties (`tiedNote`) joined. Fixtures saved by TuxGuitar 2.0
+  (installed here) from our riff.gp5 and a GP5 Tonwerk wrote – which TuxGuitar opened. Found on the way: our GP5
+  writer put a tied drum on another string, and Guitar Pro ties by string – fixed; and alphaTab's import made a note
+  and its tie two strokes – now one note (`scoreToProject`); alphaTab's own GP5 reader still links drum ties to the
+  wrong drum (its bug). Split off: TuxGuitar 1.x files (binary) and Power Tab (no program here writes `.ptb`).
 - 2026-12-21 – **ABC tunes** (P8, package `format-abc` 1.0.0): an own reader and writer for ABC 2.1 – the first tune of a
   file: header (title, composer, meter, unit, tempo, key with its mode), voices with `%%MIDI program` and channel 10
   as drums, accidentals that hold to the end of the bar, octaves, lengths, rests, chords, ties, broken rhythm,

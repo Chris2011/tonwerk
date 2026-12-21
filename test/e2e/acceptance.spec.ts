@@ -32,6 +32,8 @@ const FORMATS = [
   ['MusicXML', 'test/fixtures/musicxml/melody.musicxml'],
   ['MIDI', 'test/fixtures/midi/riff.mid'],
   ['MuseScore', 'test/fixtures/musescore/band.mscz'],
+  ['TuxGuitar', 'test/fixtures/tuxguitar/riff.tg'],
+  ['ABC', 'test/fixtures/abc/morning.abc'],
 ] as const;
 
 for (const [format, file] of FORMATS) {

@@ -11,6 +11,7 @@ still to come, is chapter 6 of the [master plan](../MASTERPLAN.md#6-format-suppo
 | MusicXML | `.musicxml .xml .mxl` | ✅ | ✅ (`.musicxml`, own writer; MuseScore 4.5 opens it, tabs as tabs) | `format-musicxml` | `melody.musicxml`; melody, GP5 tab, drums, lyrics and chords round trip (`writeProject.test.ts`) |
 | MuseScore | `.mscz .mscx` | ✅ (MuseScore 4) | ✅ `.mscz` (own writer; MuseScore 4.5 opens it without loss) | `format-musescore` | `test/fixtures/musescore/` – made by MuseScore 4.5 from our `riff.gp5` and a MusicXML file of ours (`museScore.test.ts`) |
 | ABC | `.abc`, pasted text | ✅ (first tune of a file) | ✅ | `format-abc` | `test/fixtures/abc/morning.abc`, round trip (`abc.test.ts`) |
+| TuxGuitar | `.tg` (TuxGuitar 2) | ✅ | – | `format-tuxguitar` | `test/fixtures/tuxguitar/` – saved by TuxGuitar 2.0 from our `riff.gp5` and a GP5 Tonwerk wrote (`tuxGuitar.test.ts`) |
 | MIDI | `.mid .midi .smf .kar` | ✅ | ✅ (notes on a sixteenth grid) | `format-midi` | `test/fixtures/midi/riff.mid`, round trip |
 | alphaTex | `.atex .alphatex` | ✅ | ✅ | `format-alphatex` | `test/fixtures/alphatex/riff.atex`, round trip |
 | ChordPro | `.cho .chopro .chordpro .pro` | ✅ | ✅ | `format-chordpro` | `test/fixtures/chordpro/` |

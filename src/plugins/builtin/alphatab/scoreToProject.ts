@@ -101,15 +101,27 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
       } satisfies TabTrack;
     }
     const instrument = build.newTrack('instrument', common.name, index) as InstrumentTrack;
+    // a tied note lengthens the one it is tied to: one note, not a new stroke
+    const made = new Map<model.Note, InstrumentTrack['clips'][number]['notes'][number]>();
     const notes = staff.bars.flatMap((bar) =>
       bar.voices.flatMap((voice) =>
         voice.beats.flatMap((beat) =>
-          beat.notes.map((note) => ({
-            tick: beat.absolutePlaybackStart,
-            durationTicks: beat.playbackDuration,
-            pitch: note.realValue,
-            velocity: VELOCITIES[note.dynamics] ?? 92,
-          })),
+          beat.notes.flatMap((note) => {
+            const origin = note.isTieDestination && note.tieOrigin ? made.get(note.tieOrigin) : undefined;
+            if (origin) {
+              origin.durationTicks = beat.absolutePlaybackStart + beat.playbackDuration - origin.tick;
+              made.set(note, origin);
+              return [];
+            }
+            const written = {
+              tick: beat.absolutePlaybackStart,
+              durationTicks: beat.playbackDuration,
+              pitch: note.realValue,
+              velocity: VELOCITIES[note.dynamics] ?? 92,
+            };
+            made.set(note, written);
+            return [written];
+          }),
         ),
       ),
     );

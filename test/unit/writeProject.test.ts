@@ -96,6 +96,27 @@ describe('songs written by alphaTab (save as)', () => {
     ]);
   });
 
+  it('GP5 keeps a drum tied under another one on its own string', async () => {
+    const project = createProject('Tie');
+    const kit = createTrack('instrument', 'Drums');
+    const note = (tick: number, pitch: number, durationTicks: number) => ({ tick, durationTicks, pitch, velocity: 90 });
+    // the snare lasts a quarter, the hi-hat an eighth: in eighths, the snare is tied over the second one
+    project.tracks = [
+      {
+        ...kit,
+        kind: 'instrument',
+        instrument: { instrumentId: 'gm-drums' },
+        clips: [{ id: 'd', startTick: 0, lengthTicks: 3840, notes: [note(0, 38, 960), note(0, 42, 480)] }],
+      },
+    ] as Project['tracks'];
+    const score = await readScore({ name: 'tie.gp5', data: buffer(await writeProject(project, 'gp5')) });
+    const [first, second] = score.tracks[0]!.staves[0]!.bars[0]!.voices[0]!.beats;
+    const snare = first!.notes.find((n) => n.realValue === 38)!;
+    // in Guitar Pro a tie belongs to its string: the tied snare is on the snare's string, not the hi-hat's
+    // (alphaTab's own reader links drum ties by the wrong note – so the strings are checked, not alphaTab's link)
+    expect(second!.notes.map((n) => [n.realValue, n.string, n.isTieDestination])).toEqual([[38, snare.string, true]]);
+  });
+
   it('alphaTex out is alphaTex in', async () => {
     const original = await read('riff.atex', bytes('test/fixtures/alphatex/riff.atex'));
     const again = await read('riff.atex', buffer(await writeProject(original, 'alphatex')));

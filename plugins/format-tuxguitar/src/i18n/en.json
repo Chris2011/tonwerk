@@ -1,0 +1,13 @@
+{
+  "format-tuxguitar": {
+    "name": "TuxGuitar files",
+    "description": "Opens TuxGuitar 2 songs (.tg): every track with its tab or notes, drums, tempo, meter and key.",
+    "format": "TuxGuitar",
+    "terms": {
+      "tuxguitar": {
+        "title": "TuxGuitar",
+        "text": "A free tab program for guitar and other instruments. Its songs end in .tg."
+      }
+    }
+  }
+}

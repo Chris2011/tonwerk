@@ -1,0 +1,13 @@
+{
+  "format-tuxguitar": {
+    "name": "TuxGuitar-Dateien",
+    "description": "Öffnet TuxGuitar-2-Songs (.tg): jede Spur mit ihrer Tab oder ihren Noten, Schlagzeug, Tempo, Taktart und Tonart.",
+    "format": "TuxGuitar",
+    "terms": {
+      "tuxguitar": {
+        "title": "TuxGuitar",
+        "text": "Ein kostenloses Tab-Programm für Gitarre und andere Instrumente. Seine Songs enden auf .tg."
+      }
+    }
+  }
+}

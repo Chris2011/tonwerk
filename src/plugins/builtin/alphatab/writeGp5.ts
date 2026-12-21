@@ -70,14 +70,25 @@ function placed(staff: model.Staff, beat: model.Beat, strings: number[]): Map<nu
     return on;
   }
   const pitch = (n: model.Note) => (staff.isPercussion ? n.percussionArticulation : n.realValue);
-  for (const note of [...beat.notes].sort((a, b) => pitch(b) - pitch(a))) {
+  // a tied note stays on its origin's string: in Guitar Pro the tie belongs to the string
+  const tied = beat.notes.filter((n) => n.isTieDestination && n.tieOrigin && stringOf.has(n.tieOrigin));
+  for (const note of tied) {
+    const string = stringOf.get(note.tieOrigin!)!;
+    if (!on.has(string)) {
+      on.set(string, note);
+    }
+  }
+  for (const note of [...beat.notes].filter((n) => ![...on.values()].includes(n)).sort((a, b) => pitch(b) - pitch(a))) {
     const free = strings.findIndex((tuning, i) => !on.has(i) && tuning <= pitch(note));
     if (free >= 0) {
       on.set(free, note);
     }
   }
+  on.forEach((note, string) => stringOf.set(note, string));
   return on;
 }
+/** The string each note was put on, so the note tied to it goes on the same one. */
+const stringOf = new WeakMap<model.Note, number>();
 
 function writeNote(out: Bytes, m: AlphaTab['model'], note: model.Note, fret: number): void {
   const bend = Math.max(0, ...(note.bendPoints ?? []).map((p) => p.value));
