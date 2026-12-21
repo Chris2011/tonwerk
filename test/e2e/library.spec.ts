@@ -97,6 +97,17 @@ test('a pasted text tab goes into the library with its title', async ({ page }) 
   await expect(list.first()).toContainText('The Fixture Band');
 });
 
+test('a pasted ABC tune goes into the library as a tune and plays in the tab player', async ({ page }) => {
+  await page.goto('/library');
+  await page.getByTestId('library-paste').click();
+  await page.getByTestId('library-paste-text').fill('X:1\nT:Pasted Reel\nM:4/4\nL:1/8\nK:D\n"D"DFAd fdAF|"G"GBdg "A"fedc|\n');
+  await page.getByTestId('library-paste-add').click();
+  const song = page.getByTestId('library-list').getByRole('listitem');
+  await expect(song).toContainText('Pasted Reel');
+  await song.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.getByTestId('tab-player-sheet').locator('svg').first()).toBeVisible({ timeout: 15_000 });
+});
+
 test('a chord sheet opens with its chords over the lyrics, not in the tab player', async ({ page }) => {
   await page.goto('/library');
   const chooser = page.waitForEvent('filechooser');

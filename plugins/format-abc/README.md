@@ -1,0 +1,10 @@
+# ABC tunes
+
+ABC is a way to write a tune as plain text – many folk and trad tunes are shared like this.
+
+- **Simple:** copy a tune (from `X:` down to its last bar) and press **Paste text** in the song library. Or drop a
+  `.abc` file on the library.
+- **Pro:** every voice of a tune becomes a track, with its sound; chord symbols, lyrics, tempo, meter and key come
+  along. **Save as … › ABC** writes any song back as ABC.
+
+Repeats play once; ornaments and grace notes are left out.

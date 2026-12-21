@@ -1,0 +1,13 @@
+{
+  "format-abc": {
+    "name": "ABC tunes",
+    "description": "Opens and saves tunes in ABC notation (.abc), the plain-text notation of folk and trad music – and tunes pasted as text.",
+    "format": "ABC",
+    "terms": {
+      "abc": {
+        "title": "ABC notation",
+        "text": "A way to write a tune as plain text: letters for the notes (C D E F G A B, c for one octave up), numbers for their lengths. Folk tunes are often shared like this."
+      }
+    }
+  }
+}

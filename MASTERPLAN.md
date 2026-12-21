@@ -1216,7 +1216,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] Plugin `format-musescore`, first part: `.mscz`/`.mscx` opened – notes, tracks, tempo, chords, lyrics,
   articulations; the sound each track uses mapped to the nearest one here
 - [x] `format-musescore`, second part: saved for MuseScore, the sounds written back so it plays its own again
-- [ ] Plugin `format-abc`: ABC notation read and written – simple: paste a tune; pro: every voice and header
+- [x] Plugin `format-abc`: ABC notation read and written – simple: paste a tune; pro: every voice and header
 - [ ] Plugins `format-tuxguitar` (`.tg`) and `format-powertab` (`.ptb`): opened (own readers)
 - [ ] Plugins `format-lilypond` (a subset read, written) and `format-mei` (read, written)
 - [ ] Plugin `format-tabledit` (`.tef`, own reader, reverse-engineered from self-made files)
@@ -1315,6 +1315,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **ABC tunes** (P8, package `format-abc` 1.0.0): an own reader and writer for ABC 2.1 – the first tune of a
+  file: header (title, composer, meter, unit, tempo, key with its mode), voices with `%%MIDI program` and channel 10
+  as drums, accidentals that hold to the end of the bar, octaves, lengths, rests, chords, ties, broken rhythm,
+  tuplets, chord symbols, `w:` lyrics, inline fields. Simple: a tune pasted as text opens as ABC (it is one when it
+  has `X:` and `K:`), else as a text tab; pro: every voice, and **Save as … › ABC** (the writer reads the score through
+  the alphaTab service, so the package bundles nothing of alphaTab). Own parser instead of abcjs: plain text, our
+  model straight away, nothing to bundle. Found by the test: the key in the header held only for the last voice
+  named there. shortcut: repeats once, no ornaments or grace notes; writing snaps triplets to sixteenths.
 - 2026-12-21 – **Music sources** (asked for by the maintainer): `docs/wiki/music-sources.md` – where to download scores,
   tabs, chord sheets, MIDI, karaoke, play-alongs, stems, recordings, samples, instruments and datasets, free and paid,
   with licence, how each gets into Tonwerk and whether it has an open API; the best candidates for `source-*` plugins.

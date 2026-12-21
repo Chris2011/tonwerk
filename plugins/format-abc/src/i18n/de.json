@@ -1,0 +1,13 @@
+{
+  "format-abc": {
+    "name": "ABC-Melodien",
+    "description": "Öffnet und speichert Melodien in ABC-Notation (.abc), der Textschreibweise von Folk- und Trad-Musik – auch als Text eingefügt.",
+    "format": "ABC",
+    "terms": {
+      "abc": {
+        "title": "ABC-Notation",
+        "text": "Eine Art, eine Melodie als reinen Text zu schreiben: Buchstaben für die Noten (C D E F G A B, c für eine Oktave höher), Zahlen für ihre Länge. Folk-Melodien werden oft so weitergegeben."
+      }
+    }
+  }
+}

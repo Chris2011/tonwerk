@@ -1,0 +1,12 @@
+{
+  "name": "ABC tunes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Opens and saves tunes in ABC notation (.abc) – and tunes pasted as text: every voice, chord symbols, lyrics, tempo, meter and key.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "format-abc",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}
