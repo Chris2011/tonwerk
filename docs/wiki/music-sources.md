@@ -11,7 +11,7 @@ download" is not "free to share or publish", and a paid or subscription file is 
 
 - **Into Tonwerk** names a format Tonwerk opens today – Guitar Pro (GP3/4/5, GPX, GP), MusicXML/MXL, MuseScore
   (MSCZ/MSCX), MIDI/KAR, alphaTex, ChordPro, text tab, LRC, UltraStar, audio (WAV/FLAC/MP3/OGG/Opus/M4A/WebM) – or
-  *planned* (ABC, TuxGuitar `.tg`, Power Tab `.ptb`, LilyPond, MEI, TablEdit `.tef`, LMMS `.mmp`, SoundFonts
+  *planned* (LilyPond, MEI, TablEdit `.tef`, LMMS `.mmp`, SoundFonts
   SF2/SF3/SFZ), or *not possible* and why.
 - **API / bulk**: whether a future `source-*` plugin could use it without scraping – *yes* (open API), *dump* (bulk
   archive only) or *no*.
@@ -63,7 +63,7 @@ download" is not "free to share or publish", and a paid or subscription file is 
 | Source | What you get | Licence / terms | Into Tonwerk | API / bulk |
 |---|---|---|---|---|
 | [Songsterr](https://www.songsterr.com) | Interactive tabs, all instruments | Free to view; **Plus** subscription downloads Guitar Pro, MIDI, MusicXML, MP3, WAV | GP, MusicXML, MIDI, audio | no |
-| [Ultimate Guitar](https://www.ultimate-guitar.com) | Text tabs and chords; user-uploaded Guitar Pro and Power Tab files; "Official" tabs | Account; user GP/PTB files downloadable on the website; Official tabs cannot be downloaded (Pro: PDF/print) | GP3–5/GPX/GP; `.ptb` planned; text tab and chords by copy and paste | no |
+| [Ultimate Guitar](https://www.ultimate-guitar.com) | Text tabs and chords; user-uploaded Guitar Pro and Power Tab files; "Official" tabs | Account; user GP/PTB files downloadable on the website; Official tabs cannot be downloaded (Pro: PDF/print) | GP3–5/GPX/GP, Power Tab (`.ptb`); text tab and chords by copy and paste | no |
 | [Guitar Pro – mySongBook](https://www.guitar-pro.com/tabs) | Professional multi-instrument scores with backing track | Subscription or credits; open only in Guitar Pro, not editable, online | not possible: protected in-app scores | no |
 | [Cifra Club](https://www.cifraclub.com) | Chords and tabs (large Portuguese/Latin catalogue) | Free with ads (unverified) | text tab, chords over lyrics by copy | no |
 | [E-Chords](https://www.e-chords.com) | Chords and tabs | Free with ads (unverified) | text, ChordPro by copy | no |

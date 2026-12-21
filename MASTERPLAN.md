@@ -1219,7 +1219,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] Plugin `format-abc`: ABC notation read and written – simple: paste a tune; pro: every voice and header
 - [x] Plugin `format-tuxguitar`: `.tg` of TuxGuitar 2 opened (own reader)
 - [x] `format-tuxguitar`, second part: the binary `.tg` of TuxGuitar 1.x (1.0–1.5)
-- [ ] Plugin `format-powertab` (`.ptb`): opened (own reader) – needs self-made test files (Power Tab Editor)
+- [x] Plugin `format-powertab` (`.ptb`): opened (own reader)
 - [ ] Plugins `format-lilypond` (a subset read, written) and `format-mei` (read, written)
 - [ ] Plugin `format-tabledit` (`.tef`, own reader, reverse-engineered from self-made files)
 - [ ] Plugins `format-lmms` (`.mmp`/`.mmpz`) and `format-soundcraft` (session JSON) into the studio: patterns, notes,
@@ -1329,6 +1329,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **Power Tab files** (P8, package `format-powertab` 1.0.0): no Power Tab Editor here and none needed (the
+  maintainer: work it out from what is written about it). The format put together from the forum and from Power Tab
+  Editor 2.0's reader (GPL – facts restated, no code): MFC's little-endian archive with class tags, the song header,
+  guitar and bass scores of guitars, guitar-ins, tempo markers and systems; a system's barlines with meter and key,
+  staves of positions (note value, dots, rest, vibrato, palm mute, let ring) and notes (string and fret, tie, dead,
+  hammer-on, pull-off, harmonic; slides and bends as symbols with data). Test files written by a small test writer
+  (`test/unit/ptbWriter.ts`), then opened by TuxGuitar 2.0, which reads `.ptb`: its reading, saved as `.tg`, is what
+  ours must match – notes, values, dots, ties, a triplet, slide, bend, vibrato. TuxGuitar itself leaves the artist,
+  capo, hammer-ons, palm mute, harmonics and let ring behind, and a meter or key change on a barline: those follow
+  the format write-up only. Glossary: Power Tab.
 - 2026-12-21 – **TuxGuitar 1.x files** (P8, `format-tuxguitar`, second part; asked for by the maintainer: 1 and 2): the binary
   `.tg` worked out from files TuxGuitar 2.0 exported for us in 1.0, 1.1, 1.2, 1.3 and 1.5 – a riff, a band and an
   effects file (made as GP5 by Tonwerk). Texts: a length and UTF-16; measure headers with meter and tempo; tracks

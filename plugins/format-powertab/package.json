@@ -1,0 +1,12 @@
+{
+  "name": "Power Tab files",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Opens Power Tab songs (.ptb, Power Tab Editor 1.7): the guitar and bass tabs with their tuning, capo, chords, tempo, meter and techniques.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "format-powertab",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

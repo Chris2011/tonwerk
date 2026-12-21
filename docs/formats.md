@@ -12,6 +12,7 @@ still to come, is chapter 6 of the [master plan](../MASTERPLAN.md#6-format-suppo
 | MuseScore | `.mscz .mscx` | ✅ (MuseScore 4) | ✅ `.mscz` (own writer; MuseScore 4.5 opens it without loss) | `format-musescore` | `test/fixtures/musescore/` – made by MuseScore 4.5 from our `riff.gp5` and a MusicXML file of ours (`museScore.test.ts`) |
 | ABC | `.abc`, pasted text | ✅ (first tune of a file) | ✅ | `format-abc` | `test/fixtures/abc/morning.abc`, round trip (`abc.test.ts`) |
 | TuxGuitar | `.tg` (1.0, 1.1, 1.2, 1.3, 1.5, 2) | ✅ (1.x: no chords, lyrics, repeats, second voice yet) | – | `format-tuxguitar` | `test/fixtures/tuxguitar/` – saved and exported by TuxGuitar 2.0 from GP5 files of ours; each 1.x file must give the same song as its 2.0 twin (`tuxGuitar.test.ts`) |
+| Power Tab | `.ptb` (Power Tab Editor 1.7) | ✅ (no rhythm slashes, repeats, dynamics yet) | – | `format-powertab` | `test/fixtures/powertab/` – written after the format write-up by a test writer, read back by TuxGuitar 2.0, whose reading (the `.tg` next to each) ours must match (`powerTab.test.ts`) |
 | MIDI | `.mid .midi .smf .kar` | ✅ | ✅ (notes on a sixteenth grid) | `format-midi` | `test/fixtures/midi/riff.mid`, round trip |
 | alphaTex | `.atex .alphatex` | ✅ | ✅ | `format-alphatex` | `test/fixtures/alphatex/riff.atex`, round trip |
 | ChordPro | `.cho .chopro .chordpro .pro` | ✅ | ✅ | `format-chordpro` | `test/fixtures/chordpro/` |

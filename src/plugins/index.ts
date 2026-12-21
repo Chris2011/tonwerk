@@ -7,6 +7,7 @@ import { chordProFormatPlugin } from '../../plugins/format-chordpro/src';
 import { karaokeFormatPlugin } from '../../plugins/format-karaoke/src';
 import { abcFormatPlugin } from '../../plugins/format-abc/src';
 import { tuxGuitarFormatPlugin } from '../../plugins/format-tuxguitar/src';
+import { powerTabFormatPlugin } from '../../plugins/format-powertab/src';
 import { textTabFormatPlugin } from '../../plugins/format-texttab/src';
 import { chordSheetsPlugin } from '../../plugins/chord-sheets/src';
 import { chordLibraryPlugin } from '../../plugins/chord-library/src';
@@ -83,7 +84,9 @@ export const builtinPlugins: Plugin[] = [
   museScorePlugin,
   alphaTexPlugin,
   midiFormatPlugin,
-  ...(BUNDLE_PACKAGES ? [chordProFormatPlugin, textTabFormatPlugin, karaokeFormatPlugin, abcFormatPlugin, tuxGuitarFormatPlugin] : []),
+  ...(BUNDLE_PACKAGES
+    ? [chordProFormatPlugin, textTabFormatPlugin, karaokeFormatPlugin, abcFormatPlugin, tuxGuitarFormatPlugin, powerTabFormatPlugin]
+    : []),
   libraryPlugin,
   tabPlayerPlugin,
   ...(BUNDLE_PACKAGES ? [chordSheetsPlugin, setlistsPlugin, chordLibraryPlugin, keysPlugin, chordTrainerPlugin, fretboardPlugin] : []),

@@ -1,0 +1,13 @@
+{
+  "format-powertab": {
+    "name": "Power-Tab-Dateien",
+    "description": "Öffnet Power-Tab-Songs (.ptb, Power Tab Editor 1.7): die Gitarren- und Bass-Tabs mit Stimmung, Kapodaster, Akkorden, Tempo, Taktart und Spieltechniken.",
+    "format": "Power Tab",
+    "terms": {
+      "powertab": {
+        "title": "Power Tab",
+        "text": "Ein altes kostenloses Tab-Programm für Windows. Viele Tabs im Internet gibt es noch als Power-Tab-Datei (.ptb)."
+      }
+    }
+  }
+}

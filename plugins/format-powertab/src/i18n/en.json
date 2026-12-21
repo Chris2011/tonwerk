@@ -1,0 +1,13 @@
+{
+  "format-powertab": {
+    "name": "Power Tab files",
+    "description": "Opens Power Tab songs (.ptb, Power Tab Editor 1.7): the guitar and bass tabs with their tuning, capo, chords, tempo, meter and techniques.",
+    "format": "Power Tab",
+    "terms": {
+      "powertab": {
+        "title": "Power Tab",
+        "text": "An old free tab program for Windows. Many tabs on the internet still come as Power Tab files (.ptb)."
+      }
+    }
+  }
+}
