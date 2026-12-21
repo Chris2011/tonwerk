@@ -19,7 +19,7 @@ export interface AlphaTabService {
   readScore(file: { name: string; data: ArrayBuffer }): Promise<model.Score>;
   /** A project's instrument tracks as a score (notation, notes on a sixteenth grid) – for songs alphaTab cannot read, like MIDI. */
   projectToScore(project: Project): Promise<model.Score>;
-  /** A project as a Guitar Pro 7, alphaTex or MIDI file, for the format plugins' writers. */
+  /** A project as a Guitar Pro 7, alphaTex, MIDI or MusicXML file, for the format plugins' writers. */
   writeProject(project: Project, as: ScoreTarget): Promise<Uint8Array<ArrayBuffer>>;
 }
 

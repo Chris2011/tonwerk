@@ -40,4 +40,75 @@ describe('songs written by alphaTab (save as)', () => {
     expect(pitches(again)).toEqual(pitches(original));
     expect(again.tempoMap[0]!.bpm).toBe(96);
   });
+
+  describe('MusicXML (own writer)', () => {
+    const notesOf = (p: Project) =>
+      p.tracks.flatMap((t) =>
+        t.kind === 'instrument' ? t.clips.flatMap((c) => c.notes.map((n) => [c.startTick + n.tick, n.durationTicks, n.pitch])) : [],
+      );
+    const frets = (p: Project) =>
+      tabOf(p)!.measures.map((m) => m.beats.map((b) => [b.duration, b.dots, b.notes.map((n) => [n.string, n.fret])]));
+
+    it('a melody comes back with its notes, title and tempo', async () => {
+      const original = await read('melody.musicxml', bytes('test/fixtures/musicxml/melody.musicxml'));
+      const again = await read('melody.musicxml', buffer(await writeProject(original, 'musicxml')));
+      expect([again.title, again.tempoMap[0]!.bpm]).toEqual([original.title, original.tempoMap[0]!.bpm]);
+      expect(notesOf(again)).toEqual(notesOf(original));
+    });
+
+    it('a Guitar Pro tab comes back as a tab: tuning, strings and frets', async () => {
+      const original = await read('riff.gp5', bytes('test/fixtures/guitarpro/riff.gp5'));
+      const again = await read('riff.musicxml', buffer(await writeProject(original, 'musicxml')));
+      expect(tabOf(again)!.tuning).toEqual(tabOf(original)!.tuning);
+      expect(frets(again)).toEqual(frets(original));
+    });
+
+    it('drums, words and the song’s chords', async () => {
+      const project = createProject('Band');
+      project.chords = [
+        { tick: 0, chord: 'Am7' },
+        { tick: 1920, chord: 'C/G' },
+      ];
+      const voice = createTrack('instrument', 'Voice');
+      const drums = createTrack('instrument', 'Drums');
+      const note = (tick: number, pitch: number) => ({ tick, durationTicks: 960, pitch, velocity: 90 });
+      project.tracks = [
+        {
+          ...voice,
+          kind: 'instrument',
+          instrument: { gmProgram: 53 },
+          lyrics: [
+            { tick: 0, text: 'Hel' },
+            { tick: 960, text: 'lo ' },
+          ],
+          clips: [{ id: 'v', startTick: 0, lengthTicks: 3840, notes: [note(0, 69), note(960, 72), note(1920, 67)] }],
+        },
+        {
+          ...drums,
+          kind: 'instrument',
+          instrument: { instrumentId: 'gm-drums' },
+          clips: [{ id: 'd', startTick: 0, lengthTicks: 3840, notes: [note(0, 36), note(960, 38), note(0, 42)] }],
+        },
+      ] as Project['tracks'];
+      const xml = new TextDecoder().decode(await writeProject(project, 'musicxml'));
+      expect(xml).toContain('<syllabic>begin</syllabic><text>Hel</text>');
+      expect(xml).toContain('<syllabic>end</syllabic><text>lo</text>');
+      expect(xml).toContain('<kind text="m7">minor-seventh</kind>');
+      expect(xml).toContain('<bass><bass-step>G</bass-step></bass>');
+      const again = await read('band.musicxml', new TextEncoder().encode(xml).buffer as ArrayBuffer);
+      const [, kit] = again.tracks;
+      expect(kit).toMatchObject({ instrument: { instrumentId: 'gm-drums' } });
+      expect(
+        notesOf({ ...again, tracks: [kit!] })
+          .map(([tick, , pitch]) => [tick, pitch])
+          .sort(),
+      ).toEqual(
+        [
+          [0, 36],
+          [0, 42],
+          [960, 38],
+        ].sort(),
+      );
+    });
+  });
 });

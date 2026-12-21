@@ -44,7 +44,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Drums for play-along](src/plugins/builtin/play-drums/CHANGELOG.md) (`play-drums`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Singing for play-along](src/plugins/builtin/play-vocals/CHANGELOG.md) (`play-vocals`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Other instruments for play-along](src/plugins/builtin/play-other/CHANGELOG.md) (`play-other`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
-| [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
+| [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** |
 | [Fretboard](plugins/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
@@ -128,8 +128,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Band 1.0.0, Studio 1.0.0)_
 - **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and over the chords of your
   song, added to all of it or one part; in pro mode your own clips as loops, recordings too _(Loops 1.0.0, Studio 1.0.0)_
-- **Save as …** for every song of the library: a copy for Guitar Pro, as MIDI, or in pro mode as alphaTex too
-  _(Song library 1.4.0, Guitar Pro files 1.1.0, MIDI files 1.2.0, alphaTex files 1.1.0, Song files 1.1.0)_
+- **Save as …** for every song of the library: a copy for Guitar Pro, for other notation programs (MusicXML), as
+  MIDI, or in pro mode as alphaTex too _(Song library 1.4.0, Guitar Pro files 1.1.0, MusicXML files 1.1.0, MIDI files
+  1.2.0, alphaTex files 1.1.0, Song files 1.1.0)_
 - **Jam with your song**: its parts as scenes to start in any order, each on the next bar; in pro mode a grid to start
   and stop each track on its own; record the jam, and it goes after the end of your song _(Clip launcher 1.0.0, Studio
   1.0.0)_

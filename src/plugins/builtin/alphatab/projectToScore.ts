@@ -197,5 +197,32 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
     });
   });
   score.finish(new alphaTab.Settings());
+
+  // Words and the song's chords go on the beat that sounds at their time.
+  const beatAt = (staff: model.Staff, tick: number) =>
+    staff.bars
+      .flatMap((bar) => bar.voices[0]?.beats ?? [])
+      .find((b) => b.absolutePlaybackStart <= tick && tick < b.absolutePlaybackStart + b.playbackDuration && b.notes.length);
+  tracks.forEach((track, index) => {
+    const staff = score.tracks[index]!.staves[0]!;
+    for (const lyric of track.kind === 'instrument' ? (track.lyrics ?? []) : []) {
+      const beat = beatAt(staff, lyric.tick);
+      if (beat) {
+        beat.lyrics = [(beat.lyrics?.[0] ?? '') + lyric.text];
+      }
+    }
+  });
+  const first = score.tracks.find((t) => !t.staves[0]!.isPercussion)?.staves[0];
+  for (const { tick, chord: name } of first ? (project.chords ?? []) : []) {
+    const beat = name && beatAt(first!, tick);
+    if (beat && !beat.chordId) {
+      if (!first!.chords?.has(name)) {
+        const chord = new m.Chord();
+        chord.name = name;
+        first!.addChord(name, chord);
+      }
+      beat.chordId = name;
+    }
+  }
   return score;
 }

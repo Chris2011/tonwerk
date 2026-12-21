@@ -3,6 +3,14 @@
 The plugin `format-musicxml`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.1.0] – Unreleased
+
+### Added
+
+- Saves songs as MusicXML 4.0 (`.musicxml`), with an own writer: every track a part, notes, rests and ties, tempo,
+  meter and key, chord symbols and lyrics, tabs with their tuning, capo, strings and frets, drums as General MIDI
+  instruments. Simple mode offers it as "For other notation programs (MusicXML)".
+
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Changed

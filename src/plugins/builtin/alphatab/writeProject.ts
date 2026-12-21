@@ -1,11 +1,13 @@
 import type { Project } from '@/plugin-api';
 import { projectToScore } from './projectToScore';
+import { writeMusicXml } from './writeMusicXml';
 
 /** The files alphaTab writes from a score. */
-export type ScoreTarget = 'gp7' | 'alphatex' | 'midi';
+export type ScoreTarget = 'gp7' | 'alphatex' | 'midi' | 'musicxml';
 
 /**
- * A project as a file alphaTab writes: Guitar Pro 7, alphaTex or MIDI (type 1). Goes through `projectToScore`, so what
+ * A project as a file written from its alphaTab score: Guitar Pro 7, alphaTex, MIDI (type 1) by alphaTab, MusicXML by
+ * our own writer. Goes through `projectToScore`, so what
  * a score cannot hold stays behind (audio, effects, automation).
  * shortcut: MIDI notes come out on a sixteenth grid like the score; write MIDI from the notes themselves when a song
  * with finer timing must keep it.
@@ -16,6 +18,9 @@ export async function writeProject(project: Project, as: ScoreTarget): Promise<U
   const settings = new alphaTab.Settings();
   if (as === 'gp7') {
     return new Uint8Array(new alphaTab.exporter.Gp7Exporter().export(score, settings));
+  }
+  if (as === 'musicxml') {
+    return new TextEncoder().encode(writeMusicXml(alphaTab, score));
   }
   if (as === 'alphatex') {
     return new TextEncoder().encode(new alphaTab.exporter.AlphaTexExporter().exportToString(score, settings));

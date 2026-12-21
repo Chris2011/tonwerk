@@ -8,7 +8,7 @@ still to come, is chapter 6 of the [master plan](../MASTERPLAN.md#6-format-suppo
 | Guitar Pro 3–5 | `.gp3 .gp4 .gp5` | ✅ | – (as GP7) | `format-guitarpro` | `test/fixtures/guitarpro/riff.gp5` |
 | Guitar Pro 6 | `.gpx` | ✅ | – (as GP7) | `format-guitarpro` | `test/fixtures/guitarpro/riff.gpx` |
 | Guitar Pro 7/8 | `.gp` | ✅ | ✅ | `format-guitarpro` | `riff.gp`; GP5 → GP7 → GP5's notes again (`writeProject.test.ts`) |
-| MusicXML | `.musicxml .xml .mxl` | ✅ | – | `format-musicxml` | `test/fixtures/musicxml/melody.musicxml` |
+| MusicXML | `.musicxml .xml .mxl` | ✅ | ✅ (`.musicxml`, own writer) | `format-musicxml` | `melody.musicxml`; melody, GP5 tab, drums, lyrics and chords round trip (`writeProject.test.ts`) |
 | MIDI | `.mid .midi .smf .kar` | ✅ | ✅ (notes on a sixteenth grid) | `format-midi` | `test/fixtures/midi/riff.mid`, round trip |
 | alphaTex | `.atex .alphatex` | ✅ | ✅ | `format-alphatex` | `test/fixtures/alphatex/riff.atex`, round trip |
 | ChordPro | `.cho .chopro .chordpro .pro` | ✅ | ✅ | `format-chordpro` | `test/fixtures/chordpro/` |

@@ -1210,7 +1210,7 @@ Order: first saving what is already read, then MuseScore (asked for by the maint
 sound and print. Simple: "Save for …" with the program's name; pro: every format with its options.
 - [x] "Save as" for a song of the library: simple: for Guitar Pro, for MuseScore, for other programs (MusicXML), MIDI;
   pro: every writer a format plugin registers – first GP7, alphaTex and MIDI (alphaTab); `docs/formats.md` begun
-- [ ] MusicXML export (own writer): notes, tracks, tempo, chords, lyrics, tab and drums – round trip with the reader
+- [x] MusicXML export (own writer): notes, tracks, tempo, chords, lyrics, tab and drums – round trip with the reader
 - [ ] GP3–5 and GPX export (own writers, checked against alphaTab's reader)
 - [ ] Plugin `format-musescore`, first part: `.mscz`/`.mscx` opened – notes, tracks, tempo, chords, lyrics,
   articulations; the sound each track uses mapped to the nearest one here
@@ -1313,6 +1313,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **MusicXML export** (P8, `format-musicxml`, `alphatab`): an own writer from the alphaTab score (alphaTab
+  only reads MusicXML) – a part per track, notes, rests, ties, tempo, meter, key, chord symbols (`harmony`, the symbol
+  as the kind's text), lyrics with syllables, tabs (`staff-details` tuning and capo, `technical` string and fret),
+  drums as unpitched General MIDI instruments. Lyrics and the song's chords now go into the score, so GP7 gets them
+  too. Simple mode: "For other notation programs (MusicXML)". Round trips through alphaTab's reader: melody, GP5 tab,
+  drums. shortcut: of the tab techniques only ties are written.
 - 2026-12-21 – **Save as** (P8, `library`, `alphatab`, format plugins): a song of the library saved for another program –
   simple mode names it (“For Guitar Pro”, “As MIDI, for any music program”), pro mode lists every writer (alphaTex too).
   The writers go project → alphaTab score → alphaTab’s GP7, alphaTex and MIDI exporters; the score now holds tab tracks
