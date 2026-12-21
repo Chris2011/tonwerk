@@ -1,7 +1,7 @@
 {
   "format-tuxguitar": {
     "name": "TuxGuitar-Dateien",
-    "description": "Öffnet TuxGuitar-2-Songs (.tg): jede Spur mit ihrer Tab oder ihren Noten, Schlagzeug, Tempo, Taktart und Tonart.",
+    "description": "Öffnet TuxGuitar-Songs (.tg) von TuxGuitar 1.0 bis 2: jede Spur mit ihrer Tab oder ihren Noten, Spieltechniken, Schlagzeug, Tempo, Taktart und Tonart.",
     "format": "TuxGuitar",
     "terms": {
       "tuxguitar": {

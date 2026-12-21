@@ -4,7 +4,7 @@ import en from './i18n/en.json';
 import icon from '../icon.svg';
 import { readTuxGuitar } from './readTuxGuitar';
 
-/** Teaches Tonwerk TuxGuitar 2 songs (`.tg`) with a reader of its own. */
+/** Teaches Tonwerk TuxGuitar songs (`.tg`, TuxGuitar 1.0 to 2) with readers of its own. */
 export const tuxGuitarFormatPlugin: Plugin = {
   manifest: {
     id: 'format-tuxguitar',

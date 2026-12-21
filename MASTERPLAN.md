@@ -1218,7 +1218,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] `format-musescore`, second part: saved for MuseScore, the sounds written back so it plays its own again
 - [x] Plugin `format-abc`: ABC notation read and written – simple: paste a tune; pro: every voice and header
 - [x] Plugin `format-tuxguitar`: `.tg` of TuxGuitar 2 opened (own reader)
-- [ ] `format-tuxguitar`, second part: the binary `.tg` of TuxGuitar 1.x (1.0–1.5)
+- [x] `format-tuxguitar`, second part: the binary `.tg` of TuxGuitar 1.x (1.0–1.5)
 - [ ] Plugin `format-powertab` (`.ptb`): opened (own reader) – needs self-made test files (Power Tab Editor)
 - [ ] Plugins `format-lilypond` (a subset read, written) and `format-mei` (read, written)
 - [ ] Plugin `format-tabledit` (`.tef`, own reader, reverse-engineered from self-made files)
@@ -1234,6 +1234,18 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [ ] Plugin `wam-host`: Web Audio Modules 2 instruments and effects of others in the studio
 - [ ] Acceptance (8): a fixture of each format opened, a round trip for each writer, `docs/formats.md` complete
   (Playwright + Vitest)
+
+### Next: a friendlier UI for beginners (asked for by the maintainer)
+Goal: someone who has never made music finds their way without help, and a pro loses nothing. First an audit of
+every page with fresh eyes (a beginner's first ten minutes, desktop and phone), then the fixes it finds, page by page.
+- [ ] UI audit: the first ten minutes of a beginner – where they stop, what they do not understand, what is too much
+  at once; every page in simple mode, desktop and 375 px; a list of findings, worst first
+- [ ] One clear next step on every page in simple mode: the main action big, the rest behind "More"
+- [ ] Words a beginner knows everywhere (jargon only with its glossary entry), short sentences, friendly empty states
+  that say what to do
+- [ ] Bigger touch targets, clear focus and spacing, the same navigation and back links on every page
+- [ ] The studio and the library for beginners: fewer buttons at first, more as they go (progressive disclosure)
+- [ ] Taktilo and the guided tours point at the next step where people stop (from the audit)
 
 ### P9 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
@@ -1317,6 +1329,18 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-21 – **TuxGuitar 1.x files** (P8, `format-tuxguitar`, second part; asked for by the maintainer: 1 and 2): the binary
+  `.tg` worked out from files TuxGuitar 2.0 exported for us in 1.0, 1.1, 1.2, 1.3 and 1.5 – a riff, a band and an
+  effects file (made as GP5 by Tonwerk). Texts: a length and UTF-16; measure headers with meter and tempo; tracks
+  with their channel (1.3+: a table of channels with parameters); a measure's clef and key after its beats; beats
+  with flags (1.0) or a voice byte (1.1+); notes with tie and effects (24 flags: bend with points, natural harmonic,
+  vibrato, dead, slide, hammer-on, palm mute, let ring – the last not before 1.2); the capo as an offset of 24. Both
+  readers now fill one song model (`tuxSong.ts`); the test asks every 1.x file for the same project as its 2.0 twin.
+  What no file of ours holds (chords, texts, a second voice, repeats, lyrics, grace notes, trills, tremolo) is not
+  guessed: such a file says so.
+- 2026-12-21 – **Plan: a friendlier UI for beginners** (asked for by the maintainer): a section of its own – an audit
+  of the first ten minutes of a beginner first, then one clear next step per page, plain words, bigger targets,
+  progressive disclosure in the studio and the library, Taktilo where people stop.
 - 2026-12-21 – **TuxGuitar files** (P8, package `format-tuxguitar` 1.0.0): TuxGuitar 2 saves `.tg` as a ZIP with
   `version.txt` and `content.xml` – read by an own reader: measure headers (meter, tempo), the key (sharps 1–7, flats
   8–14), channels (bank 128 or MIDI channel 10: drums), tracks with their strings (string 1 the highest) – guitars and

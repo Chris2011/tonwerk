@@ -1,7 +1,7 @@
 {
   "format-tuxguitar": {
     "name": "TuxGuitar files",
-    "description": "Opens TuxGuitar 2 songs (.tg): every track with its tab or notes, drums, tempo, meter and key.",
+    "description": "Opens TuxGuitar songs (.tg) of TuxGuitar 1.0 to 2: every track with its tab or notes, techniques, drums, tempo, meter and key.",
     "format": "TuxGuitar",
     "terms": {
       "tuxguitar": {

@@ -2,7 +2,7 @@
   "name": "TuxGuitar files",
   "version": "1.0.0",
   "private": true,
-  "description": "Opens TuxGuitar 2 songs (.tg): every track with its tab or notes, drums, tempo, meter and key.",
+  "description": "Opens TuxGuitar songs (.tg) of TuxGuitar 1.0 to 2: every track with its tab or notes, techniques, drums, tempo, meter and key.",
   "license": "Apache-2.0",
   "tonwerk": {
     "id": "format-tuxguitar",

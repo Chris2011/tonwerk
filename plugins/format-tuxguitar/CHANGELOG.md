@@ -7,7 +7,10 @@ version, fixes and translations the patch version.
 
 ### Added
 
-- Opens TuxGuitar 2 songs (`.tg`) with a reader of its own: title and artist, tempo and meter per measure, the key;
-  guitars and basses as tabs with strings, frets, ties and dead notes, drums as a drum kit, every other track as
-  notes. Files of TuxGuitar 1.x are not read yet – TuxGuitar 2 opens them and saves them anew.
+- Opens TuxGuitar songs (`.tg`) with readers of its own – the ZIP of TuxGuitar 2 and the binary files of TuxGuitar
+  1.0, 1.1, 1.2, 1.3 and 1.5: title and artist, tempo and meter per measure, the key, the capo; guitars and basses as
+  tabs with strings, frets, ties and techniques (hammer-on, slide, bend, vibrato, palm mute, let ring, natural
+  harmonic, dead note), drums as a drum kit, every other track as notes.
+- A 1.x file with what Tonwerk does not read yet (chords, texts, a second voice, repeats, lyrics, grace notes, trills,
+  tremolo) says so: TuxGuitar 2 opens it and saves it anew.
 - Glossary: TuxGuitar.

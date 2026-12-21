@@ -50,4 +50,48 @@ describe('TuxGuitar files', () => {
       readTuxGuitar(new TextEncoder().encode('TuxGuitar File Format - 1.2').buffer as ArrayBuffer, build, { importer: 'x' }),
     ).rejects.toThrow();
   });
+
+  describe('TuxGuitar 1.x (binary)', () => {
+    /** What both formats must agree on – without the ids every read makes anew. */
+    const shape = (p: Project) => ({
+      title: p.title,
+      artist: p.artist,
+      tempoMap: p.tempoMap,
+      meterMap: p.meterMap,
+      keyMap: p.keyMap,
+      tracks: p.tracks.map((t) =>
+        t.kind === 'tab'
+          ? { kind: t.kind, name: t.name, instrument: t.instrument, tuning: t.tuning, capo: t.capo, sound: t.sound, measures: t.measures }
+          : { kind: t.kind, name: t.name, instrument: t.kind === 'instrument' ? t.instrument : undefined, notes: notesOf(t) },
+      ),
+    });
+    // TuxGuitar 1.0 and 1.1 know no "let ring": their files leave it out
+    const withoutLetRing = (p: ReturnType<typeof shape>) =>
+      JSON.parse(
+        JSON.stringify(p)
+          .replace(/,?\{"type":"letRing"\}/g, '')
+          .replace(/"techniques":\[\],?/g, '')
+          .replace(/,}/g, '}'),
+      );
+
+    it.each([
+      ['riff', ['10', '11', '12', '13', '15']],
+      ['band', ['10', '12', '15']],
+      ['fx', ['10', '12', '15']],
+    ] as const)('%s: every 1.x version gives the same song as TuxGuitar 2', async (name, versions) => {
+      const two = shape(await read(`${name}.tg`));
+      for (const v of versions) {
+        const one = shape(await read(`${name}-v${v}.tg`));
+        expect(Number(v) < 12 ? withoutLetRing(one) : one, `version 1.${v.slice(1)}`).toEqual(Number(v) < 12 ? withoutLetRing(two) : two);
+      }
+    });
+
+    it('reads the techniques, the capo and the tuning of the effects file', async () => {
+      const fx = await read('fx-v15.tg');
+      const tab = tabOf(fx);
+      expect([tab.capo, tab.tuning]).toEqual([2, [40, 45, 50, 55, 59, 64]]);
+      const types = tab.measures.flatMap((m) => m.beats.flatMap((b) => b.notes.flatMap((n) => (n.techniques ?? []).map((t) => t.type))));
+      expect(new Set(types)).toEqual(new Set(['hammer', 'slide', 'bend', 'vibrato', 'palmMute', 'harmonic', 'letRing', 'tie']));
+    });
+  });
 });

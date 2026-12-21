@@ -33,6 +33,7 @@ const FORMATS = [
   ['MIDI', 'test/fixtures/midi/riff.mid'],
   ['MuseScore', 'test/fixtures/musescore/band.mscz'],
   ['TuxGuitar', 'test/fixtures/tuxguitar/riff.tg'],
+  ['TuxGuitar 1.5', 'test/fixtures/tuxguitar/riff-v15.tg'],
   ['ABC', 'test/fixtures/abc/morning.abc'],
 ] as const;
 

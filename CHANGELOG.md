@@ -131,7 +131,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Band 1.0.0, Studio 1.0.0)_
 - **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and over the chords of your
   song, added to all of it or one part; in pro mode your own clips as loops, recordings too _(Loops 1.0.0, Studio 1.0.0)_
-- **TuxGuitar songs** (`.tg` of TuxGuitar 2) open: guitars and basses as tabs, drums, every other track as notes
+- **TuxGuitar songs** (`.tg`, TuxGuitar 1.0 to 2) open: guitars and basses as tabs, drums, every other track as notes
   _(TuxGuitar files 1.0.0)_
 - **ABC tunes** (`.abc`, or pasted as text): every voice, chord symbols, lyrics, tempo, meter and key – and songs saved
   as ABC _(ABC tunes 1.0.0)_
