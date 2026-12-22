@@ -29,7 +29,7 @@ export const onboardingPlugin: Plugin = {
     name: 'onboarding.name',
     description: 'onboarding.description',
     icon,
-    version: '1.0.2',
+    version: '1.0.3',
     apiVersion: API_VERSION,
     builtin: true,
     // Level test and latency measurement.

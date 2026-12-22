@@ -16,7 +16,7 @@ export const tunerPlugin: Plugin = {
     name: 'tuner.name',
     description: 'tuner.description',
     icon,
-    version: '1.0.2',
+    version: '1.0.3',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

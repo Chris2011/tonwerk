@@ -53,7 +53,12 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const app = createApp(options.root);
   app.use(createPinia());
   app.use(i18n);
-  const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes: options.routes });
+  const router = createRouter({
+    history: createWebHistory(import.meta.env.BASE_URL),
+    routes: options.routes,
+    // A new page opens at its top, "back" where you left it; a page with anchors scrolls to them itself (the FAQ).
+    scrollBehavior: (to, from, saved) => saved ?? (to.hash || to.path === from.path ? false : { top: 0 }),
+  });
   const db = new TonwerkDb();
 
   startTheory();

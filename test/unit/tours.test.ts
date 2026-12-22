@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import type { useSettings } from '@/settings/settingsStore';
+import { startTours } from '@/tours/startTours';
 import { registerTour, TourRunner, toursFor, type Tour } from '@/tours/tours';
 
 const tour: Tour = {
@@ -42,5 +45,27 @@ describe('tours', () => {
     expect(toursFor('/demo').map((t) => t.id)).toEqual(['demo.intro']);
     registration.dispose();
     expect(toursFor('/demo')).toEqual([]);
+  });
+
+  it('ends a page tour when its page is left, but not a guide that leads across pages', async () => {
+    const page = { template: '<p />' };
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: ['/', '/demo', '/other'].map((path) => ({ path, component: page })),
+    });
+    const settings = { seenTours: [] as string[] };
+    const runner = startTours(router, settings as unknown as ReturnType<typeof useSettings>);
+
+    await router.push('/demo');
+    runner.start(tour);
+    await router.push('/demo?string=1'); // still the same page
+    expect(runner.active.value).not.toBeNull();
+    await router.push('/other');
+    expect(runner.active.value).toBeNull();
+    expect(settings.seenTours).toEqual(['demo.intro']);
+
+    runner.start({ id: 'demo.guide', title: 'How to', steps: [{ route: '/other', title: 'one', text: 'a' }] });
+    await router.push('/');
+    expect(runner.active.value?.tour.id).toBe('demo.guide');
   });
 });

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue';
+import { computed, nextTick, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwCard, TwDialog, TwInfoTip, TwPageHeader } from '@/shared/ui';
@@ -45,6 +45,19 @@ const tuningIds = computed(() => [
 ]);
 const notes = computed(() => tuning.value.strings.map((m) => theory.noteName(m)));
 const listening = computed(() => status.value === 'listening');
+
+/** "Start" and "Stop" are two buttons in two places: the keyboard focus moves on to the one that is there now. */
+const startButton = useTemplateRef<InstanceType<typeof TwButton>>('startButton');
+const stopButton = useTemplateRef<InstanceType<typeof TwButton>>('stopButton');
+async function toggle(): Promise<void> {
+  if (listening.value) {
+    tuner.stop();
+  } else {
+    await tuner.start();
+  }
+  await nextTick();
+  (stopButton.value ?? startButton.value)?.$el.focus({ preventScroll: true });
+}
 // Highlight: the detected string in auto mode, the chosen one in manual mode.
 const activeString = computed(() => (activeMode.value === 'manual' ? tuner.selectedString.value : (target.value?.stringIndex ?? null)));
 
@@ -105,10 +118,33 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
           :numbers="pro"
           data-testid="tuner-scale"
         />
-        <p class="font-display text-6xl font-semibold" data-testid="tuner-note">{{ target?.name ?? '–' }}</p>
-        <p class="min-h-7 text-lg tabular-nums opacity-80" data-testid="tuner-frequency">
-          {{ frequency ? `${frequency.toFixed(1)} Hz` : '' }}
-        </p>
+        <!-- Until it listens there is no note to show: its place holds the button, in sight on every screen. -->
+        <div class="min-h-24">
+          <template v-if="listening">
+            <p class="font-display text-6xl font-semibold" data-testid="tuner-note">{{ target?.name ?? '–' }}</p>
+            <p class="min-h-7 text-lg tabular-nums opacity-80" data-testid="tuner-frequency">
+              {{ frequency ? `${frequency.toFixed(1)} Hz` : '' }}
+            </p>
+          </template>
+          <template v-else>
+            <TwButton
+              ref="startButton"
+              size="lg"
+              block
+              variant="primary"
+              :disabled="status === 'starting'"
+              data-testid="tuner-toggle"
+              data-tour="tuner-start"
+              @click="toggle"
+            >
+              {{ status === 'starting' ? t('tuner.starting') : t('tuner.start') }}
+            </TwButton>
+            <div class="mt-2" aria-live="polite" data-testid="tuner-status">
+              <TwAlert v-if="error" tone="error" icon="🎤">{{ error }}</TwAlert>
+              <p v-else class="text-sm opacity-70">{{ t('tuner.micHint') }}</p>
+            </div>
+          </template>
+        </div>
         <p class="mt-2 min-h-8 text-xl font-medium" :class="guidance.tone" aria-live="polite" data-testid="tuner-guidance">
           <span v-if="guidance.icon" class="mr-1.5" aria-hidden="true">{{ guidance.icon }}</span
           >{{ guidance.key && t(guidance.key) }}
@@ -129,22 +165,12 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
 
       <TunerStrings v-if="display === 'buttons'" :notes="notes" :active="activeString" :tuned="tuned" @play="tuner.playString" />
 
-      <TwButton
-        size="lg"
-        block
-        :variant="listening ? 'default' : 'primary'"
-        :disabled="status === 'starting'"
-        data-testid="tuner-toggle"
-        data-tour="tuner-start"
-        @click="listening ? tuner.stop() : tuner.start()"
-      >
-        {{ listening ? t('tuner.stop') : status === 'starting' ? t('tuner.starting') : t('tuner.start') }}
-      </TwButton>
-      <!-- One fixed place below everything for messages: when one appears, nothing above it moves. -->
-      <div class="min-h-16" aria-live="polite" data-testid="tuner-status">
-        <TwAlert v-if="error" tone="error" icon="🎤">{{ error }}</TwAlert>
-        <TwAlert v-else-if="allTuned" tone="success" icon="🎉" data-testid="tuner-all-tuned">{{ t('tuner.allTuned') }}</TwAlert>
-        <p v-else-if="!listening" class="pt-2 text-center text-sm opacity-70">{{ t('tuner.micHint') }}</p>
+      <TwButton v-if="listening" ref="stopButton" size="lg" block data-testid="tuner-toggle" @click="toggle">{{
+        t('tuner.stop')
+      }}</TwButton>
+      <!-- Below everything: when the message appears, nothing above it moves. -->
+      <div class="min-h-16" aria-live="polite">
+        <TwAlert v-if="allTuned" tone="success" icon="🎉" data-testid="tuner-all-tuned">{{ t('tuner.allTuned') }}</TwAlert>
       </div>
     </div>
   </section>

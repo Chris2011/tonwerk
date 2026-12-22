@@ -62,21 +62,24 @@ async function next(): Promise<void> {
     </div>
     <OnboardingProgress :onboarding="onboarding" class="mb-4" />
     <TwCard>
-      <!-- Tall enough for the biggest step, so the buttons below stay put. -->
+      <!-- Tall enough for most steps, so the buttons below stay put where the screen has room for all of it. -->
       <div class="min-h-124">
         <component :is="COMPONENTS[step]" :onboarding="onboarding" />
       </div>
-      <div class="flex items-center justify-between gap-3 border-t border-base-300 pt-4">
-        <TwButton variant="ghost" :disabled="onboarding.index.value === 0 || busy" data-testid="onboarding-back" @click="onboarding.back()">
-          {{ t('onboarding.back') }}
-        </TwButton>
-        <div class="flex gap-2">
-          <TwButton variant="ghost" :disabled="busy" data-testid="onboarding-later" @click="onboarding.pause()">
-            {{ t('onboarding.later') }}
-          </TwButton>
-          <TwButton variant="primary" :disabled="busy" data-testid="onboarding-next" @click="next">{{ nextLabel }}</TwButton>
-        </div>
-      </div>
     </TwCard>
+    <!-- Always in sight: at the bottom of the screen, on phones above the navigation bar; the right end is Taktilo's. -->
+    <div
+      class="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-2 bg-base-200 py-3 pr-20 sm:bottom-0 lg:pr-0"
+    >
+      <TwButton variant="ghost" :disabled="onboarding.index.value === 0 || busy" data-testid="onboarding-back" @click="onboarding.back()">
+        {{ t('onboarding.back') }}
+      </TwButton>
+      <div class="flex gap-2">
+        <TwButton variant="ghost" :disabled="busy" data-testid="onboarding-later" @click="onboarding.pause()">
+          {{ t('onboarding.later') }}
+        </TwButton>
+        <TwButton variant="primary" :disabled="busy" data-testid="onboarding-next" @click="next">{{ nextLabel }}</TwButton>
+      </div>
+    </div>
   </section>
 </template>

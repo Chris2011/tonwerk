@@ -43,7 +43,7 @@ const toggle = computed(() => TOGGLE[`${metronome.playing.value}`]);
   <section>
     <TwPageHeader :title="t('metronome-ui.page.title')" :subtitle="t('metronome-ui.page.subtitle')" />
     <div class="mx-auto max-w-md space-y-6">
-      <TwCard class="p-6 text-center">
+      <TwCard class="text-center">
         <MetronomePendulum :position="metronome.position" :playing="metronome.playing.value" :bpm="metronome.bpm.value" />
         <div class="flex items-center justify-center gap-4">
           <TwIconButton :label="t('metronome-ui.slower')" @click="metronome.setBpm(metronome.bpm.value - 1)">−</TwIconButton>

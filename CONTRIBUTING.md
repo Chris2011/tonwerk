@@ -73,6 +73,7 @@ plugins/<id>/      plugin packages of their own (later, see plugins/README.md)
 portal/            the plugin portal on GitHub Pages: a small Vite + Vue site on src/shared/ui
 test/screenshots/  Playwright run that takes the pictures in docs/screenshots/ (npm run screenshots)
 docs/adr/          architecture decisions
+docs/design/       mascot concept, UI audit (findings of a beginner's walk)
 docs/llm-wiki/     code rules (for people and AI agents)
 scripts/           build-logo.mjs, build-app-icons.mjs, fetch-sound-samples.mjs, make-format-fixtures.mjs,
                    plugin-catalog.mjs

@@ -8,6 +8,7 @@ version, fixes and translations the patch version.
 ### Changed
 
 - It stops when a song starts to play.
+- A smaller pendulum, so "Start" is in sight without scrolling, on phones too.
 
 ## [1.0.3] – 2026-12-08 · Tonwerk 0.4.0
 

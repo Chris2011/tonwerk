@@ -1238,14 +1238,25 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 ### Next: a friendlier UI for beginners (asked for by the maintainer)
 Goal: someone who has never made music finds their way without help, and a pro loses nothing. First an audit of
 every page with fresh eyes (a beginner's first ten minutes, desktop and phone), then the fixes it finds, page by page.
-- [ ] UI audit: the first ten minutes of a beginner – where they stop, what they do not understand, what is too much
-  at once; every page in simple mode, desktop and 375 px; a list of findings, worst first
-- [ ] One clear next step on every page in simple mode: the main action big, the rest behind "More"
-- [ ] Words a beginner knows everywhere (jargon only with its glossary entry), short sentences, friendly empty states
-  that say what to do
-- [ ] Bigger touch targets, clear focus and spacing, the same navigation and back links on every page
-- [ ] The studio and the library for beginners: fewer buttons at first, more as they go (progressive disclosure)
-- [ ] Taktilo and the guided tours point at the next step where people stop (from the audit)
+- [x] UI audit: the first ten minutes of a beginner, every page in simple mode, desktop and 375 px; 17 findings, worst
+  first: [docs/design/ui-audit.md](docs/design/ui-audit.md) (numbers in brackets below)
+
+In this order; every step keeps pro mode as it is:
+- [x] A page's tour ends when the page is left (1)
+- [x] The main button in sight without scrolling: tuner, metronome, first steps (3); new pages open at their top
+- [ ] Lessons teach first: show and name the notes, a hint after a mistake, a way out (2)
+- [ ] The first song: a few own or public-domain songs in the library, an empty state that offers them, the list of
+  formats behind "More" (4)
+- [ ] First steps end with one big first action chosen by the answers; no latency step for people who never played;
+  a step count that does not jump; plain words instead of package names (5, 9)
+- [ ] Start page and learning page: one "Start here / continue" on top, the rest grouped or behind "More"; one tile
+  for songs (6, 7)
+- [ ] Studio: an empty song shows record and "Add …"; mixer, mastering and export come with the first track (8)
+- [ ] Touch: targets of 44 px on touch screens (in `shared/ui`), Taktilo never above something to tap (12, 13)
+- [ ] Words: jargon out of simple mode or with its glossary entry; note names the same everywhere (H or B by
+  language); the default song name translated (10, 11, 17)
+- [ ] Plugins into the settings in simple mode; help for the page you are on, no shortcuts on phones; a loading
+  screen (14, 15, 16)
 
 ### P9 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
@@ -1329,6 +1340,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-22 – **Main buttons in sight, tours end with their page** (UI audit 1 and 3; Tuner 1.0.3, Metronome 1.0.4,
+  Getting started 1.0.3): `startTours` closes a page's own tour when the route changes (it counts as seen; guides across
+  pages go on). The tuner's start button takes the place of the note until it listens, the metronome's pendulum is
+  smaller, the first steps keep their buttons at the bottom of the screen. Found on the way: the router never scrolled
+  to the top of a new page (`scrollBehavior` in `startApp`). Measured in the browser at 1024 × 768 and 375 × 812. Open:
+  "Stop" in the tuner and the headstock view on phones still need scrolling.
+- 2026-12-22 – **UI audit** (a friendlier UI for beginners): every page that opens without a song walked through as a
+  first-time user, desktop and 375 px, with sizes measured. 17 findings in `docs/design/ui-audit.md`; the section now
+  holds ten steps in order. Worst: a tour stays and dims every page after leaving the tuner, the first lesson asks
+  before it teaches, main buttons below the fold, no song to begin with. Nothing changed in the app yet.
 - 2026-12-22 – **LilyPond and MEI** (P8, packages `format-lilypond` and `format-mei`, both 1.0.0): own readers and writers,
   the writers from the score through the alphaTab service. MEI: staves with name, instrument and clef, layers, tuplets,
   ties by element and attribute, words, `harm`, tempo, meter and key; checked both ways with MuseScore 4.5 – its MEI of our

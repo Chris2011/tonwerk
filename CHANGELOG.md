@@ -81,11 +81,11 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Song templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`) | – | – | – | – | – | **1.0.0** |
 | [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** |
 | [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** |
-| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
+| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.0.3** |
 | [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** |
 | [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | **1.1.2** |
-| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
+| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.0.3** |
 | [AI assistant](plugins/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 |
 | [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 |
 | [Example plugin](plugins/example/CHANGELOG.md) (`example`, a plugin package; dev builds only) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
@@ -181,6 +181,16 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - **Skill paths** for guitar and piano: melody, chords, rhythm, right and left hand, reading … side by side. Practise
   a level as often as you like, then take the check: 90 % right opens the next one.
   _(Learn an instrument 1.2.0, Guitar lessons 1.1.0, Piano lessons 1.1.0)_
+
+### Changed
+
+- **The main button in sight** without scrolling, on phones too: in the tuner, the metronome and the first steps.
+  _(Tuner 1.0.3, Metronome 1.0.4, Getting started 1.0.3)_
+
+### Fixed
+
+- **Tours end with their page**: leaving the tuner during its first tour no longer dims every page after it.
+- **A new page opens at its top**, and going back returns to where you were.
 
 ## [0.4.1] – 2026-12-09
 

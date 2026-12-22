@@ -3,6 +3,13 @@
 The plugin `tuner`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.0.3] – Unreleased
+
+### Changed
+
+- "Start listening" sits in the display, where the note appears once the tuner listens – in sight without scrolling,
+  on phones too; so is the message when the microphone is not allowed.
+
 ## [1.0.2] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Changed

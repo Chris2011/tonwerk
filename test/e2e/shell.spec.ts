@@ -284,3 +284,16 @@ test('keys: the guide walks through it task by task and remembers where you are'
   await page.getByTestId('guide-again').click();
   await expect(title).toHaveText('A key is a family of notes');
 });
+
+test('a new page opens at its top, going back returns to where you were', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await page.getByTestId('tile-glossary.open').scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(200);
+  await page.getByTestId('tile-glossary.open').click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+});

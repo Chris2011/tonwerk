@@ -24,7 +24,7 @@ const MOTION = { true: '', false: 'transition-transform duration-500 ease-out' }
 </script>
 
 <template>
-  <svg viewBox="0 0 200 190" class="mx-auto h-48 w-auto" aria-hidden="true" data-testid="metronome-pendulum">
+  <svg viewBox="0 0 200 190" class="mx-auto h-32 w-auto sm:h-40" aria-hidden="true" data-testid="metronome-pendulum">
     <!-- Housing: a pyramid with the scale behind the rod. -->
     <path d="M70 10 L130 10 L170 180 L30 180 Z" class="fill-base-200 stroke-base-300" stroke-width="2" />
     <path d="M100 30 L100 160" class="stroke-base-300" stroke-width="2" stroke-dasharray="2 6" />

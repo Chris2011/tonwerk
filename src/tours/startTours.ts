@@ -40,6 +40,11 @@ export function startTours(router: Router, settings: ReturnType<typeof useSettin
     });
 
   router.afterEach((to) => {
+    // A page's own tour ends with its page: left alone it would dim every page after it. A guide leads across pages.
+    const running = runner.active.value?.tour;
+    if (running?.route && !running.title && running.route !== to.path) {
+      runner.close();
+    }
     const tour = toursFor(to.path).find((t) => !settings.seenTours.includes(t.id));
     if (tour) {
       void startWhenReady(tour, to.path);

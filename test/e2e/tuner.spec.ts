@@ -61,7 +61,9 @@ test('the tuner tile opens the tuner, which hears the open A string', async ({ p
   await expect(page.getByTestId('tuner-all-tuned')).toHaveCount(0); // only one of six strings
 
   await page.getByTestId('tuner-toggle').click();
-  await expect(page.getByTestId('tuner-note')).toHaveText('–');
+  await expect(page.getByTestId('tuner-toggle')).toHaveText('Start listening');
+  await expect(page.getByTestId('tuner-toggle')).toBeFocused(); // the focus moves on to the button that is there now
+  await expect(page.getByTestId('tuner-note')).toHaveCount(0);
 });
 
 test('simple mode: only the view options behind the gear; pro mode adds the rest', async ({ page }) => {
@@ -256,3 +258,29 @@ test('tour: the first visit explains the tuner step by step, once; "?" starts it
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('tour')).toHaveCount(0);
 });
+
+test('tour: it ends with its page and does not dim the next one', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('tile-tuner.open').click();
+  await expect(page.getByTestId('tour')).toContainText('Step 1 of 5');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('tour')).toHaveCount(0);
+});
+
+for (const viewport of [
+  { width: 1024, height: 768 },
+  { width: 375, height: 812 },
+]) {
+  test(`tour: the main button is in sight without scrolling at ${viewport.width} px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    // on phones the navigation bar covers the last 64 px
+    const fold = viewport.height - (viewport.width < 640 ? 64 : 0);
+    const main = { '/onboarding': 'onboarding-next', '/tuner': 'tuner-toggle', '/metronome-ui': 'metronome-toggle' };
+    for (const [path, id] of Object.entries(main)) {
+      await page.goto(path);
+      const box = (await page.getByTestId(id).boundingBox())!;
+      expect(box.y + box.height, path).toBeLessThanOrEqual(fold);
+    }
+  });
+}
