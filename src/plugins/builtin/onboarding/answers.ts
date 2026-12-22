@@ -42,20 +42,21 @@ const INSTRUMENT_PACKAGES: Record<Instrument, PackageId> = {
   piano: 'tastenwerk',
   voice: 'stimmwerk',
 };
-const GOAL_PACKAGES: Partial<Record<Goal, PackageId>> = {
-  record: 'studiowerk',
-  beats: 'taktwerk',
+/** Beats need both: the beat maker is part of the studio, the drums of Taktwerk. */
+const GOAL_PACKAGES: Partial<Record<Goal, PackageId[]>> = {
+  record: ['studiowerk'],
+  beats: ['studiowerk', 'taktwerk'],
 };
 
 /** The packages the answers can switch; the others (notes, code) stay as they are. */
 export const SWITCHED_PACKAGES: readonly PackageId[] = [
-  ...new Set([...Object.values(INSTRUMENT_PACKAGES), ...Object.values(GOAL_PACKAGES)]),
+  ...new Set([...Object.values(INSTRUMENT_PACKAGES), ...Object.values(GOAL_PACKAGES).flat()]),
 ];
 
-/** Packages that match the answers; empty when nothing points anywhere (then nothing is switched). */
+/** Packages that match the answers. */
 export function packagesFor(answers: Pick<Answers, 'goals' | 'instruments'>): PackageId[] {
-  const chosen = [...answers.instruments.map((i) => INSTRUMENT_PACKAGES[i]), ...answers.goals.map((g) => GOAL_PACKAGES[g])];
-  return [...new Set(chosen.filter((p) => p !== undefined))];
+  const chosen = [...answers.instruments.map((i) => INSTRUMENT_PACKAGES[i]), ...answers.goals.flatMap((g) => GOAL_PACKAGES[g] ?? [])];
+  return [...new Set(chosen)];
 }
 
 const WITH_NECK = new Set<Instrument>(['acoustic', 'electric', 'bass', 'ukulele']);
@@ -76,8 +77,12 @@ export const tunerInstrumentFor = (answers: Pick<Answers, 'instruments'>): strin
 const CHORDS = new Set<Instrument>(['acoustic', 'electric', 'ukulele', 'piano']);
 export const playsChords = (answers: Pick<Answers, 'instruments'>): boolean => answers.instruments.some((i) => CHORDS.has(i));
 
-/** With an instrument comes the microphone: level test and latency. */
+/** With an instrument comes the microphone. */
 export const usesMicrophone = (answers: Pick<Answers, 'instruments'>): boolean => answers.instruments.length > 0;
+
+/** The delay matters once you play along in time: nothing to ask of someone who has never played. */
+export const measuresLatency = (answers: Pick<Answers, 'instruments' | 'experience'>): boolean =>
+  usesMicrophone(answers) && answers.experience !== 'new';
 
 /** Stored answers from an older version: unknown values are dropped. */
 export function normalizeAnswers(stored: Partial<Answers>): Answers {

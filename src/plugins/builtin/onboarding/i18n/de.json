@@ -3,10 +3,14 @@
     "name": "Erste Schritte",
     "description": "Ein kurzer Assistent beim ersten Start: was du vorhast, dein Instrument und ein erstes Erfolgserlebnis.",
     "start": "Assistenten „Erste Schritte“ öffnen",
-    "progress": "Schritt {step} von {steps}",
+    "progress": {
+      "questions": "Frage {step} von {steps}",
+      "setup": "Einrichten {step} von {steps}",
+      "done": "Fertig"
+    },
     "back": "Zurück",
     "next": "Weiter",
-    "finish": "Fertig",
+    "home": "Zur Startseite",
     "finished": "Erste Schritte abgeschlossen 🎉 Viel Spaß!",
     "later": "Später",
     "steps": {
@@ -40,7 +44,7 @@
       },
       "done": {
         "title": "Fertig eingerichtet",
-        "text": "Dein Tonwerk ist bereit."
+        "text": "Eins für den Anfang – der Rest hat Zeit."
       }
     },
     "goals": {
@@ -72,7 +76,7 @@
       "drums": "Schlagzeug / E-Drums",
       "piano": "Klavier / Keyboard",
       "voice": "Gesang",
-      "none": "Noch kein Instrument? Wähle keins – dann bleibt alles an."
+      "none": "Noch kein Instrument? Wähle keins – dann wird nichts ausgeschaltet."
     },
     "hand": {
       "label": "Du spielst",
@@ -84,9 +88,41 @@
         "simple": "Einfacher Modus: große Knöpfe, keine Fachbegriffe.",
         "pro": "Profi-Modus: alle Werkzeuge und Details."
       },
-      "packages": "Für dich eingeschaltet: {packages}.",
-      "noPackages": "Alle Pakete bleiben an – schau dich um.",
+      "instruments": "Eingerichtet für: {instruments}.",
+      "everything": "Nichts wurde ausgeschaltet – schau dich um.",
       "again": "Die Hilfe (?) startet diesen Assistenten erneut."
+    },
+    "first": {
+      "lesson": {
+        "title": "Deine erste Lektion",
+        "text": "Ein paar Minuten, Schritt für Schritt.",
+        "go": "Lektion starten"
+      },
+      "screenLesson": {
+        "title": "Deine erste Lektion",
+        "text": "Du brauchst kein Instrument: Die Tasten auf dem Bildschirm reichen. Ein paar Minuten, Schritt für Schritt.",
+        "go": "Lektion starten"
+      },
+      "lessons": {
+        "title": "Lektionen für dich",
+        "text": "Kurze Einheiten und Training – such dir aus, was du üben willst.",
+        "go": "Lektion aussuchen"
+      },
+      "songs": {
+        "title": "Dein erster Song",
+        "text": "Ein paar Songs liegen schon bereit – oder nimm einen eigenen.",
+        "go": "Song aussuchen"
+      },
+      "record": {
+        "title": "Deine erste Aufnahme",
+        "text": "Leg einen neuen Song an und drück den roten Knopf.",
+        "go": "Studio öffnen"
+      },
+      "beats": {
+        "title": "Dein erster Beat",
+        "text": "Tipp ein paar Kästchen an und hör deinen Beat sofort.",
+        "go": "Beat bauen"
+      }
     },
     "connect": {
       "ways": {
@@ -121,7 +157,7 @@
     "tune": {
       "hint": "Dreh jede Saite, bis sie grün ist. Du kannst jederzeit weiter.",
       "allTuned": "✓ Alle Saiten gestimmt – weiter zu deinem ersten Akkord!",
-      "off": "Der Tuner ist ausgeschaltet (Riffwerk). Schalte ihn auf der Plugin-Seite ein oder mach einfach weiter."
+      "off": "Der Tuner ist ausgeschaltet. Schalte ihn auf der Plugin-Seite ein oder mach einfach weiter."
     },
     "chord": {
       "listen": "Jetzt zuhören",

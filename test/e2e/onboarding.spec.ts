@@ -15,8 +15,8 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   await page.goto('/');
   await expect(page).toHaveURL(/\/onboarding$/);
   const wizard = page.getByTestId('onboarding');
-  // Without an instrument there is nothing to connect: four steps.
-  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 1 of 4');
+  // Three questions, whatever is answered.
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Question 1 of 3');
 
   await page.getByTestId('onboarding-goal-learn').click();
   await page.getByTestId('onboarding-next').click();
@@ -26,7 +26,7 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   // The playing hand only matters for guitars; it is kept in place (hidden), so nothing jumps.
   await expect(page.getByTestId('onboarding-hand-left')).toBeHidden();
   await page.getByTestId('onboarding-instrument-piano').click();
-  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 7');
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Question 3 of 3');
 
   // "Later": it does not push itself again; the header and the settings show how far it got and go on there.
   await page.getByTestId('onboarding-later').click();
@@ -34,14 +34,14 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   await page.reload();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByTestId('tile-onboarding.start')).toHaveCount(0);
-  await expect(page.getByTestId('onboarding-badge')).toContainText('Step 3 of 7');
+  await expect(page.getByTestId('onboarding-badge')).toContainText('Question 3 of 3');
   await page.goto('/settings');
-  await expect(page.getByTestId('onboarding-setting')).toContainText('Step 3 of 7');
+  await expect(page.getByTestId('onboarding-setting')).toContainText('Question 3 of 3');
   await page.getByTestId('onboarding-setting-action').click();
-  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 7');
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Question 3 of 3');
   await page.getByTestId('onboarding-later').click();
   await page.getByTestId('onboarding-badge').click();
-  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 7');
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Question 3 of 3');
   await expect(page.getByTestId('onboarding-instrument-piano').getByRole('checkbox')).toBeChecked();
   await page.getByTestId('onboarding-next').click();
 
@@ -67,7 +67,7 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   await page.getByTestId('onboarding-next').click();
 
   // First success on the piano: E, G and B held on the screen keyboard (no tuning step for a piano).
-  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 6 of 7');
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Setup 3 of 3');
   // The keys to press carry the right hand's fingers: thumb, middle finger, little finger.
   await expect(page.locator('[data-midi="64"] [data-finger="1"]')).toBeVisible();
   await expect(page.locator('[data-midi="71"] [data-finger="5"]')).toBeVisible();
@@ -80,7 +80,10 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   await page.getByTestId('onboarding-next').click();
 
   await expect(page.getByTestId('onboarding-summary')).toContainText('Pro mode');
-  await expect(page.getByTestId('onboarding-summary')).toContainText('Tastenwerk');
+  await expect(page.getByTestId('onboarding-summary')).toContainText('Piano / keyboard');
+  // Learning, advanced: the first action is the lessons page; "To the home page" leaves it for later.
+  await expect(page.getByTestId('onboarding-first')).toContainText('Lessons for you');
+  await expect(page.getByTestId('onboarding-next')).toHaveText('To the home page');
   await page.getByTestId('onboarding-next').click();
 
   // Home page: the assistant is done, guitar things are off, pro mode is on – also after a reload.
@@ -97,4 +100,16 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
   await page.getByTestId('help-command-onboarding.start').click();
   await expect(page).toHaveURL(/\/onboarding$/);
   await expect(page.getByTestId('onboarding-goal-learn').getByRole('checkbox')).toBeChecked();
+});
+
+test('just looking around: no setup, and the first action is a song to play', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('onboarding-goal-explore').click();
+  for (let i = 0; i < 3; i++) {
+    await page.getByTestId('onboarding-next').click();
+  }
+  await expect(page.getByTestId('onboarding-progress').first()).toHaveText('Done');
+  await page.getByTestId('onboarding-first-go').click();
+  await expect(page).toHaveURL(/\/library$/);
+  await expect(page.getByTestId('library-starters')).toBeVisible();
 });

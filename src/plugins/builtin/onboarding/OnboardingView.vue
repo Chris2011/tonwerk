@@ -15,8 +15,9 @@ import TuneStep from './TuneStep.vue';
 import WelcomeStep from './WelcomeStep.vue';
 
 /**
- * The assistant: one question per page, back and next, "Step 3 of 6" with a bar. The step reached is kept, so
- * "Later" can leave any time and the assistant opens there again. Leaving a step applies its answer.
+ * The assistant: one question per page, back and next, "Question 2 of 3" with a bar. The step reached is kept, so
+ * "Later" can leave any time and the assistant opens there again. Leaving a step applies its answer;
+ * the last page has a first action of its own, so its "Next" only leads home.
  */
 const { onboarding } = defineProps<{ onboarding: Onboarding }>();
 const { t } = useI18n();
@@ -35,13 +36,16 @@ const COMPONENTS: Record<StepId, Component> = {
 const LEAVE: Partial<Record<StepId, () => Promise<void>>> = {
   experience: onboarding.applyMode,
   instrument: onboarding.applyPackages,
-  done: onboarding.finish,
+  done: () => onboarding.finish(),
 };
 
 const step = onboarding.current;
 const busy = shallowRef(false);
-const NEXT_LABELS = { true: 'onboarding.finish', false: 'onboarding.next' } as const;
-const nextLabel = computed(() => t(NEXT_LABELS[`${step.value === 'done'}`]));
+const NEXT = {
+  true: { label: 'onboarding.home', variant: 'ghost' },
+  false: { label: 'onboarding.next', variant: 'primary' },
+} as const;
+const nextLook = computed(() => NEXT[`${step.value === 'done'}`]);
 
 async function next(): Promise<void> {
   busy.value = true;
@@ -75,10 +79,12 @@ async function next(): Promise<void> {
         {{ t('onboarding.back') }}
       </TwButton>
       <div class="flex gap-2">
-        <TwButton variant="ghost" :disabled="busy" data-testid="onboarding-later" @click="onboarding.pause()">
+        <TwButton v-if="step !== 'done'" variant="ghost" :disabled="busy" data-testid="onboarding-later" @click="onboarding.pause()">
           {{ t('onboarding.later') }}
         </TwButton>
-        <TwButton variant="primary" :disabled="busy" data-testid="onboarding-next" @click="next">{{ nextLabel }}</TwButton>
+        <TwButton :variant="nextLook.variant" :disabled="busy" data-testid="onboarding-next" @click="next">{{
+          t(nextLook.label)
+        }}</TwButton>
       </div>
     </div>
   </section>

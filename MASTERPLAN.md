@@ -1247,7 +1247,7 @@ In this order; every step keeps pro mode as it is:
 - [x] Lessons teach first: show and name the notes, a hint after a mistake, a way out (2)
 - [x] The first song: a few own or public-domain songs in the library, an empty state that offers them, the list of
   formats behind "More" (4)
-- [ ] First steps end with one big first action chosen by the answers; no latency step for people who never played;
+- [x] First steps end with one big first action chosen by the answers; no latency step for people who never played;
   a step count that does not jump; plain words instead of package names (5, 9)
 - [ ] Start page and learning page: one "Start here / continue" on top, the rest grouped or behind "More"; one tile
   for songs (6, 7)
@@ -1340,6 +1340,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-22 – **First steps end with a first step** (UI audit 5 and 9; Getting started 1.1.0, unreleased):
+  `firstActionFor` picks one action from goals, instruments and experience – the first lesson of the instrument for
+  someone who never played, else lessons, library, studio or beat maker – and only one whose plugin is on. The count has
+  two parts ("Question 2 of 3", "Setup 1 of 3"), as the setup depends on the answers; one bar runs through both. No
+  latency step for "Never played". Found on the way: "Build beats" with an instrument switched the beat maker off (it is
+  in the studio package); without an instrument goals switched instrument packages off although the page promised not
+  to. Open: bass and ukulele have no lessons of their own, they lead to the lessons page.
 - 2026-12-22 – **Songs to start with** (UI audit 4; Song library 1.4.0, Tab player 1.1.2, both unreleased): four songs set
   by us as text in `library/starters/` – Ode to Joy, Amazing Grace, First Riff (own), Auld Lang Syne. alphaTex, as it is
   always there; the ChordPro sheet shows only when a plugin reads it. One tap adds and opens. Offered while the library

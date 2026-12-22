@@ -37,13 +37,12 @@ test('acceptance 7.2: from the first start to a recognised E minor, guided by th
   await page.getByTestId('onboarding-next').click(); // welcome
   await page.getByTestId('onboarding-next').click(); // experience
   await page.getByTestId('onboarding-instrument-acoustic').click();
-  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 3 of 8');
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Question 3 of 3');
   await page.getByTestId('onboarding-next').click();
   await page.getByTestId('onboarding-next').click(); // connect
-  await page.getByTestId('onboarding-next').click(); // latency, skipped
 
   // Tuning: the tuner's own panel, embedded through its service.
-  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Step 6 of 8');
+  await expect(wizard.getByTestId('onboarding-progress')).toHaveText('Setup 2 of 3');
   const panel = page.getByTestId('tuner-panel');
   await expect(panel.getByTestId('tuner-strings').getByRole('button')).toHaveCount(6);
   await panel.getByTestId('tuner-toggle').click();
@@ -65,8 +64,10 @@ test('acceptance 7.2: from the first start to a recognised E minor, guided by th
   await expect(page.getByTestId('confetti')).toBeAttached();
   await page.getByTestId('onboarding-next').click();
 
-  await expect(page.getByTestId('onboarding-summary')).toContainText('Riffwerk');
-  await page.getByTestId('onboarding-next').click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId('onboarding-summary')).toContainText('Acoustic guitar');
+  // One big first action: the first lesson for this instrument.
+  await page.getByTestId('onboarding-first-go').click();
+  await expect(page).toHaveURL(/\/learn-path\/learn-guitar\.chords\/holding$/);
+  await page.goto('/');
   await expect(page.getByTestId('tile-tuner.open')).toBeVisible();
 });

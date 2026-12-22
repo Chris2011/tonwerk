@@ -81,7 +81,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Song templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`) | – | – | – | – | – | **1.0.0** |
 | [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** |
 | [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** |
-| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.0.3** |
+| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.1.0** |
 | [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** |
 | [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | **1.1.2** |
@@ -96,6 +96,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 - **Songs to start with**: an empty song library offers four – Ode to Joy, Amazing Grace, a first riff for a band, Auld
   Lang Syne to sing –, each one tap away from playing. _(Song library 1.4.0)_
+- **A first thing to do:** Getting started ends with one big button that fits your answers – your first lesson, a song,
+  a recording or a beat. _(Getting started 1.1.0)_
 - **Lessons that explain first**: new notes are shown and played before they are asked, a mistake gets a hint – higher
   or lower, then the name –, and a lesson can be left at any time. _(Learn an instrument 1.2.0, Piano lessons 1.1.0,
   Guitar lessons 1.1.0, Drum lessons 1.0.0, Singing lessons 1.0.0)_
@@ -190,10 +192,14 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Changed
 
 - **The main button in sight** without scrolling, on phones too: in the tuner, the metronome and the first steps.
-  _(Tuner 1.0.3, Metronome 1.0.4, Getting started 1.0.3)_
+  _(Tuner 1.0.3, Metronome 1.0.4, Getting started 1.1.0)_
+- **Getting started asks less:** three questions, whatever you answer, and no delay to measure if you have never
+  played. The summary names your instruments, not packages. _(Getting started 1.1.0)_
 
 ### Fixed
 
+- Getting started: "Build beats" switches on the beat maker too, and without an instrument nothing is switched off.
+  _(Getting started 1.1.0)_
 - The tab player opens a song with its play button in sight; the sheet scrolls only once it plays. _(Tab player 1.1.2)_
 - **Tours end with their page**: leaving the tuner during its first tour no longer dims every page after it.
 - **A new page opens at its top**, and going back returns to where you were.

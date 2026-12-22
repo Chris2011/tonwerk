@@ -3,10 +3,14 @@
     "name": "Getting started",
     "description": "A short assistant on the first start: what you want to do, your instrument, and a first success.",
     "start": "Open the getting-started assistant",
-    "progress": "Step {step} of {steps}",
+    "progress": {
+      "questions": "Question {step} of {steps}",
+      "setup": "Setup {step} of {steps}",
+      "done": "Done"
+    },
     "back": "Back",
     "next": "Next",
-    "finish": "Finish",
+    "home": "To the home page",
     "finished": "Getting started is done 🎉 Have fun!",
     "later": "Later",
     "steps": {
@@ -40,7 +44,7 @@
       },
       "done": {
         "title": "All set",
-        "text": "Your Tonwerk is ready."
+        "text": "One thing to begin with – the rest can wait."
       }
     },
     "goals": {
@@ -72,7 +76,7 @@
       "drums": "Drums / e-drums",
       "piano": "Piano / keyboard",
       "voice": "Voice",
-      "none": "No instrument yet? Choose none – everything stays on."
+      "none": "No instrument yet? Choose none – nothing is switched off."
     },
     "hand": {
       "label": "You play",
@@ -84,9 +88,41 @@
         "simple": "Simple mode: big buttons, no jargon.",
         "pro": "Pro mode: all tools and details."
       },
-      "packages": "Switched on for you: {packages}.",
-      "noPackages": "All packages stay on – look around.",
+      "instruments": "Set up for: {instruments}.",
+      "everything": "Nothing was switched off – have a look around.",
       "again": "Help (?) runs this assistant again."
+    },
+    "first": {
+      "lesson": {
+        "title": "Your first lesson",
+        "text": "A few minutes, step by step.",
+        "go": "Start the lesson"
+      },
+      "screenLesson": {
+        "title": "Your first lesson",
+        "text": "You need no instrument: the keys on the screen are enough. A few minutes, step by step.",
+        "go": "Start the lesson"
+      },
+      "lessons": {
+        "title": "Lessons for you",
+        "text": "Short units and training – pick what you want to practise.",
+        "go": "Choose a lesson"
+      },
+      "songs": {
+        "title": "Your first song",
+        "text": "A few songs are waiting for you – or add one of your own.",
+        "go": "Choose a song"
+      },
+      "record": {
+        "title": "Your first recording",
+        "text": "Start a new song and press the red button.",
+        "go": "Open the studio"
+      },
+      "beats": {
+        "title": "Your first beat",
+        "text": "Tap a few squares and hear your beat right away.",
+        "go": "Build a beat"
+      }
     },
     "connect": {
       "ways": {
@@ -121,7 +157,7 @@
     "tune": {
       "hint": "Turn each string until it shows green. You can go on any time.",
       "allTuned": "✓ All strings are in tune – off to your first chord!",
-      "off": "The tuner is switched off (Riffwerk). Switch it on on the plugins page, or simply go on."
+      "off": "The tuner is switched off. Switch it on on the plugins page, or simply go on."
     },
     "chord": {
       "listen": "Listen now",

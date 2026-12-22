@@ -3,11 +3,24 @@
 The plugin `onboarding`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.3] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- The last page starts you off with one big first action that fits your answers: your first lesson, a song, a
+  recording or a beat. "To the home page" leaves it for later.
 
 ### Changed
 
+- Three questions, then the setup: the count no longer changes when you choose an instrument.
+- If you have never played, you are not asked to measure the delay.
+- The summary names your instruments instead of package names.
 - "Back", "Later" and "Next" stay in sight at the bottom of the screen, however long a step is.
+
+### Fixed
+
+- "Build beats" switches on the beat maker too, not only the drums.
+- Without an instrument nothing is switched off, whatever you want to do – as the page says.
 
 ## [1.0.2] – 2026-12-08 · Tonwerk 0.4.0
 

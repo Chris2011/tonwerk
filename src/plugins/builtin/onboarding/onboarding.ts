@@ -1,7 +1,8 @@
 import { computed, type Component } from 'vue';
 import { persisted, type AppError, type PluginContext, type ServiceMap } from '@/plugin-api';
 import { MODES, NO_ANSWERS, normalizeAnswers, packagesFor, SWITCHED_PACKAGES, type Answers } from './answers';
-import { isStepId, stepsFor, type StepId } from './steps';
+import { firstActionFor } from './firstAction';
+import { isStepId, progressOf, stepsFor, type StepId } from './steps';
 
 export type Onboarding = ReturnType<typeof createOnboarding>;
 
@@ -70,6 +71,7 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
   /** 0-based position in `steps`; a step the answers no longer include counts as the first. */
   const index = computed(() => Math.max(0, steps.value.indexOf(step.value ?? steps.value[0]!)));
   const current = computed(() => steps.value[index.value]!);
+  const progress = computed(() => progressOf(steps.value, index.value));
   const status = computed<OnboardingStatus>(() => {
     if (done.value) {
       return 'done';
@@ -86,14 +88,14 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
     await ctx.commands.execute('app.setMode', { mode: MODES[answers.value.experience] });
   }
 
-  /** Switches on the packages that match the answers and off the other instrument packages. */
+  /**
+   * Switches on the packages that match the answers and off the other instrument packages – these only once an
+   * instrument is chosen: without one nothing is switched off, as the step says.
+   */
   async function applyPackages(): Promise<void> {
     const chosen = packagesFor(answers.value);
-    // Nothing chosen ("just looking"): leave everything as it is.
-    if (!chosen.length) {
-      return;
-    }
-    for (const pkg of SWITCHED_PACKAGES) {
+    const touched = answers.value.instruments.length ? SWITCHED_PACKAGES : chosen;
+    for (const pkg of touched) {
       await ctx.commands.execute('plugins.setPackageEnabled', { package: pkg, enabled: chosen.includes(pkg) });
     }
   }
@@ -112,11 +114,26 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
     await ctx.ui.navigate('/');
   }
 
-  async function finish(): Promise<void> {
+  /** Whether a learning path is there (its plugin may be off). */
+  function hasPath(id: string): boolean {
+    try {
+      return ctx.services
+        .get('learnPath')
+        .stats()
+        .paths.some((path) => path.id === id);
+    } catch {
+      return false;
+    }
+  }
+  /** The one thing to do first, by the answers. */
+  const firstAction = () => firstActionFor(answers.value, { command: (id) => ctx.commands.list().some((c) => c.id === id), path: hasPath });
+
+  /** Done: on to the first action, or home. */
+  async function finish(to = '/'): Promise<void> {
     done.value = true;
     step.value = null;
     ctx.ui.toast({ kind: 'success', text: 'onboarding.finished' });
-    await ctx.ui.navigate('/');
+    await ctx.ui.navigate(to);
   }
 
   /** From the first step again (answers stay as they were). */
@@ -134,6 +151,7 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
     status,
     steps,
     index,
+    progress,
     current,
     input,
     analysis: ctx.services.get('analysis'),
@@ -147,6 +165,7 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
     applyMode,
     applyPackages,
     measureLatency,
+    firstAction,
     pause,
     finish,
     restart,
