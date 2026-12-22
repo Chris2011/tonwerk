@@ -11,7 +11,7 @@ download" is not "free to share or publish", and a paid or subscription file is 
 
 - **Into Tonwerk** names a format Tonwerk opens today – Guitar Pro (GP3/4/5, GPX, GP), MusicXML/MXL, MuseScore
   (MSCZ/MSCX), MIDI/KAR, alphaTex, ChordPro, text tab, LRC, UltraStar, audio (WAV/FLAC/MP3/OGG/Opus/M4A/WebM) – or
-  *planned* (LilyPond, MEI, TablEdit `.tef`, LMMS `.mmp`, SoundFonts
+  *planned* (TablEdit `.tef`, LMMS `.mmp`, SoundFonts
   SF2/SF3/SFZ), or *not possible* and why.
 - **API / bulk**: whether a future `source-*` plugin could use it without scraping – *yes* (open API), *dump* (bulk
   archive only) or *no*.
@@ -23,11 +23,11 @@ download" is not "free to share or publish", and a paid or subscription file is 
 | Source | What you get | Licence / terms | Into Tonwerk | API / bulk |
 |---|---|---|---|---|
 | [OpenScore](https://github.com/OpenScore) (Lieder, String Quartets) | 1,300+ Lieder, string quartets as MuseScore `.mscx`; MusicXML/MIDI/PDF via musescore.com | CC0 | MSCX directly; MusicXML | dump (GitHub) |
-| [IMSLP / Petrucci Music Library](https://imslp.org) | 700k+ scores, mostly PDF scans; some MusicXML, MIDI, LilyPond, MuseScore uploads | Public domain (check your country) or CC per file; a disclaimer must be accepted | MusicXML/MIDI/MSCZ where uploaded; LilyPond planned; PDF scans not possible (no music recognition yet) | yes: JSON API for people and works; files by link |
-| [Mutopia Project](https://www.mutopiaproject.org) | 2,124 pieces as LilyPond, PDF, MIDI | Public domain or CC per piece | MIDI; LilyPond planned | RSS; source on GitHub (unverified) |
+| [IMSLP / Petrucci Music Library](https://imslp.org) | 700k+ scores, mostly PDF scans; some MusicXML, MIDI, LilyPond, MuseScore uploads | Public domain (check your country) or CC per file; a disclaimer must be accepted | MusicXML/MIDI/MSCZ where uploaded, LilyPond; PDF scans not possible (no music recognition yet) | yes: JSON API for people and works; files by link |
+| [Mutopia Project](https://www.mutopiaproject.org) | 2,124 pieces as LilyPond, PDF, MIDI | Public domain or CC per piece | MIDI, LilyPond | RSS; source on GitHub (unverified) |
 | [MuseScore.com](https://musescore.com) | Millions of user scores: PDF, MSCZ, MusicXML, MIDI, MP3 | Free account; many downloads need a MuseScore PRO subscription; each score has its own licence (many PD/CC0) | MSCZ, MusicXML, MIDI | no public API (unverified) |
 | [PDMX](https://zenodo.org/records/15571083) | ~254k public-domain/CC0 MusicXML files | Dataset CC BY, files PD/CC0; use the `no_license_conflict` subset (222,856 songs) | MusicXML | dump (Zenodo) |
-| [CPDL – Choral Public Domain Library](https://www.cpdl.org) | Choral scores: PDF, MusicXML, MIDI, Sibelius, LilyPond | CPDL licence: free to copy and perform (unverified) | MusicXML, MIDI; LilyPond planned | MediaWiki API (unverified) |
+| [CPDL – Choral Public Domain Library](https://www.cpdl.org) | Choral scores: PDF, MusicXML, MIDI, Sibelius, LilyPond | CPDL licence: free to copy and perform (unverified) | MusicXML, MIDI, LilyPond | MediaWiki API (unverified) |
 | [Musopen](https://musopen.org) | 100k+ public-domain sheet music PDFs, recordings | Public domain; free account with limits; HD/FLAC paid | audio (MP3/FLAC); PDF not possible | no |
 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Sheet_music) | Scores (PDF, some MusicXML/LilyPond), audio, MIDI | Free licences only: PD, CC0, CC BY, CC BY-SA | MIDI, MusicXML, audio | yes: MediaWiki API |
 | [Library of Congress – Notated Music](https://www.loc.gov/notated-music/) | Historic sheet music scans | Mostly PD, rights per item (unverified) | not possible: scans | yes: loc.gov JSON API (unverified) |
@@ -208,7 +208,7 @@ Open licence **and** a documented API or bulk dump – the candidates for `sourc
    per country.
 4. **Wikimedia Commons**: MediaWiki API, free licences only – audio, MIDI, some MusicXML.
 5. **LRCLIB**: a keyless REST API for synced lyrics, for karaoke; send an app id and keep to the rate limits.
-6. **Mutopia Project**: PD/CC MIDI and LilyPond, once LilyPond opens.
+6. **Mutopia Project**: PD/CC MIDI and LilyPond.
 7. **The Session** (GitHub data): a weekly ABC dump, once ABC opens; check its licence first.
 8. **Internet Archive**: a keyless search API; filter strictly on CC/PD licences.
 9. **Jamendo API v3**: CC music with download flags; free key, non-commercial only.

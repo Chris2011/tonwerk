@@ -1,0 +1,13 @@
+{
+  "format-lilypond": {
+    "name": "LilyPond files",
+    "description": "Opens and saves LilyPond scores (.ly), sheet music written as text: staves, tabs, drums, chord names, words, tempo, meter and key – pasted as text too.",
+    "format": "LilyPond",
+    "terms": {
+      "lilypond": {
+        "title": "LilyPond",
+        "text": "A free program that makes sheet music from text: c’4 is a quarter note C. Many free classical scores are shared as LilyPond files (.ly)."
+      }
+    }
+  }
+}

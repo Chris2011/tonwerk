@@ -1,0 +1,133 @@
+import type { model } from '@coderline/alphatab';
+
+const SHARP = ['c', 'cs', 'd', 'ds', 'e', 'f', 'fs', 'g', 'gs', 'a', 'as', 'b'];
+const FLAT = ['c', 'df', 'd', 'ef', 'e', 'f', 'gf', 'g', 'af', 'a', 'bf', 'b'];
+/** alphaTab's numbers: `KeySignatureType.Minor`, `Clef.F4`, `Ottavia._8vb`. */
+const MINOR = 1;
+const F4 = 3;
+const OCTAVE_BELOW = 3;
+
+const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** The key as attributes, which every reader knows (MuseScore passes over a `keySig` element). */
+const keyOf = (bar: model.Bar | undefined) => {
+  const fifths = bar?.keySignature ?? 0;
+  const sig = fifths === 0 ? '0' : `${Math.abs(fifths)}${fifths > 0 ? 's' : 'f'}`;
+  return ` keysig="${sig}" key.mode="${(bar?.keySignatureType as number) === MINOR ? 'minor' : 'major'}"`;
+};
+
+/**
+ * An alphaTab score (as `projectToScore` builds it) as MEI 5 (common Western notation), with a writer of our own: a
+ * staff per track with its name, MIDI instrument and clef; notes, chords, rests, ties, words, chord symbols, tempo;
+ * meter and key with their changes. Tabs are written as notation.
+ * shortcut: one layer per staff and no tuplets – projectToScore writes neither.
+ */
+export function writeMei(score: model.Score): string {
+  let count = 0;
+  const id = (kind: string) => `${kind}${++count}`;
+  const ids = new Map<model.Note, string>();
+  for (const track of score.tracks) {
+    for (const beat of track.staves[0]!.bars.flatMap((b) => b.voices[0]?.beats ?? [])) {
+      beat.notes.forEach((n) => ids.set(n, id('n')));
+    }
+  }
+  const staves = score.tracks.map((track) => track.staves[0]!);
+  const first = score.masterBars[0];
+  const out = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1+basic">',
+    '<meiHead><fileDesc>',
+    `<titleStmt><title>${esc(score.title)}</title>${
+      score.artist ? `<respStmt><persName role="composer">${esc(score.artist)}</persName></respStmt>` : ''
+    }</titleStmt>`,
+    '<pubStmt/>',
+    '</fileDesc></meiHead>',
+    '<music><body><mdiv><score>',
+    '<scoreDef><staffGrp>',
+  ];
+  score.tracks.forEach((track, i) => {
+    const bar = staves[i]!.bars[0];
+    const drums = staves[i]!.isPercussion;
+    const clef = drums
+      ? '<clef shape="perc"/>'
+      : `<clef ${(bar?.clef as number) === F4 ? 'shape="F" line="4"' : 'shape="G" line="2"'}${
+          (bar?.clefOttava as number) === OCTAVE_BELOW ? ' dis="8" dis.place="below"' : ''
+        }/>`;
+    out.push(
+      `<staffDef n="${i + 1}" lines="5" meter.count="${first?.timeSignatureNumerator ?? 4}" meter.unit="${first?.timeSignatureDenominator ?? 4}"${drums ? '' : keyOf(bar)}>` +
+        `<label>${esc(track.name)}</label><instrDef${drums ? ' midi.channel="9"' : ''} midi.instrnum="${drums ? 0 : track.playbackInfo.program}"/>` +
+        `${clef}</staffDef>`,
+    );
+  });
+  out.push('</staffGrp></scoreDef>', '<section>');
+
+  const inWord = staves.map(() => false);
+  score.masterBars.forEach((master, b) => {
+    const before = score.masterBars[b - 1];
+    const lead = staves.find((s) => !s.isPercussion);
+    const key = lead?.bars[b];
+    const keyBefore = b > 0 ? lead?.bars[b - 1] : undefined;
+    const meterChange =
+      !!before &&
+      (before.timeSignatureNumerator !== master.timeSignatureNumerator ||
+        before.timeSignatureDenominator !== master.timeSignatureDenominator);
+    const keyChange =
+      !!key && !!keyBefore && (key.keySignature !== keyBefore.keySignature || key.keySignatureType !== keyBefore.keySignatureType);
+    if (meterChange || keyChange) {
+      out.push(
+        `<scoreDef${meterChange ? ` meter.count="${master.timeSignatureNumerator}" meter.unit="${master.timeSignatureDenominator}"` : ''}${
+          keyChange ? keyOf(key) : ''
+        }/>`,
+      );
+    }
+    out.push(`<measure n="${b + 1}"${b === score.masterBars.length - 1 ? ' right="end"' : ''}>`);
+    const marks: string[] = [];
+    for (const tempo of master.tempoAutomations) {
+      // a beat of the meter, counted from 1
+      const beat = 1 + tempo.ratioPosition * master.timeSignatureNumerator;
+      const bpm = Math.round(tempo.value * 100) / 100;
+      marks.push(
+        `<tempo staff="1" tstamp="${Math.round(beat * 1000) / 1000}" midi.bpm="${bpm}" mm="${bpm}" mm.unit="4">\u2669 = ${bpm}</tempo>`,
+      );
+    }
+    staves.forEach((staff, s) => {
+      const bar = staff.bars[b];
+      const beats = bar?.voices[0]?.beats ?? [];
+      const names = (bar?.keySignature ?? 0) < 0 ? FLAT : SHARP;
+      const events = beats.map((beat) => {
+        const dur = `dur="${beat.duration}"${beat.dots ? ` dots="${beat.dots}"` : ''}`;
+        if (!beat.notes.length) {
+          return `<rest ${dur}/>`;
+        }
+        let verse = '';
+        const lyric = beat.lyrics?.[0];
+        if (lyric?.trim()) {
+          const ends = /\s$/.test(lyric);
+          const place = ends ? (inWord[s] ? ' wordpos="t"' : '') : inWord[s] ? ' con="d" wordpos="m"' : ' con="d" wordpos="i"';
+          inWord[s] = !ends;
+          verse = `<verse n="1"><syl${place}>${esc(lyric.trim())}</syl></verse>`;
+        }
+        const single = beat.notes.length === 1;
+        const notes = beat.notes.map((note) => {
+          const pitch = staff.isPercussion ? note.percussionArticulation : note.realValue;
+          const name = names[pitch % 12]!;
+          if (note.isTieOrigin && note.tieDestination) {
+            marks.push(`<tie startid="#${ids.get(note)}" endid="#${ids.get(note.tieDestination)}"/>`);
+          }
+          return (
+            `<note xml:id="${ids.get(note)}"${single ? ` ${dur}` : ''} pname="${name[0]}" oct="${Math.floor(pitch / 12) - 1}"` +
+            `${name[1] ? ` accid.ges="${name[1]}"` : ''}>${single ? verse : ''}</note>`
+          );
+        });
+        const chordId = single ? ids.get(beat.notes[0]!) : id('c');
+        if (beat.chordId) {
+          marks.push(`<harm staff="${s + 1}" startid="#${chordId}">${esc(staff.chords?.get(beat.chordId)?.name ?? beat.chordId)}</harm>`);
+        }
+        return single ? notes[0] : `<chord xml:id="${chordId}" ${dur}>${notes.join('')}${verse}</chord>`;
+      });
+      out.push(`<staff n="${s + 1}"><layer n="1">${events.length ? events.join('') : '<mRest/>'}</layer></staff>`);
+    });
+    out.push(...marks, '</measure>');
+  });
+  out.push('</section>', '</score></mdiv></body></music>', '</mei>');
+  return `${out.join('\n')}\n`;
+}

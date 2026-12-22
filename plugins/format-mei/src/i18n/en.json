@@ -1,0 +1,13 @@
+{
+  "format-mei": {
+    "name": "MEI files",
+    "description": "Opens and saves MEI scores (.mei), the open format of music editions and libraries: every staff, chord symbols, words, tempo, meter and key.",
+    "format": "MEI",
+    "terms": {
+      "mei": {
+        "title": "MEI",
+        "text": "Music Encoding Initiative: an open file format for sheet music that libraries and music scholars use for their editions."
+      }
+    }
+  }
+}

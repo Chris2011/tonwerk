@@ -5,7 +5,7 @@ Tonwerk from its address (Plugins › "Plugin from an address", [ADR-006](../doc
 plugins shipped with the app live in [`src/plugins/builtin/`](../src/plugins/builtin) instead.
 
 The packages: [`example/`](example) – the reference for plugin authors, loaded as a built-in plugin by the app's
-development builds; copy it to start a package – and chord sheets, setlists, their formats (ChordPro, text tabs, karaoke, ABC, TuxGuitar, Power Tab),
+development builds; copy it to start a package – and chord sheets, setlists, their formats (ChordPro, text tabs, karaoke, ABC, TuxGuitar, Power Tab, LilyPond, MEI),
 the chord library, keys, the fretboard, the chord trainer and the AI assistant, installed from the plugin portal (the production build leaves them out,
 every other build bundles them: `src/plugins/index.ts`). Plugins of others are listed in
 [`community.json`](community.json): `{ "id", "name", "description", "url" (https, the package folder), "author",

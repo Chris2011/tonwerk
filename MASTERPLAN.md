@@ -1220,7 +1220,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] Plugin `format-tuxguitar`: `.tg` of TuxGuitar 2 opened (own reader)
 - [x] `format-tuxguitar`, second part: the binary `.tg` of TuxGuitar 1.x (1.0–1.5)
 - [x] Plugin `format-powertab` (`.ptb`): opened (own reader)
-- [ ] Plugins `format-lilypond` (a subset read, written) and `format-mei` (read, written)
+- [x] Plugins `format-lilypond` (a subset read, written) and `format-mei` (read, written)
 - [ ] Plugin `format-tabledit` (`.tef`, own reader, reverse-engineered from self-made files)
 - [ ] Plugins `format-lmms` (`.mmp`/`.mmpz`) and `format-soundcraft` (session JSON) into the studio: patterns, notes,
   tempo, tracks
@@ -1329,6 +1329,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-22 – **LilyPond and MEI** (P8, packages `format-lilypond` and `format-mei`, both 1.0.0): own readers and writers,
+  the writers from the score through the alphaTab service. MEI: staves with name, instrument and clef, layers, tuplets,
+  ties by element and attribute, words, `harm`, tempo, meter and key; checked both ways with MuseScore 4.5 – its MEI of our
+  band gives the band, and it opened ours without loss (the key had to be an attribute: it passes over `keySig` in a
+  `staffDef`). LilyPond: a reader that evaluates the part of the language songs are written in – each variable read where it
+  is used, so `\relative`, `\transpose` and modes work inside it; TuxGuitar 2.0's exports (music functions, `TabStaff`)
+  give the songs they came from. Several `\score` blocks that each name an instrument are parts of one song, else the
+  first is the song. An unknown word is an error with its line. No LilyPond here: what we write is read back by our own
+  reader only. happy-dom 21 refuses XML attributes with a dot – `mei.test.ts` works around it, the browser test reads MEI
+  with the real parser. shortcut: voltas once, no grace notes, tabs in MEI as notation. Glossary: LilyPond, MEI.
 - 2026-12-21 – **Power Tab files** (P8, package `format-powertab` 1.0.0): no Power Tab Editor here and none needed (the
   maintainer: work it out from what is written about it). The format put together from the forum and from Power Tab
   Editor 2.0's reader (GPL – facts restated, no code): MFC's little-endian archive with class tags, the song header,

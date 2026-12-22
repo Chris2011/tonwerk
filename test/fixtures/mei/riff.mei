@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-model href="https://music-encoding.org/schema/5.1/mei-basic.rng" type="application/xml" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<?xml-model href="https://music-encoding.org/schema/5.1/mei-basic.rng" type="application/xml" schematypens="http://purl.oclc.org/dsdl/schematron"?>
+<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.1+basic">
+   <meiHead>
+      <fileDesc>
+         <titleStmt>
+            <title />
+         </titleStmt>
+         <pubStmt>
+            <date isodate="2026-12-22T11:39:43" />
+         </pubStmt>
+      </fileDesc>
+   </meiHead>
+   <music>
+      <body>
+         <mdiv>
+            <score>
+               <scoreDef>
+                  <pgHead>
+                     <rend halign="center" valign="top">
+                        <rend type="title" fontsize="x-large">Fixture Riff</rend>
+                        <lb />
+                        <rend type="subtitle" fontsize="large">Tonwerk</rend>
+                     </rend>
+                  </pgHead>
+                  <staffGrp>
+                     <staffDef n="1" lines="5" meter.count="4" meter.unit="4">
+                        <label>Guitar</label>
+                        <instrDef midi.instrnum="25" />
+                        <clef shape="G" line="2" dis="8" dis.place="below" />
+                     </staffDef>
+                  </staffGrp>
+               </scoreDef>
+               <section xml:id="s1">
+                  <pb />
+                  <measure xml:id="mw9n76l" n="1">
+                     <staff xml:id="m1s1" n="1">
+                        <layer xml:id="m1s1l1" n="1">
+                           <beam>
+                              <note xml:id="n8dn8ae" dur="8" pname="e" oct="2" />
+                              <note xml:id="n17yrjt2" dur="8" pname="g" oct="2" />
+                           </beam>
+                           <note xml:id="nxhjp38" dur="4" pname="a" oct="2" />
+                           <beam>
+                              <note xml:id="n4fdeop" dur="8" pname="a" oct="2" />
+                              <note xml:id="n1foy5h0" dur="8" pname="c" oct="3" />
+                           </beam>
+                           <note xml:id="n1csesbv" dur="4" pname="d" oct="3" />
+                        </layer>
+                     </staff>
+                     <dynam xml:id="d1ut4f8y" label="f" staff="1" startid="#n8dn8ae">f</dynam>
+                     <tempo xml:id="t1l7fqrx" midi.bpm="96" staff="1" tstamp="1">
+                        <rend glyph.auth="smufl"></rend> = 96</tempo>
+                  </measure>
+                  <measure xml:id="m10o2s6f" right="end" n="2">
+                     <staff xml:id="m2s1" n="1">
+                        <layer xml:id="m2s1l1" n="1">
+                           <chord xml:id="ct0umb5" dur="2">
+                              <note xml:id="n6kkyvk" pname="e" oct="2" />
+                              <note xml:id="nxumqk2" pname="b" oct="2" />
+                              <note xml:id="nti25me" pname="e" oct="3" />
+                           </chord>
+                           <rest xml:id="rhx2mhm" dur="4" />
+                           <note xml:id="nlcfzpj" dur="4" pname="e" oct="2" />
+                        </layer>
+                     </staff>
+                  </measure>
+               </section>
+            </score>
+         </mdiv>
+      </body>
+   </music>
+</mei>

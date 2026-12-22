@@ -1,0 +1,13 @@
+{
+  "format-mei": {
+    "name": "MEI-Dateien",
+    "description": "Öffnet und speichert MEI-Noten (.mei), das offene Format von Notenausgaben und Bibliotheken: jede Notenzeile, Akkordsymbole, Liedtext, Tempo, Taktart und Tonart.",
+    "format": "MEI",
+    "terms": {
+      "mei": {
+        "title": "MEI",
+        "text": "Music Encoding Initiative: ein offenes Dateiformat für Noten, in dem Bibliotheken und Musikwissenschaftler ihre Ausgaben veröffentlichen."
+      }
+    }
+  }
+}

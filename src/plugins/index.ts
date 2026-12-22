@@ -8,6 +8,8 @@ import { karaokeFormatPlugin } from '../../plugins/format-karaoke/src';
 import { abcFormatPlugin } from '../../plugins/format-abc/src';
 import { tuxGuitarFormatPlugin } from '../../plugins/format-tuxguitar/src';
 import { powerTabFormatPlugin } from '../../plugins/format-powertab/src';
+import { lilyPondFormatPlugin } from '../../plugins/format-lilypond/src';
+import { meiFormatPlugin } from '../../plugins/format-mei/src';
 import { textTabFormatPlugin } from '../../plugins/format-texttab/src';
 import { chordSheetsPlugin } from '../../plugins/chord-sheets/src';
 import { chordLibraryPlugin } from '../../plugins/chord-library/src';
@@ -85,7 +87,16 @@ export const builtinPlugins: Plugin[] = [
   alphaTexPlugin,
   midiFormatPlugin,
   ...(BUNDLE_PACKAGES
-    ? [chordProFormatPlugin, textTabFormatPlugin, karaokeFormatPlugin, abcFormatPlugin, tuxGuitarFormatPlugin, powerTabFormatPlugin]
+    ? [
+        chordProFormatPlugin,
+        textTabFormatPlugin,
+        karaokeFormatPlugin,
+        abcFormatPlugin,
+        tuxGuitarFormatPlugin,
+        powerTabFormatPlugin,
+        lilyPondFormatPlugin,
+        meiFormatPlugin,
+      ]
     : []),
   libraryPlugin,
   tabPlayerPlugin,

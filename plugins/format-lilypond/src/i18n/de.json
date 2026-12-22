@@ -1,0 +1,13 @@
+{
+  "format-lilypond": {
+    "name": "LilyPond-Dateien",
+    "description": "Öffnet und speichert LilyPond-Noten (.ly), Noten als Text geschrieben: Notenzeilen, Tabs, Schlagzeug, Akkordnamen, Liedtext, Tempo, Taktart und Tonart – auch als Text eingefügt.",
+    "format": "LilyPond",
+    "terms": {
+      "lilypond": {
+        "title": "LilyPond",
+        "text": "Ein kostenloses Programm, das aus Text Noten macht: c’4 ist eine Viertelnote C. Viele freie klassische Noten gibt es als LilyPond-Datei (.ly)."
+      }
+    }
+  }
+}

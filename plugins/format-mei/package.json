@@ -1,0 +1,12 @@
+{
+  "name": "MEI files",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Opens and saves MEI scores (.mei), the open format of music editions and libraries: every staff, chord symbols, words, tempo, meter and key.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "format-mei",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

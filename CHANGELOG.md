@@ -36,6 +36,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [ABC tunes](plugins/format-abc/CHANGELOG.md) (`format-abc`) | – | – | – | – | – | **1.0.0** |
 | [TuxGuitar files](plugins/format-tuxguitar/CHANGELOG.md) (`format-tuxguitar`) | – | – | – | – | – | **1.0.0** |
 | [Power Tab files](plugins/format-powertab/CHANGELOG.md) (`format-powertab`) | – | – | – | – | – | **1.0.0** |
+| [LilyPond files](plugins/format-lilypond/CHANGELOG.md) (`format-lilypond`) | – | – | – | – | – | **1.0.0** |
+| [MEI files](plugins/format-mei/CHANGELOG.md) (`format-mei`) | – | – | – | – | – | **1.0.0** |
 | [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | 1.1.0 |
 | [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
@@ -132,6 +134,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Band 1.0.0, Studio 1.0.0)_
 - **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and over the chords of your
   song, added to all of it or one part; in pro mode your own clips as loops, recordings too _(Loops 1.0.0, Studio 1.0.0)_
+- **LilyPond and MEI scores** (`.ly`, `.mei`) open and are saved: staves, words, chord names, tempo, meter and key – from
+  LilyPond tabs and drums too, and pasted as text _(LilyPond files 1.0.0, MEI files 1.0.0)_
 - **Power Tab files** (`.ptb`, Power Tab Editor 1.7) open: guitar and bass tabs with tuning, capo, chords and
   techniques _(Power Tab files 1.0.0)_
 - **TuxGuitar songs** (`.tg`, TuxGuitar 1.0 to 2) open: guitars and basses as tabs, drums, every other track as notes

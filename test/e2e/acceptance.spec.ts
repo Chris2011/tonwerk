@@ -36,6 +36,8 @@ const FORMATS = [
   ['TuxGuitar 1.5', 'test/fixtures/tuxguitar/riff-v15.tg'],
   ['Power Tab', 'test/fixtures/powertab/riff.ptb'],
   ['ABC', 'test/fixtures/abc/morning.abc'],
+  ['LilyPond', 'test/fixtures/lilypond/fx.ly'],
+  ['MEI', 'test/fixtures/mei/band.mei'],
 ] as const;
 
 for (const [format, file] of FORMATS) {
