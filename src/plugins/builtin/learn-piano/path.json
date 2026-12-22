@@ -9,6 +9,10 @@
       "title": "learn-piano.units.cToG",
       "exercises": [
         {
+          "type": "meet-notes",
+          "notes": ["C4", "D4", "E4"]
+        },
+        {
           "type": "recognise-note",
           "note": "C4",
           "answerWith": "keys"
@@ -20,12 +24,16 @@
         },
         {
           "type": "recognise-note",
-          "note": "G4",
-          "answerWith": "keys"
+          "note": "D4"
+        },
+        {
+          "type": "meet-notes",
+          "notes": ["F4", "G4"]
         },
         {
           "type": "recognise-note",
-          "note": "D4"
+          "note": "G4",
+          "answerWith": "keys"
         },
         {
           "type": "recognise-note",

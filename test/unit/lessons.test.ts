@@ -5,15 +5,19 @@ import piano from '@/plugins/builtin/learn-piano/path.json';
 import pianoEn from '@/plugins/builtin/learn-piano/i18n/en.json';
 import { parseNote } from '@/theory/notes';
 
-const BUILT_IN = ['choice', 'recognise-note', 'play-note', 'listen', 'rhythm', 'song'];
+const BUILT_IN = ['choice', 'meet-notes', 'recognise-note', 'play-note', 'listen', 'rhythm', 'song'];
 const lookup = (messages: object, key: string) =>
   key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], messages);
 const notesOf = (exercise: Record<string, unknown>) =>
   [exercise.note, ...((exercise.notes as string[]) ?? []), ...((exercise.play as string[][]) ?? []).flat()].filter((n) => n !== undefined);
 const keysOf = (exercise: Record<string, unknown>) =>
-  [exercise.title, exercise.hint, exercise.question, ...((exercise.options as string[]) ?? [])].filter(
-    (k): k is string => typeof k === 'string',
-  );
+  [
+    exercise.title,
+    exercise.hint,
+    exercise.question,
+    ...((exercise.options as string[]) ?? []),
+    ...((exercise.captions as string[]) ?? []),
+  ].filter((k): k is string => typeof k === 'string');
 
 describe.each([
   ['piano', piano, pianoEn],
@@ -30,10 +34,11 @@ describe.each([
     }
   });
 
-  it('have 5–10 exercises per unit and an English text for every key', () => {
+  it('have 5–10 tasks per unit (pages that only show notes do not count) and an English text for every key', () => {
     for (const unit of path.units) {
-      expect(unit.exercises.length).toBeGreaterThanOrEqual(5);
-      expect(unit.exercises.length).toBeLessThanOrEqual(10);
+      const tasks = unit.exercises.filter((e) => e.type !== 'meet-notes');
+      expect(tasks.length).toBeGreaterThanOrEqual(5);
+      expect(tasks.length).toBeLessThanOrEqual(10);
     }
     for (const key of [path.title, path.subtitle, ...path.units.map((u) => u.title), ...exercises.flatMap(keysOf)]) {
       expect(lookup(messages, key), key).toEqual(expect.any(String));

@@ -43,6 +43,18 @@
       "A": "A",
       "B": "B"
     },
+    "hint": {
+      "higher": "That was {name}. The right note is higher.",
+      "lower": "That was {name}. The right note is lower.",
+      "octaveHigher": "That is {name} too, but the right one is higher.",
+      "octaveLower": "That is {name} too, but the right one is lower.",
+      "answer": "This note is called {name}. Now you."
+    },
+    "meet": {
+      "title": "New notes",
+      "staff": "{name} on the staff",
+      "hint": "Tap each note, look at it and listen. Then go on."
+    },
     "recognise": {
       "question": "Which note is this?",
       "staff": "A note on the staff"
@@ -60,7 +72,8 @@
     },
     "listen": {
       "play": "Play",
-      "playing": "Playing…"
+      "playing": "Playing…",
+      "again": "Not quite – listen once more."
     },
     "rhythm": {
       "question": "Tap the rhythm",

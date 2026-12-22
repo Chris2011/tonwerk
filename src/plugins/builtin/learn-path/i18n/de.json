@@ -43,6 +43,18 @@
       "A": "A",
       "B": "H"
     },
+    "hint": {
+      "higher": "Das war {name}. Die gesuchte Note ist höher.",
+      "lower": "Das war {name}. Die gesuchte Note ist tiefer.",
+      "octaveHigher": "Das ist auch ein {name}, gesucht ist aber das höhere.",
+      "octaveLower": "Das ist auch ein {name}, gesucht ist aber das tiefere.",
+      "answer": "Diese Note heißt {name}. Jetzt du."
+    },
+    "meet": {
+      "title": "Neue Noten",
+      "staff": "{name} auf der Notenzeile",
+      "hint": "Tipp jede Note an, schau sie dir an und hör hin. Dann weiter."
+    },
     "recognise": {
       "question": "Welche Note ist das?",
       "staff": "Eine Note auf der Notenzeile"
@@ -60,7 +72,8 @@
     },
     "listen": {
       "play": "Abspielen",
-      "playing": "Spielt …"
+      "playing": "Spielt …",
+      "again": "Nicht ganz – hör es dir noch einmal an."
     },
     "rhythm": {
       "question": "Tipp den Rhythmus",

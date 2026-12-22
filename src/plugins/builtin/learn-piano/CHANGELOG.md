@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- The first unit shows its notes before it asks for them: C, D and E, then F and G.
 - Four skill paths: right hand, left hand, chords by ear and reading.
 - Training for the left hand: playing notes in the bass clef.
 

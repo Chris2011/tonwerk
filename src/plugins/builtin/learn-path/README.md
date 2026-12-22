@@ -5,6 +5,8 @@
 Short lessons in small bites, with your real instrument: name notes, listen, play what you see – heard through the
 microphone, a MIDI keyboard or tapped on the screen.
 
+- **Shown first, then asked:** new notes appear on the staff, by name and on the keys, to look at and to hear. After a
+  mistake you learn whether the right note is higher or lower, then its name.
 - **Points and a daily streak** keep you going; what you got wrong comes back later.
 - **Paths** come from other plugins: _Guitar lessons_ (open strings, first notes) and _Piano lessons_ (reading notes
   in the treble clef, then a first song).

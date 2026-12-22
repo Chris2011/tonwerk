@@ -17,7 +17,7 @@ export interface Choice {
   answer: string;
   item?: string;
 }
-const props = defineProps<ExerciseProps>();
+const props = defineProps<ExerciseProps & { /** Said after a wrong answer. */ help?: string }>();
 const emit = defineEmits<{ answer: [event: AnswerEvent]; done: [] }>();
 const { t } = useI18n();
 const choice = computed(() => props.exercise as unknown as Choice);
@@ -61,6 +61,6 @@ function pick(option: string): void {
         {{ t(option) }}
       </TwButton>
     </div>
-    <ExerciseFeedback :state="state" @next="emit('done')" />
+    <ExerciseFeedback :state="state" :help="help" @next="emit('done')" />
   </div>
 </template>

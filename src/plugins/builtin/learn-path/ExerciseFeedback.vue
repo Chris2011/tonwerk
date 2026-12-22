@@ -3,10 +3,10 @@ import { useI18n } from 'vue-i18n';
 import { TwButton } from '@/shared/ui';
 
 /**
- * The bottom of every exercise: what the last try was (or a hint) and "Next" once it is solved. Both keep
+ * The bottom of every exercise: what the last try was – after a wrong one `help`, if the exercise has some –, or a hint, and "Next" once it is solved. Both keep
  * their room while empty, so nothing moves when they fill.
  */
-const { state, hint = '' } = defineProps<{ state: 'none' | 'wrong' | 'right'; hint?: string }>();
+const { state, hint = '', help = '' } = defineProps<{ state: 'none' | 'wrong' | 'right'; hint?: string; help?: string }>();
 const emit = defineEmits<{ next: [] }>();
 const { t } = useI18n();
 
@@ -21,7 +21,7 @@ const LINES = {
   <!-- At the bottom of the exercise, so "Next" sits in the same place in every exercise. -->
   <div class="mt-auto space-y-3 pt-3 text-center">
     <p class="min-h-7" :class="LINES[state].tone" aria-live="polite" data-testid="exercise-feedback">
-      {{ LINES[state].key ? t(LINES[state].key) : hint }}
+      {{ (state === 'wrong' && help) || (LINES[state].key ? t(LINES[state].key) : hint) }}
     </p>
     <TwButton
       variant="primary"

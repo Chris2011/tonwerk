@@ -9,6 +9,7 @@ import { letterOf, type Clef } from './staff';
 import type { AnswerEvent, Exercise } from './types';
 import { playNotes, preloadNotes } from './tone';
 import { useAttempt } from './useAttempt';
+import { useNoteHint } from './useNoteHint';
 import { usePlayedNotes } from './usePlayedNotes';
 
 /**
@@ -27,6 +28,7 @@ const theory = props.ctx.services.get('theory');
 const data = computed(() => props.exercise as unknown as RecogniseNote);
 const midi = computed(() => theory.parseNote(data.value.note) ?? 60);
 const { state, attempt } = useAttempt((event) => emit('answer', event));
+const { missed, help, revealed } = useNoteHint(() => midi.value);
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 /** The octave of the note on the keys, from its C to the next. */
@@ -42,10 +44,15 @@ function pickLetter(letter: string): void {
   triedLetters.value = [...triedLetters.value, letter];
   // The chosen note sounds – right or wrong, the ear learns along.
   playNotes(props.ctx, [noteOfLetter(letter)]);
-  attempt(data.value.note, letter === letterOf(midi.value));
+  const right = letter === letterOf(midi.value);
+  if (!right) {
+    missed(noteOfLetter(letter));
+  }
+  attempt(data.value.note, right);
 }
 function pickKey(key: number): void {
-  if (key !== midi.value) {
+  if (key !== midi.value && state.value !== 'right') {
+    missed(key);
     wrongKeys.value = [...wrongKeys.value, key];
   }
   attempt(data.value.note, key === midi.value);
@@ -84,6 +91,7 @@ preloadNotes(
       :from="from"
       :to="from + 12"
       labels="none"
+      :marked="revealed ? [midi] : []"
       :right="state === 'right' ? [midi] : []"
       :wrong="wrongKeys"
       @note-on="(key: number) => tap(key, pickKey)"
@@ -102,6 +110,6 @@ preloadNotes(
         {{ t(`learn-path.letters.${letter}`) }}
       </TwButton>
     </div>
-    <ExerciseFeedback :state="state" @next="emit('done')" />
+    <ExerciseFeedback :state="state" :help="help" @next="emit('done')" />
   </div>
 </template>

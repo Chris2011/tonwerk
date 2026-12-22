@@ -9,6 +9,12 @@
     "units": {
       "firstBeat": "Dein erster Beat"
     },
+    "lessons": {
+      "count": {
+        "title": "Zähl bis vier",
+        "text": "Musik hat einen gleichmäßigen Puls, wie beim Gehen. Die meisten Lieder zählt man in Vierern: 1, 2, 3, 4 – dann wieder ab 1. Vier Schläge sind ein Takt.\n\nDrück auf Start, dann wird ein Takt vorgezählt. Danach tippst du mit: Jeder Punkt ist ein Tipp."
+      }
+    },
     "tasks": {
       "beats": "Klopf auf jeden Schlag mit – das spielt die Hi-Hat.",
       "eighths": "Achtel: zwei Schläge auf jeden Schlag.",

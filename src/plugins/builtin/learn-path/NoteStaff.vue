@@ -104,6 +104,6 @@ function onKey(event: KeyboardEvent): void {
         />
       </g>
     </svg>
-    <p class="grow-0 text-sm opacity-70" data-testid="note-staff-hint">🔊 {{ t('learn-path.staff.tapToHear') }}</p>
+    <p class="grow-0 text-center text-sm opacity-70" data-testid="note-staff-hint">🔊 {{ t('learn-path.staff.tapToHear') }}</p>
   </div>
 </template>

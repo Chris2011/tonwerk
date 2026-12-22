@@ -41,6 +41,12 @@ const PLAY_LABELS = { true: 'learn-path.listen.playing', false: 'learn-path.list
         >🔊 {{ t(PLAY_LABELS[`${playing}`]) }}</TwButton
       >
     </div>
-    <ChoiceExercise class="flex-1" :exercise="exercise" @answer="(event) => emit('answer', event)" @done="emit('done')" />
+    <ChoiceExercise
+      class="flex-1"
+      :exercise="exercise"
+      :help="t('learn-path.listen.again')"
+      @answer="(event) => emit('answer', event)"
+      @done="emit('done')"
+    />
   </div>
 </template>

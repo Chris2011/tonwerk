@@ -9,6 +9,12 @@
       "title": "learn-drums.units.firstBeat",
       "exercises": [
         {
+          "type": "lesson",
+          "icon": "🥁",
+          "title": "learn-drums.lessons.count.title",
+          "text": "learn-drums.lessons.count.text"
+        },
+        {
           "type": "rhythm",
           "beats": [0, 1, 2, 3],
           "prompt": "learn-drums.tasks.beats"

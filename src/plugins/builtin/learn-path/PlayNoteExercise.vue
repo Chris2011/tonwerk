@@ -9,6 +9,7 @@ import type { Clef } from './staff';
 import type { AnswerEvent, Exercise } from './types';
 import { GROUP_GAP, playNotes, preloadNotes } from './tone';
 import { useAttempt } from './useAttempt';
+import { useNoteHint } from './useNoteHint';
 import { usePlayedNotes } from './usePlayedNotes';
 
 /**
@@ -34,11 +35,13 @@ const theory = props.ctx.services.get('theory');
 const data = computed(() => props.exercise as unknown as PlayNote);
 const target = computed(() => theory.parseNote(data.value.note) ?? 60);
 const { state, attempt } = useAttempt((event) => emit('answer', event));
+const { missed, help, revealed } = useNoteHint(() => target.value, data.value.anyOctave);
 /** Notes played wrong turn red on the keys, the right one green. */
 const wrongKeys = shallowRef<number[]>([]);
 function played(midi: number): void {
   const right = data.value.anyOctave ? (midi - target.value + 1200) % 12 === 0 : midi === target.value;
   if (!right && state.value !== 'right') {
+    missed(midi);
     wrongKeys.value = [...wrongKeys.value, midi];
   }
   attempt(data.value.note, right);
@@ -84,6 +87,7 @@ function reference(): void {
       :from="from"
       :to="from + 12"
       labels="c"
+      :marked="revealed ? [target] : []"
       :right="state === 'right' ? [target] : []"
       :wrong="wrongKeys"
       @note-on="(key: number) => tap(key, played)"
@@ -105,6 +109,6 @@ function reference(): void {
         🎹 {{ t(MIDI_LABELS[sources.midi.value]) }}
       </TwButton>
     </div>
-    <ExerciseFeedback :state="state" :hint="hint" @next="emit('done')" />
+    <ExerciseFeedback :state="state" :hint="hint" :help="help" @next="emit('done')" />
   </div>
 </template>

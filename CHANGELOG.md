@@ -94,6 +94,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Lessons that explain first**: new notes are shown and played before they are asked, a mistake gets a hint – higher
+  or lower, then the name –, and a lesson can be left at any time. _(Learn an instrument 1.2.0, Piano lessons 1.1.0,
+  Guitar lessons 1.1.0, Drum lessons 1.0.0, Singing lessons 1.0.0)_
 - **Drum and singing lessons**: a first unit for drums – keep the beat, eighth notes, bass drum and snare, then a
   first rock beat to play along on drum lanes – and one for the voice: sing the notes you hear in your own octave,
   higher or lower, then a first song, to sing along in play-along too.

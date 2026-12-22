@@ -532,7 +532,7 @@ drums, voice and more.
   only when the right note comes). Drums and voice units follow when their detection exists (P5).
 - **P5 (extension):** the song at the end uses the play-along engine (views, backing tracks, wait
   mode), units for drums (e-drums/pads) and voice, more units for all packages.
-- **Path of units:** each unit has 5–10 mini exercises of 2–5 minutes. At the end of each unit there
+- **Path of units:** each unit has 5–10 mini exercises of 2–5 minutes (pages that show new notes come on top). At the end of each unit there
   is a **real song** that you play note by note yourself.
 - **Exercise types:**
   - Recognise a note: note head on the staff → tap the right key, string + fret or note name.
@@ -1244,7 +1244,7 @@ every page with fresh eyes (a beginner's first ten minutes, desktop and phone), 
 In this order; every step keeps pro mode as it is:
 - [x] A page's tour ends when the page is left (1)
 - [x] The main button in sight without scrolling: tuner, metronome, first steps (3); new pages open at their top
-- [ ] Lessons teach first: show and name the notes, a hint after a mistake, a way out (2)
+- [x] Lessons teach first: show and name the notes, a hint after a mistake, a way out (2)
 - [ ] The first song: a few own or public-domain songs in the library, an empty state that offers them, the list of
   formats behind "More" (4)
 - [ ] First steps end with one big first action chosen by the answers; no latency step for people who never played;
@@ -1340,6 +1340,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-22 – **Lessons teach first** (UI audit 2; versions stay, all unreleased): new exercise type `meet-notes` (staff,
+  name, key, sound; nothing to get wrong) in the first piano, guitar and voice unit, a `lesson` text before the drums.
+  A test keeps the written paths to it: no note is asked before it was shown. `useNoteHint` helps after a wrong note:
+  higher or lower, after two misses the name and the key in blue. "Back to the path" sits in `UnitPlayer`, so every
+  unit has it. Open: generated training and skill levels show no notes first (they do help after a mistake), and
+  "Next" still needs scrolling in every exercise.
 - 2026-12-22 – **Main buttons in sight, tours end with their page** (UI audit 1 and 3; Tuner 1.0.3, Metronome 1.0.4,
   Getting started 1.0.3): `startTours` closes a page's own tour when the route changes (it counts as seen; guides across
   pages go on). The tuner's start button takes the place of the note until it listens, the metronome's pendulum is

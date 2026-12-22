@@ -7,5 +7,6 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- The unit begins with its notes to look at and to hear.
 - A first unit for the voice: sing the notes you hear – any octave counts –, higher or lower, then a first song
   (Hot Cross Buns, traditional), to sing along in play-along too.

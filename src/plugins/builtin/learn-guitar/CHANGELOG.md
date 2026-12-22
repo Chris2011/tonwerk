@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- The first unit shows the open strings, and later F and G, before it asks for them.
 - Five skill paths: melody, chords by ear, rhythm, technique and theory.
 - The chord path, ten units from holding the guitar to a first song: Em, Am, C, G and D, each with a short text and an
   animated chord diagram, heard by the microphone; changing chords, strumming, and Amazing Grace (traditional) – to play

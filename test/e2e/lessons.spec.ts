@@ -20,24 +20,38 @@ test('acceptance 7.5b: piano unit 1, the notes C to G on the screen keyboard, th
   await path.getByTestId('learn-unit-c-to-g').click();
   await pianoSample;
 
+  // First the new notes are shown: by name, on the staff and on the keys.
+  await expect(page.getByTestId('meet-name')).toHaveText('C');
+  await page.getByTestId('meet-E4').click();
+  await expect(page.getByTestId('meet-name')).toHaveText('E');
+  await expect(page.getByTestId('staff-note')).toHaveAttribute('data-position', '0');
+  await press(page, 62);
+  await expect(page.getByTestId('meet-name')).toHaveText('D');
+  await next(page);
+
   // A tap on the note plays it; the hint says so.
   await expect(page.getByTestId('note-staff-hint')).toHaveText('🔊 Tap the note head to hear it');
   await page.getByTestId('note-staff-play').click();
-  // Recognise on the keys: a wrong key turns red, the right one green.
+  // Recognise on the keys: a wrong key turns red, the right one green; help says which way, then names the note.
   await press(page, 62);
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('That was D. The right note is lower.');
+  await press(page, 64);
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('This note is called C. Now you.');
   await expect(page.locator('[data-midi="62"]').first()).toHaveClass(/bg-error/);
   await press(page, 60);
   await expect(page.locator('[data-midi="60"]').first()).toHaveClass(/bg-success/);
   await next(page);
-  // C4 done above; now E4, G4; by name: D, F.
-  for (const midi of [64, 67]) {
-    await press(page, midi);
-    await next(page);
-  }
-  for (const letter of ['D', 'F']) {
-    await page.getByTestId(`letter-${letter}`).click();
-    await next(page);
-  }
+  // C4 done above; now E4, D by name; F and G are shown, then asked.
+  await press(page, 64);
+  await next(page);
+  await page.getByTestId('letter-D').click();
+  await next(page);
+  await expect(page.getByTestId('meet-notes')).toBeVisible();
+  await next(page);
+  await press(page, 67);
+  await next(page);
+  await page.getByTestId('letter-F').click();
+  await next(page);
   // Play E4 and G4 – each can be heard first.
   await page.getByTestId('play-reference').click();
   for (const midi of [64, 67]) {
@@ -49,7 +63,7 @@ test('acceptance 7.5b: piano unit 1, the notes C to G on the screen keyboard, th
   await next(page);
 
   // The song waits for the right note: a wrong one does not move it on.
-  await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 9 of 9');
+  await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 11 of 11');
   await press(page, 60);
   await expect(page.getByTestId('exercise-feedback')).toHaveText('Not quite – try again.');
   await expect(page.getByTestId('song-notes').locator('[data-now="true"]')).toHaveText('E');
@@ -58,7 +72,7 @@ test('acceptance 7.5b: piano unit 1, the notes C to G on the screen keyboard, th
   }
   await expect(page.getByTestId('exercise-feedback')).toHaveText('✓ Right!');
   await next(page);
-  await expect(page.getByTestId('learn-result-xp')).toHaveText('⭐ +90 points');
+  await expect(page.getByTestId('learn-result-xp')).toHaveText('⭐ +110 points');
 
   // The song once more, in play-along: the melody to play, a backing of chords, waiting for each note at first.
   await page.getByTestId('learn-play-along').click();
@@ -75,6 +89,9 @@ test('acceptance 7.5b: piano unit 1, the notes C to G on the screen keyboard, th
 test('guitar unit 1: the open strings are written an octave up, with the string to play', async ({ page }) => {
   await page.goto('/learn-path');
   await page.getByTestId('learn-path-learn-guitar.first').getByTestId('learn-unit-open-strings').click();
+  await page.getByTestId('meet-A2').click();
+  await expect(page.getByTestId('meet-caption')).toHaveText('A string, open');
+  await next(page);
   await expect(page.getByTestId('play-hint')).toHaveText('Low E string (the thickest), open');
   // E2 sounds, written E3: three ledger lines below the staff; no screen keyboard for guitar.
   await expect(page.getByTestId('staff-note')).toHaveAttribute('data-position', '-7');
@@ -93,14 +110,18 @@ test.describe('with a MIDI keyboard', () => {
     await page.goto('/learn-path');
     await page.getByTestId('learn-path-learn-piano.treble').getByTestId('learn-unit-c-to-g').click();
     // Recognising: on the keys and by name.
-    for (const midi of [60, 64, 67]) {
+    await next(page);
+    for (const midi of [60, 64]) {
       await press(page, midi);
       await next(page);
     }
-    for (const letter of ['D', 'F']) {
-      await page.getByTestId(`letter-${letter}`).click();
-      await next(page);
-    }
+    await page.getByTestId('letter-D').click();
+    await next(page);
+    await next(page);
+    await press(page, 67);
+    await next(page);
+    await page.getByTestId('letter-F').click();
+    await next(page);
 
     // The first played note: connect the MIDI keyboard once …
     await page.getByTestId('play-midi').click();
@@ -116,21 +137,23 @@ test.describe('with a MIDI keyboard', () => {
     await next(page);
 
     // Ode to Joy on the MIDI keyboard, every note right at the first try.
-    await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 9 of 9');
+    await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 11 of 11');
     for (const note of ODE) {
       await play(note);
       await expect(page.getByTestId('exercise-feedback')).not.toHaveText('Not quite – try again.');
     }
     await expect(page.getByTestId('exercise-feedback')).toHaveText('✓ Right!');
     await next(page);
-    await expect(page.getByTestId('learn-result-xp')).toHaveText('⭐ +90 points');
+    await expect(page.getByTestId('learn-result-xp')).toHaveText('⭐ +110 points');
   });
 });
 
 test('drum unit 1: beats to tap, each with its task', async ({ page }) => {
   await page.goto('/learn-path');
   await page.getByTestId('learn-path-learn-drums.first').getByTestId('learn-unit-first-beat').click();
-  await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 1 of 5');
+  await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 1 of 6');
+  await expect(page.getByTestId('lesson')).toContainText('Count to four');
+  await next(page);
   await expect(page.getByText('Tap along with every beat – that is what the hi-hat plays.')).toBeVisible();
   await expect(page.getByTestId('rhythm-pattern')).toHaveAttribute('aria-label', 'A bar with 4 notes to tap');
 });
@@ -138,7 +161,15 @@ test('drum unit 1: beats to tap, each with its task', async ({ page }) => {
 test('voice unit 1: a note to sing in any octave, by microphone – no screen keyboard', async ({ page }) => {
   await page.goto('/learn-path');
   await page.getByTestId('learn-path-learn-voice.first').getByTestId('learn-unit-first-notes').click();
+  await expect(page.getByTestId('meet-name')).toHaveText('C');
+  await next(page);
   await expect(page.getByTestId('play-hint')).toHaveText('Listen, then sing it on “la” – in your own octave.');
   await expect(page.locator('[data-midi]')).toHaveCount(0);
   await expect(page.getByTestId('play-mic')).toBeVisible();
+});
+
+test('a unit can be left at any time, back to the path', async ({ page }) => {
+  await page.goto('/learn-path/learn-piano.treble/c-to-g');
+  await page.getByTestId('learn-leave').click();
+  await expect(page).toHaveURL(/\/learn-path$/);
 });

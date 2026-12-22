@@ -1,6 +1,7 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import ChoiceExercise from './ChoiceExercise.vue';
 import ListenExercise from './ListenExercise.vue';
+import MeetNotesExercise from './MeetNotesExercise.vue';
 import PlayNoteExercise from './PlayNoteExercise.vue';
 import RecogniseNoteExercise from './RecogniseNoteExercise.vue';
 import RhythmExercise from './RhythmExercise.vue';
@@ -17,8 +18,8 @@ import { withContext } from './withContext';
 /**
  * The learning game (MASTERPLAN 7.5b): the framework only. Packages bring paths of units as data and their
  * exercise types through the service `learnPath`; this plugin shows the paths, plays the units and keeps
- * points, the daily streak and the weak items. Built in: the exercise types `choice`, `recognise-note`,
- * `play-note` (microphone, MIDI, screen keyboard), `listen`, `rhythm` and `song` (wait mode).
+ * points, the daily streak and the weak items. Built in: the exercise types `choice`, `lesson`,
+ * `meet-notes` (shown before they are asked), `recognise-note`, `play-note` (microphone, MIDI, screen keyboard), `listen`, `rhythm` and `song` (wait mode).
  */
 export const learnPathPlugin: Plugin = {
   manifest: {
@@ -60,6 +61,7 @@ export const learnPathPlugin: Plugin = {
     const types = ctx.services.get('learnPath');
     types.registerExerciseType({ id: 'choice', component: ChoiceExercise });
     types.registerExerciseType({ id: 'lesson', component: LessonExercise });
+    types.registerExerciseType({ id: 'meet-notes', component: withContext(MeetNotesExercise, ctx) });
     types.registerExerciseType({ id: 'play-chords', component: withContext(PlayChordsExercise, ctx) });
     types.registerExerciseType({ id: 'recognise-note', component: withContext(RecogniseNoteExercise, ctx) });
     types.registerExerciseType({ id: 'play-note', component: withContext(PlayNoteExercise, ctx) });

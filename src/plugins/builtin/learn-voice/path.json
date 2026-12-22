@@ -9,6 +9,11 @@
       "title": "learn-voice.units.firstNotes",
       "exercises": [
         {
+          "type": "meet-notes",
+          "notes": ["C4", "D4", "E4"],
+          "keyboard": false
+        },
+        {
           "type": "play-note",
           "note": "C4",
           "keyboard": false,

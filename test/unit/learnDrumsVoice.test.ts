@@ -24,7 +24,7 @@ const keysOf = (path: typeof drumsPath | typeof voicePath) => [
     ...(('groove' in unit ? [unit.groove.title] : []) as string[]),
     ...unit.exercises.flatMap((e) =>
       Object.entries(e).flatMap(([field, value]) =>
-        ['title', 'prompt', 'hint', 'question', 'answer'].includes(field)
+        ['title', 'text', 'prompt', 'hint', 'question', 'answer'].includes(field)
           ? [value as string]
           : field === 'options'
             ? (value as string[])

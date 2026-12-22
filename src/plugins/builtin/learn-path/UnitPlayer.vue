@@ -2,7 +2,7 @@
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core';
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwCard, TwProgress } from '@/shared/ui';
+import { TwButton, TwCard, TwProgress } from '@/shared/ui';
 import type { Learner } from './learner';
 import { registry } from './learnPathService';
 import { instrumentOf } from './overview';
@@ -63,9 +63,12 @@ function onDone(): void {
 
 <template>
   <div v-if="!finished">
-    <p class="mb-2 text-sm opacity-70" data-testid="learn-progress">
-      {{ t('learn-path.progress', { exercise: index + 1, exercises: exercises.length }) }}
-    </p>
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+      <TwButton variant="ghost" size="sm" to="/learn-path" data-testid="learn-leave">← {{ t('learn-path.result.back') }}</TwButton>
+      <p class="grow-0 text-sm opacity-70" data-testid="learn-progress">
+        {{ t('learn-path.progress', { exercise: index + 1, exercises: exercises.length }) }}
+      </p>
+    </div>
     <TwProgress
       :value="index + 1"
       :max="exercises.length"

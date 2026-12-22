@@ -45,14 +45,14 @@ test('every exercise type: name a note, play one, listen, tap a rhythm', async (
   // Recognise: E4 sits on the bottom line of the treble staff.
   await expect(page.getByTestId('staff-note')).toHaveAttribute('data-position', '0');
   await page.getByTestId('letter-F').click();
-  await expect(page.getByTestId('exercise-feedback')).toHaveText('Not quite – try again.');
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('That was F. The right note is lower.');
   await page.getByTestId('letter-E').click();
   await page.getByTestId('exercise-next').click();
 
   // Play: G4 on the screen keyboard (a wrong key first).
   await expect(page.getByTestId('learn-progress')).toHaveText('Exercise 2 of 4');
   await page.locator('[data-midi="65"]').dispatchEvent('pointerdown');
-  await expect(page.getByTestId('exercise-feedback')).toHaveText('Not quite – try again.');
+  await expect(page.getByTestId('exercise-feedback')).toHaveText('That was F. The right note is higher.');
   await page.locator('[data-midi="67"]').dispatchEvent('pointerdown');
   await expect(page.getByTestId('exercise-feedback')).toHaveText('✓ Right!');
   await page.getByTestId('exercise-next').click();
@@ -105,7 +105,13 @@ test("a skill path: the first level's check, passed, opens the next level", asyn
   await page.getByTestId('step-check').click();
 
   // C4 to G4, read from the staff: its lines and spaces are counted from the bottom line (E4)
-  const KEYS: Record<string, number> = { '-2': 60, '-1': 62, '0': 64, '1': 65, '2': 67 };
+  const KEYS: Record<string, number> = {
+    '-2': 60,
+    '-1': 62,
+    '0': 64,
+    '1': 65,
+    '2': 67,
+  };
   for (let i = 1; i <= 10; i++) {
     await expect(page.getByTestId('learn-progress')).toHaveText(`Exercise ${i} of 10`);
     const position = await page.getByTestId('staff-note').getAttribute('data-position');

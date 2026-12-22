@@ -9,6 +9,12 @@
     "units": {
       "firstBeat": "Your first beat"
     },
+    "lessons": {
+      "count": {
+        "title": "Count to four",
+        "text": "Music has a steady beat, like walking. Most songs count it in fours: 1, 2, 3, 4 – then from 1 again. Four beats are one bar.\n\nPress Start and one bar is counted in for you. Then tap along: every dot is one tap."
+      }
+    },
     "tasks": {
       "beats": "Tap along with every beat – that is what the hi-hat plays.",
       "eighths": "Eighth notes: two taps on every beat.",

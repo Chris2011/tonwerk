@@ -113,7 +113,8 @@ test('learning path', async ({ page }) => {
   await expect(page.getByTestId('learn-stats')).toBeVisible();
   await shot(page, 'learn-path');
   await page.goto('/learn-path/learn-piano.treble/c-to-g');
-  await expect(page.getByTestId('learn-progress')).toBeVisible();
+  await page.getByTestId('exercise-next').click(); // past the new notes, to the first question
+  await expect(page.getByTestId('note-staff')).toBeVisible();
   await shot(page, 'learn-path-exercise');
 });
 

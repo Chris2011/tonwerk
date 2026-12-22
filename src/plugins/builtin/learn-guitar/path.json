@@ -9,6 +9,21 @@
       "title": "learn-guitar.units.openStrings",
       "exercises": [
         {
+          "type": "meet-notes",
+          "notes": ["E2", "A2", "D3", "G3", "B3", "E4"],
+          "clef": "guitar",
+          "keyboard": false,
+          "captions": [
+            "learn-guitar.strings.lowE",
+            "learn-guitar.strings.a",
+            "learn-guitar.strings.d",
+            "learn-guitar.strings.g",
+            "learn-guitar.strings.b",
+            "learn-guitar.strings.highE"
+          ],
+          "instrument": "guitar"
+        },
+        {
           "type": "play-note",
           "note": "E2",
           "clef": "guitar",
@@ -63,6 +78,14 @@
           "options": ["learn-guitar.first", "learn-guitar.second"],
           "answer": "learn-guitar.second",
           "item": "higher-lower",
+          "instrument": "guitar"
+        },
+        {
+          "type": "meet-notes",
+          "notes": ["F4", "G4"],
+          "clef": "guitar",
+          "keyboard": false,
+          "captions": ["learn-guitar.strings.f1", "learn-guitar.strings.g3"],
           "instrument": "guitar"
         },
         {

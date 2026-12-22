@@ -7,6 +7,9 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- New notes are shown before they are asked (`meet-notes`): on the staff, by name, on the keys and to hear.
+- Help after a wrong note: first whether the right one is higher or lower, after a second miss its name and its key.
+- “Back to the path” while a unit is played – in lessons, training, levels and the workout.
 - Other plugins can count practice for the day's goal and give points (`practised`) – the note trainer does.
 - A unit may end with a drum groove (`groove`: where kick, snare and hi-hat fall in a bar, how many bars, the tempo)
   to play along in play-along on drum lanes.
