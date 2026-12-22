@@ -34,6 +34,11 @@ Third-party content bundled with this product (under its own license):
 * Bravura music font (copied at build time from @coderline/alphatab to
   public/font/) – Steinberg Media Technologies, SIL Open Font License 1.1.
 
+* Songs of the library to start with (src/plugins/builtin/library/starters/):
+  "Ode to Joy" (Ludwig van Beethoven), "Amazing Grace" and "Auld Lang Syne"
+  (traditional, words by Robert Burns) are in the public domain; the settings
+  and "First Riff" were written for Tonwerk.
+
 Third-party libraries used at runtime (installed via npm, not copied into
 this repository): Vue, Vue Router, Pinia, vue-i18n, VueUse, Tailwind CSS,
 daisyUI – all MIT licensed; Dexie – Apache License 2.0; alphaTab

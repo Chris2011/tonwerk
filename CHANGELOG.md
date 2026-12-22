@@ -94,6 +94,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Songs to start with**: an empty song library offers four – Ode to Joy, Amazing Grace, a first riff for a band, Auld
+  Lang Syne to sing –, each one tap away from playing. _(Song library 1.4.0)_
 - **Lessons that explain first**: new notes are shown and played before they are asked, a mistake gets a hint – higher
   or lower, then the name –, and a lesson can be left at any time. _(Learn an instrument 1.2.0, Piano lessons 1.1.0,
   Guitar lessons 1.1.0, Drum lessons 1.0.0, Singing lessons 1.0.0)_
@@ -192,6 +194,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- The tab player opens a song with its play button in sight; the sheet scrolls only once it plays. _(Tab player 1.1.2)_
 - **Tours end with their page**: leaving the tuner during its first tour no longer dims every page after it.
 - **A new page opens at its top**, and going back returns to where you were.
 

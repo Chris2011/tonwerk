@@ -12,6 +12,7 @@
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) from [Fontsource](https://fontsource.org) (SIL Open Font License 1.1) – headings and the letters "Tw" of the logo
 - Treble clef of the logo from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg (SIL Open Font License 1.1), read with [opentype.js](https://github.com/opentypejs/opentype.js) (MIT) by `scripts/build-logo.mjs`
 - Instrument sounds (plugin `sounds`: piano, guitar, ukulele, bass, banjo – the lessons, the screen keyboard and the tuner's reference strings) from the FluidR3_GM SoundFont by Frank Wen, rendered per note by [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) – [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); fetched by `scripts/fetch-sound-samples.mjs`
+- Songs to start with (library): “Ode to Joy” (Beethoven), “Amazing Grace” and “Auld Lang Syne” (traditional, words by Robert Burns), all public domain, set by the Tonwerk authors; “First Riff” is their own
 - Architecture ideas from [SoundCraft](https://github.com/storytold/soundcraft) (MIT OR Apache-2.0): everything is a command with an id and JSON parameters, undo for everything, errors are values
 
 ## Online services

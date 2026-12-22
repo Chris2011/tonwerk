@@ -7,7 +7,7 @@ an instrument who wants to learn, one with an acoustic guitar who wants to play 
 "Main button at 979" means: its top edge is 979 px from the top. Everything below 768 (desktop) or 748 (phone, above
 the navigation bar) is out of sight.
 
-Fixed since then: 1, 2 and 3 (2026-12-22). While fixing 3, one more came up and was fixed with it: a page opened as far
+Fixed since then: 1, 2, 3 and 4 (2026-12-22). While fixing 3, one more came up and was fixed with it: a page opened as far
 down as the page before it had been scrolled.
 
 ## Findings, worst first

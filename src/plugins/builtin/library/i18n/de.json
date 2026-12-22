@@ -18,6 +18,8 @@
       "dropHint": "oder Dateien irgendwo auf diese Seite ziehen. Öffnet: {formats}",
       "search": "Titel, Interpret, Tag, Liedtext suchen",
       "empty": "Noch keine Songs. Füge eine Guitar-Pro-, MusicXML- oder MIDI-Datei hinzu.",
+      "emptyStart": "Noch keine Songs. Fang mit einem von diesen an oder füge eine eigene Song-Datei hinzu.",
+      "whichFiles": "Welche Dateien?",
       "added": "„{title}“ hinzugefügt.",
       "removed": "„{title}“ gelöscht.",
       "addedOn": "Hinzugefügt {date}",
@@ -52,6 +54,27 @@
       "cancelSaveAs": "Abbrechen",
       "saved": "Gespeichert: {name} ist in deinen Downloads."
     },
+    "starters": {
+      "title": "Songs zum Loslegen",
+      "play": "Spielen",
+      "playSong": "„{title}“ spielen",
+      "odeToJoy": {
+        "title": "Ode an die Freude",
+        "text": "Klavier · leicht"
+      },
+      "amazingGrace": {
+        "title": "Amazing Grace",
+        "text": "Gitarre · Melodie und Akkorde"
+      },
+      "firstRiff": {
+        "title": "Erstes Riff",
+        "text": "Rock · Gitarre, Bass und Schlagzeug"
+      },
+      "auldLangSyne": {
+        "title": "Auld Lang Syne",
+        "text": "Zum Singen · Akkorde und Text"
+      }
+    },
     "instruments": {
       "guitar": "Gitarre",
       "bass": "Bass",
@@ -79,7 +102,7 @@
       },
       "where": {
         "question": "Woher bekomme ich Songs?",
-        "answer": "Tonwerk öffnet die Dateien, die du hast – eigene oder frei lizenzierte. Es lädt keine Songs von anderen Websites."
+        "answer": "Ein paar Songs zum Loslegen stehen auf der Seite „Songs“. Außerdem öffnet Tonwerk die Dateien, die du hast – eigene oder frei lizenzierte. Es lädt keine Songs von anderen Websites."
       }
     },
     "guides": {

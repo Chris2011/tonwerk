@@ -308,3 +308,33 @@ test('an own note on a chord sheet stays with the song and shows on stage', asyn
   await expect(page.getByTestId('sheet-note')).toBeVisible();
   await expect(page.getByTestId('note-edit')).toHaveCount(0);
 });
+
+test('an empty library offers songs to start with: one tap adds and opens one; a song of your own ends the offer', async ({ page }) => {
+  await page.goto('/library');
+  const starters = page.getByTestId('library-starters');
+  await expect(starters.getByRole('listitem')).toHaveCount(4);
+  await page.getByTestId('starter-odeToJoy').click();
+  await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
+  await expect(page.getByTestId('tab-player-play')).toBeInViewport(); // the sheet does not scroll to its cursor before it plays
+  await page.goBack();
+  const list = page.getByTestId('library-list').getByRole('listitem');
+  await expect(list).toHaveCount(1);
+  await expect(list.first()).toContainText('Ode to Joy');
+  await expect(starters.getByRole('listitem')).toHaveCount(3);
+
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles(['test/fixtures/guitarpro/riff.gp']);
+  await expect(list).toHaveCount(2);
+  await expect(starters).toHaveCount(0);
+});
+
+test('the list of formats: asked for in simple mode, always there in pro mode', async ({ page }) => {
+  await page.goto('/library');
+  await expect(page.getByTestId('library-formats')).toHaveCount(0);
+  await page.getByTestId('library-which-files').click();
+  await expect(page.getByTestId('library-formats')).toContainText('Guitar Pro');
+  await page.reload();
+  await page.getByTestId('mode-pro').click();
+  await expect(page.getByTestId('library-formats')).toContainText('Guitar Pro');
+});

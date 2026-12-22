@@ -18,6 +18,8 @@
       "dropHint": "or drop files anywhere on this page. Opens: {formats}",
       "search": "Search title, artist, tag, lyrics",
       "empty": "No songs yet. Add a Guitar Pro, MusicXML or MIDI file.",
+      "emptyStart": "No songs yet. Start with one of these, or add a song file of your own.",
+      "whichFiles": "Which files?",
       "added": "Added \"{title}\".",
       "removed": "Deleted \"{title}\".",
       "addedOn": "Added {date}",
@@ -52,6 +54,27 @@
       "cancelSaveAs": "Cancel",
       "saved": "Saved: {name} is in your downloads."
     },
+    "starters": {
+      "title": "Songs to start with",
+      "play": "Play",
+      "playSong": "Play \"{title}\"",
+      "odeToJoy": {
+        "title": "Ode to Joy",
+        "text": "Piano · easy"
+      },
+      "amazingGrace": {
+        "title": "Amazing Grace",
+        "text": "Guitar · melody and chords"
+      },
+      "firstRiff": {
+        "title": "First Riff",
+        "text": "Rock · guitar, bass and drums"
+      },
+      "auldLangSyne": {
+        "title": "Auld Lang Syne",
+        "text": "To sing · chords and lyrics"
+      }
+    },
     "instruments": {
       "guitar": "Guitar",
       "bass": "Bass",
@@ -79,7 +102,7 @@
       },
       "where": {
         "question": "Where do I get songs?",
-        "answer": "Tonwerk opens the files you have – your own, or freely licensed ones. It does not download songs from other websites."
+        "answer": "A few songs to start with are on the Songs page. Besides, Tonwerk opens the files you have – your own, or freely licensed ones. It does not download songs from other websites."
       }
     },
     "guides": {

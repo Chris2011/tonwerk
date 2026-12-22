@@ -6,7 +6,9 @@ import { AppError, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwDialog, TwInput, TwPageHeader, TwTextarea, TwToggle } from '@/shared/ui';
 import { addSongs } from './addSongs';
 import SongCard from './SongCard.vue';
-import type { Song, SongLibrary } from './songLibrary';
+import { openersFor, type Song, type SongLibrary } from './songLibrary';
+import { starterFile, startersFor, type StarterSong } from './starterSongs';
+import StarterSongs from './StarterSongs.vue';
 
 const { ctx, library } = defineProps<{ ctx: PluginContext; library: SongLibrary }>();
 const { t } = useI18n();
@@ -44,6 +46,29 @@ const formatNames = computed(() =>
     ),
   ].join(', '),
 );
+
+const starters = computed(() => startersFor(library.songs, (name) => !!formats.formatFor(name)));
+const starting = shallowRef(false);
+/** A starter song goes into the library and opens in the first player that shows it. */
+async function playStarter(starter: StarterSong): Promise<void> {
+  starting.value = true;
+  const file = starterFile(starter, t(`library.starters.${starter.id}.title`));
+  const added = await ctx.commands.execute<string>('library.add', { file });
+  starting.value = false;
+  if (!added.ok) {
+    ctx.ui.toast({ kind: 'error', text: `errors.${added.error.code}`, params: added.error.params });
+    return;
+  }
+  const song = library.songs.find((s) => s.id === added.value)!;
+  const opener = openersFor(song, library.openers)[0];
+  if (opener) {
+    open(song, opener.id);
+  }
+}
+
+/** Which files it opens: a long list, in simple mode only when asked for. */
+const formatsAsked = shallowRef(false);
+const formatsShown = computed(() => formatsAsked.value || settings.mode() === 'pro');
 
 const add = (files: readonly File[] | FileList | null) => addSongs(ctx, library, Array.from(files ?? []));
 
@@ -131,8 +156,12 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
     <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
       <TwButton variant="primary" data-testid="library-add" data-tour="library-add" @click="pick">{{ t('library.page.add') }}</TwButton>
       <TwButton v-if="canPaste" data-testid="library-paste" @click="pasting = true">{{ t('library.page.paste') }}</TwButton>
-      <p class="text-sm opacity-70">{{ t('library.page.dropHint', { formats: formatNames }) }}</p>
+      <TwButton v-if="!formatsShown" variant="ghost" size="sm" data-testid="library-which-files" @click="formatsAsked = true">
+        {{ t('library.page.whichFiles') }}
+      </TwButton>
+      <p v-else class="text-sm opacity-70" data-testid="library-formats">{{ t('library.page.dropHint', { formats: formatNames }) }}</p>
     </div>
+    <p v-if="!library.songs.length" class="mb-6 opacity-70">{{ t(starters.length ? 'library.page.emptyStart' : 'library.page.empty') }}</p>
     <TwAlert v-if="library.songs.length && !library.openers.length" class="mb-6">{{ t('library.page.noPlayer') }}</TwAlert>
     <TwInput
       v-if="library.songs.length"
@@ -171,8 +200,14 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
         @save-as="saving = song"
       />
     </ul>
-    <p v-if="!library.songs.length" class="opacity-70">{{ t('library.page.empty') }}</p>
-    <p v-else-if="!songs.length && filtered" class="opacity-70">{{ t('library.page.noMatchFilters') }}</p>
+    <p v-if="library.songs.length && !songs.length && filtered" class="opacity-70">{{ t('library.page.noMatchFilters') }}</p>
+    <StarterSongs
+      v-if="starters.length && !filtered"
+      :class="{ 'mt-8': library.songs.length }"
+      :songs="starters"
+      :busy="starting"
+      @play="playStarter"
+    />
 
     <!-- Over the page, not in its flow, so nothing moves while a file is dragged across. -->
     <div

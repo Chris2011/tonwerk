@@ -7,9 +7,16 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Songs to start with, while the library has none of your own: Ode to Joy (piano), Amazing Grace (guitar), First Riff
+  (guitar, bass and drums) and, with the chord sheet plugins, Auld Lang Syne (chords and lyrics). One tap adds a song
+  and opens it. Public domain or written for Tonwerk, all set by us.
 - **Save as …** on every song: a copy in another format is downloaded, the song in the library stays. Simple mode
   names the program ("For Guitar Pro", "As MIDI, for any music program"), pro mode lists every format a plugin writes.
   Command `library.saveAs` (the file as Base64, for the remote API).
+
+### Changed
+
+- The list of file formats waits behind "Which files?" in simple mode.
 
 ## [1.3.0] – 2026-12-08 · Tonwerk 0.4.0
 

@@ -109,6 +109,8 @@ async function load(): Promise<void> {
       soundFont: `${base}soundfont/sonivox.sf3`,
       enableCursor: true,
       enableUserInteraction: true,
+      // off until it plays: alphaTab would scroll to the cursor on loading, past the play button
+      scrollMode: 'Off',
     },
   });
   practice.attach(api);
@@ -123,7 +125,14 @@ async function load(): Promise<void> {
     applyMix();
   });
   const { Playing } = alphaTab.synth.PlayerState;
-  api.playerStateChanged.on((e) => (playing.value = e.state === Playing));
+  const { Off, Continuous } = alphaTab.ScrollMode;
+  api.playerStateChanged.on((e) => {
+    playing.value = e.state === Playing;
+    if (playing.value && api!.settings.player.scrollMode === Off) {
+      api!.settings.player.scrollMode = Continuous;
+      api!.updateSettings();
+    }
+  });
   rendered = visibleKey.value;
   api.renderScore(
     read,

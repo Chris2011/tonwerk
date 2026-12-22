@@ -1245,7 +1245,7 @@ In this order; every step keeps pro mode as it is:
 - [x] A page's tour ends when the page is left (1)
 - [x] The main button in sight without scrolling: tuner, metronome, first steps (3); new pages open at their top
 - [x] Lessons teach first: show and name the notes, a hint after a mistake, a way out (2)
-- [ ] The first song: a few own or public-domain songs in the library, an empty state that offers them, the list of
+- [x] The first song: a few own or public-domain songs in the library, an empty state that offers them, the list of
   formats behind "More" (4)
 - [ ] First steps end with one big first action chosen by the answers; no latency step for people who never played;
   a step count that does not jump; plain words instead of package names (5, 9)
@@ -1340,6 +1340,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-22 – **Songs to start with** (UI audit 4; Song library 1.4.0, Tab player 1.1.2, both unreleased): four songs set
+  by us as text in `library/starters/` – Ode to Joy, Amazing Grace, First Riff (own), Auld Lang Syne. alphaTex, as it is
+  always there; the ChordPro sheet shows only when a plugin reads it. One tap adds and opens. Offered while the library
+  holds nothing else (`startersFor`). Formats behind "Which files?" in simple mode. Found on the way: alphaTab scrolled
+  to the cursor on loading, past the play button – now it scrolls only once it plays. alphaTex to remember: put metadata
+  arguments in parentheses (`\tuning (E4 …)`), and a lone drum note too (`(42).8`).
 - 2026-12-22 – **Lessons teach first** (UI audit 2; versions stay, all unreleased): new exercise type `meet-notes` (staff,
   name, key, sound; nothing to get wrong) in the first piano, guitar and voice unit, a `lesson` text before the drums.
   A test keeps the written paths to it: no note is asked before it was shown. `useNoteHint` helps after a wrong note:
