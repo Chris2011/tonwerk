@@ -5,7 +5,7 @@ import type { PlayedInput } from './adapters';
 import DrumLanes from './DrumLanes.vue';
 import type { Outcome } from './engine/match';
 import type { Target } from './engine/targets';
-import { timelineOf } from '@/plugin-api';
+import { showNote, timelineOf } from '@/plugin-api';
 import FallingNotes from './FallingNotes.vue';
 import HitFeedback from './HitFeedback.vue';
 import MelodyLane, { type SungPoint } from './MelodyLane.vue';
@@ -43,7 +43,7 @@ const strings = computed(() => {
   }
   const track = project.tracks.find((tr) => tr.id === trackId);
   const tuning = track?.kind === 'tab' ? track.tuning : (theory.tuningsOf(lane === 'bass' ? 'bass-4' : 'guitar-6')[0]?.strings ?? []);
-  return { tuning, names: tuning.map((midi) => theory.noteName(midi).replace(/-?\d+$/, '')) };
+  return { tuning, names: tuning.map((midi) => showNote(theory.noteName(midi)).replace(/-?\d+$/, '')) };
 });
 const drums = computed(() => lane === 'drums');
 /** A part of one voice – sung, blown, bowed – gets its melody as a line, with the words of a sung one. */

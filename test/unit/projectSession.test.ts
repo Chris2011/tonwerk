@@ -41,6 +41,26 @@ function browser() {
 describe('project session', () => {
   beforeEach(() => toasts.splice(0));
 
+  it('names the project begun at the start, never one that was opened or changed', async () => {
+    const { tab, repo, held } = browser();
+    const { session, store } = tab();
+    await session.restore();
+    session.nameNew('Neuer Song');
+    expect(store.project.title).toBe('Neuer Song');
+    await session.save();
+    expect(await repo.list()).toEqual([]);
+    store.project.title = 'Mine';
+    session.nameNew('Neuer Song');
+    expect(store.project.title).toBe('Mine');
+    await session.save();
+
+    held.clear();
+    const second = tab();
+    await second.session.restore();
+    second.session.nameNew('Neuer Song');
+    expect(second.store.project.title).toBe('Mine');
+  });
+
   it('opens the project of last time again – and saves none that nobody changed', async () => {
     const { tab, repo, held } = browser();
     const first = tab();

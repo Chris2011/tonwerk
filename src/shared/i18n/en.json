@@ -45,6 +45,8 @@
     "title": "Settings",
     "subtitle": "How Tonwerk looks and behaves."
   },
+  "noteB": "B",
+  "newSong": "New song",
   "songKey": {
     "label": "Key of the song",
     "major": "{note} major",

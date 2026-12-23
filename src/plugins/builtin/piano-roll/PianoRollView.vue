@@ -3,7 +3,7 @@ import { useRafFn } from '@vueuse/core';
 import { computed, onMounted, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { GRIDS, nextTick, persisted, PPQ, snapTick, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
+import { GRIDS, nextTick, persisted, PPQ, showNote, snapTick, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
 import { TwButton, TwIconButton, TwPageHeader, TwSelect } from '@/shared/ui';
 import { chosenOrAll, isBlack, moveNotes, noteName, quantiseNotes, removeNotes, resizeNotes, setVelocity, type EditNote } from './noteEdit';
 
@@ -233,7 +233,11 @@ const rows = Array.from({ length: 128 }, (_, i) => 127 - i);
 const label = (n: EditNote) => {
   const tick = start.value + n.tick;
   const bar = timeline.value.bar(tick);
-  return t('piano-roll.note', { name: noteName(n.pitch), bar: bar + 1, beat: Math.floor((tick - timeline.value.barStart(bar)) / PPQ) + 1 });
+  return t('piano-roll.note', {
+    name: showNote(noteName(n.pitch)),
+    bar: bar + 1,
+    beat: Math.floor((tick - timeline.value.barStart(bar)) / PPQ) + 1,
+  });
 };
 </script>
 

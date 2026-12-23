@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { Timeline } from '@/plugin-api';
+import { showNote, type Timeline } from '@/plugin-api';
 import { TwButton } from '@/shared/ui';
 
 /** The chords of the song in a row under its parts: a tap puts the playhead where one begins. */
@@ -43,14 +43,14 @@ function key(event: KeyboardEvent, tick: number): void {
       class="absolute inset-y-0.5 cursor-pointer overflow-hidden rounded-md border border-primary/60 px-1.5 text-start text-xs font-semibold"
       :class="box.now ? 'bg-primary/50' : 'bg-primary/20'"
       :style="{ left: `${box.from * zoom}px`, width: `${Math.max(2, (box.to - box.from) * zoom - 1)}px` }"
-      :aria-label="t('studio.chords.at', { chord: box.chord, bar: box.bar })"
+      :aria-label="t('studio.chords.at', { chord: showNote(box.chord), bar: box.bar })"
       :aria-current="box.now"
       aria-keyshortcuts="Delete"
       :disabled="locked"
       data-testid="studio-chord"
       @click="emit('go', box.tick)"
       @keydown="key($event, box.tick)"
-      >{{ box.chord }}</TwButton
+      >{{ showNote(box.chord) }}</TwButton
     >
   </div>
 </template>

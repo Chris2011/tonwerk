@@ -165,7 +165,7 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
       >
       <span class="tabular-nums" data-testid="mixer-time">{{ time }}</span>
     </div>
-    <div class="flex flex-wrap items-center gap-3">
+    <div v-if="tracks.length || pro" class="flex flex-wrap items-center gap-3">
       <TwToggle v-model="writing" :label="t('mixer.writeMoves')" data-testid="mixer-write" />
       <MixerListen v-if="meters" :mono="listening.mono" :dim="listening.dim" :pro="pro" @set="run('listen.set', $event)" />
       <TwButton v-if="canRoute" size="sm" variant="outline" data-testid="mixer-routing" @click="run('routing.open')">{{
@@ -265,7 +265,7 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
         @volume="run('project.setMaster', { volumeDb: $event })"
       />
     </ul>
-    <p class="text-sm opacity-70">{{ t('mixer.hint') }}</p>
+    <p v-if="pro" class="text-sm opacity-70">{{ t('mixer.hint') }}</p>
     <MixerControlEditor
       v-if="editingTrack"
       v-model:open="editingOpen"

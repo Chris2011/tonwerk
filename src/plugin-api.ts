@@ -37,6 +37,7 @@ export type { InstrumentRef, Lyric, Note, Project, Track, TrackKind } from '@/pr
 export type { Instrument, InstrumentType, NoteToPlay } from '@/instruments/startInstruments';
 export type { AutomatedParam, Effect, EffectParam, EffectPreset, EffectType } from '@/effects/startEffects';
 export type { NoteContext, NoteEffectParam, NoteEffectType } from '@/noteEffects/noteEffects';
+export { showNote } from '@/theory/showNote';
 export { chordTones as chordTonesOf } from '@/theory/voicings';
 export { paramsOf } from '@/effects/effects';
 export { GM_DRUMS, MASTER, PPQ } from '@/project/types';

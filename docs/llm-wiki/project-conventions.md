@@ -1,7 +1,7 @@
 ---
 title: Project conventions
 sources: [CLAUDE.md, MASTERPLAN.md, src/main.ts, src/app/startApp.ts, src/plugins/index.ts, test/unit/boundaries.test.ts]
-updated: 2026-11-28
+updated: 2026-12-23
 ---
 
 # Project conventions
@@ -55,6 +55,7 @@ Rules:
 ## Texts
 
 - English first. Every visible text is an i18n key in `src/shared/i18n/en.json` or `src/plugins/builtin/<id>/i18n/en.json`.
+- Notes and chords are shown through `showNote` (`@/plugin-api`): H in German, ♯ and ♭. Never show `theory.noteName()` or a chord symbol as it is, and never save what `showNote` gives.
 - Translations sit next to their English source and each part registers its own: the core's `src/shared/i18n/de.json` (loaded in `src/shared/i18n/i18n.ts`), each plugin's `src/plugins/builtin/<id>/i18n/de.json` via `ctx.i18n.registerMessages('de', de)`. vue-i18n merges them; no file lists the plugins. The core plugin `languages` only offers and picks the language (`src/plugins/builtin/languages/index.ts`). When an English text is added or renamed, update the `de.json` next to it: `test/unit/translations.test.ts` finds every `i18n/en.json` by pattern and fails on missing or extra keys.
 - Errors: throw `AppError` with a code; the message lives under `errors.<code>`.
 

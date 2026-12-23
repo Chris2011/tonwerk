@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Note names in your language (German: H).
 - Hit the note: a note sounds, you sing or play it – a needle shows how far off you are, until it holds. Single notes,
   any octave, intervals up and down, short phrases; for every voice and any instrument. A round of ten counts for the
   day's goal and gives points.

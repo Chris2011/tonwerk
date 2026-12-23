@@ -2,7 +2,7 @@
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { AppError, type PluginContext, type Project } from '@/plugin-api';
+import { AppError, showNote, type PluginContext, type Project } from '@/plugin-api';
 import { TwAlert, TwBadge, TwButton, TwDialog, TwPageHeader, TwTextarea } from '@/shared/ui';
 import { easiestCapo, keySpelling, shapeShift, shownChord, songSeconds, type SheetViews, type ViewChange } from './chordView';
 import SheetTools from './SheetTools.vue';
@@ -172,7 +172,7 @@ const LINE_CLASSES = {
         <TwBadge v-if="place" tone="primary" data-testid="setlist-place">
           {{ t('chord-sheets.setlist.place', { list: place.list.name, n: place.index + 1, of: place.list.songs.length }) }}
         </TwBadge>
-        <TwBadge v-else-if="pro && key" data-testid="chord-sheet-key">{{ t('chord-sheets.key', { key }) }}</TwBadge>
+        <TwBadge v-else-if="pro && key" data-testid="chord-sheet-key">{{ t('chord-sheets.key', { key: showNote(key) }) }}</TwBadge>
       </div>
       <form v-if="writing" class="mb-6 max-w-3xl space-y-2" @submit.prevent="saveNote">
         <TwTextarea
@@ -205,7 +205,7 @@ const LINE_CLASSES = {
       >
         <li v-for="name in songChords" :key="name" class="w-16 sm:w-20">
           <TwButton variant="bare" class="flex w-full flex-col items-center" @click="picked = name">
-            <span class="font-semibold">{{ name }}</span>
+            <span class="font-semibold">{{ showNote(name) }}</span>
             <component :is="shapes" :chord="name" :limit="1" />
           </TwButton>
         </li>
@@ -226,10 +226,10 @@ const LINE_CLASSES = {
                 class="text-primary pe-2 text-start font-semibold hover:underline"
                 data-testid="chord-sheet-chord"
                 @click="picked = chord(piece.chord)"
-                >{{ chord(piece.chord) }}</TwButton
+                >{{ showNote(chord(piece.chord)) }}</TwButton
               >
               <span v-else class="text-primary pe-2 font-semibold" data-testid="chord-sheet-chord">{{
-                piece.chord ? chord(piece.chord) : '&nbsp;'
+                piece.chord ? showNote(chord(piece.chord)) : '&nbsp;'
               }}</span>
               <span class="whitespace-pre-wrap">{{ piece.text || '&nbsp;' }}</span>
             </span>
@@ -265,9 +265,9 @@ const LINE_CLASSES = {
           {{ t(SCROLL[`${autoscroll.playing.value}`].label) }}
         </TwButton>
       </div>
-      <TwDialog v-if="shapes" v-model:open="dialogOpen" :label="picked ?? ''" :close-label="t('chord-sheets.close')">
+      <TwDialog v-if="shapes" v-model:open="dialogOpen" :label="showNote(picked ?? '')" :close-label="t('chord-sheets.close')">
         <div class="space-y-4 p-6" data-testid="chord-dialog">
-          <h2 class="font-display text-2xl font-semibold">{{ picked }}</h2>
+          <h2 class="font-display text-2xl font-semibold">{{ showNote(picked ?? '') }}</h2>
           <component :is="shapes" v-if="picked" :chord="picked" :limit="3" />
           <div class="flex justify-end gap-2">
             <TwButton :to="`/chord-library/${encodeURIComponent(picked ?? '')}`" data-testid="chord-dialog-library">

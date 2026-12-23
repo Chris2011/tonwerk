@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Changed
 
+- Chords in your language: German shows Hm, not Bm – B flat stays B♭, so that nobody mixes them up.
 - No tile of its own on the home page: it opened the song library, which has a tile.
 
 ## [1.1.0] – 2026-12-08

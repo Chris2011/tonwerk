@@ -1,6 +1,7 @@
 import { computed, type DeepReadonly } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { keyFor, noteText, type KeyMode } from '@/theory/keys';
+import { showNote } from '@/theory/showNote';
 import type { Project } from './types';
 
 const MODES: KeyMode[] = ['major', 'minor'];
@@ -21,7 +22,7 @@ export function useSongKey(project: () => DeepReadonly<Project>, run: (command: 
       MODES.flatMap((mode) =>
         Array.from({ length: 12 }, (_, tonic) => {
           const { letter, accidental } = keyFor(tonic, mode);
-          return { value: `${tonic}:${mode}`, label: t(`songKey.${mode}`, { note: noteText(letter, accidental) }) };
+          return { value: `${tonic}:${mode}`, label: t(`songKey.${mode}`, { note: showNote(noteText(letter, accidental)) }) };
         }),
       ),
     ),

@@ -1254,7 +1254,7 @@ In this order; every step keeps pro mode as it is:
 - [x] Studio: an empty song shows record and "Add …"; mixer, mastering and export come with the first track (8)
 - [x] Touch: targets of 44 px on touch screens (in `shared/ui`), Taktilo never above something to tap (12, 13)
 - [x] Touch: the buttons of the studio's track heads: three of 44 px, the rest behind "⋯" (12)
-- [ ] Words: jargon out of simple mode or with its glossary entry; note names the same everywhere (H or B by
+- [x] Words: jargon out of simple mode or with its glossary entry; note names the same everywhere (H or B by
   language); the default song name translated (10, 11, 17)
 - [ ] Plugins into the settings in simple mode; help for the page you are on, no shortcuts on phones; a loading
   screen (14, 15, 16)
@@ -1341,6 +1341,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-23 – **Words** (UI audit 10, 11, 17; Chord library 1.0.2, Chord trainer 1.0.1, others unreleased): `showNote`
+  (`theory/showNote.ts`, in `@/plugin-api`) writes notes and chords for the eye – H in German, B flat as B♭ –; data stays
+  English. The piano gets it through `NOTE_TEXT`. Simple mode: no 32 bits, no broadcast, seven chord kinds, "Hear it as on
+  a phone (mono)". The song begun at the start gets its name once the language is known (`session.nameNew`). The keys page
+  keeps the written German names (Fis, B).
 - 2026-12-23 – **Track heads for fingers** (UI audit 12; Studio 1.0.0, unreleased): on touch screens mute, 🎹/🎙 (or fold)
   and "⋯" of 44 px; "⋯" opens the panel of the folder button with the rest (`TrackMore`: volume line, takes, freeze,
   delete). With a mouse everything stays one click away. `HEAD` 156 px, `dense` of `TwButton` gone again.

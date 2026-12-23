@@ -1,6 +1,11 @@
+import type { InjectionKey } from 'vue';
+
 /** Geometry of a piano keyboard: which keys are black, where each key sits, what it is called. */
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
 const BLACK = new Set([1, 3, 6, 8, 10]);
+
+/** How the app writes a note name on the keys (in its language); without it they are English. */
+export const NOTE_TEXT: InjectionKey<(name: string) => string> = Symbol('noteText');
 
 export interface PianoKey {
   /** MIDI note, 60 = middle C. */

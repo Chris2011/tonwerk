@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Chords and notes in your language: German shows Hm, not Bm – B flat stays B♭.
 - On touch screens the head of a track has big buttons: mute, play or record, and “⋯” for the rest.
 - An empty song shows only the red button and “Add …” in simple mode; the other tools come with the first track.
 - The home page offers the song you worked on last.

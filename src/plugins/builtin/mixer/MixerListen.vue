@@ -14,7 +14,12 @@ const dimModel = computed({ get: () => dim, set: (on: boolean) => emit('set', { 
 
 <template>
   <div class="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="mixer-listen">
-    <TwToggle v-model="monoModel" :label="t('mixer.mono')" :title="t('mixer.monoHint')" data-testid="mixer-mono" />
+    <TwToggle
+      v-model="monoModel"
+      :label="t(pro ? 'mixer.mono' : 'mixer.monoPlain')"
+      :title="t('mixer.monoHint')"
+      data-testid="mixer-mono"
+    />
     <TwToggle v-if="pro || dim" v-model="dimModel" :label="t('mixer.dim')" data-testid="mixer-dim" />
   </div>
 </template>

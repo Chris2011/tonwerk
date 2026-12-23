@@ -13,6 +13,7 @@ version, fixes and translations the patch version.
 
 ### Changed
 
+- Chords in your language: German shows Hm, not Bm – B flat stays B♭, so that nobody mixes them up.
 - Three questions, then the setup: the count no longer changes when you choose an instrument.
 - If you have never played, you are not asked to measure the delay.
 - The summary names your instruments instead of package names.

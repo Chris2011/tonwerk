@@ -21,15 +21,19 @@ const depth = computed({
 const stems = persisted(ctx.storage, 'stems', false);
 /** The loudness to bring the mix to (LUFS), or `off`. */
 const target = persisted(ctx.storage, 'target', 'off');
-const targets = computed(() => ['off', '-14', '-16', '-23'].map((value) => ({ value, label: t(`export-audio.targets.${value}.name`) })));
 const pro = computed(() => ctx.services.get('settings').mode() === 'pro');
+/** What only professionals ask for stays out of simple mode – unless it is chosen. */
+const shown = (value: string, special: string, chosen: string) => value !== special || pro.value || chosen === special;
+const targets = computed(() =>
+  ['off', '-14', '-16', '-23']
+    .filter((value) => shown(value, '-23', target.value))
+    .map((value) => ({ value, label: t(`export-audio.targets.${value}.name`) })),
+);
 const fixed = (n: number) => (n === -Infinity ? '−∞' : n.toFixed(1).replace('-', '−'));
 const options = computed(() =>
-  (format.value === 'flac' ? ['16', '24'] : ['16', '24', '32']).map((value) => ({
-    value,
-    label: t(`export-audio.bits.${value}`),
-    title: t(`export-audio.bitsHint.${value}`),
-  })),
+  ['16', '24', '32']
+    .filter((value) => (value !== '32' || format.value !== 'flac') && shown(value, '32', depth.value))
+    .map((value) => ({ value, label: t(`export-audio.bits.${value}`), title: t(`export-audio.bitsHint.${value}`) })),
 );
 const project = computed(() => ctx.project.get());
 
@@ -134,7 +138,7 @@ async function start(): Promise<void> {
     </TwCard>
     <TwAlert v-if="done" class="mt-4" :tone="done.clipped ? 'info' : 'success'" role="status" data-testid="export-done">
       {{ t('export-audio.done', { n: done.files }, done.files) }}
-      <template v-if="done.clipped"> {{ t('export-audio.clipped') }}</template>
+      <template v-if="done.clipped"> {{ t(pro ? 'export-audio.clipped' : 'export-audio.clippedPlain') }}</template>
       <template v-if="done.short > 0.1"> {{ t('export-audio.short', { db: fixed(done.short) }) }}</template>
     </TwAlert>
     <TwCard v-if="done && done.loudness.integrated !== -Infinity" class="mt-4" data-testid="export-loudness">

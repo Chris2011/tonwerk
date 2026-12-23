@@ -3,7 +3,14 @@
 The plugin `chord-library`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.1] – Unreleased
+## [1.0.2] – Unreleased
+
+### Changed
+
+- Chords in your language: German shows Hm, not Bm – B flat stays B♭, so that nobody mixes them up.
+- Simple mode offers the seven kinds most songs need; all 17 in pro mode.
+
+## [1.0.1] – 2026-12-08
 
 ### Changed
 

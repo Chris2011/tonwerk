@@ -87,6 +87,7 @@
     "vcaName": "VCA {n}",
     "vcaRemove": "{name} entfernen",
     "mono": "In Mono prüfen",
+    "monoPlain": "Wie am Handy hören (mono)",
     "monoHint": "Links und rechts als eins, wie ein Handy-Lautsprecher spielt – nur beim Hören hier, der Song bleibt stereo.",
     "dim": "Leiser (−20 dB)",
     "alone": "{name} allein hören",

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { showNote } from '@/plugin-api';
 import { TwButton, TwChordDiagram, TwPianoKeyboard } from '@/shared/ui';
 import type { Instrument } from './answers';
 import ConfettiBurst from './ConfettiBurst.vue';
@@ -113,7 +114,7 @@ const state = computed(() => {
 const LINES = {
   idle: { tone: 'opacity-70', text: () => t('onboarding.chord.idle') },
   listening: { tone: 'opacity-70', text: () => t('onboarding.chord.listening') },
-  heard: { tone: 'text-warning', text: () => t('onboarding.chord.heard', { chord: listener.heard.value }) },
+  heard: { tone: 'text-warning', text: () => t('onboarding.chord.heard', { chord: showNote(listener.heard.value ?? '') }) },
   error: { tone: 'text-error', text: () => t(`errors.${listener.error.value!.code}`, listener.error.value!.params ?? {}) },
   success: { tone: 'text-success font-semibold', text: () => t('onboarding.chord.success') },
 } as const;

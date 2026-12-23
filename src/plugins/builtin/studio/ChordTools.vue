@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { chordAt, chordsToText, repeatChords, textToChords, useSongKey } from '@/plugin-api';
+import { chordAt, chordsToText, repeatChords, showNote, textToChords, useSongKey } from '@/plugin-api';
 import { TwButton, TwCard, TwSelect, TwTextarea } from '@/shared/ui';
 import type { Studio } from './studio';
 
@@ -58,12 +58,12 @@ async function repeat(): Promise<void> {
 // as text: what is typed, until it is taken over
 const typed = shallowRef<string>();
 const text = computed({
-  get: () => typed.value ?? chordsToText(chords.value, studio.timeline.value),
+  get: () => typed.value ?? chordsToText(chords.value, studio.timeline.value).replace(/[^\s|]+/g, showNote),
   set: (value) => (typed.value = value),
 });
 async function apply(): Promise<void> {
   try {
-    await change('chord.write', { chords: textToChords(text.value, studio.timeline.value) });
+    await change('chord.write', { chords: textToChords(text.value.replaceAll('♯', '#').replaceAll('♭', 'b'), studio.timeline.value) });
     typed.value = undefined;
   } catch (error) {
     studio.tell(error);
@@ -77,8 +77,8 @@ async function apply(): Promise<void> {
       <div class="flex flex-wrap items-center gap-3">
         <p class="text-sm" data-testid="studio-chord-now">
           {{ t('studio.chords.bar', { bar: bar + 1 }) }}
-          <strong class="text-lg">{{ current || '–' }}</strong>
-          <span v-if="next" class="opacity-70"> → {{ next }}</span>
+          <strong class="text-lg">{{ showNote(current) || '–' }}</strong>
+          <span v-if="next" class="opacity-70"> → {{ showNote(next) }}</span>
         </p>
         <TwSelect v-model="key" size="sm" :options="options" :label="label" data-testid="studio-chord-key" />
         <TwButton size="sm" variant="ghost" class="ms-auto" data-testid="studio-chord-close" @click="emit('close')">{{
@@ -94,7 +94,7 @@ async function apply(): Promise<void> {
           :disabled="locked"
           :data-testid="`studio-chord-${chord}`"
           @click="put(chord)"
-          >{{ chord }}</TwButton
+          >{{ showNote(chord) }}</TwButton
         >
         <TwButton
           variant="ghost"

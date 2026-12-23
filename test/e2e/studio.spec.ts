@@ -651,7 +651,7 @@ test('studio: a sung clip in tune – by a slider, and note by note in pro mode'
   await expect(page.getByTestId('studio-tune-note')).toHaveCount(1);
   await expect(page.getByTestId('studio-tune-note')).toContainText('A4');
   await page.getByTestId('studio-tune-up').click();
-  await expect(page.getByTestId('studio-tune-target')).toHaveText('A#4');
+  await expect(page.getByTestId('studio-tune-target')).toHaveText('A♯4');
   await page.getByTestId('studio-tune-shorter').click();
   await expect(page.getByTestId('studio-tune-length')).toHaveText('90 %');
   await page.getByTestId('studio-tune-apply').click();

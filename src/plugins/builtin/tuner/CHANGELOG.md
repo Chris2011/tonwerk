@@ -7,6 +7,8 @@ version, fixes and translations the patch version.
 
 ### Changed
 
+- Note names in your language: German shows H, not B; ♯ and ♭ instead of # and b.
+- The special tunings show their notes: “Drop D (D A D G B E)”.
 - "Start listening" sits in the display, where the note appears once the tuner listens – in sight without scrolling,
   on phones too; so is the message when the microphone is not allowed.
 

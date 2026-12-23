@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PluginContext } from '@/plugin-api';
+import { showNote, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwCard, TwDialog, TwInfoTip, TwPageHeader } from '@/shared/ui';
 import TunerBar from './TunerBar.vue';
 import TunerHeadstock from './TunerHeadstock.vue';
@@ -43,7 +43,7 @@ const tuningIds = computed(() => [
   ...theory.tuningsOf(instrument.value).map((x) => x.id),
   ...(pro.value || tuningId.value === customId.value ? [customId.value] : []),
 ]);
-const notes = computed(() => tuning.value.strings.map((m) => theory.noteName(m)));
+const notes = computed(() => tuning.value.strings.map((m) => showNote(theory.noteName(m))));
 const listening = computed(() => status.value === 'listening');
 
 /** "Start" and "Stop" are two buttons in two places: the keyboard focus moves on to the one that is there now. */
@@ -83,7 +83,7 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
         v-if="tuningId.startsWith(CUSTOM)"
         :strings="tuning.strings"
         :standard="tuner.standardStrings.value"
-        :note-name="theory.noteName"
+        :note-name="(midi: number) => showNote(theory.noteName(midi))"
         @change="tuner.setCustomString"
       />
 
@@ -121,7 +121,7 @@ const centsText = computed(() => (target.value ? `${target.value.cents > 0 ? '+'
         <!-- Until it listens there is no note to show: its place holds the button, in sight on every screen. -->
         <div class="min-h-24">
           <template v-if="listening">
-            <p class="font-display text-6xl font-semibold" data-testid="tuner-note">{{ target?.name ?? '–' }}</p>
+            <p class="font-display text-6xl font-semibold" data-testid="tuner-note">{{ target ? showNote(target.name) : '–' }}</p>
             <p class="min-h-7 text-lg tabular-nums opacity-80" data-testid="tuner-frequency">
               {{ frequency ? `${frequency.toFixed(1)} Hz` : '' }}
             </p>

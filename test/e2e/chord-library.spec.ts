@@ -21,6 +21,19 @@ test('the chord library shows generated shapes, for each instrument, and the not
   await expect(page.getByTestId('chord-instrument-ukulele')).toHaveAttribute('aria-checked', 'true');
 });
 
+test('the chord library offers the common kinds first, all of them in pro mode; German writes H', async ({ page }) => {
+  await page.goto('/chord-library/Bm');
+  const kinds = page.getByTestId('chord-type').getByRole('option');
+  await expect(kinds).toHaveText(['B', 'Bm', 'B7', 'Bm7', 'Bmaj7', 'Bsus2', 'Bsus4']);
+  await page.getByTestId('mode-pro').click();
+  await expect(kinds).toHaveCount(17);
+  await page.getByTestId('locale-header').selectOption('de');
+  await expect(page.getByTestId('chord-name')).toHaveText('Hm');
+  await expect(page.getByTestId('chord-notes')).toContainText('H D F♯');
+  await page.goto('/tuner');
+  await expect(page.getByTestId('tuner-strings').getByRole('button').nth(4)).toHaveText('H3');
+});
+
 test('a chord sheet shows its chords as diagrams, and a tap on a chord shows its shapes', async ({ page }) => {
   await page.goto('/library');
   const chooser = page.waitForEvent('filechooser');

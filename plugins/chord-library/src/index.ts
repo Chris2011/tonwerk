@@ -29,7 +29,7 @@ export const chordLibraryPlugin: Plugin = {
     name: 'chord-library.name',
     description: 'chord-library.description',
     icon,
-    version: '1.0.1',
+    version: '1.0.2',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

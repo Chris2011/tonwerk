@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PluginContext } from '@/plugin-api';
+import { showNote, type PluginContext } from '@/plugin-api';
 import { TwButton } from '@/shared/ui';
 import TunerNeedle from './TunerNeedle.vue';
 import TunerStrings from './TunerStrings.vue';
@@ -28,7 +28,7 @@ void tuner.ready.then(() => {
 });
 watch(tuner.allTuned, (all) => all && emit('allTuned'));
 
-const notes = computed(() => tuner.tuning.value.strings.map((m) => theory.noteName(m)));
+const notes = computed(() => tuner.tuning.value.strings.map((m) => showNote(theory.noteName(m))));
 const target = tuner.target;
 const listening = computed(() => tuner.status.value === 'listening');
 const BUTTONS = {
@@ -58,7 +58,7 @@ const message = computed(() => {
       <div class="mx-auto max-w-56">
         <TunerNeedle :cents="target?.cents ?? null" :in-tune="target?.inTune" :target="target?.stringIndex == null ? null : target.name" />
       </div>
-      <p class="font-display text-4xl font-semibold" data-testid="tuner-note">{{ target?.name ?? '–' }}</p>
+      <p class="font-display text-4xl font-semibold" data-testid="tuner-note">{{ target ? showNote(target.name) : '–' }}</p>
       <p class="min-h-7 font-medium" :class="guidance.tone" aria-live="polite" data-testid="tuner-guidance">
         <span v-if="guidance.icon" class="mr-1.5" aria-hidden="true">{{ guidance.icon }}</span
         >{{ guidance.key && t(guidance.key) }}

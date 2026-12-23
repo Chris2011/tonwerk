@@ -12,6 +12,7 @@ features raise the minor version, fixes and translations the patch version.
 
 ### Changed
 
+- The names of the strings in your language: German shows H, not B; ♯ and ♭ instead of # and b.
 - No tile of its own on the home page: it opened the song library, which has a tile. Every song offers "Play along" there.
 
 ## [1.0.0] – 2026-12-08 · Tonwerk 0.4.0

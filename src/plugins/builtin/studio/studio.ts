@@ -3,6 +3,7 @@ import { computed, effectScope, shallowReactive, shallowRef, watch } from 'vue';
 import {
   AppError,
   persisted,
+  showNote,
   songEnd,
   timelineOf,
   type AutomationTarget,
@@ -543,8 +544,8 @@ export function createStudio(ctx: PluginContext) {
     pro: computed(() => settings.mode() === 'pro'),
     /** Whether a command is there – one of another plugin, which may be switched off. */
     has: (id: string) => ctx.commands.list().some((c) => c.id === id),
-    /** "A3", "F#4" … of a MIDI note. */
-    noteName: (note: number) => ctx.services.get('theory').noteName(note),
+    /** "A3", "F♯4" … of a MIDI note, to show it. */
+    noteName: (note: number) => showNote(ctx.services.get('theory').noteName(note)),
     play,
     record,
     chordTools,

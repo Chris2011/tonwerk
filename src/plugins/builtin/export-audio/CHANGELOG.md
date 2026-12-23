@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- 32 bits and the loudness for broadcast are offered in pro mode only.
 - No file of its own for a track in a muted folder.
 - Your song as a WAV file: the mix, and a file for each track if you like – in 16 bits (for CDs and most uses),
   24 bits or 32 bits (for more mixing elsewhere). It sounds exactly as in the studio.

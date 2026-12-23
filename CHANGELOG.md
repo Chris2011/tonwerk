@@ -39,9 +39,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [LilyPond files](plugins/format-lilypond/CHANGELOG.md) (`format-lilypond`) | – | – | – | – | – | **1.0.0** |
 | [MEI files](plugins/format-mei/CHANGELOG.md) (`format-mei`) | – | – | – | – | – | **1.0.0** |
 | [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.1.1** |
-| [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
+| [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.0.2** |
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
-| [Chord trainer](plugins/chord-trainer/CHANGELOG.md) (`chord-trainer`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
+| [Chord trainer](plugins/chord-trainer/CHANGELOG.md) (`chord-trainer`) | – | – | – | **1.0.0** | 1.0.0 | **1.0.1** |
 | [Setlists](plugins/setlists/CHANGELOG.md) (`setlists`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | – | **1.0.0** | 1.0.0 | **1.1.0** |
 | [Keys for play-along](src/plugins/builtin/play-keys/CHANGELOG.md) (`play-keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
@@ -196,6 +196,11 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Changed
 
+- **Notes and chords in your language, the same everywhere:** German shows H and Hm in the tuner, on the piano, in the
+  studio, the lessons and the chord sheets – and B♭ for the note below, so that nobody mixes them up. Songs and files keep
+  the international names. _(Tuner 1.0.3, Chord library 1.0.2, Chords & lyrics 1.1.1, Chord trainer 1.0.1)_
+- **Fewer technical terms in simple mode:** mixer, export and chord library show what most people need, the rest is in
+  pro mode; special tunings show their notes. _(Mixer 1.0.0, Export audio 1.0.0, Chord library 1.0.2, Tuner 1.0.3)_
 - **Made for fingers:** on touch screens buttons, switches, sliders, fields and beat steps are at least 44 px, and piano keys
   are wide enough to hit (more than an octave is swiped sideways). A track in the studio keeps its rarer tools behind "⋯".
   _(FAQ 1.0.2, Studio 1.0.0)_
@@ -211,6 +216,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- A song nobody named was called “New song” in German too.
 - The knob of the mixer's faders was half hidden; on narrow tablets the header was wider than the page.
 - Getting started: "Build beats" switches on the beat maker too, and without an instrument nothing is switched off.
   _(Getting started 1.1.0)_

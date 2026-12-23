@@ -35,6 +35,7 @@
     "start": "Export",
     "busy": "Exporting …",
     "done": "Done – {n} file is in your downloads. | Done – {n} files are in your downloads.",
+    "clippedPlain": "The song is too loud in places: those were cut off. Turn its tracks down in the mixer.",
     "clipped": "The song is too loud in places: those were cut off. Turn tracks down, or export with 32 bits.",
     "loudness": "Loudness",
     "targets": {

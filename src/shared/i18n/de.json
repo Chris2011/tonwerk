@@ -45,6 +45,8 @@
     "title": "Einstellungen",
     "subtitle": "Wie Tonwerk aussieht und sich verhält."
   },
+  "noteB": "H",
+  "newSong": "Neuer Song",
   "songKey": {
     "label": "Tonart des Songs",
     "major": "{note}-Dur",

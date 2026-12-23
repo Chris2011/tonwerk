@@ -33,7 +33,9 @@ import { createSettingsRepo } from '@/settings/settingsRepo';
 import { registerSettingsCommands } from '@/settings/settingsCommands';
 import { startSettings } from '@/settings/startSettings';
 import { i18n } from '@/shared/i18n/i18n';
+import { showNote } from '@/theory/showNote';
 import { startTheory } from '@/theory/startTheory';
+import { NOTE_TEXT } from '@/shared/ui';
 import { startTours } from '@/tours/startTours';
 import { TonwerkDb } from '@/shared/storage/db';
 import { setServices, type Services } from './services';
@@ -53,6 +55,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   const app = createApp(options.root);
   app.use(createPinia());
   app.use(i18n);
+  app.provide(NOTE_TEXT, showNote);
   const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
     routes: options.routes,
@@ -94,6 +97,9 @@ export async function startApp(options: StartOptions): Promise<Services> {
 
   // Before app.use(router): plugins add routes that the first URL may need.
   const plugins = await startPlugins({ plugins: options.plugins, commands, router, db, settings, getProject: () => project.project });
+
+  // the language is known only now
+  session.nameNew(i18n.global.t('newSong'));
 
   const services: Services = {
     app,

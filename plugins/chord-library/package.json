@@ -1,6 +1,6 @@
 {
   "name": "Chord library",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Every chord's shapes for guitar, ukulele and bass as diagrams – also left-handed – and its notes on a piano.",
   "license": "Apache-2.0",

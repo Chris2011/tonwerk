@@ -7,6 +7,7 @@ import type { ClaimProject } from './projectLock';
 import type { createProjectRepo } from './projectRepo';
 import type { ProjectStore } from './projectStore';
 import { createProject, newId } from './schema';
+import { i18n } from '@/shared/i18n/i18n';
 import type { Project } from './types';
 
 /** Saved this long after the last change – and at least this often while changes keep coming (ms). */
@@ -43,6 +44,8 @@ export function createProjectSession(
   const jsonOf = () => JSON.stringify(toRaw(store.project));
   /** The open project as it was saved (or opened, or begun). */
   let saved = jsonOf();
+  /** The open project was begun by itself at the start, not opened or asked for. */
+  let begun = true;
   let release: () => void = () => {};
   let queue: Promise<unknown> = Promise.resolve();
   /** The last autosave failed: the message came once, the next attempts stay quiet. */
@@ -84,6 +87,7 @@ export function createProjectSession(
   function show(project: Project, letGo: () => void): void {
     release();
     release = letGo;
+    begun = false;
     store.project = project;
     history.clear();
     saved = jsonOf();
@@ -106,7 +110,7 @@ export function createProjectSession(
   }
 
   /** Begins a new project; the open one is saved first. */
-  async function create(title?: string): Promise<string> {
+  async function create(title: string = i18n.global.t('newSong')): Promise<string> {
     await save();
     const project = createProject(title);
     show(project, await claimed(project.id));
@@ -134,6 +138,14 @@ export function createProjectSession(
         }
       }
       release = (await claim(store.project.id)) ?? release;
+    },
+
+    /** The name of the project begun at the start, when nothing was done in it yet: no change of its own. */
+    nameNew(title: string): void {
+      if (begun && jsonOf() === saved) {
+        store.project.title = title;
+        saved = jsonOf();
+      }
     },
 
     /** Says whether a project uses an audio source: a saved one, or the open one. */
@@ -212,7 +224,7 @@ export function createProjectSession(
     async remove(id: string): Promise<void> {
       if (id === store.project.id) {
         await queue;
-        const project = createProject();
+        const project = createProject(i18n.global.t('newSong'));
         show(project, await claimed(project.id));
         await repo.remove(id);
         return;

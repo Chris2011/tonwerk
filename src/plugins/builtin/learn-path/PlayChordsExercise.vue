@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PluginContext } from '@/plugin-api';
+import { showNote, type PluginContext } from '@/plugin-api';
 import { TwButton, TwChordDiagram } from '@/shared/ui';
 import { GUITAR_STRINGS, notesOf } from './chordSong';
 import ExerciseFeedback from './ExerciseFeedback.vue';
@@ -49,7 +49,7 @@ const label = computed(() => {
   const steps = frets.flatMap((fret, i) =>
     fret ? [t('learn-path.playChords.grip', { finger: fingers[i], string: strings.value[i], fret })] : [],
   );
-  return `${name}: ${steps.join(', ')}`;
+  return `${showNote(name)}: ${steps.join(', ')}`;
 });
 const line = computed(() => {
   if (mic.error.value) {
@@ -58,7 +58,7 @@ const line = computed(() => {
   if (mic.status.value !== 'on') {
     return t('learn-path.playChords.hint');
   }
-  return mic.heard.value ? t('learn-path.playChords.heard', { chord: mic.heard.value }) : t('learn-path.playChords.listening');
+  return mic.heard.value ? t('learn-path.playChords.heard', { chord: showNote(mic.heard.value) }) : t('learn-path.playChords.listening');
 });
 const LOOKS = { done: 'text-success', now: 'bg-primary text-primary-content', next: 'opacity-60' } as const;
 const lookOf = (index: number) => {
@@ -89,7 +89,7 @@ const MIC = { idle: 'learn-path.play.mic', starting: 'learn-path.play.starting',
         {{ shape.name }}
       </li>
     </ol>
-    <p class="grow-0 font-display text-4xl font-semibold" data-testid="chord-name">{{ chord.name }}</p>
+    <p class="grow-0 font-display text-4xl font-semibold" data-testid="chord-name">{{ showNote(chord.name) }}</p>
     <TwChordDiagram :key="position" :frets="chord.frets" :fingers="chord.fingers" :strings="strings" :label="label" animated />
     <div class="flex flex-wrap justify-center gap-2">
       <TwButton size="sm" variant="outline" data-testid="play-reference" @click="reference"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, useTemplateRef, watch } from 'vue';
+import { computed, inject, useTemplateRef, watch } from 'vue';
 import TwButton from './TwButton.vue';
-import { BLACK_WIDTH, pianoKeys } from './pianoKeys';
+import { BLACK_WIDTH, NOTE_TEXT, pianoKeys } from './pianoKeys';
 
 /**
  * On-screen piano keyboard: every key is a real button (touch with several fingers, mouse, keyboard with
@@ -37,6 +37,7 @@ const {
 }>();
 const emit = defineEmits<{ noteOn: [midi: number]; noteOff: [midi: number] }>();
 
+const noteText = inject(NOTE_TEXT, (name) => name);
 const layout = computed(() => pianoKeys(from, to));
 const width = (x: number) => `${(x / layout.value.whiteCount) * 100}%`;
 
@@ -136,7 +137,7 @@ function keyUp(event: KeyboardEvent, midi: number): void {
         class="absolute top-0 flex flex-col items-center justify-end gap-1 rounded-b-md border border-ebony/80 pb-2 text-xs font-medium transition-colors"
         :class="[look(key.midi, key.kind), KINDS[key.kind].class]"
         :style="{ left: width(key.x), width: width(KINDS[key.kind].width) }"
-        :aria-label="key.name"
+        :aria-label="noteText(key.name)"
         :aria-pressed="pressed.includes(key.midi)"
         :data-midi="key.midi"
         @pointerdown.prevent="press(key.midi)"
@@ -153,7 +154,7 @@ function keyUp(event: KeyboardEvent, midi: number): void {
           :data-finger="fingers[key.midi]"
           >{{ fingers[key.midi] }}</span
         >
-        <span v-if="LABELS[labels](key.name)" aria-hidden="true">{{ key.name }}</span>
+        <span v-if="LABELS[labels](key.name)" aria-hidden="true">{{ noteText(key.name) }}</span>
       </TwButton>
     </div>
   </div>

@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Note names in your language (German: H).
 - The notes of a clip on a grid of keys and time: draw them, move them, make them longer, play them harder or softer
   in the lane below; quantise and transpose what is chosen – or all. Every change can be undone.
 - The glossary explains “Piano roll” and “Velocity”.

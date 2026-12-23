@@ -2,7 +2,7 @@
 import { useIntervalFn } from '@vueuse/core';
 import { computed, ref, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { persisted, type PluginContext } from '@/plugin-api';
+import { persisted, showNote, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwCard, TwPageHeader, TwSegmentedControl, TwSelect } from '@/shared/ui';
 import { BEGINNER_CHORDS, CHALLENGE_SECONDS, createChangeCounter, nextChord } from './trainer';
 import { useHeardChord } from './useHeardChord';
@@ -41,7 +41,7 @@ function ask(): void {
 // the change challenge: two chords, a minute, the best per pair kept
 const first = ref('G');
 const second = ref('C');
-const chordOptions = BEGINNER_CHORDS.map((value) => ({ value, label: value }));
+const chordOptions = computed(() => BEGINNER_CHORDS.map((value) => ({ value, label: showNote(value) })));
 const left = ref(0);
 const changes = ref(0);
 let counter = createChangeCounter(first.value, second.value);
@@ -95,7 +95,7 @@ const listening = computed(() => listener.status.value === 'listening');
     <p class="mb-4 text-sm opacity-70" role="status" data-testid="chord-trainer-heard">
       {{
         listener.heard.value
-          ? t('chord-trainer.page.heard', { chord: listener.heard.value })
+          ? t('chord-trainer.page.heard', { chord: showNote(listener.heard.value) })
           : listening
             ? t('chord-trainer.page.listening')
             : ''
@@ -104,7 +104,7 @@ const listening = computed(() => listener.status.value === 'listening');
 
     <TwCard v-if="mode === 'test'">
       <p class="font-display text-3xl font-semibold" data-testid="chord-trainer-goal">
-        {{ t('chord-trainer.test.play', { chord: goal }) }}
+        {{ t('chord-trainer.test.play', { chord: showNote(goal) }) }}
       </p>
       <component :is="shapes" v-if="shapes" :chord="goal" :limit="1" />
       <p class="text-sm" data-testid="chord-trainer-right">
@@ -140,7 +140,7 @@ const listening = computed(() => listener.status.value === 'listening');
     </TwCard>
 
     <TwCard v-else>
-      <p class="font-display text-5xl font-semibold" data-testid="chord-trainer-free">{{ listener.heard.value ?? '–' }}</p>
+      <p class="font-display text-5xl font-semibold" data-testid="chord-trainer-free">{{ showNote(listener.heard.value ?? '–') }}</p>
       <component :is="shapes" v-if="shapes && listener.heard.value" :chord="listener.heard.value" :limit="1" />
       <p class="text-sm opacity-70">{{ t('chord-trainer.free.hint') }}</p>
     </TwCard>

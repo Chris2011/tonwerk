@@ -35,6 +35,7 @@
     "start": "Exportieren",
     "busy": "Wird exportiert …",
     "done": "Fertig – {n} Datei liegt in deinen Downloads. | Fertig – {n} Dateien liegen in deinen Downloads.",
+    "clippedPlain": "Der Song ist stellenweise zu laut: Dort wurde abgeschnitten. Dreh seine Spuren im Mixer leiser.",
     "clipped": "Der Song ist stellenweise zu laut: Dort wurde abgeschnitten. Dreh Spuren leiser oder exportiere mit 32 Bit.",
     "loudness": "Lautheit",
     "targets": {

@@ -2,11 +2,11 @@
 import { computed, type ShallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import type { PluginContext } from '@/plugin-api';
+import { showNote, type PluginContext } from '@/plugin-api';
 import { TwCard, TwPageHeader, TwPianoKeyboard, TwSegmentedControl, TwSelect } from '@/shared/ui';
 import ChordDiagram from './ChordDiagram.vue';
 import { diagramOf } from './diagram';
-import { INSTRUMENTS, ROOTS, stringsOf, TYPES, type Instrument } from './library';
+import { COMMON_TYPES, INSTRUMENTS, ROOTS, stringsOf, TYPES, type Instrument } from './library';
 
 /**
  * The chord dictionary: pick a root and a kind of chord (or open `/chord-library/Am7`), see its generated shapes for
@@ -37,8 +37,15 @@ const type = computed({
   get: () => (TYPES.includes(parsed.value.suffix) ? parsed.value.suffix : ''),
   set: (suffix) => show(root.value, suffix),
 });
-const rootOptions = ROOTS.map((name) => ({ value: name, label: name }));
-const typeOptions = computed(() => TYPES.map((suffix) => ({ value: suffix, label: `${root.value}${suffix}` })));
+const rootOptions = computed(() => ROOTS.map((name) => ({ value: name, label: showNote(name) })));
+/** Simple mode: the kinds songs mostly use, and the one shown. */
+const pro = computed(() => ctx.services.get('settings').mode() === 'pro');
+const typeOptions = computed(() =>
+  TYPES.filter((suffix, i) => pro.value || i < COMMON_TYPES || suffix === type.value).map((suffix) => ({
+    value: suffix,
+    label: showNote(root.value + suffix),
+  })),
+);
 const instrumentOptions = computed(() => INSTRUMENTS.map(({ id }) => ({ value: id, label: t(`chord-library.instruments.${id}`) })));
 
 const strings = computed(() => stringsOf(instrument.value, theory));
@@ -53,7 +60,7 @@ const keys = computed(() => {
 });
 const noteNames = computed(() => {
   const spelling = parsed.value.spelling;
-  return [...new Set(keys.value.map((midi) => theory.chordSymbol({ root: midi % 12, suffix: '', spelling })))].join(' ');
+  return [...new Set(keys.value.map((midi) => showNote(theory.chordSymbol({ root: midi % 12, suffix: '', spelling }))))].join(' ');
 });
 </script>
 
@@ -70,13 +77,13 @@ const noteNames = computed(() => {
         test-id-prefix="chord-instrument"
       />
     </div>
-    <h2 class="font-display mb-1 text-2xl font-semibold" data-testid="chord-name">{{ chord }}</h2>
+    <h2 class="font-display mb-1 text-2xl font-semibold" data-testid="chord-name">{{ showNote(chord) }}</h2>
     <p class="mb-4 opacity-70" data-testid="chord-notes">{{ t('chord-library.page.notes', { notes: noteNames }) }}</p>
     <ul class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-testid="chord-shapes">
       <TwCard v-for="shape in shapes" :key="shape.frets.join()" as="li" class="items-center">
         <ChordDiagram
           :diagram="diagramOf(shape, leftHanded())"
-          :label="t('chord-library.page.shape', { chord, frets: shape.frets.map(name).join(' ') })"
+          :label="t('chord-library.page.shape', { chord: showNote(chord), frets: shape.frets.map(name).join(' ') })"
         />
       </TwCard>
     </ul>

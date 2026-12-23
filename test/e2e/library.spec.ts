@@ -143,7 +143,7 @@ test('a chord sheet transposes, suggests the easiest capo, simplifies – and ke
   // up a semitone: Am becomes B♭m (spelled as that key has it); capo 3 gives the old shapes back
   await page.getByTestId('transpose-up').click();
   await expect(page.getByTestId('transpose-value')).toHaveText('Transpose +1');
-  await expect(chords.first()).toHaveText('Bbm');
+  await expect(chords.first()).toHaveText('B♭m');
   await page.getByTestId('capo-suggest').click();
   await expect(page.getByTestId('capo-select')).toHaveValue('3');
   await expect(chords.first()).toHaveText('Am');
@@ -156,9 +156,9 @@ test('a chord sheet transposes, suggests the easiest capo, simplifies – and ke
   await expect(page.getByTestId('transpose-value')).toHaveText('Transpose +1');
   await expect(page.getByTestId('capo-select')).toHaveValue('3');
   await page.getByTestId('mode-pro').click();
-  await expect(page.getByTestId('chord-sheet-key')).toHaveText('Key: Bbm');
+  await expect(page.getByTestId('chord-sheet-key')).toHaveText('Key: B♭m');
   await page.getByTestId('spelling-sharp').click();
-  await expect(page.getByTestId('chord-sheet-key')).toHaveText('Key: A#m');
+  await expect(page.getByTestId('chord-sheet-key')).toHaveText('Key: A♯m');
 });
 
 test('a chord sheet scrolls by itself; a touch pauses it, and its speed is kept', async ({ page }) => {

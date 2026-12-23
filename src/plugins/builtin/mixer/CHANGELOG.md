@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Plain words in simple mode: “Hear it as on a phone (mono)”, no tip about sends, and no switches without a track.
 - Faders and sliders are 44 px to grab on touch screens.
 - The mix of your song: a fader, pan, mute and solo for every track, meters that hold their highest level, the
   master. Buses – a shared reverb, say – get what tracks send them, before or after the fader. A fader move is one

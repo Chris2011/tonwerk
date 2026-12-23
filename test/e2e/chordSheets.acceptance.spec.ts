@@ -47,7 +47,7 @@ test('offline: a pasted text tab is transposed, scrolls by itself, and the pedal
   await page.getByTestId('transpose-up').click();
   await page.getByTestId('transpose-up').click();
   await expect(chords.first()).toHaveText('A');
-  await expect(page.getByTestId('chord-sheet-lines')).toContainText('F#m');
+  await expect(page.getByTestId('chord-sheet-lines')).toContainText('F♯m');
   await page.reload();
   await expect(chords.first()).toHaveText('A');
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { PluginContext } from '@/plugin-api';
+import { showNote, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwCard, TwPageHeader, TwSegmentedControl, TwSelect } from '@/shared/ui';
 import PitchMeter from './PitchMeter.vue';
 import { LEVELS, RANGES, ROUND, toleranceOf } from './trainer';
@@ -12,8 +12,7 @@ const { ctx } = defineProps<{ ctx: PluginContext }>();
 const { t } = useI18n();
 const trainer = usePitchTrainer(ctx);
 
-const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-const nameOf = (midi: number) => `${NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`;
+const nameOf = (midi: number) => showNote(ctx.services.get('theory').noteName(midi));
 const levels = computed(() => LEVELS.map((value) => ({ value, label: t(`pitch-trainer.levels.${value}`) })));
 const ranges = computed(() => Object.keys(RANGES).map((value) => ({ value, label: t(`pitch-trainer.ranges.${value}`) })));
 const busy = computed(() => trainer.status.value !== 'idle' && trainer.status.value !== 'done');

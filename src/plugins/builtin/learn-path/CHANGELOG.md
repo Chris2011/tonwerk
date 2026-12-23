@@ -32,6 +32,7 @@ version, fixes and translations the patch version.
 
 ### Changed
 
+- Chords in your language: German shows Hm, not Bm – B flat stays B♭, so that nobody mixes them up.
 - In simple mode the weekly challenge, the training and the skill paths wait behind "More"; the written paths come first.
 - A song in the training counts every note, not only its first one, so one slip no longer decides it.
 
