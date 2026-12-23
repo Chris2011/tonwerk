@@ -76,6 +76,10 @@
       "importing": "Reading the file …"
     },
     "tracks": {
+      "more": "More for {name}",
+      "line": "Volume line",
+      "takes": "{n} take | {n} takes",
+      "freezeShort": "Freeze",
       "mute": "Mute",
       "muteTrack": "Mute {name}",
       "deleteTrack": "Delete {name}",

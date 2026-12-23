@@ -6,14 +6,13 @@ import { computed } from 'vue';
  * With `to` it renders a router link, with `href` a plain link – same look.
  * `variant="bare"` keeps only the element (button or link) without the `btn` look, for clickable
  * things that look different (card, menu row, text link). For icon-only buttons use TwIconButton.
- * On touch screens it is at least 44 px high and wide, whatever its size; `dense` keeps it small there too.
+ * On touch screens it is at least 44 px high and wide, whatever its size.
  */
 const {
   variant = 'default',
   size = 'md',
   block = false,
   square = false,
-  dense = false,
   to,
   href,
 } = defineProps<{
@@ -22,8 +21,6 @@ const {
   block?: boolean;
   /** Same width as height, e.g. for a single icon. */
   square?: boolean;
-  /** Small on touch screens too: only where the buttons of a narrow row would not fit otherwise. */
-  dense?: boolean;
   to?: string;
   href?: string;
 }>();
@@ -43,7 +40,7 @@ const SIZES = { xs: 'btn-xs', sm: 'btn-sm', md: '', lg: 'btn-lg' } as const;
 const classes = computed(() => [
   VARIANTS[variant],
   SIZES[size],
-  { 'btn-block': block, 'btn-square': square, 'pointer-coarse:min-h-11 pointer-coarse:min-w-11': variant !== 'bare' && !dense },
+  { 'btn-block': block, 'btn-square': square, 'pointer-coarse:min-h-11 pointer-coarse:min-w-11': variant !== 'bare' },
 ]);
 </script>
 

@@ -9,7 +9,7 @@ export const RULER = 28;
 export const PARTS = 28;
 /** Height of the row of chords under that. */
 export const CHORDS = 28;
-export const HEAD = 148;
+export const HEAD = 156;
 
 /** What can change of a clip's shape. */
 export interface Shape {

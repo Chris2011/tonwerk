@@ -76,6 +76,10 @@
       "importing": "Datei wird gelesen …"
     },
     "tracks": {
+      "more": "Mehr für {name}",
+      "line": "Lautstärke-Linie",
+      "takes": "{n} Take | {n} Takes",
+      "freezeShort": "Einfrieren",
       "mute": "Stumm",
       "muteTrack": "{name} stumm schalten",
       "deleteTrack": "{name} löschen",

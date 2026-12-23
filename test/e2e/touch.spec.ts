@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Everything to tap that is smaller than 44 × 44 px – but the keys of a piano, words with a tip and the track heads. */
+/** Everything to tap that is smaller than 44 × 44 px – but the keys of a piano and words with a tip. */
 const small = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('#app :is(button, a[href], select, input, textarea, summary)')]
-      .filter((el) => el.checkVisibility() && !el.closest('[data-midi], [aria-expanded].underline, .sr-only, [data-testid="studio-track"]'))
+      .filter((el) => el.checkVisibility() && !el.closest('[data-midi], [aria-expanded].underline, .sr-only'))
       .map((el) => ({ el, box: (el.closest('label') ?? el).getBoundingClientRect() }))
       .filter(({ box }) => box.width > 0 && (box.width < 43.5 || box.height < 43.5))
       .map(({ el, box }) => `${el.dataset.testid ?? el.textContent?.trim()} ${Math.round(box.width)}×${Math.round(box.height)}`),
@@ -25,6 +25,16 @@ test.describe('on a phone', () => {
     await page.getByTestId('studio-add-instrument').click();
     await expect(page.getByTestId('studio-track')).toHaveCount(1);
     expect(await small(page)).toEqual([]);
+    // the head of a track has three buttons, the rest of its tools are behind "⋯"
+    await expect(page.getByTestId('studio-lines')).toBeHidden();
+    await page.getByTestId('studio-more').click();
+    await page.getByTestId('studio-more-lines').click();
+    await expect(page.getByTestId('studio-automation-tools')).toBeVisible();
+    expect(await small(page)).toEqual([]);
+    await page.getByTestId('studio-more-delete').click();
+    await expect(page.getByTestId('studio-track')).toHaveCount(0);
+    await expect(page.getByTestId('studio-track-more')).toHaveCount(0);
+    await page.getByTestId('studio-undo').click();
     await page.getByTestId('studio-mixer').click();
     await expect(page.getByTestId('mixer-fader').first()).toBeVisible();
     expect(await small(page)).toEqual([]);

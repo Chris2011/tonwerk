@@ -9,6 +9,7 @@ Record a song track by track.
 - **An empty song** shows the red button and **Add …**; tempo and click open on demand. Play, mixer, mastering and export
   come with the first track. Pro mode shows its tools from the start.
 - **More tracks:** record again – you hear what is there already (wear headphones) and play along with it.
+- **On a phone or tablet** **⋯** on a track opens the rest of its tools: volume line, takes, folder, delete.
 - **Mute** or delete a track; **Undo** takes back the last step, also a recording.
 - **Clips:** tap one, then drag it, or use **Split** (at the red line), **Copy** and **Delete**. Keys: arrows move, `S`
   splits, `Ctrl`/`⌘` + `D` copies, `Del` deletes.

@@ -197,7 +197,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 ### Changed
 
 - **Made for fingers:** on touch screens buttons, switches, sliders, fields and beat steps are at least 44 px, and piano keys
-  are wide enough to hit (more than an octave is swiped sideways). _(FAQ 1.0.2)_
+  are wide enough to hit (more than an octave is swiped sideways). A track in the studio keeps its rarer tools behind "⋯".
+  _(FAQ 1.0.2, Studio 1.0.0)_
 - **Taktilo out of the way:** on phones he sits in the bar at the bottom, on wider screens beside the page. _(Taktilo 1.1.0)_
 - **A calmer home page:** in simple mode the six main things, the rest behind "More"; one tile for songs instead of
   three. Pro mode shows everything. _(Play along 1.1.0, Chords & lyrics 1.1.1, Song library 1.4.0)_

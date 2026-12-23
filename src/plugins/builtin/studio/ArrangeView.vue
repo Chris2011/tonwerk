@@ -14,6 +14,7 @@ import ArrangeSections from './ArrangeSections.vue';
 import ChordTools from './ChordTools.vue';
 import ClipAudioTools from './ClipAudioTools.vue';
 import TrackFolder from './TrackFolder.vue';
+import TrackMore from './TrackMore.vue';
 import TuneNotes from './TuneNotes.vue';
 import RangeTools from './RangeTools.vue';
 import { newPart } from './sections';
@@ -67,6 +68,12 @@ const within = computed(() =>
 /** The track whose folder is being chosen. */
 const placingId = shallowRef<string>();
 const placing = computed(() => tracks.value.find((tr) => tr.id === placingId.value));
+const placingTools = useTemplateRef<HTMLElement>('placingTools');
+watch(placingTools, (el) => el?.scrollIntoView({ block: 'nearest' }));
+type Row = (typeof tracks.value)[number];
+const takesOf = (track: Row) => (canTakes && track.kind === 'audio' ? (track.takes?.length ?? 0) : 0);
+/** Pro mode only: whether it is frozen; undefined for what cannot be. */
+const frozenOf = (track: Row) => (studio.pro.value && (track.kind === 'audio' || track.kind === 'instrument') ? !!track.frozen : undefined);
 const addFolder = (trackId: string) =>
   run('folder.add', { name: t('studio.folder.newName', { n: folders.value.size + 1 }), trackIds: [trackId] });
 /** Every line a track can have: volume, pan, and each knob of its effects that can follow one. */
@@ -371,16 +378,27 @@ watch(
       :busy="working"
       @tune="tool('audio-tools.tune', { notes: $event })"
     />
-    <TrackFolder
-      v-if="placing && !locked"
-      :track="placing"
-      :is-folder="folders.has(placing.id)"
-      :folders="[...folders.values()]"
-      @add="addFolder(placing.id)"
-      @put="run('folder.put', { trackId: placing.id, folder: $event })"
-      @rename="run('track.set', { id: placing.id, name: $event })"
-      @close="placingId = undefined"
-    />
+    <div v-if="placing && !locked" ref="placingTools" class="scroll-my-20 space-y-2">
+      <TrackMore
+        :name="placing.name"
+        :lines="studio.automation.value?.trackId === placing.id"
+        :takes="takesOf(placing)"
+        :frozen="frozenOf(placing)"
+        @lines="toggleLines(placing.id)"
+        @takes="run('takes.open', { trackId: placing.id })"
+        @freeze="run('track.set', { id: placing.id, frozen: !frozenOf(placing) })"
+        @remove="run('track.remove', { id: placing.id })"
+      />
+      <TrackFolder
+        :track="placing"
+        :is-folder="folders.has(placing.id)"
+        :folders="[...folders.values()]"
+        @add="addFolder(placing.id)"
+        @put="run('folder.put', { trackId: placing.id, folder: $event })"
+        @rename="run('track.set', { id: placing.id, name: $event })"
+        @close="placingId = undefined"
+      />
+    </div>
     <RangeTools :studio="studio" />
     <SectionTools
       :studio="studio"
@@ -535,7 +553,7 @@ watch(
               :folded="folders.get(track.id)?.folded"
               :inside="!!folderOf(track)"
               :placing="placingId === track.id"
-              :frozen="studio.pro.value && (track.kind === 'audio' || track.kind === 'instrument') ? !!track.frozen : undefined"
+              :frozen="frozenOf(track)"
               @freeze="run('track.set', { id: track.id, frozen: !track.frozen })"
               @fold="run('track.set', { id: track.id, folded: !folders.get(track.id)?.folded })"
               @place="placingId = placingId === track.id ? undefined : track.id"
@@ -545,7 +563,7 @@ watch(
               :armed="studio.armed.value === track.id"
               :lines="studio.automation.value?.trackId === track.id"
               @lines="toggleLines(track.id)"
-              :takes="canTakes && track.kind === 'audio' ? (track.takes?.length ?? 0) : 0"
+              :takes="takesOf(track)"
               @takes="run('takes.open', { trackId: track.id })"
               @arm="studio.armed.value = studio.armed.value === track.id ? undefined : track.id"
             />

@@ -1253,7 +1253,7 @@ In this order; every step keeps pro mode as it is:
   for songs (6, 7)
 - [x] Studio: an empty song shows record and "Add …"; mixer, mastering and export come with the first track (8)
 - [x] Touch: targets of 44 px on touch screens (in `shared/ui`), Taktilo never above something to tap (12, 13)
-- [ ] Touch: the buttons of the studio's track heads (24 px, `dense`) – up to six in 148 px need a menu of their own (12)
+- [x] Touch: the buttons of the studio's track heads: three of 44 px, the rest behind "⋯" (12)
 - [ ] Words: jargon out of simple mode or with its glossary entry; note names the same everywhere (H or B by
   language); the default song name translated (10, 11, 17)
 - [ ] Plugins into the settings in simple mode; help for the page you are on, no shortcuts on phones; a loading
@@ -1341,6 +1341,9 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-23 – **Track heads for fingers** (UI audit 12; Studio 1.0.0, unreleased): on touch screens mute, 🎹/🎙 (or fold)
+  and "⋯" of 44 px; "⋯" opens the panel of the folder button with the rest (`TrackMore`: volume line, takes, freeze,
+  delete). With a mouse everything stays one click away. `HEAD` 156 px, `dense` of `TwButton` gone again.
 - 2026-12-23 – **Made for fingers, Taktilo out of the way** (UI audit 12, 13; Taktilo 1.1.0, FAQ 1.0.2, unreleased):
   `pointer-coarse:` in the `Tw*` controls – 44 px on touch screens, unchanged for the mouse. `TwRange` gets a see-through
   border to grab and a `vertical` look (the mixer's faders; their knob was half hidden before). `TwPianoKeyboard`: white

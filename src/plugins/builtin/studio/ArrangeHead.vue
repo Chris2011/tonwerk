@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n';
 import { TwButton } from '@/shared/ui';
 
-/** The head of a track, left of its clips: its name, mute, delete. */
+/** The head of a track, left of its clips. On touch screens it has room for three buttons: the others are behind "⋯" (TrackMore). */
 const { name, mute, locked, arm, armed, lines, takes, folded, inside, placing, frozen } = defineProps<{
   name: string;
   mute: boolean;
@@ -20,7 +20,7 @@ const { name, mute, locked, arm, armed, lines, takes, folded, inside, placing, f
   inside?: boolean;
   /** Played as audio made beforehand; undefined: no button. */
   frozen?: boolean | undefined;
-  /** Where it lies is being chosen. */
+  /** Where it lies is being chosen, on touch screens with the rest of its tools. */
   placing?: boolean;
 }>();
 const emit = defineEmits<{ mute: []; remove: []; arm: []; lines: []; takes: []; fold: []; place: []; freeze: [] }>();
@@ -28,26 +28,13 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div class="flex flex-col justify-center gap-1 px-2" :class="{ 'border-s-4 border-s-primary': inside }">
+  <div class="flex flex-col justify-center gap-1 px-2 pointer-coarse:px-1" :class="{ 'border-s-4 border-s-primary': inside }">
     <div class="flex items-center gap-1">
-      <TwButton
-        v-if="folded !== undefined"
-        size="xs"
-        dense
-        variant="ghost"
-        square
-        :aria-label="t('studio.folder.tracks', { name })"
-        :title="t(folded ? 'studio.folder.unfold' : 'studio.folder.fold')"
-        :aria-expanded="!folded"
-        data-testid="studio-fold"
-        @click="emit('fold')"
-        >{{ folded ? '▸' : '▾' }}</TwButton
-      >
       <span class="min-w-0 flex-1 truncate text-sm font-semibold" :class="{ 'opacity-50': mute }" :title="name">{{ name }}</span>
       <TwButton
         v-if="frozen !== undefined"
         size="xs"
-        dense
+        class="pointer-coarse:hidden"
         :variant="frozen ? 'primary' : 'ghost'"
         square
         :aria-label="t('studio.tracks.freeze', { name })"
@@ -60,7 +47,7 @@ const { t } = useI18n();
       >
       <TwButton
         size="xs"
-        dense
+        class="pointer-coarse:hidden"
         :variant="placing ? 'primary' : 'ghost'"
         square
         :aria-label="t('studio.folder.place', { name })"
@@ -74,8 +61,20 @@ const { t } = useI18n();
     </div>
     <div class="flex gap-1">
       <TwButton
+        v-if="folded !== undefined"
         size="xs"
-        dense
+        variant="ghost"
+        square
+        :aria-label="t('studio.folder.tracks', { name })"
+        :title="t(folded ? 'studio.folder.unfold' : 'studio.folder.fold')"
+        :aria-expanded="!folded"
+        data-testid="studio-fold"
+        @click="emit('fold')"
+        >{{ folded ? '▸' : '▾' }}</TwButton
+      >
+      <TwButton
+        size="xs"
+        class="pointer-coarse:px-1"
         :variant="mute ? 'primary' : 'outline'"
         :aria-label="t('studio.tracks.muteTrack', { name })"
         :aria-pressed="mute"
@@ -87,7 +86,6 @@ const { t } = useI18n();
       <TwButton
         v-if="arm"
         size="xs"
-        dense
         :variant="armed ? 'primary' : 'outline'"
         square
         :aria-label="t(arm === 'keys' ? 'studio.tracks.playTrack' : 'studio.tracks.recordInto', { name })"
@@ -100,7 +98,7 @@ const { t } = useI18n();
       >
       <TwButton
         size="xs"
-        dense
+        class="pointer-coarse:hidden"
         :variant="lines ? 'primary' : 'ghost'"
         square
         :aria-label="t('studio.automation.show', { name })"
@@ -113,7 +111,7 @@ const { t } = useI18n();
       <TwButton
         v-if="takes"
         size="xs"
-        dense
+        class="pointer-coarse:hidden"
         variant="outline"
         :aria-label="t('studio.takes.open', { name, n: takes })"
         :title="t('studio.takes.open', { name, n: takes })"
@@ -124,7 +122,7 @@ const { t } = useI18n();
       >
       <TwButton
         size="xs"
-        dense
+        class="pointer-coarse:hidden"
         variant="ghost"
         square
         :aria-label="t('studio.tracks.deleteTrack', { name })"
@@ -133,6 +131,18 @@ const { t } = useI18n();
         data-testid="studio-track-delete"
         @click="emit('remove')"
         >✕</TwButton
+      >
+      <TwButton
+        size="xs"
+        class="hidden pointer-coarse:inline-flex"
+        :variant="placing ? 'primary' : 'ghost'"
+        square
+        :aria-label="t('studio.tracks.more', { name })"
+        :aria-expanded="!!placing"
+        :disabled="locked"
+        data-testid="studio-more"
+        @click="emit('place')"
+        >⋯</TwButton
       >
     </div>
   </div>
