@@ -6,6 +6,8 @@ Record a song track by track.
 
 - **New recording:** start a song, set the tempo, press the red button. After the count-in you are recorded.
 - **Start with a template:** a song with tracks, parts and a beat to record to (plugin “Song templates”).
+- **An empty song** shows the red button and **Add …**; tempo and click open on demand. Play, mixer, mastering and export
+  come with the first track. Pro mode shows its tools from the start.
 - **More tracks:** record again – you hear what is there already (wear headphones) and play along with it.
 - **Mute** or delete a track; **Undo** takes back the last step, also a recording.
 - **Clips:** tap one, then drag it, or use **Split** (at the red line), **Copy** and **Delete**. Keys: arrows move, `S`

@@ -34,6 +34,8 @@
       "openFile": "Open a song from a file"
     },
     "song": {
+      "add": "Add …",
+      "settings": "Tempo and click",
       "back": "Your songs",
       "title": "Name of the song",
       "undo": "Undo",

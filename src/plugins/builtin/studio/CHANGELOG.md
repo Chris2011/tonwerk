@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- An empty song shows only the red button and “Add …” in simple mode; the other tools come with the first track.
 - The home page offers the song you worked on last.
 - Record yourself: press the red button, hear the count-in, play or sing. Every recording becomes a track of its own,
   in time with the ones before.

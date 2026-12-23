@@ -94,6 +94,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **An empty song that waits for you:** in simple mode the red button and "Add …", nothing else; play, mixer, mastering and
+  export come with the first track. _(Studio 1.0.0)_
 - **Start here, continue:** one big card on top of the home page goes on with what you did last – a lesson, a song, your
   recording – or shows a first thing to do. The learning page has one for the next unit. _(Learn an instrument 1.2.0, Song
   library 1.4.0, Studio 1.0.0, Getting started 1.1.0)_

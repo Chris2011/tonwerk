@@ -27,6 +27,7 @@ test('acceptance: four recorded tracks, a guitar from three takes, a sidechain, 
   test.setTimeout(180_000);
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   const tracks = page.getByTestId('studio-track');
 

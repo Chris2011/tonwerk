@@ -1251,7 +1251,7 @@ In this order; every step keeps pro mode as it is:
   a step count that does not jump; plain words instead of package names (5, 9)
 - [x] Start page and learning page: one "Start here / continue" on top, the rest grouped or behind "More"; one tile
   for songs (6, 7)
-- [ ] Studio: an empty song shows record and "Add …"; mixer, mastering and export come with the first track (8)
+- [x] Studio: an empty song shows record and "Add …"; mixer, mastering and export come with the first track (8)
 - [ ] Touch: targets of 44 px on touch screens (in `shared/ui`), Taktilo never above something to tap (12, 13)
 - [ ] Words: jargon out of simple mode or with its glossary entry; note names the same everywhere (H or B by
   language); the default song name translated (10, 11, 17)
@@ -1340,6 +1340,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-23 – **An empty song with 6 controls instead of 22** (UI audit 8; Studio 1.0.0, unreleased): `bare` in `SongView` –
+  simple mode, no tracks, no chords, no loop, the clock at zero. Then only title, undo, the red button, "Tempo and click"
+  and "Add …" (which opens the ways to add a track). Mixer, mastering and export come with the first track in both
+  modes, instead of standing there switched off. E2E tests open "Tempo and click" or "Add …" first.
 - 2026-12-22 – **One next step on the home and the learning page** (UI audit 6 and 7; Learn an instrument 1.2.0, Song library
   1.4.0, Studio 1.0.0, Getting started 1.1.0, all unreleased; Chords & lyrics 1.1.1): new `ctx.ui.registerHomeStart` –
   plugins offer the next thing to do, `pickStart` takes what was done last, else the first thing to start with.

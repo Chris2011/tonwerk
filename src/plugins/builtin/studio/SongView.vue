@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useDropZone, useFileDialog } from '@vueuse/core';
-import { computed, onBeforeUnmount, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { AppError } from '@/plugin-api';
 import { TwAlert, TwButton, TwInput } from '@/shared/ui';
@@ -18,6 +18,17 @@ const { studio } = defineProps<{ studio: Studio }>();
 const { t } = useI18n();
 
 const project = computed(() => studio.project.value);
+/**
+ * Simple mode, nothing in the song yet: only the red button and "Add …", the rest when asked for or with the first
+ * track. Not while the clock stands past the start (after an undo): then "to the start" is needed.
+ */
+const bare = computed(() => {
+  const { tracks, chords } = project.value;
+  const atStart = studio.position.value === 0 || studio.state.value !== 'idle';
+  return !studio.pro.value && !tracks.length && !chords?.length && !studio.loop.value && atStart;
+});
+const settingsAsked = shallowRef(false);
+const addAsked = shallowRef(false);
 const canExport = studio.has('export-audio.open');
 const canBeat = studio.has('beat-maker.open');
 const canBand = studio.has('session-players.open');
@@ -72,48 +83,55 @@ onBeforeUnmount(studio.stop);
         @change="rename"
       />
       <TwButton variant="ghost" size="sm" data-testid="studio-undo" @click="undo">↶ {{ t('studio.song.undo') }}</TwButton>
-      <TwButton
-        v-if="canMix"
-        variant="ghost"
-        size="sm"
-        :disabled="!project.tracks.length"
-        data-testid="studio-mixer"
-        @click="run('mixer.open')"
+      <TwButton v-if="canMix && project.tracks.length" variant="ghost" size="sm" data-testid="studio-mixer" @click="run('mixer.open')"
         >🎚 {{ t('studio.song.mixer') }}</TwButton
       >
       <TwButton
-        v-if="canMaster"
+        v-if="canMaster && project.tracks.length"
         variant="ghost"
         size="sm"
-        :disabled="!project.tracks.length"
         data-testid="studio-mastering"
         @click="run('mastering.open')"
         >✨ {{ t('studio.song.mastering') }}</TwButton
       >
       <TwButton
-        v-if="canExport"
+        v-if="canExport && project.tracks.length"
         variant="ghost"
         size="sm"
-        :disabled="!project.tracks.length"
         data-testid="studio-export"
         @click="run('export-audio.open')"
         >⤓ {{ t('studio.song.export') }}</TwButton
       >
-      <TwButton v-if="canSnap" variant="ghost" size="sm" data-testid="studio-snapshots" @click="run('snapshots.open')"
+      <TwButton v-if="canSnap && !bare" variant="ghost" size="sm" data-testid="studio-snapshots" @click="run('snapshots.open')"
         >📌 {{ t('studio.song.snapshots') }}</TwButton
       >
     </div>
 
-    <SongTransportBar :studio="studio" @record="run('studio.record')" />
+    <SongTransportBar :studio="studio" :bare="bare" @record="run('studio.record')" />
     <TwAlert v-if="project.tracks.length && studio.state.value === 'idle' && !studio.armed.value" icon="🎧">{{
       t('studio.song.headphones')
     }}</TwAlert>
-    <SongSettings :studio="studio" @tempo="run('project.setTempo', { bpm: $event })" />
+    <div v-if="bare" class="flex justify-center">
+      <TwButton
+        variant="ghost"
+        size="sm"
+        :aria-expanded="settingsAsked"
+        data-testid="studio-settings-ask"
+        @click="settingsAsked = !settingsAsked"
+        >{{ t('studio.song.settings') }}</TwButton
+      >
+    </div>
+    <SongSettings v-if="!bare || settingsAsked" :studio="studio" @tempo="run('project.setTempo', { bpm: $event })" />
     <TempoPanel :studio="studio" />
     <MicPanel :studio="studio" />
     <InstrumentPanel :studio="studio" @instrument="run('track.set', { id: studio.armed.value, instrumentId: $event })" />
     <ArrangeView :studio="studio" />
-    <div class="flex flex-wrap items-center justify-center gap-3 text-sm">
+    <div v-if="bare" class="flex justify-center">
+      <TwButton variant="outline" :aria-expanded="addAsked" data-testid="studio-add" @click="addAsked = !addAsked"
+        >＋ {{ t('studio.song.add') }}</TwButton
+      >
+    </div>
+    <div v-if="!bare || addAsked" class="flex flex-wrap items-center justify-center gap-3 text-sm">
       <TwButton variant="outline" :disabled="studio.state.value !== 'idle'" data-testid="studio-add-file" @click="pick">
         ＋ {{ t('studio.song.addFile') }}
       </TwButton>

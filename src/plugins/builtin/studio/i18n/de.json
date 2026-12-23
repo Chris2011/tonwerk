@@ -34,6 +34,8 @@
       "openFile": "Song aus Datei öffnen"
     },
     "song": {
+      "add": "Hinzufügen …",
+      "settings": "Tempo und Klick",
       "back": "Deine Songs",
       "title": "Name des Songs",
       "undo": "Rückgängig",

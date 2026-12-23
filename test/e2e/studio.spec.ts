@@ -14,7 +14,15 @@ test('studio: record a song, hear it, undo, find it again', async ({ page }) => 
   await expect(page).toHaveURL(/\/studio$/);
   await page.getByTestId('studio-new').click();
   await expect(page).toHaveURL(/\/studio\/song$/);
+  // An empty song: the red button and "Add …", the rest comes with the first track – or in pro mode.
+  for (const id of ['play', 'loop', 'mixer', 'mastering', 'export', 'snapshots', 'count-in', 'add-file']) {
+    await expect(page.getByTestId(`studio-${id}`)).toHaveCount(0);
+  }
+  await page.getByTestId('mode-pro').click();
   await expect(page.getByTestId('studio-play')).toBeDisabled();
+  await expect(page.getByTestId('studio-add-file')).toBeVisible();
+  await page.getByTestId('mode-simple').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
 
   const tracks = page.getByTestId('studio-track');
@@ -133,6 +141,7 @@ test('studio: an audio file becomes a track, one that cannot be read is told', a
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
   const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-file').click();
   await (
     await chooser
@@ -149,7 +158,9 @@ test('studio: an audio file becomes a track, one that cannot be read is told', a
 test('studio: an instrument track, played on the screen keys and recorded', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await expect(page.getByTestId('studio-instrument')).toBeVisible();
   await expect(page.getByTestId('studio-instrument-choice')).toHaveValue('instruments-basic.synth');
@@ -200,6 +211,7 @@ test('studio: an instrument track, played on the screen keys and recorded', asyn
 test('studio: a mixer with a bus, a send and a reverb on it', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-mixer').click();
   await page.getByTestId('mixer-add-bus').click();
@@ -220,6 +232,7 @@ test('studio: a mixer with a bus, a send and a reverb on it', async ({ page }) =
 test('studio: record into an armed track, hearing oneself through its effects', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   for (let take = 0; take < 2; take++) {
     await page.getByTestId('studio-record').click();
@@ -240,6 +253,7 @@ test('studio: record into an armed track, hearing oneself through its effects', 
 test('studio: takes over a loop, put together by a swipe', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await page.waitForTimeout(1000);
@@ -279,6 +293,7 @@ test('studio: takes over a loop, put together by a swipe', async ({ page }) => {
 test('studio: in pro mode the bars of the loop are removed over every track', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -307,6 +322,7 @@ test('studio: in pro mode the bars of the loop are removed over every track', as
 test('studio: song parts added, dragged with their music, copied and deleted', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -347,6 +363,7 @@ test('studio: song parts added, dragged with their music, copied and deleted', a
 test('studio: a punch records only the bars of the loop into the armed track, and stops by itself', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -374,6 +391,7 @@ test('studio: a punch records only the bars of the loop into the armed track, an
 test('studio: a track ducks while another one plays (sidechain)', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-mixer').click();
@@ -393,6 +411,7 @@ test('studio: a track ducks while another one plays (sidechain)', async ({ page 
 test('studio: where the sound goes – in sentences, and as a matrix in pro mode', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-mixer').click();
   await page.getByTestId('mixer-add-bus').click();
@@ -410,6 +429,7 @@ test('studio: where the sound goes – in sentences, and as a matrix in pro mode
 test('studio: a VCA fader in pro mode, followed by a track', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-mixer').click();
   await expect(page.getByTestId('mixer-add-vca')).toHaveCount(0);
@@ -427,6 +447,7 @@ test('studio: a VCA fader in pro mode, followed by a track', async ({ page }) =>
 test('studio: the mix checked in mono, a track heard alone in pro mode – the song stays as it is', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-mixer').click();
   await page.getByTestId('mixer-mono').getByRole('switch').check();
@@ -446,6 +467,7 @@ test('studio: the mix checked in mono, a track heard alone in pro mode – the s
 test('studio: a snapshot kept, the song changed, and back to it', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-snapshots').click();
   await page.getByTestId('snapshot-name').fill('Before');
@@ -465,6 +487,7 @@ test('studio: a snapshot kept, the song changed, and back to it', async ({ page 
 test('studio: a song saved as a .tonwerk file and opened again as a new song', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -490,6 +513,7 @@ test('studio: a song saved as a .tonwerk file and opened again as a new song', a
 test('studio: audio tools on a recording – louder, backwards, the quiet cut out, each one undo', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -511,6 +535,7 @@ test('studio: audio tools on a recording – louder, backwards, the quiet cut ou
 test('studio: a recording slower and a semitone higher', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -534,6 +559,7 @@ test('studio: a recording slower and a semitone higher', async ({ page }) => {
 test('studio: a recording put on the beat – cut at its attacks', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -551,6 +577,7 @@ test('studio: a recording put on the beat – cut at its attacks', async ({ page
 test('studio: the tempo changed from a bar on, gliding there in pro mode', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   const ruler = await boxOf(page.getByTestId('studio-ruler'));
   // at 120 BPM and 40 pixels a second a bar is 80 pixels: the playhead into bar 3
@@ -568,6 +595,7 @@ test('studio: the tempo changed from a bar on, gliding there in pro mode', async
 test('studio: a recording follows a new tempo by itself', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -587,6 +615,7 @@ test('studio: a recording follows a new tempo by itself', async ({ page }) => {
 test('studio: the tempo follows a take played without a click, its bars corrected in pro mode', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -609,6 +638,7 @@ test('studio: a sung clip in tune – by a slider, and note by note in pro mode'
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
   const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-file').click();
   await (await chooser).setFiles([{ name: 'Tone.wav', mimeType: 'audio/wav', buffer: toneWav() }]);
   const clips = page.getByTestId('studio-clip');
@@ -633,6 +663,7 @@ test('studio: a sung clip in tune – by a slider, and note by note in pro mode'
 test('studio: tracks in a folder, folded into one row, its fader in the mixer', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-add-instrument').click();
   const tracks = page.getByTestId('studio-track');
@@ -656,6 +687,7 @@ test('studio: a track frozen in pro mode still plays, and can be changed', async
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
   const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-file').click();
   await (await chooser).setFiles([{ name: 'Tone.wav', mimeType: 'audio/wav', buffer: toneWav() }]);
   await expect(page.getByTestId('studio-clip')).toHaveCount(1);
@@ -670,6 +702,7 @@ test('studio: a track frozen in pro mode still plays, and can be changed', async
 test('mixer: knobs in plain words in simple mode, a knob of your own in pro mode', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-mixer').click();
   const room = page.getByTestId('mixer-smart').filter({ hasText: 'Room' });
@@ -690,6 +723,7 @@ test('mixer: knobs in plain words in simple mode, a knob of your own in pro mode
 test('studio: the song mastered in one step – a character, and in pro mode the chain on the master', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('studio-mastering').click();
   await page.getByTestId('mastering-character-warm').click();
@@ -779,6 +813,7 @@ test('song templates: a rock band in one tap, taken back in one step; in pro mod
 test('loops: heard, added to a song, one exchanged in a part, and in pro mode a clip kept as a loop', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-loops').click();
   const bass = page.getByTestId('loops-bass');
   await bass.getByTestId('loop-hear').first().click();
@@ -814,6 +849,7 @@ test('loops: heard, added to a song, one exchanged in a part, and in pro mode a 
 test('loops: a recording kept as a loop in pro mode, and laid through the song', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-settings-ask').click();
   await page.getByTestId('studio-count-in').uncheck();
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
@@ -844,6 +880,7 @@ test('loops: a recording kept as a loop in pro mode, and laid through the song',
 test('chords of the song: tapped a bar each, repeated, changed – and in pro mode written as text', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-chords').click();
   const row = page.getByTestId('studio-chord');
   for (const [i, chord] of ['C', 'G', 'Am', 'F'].entries()) {
@@ -871,6 +908,7 @@ test('chords of the song: tapped a bar each, repeated, changed – and in pro mo
 test('clip launcher: parts of the song as scenes, started on the next bar – in pro mode a track at a time', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-band').click();
   await page.getByTestId('band-play').click();
   await expect(page.getByTestId('band-play')).toContainText('Stop');
@@ -908,6 +946,7 @@ test('clip launcher: parts of the song as scenes, started on the next bar – in
 test('band: plays to the chords with one tap, changes by part and with the chords, and leaves edited notes alone', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-band').click();
   await page.getByTestId('band-play').click();
   await expect(page.getByTestId('band-play')).toContainText('Stop');
@@ -941,6 +980,7 @@ test('band: plays to the chords with one tap, changes by part and with the chord
 test('note helpers: switched on over the keys, in pro mode a row to put in order, each step undone', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-add-instrument').click();
   await page.getByTestId('note-effect-midi-effects.arp').getByRole('switch').check();
   await page.getByTestId('note-effect-midi-effects.chords').getByRole('switch').check();

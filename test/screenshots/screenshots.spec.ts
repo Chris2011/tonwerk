@@ -225,6 +225,7 @@ test('studio', async ({ page }) => {
 
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
   await page.getByTestId('studio-band').click();
   await page.getByTestId('band-play').click();
   await expect(page.getByTestId('band-play')).toContainText('Stop');

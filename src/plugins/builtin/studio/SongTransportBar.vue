@@ -5,7 +5,8 @@ import { TwButton, TwCard, TwIconButton, TwProgress, TwRange } from '@/shared/ui
 import type { Studio } from './studio';
 
 /** The red button, play and stop, and where the song is. */
-const { studio } = defineProps<{ studio: Studio }>();
+/** `bare`: nothing to play yet – only the red button. */
+const { studio, bare = false } = defineProps<{ studio: Studio; bare?: boolean }>();
 const emit = defineEmits<{ record: [] }>();
 const { t } = useI18n();
 
@@ -37,7 +38,7 @@ function toggleLoop(): void {
     <p class="min-h-6 text-sm opacity-70" role="status" data-testid="studio-state">{{ t(`studio.state.${state}`) }}</p>
     <TwProgress v-if="recording" :value="studio.level.value" :max="1" :label="t('studio.song.level')" />
     <TwRange
-      v-else
+      v-else-if="!bare"
       v-model="place"
       :min="0"
       :max="Math.max(0.1, studio.length.value)"
@@ -46,7 +47,12 @@ function toggleLoop(): void {
       :disabled="empty || busy"
     />
     <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
-      <TwIconButton :label="t('studio.song.toStart')" :disabled="recording || busy" data-testid="studio-start" @click="studio.seek(0)"
+      <TwIconButton
+        v-if="!bare"
+        :label="t('studio.song.toStart')"
+        :disabled="recording || busy"
+        data-testid="studio-start"
+        @click="studio.seek(0)"
         >⏮</TwIconButton
       >
       <TwButton v-if="recording || state === 'playing'" size="lg" data-testid="studio-stop" @click="studio.stop()"
@@ -56,8 +62,11 @@ function toggleLoop(): void {
         <TwButton size="lg" variant="error" :disabled="busy" data-testid="studio-record" @click="emit('record')"
           >● {{ t(studio.armedKind() === 'instrument' ? 'studio.song.recordNotes' : 'studio.song.record') }}</TwButton
         >
-        <TwButton size="lg" :disabled="empty || busy" data-testid="studio-play" @click="play">▶ {{ t('studio.song.play') }}</TwButton>
+        <TwButton v-if="!bare" size="lg" :disabled="empty || busy" data-testid="studio-play" @click="play"
+          >▶ {{ t('studio.song.play') }}</TwButton
+        >
         <TwButton
+          v-if="!bare"
           size="lg"
           :variant="studio.loop.value ? 'primary' : 'outline'"
           :aria-pressed="!!studio.loop.value"
