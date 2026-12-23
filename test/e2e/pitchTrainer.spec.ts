@@ -21,6 +21,7 @@ test('acceptance: a round of ten notes, eight sung right and two wrong', async (
   // two misses wait the full ten seconds each
   test.setTimeout(120_000);
   await page.goto('/');
+  await page.getByTestId('home-more').click();
   await page.getByTestId('tile-pitch-trainer.open').click();
   await expect(page).toHaveURL(/\/pitch-trainer$/);
   await page.getByTestId('pitch-level-note').click();

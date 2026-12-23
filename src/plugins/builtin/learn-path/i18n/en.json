@@ -7,7 +7,14 @@
       "title": "Learn an instrument",
       "text": "Short lessons for your instrument – then play a real song yourself."
     },
+    "upNext": {
+      "start": "Start here",
+      "continue": "Continue",
+      "go": "Start the lesson"
+    },
     "page": {
+      "more": "More: weekly challenge, training, skill paths",
+      "less": "Less",
       "title": "Learn an instrument",
       "subtitle": "One unit after the other, a few minutes each. Your progress stays on this device."
     },

@@ -31,6 +31,10 @@
     "toggle": "Hell/Dunkel umschalten"
   },
   "home": {
+    "start": "Hier starten",
+    "continue": "Weitermachen",
+    "more": "Mehr",
+    "less": "Weniger",
     "greeting": "Was möchtest du heute machen?",
     "subtitle": "Tippe auf eine Kachel. Du kannst nichts kaputt machen.",
     "comingSoon": "Kommt bald",

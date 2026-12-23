@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- The home page offers the song you opened last.
 - Songs to start with, while the library has none of your own: Ode to Joy (piano), Amazing Grace (guitar), First Riff
   (guitar, bass and drums) and, with the chord sheet plugins, Auld Lang Syne (chords and lyrics). One tap adds a song
   and opens it. Public domain or written for Tonwerk, all set by us.
@@ -16,6 +17,7 @@ version, fixes and translations the patch version.
 
 ### Changed
 
+- One tile for songs on the home page, whatever plays them.
 - The list of file formats waits behind "Which files?" in simple mode.
 
 ## [1.3.0] – 2026-12-08 · Tonwerk 0.4.0

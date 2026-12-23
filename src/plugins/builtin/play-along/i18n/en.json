@@ -2,7 +2,6 @@
   "play-along": {
     "name": "Play along",
     "description": "Play a song with your real instrument and see, note by note, whether you hit it – for every instrument.",
-    "tile": "Guitar, drums, piano or your voice – play along and score points.",
     "open": "Play along",
     "page": {
       "subtitle": "Pick a track and how you play it – the other tracks play along, the notes fall, every one counts.",

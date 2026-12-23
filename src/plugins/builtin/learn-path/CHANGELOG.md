@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- The unit to play next stands on top of the learning page, in one big card, and on the home page.
 - New notes are shown before they are asked (`meet-notes`): on the staff, by name, on the keys and to hear.
 - Help after a wrong note: first whether the right one is higher or lower, after a second miss its name and its key.
 - “Back to the path” while a unit is played – in lessons, training, levels and the workout.
@@ -31,6 +32,7 @@ version, fixes and translations the patch version.
 
 ### Changed
 
+- In simple mode the weekly challenge, the training and the skill paths wait behind "More"; the written paths come first.
 - A song in the training counts every note, not only its first one, so one slip no longer decides it.
 
 ## [1.1.0] – 2026-12-08 · Tonwerk 0.4.0

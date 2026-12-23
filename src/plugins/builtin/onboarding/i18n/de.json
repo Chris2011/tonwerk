@@ -10,7 +10,10 @@
     },
     "back": "Zurück",
     "next": "Weiter",
-    "home": "Zur Startseite",
+    "home": {
+      "go": "Zur Startseite",
+      "text": "Ein paar Fragen, dann passt Tonwerk zu dir und deinem Instrument."
+    },
     "finished": "Erste Schritte abgeschlossen 🎉 Viel Spaß!",
     "later": "Später",
     "steps": {

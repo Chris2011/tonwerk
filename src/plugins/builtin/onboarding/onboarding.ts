@@ -1,5 +1,5 @@
 import { computed, type Component } from 'vue';
-import { persisted, type AppError, type PluginContext, type ServiceMap } from '@/plugin-api';
+import { persisted, type AppError, type HomeStartOffer, type PluginContext, type ServiceMap } from '@/plugin-api';
 import { MODES, NO_ANSWERS, normalizeAnswers, packagesFor, SWITCHED_PACKAGES, type Answers } from './answers';
 import { firstActionFor } from './firstAction';
 import { isStepId, progressOf, stepsFor, type StepId } from './steps';
@@ -128,6 +128,25 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
   /** The one thing to do first, by the answers. */
   const firstAction = () => firstActionFor(answers.value, { command: (id) => ctx.commands.list().some((c) => c.id === id), path: hasPath });
 
+  /** For the home page: the assistant while it is not finished, then the first action. */
+  function homeStart(): HomeStartOffer | undefined {
+    if (!done.value) {
+      const action = status.value === 'new' ? 'onboarding.setting.open' : 'onboarding.setting.resume';
+      return { icon: '👋', title: 'onboarding.name', text: 'onboarding.home.text', action, open: () => ctx.ui.navigate('/onboarding') };
+    }
+    const first = firstAction();
+    const text = `onboarding.first.${first?.id}`;
+    return (
+      first && {
+        icon: first.icon,
+        title: `${text}.title`,
+        text: `${text}.text`,
+        action: `${text}.go`,
+        open: () => ctx.ui.navigate(first.to),
+      }
+    );
+  }
+
   /** Done: on to the first action, or home. */
   async function finish(to = '/'): Promise<void> {
     done.value = true;
@@ -166,6 +185,7 @@ export function createOnboarding(ctx: PluginContext, stored: StoredProgress) {
     applyPackages,
     measureLatency,
     firstAction,
+    homeStart,
     pause,
     finish,
     restart,

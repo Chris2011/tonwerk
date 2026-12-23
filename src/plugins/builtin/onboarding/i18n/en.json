@@ -10,7 +10,10 @@
     },
     "back": "Back",
     "next": "Next",
-    "home": "To the home page",
+    "home": {
+      "go": "To the home page",
+      "text": "A few questions, then Tonwerk fits you and your instrument."
+    },
     "finished": "Getting started is done 🎉 Have fun!",
     "later": "Later",
     "steps": {

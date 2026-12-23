@@ -3,7 +3,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 import { receiveLaunchedFiles } from './addSongs';
-import { createSongLibrary, type LibraryService } from './songLibrary';
+import { lastPlayed, createSongLibrary, type LibraryService } from './songLibrary';
 
 export type { LibraryService, Song, SongOpener, TrackKind } from './songLibrary';
 
@@ -167,11 +167,28 @@ export const libraryPlugin: Plugin = {
 
     receiveLaunchedFiles(ctx, library);
     ctx.ui.registerRoute({ path: '/library', component: () => import('./LibraryView.vue'), props: { ctx, library } });
+    ctx.ui.registerHomeStart({
+      id: 'last',
+      offer: () => {
+        const last = lastPlayed(library.songs, library.openers);
+        return (
+          last && {
+            icon: '🎵',
+            title: last.song.title,
+            text: last.song.artist,
+            action: last.opener.title,
+            since: last.song.openedAt,
+            open: () => ctx.commands.execute('library.openSong', { id: last.song.id, opener: last.opener.id }),
+          }
+        );
+      },
+    });
     ctx.ui.registerHomeTile({
       id: 'open',
       icon: '🎵',
       color: '#30a46c',
       order: 25,
+      main: true,
       title: 'library.tile.title',
       description: 'library.tile.text',
       to: '/library',

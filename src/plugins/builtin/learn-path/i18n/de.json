@@ -7,7 +7,14 @@
       "title": "Instrument lernen",
       "text": "Kurze Lektionen für dein Instrument – dann spielst du selbst einen echten Song."
     },
+    "upNext": {
+      "start": "Hier starten",
+      "continue": "Weitermachen",
+      "go": "Lektion starten"
+    },
     "page": {
+      "more": "Mehr: Wochenaufgabe, Training, Fähigkeiten-Pfade",
+      "less": "Weniger",
       "title": "Instrument lernen",
       "subtitle": "Eine Einheit nach der anderen, jeweils ein paar Minuten. Dein Fortschritt bleibt auf diesem Gerät."
     },

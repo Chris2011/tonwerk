@@ -13,6 +13,10 @@ version, fixes and translations the patch version.
   animated chord diagram, heard by the microphone; changing chords, strumming, and Amazing Grace (traditional) – to play
   along with its melody too. The glossary explains “Strumming”.
 
+### Changed
+
+- The path that begins with holding the guitar comes first.
+
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Changed

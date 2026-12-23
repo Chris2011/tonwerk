@@ -43,7 +43,16 @@ export function createLearner(ctx: PluginContext, today: () => string = () => da
     overview: (instrument: string) => overviewOf(progress.value, instrument, today()),
     answer: (item: string, correct: boolean) => (progress.value = recordAnswer(progress.value, item, correct)),
     finish: (path: string, unit: string, exercises: number) =>
-      (progress.value = finishUnit(progress.value, unitKey(path, unit), exercises, today())),
+      (progress.value = {
+        ...finishUnit(progress.value, unitKey(path, unit), exercises, today()),
+        last: { path, at: new Date().toISOString() },
+      }),
+    /** The path played last and when; from older progress: the last unit marked done, on the last day of the streak. */
+    last(): Progress['last'] {
+      const { last, done, streak } = progress.value;
+      const key = done.at(-1);
+      return last ?? (key ? { path: key.slice(0, key.lastIndexOf('/')), at: streak.last ?? '' } : undefined);
+    },
     /** A unit played to the end that finishes nothing (practice): points and streak only. */
     finishPractice: (exercises: number) => (progress.value = credit(progress.value, exercises, today())),
     /** The daily workout: done today? Finishing it gives points and the streak like any unit. */

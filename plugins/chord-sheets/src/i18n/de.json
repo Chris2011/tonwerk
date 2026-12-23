@@ -2,7 +2,6 @@
   "chord-sheets": {
     "name": "Akkorde & Texte",
     "description": "Zeigt Akkord-Blätter aus der Song-Bibliothek: den Liedtext mit den Akkorden darüber, Abschnitte und Tabs.",
-    "tile": "Akkord-Blätter aus deiner Song-Bibliothek – füge eine ChordPro-Datei hinzu oder einen Text-Tab ein.",
     "open": "Akkorde",
     "key": "Tonart: {key}",
     "setView": "Darstellung eines Akkord-Blatts ändern",

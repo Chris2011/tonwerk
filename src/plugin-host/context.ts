@@ -14,6 +14,7 @@ import { registerTour, type Tour } from '@/tours/tours';
 export type Guide = Required<Pick<Tour, 'id' | 'title' | 'steps'>>;
 import { registerCornerItem, type CornerItem } from '@/shell/cornerItems';
 import { registerHeaderItem, type HeaderItem } from '@/shell/headerItems';
+import { registerHomeStart, type HomeStart } from '@/home/homeStarts';
 import { registerHomeTile, type HomeTile } from '@/home/homeTiles';
 import { registerSettingsSection, type SettingsSection } from '@/settings/settingsSections';
 import { toast, toastShown, type Toast } from '@/toast/toasts';
@@ -59,6 +60,8 @@ export interface PluginContext {
   };
   ui: {
     registerHomeTile(tile: Omit<HomeTile, 'pluginId'>): Disposable;
+    /** Offers the next thing to do for the big card on top of the home page ("Start here", "Continue"). */
+    registerHomeStart(start: Omit<HomeStart, 'pluginId'>): Disposable;
     registerRoute(route: PluginRoute): Disposable;
     /** Adds a section to the settings page; the component gets `props`. */
     registerSettingsSection(section: Omit<SettingsSection, 'pluginId'>): Disposable;
@@ -152,6 +155,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
     },
     ui: {
       registerHomeTile: (tile) => track(registerHomeTile({ ...tile, id: `${manifest.id}.${tile.id}`, pluginId: manifest.id })),
+      registerHomeStart: (start) => track(registerHomeStart({ ...start, id: `${manifest.id}.${start.id}`, pluginId: manifest.id })),
       registerRoute: (route) => {
         if (route.path !== `/${manifest.id}` && !route.path.startsWith(`/${manifest.id}/`)) {
           throw new Error(`Route "${route.path}" must start with /${manifest.id}`);

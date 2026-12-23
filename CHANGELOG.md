@@ -38,7 +38,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Power Tab files](plugins/format-powertab/CHANGELOG.md) (`format-powertab`) | – | – | – | – | – | **1.0.0** |
 | [LilyPond files](plugins/format-lilypond/CHANGELOG.md) (`format-lilypond`) | – | – | – | – | – | **1.0.0** |
 | [MEI files](plugins/format-mei/CHANGELOG.md) (`format-mei`) | – | – | – | – | – | **1.0.0** |
-| [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | 1.1.0 |
+| [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.1.1** |
 | [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Chord trainer](plugins/chord-trainer/CHANGELOG.md) (`chord-trainer`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
@@ -94,6 +94,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Start here, continue:** one big card on top of the home page goes on with what you did last – a lesson, a song, your
+  recording – or shows a first thing to do. The learning page has one for the next unit. _(Learn an instrument 1.2.0, Song
+  library 1.4.0, Studio 1.0.0, Getting started 1.1.0)_
 - **Songs to start with**: an empty song library offers four – Ode to Joy, Amazing Grace, a first riff for a band, Auld
   Lang Syne to sing –, each one tap away from playing. _(Song library 1.4.0)_
 - **A first thing to do:** Getting started ends with one big button that fits your answers – your first lesson, a song,
@@ -191,6 +194,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Changed
 
+- **A calmer home page:** in simple mode the six main things, the rest behind "More"; one tile for songs instead of
+  three. Pro mode shows everything. _(Play along 1.1.0, Chords & lyrics 1.1.1, Song library 1.4.0)_
+- **A calmer learning page:** the lessons first; weekly challenge, training and skill paths behind "More" in simple mode.
+  Guitar begins with holding the guitar. _(Learn an instrument 1.2.0, Guitar lessons 1.1.0)_
 - **The main button in sight** without scrolling, on phones too: in the tuner, the metronome and the first steps.
   _(Tuner 1.0.3, Metronome 1.0.4, Getting started 1.1.0)_
 - **Getting started asks less:** three questions, whatever you answer, and no delay to measure if you have never

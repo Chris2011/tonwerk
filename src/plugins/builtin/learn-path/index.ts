@@ -12,6 +12,7 @@ import icon from './icon.svg';
 import { createLearner } from './learner';
 import { createLearnPathService, learnPathOptions } from './learnPathService';
 import LessonExercise from './LessonExercise.vue';
+import { nextUnit, skillPaths, writtenPaths } from './pagePaths';
 import PlayChordsExercise from './PlayChordsExercise.vue';
 import { withContext } from './withContext';
 
@@ -68,7 +69,7 @@ export const learnPathPlugin: Plugin = {
     types.registerExerciseType({ id: 'listen', component: withContext(ListenExercise, ctx) });
     types.registerExerciseType({ id: 'rhythm', component: withContext(RhythmExercise, ctx) });
     types.registerExerciseType({ id: 'song', component: withContext(SongExercise, ctx) });
-    ctx.ui.registerRoute({ path: '/learn-path', component: () => import('./LearnPathView.vue'), props: { learner } });
+    ctx.ui.registerRoute({ path: '/learn-path', component: () => import('./LearnPathView.vue'), props: { learner, ctx } });
     ctx.ui.registerRoute({ path: '/learn-path/workout', component: () => import('./WorkoutView.vue'), props: { learner, ctx } });
     ctx.ui.registerRoute({ path: '/learn-path/challenge', component: () => import('./ChallengeView.vue'), props: { learner, ctx } });
     ctx.ui.registerRoute({ path: '/learn-path/:path/:unit', component: () => import('./UnitView.vue'), props: { learner, ctx } });
@@ -83,11 +84,29 @@ export const learnPathPlugin: Plugin = {
       props: { learner, theory: ctx.services.get('theory') },
     });
     ctx.commands.register({ id: 'learn-path.open', title: 'learn-path.open', category: 'app', run: () => ctx.ui.navigate('/learn-path') });
+    ctx.ui.registerHomeStart({
+      id: 'next',
+      order: 20,
+      offer: () => {
+        const next = nextUnit([...writtenPaths(), ...skillPaths()], learner);
+        return (
+          next && {
+            icon: next.path.icon,
+            title: next.unit.title,
+            text: next.path.title,
+            action: 'learn-path.upNext.go',
+            since: next.since,
+            open: () => ctx.ui.navigate(next.unit.to),
+          }
+        );
+      },
+    });
     ctx.ui.registerHomeTile({
       id: 'open',
       icon: '🎓',
       color: '#0090ff',
       order: 20,
+      main: true,
       title: 'learn-path.tile.title',
       description: 'learn-path.tile.text',
       to: '/learn-path',

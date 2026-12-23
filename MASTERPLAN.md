@@ -1249,7 +1249,7 @@ In this order; every step keeps pro mode as it is:
   formats behind "More" (4)
 - [x] First steps end with one big first action chosen by the answers; no latency step for people who never played;
   a step count that does not jump; plain words instead of package names (5, 9)
-- [ ] Start page and learning page: one "Start here / continue" on top, the rest grouped or behind "More"; one tile
+- [x] Start page and learning page: one "Start here / continue" on top, the rest grouped or behind "More"; one tile
   for songs (6, 7)
 - [ ] Studio: an empty song shows record and "Add …"; mixer, mastering and export come with the first track (8)
 - [ ] Touch: targets of 44 px on touch screens (in `shared/ui`), Taktilo never above something to tap (12, 13)
@@ -1340,6 +1340,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-22 – **One next step on the home and the learning page** (UI audit 6 and 7; Learn an instrument 1.2.0, Song library
+  1.4.0, Studio 1.0.0, Getting started 1.1.0, all unreleased; Chords & lyrics 1.1.1): new `ctx.ui.registerHomeStart` –
+  plugins offer the next thing to do, `pickStart` takes what was done last, else the first thing to start with.
+  `TwStartCard` in `shared/ui` shows it on both pages. Home tiles: `main: true` for six, the rest behind "More" in
+  simple mode; 14 tiles instead of 16, as Play along and Chords & lyrics only opened the library. Learning page:
+  `nextUnit` stays on the path, then on the instrument; one main button instead of 35. Progress keeps the last path and
+  when (`last`). Open: training and workout alone do not count as "last".
 - 2026-12-22 – **First steps end with a first step** (UI audit 5 and 9; Getting started 1.1.0, unreleased):
   `firstActionFor` picks one action from goals, instruments and experience – the first lesson of the instrument for
   someone who never played, else lessons, library, studio or beat maker – and only one whose plugin is on. The count has

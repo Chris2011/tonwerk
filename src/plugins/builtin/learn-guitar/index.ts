@@ -27,8 +27,9 @@ export const learnGuitarPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     const learnPath = ctx.services.get('learnPath');
     ctx.glossary.registerTerm({ id: 'strumming', title: 'learn-guitar.terms.strumming.title', text: 'learn-guitar.terms.strumming.text' });
-    learnPath.registerPath(path);
+    // first: it begins with holding the guitar
     learnPath.registerPath(chordPath);
+    learnPath.registerPath(path);
     // what there is to learn, beginner to advanced – checked by test/unit/curriculum.test.ts
     learnPath.registerCurriculum(curriculum as Parameters<typeof learnPath.registerCurriculum>[0]);
   },

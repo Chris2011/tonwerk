@@ -10,6 +10,10 @@
     "newTitle": "New song",
     "tooShort": "That was too short to keep.",
     "lost": "Another song was opened – the recording was not kept.",
+    "last": {
+      "text": "Your song in the studio.",
+      "open": "Open the song"
+    },
     "tile": {
       "title": "Make music",
       "text": "Record yourself: press the red button, then add more tracks."

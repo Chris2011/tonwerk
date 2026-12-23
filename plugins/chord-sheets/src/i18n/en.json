@@ -2,7 +2,6 @@
   "chord-sheets": {
     "name": "Chords & lyrics",
     "description": "Shows chord sheets from the song library: the lyrics with their chords above, sections and tabs.",
-    "tile": "Chord sheets from your song library – add a ChordPro file or paste a text tab.",
     "open": "Chords",
     "key": "Key: {key}",
     "setView": "Change how a chord sheet is shown",

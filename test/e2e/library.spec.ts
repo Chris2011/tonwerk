@@ -228,6 +228,7 @@ test('a setlist: chord sheets in order, played through on stage – the pedal go
   await expect(page.getByTestId('library-list').getByRole('listitem')).toHaveCount(2);
 
   await page.goto('/');
+  await page.getByTestId('home-more').click();
   await page.getByTestId('tile-setlists.open').click();
   await page.getByTestId('setlist-name').fill('Friday gig');
   await page.getByTestId('setlist-create').click();

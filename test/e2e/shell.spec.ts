@@ -4,7 +4,22 @@ test('home shows the areas', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would you like to do today?');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(16);
+  // Simple mode: the six main things, one card on top that says where to start, the rest behind "More".
+  const tiles = page.locator('[data-testid^="tile-"]');
+  await expect(tiles).toHaveCount(6);
+  await expect(page.getByTestId('home-start')).toContainText('Start here');
+  await page.getByTestId('home-more').click();
+  await expect(tiles).toHaveCount(14);
+  await page.getByTestId('tile-glossary.open').click();
+  await page.goBack();
+  await expect(tiles).toHaveCount(14); // still open
+  // One tile for songs, whatever plays them.
+  await expect(page.locator('[data-testid^="tile-"][href="/library"]')).toHaveCount(1);
+  await page.getByTestId('home-more').click();
+  await expect(tiles).toHaveCount(6);
+  await page.getByTestId('mode-pro').click();
+  await expect(tiles).toHaveCount(14);
+  await expect(page.getByTestId('home-more')).toHaveCount(0);
 });
 
 test('the command palette is there in simple mode too, and runs plugin commands', async ({ page }) => {
@@ -35,7 +50,7 @@ test('plugins have their own page, and switching persists', async ({ page }) => 
   await page.reload();
   await expect(page.getByTestId('plugin-tuner')).toContainText('Turned off');
   await page.goto('/');
-  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(15);
+  await expect(page.locator('[data-testid^="tile-"]')).toHaveCount(5);
   await expect(page.getByTestId('tile-tuner.open')).toHaveCount(0);
 });
 
@@ -76,6 +91,7 @@ test('phones navigate with the bottom dock', async ({ page }) => {
 
 test('the glossary is a plugin with a tile, a page and a search', async ({ page }) => {
   await page.goto('/');
+  await page.getByTestId('home-more').click();
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
   // every term the plugins register: the glossary's own and those of the others
@@ -186,6 +202,7 @@ test('an explanation is never cut off by the card around it (the metronome’s B
 
 test('keys: a key shows its notes and chords, and the German names', async ({ page }) => {
   await page.goto('/');
+  await page.getByTestId('home-more').click();
   await page.getByTestId('tile-keys.open').click();
   await expect(page).toHaveURL(/\/keys$/);
   await expect(page.getByTestId('key-name')).toHaveText('C major');
@@ -288,6 +305,7 @@ test('keys: the guide walks through it task by task and remembers where you are'
 test('a new page opens at its top, going back returns to where you were', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
+  await page.getByTestId('home-more').click();
   await page.getByTestId('tile-glossary.open').scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
   expect(before).toBeGreaterThan(200);

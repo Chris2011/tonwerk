@@ -31,6 +31,10 @@
     "toggle": "Toggle light/dark"
   },
   "home": {
+    "start": "Start here",
+    "continue": "Continue",
+    "more": "More",
+    "less": "Less",
     "greeting": "What would you like to do today?",
     "subtitle": "Tap a tile. You can't break anything.",
     "comingSoon": "Coming soon",

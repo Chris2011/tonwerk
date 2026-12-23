@@ -225,3 +225,10 @@ export type SongLibrary = ReturnType<typeof createSongLibrary>;
 /** The openers that can show this song: those for any of its track kinds (all of them for songs added before kinds were kept). */
 export const openersFor = (song: Song, openers: readonly SongOpener[]) =>
   openers.filter((o) => !o.kinds || !song.kinds || o.kinds.some((k) => song.kinds!.includes(k)));
+
+/** The song opened last, if a player for it is on. */
+export function lastPlayed(songs: readonly Song[], openers: readonly SongOpener[]) {
+  const [song] = songs.filter((s) => s.openedAt).sort((a, b) => b.openedAt!.localeCompare(a.openedAt!));
+  const opener = song && openersFor(song, openers)[0];
+  return opener && { song, opener };
+}

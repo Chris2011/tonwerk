@@ -8,6 +8,8 @@ export interface Progress {
   /** Finished units as `<path>/<unit>`. */
   done: string[];
   items: Record<string, { right: number; wrong: number }>;
+  /** The path of the unit finished last, and when (ISO date); missing in progress kept before this was. */
+  last?: { path: string; at: string };
   /** Seconds practised per local day ("2026-11-26"). */
   seconds: Record<string, number>;
   /** The training of each skill, as `<curriculum>/<skill>`: the level reached and the units played. */

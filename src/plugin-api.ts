@@ -27,6 +27,7 @@ export type { HelpDoc } from '@/help/helpSearch';
 export type { Tour, TourStep } from '@/tours/tours';
 export type { CornerItem } from '@/shell/cornerItems';
 export type { HeaderItem } from '@/shell/headerItems';
+export type { HomeStart, HomeStartOffer } from '@/home/homeStarts';
 export type { HomeTile } from '@/home/homeTiles';
 export type { SettingsSection } from '@/settings/settingsSections';
 export type { Toast, ToastKind } from '@/toast/toasts';

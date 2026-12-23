@@ -109,15 +109,6 @@ export const playAlongPlugin: Plugin = {
       // a plugin's adapters are withdrawn with the plugin
       forPlugin: (_plugin, track) => ({ ...service, registerAdapter: (adapter) => track(adapters.register(adapter)) }),
     });
-    ctx.ui.registerHomeTile({
-      id: 'open',
-      icon: '🎮',
-      color: '#e5484d',
-      order: 50,
-      title: 'play-along.name',
-      description: 'play-along.tile',
-      to: '/library',
-    });
     ctx.services.get('library').registerOpener({
       id: 'play-along',
       title: 'play-along.open',

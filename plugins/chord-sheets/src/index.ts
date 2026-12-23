@@ -15,7 +15,7 @@ export const chordSheetsPlugin: Plugin = {
     name: 'chord-sheets.name',
     description: 'chord-sheets.description',
     icon,
-    version: '1.1.0',
+    version: '1.1.1',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',
@@ -61,15 +61,6 @@ export const chordSheetsPlugin: Plugin = {
       open: (song) => ctx.ui.navigate(`/chord-sheets/${song.id}`),
     });
     ctx.ui.registerRoute({ path: '/chord-sheets/:id', component: () => import('./ChordSheetView.vue'), props: { ctx, views } });
-    ctx.ui.registerHomeTile({
-      id: 'open',
-      icon: '🎼',
-      color: '#d6409f',
-      order: 40,
-      title: 'chord-sheets.name',
-      description: 'chord-sheets.tile',
-      to: '/library',
-    });
   },
 };
 

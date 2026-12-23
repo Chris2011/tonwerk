@@ -95,11 +95,35 @@ export const studioPlugin: Plugin = {
         own.armed.value = p.trackId;
       },
     });
+    ctx.ui.registerHomeStart({
+      id: 'last',
+      offer: async () => {
+        const [song] = await own.execute<{ id: string; title: string; updatedAt: string }[]>('project.list');
+        return (
+          song && {
+            icon: '🎛️',
+            title: song.title,
+            text: 'studio.last.text',
+            action: 'studio.last.open',
+            since: song.updatedAt,
+            open: async () => {
+              try {
+                await own.execute('project.open', { id: song.id });
+                await ctx.ui.navigate('/studio/song');
+              } catch (error) {
+                own.tell(error);
+              }
+            },
+          }
+        );
+      },
+    });
     ctx.ui.registerHomeTile({
       id: 'open',
       icon: '🎛️',
       color: '#8e4ec6',
       order: 60,
+      main: true,
       title: 'studio.tile.title',
       description: 'studio.tile.text',
       to: '/studio',

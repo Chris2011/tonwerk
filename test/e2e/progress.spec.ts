@@ -4,6 +4,7 @@ test('my progress: the daily goal, practice time from an open lesson, and the pa
   // A fake clock: practice time is counted every 10 s, the test does not wait real minutes.
   await page.clock.install();
   await page.goto('/');
+  await page.getByTestId('home-more').click();
   await page.getByTestId('tile-progress.open').click();
   await expect(page).toHaveURL(/\/progress$/);
   await expect(page.getByTestId('progress-today-minutes')).toHaveText('0 of 10 minutes');

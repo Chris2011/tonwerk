@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- The home page offers Getting started while it is not finished, then your first action, until you have done something.
 - The last page starts you off with one big first action that fits your answers: your first lesson, a song, a
   recording or a beat. "To the home page" leaves it for later.
 

@@ -165,6 +165,7 @@ export const beatMakerPlugin: Plugin = {
       icon: '🥁',
       color: '#f76b15',
       order: 62,
+      main: true,
       title: 'beat-maker.new',
       description: 'beat-maker.tile',
       to: '/beat-maker',

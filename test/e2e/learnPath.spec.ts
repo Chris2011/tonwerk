@@ -28,6 +28,12 @@ test('a unit is played exercise by exercise; points, streak and the finished uni
   await expect(page.getByTestId('learn-xp')).toHaveText('⭐ 20 points');
   await expect(page.getByTestId('learn-streak')).toHaveText('🔥 1 day in a row');
   await expect(page.getByTestId('learn-unit-note-names')).toHaveText('Again');
+  // The card on top goes on with the same path – here and on the home page.
+  await expect(page.getByTestId('learn-next')).toContainText('Continue');
+  await page.goto('/');
+  await expect(page.getByTestId('home-start')).toContainText('Continue');
+  await page.getByTestId('start-go').click();
+  await expect(page).toHaveURL(/\/learn-path\/example\.notes\/every-type$/);
 });
 
 test('every exercise type: name a note, play one, listen, tap a rhythm', async ({ page }) => {
@@ -72,6 +78,7 @@ test('every exercise type: name a note, play one, listen, tap a rhythm', async (
 
 test('training: a generated unit of eight, a result with the level, and the next unit', async ({ page }) => {
   await page.goto('/learn-path');
+  await page.getByTestId('learn-more').click();
   const training = page.getByTestId('learn-training-learn-piano.curriculum');
   await expect(training).toContainText('Piano training');
   await expect(training.getByRole('listitem').filter({ hasText: 'Higher or lower' })).toContainText('Level 1 of 3');
@@ -98,6 +105,7 @@ test('training: a generated unit of eight, a result with the level, and the next
 
 test("a skill path: the first level's check, passed, opens the next level", async ({ page }) => {
   await page.goto('/learn-path');
+  await page.getByTestId('learn-more').click();
   const path = page.getByTestId('learn-path-learn-piano.curriculum.right');
   await expect(path).toContainText('Piano: right hand');
   await expect(path.getByTestId('learn-unit-play-notes-2')).toBeDisabled();

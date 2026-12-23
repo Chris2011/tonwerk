@@ -86,6 +86,7 @@ export const metronomePlugin: Plugin = {
       icon: '⏱️',
       color: '#0d9488',
       order: 15,
+      main: true,
       title: 'metronome-ui.tile.title',
       description: 'metronome-ui.tile.text',
       to: '/metronome-ui',

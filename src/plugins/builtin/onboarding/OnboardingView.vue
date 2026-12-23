@@ -42,7 +42,7 @@ const LEAVE: Partial<Record<StepId, () => Promise<void>>> = {
 const step = onboarding.current;
 const busy = shallowRef(false);
 const NEXT = {
-  true: { label: 'onboarding.home', variant: 'ghost' },
+  true: { label: 'onboarding.home.go', variant: 'ghost' },
   false: { label: 'onboarding.next', variant: 'primary' },
 } as const;
 const nextLook = computed(() => NEXT[`${step.value === 'done'}`]);

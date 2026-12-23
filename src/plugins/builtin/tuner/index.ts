@@ -41,6 +41,7 @@ export const tunerPlugin: Plugin = {
       icon: '🎚️',
       color: '#30a46c',
       order: 10,
+      main: true,
       title: 'tuner.tile.title',
       description: 'tuner.tile.text',
       to: '/tuner',

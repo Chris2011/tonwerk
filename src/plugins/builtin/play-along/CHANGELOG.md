@@ -10,6 +10,10 @@ features raise the minor version, fixes and translations the patch version.
 - A song from another plugin hears how it went (`playAlong.open({ onResult })`): points, accuracy, and whether the run
   was fair – the first track as written, at full tempo, without the wait mode.
 
+### Changed
+
+- No tile of its own on the home page: it opened the song library, which has a tile. Every song offers "Play along" there.
+
 ## [1.0.0] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Added

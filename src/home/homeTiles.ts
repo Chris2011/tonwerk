@@ -18,6 +18,8 @@ export interface HomeTile {
   /** … or command id to run. */
   command?: string;
   order?: number;
+  /** One of the few things most people come for: always in sight. The others wait behind "More" in simple mode. */
+  main?: boolean;
   /** Shown only in these modes (default: all). */
   modes?: UiMode[];
   /** Planned feature: shown greyed out with the phase it arrives in. */

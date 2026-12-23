@@ -2,7 +2,6 @@
   "play-along": {
     "name": "Mitspielen",
     "description": "Spiel ein Lied mit deinem echten Instrument und sieh Ton für Ton, ob du triffst – für jedes Instrument.",
-    "tile": "Gitarre, Schlagzeug, Klavier oder deine Stimme – spiel mit und sammle Punkte.",
     "open": "Mitspielen",
     "page": {
       "subtitle": "Spur wählen und womit du spielst – die anderen Spuren spielen mit, die Noten fallen, jede zählt.",

@@ -33,6 +33,7 @@ export type { SegmentOption } from './TwSegmentedControl.vue';
 export { default as TwSelect } from './TwSelect.vue';
 export type { SelectOption } from './TwSelect.vue';
 export { default as TwShortcut } from './TwShortcut.vue';
+export { default as TwStartCard } from './TwStartCard.vue';
 export { default as TwTextarea } from './TwTextarea.vue';
 export { default as TwToggle } from './TwToggle.vue';
 export { default as TwWaveform } from './TwWaveform.vue';

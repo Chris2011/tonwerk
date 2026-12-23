@@ -45,6 +45,7 @@ export const onboardingPlugin: Plugin = {
     ctx.services.provide('onboarding', { hand: () => onboarding.answers.value.hand });
     ctx.ui.registerRoute({ path: '/onboarding', component: () => import('./OnboardingView.vue'), props: { onboarding } });
     ctx.commands.register({ id: 'onboarding.start', title: 'onboarding.start', category: 'help', run: () => onboarding.resume() });
+    ctx.ui.registerHomeStart({ id: 'first', order: 10, offer: () => onboarding.homeStart() });
     ctx.ui.registerHeaderItem({
       id: 'progress',
       order: 5,
