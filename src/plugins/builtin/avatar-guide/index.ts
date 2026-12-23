@@ -19,7 +19,7 @@ export const avatarGuidePlugin: Plugin = {
     name: 'avatar-guide.name',
     description: 'avatar-guide.description',
     icon,
-    version: '1.0.1',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
   },

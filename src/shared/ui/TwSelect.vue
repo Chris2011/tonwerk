@@ -15,7 +15,7 @@ const SIZES = { sm: 'select-sm', md: '' } as const;
 </script>
 
 <template>
-  <select v-model="model" class="select w-auto" :class="SIZES[size]" :aria-label="label">
+  <select v-model="model" class="select w-auto pointer-coarse:min-h-11" :class="SIZES[size]" :aria-label="label">
     <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
   </select>
 </template>

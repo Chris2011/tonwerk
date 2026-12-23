@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef, watch } from 'vue';
 import TwButton from './TwButton.vue';
 import { BLACK_WIDTH, pianoKeys } from './pianoKeys';
 
 /**
  * On-screen piano keyboard: every key is a real button (touch with several fingers, mouse, keyboard with
  * Space/Enter). It only reports presses – what sounds is up to the caller. `pressed` lights keys that sound,
- * `marked` keys to play (e.g. the next note of a lesson).
+ * `marked` keys to play (e.g. the next note of a lesson). On touch screens a white key is at least 36 px wide – an octave
+ * fits a phone –, more keys are swiped sideways; a marked key out of sight comes into view.
  */
 const {
   from = 60,
@@ -75,6 +76,23 @@ const LABELS = {
   white: (name: string) => !name.includes('#'),
 } as const;
 
+const root = useTemplateRef<HTMLElement>('root');
+watch(
+  [() => marked[0], root] as const,
+  ([midi, box]) => {
+    const key = layout.value.keys.find((k) => k.midi === midi);
+    if (!box || !key || box.scrollWidth <= box.clientWidth) {
+      return;
+    }
+    const unit = box.scrollWidth / layout.value.whiteCount;
+    const left = key.x * unit;
+    if (left < box.scrollLeft || left + unit > box.scrollLeft + box.clientWidth) {
+      box.scrollTo({ left: left + unit / 2 - box.clientWidth / 2, behavior: 'smooth' });
+    }
+  },
+  { flush: 'post' },
+);
+
 const down = new Set<number>();
 function press(midi: number): void {
   if (!down.has(midi)) {
@@ -103,32 +121,40 @@ function keyUp(event: KeyboardEvent, midi: number): void {
 </script>
 
 <template>
-  <div role="group" :aria-label="label" class="relative h-40 w-full touch-none select-none" data-testid="piano">
-    <TwButton
-      v-for="key in layout.keys"
-      :key="key.midi"
-      variant="bare"
-      class="absolute top-0 flex flex-col items-center justify-end gap-1 rounded-b-md border border-ebony/80 pb-2 text-xs font-medium transition-colors"
-      :class="[look(key.midi, key.kind), KINDS[key.kind].class]"
-      :style="{ left: width(key.x), width: width(KINDS[key.kind].width) }"
-      :aria-label="key.name"
-      :aria-pressed="pressed.includes(key.midi)"
-      :data-midi="key.midi"
-      @pointerdown.prevent="press(key.midi)"
-      @pointerup="release(key.midi)"
-      @pointerleave="release(key.midi)"
-      @pointercancel="release(key.midi)"
-      @keydown="(e: KeyboardEvent) => keyDown(e, key.midi)"
-      @keyup="(e: KeyboardEvent) => keyUp(e, key.midi)"
-    >
-      <span
-        v-if="fingers[key.midi]"
-        class="grid size-5 place-items-center rounded-full bg-ebony text-ivory text-xs font-bold"
-        aria-hidden="true"
-        :data-finger="fingers[key.midi]"
-        >{{ fingers[key.midi] }}</span
+  <div
+    ref="root"
+    role="group"
+    :aria-label="label"
+    class="h-40 w-full touch-pan-x overflow-x-auto overflow-y-hidden select-none"
+    data-testid="piano"
+  >
+    <div class="relative h-full pointer-coarse:min-w-(--keys)" :style="{ '--keys': `${layout.whiteCount * 2.25}rem` }">
+      <TwButton
+        v-for="key in layout.keys"
+        :key="key.midi"
+        variant="bare"
+        class="absolute top-0 flex flex-col items-center justify-end gap-1 rounded-b-md border border-ebony/80 pb-2 text-xs font-medium transition-colors"
+        :class="[look(key.midi, key.kind), KINDS[key.kind].class]"
+        :style="{ left: width(key.x), width: width(KINDS[key.kind].width) }"
+        :aria-label="key.name"
+        :aria-pressed="pressed.includes(key.midi)"
+        :data-midi="key.midi"
+        @pointerdown.prevent="press(key.midi)"
+        @pointerup="release(key.midi)"
+        @pointerleave="release(key.midi)"
+        @pointercancel="release(key.midi)"
+        @keydown="(e: KeyboardEvent) => keyDown(e, key.midi)"
+        @keyup="(e: KeyboardEvent) => keyUp(e, key.midi)"
       >
-      <span v-if="LABELS[labels](key.name)" aria-hidden="true">{{ key.name }}</span>
-    </TwButton>
+        <span
+          v-if="fingers[key.midi]"
+          class="grid size-5 place-items-center rounded-full bg-ebony text-ivory text-xs font-bold"
+          aria-hidden="true"
+          :data-finger="fingers[key.midi]"
+          >{{ fingers[key.midi] }}</span
+        >
+        <span v-if="LABELS[labels](key.name)" aria-hidden="true">{{ key.name }}</span>
+      </TwButton>
+    </div>
   </div>
 </template>

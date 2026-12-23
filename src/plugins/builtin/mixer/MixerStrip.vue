@@ -105,7 +105,6 @@ function add(id: string): void {
   }
   adding.value = '';
 }
-const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
 </script>
 
 <template>
@@ -126,7 +125,7 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
       <MixerMeter :db="db" :held="held" />
       <TwRange
         v-model="fader"
-        :class="vertical"
+        vertical
         :min="FADER.min"
         :max="FADER.max"
         :step="0.5"

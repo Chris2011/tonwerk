@@ -68,7 +68,7 @@ function label(row: Row, step: number): string {
         v-for="(_, c) in count"
         :key="c"
         variant="bare"
-        class="h-10 w-8 shrink-0 rounded-md border"
+        class="h-10 w-8 shrink-0 pointer-coarse:h-11 pointer-coarse:w-11 rounded-md border"
         :class="[look(row, from + c), { 'ms-1': c && c % 4 === 0, 'outline-2 outline-info': playing === from + c }]"
         :aria-label="label(row, from + c)"
         :aria-pressed="!!noteAt(notes, row, from + c)"

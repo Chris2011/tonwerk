@@ -33,6 +33,7 @@ const { t } = useI18n();
       <TwButton
         v-if="folded !== undefined"
         size="xs"
+        dense
         variant="ghost"
         square
         :aria-label="t('studio.folder.tracks', { name })"
@@ -46,6 +47,7 @@ const { t } = useI18n();
       <TwButton
         v-if="frozen !== undefined"
         size="xs"
+        dense
         :variant="frozen ? 'primary' : 'ghost'"
         square
         :aria-label="t('studio.tracks.freeze', { name })"
@@ -58,6 +60,7 @@ const { t } = useI18n();
       >
       <TwButton
         size="xs"
+        dense
         :variant="placing ? 'primary' : 'ghost'"
         square
         :aria-label="t('studio.folder.place', { name })"
@@ -72,6 +75,7 @@ const { t } = useI18n();
     <div class="flex gap-1">
       <TwButton
         size="xs"
+        dense
         :variant="mute ? 'primary' : 'outline'"
         :aria-label="t('studio.tracks.muteTrack', { name })"
         :aria-pressed="mute"
@@ -83,6 +87,7 @@ const { t } = useI18n();
       <TwButton
         v-if="arm"
         size="xs"
+        dense
         :variant="armed ? 'primary' : 'outline'"
         square
         :aria-label="t(arm === 'keys' ? 'studio.tracks.playTrack' : 'studio.tracks.recordInto', { name })"
@@ -95,6 +100,7 @@ const { t } = useI18n();
       >
       <TwButton
         size="xs"
+        dense
         :variant="lines ? 'primary' : 'ghost'"
         square
         :aria-label="t('studio.automation.show', { name })"
@@ -107,6 +113,7 @@ const { t } = useI18n();
       <TwButton
         v-if="takes"
         size="xs"
+        dense
         variant="outline"
         :aria-label="t('studio.takes.open', { name, n: takes })"
         :title="t('studio.takes.open', { name, n: takes })"
@@ -117,6 +124,7 @@ const { t } = useI18n();
       >
       <TwButton
         size="xs"
+        dense
         variant="ghost"
         square
         :aria-label="t('studio.tracks.deleteTrack', { name })"

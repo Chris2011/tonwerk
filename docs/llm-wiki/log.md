@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-23: UI and styling: 44 px on touch screens comes from the `Tw*` controls (daisyUI's `btn` is 40 px); corner items sit in the dock on phones and beside the page elsewhere – the guide covered buttons.
 - 2026-12-22: Plugins and commands: `registerHomeStart` and `main` home tiles – the start page showed 16 equal tiles.
 - 2026-12-20: Testing: the bare mouse in Playwright does not scroll, and a page loaded right after a change comes before it is saved – 12 red tests. Plugins: clips a plugin makes say so (`made`).
 - 2026-12-19: Plugins and commands: new data of the project with times in it goes through `timeEdit.ts` – the chords did not move with their bars at first.

@@ -11,7 +11,14 @@ const { variant = 'default', type = 'text' } = defineProps<{
 }>();
 
 // Full class names per type and variant: looked up, not assembled with conditions (Tailwind needs full names).
-const TYPES = { text: 'input w-full', search: 'input w-full', password: 'input w-full', radio: '', checkbox: '', range: '' } as const;
+const TYPES = {
+  text: 'input w-full pointer-coarse:min-h-11',
+  search: 'input w-full pointer-coarse:min-h-11',
+  password: 'input w-full pointer-coarse:min-h-11',
+  radio: '',
+  checkbox: '',
+  range: '',
+} as const;
 const VARIANTS = {
   default: '',
   bare: 'input-ghost rounded-none border-0 border-b border-base-300 px-5 py-7 text-lg focus:outline-none',

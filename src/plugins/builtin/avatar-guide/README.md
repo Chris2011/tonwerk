@@ -2,7 +2,7 @@
 
 ![Taktilo, an eighth note come alive, in his poses](../../../../docs/design/mascot-concept.png)
 
-Taktilo is Tonwerk's guide: an eighth note come alive. He sits in the bottom-right corner of every page (above the
+Taktilo is Tonwerk's guide: an eighth note come alive. He sits in the bottom-right corner of every page (in the
 bar at the bottom on phones). Meet him in the help (**?**).
 
 <p align="center">
@@ -22,5 +22,5 @@ bar at the bottom on phones). Meet him in the help (**?**).
 
 ## Never in the way
 
-He never opens by himself. He is on in simple mode and off in pro mode – switch him on or off in the settings. While
+He never opens by himself and never covers anything to tap. He is on in simple mode and off in pro mode – switch him on or off in the settings. While
 Tonwerk plays or listens he stands still and stays quiet, and with "reduce motion" on your device he never moves.

@@ -15,3 +15,4 @@ const meta = {
 
 export default meta;
 export const Default: StoryObj<typeof meta> = {};
+export const Vertical: StoryObj<typeof meta> = { args: { vertical: true } };

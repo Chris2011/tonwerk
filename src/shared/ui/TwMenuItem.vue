@@ -11,8 +11,15 @@ const emit = defineEmits<{ select: [] }>();
 
 <template>
   <li>
-    <TwButton v-if="to" variant="bare" :to="to" exact-active-class="menu-active"><slot /></TwButton>
-    <TwButton v-else variant="bare" tabindex="-1" :class="{ 'menu-active': active }" @click="emit('select')">
+    <TwButton v-if="to" variant="bare" class="pointer-coarse:min-h-11" :to="to" exact-active-class="menu-active"><slot /></TwButton>
+    <TwButton
+      v-else
+      variant="bare"
+      class="pointer-coarse:min-h-11"
+      tabindex="-1"
+      :class="{ 'menu-active': active }"
+      @click="emit('select')"
+    >
       <slot />
     </TwButton>
   </li>

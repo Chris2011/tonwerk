@@ -53,8 +53,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [MuseScore files](src/plugins/builtin/format-musescore/CHANGELOG.md) (`format-musescore`) | – | – | – | – | – | **1.0.0** |
 | [Fretboard](plugins/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
 | [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 |
-| [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
-| [Taktilo](src/plugins/builtin/avatar-guide/CHANGELOG.md) (`avatar-guide`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 |
+| [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.0.2** |
+| [Taktilo](src/plugins/builtin/avatar-guide/CHANGELOG.md) (`avatar-guide`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.1.0** |
 | [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | 1.0.3 |
 | [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** |
 | [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.1.0** | 1.1.0 | **1.2.0** |
@@ -196,6 +196,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Changed
 
+- **Made for fingers:** on touch screens buttons, switches, sliders, fields and beat steps are at least 44 px, and piano keys
+  are wide enough to hit (more than an octave is swiped sideways). _(FAQ 1.0.2)_
+- **Taktilo out of the way:** on phones he sits in the bar at the bottom, on wider screens beside the page. _(Taktilo 1.1.0)_
 - **A calmer home page:** in simple mode the six main things, the rest behind "More"; one tile for songs instead of
   three. Pro mode shows everything. _(Play along 1.1.0, Chords & lyrics 1.1.1, Song library 1.4.0)_
 - **A calmer learning page:** the lessons first; weekly challenge, training and skill paths behind "More" in simple mode.
@@ -207,6 +210,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- The knob of the mixer's faders was half hidden; on narrow tablets the header was wider than the page.
 - Getting started: "Build beats" switches on the beat maker too, and without an instrument nothing is switched off.
   _(Getting started 1.1.0)_
 - The tab player opens a song with its play button in sight; the sheet scrolls only once it plays. _(Tab player 1.1.2)_

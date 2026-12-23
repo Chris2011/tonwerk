@@ -65,7 +65,8 @@ Tailwind CSS 4 with **daisyUI 5** (CSS only, no JavaScript) and a small own libr
 
 - Mobile first. Design at 375 px, then add `sm:` / `md:` / `lg:`. No horizontal scroll (there is a test for it).
 - Navigation: header menu from `sm`, bottom dock below (`src/shell/MobileDock.vue`). Keep the header within 375 px in both modes.
-- Touch targets at least 44 px (daisyUI `btn` default height meets it); leave space for the dock (`pb-24` on `main`).
+- Touch targets at least 44 px: the `Tw*` controls see to it on touch screens (`pointer-coarse:`). A bare button needs its own
+  size; `dense` on `TwButton` only where a narrow row has no room. Leave space for the dock (`pb-24` on `main`).
 - Fonts: `font-display` (Fredoka) for headings, system UI for everything else.
 - Cursor: everything clickable shows the hand, disabled controls "not allowed". A base rule in `src/app/styles.css` covers buttons, links, radios, labels with inputs and ARIA roles, because Tailwind 4 resets buttons to the default cursor. New clickable elements use those elements or roles instead of setting `cursor-*` by hand.
 - Logo: a treble clef (Bravura, on the G line) and "Tw" (Fredoka, baseline on the bottom line E) on a five-line staff; the lower end of the T carries a note head on the E line. Everything comes from `scripts/build-logo.mjs`, which writes one file, `src/shell/logo.svg`: the favicon (`index.html`) and the header logo, which `src/shell/AppLogo.vue` inlines (`?raw` + `v-html`) so its colours `var(--color-primary, …)` / `var(--color-primary-content, …)` follow the theme; outside the page (favicon, README) the fallback amber tile shows. Change the script and run it again (`node scripts/build-logo.mjs`); never edit the generated files or hand-draw letter shapes.

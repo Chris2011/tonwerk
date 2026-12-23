@@ -11,7 +11,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <RouterLink to="/" class="flex items-center gap-2 rounded-field pr-2" :aria-label="t('nav.home')">
+  <RouterLink to="/" class="flex min-h-11 items-center gap-2 rounded-field pr-2" :aria-label="t('nav.home')">
     <!-- Trusted build file from this repository, not user content. -->
     <!-- oxlint-disable-next-line vue/no-v-html -->
     <span class="size-9 shrink-0 [&>svg]:size-full" aria-hidden="true" v-html="logo" />

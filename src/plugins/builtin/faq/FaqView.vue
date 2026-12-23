@@ -56,7 +56,7 @@ onMounted(() => nextTick(() => route.hash && document.getElementById(decodeURICo
         <h2 class="font-display text-lg font-semibold">{{ group.area }}</h2>
         <TwCard v-for="entry in group.items" :id="entry.id" :key="entry.id" class="scroll-mt-20">
           <details :open="opened(entry.id)" data-testid="faq-entry">
-            <summary class="cursor-pointer font-medium">{{ entry.question }}</summary>
+            <summary class="cursor-pointer font-medium pointer-coarse:py-3">{{ entry.question }}</summary>
             <p class="mt-2 whitespace-pre-line opacity-80">{{ entry.answer }}</p>
           </details>
         </TwCard>

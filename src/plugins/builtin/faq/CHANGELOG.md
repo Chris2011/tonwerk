@@ -3,6 +3,12 @@
 The plugin `faq`. Its version goes up only when the plugin itself changes: new features raise the minor version,
 fixes and translations the patch version.
 
+## [1.0.2] – Unreleased
+
+### Fixed
+
+- Questions are easier to hit on touch screens.
+
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Changed

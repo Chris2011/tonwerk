@@ -10,7 +10,6 @@ const emit = defineEmits<{ volume: [db: number]; mute: []; remove: [] }>();
 const { t } = useI18n();
 
 const fader = computed({ get: () => faderPlace(volumeDb), set: (v: number) => emit('volume', faderDb(v)) });
-const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
 </script>
 
 <template>
@@ -30,11 +29,11 @@ const vertical = '[direction:rtl] [writing-mode:vertical-lr] h-40 w-6';
         >✕</TwButton
       >
     </div>
-    <!-- in a row, as in a strip: there the slider is as narrow as its class says -->
+    <!-- in a row, as in a strip: there the slider stays narrow -->
     <div class="flex items-end">
       <TwRange
         v-model="fader"
-        :class="vertical"
+        vertical
         :min="FADER.min"
         :max="FADER.max"
         :step="0.5"

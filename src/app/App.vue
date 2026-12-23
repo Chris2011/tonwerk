@@ -13,9 +13,10 @@ import { cornerItems } from '@/shell/cornerItems';
 import { computed } from 'vue';
 
 const { t } = useI18n();
-// With something in the corner the page ends higher, so its last controls can always be scrolled out from under it.
-const BOTTOM = { true: 'pb-52 sm:pb-36', false: 'pb-24 sm:pb-16' } as const;
-const bottom = computed(() => BOTTOM[`${cornerItems.length > 0}`]);
+// With something in the corner (80 px, on phones it sits in the dock) the page keeps its right edge free, as far as the
+// margin beside it is not wide enough: so nothing to tap ever lies under it.
+const EDGE = { true: 'sm:pe-[max(1.5rem,calc(6.5rem-max(0px,(100vw-72rem)/2)))]', false: 'sm:pe-6' } as const;
+const edge = computed(() => EDGE[`${cornerItems.length > 0}`]);
 </script>
 
 <template>
@@ -24,7 +25,7 @@ const bottom = computed(() => BOTTOM[`${cornerItems.length > 0}`]);
   </TwButton>
   <div class="flex min-h-dvh flex-col">
     <AppHeader />
-    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 sm:px-6" :class="bottom">
+    <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:ps-6 sm:pb-16" :class="edge">
       <RouterView />
     </main>
     <MobileDock />

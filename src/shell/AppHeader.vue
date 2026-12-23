@@ -28,7 +28,7 @@ const items = computed(() => byOrder(headerItems));
       <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
         <UndoRedoButtons v-if="settings.mode === 'pro'" />
         <!-- The command list is for everyone (Mod+K works in both modes); undo/redo is a pro tool. -->
-        <TwButton class="hidden md:inline-flex" data-testid="open-palette" @click="run('app.palette')">
+        <TwButton class="hidden lg:inline-flex" data-testid="open-palette" @click="run('app.palette')">
           {{ t('nav.palette') }}
           <TwShortcut>{{ paletteKey }}</TwShortcut>
         </TwButton>

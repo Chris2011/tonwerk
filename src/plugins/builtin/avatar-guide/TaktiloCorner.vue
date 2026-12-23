@@ -160,7 +160,7 @@ function switchOff(): void {
     </TwCard>
     <TwButton
       variant="bare"
-      class="block h-24 w-20 cursor-pointer rounded-box sm:h-28 sm:w-24"
+      class="block size-16 cursor-pointer rounded-box sm:h-24 sm:w-20"
       :aria-label="t(open ? 'avatar-guide.corner.close' : puzzled ? 'avatar-guide.corner.openError' : 'avatar-guide.corner.open')"
       :aria-expanded="open"
       data-testid="taktilo-button"
