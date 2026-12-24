@@ -35,7 +35,7 @@
       },
       "plugins": {
         "question": "Can I switch features off?",
-        "answer": "Yes: on the Plugins page, one by one or a whole instrument package at once. A switched-off plugin leaves the home page and the menus; your data stays."
+        "answer": "Yes: in the settings under Plugins, one by one or a whole instrument package at once. A switched-off plugin leaves the home page and the menus; your data stays."
       }
     }
   }

@@ -35,7 +35,7 @@
       },
       "plugins": {
         "question": "Kann ich Funktionen ausschalten?",
-        "answer": "Ja: auf der Seite Plugins, einzeln oder ein ganzes Instrumentenpaket auf einmal. Ein ausgeschaltetes Plugin verschwindet von Startseite und Menüs; deine Daten bleiben."
+        "answer": "Ja: in den Einstellungen unter Plugins, einzeln oder ein ganzes Instrumentenpaket auf einmal. Ein ausgeschaltetes Plugin verschwindet von Startseite und Menüs; deine Daten bleiben."
       }
     }
   }

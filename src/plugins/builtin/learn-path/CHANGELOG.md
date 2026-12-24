@@ -35,6 +35,7 @@ version, fixes and translations the patch version.
 - Chords in your language: German shows Hm, not Bm – B flat stays B♭, so that nobody mixes them up.
 - In simple mode the weekly challenge, the training and the skill paths wait behind "More"; the written paths come first.
 - A song in the training counts every note, not only its first one, so one slip no longer decides it.
+- The hint on a missing plugin says where to switch it on: in the settings.
 
 ## [1.1.0] – 2026-12-08 · Tonwerk 0.4.0
 

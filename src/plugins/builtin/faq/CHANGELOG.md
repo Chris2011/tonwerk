@@ -8,6 +8,7 @@ fixes and translations the patch version.
 ### Fixed
 
 - Questions are easier to hit on touch screens.
+- The answer on switching plugins off names the way there: the settings.
 
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 
