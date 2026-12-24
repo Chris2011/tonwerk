@@ -38,6 +38,7 @@ const FORMATS = [
   ['ABC', 'test/fixtures/abc/morning.abc'],
   ['LilyPond', 'test/fixtures/lilypond/fx.ly'],
   ['MEI', 'test/fixtures/mei/band.mei'],
+  ['LMMS', 'test/fixtures/lmms/band.mmp'],
 ] as const;
 
 for (const [format, file] of FORMATS) {

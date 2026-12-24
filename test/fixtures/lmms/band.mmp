@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<!DOCTYPE lmms-project>
+<lmms-project version="1.0" creator="LMMS" creatorversion="1.2.2" type="song">
+  <head timesig_numerator="4" timesig_denominator="4" mastervol="100" masterpitch="0">
+    <bpm id="6054005" value="96" scale_type="linear"/>
+  </head>
+  <song>
+    <trackcontainer type="song">
+      <track type="1" name="Verse beat" muted="0" solo="0">
+        <bbtrack>
+          <trackcontainer type="bbtrackcontainer">
+            <track type="0" name="Kick" muted="0" solo="0">
+              <instrumenttrack vol="50" pan="-50" basenote="57" pitch="0" usemasterpitch="1">
+                <instrument name="audiofileprocessor"><audiofileprocessor src="drums/kick01.ogg"/></instrument>
+              </instrumenttrack>
+              <pattern type="0" name="Kick" pos="0" len="192" steps="16" muted="0">
+                <note pos="0" len="-192" key="57" vol="100" pan="0"/>
+                <note pos="96" len="-192" key="57" vol="80" pan="0"/>
+              </pattern>
+              <pattern type="0" name="Kick" pos="192" steps="16" muted="0"/>
+            </track>
+            <track type="0" name="Hat" muted="0" solo="0">
+              <instrumenttrack vol="100" pan="0" basenote="57" pitch="0" usemasterpitch="1">
+                <instrument name="audiofileprocessor"><audiofileprocessor src="drums/hihat_opened02.ogg"/></instrument>
+              </instrumenttrack>
+              <pattern type="0" name="Hat" pos="0" len="192" steps="16" muted="0">
+                <note pos="24" len="-192" key="57" vol="100" pan="0"/>
+              </pattern>
+              <pattern type="0" name="Hat" pos="192" len="192" steps="16" muted="0">
+                <note pos="0" len="-192" key="57" vol="100" pan="0"/>
+              </pattern>
+            </track>
+          </trackcontainer>
+        </bbtrack>
+        <bbtco pos="0" len="288" name="" muted="0"/>
+      </track>
+      <track type="1" name="Chorus beat" muted="0" solo="0">
+        <bbtrack/>
+        <bbtco pos="384" len="192" name="" muted="0"/>
+      </track>
+      <track type="0" name="Lead" muted="0" solo="0">
+        <instrumenttrack pan="0" basenote="57" pitch="0" usemasterpitch="1">
+          <vol id="77" value="100"/>
+          <instrument name="tripleoscillator"><tripleoscillator/></instrument>
+        </instrumenttrack>
+        <pattern type="1" name="Riff" pos="0" len="192" steps="16" muted="0">
+          <note pos="48" len="48" key="52" vol="100" pan="0"/>
+          <note pos="0" len="48" key="48" vol="100" pan="0"/>
+          <note pos="96" len="96" key="57" vol="60" pan="0"/>
+        </pattern>
+        <pattern type="1" name="Off" pos="192" len="192" steps="16" muted="1">
+          <note pos="0" len="48" key="48" vol="100" pan="0"/>
+        </pattern>
+      </track>
+      <track type="0" name="Low" muted="1" solo="0">
+        <instrumenttrack vol="100" pan="0" basenote="57" pitch="0" usemasterpitch="1">
+          <instrument name="sf2player"><sf2player src="own.sf2" bank="0" patch="33"/></instrument>
+        </instrumenttrack>
+        <pattern type="1" name="Low" pos="192" len="192" steps="16" muted="0">
+          <note pos="0" len="192" key="24" vol="100" pan="0"/>
+        </pattern>
+      </track>
+      <track type="2" name="Sample track" muted="0" solo="0"><sampletrack vol="100" pan="0"/></track>
+    </trackcontainer>
+  </song>
+</lmms-project>
