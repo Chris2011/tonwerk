@@ -7,9 +7,52 @@
     <link rel="icon" type="image/svg+xml" href="/src/shell/logo.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>Tonwerk</title>
+    <style>
+      /* Seen until the app is up (mounting replaces it), so before its styles: the colours of the two themes, by hand. */
+      #loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1rem;
+        background: #f7f1e6;
+        color: #241c12;
+        font:
+          600 1.5rem system-ui,
+          sans-serif;
+      }
+      #loading i {
+        width: 8rem;
+        height: 0.375rem;
+        border-radius: 1rem;
+        background: #b45f00;
+        animation: loading 1s ease-in-out infinite alternate;
+      }
+      @keyframes loading {
+        from {
+          transform: scaleX(0.2);
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        #loading {
+          background: #16130f;
+          color: #f4ead8;
+        }
+        #loading i {
+          background: #f5a524;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div id="loading" role="status" aria-label="Tonwerk is loading">
+        <img src="/src/shell/logo.svg" width="96" height="96" alt="" />
+        Tonwerk
+        <i></i>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
