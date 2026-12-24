@@ -43,7 +43,7 @@ export interface MicrophoneInput {
 }
 
 /**
- * Raw signal: the browser's voice filters change pitch and level, so they are always off (CLAUDE.md).
+ * Raw signal: the browser's voice filters change pitch and level, so they are always off (AGENTS.md).
  * Up to 8 channels, so a second input of an audio interface can be chosen where the browser allows it.
  */
 export const RAW_CONSTRAINTS = {

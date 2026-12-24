@@ -1,6 +1,6 @@
 ---
 title: Project conventions
-sources: [CLAUDE.md, MASTERPLAN.md, src/main.ts, src/app/startApp.ts, src/plugins/index.ts, test/unit/boundaries.test.ts]
+sources: [AGENTS.md, MASTERPLAN.md, src/main.ts, src/app/startApp.ts, src/plugins/index.ts, test/unit/boundaries.test.ts]
 updated: 2026-12-23
 ---
 
@@ -12,21 +12,21 @@ Code is grouped by **feature**, not by layer. Everything that belongs to a featu
 components, composables, store, commands, repository, registry and pure helpers – lives in one folder.
 There are no `components/`, `composables/`, `views/`, `utils/` or `core/` folders.
 
-| Folder | Feature |
-| --- | --- |
-| `src/app/` | Bootstrap: `startApp.ts` only wires the features (no logic), `services.ts` (`useServices`), `App.vue`, global `styles.css` |
-| `src/shell/` | Frame of the app: header, logo, navigation, phone dock, header items from plugins, not-found page |
-| `src/home/` | Home page: view, tile card, `useHomeTiles`, tile registry, `app.home` |
-| `src/commands/` | Command registry, snapshot undo history, keyboard shortcuts |
-| `src/palette/` | Command palette: dialog, `useCommandSearch`, `fuzzyScore`, `app.palette` |
-| `src/project/` | Project model, schema/migrations, store, project + track + undo commands, repository, undo/redo buttons |
-| `src/settings/` | Settings: `startSettings`, store (mode, theme), repository, commands, page, mode/theme controls, sections from plugins |
-| `src/plugin-host/` | Plugin manager (`startPlugins`: create host, register, keep switched-off plugins, activate), host, context, plugin storage, plugins page, `plugins.setEnabled` |
-| `src/toast/` | Toast messages: list, host, item |
-| `src/glossary/` | Glossary registry and the `GlossaryTerm` component (the terms come from the `glossary` plugin) |
-| `src/shared/` | Generic code without feature knowledge: `errors`, `events`, `contributions`, `i18n/`, `storage/db.ts` (table definitions only), `ui/` (the `Tw*` library) |
-| `src/plugin-api.ts` | The public plugin API: re-exports only (`Plugin`, `PluginContext`, `API_VERSION`, `AppError`, types) |
-| `src/plugins/builtin/<id>/` | Built-in plugins, each a feature folder of its own |
+| Folder                      | Feature                                                                                                                                                        |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`                  | Bootstrap: `startApp.ts` only wires the features (no logic), `services.ts` (`useServices`), `App.vue`, global `styles.css`                                     |
+| `src/shell/`                | Frame of the app: header, logo, navigation, phone dock, header items from plugins, not-found page                                                              |
+| `src/home/`                 | Home page: view, tile card, `useHomeTiles`, tile registry, `app.home`                                                                                          |
+| `src/commands/`             | Command registry, snapshot undo history, keyboard shortcuts                                                                                                    |
+| `src/palette/`              | Command palette: dialog, `useCommandSearch`, `fuzzyScore`, `app.palette`                                                                                       |
+| `src/project/`              | Project model, schema/migrations, store, project + track + undo commands, repository, undo/redo buttons                                                        |
+| `src/settings/`             | Settings: `startSettings`, store (mode, theme), repository, commands, page, mode/theme controls, sections from plugins                                         |
+| `src/plugin-host/`          | Plugin manager (`startPlugins`: create host, register, keep switched-off plugins, activate), host, context, plugin storage, plugins page, `plugins.setEnabled` |
+| `src/toast/`                | Toast messages: list, host, item                                                                                                                               |
+| `src/glossary/`             | Glossary registry and the `GlossaryTerm` component (the terms come from the `glossary` plugin)                                                                 |
+| `src/shared/`               | Generic code without feature knowledge: `errors`, `events`, `contributions`, `i18n/`, `storage/db.ts` (table definitions only), `ui/` (the `Tw*` library)      |
+| `src/plugin-api.ts`         | The public plugin API: re-exports only (`Plugin`, `PluginContext`, `API_VERSION`, `AppError`, types)                                                           |
+| `src/plugins/builtin/<id>/` | Built-in plugins, each a feature folder of its own                                                                                                             |
 
 Rules:
 
@@ -87,6 +87,6 @@ Then look at the change in the browser at desktop width and at 375 px. Update th
 
 ## Language of the repository
 
-Everything in the repository is English: code, comments, commit messages, UI texts and all Markdown files (`MASTERPLAN.md`, `CLAUDE.md`, ADRs, this wiki).
+Everything in the repository is English: code, comments, commit messages, UI texts and all Markdown files (`MASTERPLAN.md`, `AGENTS.md`, ADRs, this wiki).
 
 `README.md` is for users: what Tonwerk does and how to use it. Setup, structure and rules for developers belong in `CONTRIBUTING.md`; it links to this wiki instead of repeating it.
