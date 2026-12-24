@@ -1221,9 +1221,10 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] `format-tuxguitar`, second part: the binary `.tg` of TuxGuitar 1.x (1.0–1.5)
 - [x] Plugin `format-powertab` (`.ptb`): opened (own reader)
 - [x] Plugins `format-lilypond` (a subset read, written) and `format-mei` (read, written)
-- [ ] Plugin `format-tabledit` (`.tef`, own reader, reverse-engineered from self-made files)
-- [ ] Plugins `format-lmms` (`.mmp`/`.mmpz`) and `format-soundcraft` (session JSON) into the studio: patterns, notes,
-  tempo, tracks
+- [ ] Plugin `format-tabledit` (`.tef`, own reader, reverse-engineered from self-made files) – waits: the format is
+  written up nowhere, it needs files saved by TablEdit (maintainer)
+- [x] Plugin `format-lmms` (`.mmp`/`.mmpz`): patterns, notes, beats, tempo, tracks (own reader)
+- [ ] Plugin `format-soundcraft` (session JSON): patterns, notes, tempo, tracks
 - [ ] SoundFonts (`.sf2`/`.sf3`, then `.sfz`) as sounds of an instrument track – simple: drop one on a track; pro: the
   preset and the range
 - [ ] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
@@ -1341,6 +1342,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **LMMS songs** (P8, package `format-lmms` 1.0.0): an own reader for `.mmp` (XML) and `.mmpz` (the same,
+  packed with zlib by Qt). Instrument tracks with their patterns as clips; the beat editor's instruments with a clip
+  wherever a beat is placed, repeated to its length; tempo, meter, volume, pan, mute, solo, master pitch. LMMS counts 48
+  ticks to a quarter and, before 1.3, its keys an octave below MIDI; steps have a negative length. Its synths and samples
+  are not here: sounds are guessed by name, drum samples become General MIDI drums. The shape was checked against demo
+  songs of LMMS (looked at, not copied – GPL); the fixture is self-made. Not read: sample tracks, automation, effects,
+  arpeggios. TablEdit skipped: no write-up of `.tef` and no file to check against. Glossary: LMMS.
 - 2026-12-24 – **Plugins, help, loading** (UI audit 14, 15, 16 – the last ones): in simple mode the plugins page is
   opened from the settings (`PluginsSetting.vue`), pro mode keeps it in the navigation (`useNavItems`). The help begins
   with the open page (`HelpPage.vue`): what it is for, its tour and guides, its plugin's questions; no shortcuts on touch

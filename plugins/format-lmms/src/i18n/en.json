@@ -1,0 +1,13 @@
+{
+  "format-lmms": {
+    "name": "LMMS projects",
+    "description": "Opens songs made with LMMS (.mmp, .mmpz): every instrument with its notes, the beats, tempo, meter and volume. The sounds are the nearest ones here.",
+    "format": "LMMS",
+    "terms": {
+      "lmms": {
+        "title": "LMMS",
+        "text": "A free program for making music on the computer, with beats, synths and samples. Its songs are .mmp or .mmpz files."
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "LMMS projects",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Opens songs made with LMMS (.mmp, .mmpz): every instrument with its notes, the beats, tempo, meter and volume. The sounds are the nearest ones here.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "format-lmms",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

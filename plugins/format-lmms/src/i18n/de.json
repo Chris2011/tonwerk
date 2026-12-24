@@ -1,0 +1,13 @@
+{
+  "format-lmms": {
+    "name": "LMMS-Projekte",
+    "description": "Öffnet Songs aus LMMS (.mmp, .mmpz): jedes Instrument mit seinen Noten, die Beats, Tempo, Taktart und Lautstärke. Als Klang dient der ähnlichste, den es hier gibt.",
+    "format": "LMMS",
+    "terms": {
+      "lmms": {
+        "title": "LMMS",
+        "text": "Ein kostenloses Programm, um am Computer Musik zu machen, mit Beats, Synthesizern und Samples. Seine Songs sind .mmp- oder .mmpz-Dateien."
+      }
+    }
+  }
+}

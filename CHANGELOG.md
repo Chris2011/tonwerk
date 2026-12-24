@@ -38,6 +38,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Power Tab files](plugins/format-powertab/CHANGELOG.md) (`format-powertab`) | – | – | – | – | – | **1.0.0** |
 | [LilyPond files](plugins/format-lilypond/CHANGELOG.md) (`format-lilypond`) | – | – | – | – | – | **1.0.0** |
 | [MEI files](plugins/format-mei/CHANGELOG.md) (`format-mei`) | – | – | – | – | – | **1.0.0** |
+| [LMMS projects](plugins/format-lmms/CHANGELOG.md) (`format-lmms`) | – | – | – | – | – | **1.0.0** |
 | [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.1.1** |
 | [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.0.2** |
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
@@ -146,6 +147,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Band 1.0.0, Studio 1.0.0)_
 - **Loops**: drums, bass, piano, guitar and synth in four moods that go together – heard in the tempo and over the chords of your
   song, added to all of it or one part; in pro mode your own clips as loops, recordings too _(Loops 1.0.0, Studio 1.0.0)_
+- **LMMS songs** (`.mmp`, `.mmpz`) open: every instrument with its notes, the beats, tempo, meter and volume – with the
+  nearest sounds here _(LMMS projects 1.0.0)_
 - **LilyPond and MEI scores** (`.ly`, `.mei`) open and are saved: staves, words, chord names, tempo, meter and key – from
   LilyPond tabs and drums too, and pasted as text _(LilyPond files 1.0.0, MEI files 1.0.0)_
 - **Power Tab files** (`.ptb`, Power Tab Editor 1.7) open: guitar and bass tabs with tuning, capo, chords and
