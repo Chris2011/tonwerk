@@ -1,11 +1,13 @@
 import type { Router } from 'vue-router';
 import type { CommandRegistry } from '@/commands/registry';
 import type { Project } from '@/project/types';
+import { registerSettingsSection } from '@/settings/settingsSections';
 import type { useSettings } from '@/settings/settingsStore';
 import { errorText } from '@/shared/i18n/i18n';
 import type { TonwerkDb } from '@/shared/storage/db';
 import { toast } from '@/toast/toasts';
 import { API_VERSION, createPluginContext, type PluginContext } from './context';
+import PluginsSetting from './PluginsSetting.vue';
 import { PluginHost, type Plugin } from './host';
 import { createInstalledPackages } from './installedPackages';
 import { registerPluginCommands } from './pluginCommands';
@@ -52,6 +54,7 @@ export async function startPlugins({ plugins: list, commands, router, db, settin
       .map((p) => p.manifest.id);
   });
   registerPluginCommands(commands, router, plugins, packages);
+  registerSettingsSection({ id: 'plugins', order: 90, component: PluginsSetting });
   await plugins.activateAll();
   return plugins;
 }

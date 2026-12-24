@@ -37,8 +37,10 @@ test('the command palette is there in simple mode too, and runs plugin commands'
 });
 
 test('plugins have their own page, and switching persists', async ({ page }) => {
-  await page.goto('/');
-  await page.getByTestId('nav-plugins').click();
+  // Simple mode: behind the settings, not in the main navigation.
+  await page.goto('/settings');
+  await expect(page.getByTestId('nav-plugins')).toHaveCount(0);
+  await page.getByTestId('settings-plugins').click();
   await expect(page).toHaveURL(/\/plugins$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plugins');
 
@@ -83,8 +85,9 @@ test('settings change mode and theme', async ({ page }) => {
 test('phones navigate with the bottom dock', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/');
-  await page.getByTestId('dock-nav-plugins').click();
-  await expect(page).toHaveURL(/\/plugins$/);
+  await expect(page.getByTestId('dock-nav-plugins')).toHaveCount(0);
+  await page.getByTestId('dock-nav-settings').click();
+  await expect(page).toHaveURL(/\/settings$/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBe(0);
 });
@@ -110,7 +113,8 @@ test('the language can be switched in the settings and is remembered', async ({ 
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Einstellungen');
 
-  // Without the plugin, Tonwerk is English again.
+  // Without the plugin, Tonwerk is English again. Pro mode has the plugins in the main navigation.
+  await page.getByTestId('mode-pro').click();
   await page.getByTestId('nav-plugins').click();
   await page.getByTestId('plugin-languages').getByRole('button', { name: 'Ausschalten' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plugins');

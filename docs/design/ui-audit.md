@@ -7,7 +7,7 @@ an instrument who wants to learn, one with an acoustic guitar who wants to play 
 "Main button at 979" means: its top edge is 979 px from the top. Everything below 768 (desktop) or 748 (phone, above
 the navigation bar) is out of sight.
 
-Fixed since then: 1 to 7 and 9 (2026-12-22), 8, 10 to 13 and 17 (2026-12-23). While fixing 3, one more came up and was fixed with it: a page opened as far
+Fixed since then: 1 to 7 and 9 (2026-12-22), 8, 10 to 13 and 17 (2026-12-23), 14 to 16 (2026-12-24). While fixing 3, one more came up and was fixed with it: a page opened as far
 down as the page before it had been scrolled.
 
 ## Findings, worst first
@@ -23,13 +23,14 @@ down as the page before it had been scrolled.
    lesson either.
 3. **The main button is out of sight.**
 
-   | Page | Desktop (768) | Phone (748) |
-   | --- | --- | --- |
-   | Tuner, "Start listening" | 979 | 957 |
-   | First steps, "Next" | 797 | 861 |
-   | Metronome, "Start" | 735, cut off | 787 |
+   | Page                     | Desktop (768) | Phone (748) |
+   | ------------------------ | ------------- | ----------- |
+   | Tuner, "Start listening" | 979           | 957         |
+   | First steps, "Next"      | 797           | 861         |
+   | Metronome, "Start"       | 735, cut off  | 787         |
 
    First steps keeps room for its tallest step (`min-h-124`), so short steps show an empty box instead of the button.
+
 4. **No song to begin with.** Three tiles (Songs, Chords & lyrics, Play along) open the same empty library. It asks
    for a Guitar Pro, MusicXML or MIDI file, which a beginner does not have, and lists 14 formats. The FAQ says to
    bring your own files.

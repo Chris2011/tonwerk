@@ -333,7 +333,7 @@ tonwerk/
 ├─ MASTERPLAN.md          ← this document
 ├─ README.md              ← for users: what Tonwerk does, how to use it
 ├─ CONTRIBUTING.md        ← for developers: setup, structure, rules
-├─ CLAUDE.md              ← working rules for AI sessions
+├─ AGENTS.md              ← working rules for AI sessions (CLAUDE.md imports it)
 ├─ LICENSE, NOTICE        ← Apache-2.0; bundled assets and runtime libraries
 ├─ docs/
 │  ├─ adr/                ← architecture decisions (short, numbered)
@@ -895,14 +895,14 @@ something visible and useful early.
 
 ## 11. How we continue (for later sessions)
 
-1. Read `MASTERPLAN.md`, `CLAUDE.md` and the relevant pages of `docs/llm-wiki/`.
+1. Read `MASTERPLAN.md`, `AGENTS.md` and the relevant pages of `docs/llm-wiki/`.
 2. Take the first open task of the current phase in [Status](#status).
 3. Before coding, think it through out loud (chain of thought): goal, options, decision and why – short,
    in the chat, so the reasoning can be checked before code exists.
-4. Implement and test (see the checks in `CLAUDE.md`), check UI in the browser.
-5. Work in small steps: every status task (or a smaller part of it) ends with a **commit proposal** –
-   message (Conventional Commits, one short line, no trailers) and files. The maintainer commits; the agent
-   never runs `git commit` itself.
+4. Implement and test (see the checks in `AGENTS.md`), check UI in the browser.
+5. Work in small steps: every status task (or a smaller part of it) ends with a **commit** by the agent –
+   Conventional Commits, one short line, no trailers and no mention of an AI tool. The maintainer pushes; the
+   agent never runs `git push` itself.
 6. Tick the status, add date + short note to the log; new decisions as an ADR in `docs/adr/`.
 7. Update this document when the plan changes – the plan is alive.
 
@@ -1256,7 +1256,7 @@ In this order; every step keeps pro mode as it is:
 - [x] Touch: the buttons of the studio's track heads: three of 44 px, the rest behind "⋯" (12)
 - [x] Words: jargon out of simple mode or with its glossary entry; note names the same everywhere (H or B by
   language); the default song name translated (10, 11, 17)
-- [ ] Plugins into the settings in simple mode; help for the page you are on, no shortcuts on phones; a loading
+- [x] Plugins into the settings in simple mode; help for the page you are on, no shortcuts on phones; a loading
   screen (14, 15, 16)
 
 ### P9 – P12
@@ -1341,6 +1341,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-24 – **Plugins, help, loading** (UI audit 14, 15, 16 – the last ones): in simple mode the plugins page is
+  opened from the settings (`PluginsSetting.vue`), pro mode keeps it in the navigation (`useNavItems`). The help begins
+  with the open page (`HelpPage.vue`): what it is for, its tour and guides, its plugin's questions; no shortcuts on touch
+  screens. `index.html` shows the logo until the app is mounted. The working rules moved to `AGENTS.md`. Notes: the
+  plugins page itself is as long as before; core pages (home, settings, plugins) have no help of their own.
 - 2026-12-23 – **Words** (UI audit 10, 11, 17; Chord library 1.0.2, Chord trainer 1.0.1, others unreleased): `showNote`
   (`theory/showNote.ts`, in `@/plugin-api`) writes notes and chords for the eye – H in German, B flat as B♭ –; data stays
   English. The piano gets it through `NOTE_TEXT`. Simple mode: no 32 bits, no broadcast, seven chord kinds, "Hear it as on

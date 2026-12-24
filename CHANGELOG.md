@@ -196,6 +196,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Changed
 
+- **Help for the page you are on:** what it is for, its tour and guides, and answers to its questions right there. No
+  keyboard shortcuts on touch screens.
+- **Plugins in the settings:** in simple mode the plugins page is opened from there; pro mode keeps it in the navigation.
+- **No blank page while Tonwerk loads:** its logo shows that something is happening.
 - **Notes and chords in your language, the same everywhere:** German shows H and Hm in the tuner, on the piano, in the
   studio, the lessons and the chord sheets – and B♭ for the note below, so that nobody mixes them up. Songs and files keep
   the international names. _(Tuner 1.0.3, Chord library 1.0.2, Chords & lyrics 1.1.1, Chord trainer 1.0.1)_

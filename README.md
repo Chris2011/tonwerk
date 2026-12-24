@@ -60,8 +60,8 @@ and keeps your data on your own device.
 - **Simple and pro mode** – switch at the top right at any time.
 - **[Languages](src/plugins/builtin/languages/README.md)** – English and German.
 - **Light and dark** appearance, or follow your device.
-- **Plugins** – almost everything in Tonwerk is a plugin you can switch on and off on the Plugins page,
-  one by one or a whole instrument package (Riffwerk for guitar, bass and ukulele …) at once.
+- **Plugins** – almost everything in Tonwerk is a plugin you can switch on and off on the Plugins page
+  (in simple mode: Settings › Plugins), one by one or a whole instrument package (Riffwerk for guitar, bass and ukulele …) at once.
 - **More from the [plugin portal](https://chris2011.github.io/tonwerk/)** – copy a plugin's address and paste it on
   the Plugins page: **[Chords & lyrics](plugins/chord-sheets/README.md)** with **[setlists](plugins/setlists/README.md)**,
   ChordPro and text tabs, the **[chord library](plugins/chord-library/README.md)**, the
@@ -70,8 +70,8 @@ and keeps your data on your own device.
   **[AI assistant](plugins/ai-assistant/README.md)** with your own local model. Tonwerk keeps them, so they work offline
   too.
 - **Command list** – press <kbd>Ctrl</kbd>+<kbd>K</kbd> and type what you want to do.
-- **Help and tours** – a short tour the first time you open a page; <kbd>?</kbd> or the ? button shows it again,
-  with all keyboard shortcuts and the **[FAQ](src/plugins/builtin/faq/README.md)**: short answers to what people often ask.
+- **Help and tours** – <kbd>?</kbd> or the ? button tells you what the open page is for, shows its tour again and answers
+  its questions, with all keyboard shortcuts and the **[FAQ](src/plugins/builtin/faq/README.md)**: short answers to what people often ask.
   Or type a question there – the help answers from the FAQ, the glossary, the tours and the commands.
 - **[Taktilo](src/plugins/builtin/avatar-guide/README.md)**, your guide – an eighth note come alive, in 3D, in the
   corner of every page. Click him for help with the page you are on or with what just went wrong; he never

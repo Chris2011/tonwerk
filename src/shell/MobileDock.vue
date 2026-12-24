@@ -3,13 +3,14 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwDock, type DockItem } from '@/shared/ui';
 import { cornerItems } from './cornerItems';
-import { NAV_ITEMS } from './navItems';
+import { useNavItems } from './navItems';
 
 /** Bottom navigation on phones, with room at its end for a corner item; the header shows the same items from `sm` up. */
 const { t } = useI18n();
+const navItems = useNavItems();
 
 const items = computed<DockItem[]>(() =>
-  NAV_ITEMS.map((item) => ({ to: item.to, icon: item.icon, label: t(item.label), testId: `dock-${item.testId}` })),
+  navItems.value.map((item) => ({ to: item.to, icon: item.icon, label: t(item.label), testId: `dock-${item.testId}` })),
 );
 </script>
 
