@@ -333,7 +333,7 @@ tonwerk/
 ├─ MASTERPLAN.md          ← this document
 ├─ README.md              ← for users: what Tonwerk does, how to use it
 ├─ CONTRIBUTING.md        ← for developers: setup, structure, rules
-├─ AGENTS.md              ← working rules for AI sessions (CLAUDE.md imports it)
+├─ AGENTS.md              ← working rules for AI sessions
 ├─ LICENSE, NOTICE        ← Apache-2.0; bundled assets and runtime libraries
 ├─ docs/
 │  ├─ adr/                ← architecture decisions (short, numbered)

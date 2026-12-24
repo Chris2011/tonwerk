@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-25: Project conventions: `AGENTS.md` is the only file with working rules; `CLAUDE.md` is gone.
 - 2026-12-24: Project conventions: the working rules live in `AGENTS.md`, which every AI tool reads; `CLAUDE.md` only imports it.
 - 2026-12-23: Project conventions: notes and chords are shown through `showNote` – German said H on one page and B on the next.
 - 2026-12-23: UI and styling: 44 px on touch screens comes from the `Tw*` controls (daisyUI's `btn` is 40 px); corner items sit in the dock on phones and beside the page elsewhere – the guide covered buttons.

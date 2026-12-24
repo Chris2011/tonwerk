@@ -39,7 +39,7 @@ Options looked at:
    as a SoundFont file: at most a later optional download, never part of the app. Our own recorded instruments
    (`sounds` plugin, small MP3s) stay for lessons and the tuner.
 6. **Licences:** `NOTICE` and `docs/wiki/credits-and-legal.md` list alphaTab, the Vite plugin, Bravura and SONiVOX;
-   the `tab-player` plugin keeps a hand-written `THIRD-PARTY-NOTICES.md` copied into its build (CLAUDE.md).
+   the `tab-player` plugin keeps a hand-written `THIRD-PARTY-NOTICES.md` copied into its build (AGENTS.md).
 
 ## Consequences
 
