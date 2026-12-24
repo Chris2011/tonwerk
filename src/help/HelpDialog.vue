@@ -6,16 +6,20 @@ import { useServices } from '@/app/services';
 import { formatKeybinding } from '@/commands/keybindings';
 import { tr } from '@/shared/i18n/i18n';
 import { TwButton, TwDialog, TwIconButton, TwShortcut } from '@/shared/ui';
-import { guides, toursFor, type Tour } from '@/tours/tours';
+import { guides, guidesOn, type Tour } from '@/tours/tours';
+import HelpPage from './HelpPage.vue';
 import HelpSearch from './HelpSearch.vue';
 
-/** Help ("?" or the help button): a question field over everything the help knows, this page's tour, the keyboard shortcuts. */
+/** Help ("?" or the help button): a question field over everything the help knows, help for the open page, the other guides, the keyboard shortcuts. */
 const { commands, helpOpen: open, tours, run } = useServices();
 const { t } = useI18n();
 const route = useRoute();
 
-const pageTours = computed(() => toursFor(route.path));
-const allGuides = computed(() => guides());
+/** Those of the open page stand with it. */
+const otherGuides = computed(() => {
+  const here = guidesOn(route.path);
+  return guides().filter((guide) => !here.includes(guide));
+});
 const shortcuts = computed(() =>
   commands
     .list()
@@ -47,20 +51,18 @@ function startTour(tour: Tour): void {
 
       <HelpSearch @done="open = false" />
 
-      <section class="space-y-2">
-        <h3 class="text-sm font-medium opacity-70">{{ t('help.tour') }}</h3>
-        <div v-if="pageTours.length" class="flex flex-wrap gap-2">
-          <TwButton v-for="tour in pageTours" :key="tour.id" variant="primary" size="sm" data-testid="help-tour" @click="startTour(tour)">
-            {{ t('help.startTour') }}
-          </TwButton>
-        </div>
-        <p v-else class="text-sm opacity-70">{{ t('help.noTour') }}</p>
-      </section>
+      <HelpPage @start="startTour" />
 
-      <section v-if="allGuides.length" class="space-y-2">
+      <section v-if="otherGuides.length" class="space-y-2">
         <h3 class="text-sm font-medium opacity-70">{{ t('help.guides') }}</h3>
         <div class="flex flex-wrap gap-2">
-          <TwButton v-for="guide in allGuides" :key="guide.id" size="sm" :data-testid="`help-guide-${guide.id}`" @click="startTour(guide)">
+          <TwButton
+            v-for="guide in otherGuides"
+            :key="guide.id"
+            size="sm"
+            :data-testid="`help-guide-${guide.id}`"
+            @click="startTour(guide)"
+          >
             {{ tr(guide.title!) }}
           </TwButton>
         </div>
@@ -75,7 +77,8 @@ function startTour(tour: Tour): void {
         </div>
       </section>
 
-      <section class="space-y-2">
+      <!-- fingers have no keys -->
+      <section class="space-y-2 pointer-coarse:hidden">
         <h3 class="text-sm font-medium opacity-70">{{ t('help.shortcuts') }}</h3>
         <ul class="space-y-1 text-sm" data-testid="help-shortcuts">
           <li v-for="s in shortcuts" :key="s.id" class="flex items-center justify-between gap-3">

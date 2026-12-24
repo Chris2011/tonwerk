@@ -292,6 +292,7 @@
   "plugins": {
     "title": "Plugins",
     "subtitle": "Fast alles in Tonwerk ist ein Plugin. Core-Plugins gehören zu Tonwerk, weitere kommen aus dem Plugin-Portal. Hier schaltest du sie ein und aus.",
+    "settingHint": "Tonwerk besteht aus Plugins: Instrumente, Dateiformate, Sprachen. Schalte aus, was du nicht brauchst, oder hol dir mehr.",
     "builtin": "Core-Plugin",
     "installed": "Installiertes Plugin",
     "remove": "Entfernen",
@@ -378,9 +379,7 @@
     "title": "Hilfe",
     "more": "Weitere Hilfe",
     "open": "Hilfe",
-    "tour": "Rundgang für diese Seite",
     "startTour": "Rundgang starten",
-    "noTour": "Für diese Seite gibt es keinen Rundgang.",
     "shortcuts": "Tastenkürzel",
     "ask": "Die Hilfe fragen",
     "askPlaceholder": "Stell eine Frage, z. B. „Wie stimme ich meine Gitarre?“",

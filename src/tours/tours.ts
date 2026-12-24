@@ -33,6 +33,9 @@ export const registerTour = (tour: Tour): Disposable => contribute(tours, tour);
 
 export const toursFor = (path: string): Tour[] => tours.filter((t) => t.route === path);
 
+/** The guides that begin on a page (exact path). */
+export const guidesOn = (path: string): Tour[] => guides().filter((t) => t.steps[0]?.route === path);
+
 export const findTour = (id: string): Tour | undefined => tours.find((t) => t.id === id);
 
 /** The guides (tours with a title), for the help. */

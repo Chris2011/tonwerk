@@ -292,6 +292,7 @@
   "plugins": {
     "title": "Plugins",
     "subtitle": "Almost everything in Tonwerk is a plugin. Core plugins ship with Tonwerk, more come from the plugin portal. Switch them on and off here.",
+    "settingHint": "Tonwerk is made of plugins: instruments, file formats, languages. Turn off what you do not need, or add more.",
     "builtin": "Core plugin",
     "version": "Version {version}",
     "enable": "Turn on",
@@ -378,9 +379,7 @@
     "title": "Help",
     "more": "More help",
     "open": "Help",
-    "tour": "Tour of this page",
     "startTour": "Start the tour",
-    "noTour": "There is no tour for this page.",
     "shortcuts": "Keyboard shortcuts",
     "ask": "Ask the help",
     "askPlaceholder": "Ask a question, e.g. “How do I tune my guitar?”",
