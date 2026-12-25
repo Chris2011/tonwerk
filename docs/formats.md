@@ -22,7 +22,7 @@ still to come, is chapter 6 of the [master plan](../MASTERPLAN.md#6-format-suppo
 | Text tab, chords over lyrics | `.txt`, pasted text | ✅ | ✅ | `format-texttab` | `test/fixtures/texttab/` |
 | Karaoke | `.lrc`, UltraStar `.txt` | ✅ | – | `format-karaoke` | `test/fixtures/karaoke/` |
 | Tonwerk | `.tonwerk` | ✅ | ✅ | `snapshots` | `snapshots.test.ts` |
-| Audio | `.wav .flac .mp3 .ogg .opus .m4a .webm` | ✅ (browser decoder) | WAV, FLAC | `studio`, `export-audio` | `test/fixtures/recordings/`, `flac.test.ts` |
+| Audio | `.wav .flac .mp3 .ogg .opus .m4a .webm` | ✅ (browser decoder) | WAV, FLAC, MP3, OGG, Opus | `studio`, `export-audio` | `test/fixtures/recordings/`, `flac.test.ts`, `lossy.test.ts` |
 
 **Saving a song** (library › **Save as …**): simple mode names the program the copy is for, pro mode lists every
 format a plugin writes. A copy is what a song becomes in Tonwerk's model – notes, tabs, chords, tempo, meter, key –
