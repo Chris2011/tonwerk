@@ -48,6 +48,15 @@ https://github.com/CoderLine/alphaTab. The offline support of the installed app
 uses Workbox (workbox-window in the app, the service worker built by
 vite-plugin-pwa at build time) – MIT licensed.
 
+MP3 and OGG export (plugin `export-audio`) use wasm-media-encoders – MIT License, see
+node_modules/wasm-media-encoders/LICENSE – and the encoders compiled in it, unmodified and loaded as WebAssembly files
+of their own, on first use only:
+- mp3.wasm: LAME, GNU Lesser General Public License, https://www.gnu.org/licenses/old-licenses/lgpl-2.0.html; source at
+  https://lame.sourceforge.io, build at https://github.com/arseneyr/wasm-media-encoders. The file can be replaced by
+  another build with the same interface.
+- ogg.wasm: libvorbis and libogg, Copyright (c) 2002-2020 Xiph.org Foundation, BSD 3-Clause License,
+  https://xiph.org/licenses/bsd/.
+
 The guide Taktilo (plugin `avatar-guide`) is drawn with three.js – MIT License, see
 node_modules/three/LICENSE; loaded with his page only. Taktilo himself is an original design made for Tonwerk.
 

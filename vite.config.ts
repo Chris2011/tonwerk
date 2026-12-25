@@ -55,7 +55,7 @@ const pwa = (base: string) =>
       ],
     },
     workbox: {
-      globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,sf3}'],
+      globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,sf3,wasm}'],
       // Bravura as an SVG font (1.8 MB) is for old browsers only.
       globIgnores: ['font/*.svg'],
       // alphaTab's core is about 1.3 MB.
