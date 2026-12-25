@@ -901,8 +901,8 @@ something visible and useful early.
    in the chat, so the reasoning can be checked before code exists.
 4. Implement and test (see the checks in `AGENTS.md`), check UI in the browser.
 5. Work in small steps: every status task (or a smaller part of it) ends with a **commit** by the agent –
-   Conventional Commits, one short line, no trailers and no mention of an AI tool. The maintainer pushes; the
-   agent never runs `git push` itself.
+   Conventional Commits, one short line, no trailers and no mention of an AI tool. A finished package of
+   work is a new version: the agent pushes `main` then, not after every commit, and looks at CI.
 6. Tick the status, add date + short note to the log; new decisions as an ADR in `docs/adr/`.
 7. Update this document when the plan changes – the plan is alive.
 
