@@ -3,7 +3,7 @@ import { barsOf, chosen, lead, Reader, sizeOf } from './readLilyPond';
 /**
  * Whether Tonwerk reads this LilyPond file as its author meant it, told without LilyPond: the bar checks (`|`) must fall on
  * the bars Tonwerk counts, and no other score of the file may hold more than the one that is played. For lists of scores
- * (`scripts/fetch-mutopia-list.mjs`), not for opening a file. Against 89 MIDI files LilyPond made: none that passed was wrong.
+ * (`scripts/fetch-mutopia-list.mjs`), not for opening a file. Of 65 pieces compared with a MIDI file LilyPond made, none that passed was wrong.
  */
 export function readsWell(text: string): boolean {
   // an octave said only in the \midi block is not read

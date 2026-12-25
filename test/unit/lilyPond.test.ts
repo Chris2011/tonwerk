@@ -100,6 +100,15 @@ describe('LilyPond files', () => {
     expect(pitches(`${music} ${page} \\score { { \\transposition c \\music } \\layout { } }`)).toEqual([60, 60]);
   });
 
+  it('takes the tempo of the \\midi block when the music has none', () => {
+    const tempo = (midi: string, music = "c'4") => read(`\\score { { ${music} } \\midi { ${midi} } }`).tempoMap[0]!.bpm;
+    expect(tempo('\\tempo 4 = 90')).toBe(90);
+    expect(tempo('\\tempo 4. = 60')).toBe(90);
+    expect(tempo('\\context { \\Score tempoWholesPerMinute = #(ly:make-moment 80 4) }')).toBe(80);
+    expect(tempo('\\tempo 4 = 90', "\\tempo 4 = 70 c'4")).toBe(70);
+    expect(tempo('')).toBe(120);
+  });
+
   it('reads what older and hand-made files write', () => {
     // the long names of << >> and { }, a name with _, words without quotes, a comment before the next definition
     const old = "up_a = \\relative c'' { c4^II d_dolce }\nlow = \\relative c' \\sequential { c2 }\n% end\n";

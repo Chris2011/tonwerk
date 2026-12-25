@@ -89,6 +89,14 @@ export const isLilyPond = (text: string) =>
 
 const newVoice = (): Voice => ({ notes: [], beats: [], places: [], slur: false, tied: new Map() });
 
+/** The tempo of a `\midi` block: `\tempo 4 = 90`, or in older files `tempoWholesPerMinute = #(ly:make-moment 90 4)`. */
+function tempoOf(midi: string): { tick: number; bpm: number }[] {
+  const [, value, dots, count] = /\\tempo\s+(\d+)(\.?)\s*=\s*(\d+)/.exec(midi) ?? [];
+  const [, n, d] = /tempoWholesPerMinute\s*=\s*#\s*\(ly:make-moment\s+(\d+)[\s/]+(\d+)/.exec(midi) ?? [];
+  const bpm = count ? (Number(count) * 4 * (dots ? 1.5 : 1)) / Number(value) : (Number(n) * 4) / Number(d);
+  return bpm > 0 ? [{ tick: 0, bpm: Math.round(bpm * 100) / 100 }] : [];
+}
+
 export class Reader {
   private readonly src: Source;
   private readonly variables = new Map<string, { at: number; args: string[] }>();
@@ -251,6 +259,7 @@ export class Reader {
         return;
       }
       const header: Record<string, string> = {};
+      let midi = '';
       while (!src.end && !src.next(/\}/y)) {
         if (src.next(/\\header/y)) {
           this.readHeader(header);
@@ -258,10 +267,13 @@ export class Reader {
           src.value();
         } else if (src.next(/\\midi\b/y)) {
           this.score.heard = true;
-          src.value();
+          midi = src.value();
         } else if (!this.song(fresh())) {
           src.at++;
         }
+      }
+      if (!this.score.tempos.length) {
+        this.score.tempos.push(...tempoOf(midi));
       }
       this.score.instrument = header.instrument ?? header.piece ?? '';
       for (const key of ['title', 'composer']) {
