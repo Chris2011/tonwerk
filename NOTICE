@@ -57,6 +57,9 @@ of their own, on first use only:
 - ogg.wasm: libvorbis and libogg, Copyright (c) 2002-2020 Xiph.org Foundation, BSD 3-Clause License,
   https://xiph.org/licenses/bsd/.
 
+The list of free songs (plugin `source-openscore`, songs.json) is made from the OpenScore Lieder corpus,
+https://github.com/OpenScore/Lieder – CC0 1.0. The scores are not part of the app; it loads one when asked to.
+
 The guide Taktilo (plugin `avatar-guide`) is drawn with three.js – MIT License, see
 node_modules/three/LICENSE; loaded with his page only. Taktilo himself is an original design made for Tonwerk.
 
