@@ -15,6 +15,7 @@ const { t } = useI18n();
 const formats = ctx.services.get('formats');
 const settings = ctx.services.get('settings');
 
+const hasStudio = ctx.commands.list().some((c) => c.id === 'studio.openScore');
 const query = shallowRef('');
 const onlyFavourites = shallowRef(false);
 const tagFilter = shallowRef<string>();
@@ -192,12 +193,14 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
         :key="song.id"
         :song="song"
         :openers="library.openers"
+        :studio="hasStudio"
         @open="open(song, $event)"
         @remove="doomed = song"
         @favourite="setFavourite(song, $event)"
         @edit-tags="editTags(song)"
         @tag="toggleTag"
         @save-as="saving = song"
+        @studio="run('library.openInStudio', { id: song.id })"
       />
     </ul>
     <p v-if="library.songs.length && !songs.length && filtered" class="opacity-70">{{ t('library.page.noMatchFilters') }}</p>

@@ -135,6 +135,19 @@ export const libraryPlugin: Plugin = {
       },
     });
     ctx.commands.register<{ id: string }, void>({
+      id: 'library.openInStudio',
+      title: 'library.openInStudio',
+      palette: false,
+      description: 'Opens a song in the studio as tracks to edit – a copy, the same one the next time; the song in the library stays.',
+      params: { type: 'object', properties: { id: songId }, required: ['id'] },
+      run: async ({ id }) => {
+        const result = await ctx.commands.execute('studio.openScore', { key: id, project: await library.read(id) });
+        if (!result.ok) {
+          throw result.error;
+        }
+      },
+    });
+    ctx.commands.register<{ id: string }, void>({
       id: 'library.remove',
       title: 'library.remove',
       palette: false,

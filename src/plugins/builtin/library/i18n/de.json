@@ -48,6 +48,8 @@
       "tagsExample": "z. B. Auftritt, langsam, üben",
       "saveTags": "Speichern",
       "cancelTags": "Abbrechen",
+      "studio": "Im Studio öffnen",
+      "studioHint": "Öffnet eine Kopie als Spuren zum Ändern; der Song hier bleibt, wie er ist.",
       "saveAs": "Speichern als …",
       "saveAsTitle": "Speichern als",
       "saveAsText": "Für welches Programm ist „{title}“? Tonwerk speichert eine Kopie; der Song in der Bibliothek bleibt, wie er ist.",
@@ -130,7 +132,8 @@
         "text": "Ein eigenes Stichwort, das du einem Lied gibst, um es wiederzufinden, z. B. „Auftritt“ oder „üben“. Ein Lied kann mehrere haben; tippe eins an, um alle Lieder damit zu sehen."
       }
     },
-    "saveAs": "Song speichern als"
+    "saveAs": "Song speichern als",
+    "openInStudio": "Song im Studio öffnen"
   },
   "errors": {
     "library": {

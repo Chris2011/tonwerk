@@ -1343,6 +1343,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **Songs of the library in the studio** (found with the articulations: imported songs had no way there):
+  “Open in the studio” on a song. The library reads the file and hands the project to `studio.openScore`; `fromScore.ts`
+  makes notes of tabs (ties, hammer-ons, slides, palm mute; dead notes silent) and leaves chord sheets out. The copy is kept
+  per song and found again. The library only looks whether the command is there, so neither plugin needs the other.
+  Tabs keep tuplets now (`TabBeat.tuplet`, set by the alphaTab reader, used by the studio and play-along) and a pick-up bar
+  gets its own meter. Notes: bends and harmonics sound as the plain fret; readers of TuxGuitar, Power Tab and MuseScore
+  tabs drop tuplets still, their bars are squeezed to length; writers do not write tuplets.
 - 2026-12-25 – **Articulations** (P8): a note may carry `articulation`: staccato, legato or pizzicato; accents and dynamics
   stay velocity. `src/player/phrasing.ts` makes of it how long a note sounds and whether it is bound or plucked, for the
   player, the export and the clip launcher alike; instruments get only that hint (`NoteToPlay.how`). A legato note is bound to

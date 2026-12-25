@@ -66,6 +66,21 @@ test('save as: simple mode names the program, pro mode every format – the copy
   await expect(song).toHaveCount(1);
 });
 
+test('a song opens in the studio as tracks to edit, the same copy the next time', async ({ page }) => {
+  await page.goto('/library');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles('test/fixtures/guitarpro/riff.gp5');
+  await page.getByTestId('song-studio').click();
+  await expect(page).toHaveURL(/\/studio\/song$/);
+  await expect(page.getByTestId('studio-tracks').getByRole('listitem').first()).toContainText('Guitar');
+  await page.goto('/library');
+  await page.getByTestId('song-studio').click();
+  await expect(page).toHaveURL(/\/studio\/song$/);
+  await page.goto('/studio');
+  await expect(page.getByTestId('studio-open')).toHaveCount(1);
+});
+
 test('a file no plugin can read is refused with a message', async ({ page }) => {
   await page.goto('/library');
   const chooser = page.waitForEvent('filechooser');

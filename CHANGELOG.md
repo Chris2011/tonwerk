@@ -171,6 +171,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   right, ready to record; in pro mode your own songs and tracks as templates _(Song templates 1.0.0, Studio 1.0.0)_
 - **More sounds**: over a hundred for instrument tracks – strings, brass, organs, drum kits … – to hear and to take, and those
   of your own SoundFont files (`.sf2`, `.sf3`): just drop one on the song _(SoundFonts 1.0.0, Studio 1.0.0)_
+- **Songs of your library in the studio**: “Open in the studio” makes tracks of a Guitar Pro, MusicXML, MIDI or other song file,
+  to change, mix and export; the file itself stays as it is _(Song library 1.4.0, Studio 1.0.0)_
 - Notes sound as they are written: short (staccato), connected (legato) and plucked (pizzicato), from Guitar Pro, MusicXML
   and MuseScore files, or set in the piano roll; MusicXML and MuseScore files keep it when you save. Violins, flutes and
   trumpets of imported songs sound like themselves in the studio

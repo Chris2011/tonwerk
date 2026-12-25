@@ -6,13 +6,23 @@ import { openersFor, type Song, type SongOpener } from './songLibrary';
 
 /**
  * One song in the list: title, artist, instruments, its tags, dates; a star, a button per opener, one to edit the tags,
- * one to save it in another format and one to delete. A tap on a tag filters the list by it.
+ * one to save it in another format, one to edit it in the studio (when that is on) and one to delete. A tap on a tag filters the list by it.
  */
-const { song, openers } = defineProps<{ song: Song; openers: readonly SongOpener[] }>();
-const emit = defineEmits<{ open: [opener: string]; remove: []; favourite: [on: boolean]; editTags: []; tag: [tag: string]; saveAs: [] }>();
+const { song, openers, studio } = defineProps<{ song: Song; openers: readonly SongOpener[]; studio: boolean }>();
+const emit = defineEmits<{
+  open: [opener: string];
+  remove: [];
+  favourite: [on: boolean];
+  editTags: [];
+  tag: [tag: string];
+  saveAs: [];
+  studio: [];
+}>();
 const { t, locale } = useI18n();
 
 const offered = computed(() => openersFor(song, openers));
+/** The studio plays notes and tabs; what songs added long ago hold is not known. */
+const editable = computed(() => studio && (!song.kinds || song.kinds.some((k) => k === 'tab' || k === 'instrument')));
 const date = (iso: string) => new Date(iso).toLocaleDateString(locale.value, { dateStyle: 'medium' });
 /** The star per state: icon and words, so its size stays. */
 const STAR = {
@@ -67,6 +77,16 @@ const when = computed(() =>
       <span class="text-sm opacity-60">{{ when }}</span>
       <div class="flex flex-wrap gap-2">
         <TwButton size="sm" variant="ghost" data-testid="song-save-as" @click="emit('saveAs')">{{ t('library.page.saveAs') }}</TwButton>
+        <TwButton
+          v-if="editable"
+          size="sm"
+          variant="ghost"
+          :title="t('library.page.studioHint')"
+          data-testid="song-studio"
+          @click="emit('studio')"
+        >
+          {{ t('library.page.studio') }}
+        </TwButton>
         <TwButton v-for="opener in offered" :key="opener.id" size="sm" variant="primary" @click="emit('open', opener.id)">
           {{ t(opener.title) }}
         </TwButton>

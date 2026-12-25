@@ -14,6 +14,8 @@ version, fixes and translations the patch version.
 - **Save as …** on every song: a copy in another format is downloaded, the song in the library stays. Simple mode
   names the program ("For Guitar Pro", "As MIDI, for any music program"), pro mode lists every format a plugin writes.
   Command `library.saveAs` (the file as Base64, for the remote API).
+- **Open in the studio** on every song with notes or tabs: a copy as tracks to change, the same one the next time (command
+  `library.openInStudio`).
 
 ### Changed
 

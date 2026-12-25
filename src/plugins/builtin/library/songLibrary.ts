@@ -109,10 +109,19 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
   const songs = shallowReactive<Song[]>([]);
   const openers = shallowReactive<SongOpener[]>([]);
   const save = () => storage.set('songs', [...songs]);
+  /** What the format plugins make of a song's file. */
+  async function read(id: string): Promise<Project> {
+    const file = await storage.get<StoredFile | undefined>(fileKey(id), undefined);
+    if (!file) {
+      throw new AppError('library.missing', `No song "${id}"`, { id });
+    }
+    return formats.read(file);
+  }
 
   return {
     songs,
     openers,
+    read,
     async load() {
       songs.splice(0, songs.length, ...(await storage.get<Song[]>('songs', [])));
     },
@@ -193,11 +202,10 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
     /** A song written in another format (a writer's id): its file, named after the song. */
     async saveAs(id: string, formatId: string): Promise<File> {
       const song = songs.find((s) => s.id === id);
-      const file = song && (await storage.get<StoredFile | undefined>(fileKey(id), undefined));
-      if (!song || !file) {
+      if (!song) {
         throw new AppError('library.missing', `No song "${id}"`, { id });
       }
-      const { data, extension } = await formats.write(await formats.read(file), formatId);
+      const { data, extension } = await formats.write(await read(id), formatId);
       // what file systems refuse in a name
       const name =
         song.title
