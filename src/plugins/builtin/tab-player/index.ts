@@ -1,3 +1,5 @@
+import { defineComponent, h } from 'vue';
+import { useRoute } from 'vue-router';
 import { API_VERSION, AppError, persisted, toBase64, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
@@ -104,10 +106,17 @@ export const tabPlayerPlugin: Plugin = {
       kinds: ['tab', 'instrument'],
       open: (song) => ctx.ui.navigate(`/tab-player/${song.id}`),
     });
+    const props = { ctx, display, layout, mixer, lineNames, noteNames, panels: panels.panels, player };
     ctx.ui.registerRoute({
       path: '/tab-player/:id',
-      component: () => import('./TabPlayerView.vue'),
-      props: { ctx, display, layout, mixer, lineNames, noteNames, panels: panels.panels, player },
+      // a player per song: going from one straight to the next starts anew
+      component: async () => {
+        const { default: view } = await import('./TabPlayerView.vue');
+        return defineComponent(() => {
+          const route = useRoute();
+          return () => h(view, { ...props, key: String(route.params.id) });
+        });
+      },
     });
   },
 };

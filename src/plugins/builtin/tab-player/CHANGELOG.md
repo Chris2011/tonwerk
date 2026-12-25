@@ -11,6 +11,7 @@ version, fixes and translations the patch version.
 
 ### Fixed
 
+- Going from one song straight to another shows the notes of the new one, not only its title.
 - A song opens at the top of its page, with the play button in sight; the sheet follows the music only once it plays.
 - A song with drums and no tab (from MIDI or MuseScore) no longer draws the drums on the fretboard, which showed
   nothing and filled the console with errors.
