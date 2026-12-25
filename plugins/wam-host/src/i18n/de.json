@@ -1,0 +1,77 @@
+{
+  "wam-host": {
+    "name": "Klänge und Effekte von anderen",
+    "description": "Instrumente und Effekte anderer Hersteller fürs Studio, aus einer kurzen Liste – oder im Profi-Modus über ihre Adresse.",
+    "title": "Klänge und Effekte von anderen",
+    "subtitle": "Eins hinzufügen, dann in deinen Song holen.",
+    "back": "Zurück",
+    "kept": "Hinzugefügt",
+    "place": "Effekte kommen auf",
+    "wholeMix": "Ganze Mischung",
+    "instrument": "Instrument",
+    "effect": "Effekt",
+    "newTrack": "Neue Spur",
+    "on": "Auf „{track}“",
+    "take": "In den Song holen",
+    "add": "Hinzufügen",
+    "addNamed": "{name} hinzufügen",
+    "remove": "Entfernen",
+    "removeNamed": "{name} entfernen",
+    "address": "Über die Adresse",
+    "loading": "Lädt …",
+    "ask": "Fremden Code laden?",
+    "askText": "„{name}“ kommt von {host}. Der Code gehört nicht zu Tonwerk und wurde von uns nicht geprüft.",
+    "warning": "Er kann alles, was diese Seite kann: deine Songs und Einstellungen hier lesen und ändern und Daten ins Internet schicken. Er wird jedes Mal neu von dort geladen, wenn ein Song ihn nutzt. Füge nur hinzu, wem du vertraust.",
+    "load": "Laden",
+    "cancel": "Abbrechen",
+    "groups": {
+      "instruments": "Instrumente",
+      "guitar": "Gitarre: Verstärker und Pedale",
+      "space": "Echo und Raum",
+      "colour": "Bewegung und Breite"
+    },
+    "known": {
+      "synth101": "Synthesizer für Bässe und Melodien, ein Ton zur Zeit",
+      "modal": "Angeschlagene und gezupfte Körper: Glocken, Saiten, Holz",
+      "disto-machine": "Lauter britischer Röhrenverstärker, von sauber bis hart",
+      "vox": "Heller Verstärker der Sechziger",
+      "big-muff": "Dicker, singender Fuzz",
+      "ts9": "Der klassische warme Overdrive",
+      "sweet-wah": "Wah, das deinem Anschlag folgt",
+      "ping-pong": "Echo, das von links nach rechts springt",
+      "grey-hole": "Riesiger, schwebender Raum",
+      "shimmer": "Raum mit einem Schimmer eine Oktave höher",
+      "stone-phaser": "Langsames, weiches Wirbeln",
+      "flanger": "Rauschen wie ein Düsenjet, wie von zwei Tonbändern",
+      "enhancer": "Macht den Klang breiter"
+    },
+    "settings": {
+      "title": "Einstellungen des Moduls",
+      "subtitle": "Auf „{track}“ – was du hier einstellst, bleibt im Song.",
+      "play": "Song abspielen",
+      "stop": "Stopp",
+      "keys": "Tasten zum Ausprobieren",
+      "gone": "Das Fenster ließ sich nicht öffnen."
+    },
+    "terms": {
+      "wam": {
+        "title": "Web Audio Module (WAM)",
+        "text": "Ein Instrument oder Effekt für Musikprogramme im Browser – wie ein VST-Plugin am Computer. Andere machen sie; Tonwerk lädt sie von ihrer Adresse."
+      }
+    },
+    "faq": {
+      "question": "Kann ich Instrumente und Effekte von anderen benutzen?",
+      "answer": "Ja: im Mixer auf „Mehr Effekte“ drücken, oder auf „Klänge von anderen“ bei den Tasten einer Instrumentenspur. Tonwerk fragt, bevor es eins lädt, denn der Code kommt von jemand anderem und kann alles, was die Seite kann. Füge nur hinzu, wem du vertraust. Ohne Internet kann so ein Modul fehlen: Ein Effekt lässt den Klang dann unverändert durch, ein Instrument bleibt still."
+    }
+  },
+  "errors": {
+    "wam-host": {
+      "address": "„{address}“ ist keine Adresse, die mit https:// beginnt.",
+      "notLoaded": "„{name}“ ließ sich nicht laden. Gibt es eine Verbindung zum Internet?",
+      "notWam": "Unter dieser Adresse liegt kein Web Audio Module.",
+      "unfit": "„{name}“ ist weder Instrument noch Effekt.",
+      "noWindow": "„{name}“ hat kein Fenster, das sich zeigen lässt.",
+      "unknown": "Dieses Modul ist nicht auf diesem Gerät."
+    }
+  }
+}

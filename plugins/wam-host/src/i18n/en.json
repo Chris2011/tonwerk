@@ -1,0 +1,77 @@
+{
+  "wam-host": {
+    "name": "Sounds and effects of others",
+    "description": "Instruments and effects of other makers for the studio, from a short list – or, in pro mode, by their address.",
+    "title": "Sounds and effects of others",
+    "subtitle": "Add one, then put it into your song.",
+    "back": "Back",
+    "kept": "Added",
+    "place": "Effects go on",
+    "wholeMix": "Whole mix",
+    "instrument": "Instrument",
+    "effect": "Effect",
+    "newTrack": "New track",
+    "on": "On “{track}”",
+    "take": "Put into the song",
+    "add": "Add",
+    "addNamed": "Add {name}",
+    "remove": "Remove",
+    "removeNamed": "Remove {name}",
+    "address": "By address",
+    "loading": "Loading …",
+    "ask": "Load code of others?",
+    "askText": "“{name}” comes from {host}. Its code is not part of Tonwerk and was not checked by us.",
+    "warning": "It can do everything this page can: read and change your songs and settings here, and send data to the internet. It is loaded anew from there whenever a song uses it. Add only what you trust.",
+    "load": "Load it",
+    "cancel": "Cancel",
+    "groups": {
+      "instruments": "Instruments",
+      "guitar": "Guitar: amps and pedals",
+      "space": "Echo and room",
+      "colour": "Movement and width"
+    },
+    "known": {
+      "synth101": "A synthesizer for basses and leads, one note at a time",
+      "modal": "Struck and plucked bodies: bells, strings, wood",
+      "disto-machine": "Loud British tube amp, from clean to heavy",
+      "vox": "Bright amp of the sixties",
+      "big-muff": "Thick, singing fuzz",
+      "ts9": "The classic warm overdrive",
+      "sweet-wah": "Wah that follows how hard you play",
+      "ping-pong": "Echo that jumps from left to right",
+      "grey-hole": "Huge, drifting room",
+      "shimmer": "Room with a glow an octave up",
+      "stone-phaser": "Slow, soft swirl",
+      "flanger": "Jet-like sweep, like two tape machines",
+      "enhancer": "Makes the sound wider"
+    },
+    "settings": {
+      "title": "Settings of the module",
+      "subtitle": "On “{track}” – what you set here is kept in the song.",
+      "play": "Play the song",
+      "stop": "Stop",
+      "keys": "Keys to try the sound",
+      "gone": "Its window could not be opened."
+    },
+    "terms": {
+      "wam": {
+        "title": "Web Audio Module (WAM)",
+        "text": "An instrument or effect made for music programs in the browser – like a VST plugin on a computer. Others make them; Tonwerk loads them from their address."
+      }
+    },
+    "faq": {
+      "question": "Can I use instruments and effects made by others?",
+      "answer": "Yes: in the mixer press “More effects”, or “Sounds of others” at the keys of an instrument track. Tonwerk asks before it loads one, because its code comes from someone else and can do everything the page can. Add only what you trust. Without the internet such a module may be missing: an effect lets the sound through, an instrument stays silent."
+    }
+  },
+  "errors": {
+    "wam-host": {
+      "address": "“{address}” is not an address that starts with https://.",
+      "notLoaded": "“{name}” could not be loaded. Is there a connection to the internet?",
+      "notWam": "There is no Web Audio Module at this address.",
+      "unfit": "“{name}” is neither an instrument nor an effect.",
+      "noWindow": "“{name}” has no window that can be shown.",
+      "unknown": "This module is not on this device."
+    }
+  }
+}
