@@ -5,7 +5,7 @@ import icon from './icon.svg';
 import { receiveLaunchedFiles } from './addSongs';
 import { lastPlayed, createSongLibrary, type LibraryService } from './songLibrary';
 
-export type { LibraryService, Song, SongOpener, TrackKind } from './songLibrary';
+export type { LibraryService, Song, SongOpener, SongSource, TrackKind } from './songLibrary';
 
 /**
  * The song library: song files (Guitar Pro, MusicXML, MIDI …) kept in the browser, opened with the file picker or
@@ -57,10 +57,15 @@ export const libraryPlugin: Plugin = {
       file: library.file,
       registerOpener: library.registerOpener,
       openers: () => library.openers,
+      registerSource: library.registerSource,
     };
     ctx.services.provide('library', service, {
-      // A plugin's openers are withdrawn with the plugin.
-      forPlugin: (_plugin, track) => ({ ...service, registerOpener: (opener) => track(library.registerOpener(opener)) }),
+      // A plugin's openers and sources are withdrawn with the plugin.
+      forPlugin: (_plugin, track) => ({
+        ...service,
+        registerOpener: (opener) => track(library.registerOpener(opener)),
+        registerSource: (source) => track(library.registerSource(source)),
+      }),
     });
 
     ctx.commands.register({ id: 'library.open', title: 'library.open', category: 'app', run: () => ctx.ui.navigate('/library') });

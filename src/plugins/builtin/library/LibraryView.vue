@@ -157,6 +157,9 @@ const open = (song: Song, opener: string) => void ctx.commands.execute('library.
     <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
       <TwButton variant="primary" data-testid="library-add" data-tour="library-add" @click="pick">{{ t('library.page.add') }}</TwButton>
       <TwButton v-if="canPaste" data-testid="library-paste" @click="pasting = true">{{ t('library.page.paste') }}</TwButton>
+      <TwButton v-for="source in library.sources" :key="source.id" :to="source.to" :data-testid="`library-source-${source.id}`">
+        {{ t(source.title) }}
+      </TwButton>
       <TwButton v-if="!formatsShown" variant="ghost" size="sm" data-testid="library-which-files" @click="formatsAsked = true">
         {{ t('library.page.whichFiles') }}
       </TwButton>

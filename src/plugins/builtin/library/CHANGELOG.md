@@ -16,6 +16,7 @@ version, fixes and translations the patch version.
   Command `library.saveAs` (the file as Base64, for the remote API).
 - **Open in the studio** on every song with notes or tabs: a copy as tracks to change, the same one the next time (command
   `library.openInStudio`).
+- Plugins can offer places to get songs from (`registerSource` of the service), one button each: **Free songs** is the first.
 
 ### Changed
 

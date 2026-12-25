@@ -58,6 +58,15 @@ export interface SongOpener {
   open(song: Song): void | Promise<void>;
 }
 
+/** A place with songs to add (a page of a plugin); the library shows one button per source. */
+export interface SongSource {
+  id: string;
+  /** i18n key (or plain text) of the button. */
+  title: string;
+  /** The route of its page. */
+  to: string;
+}
+
 /** The song library: `ctx.services.get('library')` (list `library` in `dependsOn`). */
 export interface LibraryService {
   /** All songs, newest first (reactive). */
@@ -67,6 +76,8 @@ export interface LibraryService {
   /** Adds an opener; it goes away with the plugin that brought it. */
   registerOpener(opener: SongOpener): Disposable;
   openers(): readonly SongOpener[];
+  /** Adds a place to get songs from; it goes away with the plugin that brought it. */
+  registerSource(source: SongSource): Disposable;
 }
 
 declare module '@/plugin-api' {
@@ -96,6 +107,19 @@ export function instrumentsOf(project: Project): string[] {
   return [...new Set(families)];
 }
 
+/** Puts something into a list until it is disposed of. */
+function listed<T>(list: T[], item: T): Disposable {
+  list.push(item);
+  return {
+    dispose: () => {
+      const index = list.indexOf(item);
+      if (index >= 0) {
+        list.splice(index, 1);
+      }
+    },
+  };
+}
+
 const fileKey = (id: string) => `file:${id}`;
 const toStoredFile = async (file: SongFile): Promise<StoredFile> =>
   file instanceof File ? { name: file.name, type: file.type, data: await file.arrayBuffer() } : file;
@@ -108,6 +132,7 @@ const toStoredFile = async (file: SongFile): Promise<StoredFile> =>
 export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceMap['formats'], 'read' | 'write'>) {
   const songs = shallowReactive<Song[]>([]);
   const openers = shallowReactive<SongOpener[]>([]);
+  const sources = shallowReactive<SongSource[]>([]);
   const save = () => storage.set('songs', [...songs]);
   /** What the format plugins make of a song's file. */
   async function read(id: string): Promise<Project> {
@@ -121,6 +146,7 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
   return {
     songs,
     openers,
+    sources,
     read,
     async load() {
       songs.splice(0, songs.length, ...(await storage.get<Song[]>('songs', [])));
@@ -214,17 +240,8 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
           .trim() || 'Song';
       return new File([data], `${name}.${extension}`, { type: data.type });
     },
-    registerOpener(opener: SongOpener): Disposable {
-      openers.push(opener);
-      return {
-        dispose: () => {
-          const index = openers.indexOf(opener);
-          if (index >= 0) {
-            openers.splice(index, 1);
-          }
-        },
-      };
-    },
+    registerOpener: (opener: SongOpener) => listed(openers, opener),
+    registerSource: (source: SongSource) => listed(sources, source),
   };
 }
 
