@@ -5,6 +5,7 @@
     "open": "Studio: your songs",
     "record": "Record a new track",
     "addRecording": "Recording",
+    "openScore": "Open a score in the studio",
     "arm": "Arm a track",
     "trackName": "Recording {n}",
     "newTitle": "New song",

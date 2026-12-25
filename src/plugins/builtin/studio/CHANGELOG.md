@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Songs of the library open as tracks to change: notes as they are, tabs as notes on the sound they name.
 - Chords and notes in your language: German shows Hm, not Bm – B flat stays B♭.
 - On touch screens the head of a track has big buttons: mute, play or record, and “⋯” for the rest.
 - **More sounds** for an instrument track, and a SoundFont dropped on the song, when the plugin “SoundFonts” is on.

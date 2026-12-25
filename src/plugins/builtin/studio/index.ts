@@ -1,7 +1,8 @@
-import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
+import { API_VERSION, AppError, type Plugin, type Project } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
+import { fromScore } from './fromScore';
 import { createStudio, FIRST_INSTRUMENT, type Studio } from './studio';
 
 let studio: Studio | undefined;
@@ -27,6 +28,24 @@ export const studioPlugin: Plugin = {
     ctx.ui.registerRoute({ path: '/studio', component: () => import('./SongsView.vue'), props: { ctx, studio: own } });
     ctx.ui.registerRoute({ path: '/studio/song', component: () => import('./SongView.vue'), props: { studio: own } });
     ctx.commands.register({ id: 'studio.open', title: 'studio.open', category: 'app', run: () => ctx.ui.navigate('/studio') });
+    ctx.commands.register({
+      id: 'studio.openScore',
+      title: 'studio.openScore',
+      palette: false,
+      remote: false,
+      // the song made of a score is found again by the score's `key`, with what was changed in it
+      run: async ({ key, project }: { key: string; project: Project }) => {
+        const made = await ctx.storage.get<Record<string, string>>('fromScores', {});
+        const songs = await own.execute<{ id: string }[]>('project.list');
+        let id = songs.find((s) => s.id === made[key])?.id;
+        if (!id) {
+          id = await own.execute<string>('project.import', { project: fromScore(project) });
+          await ctx.storage.set('fromScores', { ...made, [key]: id });
+        }
+        await own.execute('project.open', { id });
+        await ctx.ui.navigate('/studio/song');
+      },
+    });
     ctx.commands.register({
       id: 'studio.record',
       title: 'studio.record',
