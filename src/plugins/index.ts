@@ -37,6 +37,7 @@ import { learnDrumsPlugin } from './builtin/learn-drums';
 import { learnVoicePlugin } from './builtin/learn-voice';
 import { libraryPlugin } from './builtin/library';
 import { openScorePlugin } from './builtin/source-openscore';
+import { mutopiaPlugin } from '../../plugins/source-mutopia/src';
 import { tabPlayerPlugin } from './builtin/tab-player';
 import { fretboardPlugin } from '../../plugins/fretboard/src';
 import { studioPlugin } from './builtin/studio';
@@ -104,6 +105,7 @@ export const builtinPlugins: Plugin[] = [
     : []),
   libraryPlugin,
   openScorePlugin,
+  ...(BUNDLE_PACKAGES ? [mutopiaPlugin] : []),
   tabPlayerPlugin,
   ...(BUNDLE_PACKAGES ? [chordSheetsPlugin, setlistsPlugin, chordLibraryPlugin, keysPlugin, chordTrainerPlugin, fretboardPlugin] : []),
   learnPathPlugin,

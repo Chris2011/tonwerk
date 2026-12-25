@@ -64,6 +64,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Singing lessons](src/plugins/builtin/learn-voice/CHANGELOG.md) (`learn-voice`) | – | – | – | – | – | **1.0.0** |
 | [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | 1.3.0 | **1.4.0** |
 | [Free songs](src/plugins/builtin/source-openscore/CHANGELOG.md) (`source-openscore`) | – | – | – | – | – | **1.0.0** |
+| [Free guitar and piano pieces](plugins/source-mutopia/CHANGELOG.md) (`source-mutopia`) | – | – | – | – | – | **1.0.0** |
 | [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.0.4** |
 | [Studio](src/plugins/builtin/studio/CHANGELOG.md) (`studio`) | – | – | – | – | – | **1.0.0** |
 | [Export audio](src/plugins/builtin/export-audio/CHANGELOG.md) (`export-audio`) | – | – | – | – | – | **1.0.0** |
@@ -182,6 +183,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
 - **Free songs**: about 1,460 classical songs for voice and piano (OpenScore Lieder, CC0) to search and play from the song
   library; a score is loaded once, when you first play it _(Free songs 1.0.0, Song library 1.4.0)_
+- **Free pieces for guitar and piano**: 527 from the Mutopia Project – Sor, Giuliani, Bach, Satie, Joplin – on the page
+  **Free songs**, each with its licence _(Free guitar and piano pieces 1.0.0, Free songs 1.0.0, LilyPond files 1.0.0)_
 - **SFZ instruments** in the studio: a `.zip` or a folder with `.sfz` files and their samples – drop the ZIP on the song
   _(SoundFonts 1.0.0, Studio 1.0.0)_
 - **Print, or save as a PDF**: tabs, notes and chord sheets as they are shown, black on white _(Tab player 1.2.0, Chords & lyrics
