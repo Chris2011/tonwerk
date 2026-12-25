@@ -179,6 +179,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Piano roll 1.0.0, SoundFonts 1.0.0, Song files 1.1.0, MuseScore files 1.0.0, Instrument sounds 1.1.0, Instruments 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
+- **SFZ instruments** in the studio: a `.zip` or a folder with `.sfz` files and their samples – drop the ZIP on the song
+  _(SoundFonts 1.0.0, Studio 1.0.0)_
 - **Print, or save as a PDF**: tabs, notes and chord sheets as they are shown, black on white _(Tab player 1.2.0, Chords & lyrics
   1.2.0)_
 - **Export as MP3**, and in pro mode as OGG or Opus: small files to send, in three qualities _(Export audio 1.0.0)_

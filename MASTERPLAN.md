@@ -1227,7 +1227,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [ ] Plugin `format-soundcraft` (session JSON): patterns, notes, tempo, tracks
 - [x] SoundFonts (`.sf2`, `.sf3`) as sounds of an instrument track (plugin `soundfonts`) – simple: drop one on the song or
   pick from the app's own; pro: bank, program and range
-- [ ] `.sfz` (a text file with its samples beside it) the same way
+- [x] `.sfz` (a text file with its samples beside it) the same way: a ZIP or a folder, every `.sfz` in it a sound
 - [x] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
 - [x] MP3, OGG and Opus export (in `export-audio`) – simple: MP3, three qualities; pro: OGG, Opus, kbit/s
 - [ ] Plugin `format-ffmpeg`: open audio the browser cannot (ffmpeg.wasm)
@@ -1344,6 +1344,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **SFZ instruments** (`soundfonts`): a ZIP with `.sfz` texts and samples is read as a font whose presets are the
+  texts, so storing, listening, taking and playing are those of SoundFonts; a folder is zipped first. Own reader after the
+  public description (sfzformat.com): headers that hand down, `#define`/`#include`, `default_path`, loops of the region or
+  the sample, velocity layers, round robin, chance, one-shots, choke groups, key switches at their default. Bank 1 for our
+  own, 128 for drums (by name). Archives over 150 MB load by the key, not ahead. Checked in Chrome with samples made for it
+  (22 kHz/24 bits, loop, one-shot): pitch and level right. Notes: no real library tried yet; no release samples, controllers,
+  filter envelopes or velocity crossfades; AIFF samples only where the browser decodes them.
 - 2026-12-25 – **Print and PDF** in the tab player and the chord sheets: what is shown goes on paper, so there is nothing to
   set (pro: tab/notes and hidden tracks are chosen on the page already). `printPage` (plugin API) opens the browser's print
   window, which saves PDFs too; `styles.css` leaves out header and menus and prints black on white in both themes. The tab

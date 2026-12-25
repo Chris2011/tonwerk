@@ -509,13 +509,13 @@ export function createStudio(ctx: PluginContext) {
 
   /**
    * Audio files as tracks of their own, from the position on. Files that cannot be read are told, the others go in.
-   * A SoundFont instead opens its sounds.
+   * A SoundFont or a ZIP of SFZ instruments instead opens its sounds.
    */
   async function addFiles(dropped: readonly File[]): Promise<void> {
     if (state.value !== 'idle' || !dropped.length) {
       return;
     }
-    const files = dropped.filter((f) => !/\.sf[23]$/i.test(f.name));
+    const files = dropped.filter((f) => !/\.(sf[23z]|zip)$/i.test(f.name));
     const font = dropped.find((f) => !files.includes(f));
     state.value = 'importing';
     try {

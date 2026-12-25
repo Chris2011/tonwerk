@@ -152,16 +152,16 @@ download" is not "free to share or publish", and a paid or subscription file is 
 
 | Source | What you get | Licence / terms | Into Tonwerk | API / bulk |
 |---|---|---|---|---|
-| [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | Orchestral samples: SFZ and WAV | CC0 | SFZ planned; WAV now | dump (unverified) |
+| [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | Orchestral samples: SFZ and WAV | CC0 | SFZ; WAV | dump (unverified) |
 | [GeneralUser GS](https://schristiancollins.com/generaluser.php) | A compact General MIDI SoundFont | Free, own permissive licence (unverified) | SF2 planned | dump (unverified) |
-| [MuseScore_General / FluidR3_GM](https://musescore.org/en/handbook/4/soundfonts-and-sfz-files) | General MIDI SoundFonts (`.sf2`/`.sf3`) | MIT (unverified) | SF2/SF3 planned | dump |
-| [Pianobook](https://www.pianobook.co.uk) | ~1,800 free community instruments (Decent Sampler, Kontakt, SFZ …) | Free account; terms per pack | SFZ planned; Decent Sampler and Kontakt not possible | no |
-| [Sonatina Symphonic Orchestra](https://github.com/peastman/sso) | Orchestral SFZ library | CC Sampling Plus 1.0 (unverified) | SFZ planned | dump |
-| [Virtual Playing Orchestra](https://virtualplaying.com) | Orchestral SFZ from free libraries | Free, mixed sources (unverified) | SFZ planned | dump |
-| [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander) | A sampled grand piano, SFZ | CC BY 3.0 (unverified) | SFZ planned | dump |
-| [SFZ Instruments](https://sfzinstruments.github.io) / [Karoryfer Samples](https://www.karoryfer.com) | Curated free SFZ instruments | Mostly CC0/CC BY (unverified) | SFZ planned | dump |
-| [Musical Artifacts](https://musical-artifacts.com) | A community database of SF2/SFZ files | Licence per file (unverified) | SF2/SFZ planned | yes: JSON API (unverified) |
-| [FreePats](https://freepats.zenvoid.org) | Free instrument samples (SF2/SFZ) | GPL or CC0 per set (unverified) | SF2/SFZ planned | dump |
+| [MuseScore_General / FluidR3_GM](https://musescore.org/en/handbook/4/soundfonts-and-sfz-files) | General MIDI SoundFonts (`.sf2`/`.sf3`) | MIT (unverified) | SF2/SF3 | dump |
+| [Pianobook](https://www.pianobook.co.uk) | ~1,800 free community instruments (Decent Sampler, Kontakt, SFZ …) | Free account; terms per pack | SFZ; Decent Sampler and Kontakt not possible | no |
+| [Sonatina Symphonic Orchestra](https://github.com/peastman/sso) | Orchestral SFZ library | CC Sampling Plus 1.0 (unverified) | SFZ | dump |
+| [Virtual Playing Orchestra](https://virtualplaying.com) | Orchestral SFZ from free libraries | Free, mixed sources (unverified) | SFZ | dump |
+| [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander) | A sampled grand piano, SFZ | CC BY 3.0 (unverified) | SFZ | dump |
+| [SFZ Instruments](https://sfzinstruments.github.io) / [Karoryfer Samples](https://www.karoryfer.com) | Curated free SFZ instruments | Mostly CC0/CC BY (unverified) | SFZ | dump |
+| [Musical Artifacts](https://musical-artifacts.com) | A community database of SF2/SFZ files | Licence per file (unverified) | SF2/SFZ | yes: JSON API (unverified) |
+| [FreePats](https://freepats.zenvoid.org) | Free instrument samples (SF2/SFZ) | GPL or CC0 per set (unverified) | SF2/SFZ | dump |
 | [Splice INSTRUMENT](https://splice.com/instrument/labs-instrument) | Plugin instruments, the former free LABS packs among them | Free account; newer packs need a paid plan | not possible: plugins only, no sample files | no |
 | [Decent Samples](https://www.decentsamples.com) | Decent Sampler libraries, free and paid | Per library (unverified) | not possible: `.dspreset` (the WAV files inside work as audio) | no |
 
