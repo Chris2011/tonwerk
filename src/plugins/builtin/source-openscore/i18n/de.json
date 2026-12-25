@@ -16,7 +16,7 @@
     },
     "language": "Sprache des Textes",
     "allLanguages": "Alle Sprachen",
-    "count": "Kein Lied gefunden. | Ein Lied | {n} Lieder",
+    "count": "Nichts gefunden. | Ein Stück | {n} Stücke",
     "loading": "Liste wird geladen …",
     "words": "Text: {poet}",
     "there": "In deiner Bibliothek",

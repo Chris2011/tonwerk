@@ -16,7 +16,7 @@
     },
     "language": "Language of the words",
     "allLanguages": "All languages",
-    "count": "No song found. | One song | {n} songs",
+    "count": "Nothing found. | One piece | {n} pieces",
     "loading": "Loading the list …",
     "words": "Words: {poet}",
     "there": "In your library",

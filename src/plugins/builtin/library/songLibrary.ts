@@ -151,7 +151,8 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
     async load() {
       songs.splice(0, songs.length, ...(await storage.get<Song[]>('songs', [])));
     },
-    async add(input: SongFile): Promise<Song> {
+    /** Adds a file; a source that knows the song better than the file does names it. */
+    async add(input: SongFile, named: { title?: string; artist?: string } = {}): Promise<Song> {
       const file = await toStoredFile(input);
       if (file.data.byteLength > MAX_FILE_BYTES) {
         throw new AppError('library.tooLarge', `"${file.name}" is too large for a song file`, { name: file.name });
@@ -159,8 +160,8 @@ export function createSongLibrary(storage: PluginStorage, formats: Pick<ServiceM
       const project = await formats.read(file);
       const song: Song = {
         id: crypto.randomUUID(),
-        title: project.title,
-        artist: project.artist,
+        title: named.title || project.title,
+        artist: named.artist || project.artist,
         instruments: instrumentsOf(project),
         kinds: [...new Set(project.tracks.map((t) => t.kind))],
         text: songText(project),

@@ -43,6 +43,11 @@ describe('song library', () => {
     const library = createSongLibrary(storage, formats);
     const first = await library.add(file('Intro.gp'));
     const second = await library.add(file('Outro.mid'));
+    expect(await library.add(file('Study.ly'), { title: 'Study No. 3', artist: 'Sor' })).toMatchObject({
+      title: 'Study No. 3',
+      artist: 'Sor',
+    });
+    await library.remove(library.songs[0]!.id);
     expect(library.songs.map((s) => s.title)).toEqual(['Outro', 'Intro']);
     expect(first).toMatchObject({ title: 'Intro', artist: 'Me', instruments: ['guitar', 'drums'], fileName: 'Intro.gp', size: 8 });
     expect(await library.file(second.id)).toMatchObject({ name: 'Outro.mid' });

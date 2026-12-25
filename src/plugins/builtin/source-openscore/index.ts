@@ -118,7 +118,11 @@ export const openScorePlugin: Plugin = {
         if (!data) {
           throw new AppError('openscore.notLoaded', `Could not download "${song.title}"`, { title: song.title });
         }
-        const added = await ctx.commands.execute<string>('library.add', { file: new File([data], song.fileName) });
+        const added = await ctx.commands.execute<string>('library.add', {
+          file: new File([data], song.fileName),
+          title: song.title,
+          artist: song.composer,
+        });
         if (!added.ok) {
           throw added.error;
         }

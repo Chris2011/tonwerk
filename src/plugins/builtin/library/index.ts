@@ -99,13 +99,13 @@ export const libraryPlugin: Plugin = {
       },
       run: ({ id, tags }) => library.update(id, { tags }),
     });
-    ctx.commands.register<{ file: File }, string>({
+    ctx.commands.register<{ file: File; title?: string; artist?: string }, string>({
       id: 'library.add',
       title: 'library.add',
       palette: false,
       // a File: not over JSON – the remote API gets an upload of its own later
       remote: false,
-      run: async ({ file }) => (await library.add(file)).id,
+      run: async ({ file, title, artist }) => (await library.add(file, { title, artist })).id,
     });
     ctx.commands.register<{ id: string }, { name: string; type: string; base64: string }>({
       id: 'library.file',
