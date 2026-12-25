@@ -39,6 +39,17 @@ export function levelAt(e: Envelope, t: number): { level: number; phase: 'rise' 
     : { level: fromDb(-e.sustain), phase: 'stay' };
 }
 
+/** How loud a velocity is, 0 … 1. */
+export function shareAt({ velocityCurve: curve }: Pick<Region, 'velocityCurve'>, velocity: number): number {
+  const next = curve?.findIndex(([v]) => v >= velocity) ?? -1;
+  if (!curve || next < 0) {
+    return (velocity / 127) ** 2;
+  }
+  const [to, share] = curve[next]!;
+  const [from, before] = curve[next - 1] ?? [to, share];
+  return to > from ? before + ((share - before) * (velocity - from)) / (to - from) : share;
+}
+
 interface Voice {
   source: AudioBufferSourceNode;
   /** Only for cutting it off; its envelope goes on underneath. */
@@ -84,7 +95,7 @@ export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, 
       ...(how === 'plucked' && PLUCKED),
       ...(how === 'bound' && { delay: 0, attack: BOUND.attack }),
     };
-    const peak = LEVEL * region.gain * (1 - (region.velocityTrack ?? 1) * (1 - (velocity / 127) ** 2));
+    const peak = LEVEL * region.gain * (1 - (region.velocityTrack ?? 1) * (1 - shareAt(region, velocity)));
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = 2 ** (((pitch - region.root) * region.centsPerKey + region.cents) / 1200);

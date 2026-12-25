@@ -55,6 +55,21 @@ function shareOf(own: Opcodes, control: Opcodes): number {
   return share;
 }
 
+/** The `amp_velcurve_N` points of a region, from silence to full; none if it has none of its own. */
+function curveOf(own: Opcodes): [number, number][] | undefined {
+  const points = new Map([
+    [0, 0],
+    [127, 1],
+  ]);
+  for (const [name, value] of Object.entries(own)) {
+    const velocity = /^amp_velcurve_(\d+)$/.exec(name)?.[1];
+    if (velocity) {
+      points.set(Number(velocity), numberOf(value) ?? 1);
+    }
+  }
+  return Object.keys(own).some((name) => name.startsWith('amp_velcurve_')) ? [...points].sort((a, b) => a[0] - b[0]) : undefined;
+}
+
 /** The region as the player takes it; undefined when a plain key press never plays it, or its sample is not there. */
 function regionOf({ own, control }: SfzRegion, articulation: number | undefined, sample: number | undefined): Unplaced | undefined {
   const num = (...names: string[]) => names.map((name) => numberOf(own[name])).find((n) => n !== undefined);
@@ -113,6 +128,7 @@ function regionOf({ own, control }: SfzRegion, articulation: number | undefined,
     group: num('group', 'polyphony_group') ?? 0,
     cutBy: num('off_by', 'offby') ?? 0,
     velocityTrack: Math.min(1, Math.max(0, (num('amp_veltrack') ?? 100) / 100)),
+    velocityCurve: curveOf(own),
     ...(mode === 'one_shot' && { whole: true }),
     ...(turns > 1 && { turn: { at: num('seq_position') ?? 1, of: turns } }),
     ...((low > 0 || high < 1) && { chance: [low, high] as const }),

@@ -12,6 +12,6 @@ version, fixes and translations the patch version.
 - Parts of imported songs that had no sound of their own – violin, flute, trumpet … – play on the fitting sound of the font
   that comes with Tonwerk, not on the synthesizer.
 - **SFZ instruments**: a `.zip` or a folder with `.sfz` files and their samples – with loops, velocity layers, samples that take
-  turns, one-shots and drums that cut each other off.
+  turns, velocity curves, one-shots and drums that cut each other off.
 - The glossary explains “SoundFont” and “SFZ”.
 - Bound notes begin without a new stroke; plucked notes of bowed strings sound with the font's pizzicato strings.

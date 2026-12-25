@@ -1344,12 +1344,15 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **SFZ with real libraries**: `ganjo` (61 WAVs, 32 bits) and `body_percussion` (nested `#include`s, 12 samples in turn),
+  both CC0 from github.com/sfzinstruments, read and play in Chrome. Found and fixed: `amp_velcurve_N` was ignored, soft layers were
+  nearly silent. The banjo is 20–60 cents sharp in its own recordings.
 - 2026-12-25 – **SFZ instruments** (`soundfonts`): a ZIP with `.sfz` texts and samples is read as a font whose presets are the
   texts, so storing, listening, taking and playing are those of SoundFonts; a folder is zipped first. Own reader after the
   public description (sfzformat.com): headers that hand down, `#define`/`#include`, `default_path`, loops of the region or
   the sample, velocity layers, round robin, chance, one-shots, choke groups, key switches at their default. Bank 1 for our
   own, 128 for drums (by name). Archives over 150 MB load by the key, not ahead. Checked in Chrome with samples made for it
-  (22 kHz/24 bits, loop, one-shot): pitch and level right. Notes: no real library tried yet; no release samples, controllers,
+  (22 kHz/24 bits, loop, one-shot): pitch and level right. Notes: no release samples, controllers,
   filter envelopes or velocity crossfades; AIFF samples only where the browser decodes them.
 - 2026-12-25 – **Print and PDF** in the tab player and the chord sheets: what is shown goes on paper, so there is nothing to
   set (pro: tab/notes and hidden tracks are chosen on the page already). `printPage` (plugin API) opens the browser's print

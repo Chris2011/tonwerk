@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { InstrumentRegistry } from '@/instruments/instruments';
 import type { PluginContext } from '@/plugin-api';
-import { createFontInstrument, levelAt } from '@/plugins/builtin/soundfonts/fontInstrument';
+import { createFontInstrument, levelAt, shareAt } from '@/plugins/builtin/soundfonts/fontInstrument';
 import { BUILT_IN, createFonts } from '@/plugins/builtin/soundfonts/fonts';
 import { PresetSound } from '@/plugins/builtin/soundfonts/presetSound';
 import { readSfz } from '@/plugins/builtin/soundfonts/readSfz';
@@ -80,6 +80,19 @@ it('samples take turns on a key, and a one-shot plays on when the key is let go'
   }
   expect(sources.map((s) => Math.round(1200 * Math.log2(s.playbackRate.value)))).toEqual([1, 2, 1]);
   expect(sources.every((s) => !s.stop.mock.calls.length)).toBe(true);
+});
+
+it('a layer with a velocity curve of its own follows it', () => {
+  const soft = {
+    velocityCurve: [
+      [0, 0],
+      [63, 1],
+      [127, 1],
+    ] as const,
+  };
+  expect([21, 63, 100].map((v) => shareAt(soft, v))).toEqual([1 / 3, 1, 1]);
+  expect(shareAt({}, 127)).toBe(1);
+  expect(shareAt({}, 64)).toBeCloseTo(0.254, 3);
 });
 
 describe('the SoundFonts of this device', () => {

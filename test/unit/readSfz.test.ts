@@ -73,14 +73,24 @@ describe('SFZ instruments', () => {
   it('drums: one-shots, choke groups, samples in turn or by chance', async () => {
     const kit = await font({
       'Drum Kit.sfz': `<region> sample=a.wav key=46 group=1 off_by=2 loop_mode=one_shot
-        <region> sample=a.wav key=42 group=2 seq_length=2 seq_position=2 amp_veltrack=50
+        <region> sample=a.wav key=42 group=2 seq_length=2 seq_position=2 amp_veltrack=50 hivel=63 amp_velcurve_63=1
         <region> sample=a.wav key=38 lorand=0.5`,
       'a.wav': wav(),
     });
     expect(kit.presets[0]!.bank).toBe(128);
     expect(await regions(kit)).toMatchObject([
       { group: 1, cutBy: 2, whole: true },
-      { group: 2, cutBy: 0, turn: { at: 2, of: 2 }, velocityTrack: 0.5 },
+      {
+        group: 2,
+        cutBy: 0,
+        turn: { at: 2, of: 2 },
+        velocityTrack: 0.5,
+        velocityCurve: [
+          [0, 0],
+          [63, 1],
+          [127, 1],
+        ],
+      },
       { chance: [0.5, 1] },
     ]);
   });

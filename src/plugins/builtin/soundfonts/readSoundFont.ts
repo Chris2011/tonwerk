@@ -43,6 +43,8 @@ export interface Region {
   cutBy?: number;
   /** How much the velocity counts, 0 … 1; none: all of it. */
   velocityTrack?: number;
+  /** How loud (0 … 1) at which velocity, in order, with straight lines between; none: the square of the velocity. */
+  velocityCurve?: readonly (readonly [velocity: number, share: number])[];
   /** Plays to its end, however short the key is held. */
   whole?: boolean;
   /** Takes turns with others: the `at`th of `of` notes on a key. */
