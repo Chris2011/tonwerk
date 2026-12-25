@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Effects of others open their own window (**Settings**); **More effects** leads to them when that plugin is on.
 - Plain words in simple mode: “Hear it as on a phone (mono)”, no tip about sends, and no switches without a track.
 - Faders and sliders are 44 px to grab on touch screens.
 - The mix of your song: a fader, pan, mute and solo for every track, meters that hold their highest level, the

@@ -113,6 +113,8 @@
     },
     "keys": {
       "instrument": "Instrument",
+      "settings": "Settings of the sound",
+      "othersSounds": "Sounds of others",
       "moreSounds": "More sounds",
       "snap": "Notes on the grid",
       "connect": "Connect a MIDI keyboard",

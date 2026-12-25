@@ -83,6 +83,7 @@ const emit = defineEmits<{
   insertSet: [id: string, params: Record<string, number>];
   insertBypass: [id: string, bypass: boolean];
   insertRemove: [id: string];
+  insertSettings: [id: string, command: string];
   smart: [knob: SmartKnob['id'], value: number];
   control: [id: string, value: number];
   editControl: [id?: string];
@@ -192,6 +193,7 @@ function add(id: string): void {
       @set="(id, params) => emit('insertSet', id, params)"
       @bypass="(id, bypass) => emit('insertBypass', id, bypass)"
       @remove="emit('insertRemove', $event)"
+      @settings="(id, command) => emit('insertSettings', id, command)"
     />
     <div
       v-if="(kind === 'track' || (kind === 'folder' && pro)) && buses?.length"

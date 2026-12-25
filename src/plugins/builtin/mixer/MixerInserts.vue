@@ -25,6 +25,7 @@ const emit = defineEmits<{
   bypass: [id: string, bypass: boolean];
   remove: [id: string];
   key: [id: string, key: string];
+  settings: [id: string, command: string];
 }>();
 const { t } = useI18n();
 
@@ -76,7 +77,7 @@ const knobs = computed(() => {
             t(typeOf(slot.effect)!.name)
           }}</span>
           <TwButton
-            v-if="pro"
+            v-if="pro && typeOf(slot.effect)!.params.length"
             size="xs"
             variant="ghost"
             square
@@ -94,7 +95,17 @@ const knobs = computed(() => {
             >✕</TwButton
           >
         </div>
+        <TwButton
+          v-if="typeOf(slot.effect)!.settings"
+          size="xs"
+          block
+          variant="outline"
+          data-testid="mixer-insert-settings"
+          @click="emit('settings', slot.id, typeOf(slot.effect)!.settings!)"
+          >{{ t('mixer.settings') }}</TwButton
+        >
         <TwSelect
+          v-if="typeOf(slot.effect)!.presets.length"
           :model-value="presetOf(slot)"
           size="sm"
           class="w-full"

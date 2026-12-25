@@ -113,6 +113,8 @@
     },
     "keys": {
       "instrument": "Instrument",
+      "settings": "Klang einstellen",
+      "othersSounds": "Klänge von anderen",
       "moreSounds": "Mehr Klänge",
       "snap": "Noten ins Raster",
       "connect": "MIDI-Keyboard verbinden",

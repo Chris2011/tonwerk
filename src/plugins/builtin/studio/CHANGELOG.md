@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- **Sounds of others** for an instrument track, and the window such an instrument brings, when that plugin is on.
 - A ZIP file with SFZ instruments dropped on the song opens its sounds.
 - Songs of the library open as tracks to change: notes as they are, tabs as notes on the sound they name.
 - Chords and notes in your language: German shows Hm, not Bm – B flat stays B♭.

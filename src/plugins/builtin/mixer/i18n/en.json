@@ -70,6 +70,8 @@
     "preset": "Preset of {effect}",
     "on": "On",
     "off": "Off",
+    "settings": "Settings",
+    "moreEffects": "More effects",
     "knobs": "Knobs of {effect}",
     "knobsTitle": "Knobs",
     "close": "Done",

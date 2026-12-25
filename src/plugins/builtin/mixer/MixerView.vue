@@ -102,6 +102,8 @@ const settings = ctx.services.get('settings');
 const pro = computed(() => settings.mode() === 'pro');
 /** The routing page, when its plugin is on. */
 const canRoute = ctx.commands.list().some((c) => c.id === 'routing.open');
+/** Effects of others (Web Audio Modules), when that plugin is on. */
+const canAddMore = ctx.commands.list().some((c) => c.id === 'wam-host.open');
 const inserting = (trackId: string) => ({
   effects,
   pro: pro.value,
@@ -119,6 +121,7 @@ const inserting = (trackId: string) => ({
       : run('insert.set', { trackId, id, params });
   },
   onInsertBypass: (id: string, bypass: boolean) => run('insert.set', { trackId, id, bypass }),
+  onInsertSettings: (id: string, command: string) => run(command, { trackId, insertId: id }),
   onInsertRemove: (id: string) => run('insert.remove', { trackId, id }),
 });
 // knobs that turn several things at once: the four of simple mode where their effect is there, and each track's own
@@ -170,6 +173,9 @@ const level = (id: string) => levels.value.get(id) ?? { db: -Infinity, held: -In
       <MixerListen v-if="meters" :mono="listening.mono" :dim="listening.dim" :pro="pro" @set="run('listen.set', $event)" />
       <TwButton v-if="canRoute" size="sm" variant="outline" data-testid="mixer-routing" @click="run('routing.open')">{{
         t('mixer.routing')
+      }}</TwButton>
+      <TwButton v-if="canAddMore" size="sm" variant="outline" data-testid="mixer-more-effects" @click="run('wam-host.open')">{{
+        t('mixer.moreEffects')
       }}</TwButton>
     </div>
     <p v-if="writing" class="text-sm opacity-70">{{ t('mixer.writeHint') }}</p>
