@@ -39,11 +39,21 @@ export interface Region {
   decayPerKey: number;
   /** Sounds of one group cut each other off: a closed hi-hat the open one. 0: none. */
   group: number;
+  /** The group that cuts this one off, where it is another one. */
+  cutBy?: number;
+  /** How much the velocity counts, 0 … 1; none: all of it. */
+  velocityTrack?: number;
+  /** Plays to its end, however short the key is held. */
+  whole?: boolean;
+  /** Takes turns with others: the `at`th of `of` notes on a key. */
+  turn?: { at: number; of: number };
+  /** One of several by chance: plays when the die (0 … 1) falls in here. */
+  chance?: Span;
 }
 
 export interface Sample {
   sampleRate: number;
-  /** 16-bit samples, or an Ogg Vorbis file (`.sf3`). */
+  /** 16-bit samples, or a sound file (`.sf3`: Ogg Vorbis). */
   packed: boolean;
   data(): Promise<ArrayBuffer>;
 }
@@ -54,6 +64,10 @@ export interface SoundFont {
   presets: Preset[];
   regions(preset: Pick<Preset, 'bank' | 'program'>): Region[];
   sample(index: number): Sample;
+  /** False: too large to load all of a sound before a key is played. */
+  ahead?: boolean;
+  /** A region with what only the file of its sample says, once that is loaded. */
+  placed?(region: Region): Region;
 }
 
 // the generators of the format (SoundFont 2.04, 8.1.3) that are read
