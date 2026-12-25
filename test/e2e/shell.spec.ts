@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { storedSetting } from './stored';
 
 test('home shows the areas', async ({ page }) => {
   await page.goto('/');
@@ -48,6 +49,7 @@ test('plugins have their own page, and switching persists', async ({ page }) => 
   await expect(tuner).toContainText('Core plugin');
   await tuner.getByRole('button', { name: 'Turn off' }).click();
   await expect(tuner).toContainText('Turned off');
+  await expect.poll(() => storedSetting(page, 'disabledPlugins')).toContain('tuner');
 
   await page.reload();
   await expect(page.getByTestId('plugin-tuner')).toContainText('Turned off');
@@ -77,6 +79,7 @@ test('settings change mode and theme', async ({ page }) => {
   await page.getByTestId('theme-dark').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'tonwerk-dark');
   await page.getByRole('radio', { name: /Pro/ }).first().check();
+  await expect.poll(() => storedSetting(page, 'mode')).toBe('pro');
   await page.reload();
   await expect(page.getByTestId('mode-pro')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'tonwerk-dark');

@@ -14,7 +14,10 @@ test.beforeEach(({ page }) => page.addInitScript(fakeSinger));
 const sing = (page: Page, midi: number) => page.evaluate((m) => window.singer.sing(m), midi);
 
 async function record(page: Page, midi: number, ms: number): Promise<void> {
-  await page.getByTestId('studio-start').click();
+  // an empty song has no way back to its start: it is there
+  if (await page.getByTestId('studio-start').isVisible()) {
+    await page.getByTestId('studio-start').click();
+  }
   await page.getByTestId('studio-record').click();
   await expect(page.getByTestId('studio-state')).toHaveText('Recording');
   await sing(page, midi);

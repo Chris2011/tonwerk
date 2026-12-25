@@ -630,13 +630,13 @@ test('studio: the tempo follows a take played without a click, its bars correcte
   await page.waitForTimeout(6500);
   await page.getByTestId('studio-stop').click();
   await page.getByTestId('studio-clip').first().click();
-  // Chrome's fake microphone beeps once a second: 60 beats a minute, a tempo for each bar
+  // Chrome's fake microphone beeps once a second, on Linux twice: 60 or 120 beats a minute, a tempo for each bar
   await page.getByTestId('studio-smart-tempo').click();
   await page.getByTestId('mode-pro').click();
   const events = page.getByTestId('studio-tempo-event');
   await expect.poll(() => events.count()).toBeGreaterThan(1);
   // the bar before the first beep, if there is one, keeps its tempo
-  await expect(events.last()).toHaveText(/^(59|60|61) /);
+  await expect(events.last()).toHaveText(/^(59|60|61|119|120|121) /);
   const last = await events.last().textContent();
   await page.getByTestId('studio-tempo-event-up').last().click();
   await expect(events.last()).not.toHaveText(last!);
@@ -939,7 +939,8 @@ test('clip launcher: parts of the song as scenes, started on the next bar – in
   await page.getByTestId('clip-launcher-stop-track').first().click();
   await expect(slots.first()).toHaveAttribute('aria-pressed', 'false');
 
-  // the jam recorded: after the end of the song, a part for the scene
+  // the jam recorded: after the end of the song, a part for the scene – begun in silence, or the bar that still plays is in it
+  await expect(page.getByTestId('clip-launcher-stop')).toBeDisabled();
   const parts = await scenes.count();
   await page.getByTestId('clip-launcher-record').click();
   await expect(page.getByTestId('clip-launcher-recording')).toBeVisible();

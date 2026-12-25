@@ -194,18 +194,19 @@ test('pro mode: the strobe view drifts while the string is slightly off', async 
   await expect.poll(() => band.getAttribute('patternTransform')).not.toBe(before);
 });
 
-test('nothing jumps: when a note comes, the controls keep their place', async ({ page }) => {
+test('nothing jumps: when a note comes, everything keeps its place – only the button moves on, to stop', async ({ page }) => {
   await page.goto('/tuner');
   await page.getByTestId('mode-pro').click();
   const toggle = page.getByTestId('tuner-toggle');
   const strings = page.getByTestId('tuner-strings');
   // Position on the page, not in the window: the click may scroll.
   const top = (locator: typeof toggle) => locator.evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
-  const before = { toggle: await top(toggle), strings: await top(strings) };
+  const guidance = page.getByTestId('tuner-guidance');
+  const before = { guidance: await top(guidance), strings: await top(strings) };
   await toggle.click();
   await expect(page.getByTestId('tuner-note')).toHaveText('A2', { timeout: 10_000 });
   await expect(page.getByTestId('tuner-details')).toBeVisible();
-  expect(await top(toggle)).toBeCloseTo(before.toggle, 0);
+  expect(await top(guidance)).toBeCloseTo(before.guidance, 0);
   expect(await top(strings)).toBeCloseTo(before.strings, 0);
 });
 
