@@ -6,7 +6,7 @@ export interface KeyValueStore {
   set(key: string, value: unknown): Promise<void>;
 }
 
-/** A stored ref; `loaded` resolves once the stored value is in (a change before that would be overwritten). */
+/** A stored ref; `loaded` resolves once the stored value is in; a change made before that wins over it. */
 export type PersistedRef<T> = ShallowRef<T> & { loaded: Promise<void> };
 
 /**
@@ -15,8 +15,15 @@ export type PersistedRef<T> = ShallowRef<T> & { loaded: Promise<void> };
  */
 export function persisted<T>(storage: KeyValueStore, key: string, fallback: T, normalize: (stored: T) => T = (v) => v): PersistedRef<T> {
   const value = shallowRef(fallback) as ShallowRef<T>;
+  let changed = false;
+  const stop = watch(value, () => (changed = true), { flush: 'sync' });
   const loaded = storage.get(key, fallback).then((stored) => {
-    value.value = normalize(stored);
+    stop();
+    if (changed) {
+      void storage.set(key, value.value);
+    } else {
+      value.value = normalize(stored);
+    }
     watch(value, (v) => void storage.set(key, v));
   });
   return Object.assign(value, { loaded });
