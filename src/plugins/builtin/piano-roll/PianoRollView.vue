@@ -5,7 +5,19 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { GRIDS, nextTick, persisted, PPQ, showNote, snapTick, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
 import { TwButton, TwIconButton, TwPageHeader, TwSelect } from '@/shared/ui';
-import { chosenOrAll, isBlack, moveNotes, noteName, quantiseNotes, removeNotes, resizeNotes, setVelocity, type EditNote } from './noteEdit';
+import {
+  articulationOf,
+  chosenOrAll,
+  isBlack,
+  moveNotes,
+  noteName,
+  quantiseNotes,
+  removeNotes,
+  resizeNotes,
+  setArticulation,
+  setVelocity,
+  type EditNote,
+} from './noteEdit';
 
 /** The notes of one clip on a grid of keys and time: draw, move, lengthen, set how hard, quantise, transpose. */
 const { ctx } = defineProps<{ ctx: PluginContext }>();
@@ -167,6 +179,22 @@ function release(): void {
 
 const transpose = (semitones: number) => void save(moveNotes(saved.value, chosenOrAll(saved.value, chosen.value), 0, semitones));
 const quantise = () => void save(quantiseNotes(saved.value, chosenOrAll(saved.value, chosen.value), snap));
+
+// how the notes are played; drums are only struck
+const HOWS = ['normal', 'staccato', 'legato', 'pizzicato'] as const;
+/** As drawn on a note. */
+const MARKS = { staccato: '•', legato: '‿', pizzicato: '+' } as const;
+const drums = computed(() => {
+  const track = found.value?.track;
+  return track?.kind === 'instrument' && ctx.services.get('instruments').forTrack(track.instrument)?.drums;
+});
+const how = computed({
+  get: () => articulationOf(saved.value, chosenOrAll(saved.value, chosen.value)) ?? 'mixed',
+  set: (value) => value !== 'mixed' && void save(setArticulation(saved.value, chosenOrAll(saved.value, chosen.value), value)),
+});
+const hows = computed(() =>
+  [...HOWS, ...(how.value === 'mixed' ? (['mixed'] as const) : [])].map((value) => ({ value, label: t(`piano-roll.how.${value}`) })),
+);
 function remove(): void {
   if (chosen.value.size) {
     void save(removeNotes(saved.value, chosen.value));
@@ -233,11 +261,12 @@ const rows = Array.from({ length: 128 }, (_, i) => 127 - i);
 const label = (n: EditNote) => {
   const tick = start.value + n.tick;
   const bar = timeline.value.bar(tick);
-  return t('piano-roll.note', {
+  const place = t('piano-roll.note', {
     name: showNote(noteName(n.pitch)),
     bar: bar + 1,
     beat: Math.floor((tick - timeline.value.barStart(bar)) / PPQ) + 1,
   });
+  return n.articulation ? `${place}, ${t(`piano-roll.how.${n.articulation}`)}` : place;
 };
 </script>
 
@@ -260,6 +289,14 @@ const label = (n: EditNote) => {
         }}</TwButton>
         <TwButton size="sm" variant="outline" :disabled="!saved.length" data-testid="piano-roll-down" @click="transpose(-1)">♭ −1</TwButton>
         <TwButton size="sm" variant="outline" :disabled="!saved.length" data-testid="piano-roll-up" @click="transpose(1)">♯ +1</TwButton>
+        <TwSelect
+          v-if="!drums && saved.length"
+          v-model="how"
+          size="sm"
+          :options="hows"
+          :label="t('piano-roll.howLabel')"
+          data-testid="piano-roll-how"
+        />
         <TwButton size="sm" variant="ghost" :disabled="!chosen.size" data-testid="piano-roll-delete" @click="remove">{{
           t('piano-roll.delete')
         }}</TwButton>
@@ -337,7 +374,8 @@ const label = (n: EditNote) => {
               @pointerup="release"
               @pointercancel="release"
               @focus="!chosen.has(i) && (chosen = new Set([i]))"
-            ></TwButton>
+              >{{ note.articulation && MARKS[note.articulation] }}</TwButton
+            >
             <span
               v-if="playhead !== undefined"
               class="pointer-events-none absolute inset-y-0 z-10 border-s-2 border-error"

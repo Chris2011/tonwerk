@@ -28,6 +28,11 @@ export const pianoRollPlugin: Plugin = {
       run: (p: { clipId: string }) => ctx.ui.navigate(`/piano-roll/${encodeURIComponent(String(p?.clipId))}`),
     });
     ctx.glossary.registerTerm({ id: 'piano-roll', title: 'piano-roll.terms.roll.title', text: 'piano-roll.terms.roll.text' });
+    ctx.glossary.registerTerm({
+      id: 'articulation',
+      title: 'piano-roll.terms.articulation.title',
+      text: 'piano-roll.terms.articulation.text',
+    });
     ctx.glossary.registerTerm({ id: 'velocity', title: 'piano-roll.terms.velocity.title', text: 'piano-roll.terms.velocity.text' });
   },
 };

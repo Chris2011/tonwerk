@@ -22,11 +22,23 @@
     "add": "Add note",
     "quantise": "Quantise",
     "delete": "Delete",
-    "toolsChosen": "Quantise and transpose work on the chosen notes.",
-    "toolsAll": "Quantise and transpose work on all notes – or choose some first.",
+    "howLabel": "How the notes are played",
+    "how": {
+      "normal": "Played normally",
+      "staccato": "Short (staccato)",
+      "legato": "Connected (legato)",
+      "pizzicato": "Plucked (pizzicato)",
+      "mixed": "Played differently"
+    },
+    "toolsChosen": "The tools work on the chosen notes.",
+    "toolsAll": "The tools work on all notes – or choose some first.",
     "note": "{name}, bar {bar}, beat {beat}",
     "velocity": "How hard each note is played",
     "terms": {
+      "articulation": {
+        "title": "Articulation",
+        "text": "How a note is played: staccato is short, with a gap after it; legato flows into the next note; pizzicato is plucked with a finger instead of bowed."
+      },
       "roll": {
         "title": "Piano roll",
         "text": "Notes drawn as bars: higher up is higher in pitch, further right is later, longer is longer."

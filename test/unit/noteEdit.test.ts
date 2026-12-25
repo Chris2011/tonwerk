@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  articulationOf,
   chosenOrAll,
   isBlack,
   moveNotes,
@@ -7,6 +8,7 @@ import {
   quantiseNotes,
   removeNotes,
   resizeNotes,
+  setArticulation,
   setVelocity,
 } from '@/plugins/builtin/piano-roll/noteEdit';
 
@@ -46,6 +48,14 @@ describe('editing notes', () => {
     expect(setVelocity(notes, two, 300).map((n) => n.velocity)).toEqual([127, 127, 60]);
     expect(setVelocity(notes, two, -3).map((n) => n.velocity)).toEqual([1, 1, 60]);
     expect(removeNotes(notes, two)).toEqual([notes[2]]);
+  });
+
+  it('sets how notes are played, and takes it away again', () => {
+    const short = setArticulation(notes, two, 'staccato');
+    expect(short.map((n) => n.articulation)).toEqual(['staccato', 'staccato', undefined]);
+    expect(articulationOf(short, two)).toBe('staccato');
+    expect(articulationOf(short, new Set([0, 2]))).toBeUndefined();
+    expect(setArticulation(short, two, 'normal')).toEqual(notes);
   });
 
   it('names notes, middle C as C4', () => {

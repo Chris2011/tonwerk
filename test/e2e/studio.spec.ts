@@ -202,6 +202,8 @@ test('studio: an instrument track, played on the screen keys and recorded', asyn
   await expect(page.getByTestId('piano-roll-note')).toHaveCount(4);
   await page.getByTestId('piano-roll-up').click();
   await expect(page.getByTestId('piano-roll-note').last()).toHaveAccessibleName(/^C♯4/);
+  await page.getByTestId('piano-roll-how').selectOption('staccato');
+  await expect(page.getByTestId('piano-roll-note').last()).toHaveAccessibleName(/staccato/);
   await page.getByTestId('piano-roll-note').last().press('Delete');
   await expect(page.getByTestId('piano-roll-note')).toHaveCount(3);
   await page.getByRole('link', { name: 'Back to the song' }).click();

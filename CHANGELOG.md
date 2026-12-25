@@ -171,6 +171,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   right, ready to record; in pro mode your own songs and tracks as templates _(Song templates 1.0.0, Studio 1.0.0)_
 - **More sounds**: over a hundred for instrument tracks – strings, brass, organs, drum kits … – to hear and to take, and those
   of your own SoundFont files (`.sf2`, `.sf3`): just drop one on the song _(SoundFonts 1.0.0, Studio 1.0.0)_
+- Notes sound as they are written: short (staccato), connected (legato) and plucked (pizzicato), from Guitar Pro, MusicXML
+  and MuseScore files, or set in the piano roll; MusicXML and MuseScore files keep it when you save. Violins, flutes and
+  trumpets of imported songs sound like themselves in the studio
+  _(Piano roll 1.0.0, SoundFonts 1.0.0, Song files 1.1.0, MuseScore files 1.0.0, Instrument sounds 1.1.0, Instruments 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
 - **Export a part, and as FLAC**: one part of the song, the loop or some bars instead of all of it; FLAC files hold the

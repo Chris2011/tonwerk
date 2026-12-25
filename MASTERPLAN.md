@@ -1228,7 +1228,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] SoundFonts (`.sf2`, `.sf3`) as sounds of an instrument track (plugin `soundfonts`) – simple: drop one on the song or
   pick from the app's own; pro: bank, program and range
 - [ ] `.sfz` (a text file with its samples beside it) the same way
-- [ ] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
+- [x] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
 - [ ] Plugin `format-ffmpeg`: more audio codecs through ffmpeg.wasm; MP3, OGG and Opus export
 - [ ] PDF and print: notation, tabs and chord sheets as a print view
 - [ ] `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
@@ -1343,6 +1343,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **Articulations** (P8): a note may carry `articulation`: staccato, legato or pizzicato; accents and dynamics
+  stay velocity. `src/player/phrasing.ts` makes of it how long a note sounds and whether it is bound or plucked, for the
+  player, the export and the clip launcher alike; instruments get only that hint (`NoteToPlay.how`). A legato note is bound to
+  the note nearest in pitch where it ends, never over a rest, a leap or to the same pitch. Read from Guitar Pro, MusicXML,
+  alphaTex, Capella and MuseScore, written to MusicXML and MuseScore, set in the piano roll. For that, imported General MIDI
+  programs without a recording play on the app's own font (`registerPrograms`). Not read: articulations of LilyPond, MEI
+  and ABC files; Guitar Pro 5 is written without them; tab tracks keep their own techniques. Glossary: Articulation.
 - 2026-12-25 – **SoundFonts** (P8, plugin `soundfonts` 1.0.0): “More sounds” at an instrument track opens a page with the 132
   sounds of the font the tab player already brings, to search, hear and take; a taken sound is an instrument of the studio
   from then on. Own `.sf2`/`.sf3` files are kept on the device, chosen there or dropped on the song. An own reader after the

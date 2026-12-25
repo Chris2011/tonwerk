@@ -1,9 +1,12 @@
+import type { Articulation } from '@/plugin-api';
+
 /** A note of a clip: ticks from the clip's start (960 a quarter note), MIDI pitch, velocity 1–127. */
 export interface EditNote {
   tick: number;
   durationTicks: number;
   pitch: number;
   velocity: number;
+  articulation?: Articulation;
 }
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
@@ -34,6 +37,19 @@ export const chosenOrAll = (notes: readonly EditNote[], chosen: ReadonlySet<numb
 
 export const setVelocity = (notes: readonly EditNote[], chosen: ReadonlySet<number>, velocity: number): EditNote[] =>
   change(notes, chosen, (n) => ({ ...n, velocity: clamp(Math.round(velocity), 1, 127) }));
+
+/** How the chosen notes are played; `normal` takes it away. */
+export const setArticulation = (notes: readonly EditNote[], chosen: ReadonlySet<number>, how: Articulation | 'normal'): EditNote[] =>
+  change(notes, chosen, (n) => {
+    const { tick, durationTicks, pitch, velocity } = n;
+    return { tick, durationTicks, pitch, velocity, ...(how !== 'normal' && { articulation: how }) };
+  });
+
+/** How the chosen notes are played, when all are played alike. */
+export function articulationOf(notes: readonly EditNote[], chosen: ReadonlySet<number>): Articulation | 'normal' | undefined {
+  const all = new Set(notes.filter((_, i) => chosen.has(i)).map((n) => n.articulation ?? 'normal'));
+  return all.size === 1 ? [...all][0] : undefined;
+}
 
 /** The notes without the chosen ones. */
 export const removeNotes = (notes: readonly EditNote[], chosen: ReadonlySet<number>): EditNote[] => notes.filter((_, i) => !chosen.has(i));
