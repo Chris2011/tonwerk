@@ -1,0 +1,37 @@
+{
+  "openscore": {
+    "name": "Free songs",
+    "description": "About 1,460 classical songs for voice and piano, free to play and share, straight into your song library.",
+    "source": "Free songs",
+    "title": "Free songs",
+    "subtitle": "Classical songs for voice and piano: sing along, or play the piano part. Play puts a song into your library.",
+    "back": "Your songs",
+    "search": "Search title, composer, poet",
+    "language": "Language of the words",
+    "allLanguages": "All languages",
+    "count": "No song found. | One song | {n} songs",
+    "loading": "Loading the list …",
+    "words": "Words: {poet}",
+    "there": "In your library",
+    "play": "Play",
+    "playSong": "Play \"{title}\"",
+    "fetching": "Loading …",
+    "addOnly": "Only add",
+    "addSong": "Add \"{title}\" to your library",
+    "added": "Added \"{title}\" to your library.",
+    "more": "Show more",
+    "find": "Find free songs",
+    "add": "Add a free song",
+    "credit": "Free to use, change and share (CC0). A song is fetched from GitHub when you play it for the first time. Scores:",
+    "faq": {
+      "question": "Where do I get songs for free?",
+      "answer": "In the song library, press “Free songs”: about 1,460 classical songs for voice and piano, to play, print and share as you like. Searching works without the internet; a song is loaded once, when you first play it."
+    }
+  },
+  "errors": {
+    "openscore": {
+      "notLoaded": "“{title}” could not be loaded. Are you connected to the internet?",
+      "unknown": "This free song is not in the list."
+    }
+  }
+}

@@ -227,7 +227,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
 | `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward); songs/beats/notation from text open |
 | `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 ✅ |
-| `source-*` | Source plugins for freely licensed song libraries | P8+ |
+| `source-*` | Source plugins for freely licensed song libraries | P8 – `source-openscore` ✅, others open |
 
 Until a feature ships, `src/plugins/builtin/planned/` registers a placeholder core plugin with the same id
 (currently `learn-path`, `tab-player`, `chord-sheets`, `play-along`, `studio`).
@@ -1232,7 +1232,9 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] MP3, OGG and Opus export (in `export-audio`) – simple: MP3, three qualities; pro: OGG, Opus, kbit/s
 - [ ] Plugin `format-ffmpeg`: open audio the browser cannot (ffmpeg.wasm)
 - [x] PDF and print: notation, tabs and chord sheets as shown, through the browser's print window
-- [ ] `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
+- [x] `source-openscore`: 1,462 art songs (OpenScore Lieder, CC0) – simple: search and play; pro: language, collection,
+  poet, only add
+- [ ] More `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
   `docs/wiki/music-sources.md` › "Fit for a source plugin"
 - [ ] Plugin `wam-host`: Web Audio Modules 2 instruments and effects of others in the studio
 - [ ] Acceptance (8): a fixture of each format opened, a round trip for each writer, `docs/formats.md` complete
@@ -1344,6 +1346,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **Free songs** (`source-openscore`): the library takes places to get songs from (`registerSource`), the first
+  is the OpenScore Lieder corpus. Its list (139 KB, 37 KB compressed) is made by `scripts/fetch-openscore-list.mjs` from the
+  tree and `scores.yaml` and comes with the app, tied to a commit: searching sends nothing, links cannot break. 48 paths in
+  the corpus' own `scores.yaml` are out of date, so the tree is what counts. 53 scores read with our reader, all fine; found
+  and fixed: a MusicXML song of a collection had the title of the collection. Wikimedia Commons was not taken yet (its search
+  was too busy, MIDI there is of mixed quality), LRCLIB neither (words of protected songs).
 - 2026-12-25 – **SFZ with real libraries**: `ganjo` (61 WAVs, 32 bits) and `body_percussion` (nested `#include`s, 12 samples in turn),
   both CC0 from github.com/sfzinstruments, read and play in Chrome. Found and fixed: `amp_velcurve_N` was ignored, soft layers were
   nearly silent. The banjo is 20–60 cents sharp in its own recordings.

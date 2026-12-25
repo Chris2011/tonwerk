@@ -1,0 +1,37 @@
+{
+  "openscore": {
+    "name": "Freie Songs",
+    "description": "Rund 1.460 klassische Lieder für Gesang und Klavier, frei zum Spielen und Weitergeben, direkt in deine Songbibliothek.",
+    "source": "Freie Songs",
+    "title": "Freie Songs",
+    "subtitle": "Klassische Lieder für Gesang und Klavier: Sing mit oder spiel die Klavierstimme. Abspielen legt ein Lied in deine Bibliothek.",
+    "back": "Deine Songs",
+    "search": "Titel, Komponist, Dichter suchen",
+    "language": "Sprache des Textes",
+    "allLanguages": "Alle Sprachen",
+    "count": "Kein Lied gefunden. | Ein Lied | {n} Lieder",
+    "loading": "Liste wird geladen …",
+    "words": "Text: {poet}",
+    "there": "In deiner Bibliothek",
+    "play": "Abspielen",
+    "playSong": "„{title}“ abspielen",
+    "fetching": "Lädt …",
+    "addOnly": "Nur hinzufügen",
+    "addSong": "„{title}“ in deine Bibliothek legen",
+    "added": "„{title}“ ist in deiner Bibliothek.",
+    "more": "Mehr zeigen",
+    "find": "Freie Songs finden",
+    "add": "Freien Song hinzufügen",
+    "credit": "Frei zum Nutzen, Ändern und Weitergeben (CC0). Ein Lied wird beim ersten Abspielen von GitHub geladen. Noten:",
+    "faq": {
+      "question": "Woher bekomme ich kostenlose Songs?",
+      "answer": "Drück in der Songbibliothek auf „Freie Songs“: rund 1.460 klassische Lieder für Gesang und Klavier, die du spielen, drucken und weitergeben darfst. Die Suche geht ohne Internet; ein Lied wird einmal geladen, wenn du es zum ersten Mal abspielst."
+    }
+  },
+  "errors": {
+    "openscore": {
+      "notLoaded": "„{title}“ konnte nicht geladen werden. Bist du mit dem Internet verbunden?",
+      "unknown": "Dieses freie Lied steht nicht in der Liste."
+    }
+  }
+}
