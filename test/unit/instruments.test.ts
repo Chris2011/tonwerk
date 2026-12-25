@@ -25,6 +25,13 @@ describe('instruments', () => {
     registry.register(uke);
     expect(registry.forTrack({ gmProgram: 1 })).toBe(piano);
     expect(registry.forTrack({ gmProgram: 48 })).toBe(synth);
+    // a sound for any program, where no instrument names it
+    const all = registry.registerPrograms((program) => type(`gm.${program}`));
+    expect(registry.forTrack({ gmProgram: 48 })!.id).toBe('gm.48');
+    expect(registry.forTrack({ gmProgram: 1 })).toBe(piano);
+    expect(registry.list().some((t) => t.id.startsWith('gm.'))).toBe(false);
+    all.dispose();
+    expect(registry.forTrack({ gmProgram: 48 })).toBe(synth);
     gone.dispose();
     expect(registry.forTrack({ gmProgram: 25 })).toBe(organ);
   });

@@ -40,10 +40,20 @@ export interface InstrumentType {
 /** Every instrument plugins offer, and which one plays a track. */
 export class InstrumentRegistry {
   private readonly types = new Map<string, InstrumentType>();
+  private readonly generalMidi = new Set<(program: number) => InstrumentType>();
 
   register(type: InstrumentType): Disposable {
     this.types.set(type.id, type);
     return toDisposable(() => this.types.get(type.id) === type && this.types.delete(type.id));
+  }
+
+  /**
+   * Sounds for all General MIDI programs, asked for one by one (the same program, the same type): for imported files,
+   * where no instrument names the program. They are not in the list to choose from.
+   */
+  registerPrograms(typeOf: (program: number) => InstrumentType): Disposable {
+    this.generalMidi.add(typeOf);
+    return toDisposable(() => this.generalMidi.delete(typeOf));
   }
 
   list(): InstrumentType[] {
@@ -56,9 +66,14 @@ export class InstrumentRegistry {
    * that is for any program. Undefined when there is none.
    */
   forTrack(ref: InstrumentRef): InstrumentType | undefined {
-    const named = 'instrumentId' in ref ? this.types.get(ref.instrumentId) : this.list().find((t) => t.programs?.includes(ref.gmProgram));
+    const named = 'instrumentId' in ref ? this.types.get(ref.instrumentId) : this.forProgram(ref.gmProgram);
     const drums = 'instrumentId' in ref && ref.instrumentId === GM_DRUMS;
     const fits = this.list().filter((t) => !!t.drums === drums);
     return named ?? fits.find((t) => !t.programs) ?? fits[0];
+  }
+
+  private forProgram(program: number): InstrumentType | undefined {
+    const [typeOf] = this.generalMidi;
+    return this.list().find((t) => t.programs?.includes(program)) ?? typeOf?.(program);
   }
 }

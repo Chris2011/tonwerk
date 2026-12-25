@@ -11,18 +11,21 @@ const emit = defineEmits<{ instrument: [instrumentId: string] }>();
 const { t } = useI18n();
 
 const track = computed(() => studio.project.value.tracks.find((tr) => tr.id === studio.armed.value && tr.kind === 'instrument'));
-const choices = computed(() => studio.instruments().map((i) => ({ value: i.id, label: t(i.name) })));
+/** What plays it now – of an imported part perhaps a sound that is not in the list. */
+const playing = computed(() => (track.value?.kind === 'instrument' ? studio.instrumentOf(track.value.instrument) : undefined));
+const choices = computed(() => {
+  const all = studio.instruments();
+  return [...(playing.value && !all.some((i) => i.id === playing.value!.id) ? [playing.value] : []), ...all].map((i) => ({
+    value: i.id,
+    label: t(i.name),
+  }));
+});
 const chosen = computed({
-  get: () => {
-    const ref = track.value?.kind === 'instrument' ? track.value.instrument : undefined;
-    return (ref && studio.instrumentOf(ref)?.id) ?? '';
-  },
+  get: () => playing.value?.id ?? '',
   set: (id: string) => emit('instrument', id),
 });
 /** Drums are no pitches: nothing to put in key. */
-const pitched = computed(() =>
-  track.value?.kind === 'instrument' && !studio.instrumentOf(track.value.instrument)?.drums ? track.value : undefined,
-);
+const pitched = computed(() => (track.value?.kind === 'instrument' && !playing.value?.drums ? track.value : undefined));
 const pressed = computed(() => [...studio.down.keys()]);
 const moreSounds = studio.has('soundfonts.open');
 const openSounds = (trackId: string) => studio.execute('soundfonts.open', { trackId }).catch(studio.tell);

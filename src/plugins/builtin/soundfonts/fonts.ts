@@ -1,6 +1,7 @@
 import { AppError, type Disposable, type InstrumentType, type PluginContext } from '@/plugin-api';
 import { shallowRef } from 'vue';
 import { createFontInstrument } from './fontInstrument';
+import { GM_NAMES } from './gmNames';
 import { PresetSound } from './presetSound';
 import { readSoundFont, type Preset, type SoundFont } from './readSoundFont';
 
@@ -76,6 +77,13 @@ export async function createFonts(ctx: PluginContext) {
     registered.set(instrumentIdOf(sound), instruments.register(typeOf(sound)));
   }
   taken.forEach(register);
+  // imported parts nothing else has a sound for – a flute, strings – play on the font of the app
+  const programs = new Map<number, InstrumentType>();
+  instruments.registerPrograms((program) => {
+    const type = programs.get(program) ?? typeOf({ font: BUILT_IN, name: GM_NAMES[program] ?? '', bank: 0, program });
+    programs.set(program, type);
+    return type;
+  });
 
   return {
     files,
