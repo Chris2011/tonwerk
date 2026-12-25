@@ -24,6 +24,8 @@ const pitched = computed(() =>
   track.value?.kind === 'instrument' && !studio.instrumentOf(track.value.instrument)?.drums ? track.value : undefined,
 );
 const pressed = computed(() => [...studio.down.keys()]);
+const moreSounds = studio.has('soundfonts.open');
+const openSounds = (trackId: string) => studio.execute('soundfonts.open', { trackId }).catch(studio.tell);
 const connect = () => studio.connectMidi().catch(studio.tell);
 </script>
 
@@ -39,6 +41,9 @@ const connect = () => studio.connectMidi().catch(studio.tell);
         :label="t('studio.keys.instrument')"
         data-testid="studio-instrument-choice"
       />
+      <TwButton v-if="moreSounds" size="sm" variant="outline" data-testid="studio-more-sounds" @click="openSounds(track.id)">{{
+        t('studio.keys.moreSounds')
+      }}</TwButton>
       <TwToggle v-model="studio.snapNotes.value" :label="t('studio.keys.snap')" data-testid="studio-snap-notes" />
       <template v-if="studio.midiSupported()">
         <span v-if="studio.midiDevices.value?.length" class="text-sm opacity-70" data-testid="studio-midi-devices">{{

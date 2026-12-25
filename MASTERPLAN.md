@@ -1225,8 +1225,9 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
   written up nowhere, it needs files saved by TablEdit (maintainer)
 - [x] Plugin `format-lmms` (`.mmp`/`.mmpz`): patterns, notes, beats, tempo, tracks (own reader)
 - [ ] Plugin `format-soundcraft` (session JSON): patterns, notes, tempo, tracks
-- [ ] SoundFonts (`.sf2`/`.sf3`, then `.sfz`) as sounds of an instrument track – simple: drop one on a track; pro: the
-  preset and the range
+- [x] SoundFonts (`.sf2`, `.sf3`) as sounds of an instrument track (plugin `soundfonts`) – simple: drop one on the song or
+  pick from the app's own; pro: bank, program and range
+- [ ] `.sfz` (a text file with its samples beside it) the same way
 - [ ] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
 - [ ] Plugin `format-ffmpeg`: more audio codecs through ffmpeg.wasm; MP3, OGG and Opus export
 - [ ] PDF and print: notation, tabs and chord sheets as a print view
@@ -1342,6 +1343,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **SoundFonts** (P8, plugin `soundfonts` 1.0.0): “More sounds” at an instrument track opens a page with the 132
+  sounds of the font the tab player already brings, to search, hear and take; a taken sound is an instrument of the studio
+  from then on. Own `.sf2`/`.sf3` files are kept on the device, chosen there or dropped on the song. An own reader after the
+  published specification reads only the lists; samples come from the file when needed. Envelope, loops, filter, tuning,
+  pan, velocity layers and hi-hat groups are played; modulators, LFOs and the modulation envelope are not. Found on the
+  way: Chrome drops the last few hundred frames of an Ogg file, just where a `.sf3` loops, so the file is made to say it is
+  longer. Measured against the plain `.sf2`: same pitch and level. A song names its sounds but does not carry the font.
 - 2026-12-25 – **LMMS songs** (P8, package `format-lmms` 1.0.0): an own reader for `.mmp` (XML) and `.mmpz` (the same,
   packed with zlib by Qt). Instrument tracks with their patterns as clips; the beat editor's instruments with a clip
   wherever a beat is placed, repeated to its length; tempo, meter, volume, pan, mute, solo, master pitch. LMMS counts 48

@@ -112,6 +112,7 @@
     },
     "keys": {
       "instrument": "Instrument",
+      "moreSounds": "More sounds",
       "snap": "Notes on the grid",
       "connect": "Connect a MIDI keyboard",
       "connected": "Keyboard: {names}",

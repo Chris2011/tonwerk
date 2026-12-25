@@ -497,11 +497,26 @@ export function createStudio(ctx: PluginContext) {
     }
   }
 
-  /** Audio files as tracks of their own, from the position on. Files that cannot be read are told, the others go in. */
-  async function addFiles(files: readonly File[]): Promise<void> {
-    if (state.value !== 'idle' || !files.length) {
+  /** A SoundFont: its sounds to choose from, for the armed instrument track or a new one. */
+  async function addSoundFont(file: File): Promise<void> {
+    try {
+      const font = await ctx.services.get('soundFonts').add(file);
+      await execute('soundfonts.open', { font, ...(armedKind() === 'instrument' ? { trackId: armed.value } : {}) });
+    } catch (error) {
+      tell(error);
+    }
+  }
+
+  /**
+   * Audio files as tracks of their own, from the position on. Files that cannot be read are told, the others go in.
+   * A SoundFont instead opens its sounds.
+   */
+  async function addFiles(dropped: readonly File[]): Promise<void> {
+    if (state.value !== 'idle' || !dropped.length) {
       return;
     }
+    const files = dropped.filter((f) => !/\.sf[23]$/i.test(f.name));
+    const font = dropped.find((f) => !files.includes(f));
     state.value = 'importing';
     try {
       const startTick = song.positionTick;
@@ -516,6 +531,9 @@ export function createStudio(ctx: PluginContext) {
         } catch (error) {
           tell(error);
         }
+      }
+      if (font) {
+        await addSoundFont(font);
       }
     } finally {
       state.value = 'idle';

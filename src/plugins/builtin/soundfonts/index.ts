@@ -32,6 +32,7 @@ export const soundFontsPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     const fonts = await createFonts(ctx);
     ctx.services.provide('soundFonts', { add: fonts.add });
+    ctx.ui.registerRoute({ path: '/soundfonts', component: () => import('./SoundFontsView.vue'), props: { ctx, fonts } });
     async function run<R>(id: string, params: unknown): Promise<R> {
       const result = await ctx.commands.execute<R>(id, params);
       if (!result.ok) {
@@ -39,6 +40,17 @@ export const soundFontsPlugin: Plugin = {
       }
       return result.value;
     }
+    ctx.commands.register({
+      id: 'soundfonts.open',
+      title: 'soundfonts.title',
+      category: 'app',
+      description: 'Opens the sounds to choose from: of `font` (else the one of the app), for the track `trackId` (else for a new one).',
+      params: { type: 'object', properties: { trackId: { type: 'string' }, font: { type: 'string' } } },
+      run: (p?: { trackId?: string; font?: string }) => {
+        const query = new URLSearchParams({ ...(p?.trackId ? { track: p.trackId } : {}), ...(p?.font ? { font: p.font } : {}) });
+        return ctx.ui.navigate(`/soundfonts?${query}`);
+      },
+    });
     ctx.commands.register({
       id: 'soundfonts.take',
       title: 'soundfonts.take',

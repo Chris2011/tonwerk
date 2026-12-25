@@ -169,6 +169,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   1.0.0)_
 - **Start with a template**: Rock band, Hip-hop beat, Acoustic song or Podcast – tempo, parts, beat and tracks that sound
   right, ready to record; in pro mode your own songs and tracks as templates _(Song templates 1.0.0, Studio 1.0.0)_
+- **More sounds**: over a hundred for instrument tracks – strings, brass, organs, drum kits … – to hear and to take, and those
+  of your own SoundFont files (`.sf2`, `.sf3`): just drop one on the song _(SoundFonts 1.0.0, Studio 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
 - **Export a part, and as FLAC**: one part of the song, the loop or some bars instead of all of it; FLAC files hold the

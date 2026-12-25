@@ -112,6 +112,7 @@
     },
     "keys": {
       "instrument": "Instrument",
+      "moreSounds": "Mehr Klänge",
       "snap": "Noten ins Raster",
       "connect": "MIDI-Keyboard verbinden",
       "connected": "Keyboard: {names}",

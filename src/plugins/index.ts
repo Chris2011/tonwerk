@@ -41,6 +41,7 @@ import { fretboardPlugin } from '../../plugins/fretboard/src';
 import { studioPlugin } from './builtin/studio';
 import { exportAudioPlugin } from './builtin/export-audio';
 import { instrumentsBasicPlugin } from './builtin/instruments-basic';
+import { soundFontsPlugin } from './builtin/soundfonts';
 import { midiEffectsPlugin } from './builtin/midi-effects';
 import { pianoRollPlugin } from './builtin/piano-roll';
 import { beatMakerPlugin } from './builtin/beat-maker';
@@ -120,6 +121,7 @@ export const builtinPlugins: Plugin[] = [
   studioPlugin,
   exportAudioPlugin,
   instrumentsBasicPlugin,
+  soundFontsPlugin,
   midiEffectsPlugin,
   pianoRollPlugin,
   beatMakerPlugin,
