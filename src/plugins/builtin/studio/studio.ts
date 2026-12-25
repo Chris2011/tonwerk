@@ -522,7 +522,7 @@ export function createStudio(ctx: PluginContext) {
       const startTick = song.positionTick;
       for (const file of files) {
         try {
-          const { id, frames } = await importAudio(file, store, project.value.sampleRate);
+          const { id, frames } = await importAudio(file, audio, project.value.sampleRate);
           if (!frames) {
             await store.remove(id);
             continue;
@@ -585,6 +585,7 @@ export function createStudio(ctx: PluginContext) {
     /** The tick the song ends at, in whole bars. */
     end: () => songEnd(project.value, (id) => store.info(id)),
     addFiles,
+    acceptedFiles: () => audio.files.accept(),
     automation,
     loop,
     setLoop,

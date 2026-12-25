@@ -20,6 +20,7 @@ export { persisted } from '@/shared/persisted';
 export { PRINT_WIDTH, printPage } from '@/shared/printPage';
 export { oggChecksum } from '@/shared/oggChecksum';
 export { toBase64 } from '@/shared/base64';
+export type { AudioReader, Sound } from '@/audio/audioFiles';
 export { FRAMES_PER_PEAK } from '@/audio/store/peaks';
 export { levelGain } from '@/shared/loudness';
 export type { Result } from '@/shared/errors';

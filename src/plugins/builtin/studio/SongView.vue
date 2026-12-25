@@ -7,7 +7,6 @@ import { TwAlert, TwButton, TwInput } from '@/shared/ui';
 import ArrangeView from './ArrangeView.vue';
 import InstrumentPanel from './InstrumentPanel.vue';
 import MicPanel from './MicPanel.vue';
-import { AUDIO_FILES } from './importAudio';
 import SongSettings from './SongSettings.vue';
 import SongTransportBar from './SongTransportBar.vue';
 import TempoPanel from './TempoPanel.vue';
@@ -57,7 +56,7 @@ function rename(event: Event): void {
 // audio files: chosen, or dropped anywhere on the song
 const picker = useFileDialog({ multiple: true, reset: true });
 picker.onChange((files) => void studio.addFiles(Array.from(files ?? [])));
-const pick = () => picker.open({ accept: AUDIO_FILES });
+const pick = () => picker.open({ accept: studio.acceptedFiles() });
 const page = useTemplateRef<HTMLElement>('page');
 const { isOverDropZone } = useDropZone(page, { onDrop: (files) => void studio.addFiles(files ?? []) });
 
