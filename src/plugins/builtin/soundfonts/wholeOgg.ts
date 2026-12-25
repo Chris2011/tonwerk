@@ -1,14 +1,4 @@
-/** The checksum of an Ogg page (CRC-32, polynomial 04c11db7, not reflected). */
-function checksum(page: Uint8Array): number {
-  let crc = 0;
-  for (const byte of page) {
-    crc ^= byte << 24;
-    for (let bit = 0; bit < 8; bit++) {
-      crc = crc & 0x80000000 ? (crc << 1) ^ 0x04c11db7 : crc << 1;
-    }
-  }
-  return crc >>> 0;
-}
+import { oggChecksum } from '@/plugin-api';
 
 /**
  * An Ogg Vorbis file of which browsers decode all: Chrome leaves out the last few hundred frames, and gives up on a
@@ -33,6 +23,6 @@ export function wholeOgg(ogg: ArrayBuffer): ArrayBuffer {
   const longer = new DataView(ogg.slice(0));
   longer.setUint32(last + 6, view.getUint32(last + 6, true) + 4096, true);
   longer.setUint32(last + 22, 0, true);
-  longer.setUint32(last + 22, checksum(new Uint8Array(longer.buffer, last)), true);
+  longer.setUint32(last + 22, oggChecksum(new Uint8Array(longer.buffer, last)), true);
   return longer.buffer;
 }
