@@ -15,7 +15,7 @@ export const chordSheetsPlugin: Plugin = {
     name: 'chord-sheets.name',
     description: 'chord-sheets.description',
     icon,
-    version: '1.1.1',
+    version: '1.2.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

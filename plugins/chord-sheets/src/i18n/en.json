@@ -64,6 +64,8 @@
       "label": "Your note on this song",
       "example": "e.g. Capo 2 · count in four bars · slow down in the bridge",
       "save": "Save note"
-    }
+    },
+    "print": "Print",
+    "printHint": "Prints it as you see it – or saves it as a PDF: choose that as the printer."
   }
 }

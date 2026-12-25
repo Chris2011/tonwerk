@@ -39,7 +39,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [LilyPond files](plugins/format-lilypond/CHANGELOG.md) (`format-lilypond`) | – | – | – | – | – | **1.0.0** |
 | [MEI files](plugins/format-mei/CHANGELOG.md) (`format-mei`) | – | – | – | – | – | **1.0.0** |
 | [LMMS projects](plugins/format-lmms/CHANGELOG.md) (`format-lmms`) | – | – | – | – | – | **1.0.0** |
-| [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.1.1** |
+| [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.2.0** |
 | [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.0.2** |
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Chord trainer](plugins/chord-trainer/CHANGELOG.md) (`chord-trainer`) | – | – | – | **1.0.0** | 1.0.0 | **1.0.1** |
@@ -179,7 +179,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Piano roll 1.0.0, SoundFonts 1.0.0, Song files 1.1.0, MuseScore files 1.0.0, Instrument sounds 1.1.0, Instruments 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
-- **Print, or save as a PDF**: tabs and notes as they are shown, black on white _(Tab player 1.2.0)_
+- **Print, or save as a PDF**: tabs, notes and chord sheets as they are shown, black on white _(Tab player 1.2.0, Chords & lyrics
+  1.2.0)_
 - **Export as MP3**, and in pro mode as OGG or Opus: small files to send, in three qualities _(Export audio 1.0.0)_
 - **Export a part, and as FLAC**: one part of the song, the loop or some bars instead of all of it; FLAC files hold the
   same sound in less space _(Export audio 1.0.0)_

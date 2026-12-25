@@ -48,6 +48,14 @@ test('offline: a pasted text tab is transposed, scrolls by itself, and the pedal
   await page.getByTestId('transpose-up').click();
   await expect(chords.first()).toHaveText('A');
   await expect(page.getByTestId('chord-sheet-lines')).toContainText('F♯m');
+
+  // on paper: the sheet without the tools
+  await page.emulateMedia({ media: 'print' });
+  await expect(chords.first()).toBeVisible();
+  for (const id of ['chord-sheet-print', 'chord-sheet-tools', 'autoscroll']) {
+    await expect(page.getByTestId(id)).toBeHidden();
+  }
+  await page.emulateMedia({ media: 'screen' });
   await page.reload();
   await expect(chords.first()).toHaveText('A');
 

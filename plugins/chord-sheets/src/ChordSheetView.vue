@@ -2,7 +2,7 @@
 import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { AppError, showNote, type PluginContext, type Project } from '@/plugin-api';
+import { AppError, printPage, showNote, type PluginContext, type Project } from '@/plugin-api';
 import { TwAlert, TwBadge, TwButton, TwDialog, TwPageHeader, TwTextarea } from '@/shared/ui';
 import { easiestCapo, keySpelling, shapeShift, shownChord, songSeconds, type SheetViews, type ViewChange } from './chordView';
 import SheetTools from './SheetTools.vue';
@@ -143,10 +143,11 @@ async function load(id: string): Promise<void> {
   }
 }
 watch(songId, load, { immediate: true });
+const print = () => printPage([song.value?.title, song.value?.artist].filter(Boolean).join(' - '));
 
 /** Each kind of line, as data: its classes. */
 const LINE_CLASSES = {
-  heading: 'font-display mt-6 mb-1 text-[1.1em] font-semibold first:mt-0',
+  heading: 'font-display break-after-avoid mt-6 mb-1 text-[1.1em] font-semibold first:mt-0',
   comment: 'italic opacity-70',
   lyrics: '',
   empty: 'h-4',
@@ -159,7 +160,7 @@ const LINE_CLASSES = {
     <TwPageHeader :title="song?.title ?? ''" :subtitle="song?.artist" />
     <TwAlert v-if="error" tone="error" data-testid="chord-sheet-error">{{ t(`errors.${error.code}`, error.params ?? {}) }}</TwAlert>
     <template v-else-if="song">
-      <div class="mb-4 flex min-h-8 flex-wrap items-center gap-3">
+      <div class="mb-4 flex min-h-8 flex-wrap items-center gap-3 print:hidden">
         <TwButton size="sm" :variant="stage ? 'primary' : 'outline'" data-testid="stage" :aria-pressed="stage" @click="setStage(!stage)">
           🎤 {{ t(stage ? 'chord-sheets.stage.leave' : 'chord-sheets.stage.enter') }}
         </TwButton>
@@ -169,12 +170,26 @@ const LINE_CLASSES = {
         <TwButton v-if="!stage && !writing" size="sm" variant="ghost" data-testid="note-edit" @click="writeNote">
           📝 {{ t(view.note ? 'chord-sheets.note.edit' : 'chord-sheets.note.add') }}
         </TwButton>
+        <TwButton
+          v-if="!stage"
+          size="sm"
+          variant="ghost"
+          :title="t('chord-sheets.printHint')"
+          data-testid="chord-sheet-print"
+          @click="print"
+        >
+          🖨 {{ t('chord-sheets.print') }}
+        </TwButton>
         <TwBadge v-if="place" tone="primary" data-testid="setlist-place">
           {{ t('chord-sheets.setlist.place', { list: place.list.name, n: place.index + 1, of: place.list.songs.length }) }}
         </TwBadge>
         <TwBadge v-else-if="pro && key" data-testid="chord-sheet-key">{{ t('chord-sheets.key', { key: showNote(key) }) }}</TwBadge>
       </div>
-      <form v-if="writing" class="mb-6 max-w-3xl space-y-2" @submit.prevent="saveNote">
+      <!-- the shapes on paper are those for this capo -->
+      <p v-if="capo" class="mb-4 hidden font-semibold print:block" data-testid="print-capo">
+        {{ t('chord-sheets.capo.fret', { fret: capo }) }}
+      </p>
+      <form v-if="writing" class="mb-6 max-w-3xl space-y-2 print:hidden" @submit.prevent="saveNote">
         <TwTextarea
           v-model="noteText"
           :rows="3"
@@ -196,7 +211,7 @@ const LINE_CLASSES = {
       >
         📝 {{ view.note }}
       </p>
-      <SheetTools v-if="!stage" :view="view" :capo="capo" :suggested="suggested" :pro="pro" @change="change" />
+      <SheetTools v-if="!stage" class="print:hidden" :view="view" :capo="capo" :suggested="suggested" :pro="pro" @change="change" />
       <ul
         v-if="!stage && shapes && songChords.length"
         class="mb-6 flex flex-wrap gap-2"
@@ -218,7 +233,7 @@ const LINE_CLASSES = {
             :class="TABS[`${stage}`]"
             data-testid="chord-sheet-tab"
             >{{ block.lines.join('\n') }}</pre>
-          <p v-else-if="block.line.chords.length" class="flex flex-wrap items-end" data-testid="chord-sheet-line">
+          <p v-else-if="block.line.chords.length" class="flex break-inside-avoid flex-wrap items-end" data-testid="chord-sheet-line">
             <span v-for="(piece, j) in segments(block.line)" :key="j" class="inline-flex flex-col">
               <TwButton
                 v-if="piece.chord && shapes"
@@ -243,7 +258,12 @@ const LINE_CLASSES = {
           >
         </template>
       </div>
-      <nav v-if="place" class="mt-10 mb-24 flex flex-wrap gap-3" :aria-label="t('chord-sheets.setlist.nav')" data-testid="setlist-nav">
+      <nav
+        v-if="place"
+        class="mt-10 mb-24 flex flex-wrap gap-3 print:hidden"
+        :aria-label="t('chord-sheets.setlist.nav')"
+        data-testid="setlist-nav"
+      >
         <TwButton v-if="place.previous" data-testid="setlist-previous" @click="goTo(place.index - 1)">
           ← {{ titleOf(place.previous) ?? t('chord-sheets.setlist.previous') }}
         </TwButton>
@@ -252,7 +272,7 @@ const LINE_CLASSES = {
         </TwButton>
         <span v-else class="ms-auto opacity-70" data-testid="setlist-end">{{ t('chord-sheets.setlist.end') }}</span>
       </nav>
-      <div class="fixed bottom-20 left-3 z-20 sm:bottom-4 sm:left-4">
+      <div class="fixed bottom-20 left-3 z-20 sm:bottom-4 sm:left-4 print:hidden">
         <TwButton
           variant="primary"
           class="min-w-36 shadow-lg"

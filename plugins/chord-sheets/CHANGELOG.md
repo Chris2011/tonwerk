@@ -3,7 +3,11 @@
 The plugin `chord-sheets`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.1] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- **Print**, or save as a PDF: the sheet as you see it, transposed and with its capo, the shapes and your note.
 
 ### Changed
 

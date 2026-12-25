@@ -64,6 +64,8 @@
       "label": "Deine Notiz zu diesem Lied",
       "example": "z. B. Kapo 2 · vier Takte einzählen · in der Bridge langsamer",
       "save": "Notiz speichern"
-    }
+    },
+    "print": "Drucken",
+    "printHint": "Druckt es, wie du es siehst – oder speichert es als PDF: Wähle das als Drucker."
   }
 }

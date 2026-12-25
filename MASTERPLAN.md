@@ -1231,7 +1231,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
 - [x] MP3, OGG and Opus export (in `export-audio`) – simple: MP3, three qualities; pro: OGG, Opus, kbit/s
 - [ ] Plugin `format-ffmpeg`: open audio the browser cannot (ffmpeg.wasm)
-- [ ] PDF and print: notation, tabs and chord sheets as a print view
+- [x] PDF and print: notation, tabs and chord sheets as shown, through the browser's print window
 - [ ] `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
   `docs/wiki/music-sources.md` › "Fit for a source plugin"
 - [ ] Plugin `wam-host`: Web Audio Modules 2 instruments and effects of others in the studio
@@ -1344,6 +1344,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **Print and PDF** in the tab player and the chord sheets: what is shown goes on paper, so there is nothing to
+  set (pro: tab/notes and hidden tracks are chosen on the page already). `printPage` (plugin API) opens the browser's print
+  window, which saves PDFs too; `styles.css` leaves out header and menus and prints black on white in both themes. The tab
+  player draws the song once more at the width of A4/Letter, as the sheet on screen draws only what is scrolled to;
+  alphaTab's own `print` needs a pop-up window, which tablets refuse. Checked as real PDFs (45 bars; 9 verses). Notes:
+  Ctrl+P in the tab player prints the page as drawn so far, the button prints all; no setlist in one go; studio songs
+  have no print yet.
 - 2026-12-25 – **MP3, OGG and Opus export.** Not through ffmpeg.wasm (tens of MB for three encoders) but
   `wasm-media-encoders` (LAME 130 KB, libvorbis 440 KB, separate files loaded on first use, cached for offline) and the
   browser's own Opus encoder with an Ogg writer of our own (`oggOpus.ts`); Opus is offered only where the browser has it.
