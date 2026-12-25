@@ -156,6 +156,8 @@ export interface EffectSlot {
   effect: string;
   bypass: boolean;
   params: Record<string, number>;
+  /** What it keeps beside its knobs, as text only it understands – an effect of others with a window of its own. */
+  state?: string;
   /** The track whose sound drives it (sidechain), for an effect that listens to one – a ducking, a gate. */
   key?: string;
 }
@@ -244,7 +246,8 @@ export interface Lyric {
   line?: boolean;
 }
 
-export type InstrumentRef = { gmProgram: number } | { instrumentId: string; params?: Record<string, number> };
+/** `state`: what the instrument keeps beside its knobs, as text only it understands. */
+export type InstrumentRef = { gmProgram: number } | { instrumentId: string; params?: Record<string, number>; state?: string };
 
 /** `instrumentId` of the General MIDI drum kit (MIDI channel 10): the note numbers are drums, not pitches. */
 export const GM_DRUMS = 'gm-drums';

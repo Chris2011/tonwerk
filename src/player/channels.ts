@@ -1,7 +1,7 @@
 import { paramsOf, type AutomatedParam, type Effect, type EffectRegistry } from '@/effects/effects';
 import { activeLanes, AUTOMATION_RANGE, insertTarget, reach } from '@/project/automation';
 import { isFolder } from '@/project/routing';
-import type { AutomationTarget, TrackBase, Vca } from '@/project/types';
+import { MASTER, type AutomationTarget, type TrackBase, type Vca } from '@/project/types';
 
 type ChannelTrack = Pick<TrackBase, 'id' | 'mute' | 'solo' | 'volumeDb' | 'pan' | 'sends' | 'trimDb' | 'phase' | 'vca' | 'folder'> & {
   kind?: string;
@@ -175,6 +175,17 @@ export class Channels {
       : [{ param: channel.pan.pan, scale: (pan) => Math.max(-1, Math.min(1, pan)) }];
   }
 
+  /** The effect in a slot of a track, or of the master. */
+  effect(trackId: string, slotId: string): Effect | undefined {
+    return (trackId === MASTER ? this.mix : this.nodes.get(trackId))?.slots.get(slotId)?.instance;
+  }
+
+  /** Once every effect is there and has what was sent to it. Rejects when one could not be loaded. */
+  async ready(): Promise<void> {
+    const channels = [this.mix, ...this.nodes.values()];
+    await Promise.all(channels.flatMap(({ slots }) => [...slots.values()].map(({ instance }) => instance.ready?.())));
+  }
+
   /** How loud each channel is now, after its fader – its highest sample, 0 … 1 (and more when too loud); `master` too. */
   peaks(): Map<string, number> {
     const out = new Map([...this.nodes].map(([id, { meter }]) => [id, this.peakOf(meter)]));
@@ -217,9 +228,9 @@ export class Channels {
       // the knobs a line moves are left to it
       const automated = new Set(lanes.flatMap((target) => (target.startsWith(`insert:${slot.id}:`) ? [target.split(':')[2]!] : [])));
       if (made) {
-        made.instance.set(params, automated);
+        made.instance.set(params, automated, slot.state);
       } else {
-        channel.slots.set(slot.id, { effect: slot.effect, instance: type.create(this.ctx, params) });
+        channel.slots.set(slot.id, { effect: slot.effect, instance: type.create(this.ctx, params, slot.state) });
       }
     }
     const playing = wanted.filter((slot) => !slot.bypass).map((slot) => channel.slots.get(slot.id)!.instance);

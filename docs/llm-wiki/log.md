@@ -8,6 +8,7 @@ updated: 2026-11-20
 
 Newest first. One line per change: date, what, why.
 
+- 2026-12-25: Plugins and commands: effects and instruments that load, keep a state and bring a window (`ready`, `state`, `settings`, `player.made`) – needed for modules of others.
 - 2026-12-25: Project conventions: `AGENTS.md` is the only file with working rules; `CLAUDE.md` is gone.
 - 2026-12-24: Project conventions: the working rules live in `AGENTS.md`, which every AI tool reads; `CLAUDE.md` only imports it.
 - 2026-12-23: Project conventions: notes and chords are shown through `showNote` – German said H on one page and B on the next.

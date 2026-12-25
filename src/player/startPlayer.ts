@@ -5,9 +5,9 @@ import type { Project } from '@/project/types';
 import { AppError } from '@/shared/errors';
 import { toast } from '@/toast/toasts';
 import { provideService } from '@/plugin-host/serviceRegistry';
-import type { EffectRegistry } from '@/effects/effects';
+import type { Effect, EffectRegistry } from '@/effects/effects';
 import type { NoteEffectRegistry } from '@/noteEffects/noteEffects';
-import type { InstrumentRegistry } from '@/instruments/instruments';
+import type { Instrument, InstrumentRegistry } from '@/instruments/instruments';
 import { ProjectPlayer } from './projectPlayer';
 import type { Listening } from './listening';
 import { renderProject } from './render';
@@ -23,6 +23,8 @@ export interface PlayerService {
   hold(trackId: string, pitch: number, velocity: number): () => void;
   /** Listens to a sound live through a track's channel (effects, fader); gives back how to stop. */
   monitor(trackId: string, source: AudioNode): () => void;
+  /** What plays a track now: its instrument, or the effect in the slot `insertId` (track `master` for the whole mix). */
+  made(trackId: string, insertId?: string): Instrument | Effect | undefined;
   /** How loud each track is now – its highest sample after the fader, 0 … 1 – and `master`. */
   meters(): Map<string, number>;
   /** How the mix is heard now (dim, mono, a track alone) – reactive; changed with the command `listen.set`. */
@@ -76,6 +78,7 @@ export function startPlayer(
     { deep: true, immediate: true },
   );
   provideService('player', {
+    made: (trackId, insertId) => player.made(trackId, insertId),
     meters: () => player.meters(),
     listening: () => player.listening(),
     monitor: (trackId, source) => player.monitor(trackId, source),

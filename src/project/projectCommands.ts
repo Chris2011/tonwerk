@@ -369,6 +369,7 @@ export function registerProjectCommands(
           frozen: { type: 'boolean', description: 'An audio or instrument track whose effects listen to no other track' },
           folded: { type: 'boolean', description: 'A folder only: its tracks shown as one row' },
           instrumentId: { type: 'string', description: 'An instrument track only; ids from the instruments service' },
+          instrumentState: { type: 'string', description: 'What its instrument keeps, as text that only the instrument understands' },
         },
         required: ['id'],
       },
@@ -386,6 +387,7 @@ export function registerProjectCommands(
         frozen?: boolean;
         folded?: boolean;
         instrumentId?: string;
+        instrumentState?: string;
       }) => {
         const t = track(p?.id);
         if (p.folded !== undefined) {
@@ -404,6 +406,9 @@ export function registerProjectCommands(
             throw new AppError('track.invalidKind', 'Only an instrument track has an instrument', { kind: t.kind });
           }
           t.instrument = { instrumentId: String(p.instrumentId) };
+        }
+        if (p.instrumentState !== undefined && t.kind === 'instrument' && 'instrumentId' in t.instrument) {
+          t.instrument.state = String(p.instrumentState);
         }
         if (p.mute !== undefined) {
           t.mute = p.mute;
@@ -778,10 +783,10 @@ export function registerProjectCommands(
       title: 'commands.insertSet',
       palette: false,
       undoable: true,
-      merge: (p: { id: string; params?: Record<string, number> }) =>
-        p?.params ? `insert.set:${p.id}:${Object.keys(p.params).sort().join()}` : undefined,
+      merge: (p: { id: string; params?: Record<string, number>; state?: string }) =>
+        p?.params && p.state === undefined ? `insert.set:${p.id}:${Object.keys(p.params).sort().join()}` : undefined,
       description:
-        'Changes an insert: some of its knobs (the others stay), whether it is bypassed, or the track that drives it (`key`, sidechain; empty for none).',
+        'Changes an insert: some of its knobs (the others stay), whether it is bypassed, the track that drives it (`key`, sidechain; empty for none), or what it keeps beside its knobs (`state`, text only the effect understands).',
       params: {
         type: 'object',
         properties: {
@@ -789,11 +794,12 @@ export function registerProjectCommands(
           id: { type: 'string' },
           params: { type: 'object' },
           bypass: { type: 'boolean' },
+          state: { type: 'string' },
           key: { type: 'string', description: 'Track id; an empty string takes it away' },
         },
         required: ['trackId', 'id'],
       },
-      run: (p: { trackId: string; id: string; params?: Record<string, number>; bypass?: boolean; key?: string }) => {
+      run: (p: { trackId: string; id: string; params?: Record<string, number>; bypass?: boolean; key?: string; state?: string }) => {
         const slot = insertOf(p?.trackId, p.id);
         if (p.key) {
           track(p.key);
@@ -806,6 +812,9 @@ export function registerProjectCommands(
         }
         if (p.params) {
           Object.assign(slot.params, numbers(p.params));
+        }
+        if (p.state !== undefined) {
+          slot.state = String(p.state);
         }
         if (p.bypass !== undefined) {
           slot.bypass = p.bypass;

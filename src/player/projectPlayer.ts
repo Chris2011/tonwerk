@@ -4,7 +4,7 @@ import type { AudioStore, PlayableSource } from '@/audio/store/audioStore';
 import { systemTimer, type Timer } from '@/audio/transport';
 import { timelineOf } from '@/project/timeline';
 import { PPQ, type AudioClip, type InstrumentTrack, type Project, type Track } from '@/project/types';
-import type { EffectRegistry } from '@/effects/effects';
+import type { Effect, EffectRegistry } from '@/effects/effects';
 import type { NoteEffectRegistry } from '@/noteEffects/noteEffects';
 import type { Instrument, InstrumentRegistry } from '@/instruments/instruments';
 import { Channels, gainOf } from './channels';
@@ -104,7 +104,24 @@ export class ProjectPlayer {
           .catch(this.deps.onError),
       ),
     );
+    if (this.project) {
+      const channels = this.update();
+      this.makeInstruments();
+      const loading = [channels, ...[...this.instruments.values()].map((i) => i.instrument)].map((made) => made.ready?.());
+      await Promise.all(loading.map((one) => one?.catch(this.deps.onError)));
+    }
     this.deps.song.play(countInBars);
+  }
+
+  /** What plays a track now – its instrument, or the effect in one of its slots (`master` for the whole mix). */
+  made(trackId: string, insertId?: string): Instrument | Effect | undefined {
+    if (!this.project) {
+      return undefined;
+    }
+    this.thaw(trackId);
+    const channels = this.update();
+    this.makeInstruments();
+    return insertId ? channels.effect(trackId, insertId) : this.instruments.get(trackId)?.instrument;
   }
 
   /**
@@ -378,15 +395,16 @@ export class ProjectPlayer {
     }
     for (const track of tracks) {
       const type = instruments?.forTrack(track.instrument);
-      const made = JSON.stringify([type?.id, track.instrument]);
+      const { params, state } = 'instrumentId' in track.instrument ? track.instrument : {};
+      const made = JSON.stringify([type?.id, { ...track.instrument, state: undefined }]);
       const had = this.instruments.get(track.id);
       const input = this.channels?.input(track.id);
       if (had?.made === made || !type || !input) {
+        had?.instrument.restore?.(state);
         continue;
       }
       had?.instrument.dispose();
-      const params = 'params' in track.instrument ? track.instrument.params : undefined;
-      this.instruments.set(track.id, { made, instrument: type.create(engine.context, input, params) });
+      this.instruments.set(track.id, { made, instrument: type.create(engine.context, input, params, state) });
     }
   }
 

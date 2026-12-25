@@ -28,8 +28,13 @@ export interface Effect {
   output: AudioNode;
   /** Where the sound of the track that drives it comes in (sidechain), for an effect that listens to one. */
   key?: AudioNode;
-  /** Every knob, already within its range – but those in `automated` are left alone: a line of automation moves them. */
-  set(params: Readonly<Record<string, number>>, automated?: ReadonlySet<string>): void;
+  /**
+   * Once it has loaded and what was sent to it has arrived, for one that takes time: awaited before the song plays and
+   * twice in an export – after it is made, and before it renders. Rejects when it cannot be loaded.
+   */
+  ready?(): Promise<void>;
+  /** Every knob, already within its range – but those in `automated` are left alone: a line of automation moves them. `state`: as in `create`. */
+  set(params: Readonly<Record<string, number>>, automated?: ReadonlySet<string>, state?: string): void;
   /** What moves when a knob turns – the audio parameters and how its value becomes theirs –, for automation. */
   params?(id: string): readonly AutomatedParam[];
   dispose(): void;
@@ -37,7 +42,7 @@ export interface Effect {
 
 /** An audio parameter a knob moves, and how the knob's value becomes the parameter's (ms → s, dB → gain …). */
 export interface AutomatedParam {
-  param: AudioParam;
+  param: Pick<AudioParam, 'setValueAtTime' | 'linearRampToValueAtTime' | 'cancelScheduledValues'>;
   scale(value: number): number;
 }
 
@@ -51,12 +56,17 @@ export interface EffectType {
   presets: readonly EffectPreset[];
   /** It listens to another track (sidechain): i18n key of what choosing that track means, e.g. “Quieter when … plays”. */
   key?: string;
+  /** Id of a command that opens its own settings, with `{ trackId, insertId }` – for an effect that brings a window. */
+  settings?: string;
   /** How long it rings on after the sound stopped (seconds) – an export lasts that much longer. */
   tail?(params: Readonly<Record<string, number>>): number;
   /** What must be loaded into a context before it plays there (a worklet): awaited before an export. */
   prepare?(ctx: BaseAudioContext): Promise<void>;
-  /** Makes one in this context – the app's, or an offline one for export (ADR-007). */
-  create(ctx: BaseAudioContext, params: Readonly<Record<string, number>>): Effect;
+  /**
+   * Makes one in this context – the app's, or an offline one for export (ADR-007). `state`: what it keeps beside its
+   * knobs (`EffectSlot.state`), which only it understands.
+   */
+  create(ctx: BaseAudioContext, params: Readonly<Record<string, number>>, state?: string): Effect;
 }
 
 /** An effect's knobs: the given ones within their ranges, the others at their defaults. */

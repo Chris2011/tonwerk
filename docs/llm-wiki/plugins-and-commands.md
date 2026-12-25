@@ -1,7 +1,7 @@
 ---
 title: Plugins and commands
 sources: [src/plugin-api.ts, src/plugin-host/host.ts, src/plugin-host/context.ts, plugins/example/src/index.ts, src/settings/settingsCommands.ts, docs/adr/001-core-vs-plugin.md, docs/adr/003-service-registry.md, src/plugin-host/serviceRegistry.ts, src/audio/startAudio.ts, src/input/startInput.ts, src/analysis/startAnalysis.ts, src/plugins/builtin/tuner/index.ts]
-updated: 2026-12-20
+updated: 2026-12-25
 ---
 
 # Plugins and commands
@@ -67,6 +67,7 @@ ctx.commands.register({
 - Schedule musical events on the audio clock with `audio.transport.beat.on(({ time }) => …)`, not with timers: the transport announces every beat ahead with its exact time (`src/audio/transport.ts`).
 - The open project saves itself as it changes (`src/project/projectSession.ts`): change it through commands and it is kept – nothing else to call. A long gesture (a drag) is one command at its end, else every step is an undo step.
 - Studio audio ([ADR-007](../adr/007-studio-audio.md)): an effect or instrument builds its nodes in the `BaseAudioContext` it is given, never in `audio.engine.context` – export renders the same chain offline. Clip starts are rounded to the sample frame; else chunks click at their seams.
+- An effect or instrument that takes time to load says when it is there (`ready`: awaited before playing and exporting), keeps what does not fit knobs as text in the song (`state`), and names a command that opens its window (`settings`). Its live instance comes from `player.made(trackId, insertId)`; example: `plugins/wam-host`.
 - A plugin that makes notes sets `made` on its clips (`by`: its id, `how`: what it needs to play them again). It replaces only clips that still have it: editing the notes takes it away, and then they are the user's (`layClips`, `src/project/layClips.ts`).
 - New data in the project that lies at ticks (`Project` in `src/project/types.ts`) must move with the bars: add it to `cutAt`, `extract`, `remap` and `place` in `src/project/timeEdit.ts`, with a test that moves, copies and removes bars.
 - What sounds in a song is scheduled from `audio.song.stretches(from, to)` (`src/audio/songTransport.ts`), which already knows the loop; on `changed` drop what is scheduled and begin anew. Nobody works out loops or tempo on their own.

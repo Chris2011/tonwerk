@@ -89,6 +89,7 @@ export async function renderProject(
   channels.update(tracks, project.masterDb, project.vcas, master);
   // effects in a worklet join their channel a moment after they are made: before the rendering starts
   await Promise.resolve();
+  await channels.ready();
   const ticks = { secondsAt: (tick: number) => timeline.ms(tick) / 1000, tickAt: (s: number) => timeline.tick(s * 1000) };
   for (const track of tracks) {
     for (const lane of activeLanes(track.automation)) {
@@ -117,10 +118,16 @@ export async function renderProject(
     node.connect(gain).connect(channels.input(id)!);
     node.start(start / sampleRate);
   }
-  for (const { track, type, notes: all } of notes) {
-    const params = 'params' in track.instrument ? track.instrument.params : undefined;
-    const instrument = type.create(ctx, channels.input(track.id)!, params);
-    all.forEach(({ at, ...note }) => instrument.play({ ...note, time: at }));
-  }
+  await Promise.all(
+    notes.map(async ({ track, type, notes: all }) => {
+      const { params, state } = 'instrumentId' in track.instrument ? track.instrument : {};
+      const instrument = type.create(ctx, channels.input(track.id)!, params, state);
+      await instrument.ready?.();
+      all.forEach(({ at, ...note }) => instrument.play({ ...note, time: at }));
+      await instrument.ready?.();
+    }),
+  );
+  // the lines of automation have arrived too
+  await channels.ready();
   return ctx.startRendering();
 }

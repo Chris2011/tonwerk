@@ -110,11 +110,9 @@ export function createLauncher(ctx: PluginContext) {
     await type.prepare?.(engine.context, new Set(slots.flatMap((s) => s?.notes.map((n) => n.pitch) ?? [])));
     const out = engine.context.createGain();
     out.connect(engine.master);
-    const made = {
-      runs: [] as Run[],
-      out,
-      instrument: type.create(engine.context, out, 'params' in instrument ? instrument.params : undefined),
-    };
+    const { params, state: kept } = 'instrumentId' in instrument ? instrument : {};
+    const made = { runs: [] as Run[], out, instrument: type.create(engine.context, out, params, kept) };
+    await made.instrument.ready?.();
     columns.set(trackId, made);
     return made;
   }

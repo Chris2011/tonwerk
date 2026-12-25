@@ -23,6 +23,13 @@ export interface Instrument {
   hold(note: Omit<NoteToPlay, 'duration'>): (at: number) => void;
   /** Quiet from `at` on: what sounds then stops, what would begin later does not. */
   silence(at: number): void;
+  /**
+   * Once it has loaded and what was sent to it has arrived, for one that takes time: awaited before the song plays and
+   * twice in an export – after it is made, and before it renders. Rejects when it cannot be loaded.
+   */
+  ready?(): Promise<void>;
+  /** What it keeps (`InstrumentRef.state`) changed: takes it over, instead of being made anew. */
+  restore?(state: string | undefined): void;
   dispose(): void;
 }
 
@@ -36,10 +43,15 @@ export interface InstrumentType {
   drums?: boolean;
   /** The General MIDI programs (0 … 127) of imported files it plays; a type without them plays any. */
   programs?: readonly number[];
+  /** Id of a command that opens its own settings, with `{ trackId }` – for an instrument that brings a window. */
+  settings?: string;
   /** Loads what it needs for these pitches: awaited before the song plays and before an export. */
   prepare?(ctx: BaseAudioContext, pitches: Iterable<number>): Promise<void>;
-  /** Makes one in this context, sounding into `out` – the app's, or an offline one for export (ADR-007). */
-  create(ctx: BaseAudioContext, out: AudioNode, params?: Readonly<Record<string, number>>): Instrument;
+  /**
+   * Makes one in this context, sounding into `out` – the app's, or an offline one for export (ADR-007). `state`: what it
+   * keeps beside its knobs, which only it understands.
+   */
+  create(ctx: BaseAudioContext, out: AudioNode, params?: Readonly<Record<string, number>>, state?: string): Instrument;
 }
 
 /** Every instrument plugins offer, and which one plays a track. */

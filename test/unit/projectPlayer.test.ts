@@ -253,6 +253,44 @@ describe('project player', () => {
     expect(instrument.dispose).toHaveBeenCalledTimes(1);
   });
 
+  it('waits for an instrument that loads, tells when it cannot, and gives it what it keeps without making it anew', async () => {
+    const fake = fakeContext();
+    const project = createProject();
+    const song = new SongTransport(() => fake.ctx.currentTime, timelineOf(project), { set: () => 1, clear: () => {} });
+    const ready = vi.fn(async () => expect(song.playing).toBe(false));
+    const instrument = { play: vi.fn(), hold: vi.fn(), silence: vi.fn(), dispose: vi.fn(), restore: vi.fn(), ready };
+    const create = vi.fn((..._made: unknown[]) => instrument);
+    const track = createTrack('instrument', 'Keys') as InstrumentTrack;
+    track.instrument = { instrumentId: 'x.synth', state: 'one' };
+    project.tracks = [track];
+    const onError = vi.fn();
+    const player = new ProjectPlayer({
+      engine: { context: fake.ctx, master: {}, resume: async () => {} } as unknown as AudioEngine,
+      song,
+      store: { atRate: vi.fn(), read: vi.fn() },
+      onError,
+      instruments: { forTrack: () => ({ id: 'x.synth', name: 'x', create }) },
+      timer: { set: () => 1, clear: () => {} },
+    });
+    player.setProject(project);
+    await player.play();
+    expect(ready).toHaveBeenCalledTimes(1);
+    expect(song.playing).toBe(true);
+    expect(create.mock.calls[0]![3]).toBe('one');
+    song.stop();
+    track.instrument.state = 'two';
+    player.setProject(project);
+    expect(player.made(track.id)).toBe(instrument);
+    expect(instrument.restore).toHaveBeenLastCalledWith('two');
+    expect(create).toHaveBeenCalledTimes(1);
+    // the rest of the song plays without it
+    const lost = new Error('offline');
+    ready.mockRejectedValueOnce(lost);
+    await player.play();
+    expect(onError).toHaveBeenCalledWith(lost);
+    expect(song.playing).toBe(true);
+  });
+
   it('plays a frozen instrument track from its file, the instrument itself silent', async () => {
     const fake = fakeContext();
     const project = createProject();
