@@ -6,7 +6,7 @@ import icon from './icon.svg';
 
 /** SoundFonts for plugins: `ctx.services.get('soundFonts')`. */
 export interface SoundFontsService {
-  /** Keeps a `.sf2` or `.sf3` file on this device; its id. Throws `soundfonts.cannotRead` or `soundfonts.full`. */
+  /** Keeps a `.sf2` or `.sf3` file, or a `.zip` with `.sfz` files and their samples, on this device; its id. Throws `soundfonts.*`. */
   add(file: File): Promise<string>;
 }
 declare module '@/plugin-api' {
@@ -30,6 +30,9 @@ export const soundFontsPlugin: Plugin = {
   async activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
+    for (const id of ['soundfont', 'sfz']) {
+      ctx.glossary.registerTerm({ id, title: `soundfonts.terms.${id}.title`, text: `soundfonts.terms.${id}.text` });
+    }
     const fonts = await createFonts(ctx);
     ctx.services.provide('soundFonts', { add: fonts.add });
     ctx.ui.registerRoute({ path: '/soundfonts', component: () => import('./SoundFontsView.vue'), props: { ctx, fonts } });

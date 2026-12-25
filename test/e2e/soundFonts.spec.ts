@@ -31,6 +31,12 @@ test('more sounds: search, take one for a track, add a SoundFont and remove it',
   await page.getByTestId('soundfonts-remove-yes').click();
   await expect(page.getByTestId('soundfonts-font')).toHaveCount(0);
 
+  // an .sfz alone has no sound
+  const alone = page.waitForEvent('filechooser');
+  await page.getByTestId('soundfonts-add').click();
+  await (await alone).setFiles({ name: 'Piano.sfz', mimeType: 'text/plain', buffer: Buffer.from('<region> sample=a.wav') });
+  await expect(page.getByTestId('toast').first()).toContainText('only the list of the sounds');
+
   // the sound of the app is still there after a reload
   await page.goto('/studio/song');
   await page.getByTestId('studio-arm').click();

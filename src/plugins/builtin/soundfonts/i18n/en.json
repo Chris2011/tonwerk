@@ -1,7 +1,7 @@
 {
   "soundfonts": {
     "name": "SoundFonts",
-    "description": "More sounds for the instrument tracks of the studio: over a hundred that come with Tonwerk, and those of your own SoundFont files (.sf2, .sf3).",
+    "description": "More sounds for the instrument tracks of the studio: over a hundred that come with Tonwerk, and those of your own SoundFont (.sf2, .sf3) and SFZ files.",
     "title": "More sounds",
     "back": "Back to the song",
     "forTrack": "Pick a sound for “{name}”. Listen first with ▶.",
@@ -9,8 +9,8 @@
     "font": "Sounds from",
     "builtIn": "Tonwerk",
     "search": "Search sounds",
-    "add": "SoundFont file",
-    "hint": "SoundFonts are files full of instrument sounds; many are free on the internet. Choose one or drop it here – it stays on this device.",
+    "add": "Sound file",
+    "hint": "SoundFonts (.sf2, .sf3) and SFZ instruments (.zip) are files full of sounds; many are free on the internet. Choose one or drop it here – it stays on this device.",
     "loading": "Loading the sounds …",
     "nothing": "No sound with this name.",
     "instruments": "Instruments",
@@ -19,17 +19,31 @@
     "take": "Use",
     "takeNamed": "Use {name}",
     "details": "Bank {bank} · Program {program} · {from} to {to}",
-    "remove": "Remove SoundFont",
-    "removeText": "Remove this SoundFont from this device? Tracks with its sounds will play on another instrument.",
-    "cancel": "Cancel"
+    "remove": "Remove these sounds",
+    "removeText": "Remove these sounds from this device? Tracks that play them will play on another instrument.",
+    "cancel": "Cancel",
+    "folder": "SFZ folder",
+    "folderHint": "A folder with .sfz files and their samples.",
+    "terms": {
+      "soundfont": {
+        "title": "SoundFont",
+        "text": "A file full of instrument sounds (.sf2 or .sf3): recordings of real instruments, spread over the keys. Many programs read it."
+      },
+      "sfz": {
+        "title": "SFZ",
+        "text": "Instrument sounds as a folder: the recordings (samples), and a text file (.sfz) that says which one plays on which key. Often handed around as a ZIP file."
+      }
+    }
   },
   "errors": {
     "soundfonts": {
-      "cannotRead": "“{name}” is no SoundFont Tonwerk can read (.sf2 or .sf3).",
+      "cannotRead": "“{name}” has no sounds Tonwerk can read (.sf2, .sf3, or a .zip with .sfz files).",
       "full": "“{name}” could not be kept – is there room left on this device?",
       "notLoaded": "The sound could not be loaded.",
       "gone": "This SoundFont is no longer on this device. Add its file again.",
-      "unknown": "This SoundFont has no such sound."
+      "unknown": "This SoundFont has no such sound.",
+      "alone": "“{name}” is only the list of the sounds. Choose the whole folder with its samples, or the .zip it came in.",
+      "noSamples": "The samples of these SFZ files are not there. Choose the folder that holds both, or the .zip they came in."
     }
   }
 }

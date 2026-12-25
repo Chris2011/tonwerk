@@ -5,7 +5,9 @@ import type { PluginContext } from '@/plugin-api';
 import { createFontInstrument, levelAt } from '@/plugins/builtin/soundfonts/fontInstrument';
 import { BUILT_IN, createFonts } from '@/plugins/builtin/soundfonts/fonts';
 import { PresetSound } from '@/plugins/builtin/soundfonts/presetSound';
+import { readSfz } from '@/plugins/builtin/soundfonts/readSfz';
 import { readSoundFont } from '@/plugins/builtin/soundfonts/readSoundFont';
+import { zip } from '@/shared/zip';
 
 const bytes = readFileSync('node_modules/@coderline/alphatab/dist/soundfont/sonivox.sf2');
 
@@ -64,6 +66,22 @@ describe('an instrument on a sound of a SoundFont', () => {
   });
 });
 
+it('samples take turns on a key, and a one-shot plays on when the key is let go', async () => {
+  const text = [1, 2].map((n) => `<region> sample=${n}.wav key=60 loop_mode=one_shot seq_length=2 seq_position=${n} tune=${n}`);
+  const files = [new Blob([text.join('\n')]), new Blob(['1']), new Blob(['2'])];
+  const font = await readSfz(await zip(['kit.sfz', '1.wav', '2.wav'].map((name, i) => ({ name, data: files[i]! }))));
+  const { audio, out, sources } = fakeAudio();
+  Object.assign(audio, { decodeAudioData: async () => ({ duration: 1 }) });
+  const sound = new PresetSound(async () => font, font.presets[0]!);
+  await sound.load(audio, [60]);
+  const kit = createFontInstrument(sound, audio, out);
+  for (const time of [1, 2, 3]) {
+    kit.play({ pitch: 60, velocity: 100, time, duration: 0.1 });
+  }
+  expect(sources.map((s) => Math.round(1200 * Math.log2(s.playbackRate.value)))).toEqual([1, 2, 1]);
+  expect(sources.every((s) => !s.stop.mock.calls.length)).toBe(true);
+});
+
 describe('the SoundFonts of this device', () => {
   function plugin(kept = new Map<string, unknown>()) {
     const instruments = new InstrumentRegistry();
@@ -100,6 +118,7 @@ describe('the SoundFonts of this device', () => {
     const { ctx, kept } = plugin();
     const fonts = await createFonts(ctx);
     await expect(fonts.add(new File(['x'], 'x.sf2'))).rejects.toMatchObject({ code: 'soundfonts.cannotRead' });
+    await expect(fonts.add(new File(['x'], 'x.sfz'))).rejects.toMatchObject({ code: 'soundfonts.alone' });
     expect(kept.size).toBe(0);
     vi.stubGlobal(
       'fetch',

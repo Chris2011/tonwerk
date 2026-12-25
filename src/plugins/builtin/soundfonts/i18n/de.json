@@ -1,7 +1,7 @@
 {
   "soundfonts": {
     "name": "SoundFonts",
-    "description": "Mehr Klänge für die Instrumentenspuren im Studio: über hundert bringt Tonwerk mit, dazu die aus deinen eigenen SoundFont-Dateien (.sf2, .sf3).",
+    "description": "Mehr Klänge für die Instrumentenspuren im Studio: über hundert bringt Tonwerk mit, dazu die aus deinen eigenen SoundFont- (.sf2, .sf3) und SFZ-Dateien.",
     "title": "Mehr Klänge",
     "back": "Zurück zum Song",
     "forTrack": "Such einen Klang für „{name}“ aus. Mit ▶ hörst du ihn vorher an.",
@@ -9,8 +9,8 @@
     "font": "Klänge aus",
     "builtIn": "Tonwerk",
     "search": "Klänge suchen",
-    "add": "SoundFont-Datei",
-    "hint": "SoundFonts sind Dateien voller Instrumentenklänge; viele gibt es kostenlos im Internet. Wähl eine aus oder zieh sie hierher – sie bleibt auf diesem Gerät.",
+    "add": "Klang-Datei",
+    "hint": "SoundFonts (.sf2, .sf3) und SFZ-Instrumente (.zip) sind Dateien voller Klänge; viele gibt es kostenlos im Internet. Wähl eine aus oder zieh sie hierher – sie bleibt auf diesem Gerät.",
     "loading": "Klänge werden geladen …",
     "nothing": "Kein Klang mit diesem Namen.",
     "instruments": "Instrumente",
@@ -19,17 +19,31 @@
     "take": "Nehmen",
     "takeNamed": "{name} nehmen",
     "details": "Bank {bank} · Programm {program} · {from} bis {to}",
-    "remove": "SoundFont entfernen",
-    "removeText": "Diese SoundFont von diesem Gerät entfernen? Spuren mit ihren Klängen spielen dann auf einem anderen Instrument.",
-    "cancel": "Abbrechen"
+    "remove": "Diese Klänge entfernen",
+    "removeText": "Diese Klänge von diesem Gerät entfernen? Spuren, die sie spielen, bekommen dann ein anderes Instrument.",
+    "cancel": "Abbrechen",
+    "folder": "SFZ-Ordner",
+    "folderHint": "Ein Ordner mit .sfz-Dateien und ihren Samples.",
+    "terms": {
+      "soundfont": {
+        "title": "SoundFont",
+        "text": "Eine Datei voller Instrumentenklänge (.sf2 oder .sf3): Aufnahmen echter Instrumente, über die Tasten verteilt. Viele Programme lesen sie."
+      },
+      "sfz": {
+        "title": "SFZ",
+        "text": "Instrumentenklänge als Ordner: die Aufnahmen (Samples) und eine Textdatei (.sfz), die sagt, welche auf welcher Taste spielt. Oft als ZIP-Datei weitergegeben."
+      }
+    }
   },
   "errors": {
     "soundfonts": {
-      "cannotRead": "„{name}“ ist keine SoundFont, die Tonwerk lesen kann (.sf2 oder .sf3).",
+      "cannotRead": "In „{name}“ sind keine Klänge, die Tonwerk lesen kann (.sf2, .sf3 oder eine .zip mit .sfz-Dateien).",
       "full": "„{name}“ konnte nicht gespeichert werden – ist auf dem Gerät noch Platz?",
       "notLoaded": "Der Klang konnte nicht geladen werden.",
       "gone": "Diese SoundFont ist nicht mehr auf diesem Gerät. Füg ihre Datei noch einmal hinzu.",
-      "unknown": "Diese SoundFont hat keinen solchen Klang."
+      "unknown": "Diese SoundFont hat keinen solchen Klang.",
+      "alone": "„{name}“ ist nur die Liste der Klänge. Wähl den ganzen Ordner mit den Samples oder die .zip, in der sie kam.",
+      "noSamples": "Die Samples zu diesen SFZ-Dateien fehlen. Wähl den Ordner, in dem beides liegt, oder die .zip, in der sie kamen."
     }
   }
 }

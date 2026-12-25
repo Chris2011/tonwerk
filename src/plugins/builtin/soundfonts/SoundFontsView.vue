@@ -106,24 +106,27 @@ async function take({ bank, program }: Preset): Promise<void> {
   busy.value = false;
 }
 
-async function add(files: readonly File[] | FileList | null): Promise<void> {
+async function keep(adding: (() => Promise<string>)[]): Promise<void> {
   if (busy.value) {
     return;
   }
   busy.value = true;
-  for (const file of Array.from(files ?? [])) {
+  for (const one of adding) {
     try {
-      chosen.value = await fonts.add(file);
+      chosen.value = await one();
     } catch (error) {
       tell(error);
     }
   }
   busy.value = false;
 }
+const add = (files: readonly File[] | FileList | null) => keep(Array.from(files ?? [], (file) => () => fonts.add(file)));
 const page = useTemplateRef<HTMLElement>('page');
 const { isOverDropZone } = useDropZone(page, { onDrop: (files) => void add(files) });
-const picker = useFileDialog({ accept: '.sf2,.sf3', multiple: true, reset: true });
+const picker = useFileDialog({ accept: '.sf2,.sf3,.zip,.sfz', multiple: true, reset: true });
 picker.onChange((files) => void add(files));
+const folder = useFileDialog({ directory: true, reset: true });
+folder.onChange((files) => files?.length && void keep([() => fonts.addFolder(Array.from(files))]));
 
 const removing = shallowRef(false);
 async function remove(): Promise<void> {
@@ -156,6 +159,9 @@ async function remove(): Promise<void> {
       />
       <TwButton variant="outline" :disabled="busy" data-testid="soundfonts-add" @click="picker.open()"
         >＋ {{ t('soundfonts.add') }}</TwButton
+      >
+      <TwButton variant="ghost" :disabled="busy" :title="t('soundfonts.folderHint')" data-testid="soundfonts-folder" @click="folder.open()"
+        >＋ {{ t('soundfonts.folder') }}</TwButton
       >
       <TwButton v-if="chosen !== BUILT_IN" variant="ghost" size="sm" data-testid="soundfonts-remove" @click="removing = true">{{
         t('soundfonts.remove')

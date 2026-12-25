@@ -22,15 +22,15 @@ export class PresetSound {
   parts(pitch: number, velocity: number): { region: Region; buffer: AudioBuffer }[] | undefined {
     const regions = this.regions?.filter((r) => within(r.keys, pitch) && within(r.velocities, velocity));
     return regions?.every((r) => this.buffers.has(r.sample))
-      ? regions.map((region) => ({ region, buffer: this.buffers.get(region.sample)! }))
+      ? regions.map((region) => ({ region: this.font!.placed?.(region) ?? region, buffer: this.buffers.get(region.sample)! }))
       : undefined;
   }
 
-  /** Loads the samples of these pitches, or of all. */
+  /** Loads the samples of these pitches, or of all (of a very large font none ahead). */
   async load(ctx: BaseAudioContext, pitches?: Iterable<number>): Promise<void> {
     this.font ??= await this.open();
     this.regions ??= this.font.regions(this.preset);
-    const wanted = pitches && [...pitches];
+    const wanted = pitches ? [...pitches] : this.font.ahead === false ? [] : undefined;
     const regions = this.regions.filter((r) => !wanted || wanted.some((pitch) => within(r.keys, pitch)));
     await Promise.all([...new Set(regions.map((r) => r.sample))].map((index) => this.decoded(ctx, index)));
   }

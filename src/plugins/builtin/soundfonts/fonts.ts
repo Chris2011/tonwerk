@@ -1,8 +1,9 @@
-import { AppError, type Disposable, type InstrumentType, type PluginContext } from '@/plugin-api';
+import { AppError, zip, type Disposable, type InstrumentType, type PluginContext } from '@/plugin-api';
 import { shallowRef } from 'vue';
 import { createFontInstrument } from './fontInstrument';
 import { GM_NAMES } from './gmNames';
 import { PresetSound } from './presetSound';
+import { readSfz } from './readSfz';
 import { readSoundFont, type Preset, type SoundFont } from './readSoundFont';
 
 /** A SoundFont there is to choose from. */
@@ -25,6 +26,14 @@ const BOWED = [40, 41, 42, 43, 44, 48, 49];
 const PIZZICATO = 45;
 export const isDrums = (preset: Pick<Preset, 'bank'>): boolean => preset.bank === DRUM_BANK;
 export const instrumentIdOf = (s: Pick<TakenSound, 'font' | 'bank' | 'program'>): string => `soundfonts.${s.font}.${s.bank}.${s.program}`;
+
+/** What goes with an `.sfz` in its folder: texts and sounds, not pictures and manuals. */
+const OF_SFZ = /\.(sfz|sfzh|txt|inc|wav|flac|ogg|mp3|aiff?)$/i;
+
+/** Reads a SoundFont, or a ZIP with SFZ instruments. */
+async function readFont(file: Blob): Promise<SoundFont> {
+  return (await file.slice(0, 2).text()) === 'PK' ? readSfz(file) : readSoundFont(file);
+}
 
 /** Fonts on this device, and the sounds of them that were taken as instruments. */
 export async function createFonts(ctx: PluginContext) {
@@ -51,7 +60,7 @@ export async function createFonts(ctx: PluginContext) {
   }
 
   function open(id: string): Promise<SoundFont> {
-    const font = opened.get(id) ?? dataOf(id).then(readSoundFont);
+    const font = opened.get(id) ?? dataOf(id).then(readFont);
     opened.set(id, font);
     font.catch(() => opened.delete(id));
     return font;
@@ -93,35 +102,50 @@ export async function createFonts(ctx: PluginContext) {
     return type;
   });
 
+  /** Keeps a font on this device. Throws `soundfonts.cannotRead`, `.noSamples`, `.alone` or `.full`. */
+  async function add(file: File): Promise<string> {
+    const same = files.value.find((f) => f.size === file.size && f.name === nameOf(file));
+    if (same) {
+      return same.id;
+    }
+    if (/\.sfz$/i.test(file.name)) {
+      throw new AppError('soundfonts.alone', 'An .sfz file without its samples', { name: file.name });
+    }
+    let font: SoundFont;
+    try {
+      font = await readFont(file);
+    } catch (error) {
+      throw error instanceof AppError ? error : new AppError('soundfonts.cannotRead', String(error), { name: file.name });
+    }
+    const id = crypto.randomUUID();
+    try {
+      await storage.set(`file:${id}`, new Blob([file]));
+      await storage.set('fonts', [...files.value, { id, name: nameOf(file), size: file.size }]);
+    } catch (error) {
+      await storage.delete(`file:${id}`).catch(() => {});
+      throw new AppError('soundfonts.full', String(error), { name: file.name });
+    }
+    files.value = [...files.value, { id, name: nameOf(file), size: file.size }];
+    opened.set(id, Promise.resolve(font));
+    return id;
+  }
+
+  /** Keeps a folder with `.sfz` files and their samples, as one ZIP. */
+  async function addFolder(picked: readonly File[]): Promise<string> {
+    const entries = picked
+      .filter((f) => OF_SFZ.test(f.name))
+      .map((data) => ({ name: data.webkitRelativePath || data.name, data }))
+      .sort((a, b) => (a.name < b.name ? -1 : 1));
+    const name = entries[0]?.name.split('/')[0] ?? '';
+    return add(new File([await zip(entries)], `${name}.zip`));
+  }
+
   return {
     files,
     open,
     typeOf,
-
-    /** Keeps a SoundFont file on this device. Throws `soundfonts.cannotRead` or `soundfonts.full`. */
-    async add(file: File): Promise<string> {
-      const same = files.value.find((f) => f.size === file.size && f.name === nameOf(file));
-      if (same) {
-        return same.id;
-      }
-      let font: SoundFont;
-      try {
-        font = await readSoundFont(file);
-      } catch (error) {
-        throw new AppError('soundfonts.cannotRead', String(error), { name: file.name });
-      }
-      const id = crypto.randomUUID();
-      try {
-        await storage.set(`file:${id}`, new Blob([file]));
-        await storage.set('fonts', [...files.value, { id, name: nameOf(file), size: file.size }]);
-      } catch (error) {
-        await storage.delete(`file:${id}`).catch(() => {});
-        throw new AppError('soundfonts.full', String(error), { name: file.name });
-      }
-      files.value = [...files.value, { id, name: nameOf(file), size: file.size }];
-      opened.set(id, Promise.resolve(font));
-      return id;
-    },
+    add,
+    addFolder,
 
     /** Takes a sound as an instrument of the studio. Gives back the instrument's id. */
     async take(font: string, at: Pick<Preset, 'bank' | 'program'>): Promise<string> {

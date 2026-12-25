@@ -45,7 +45,8 @@ interface Voice {
   fade: AudioParam;
   begins: number;
   ends: number;
-  group: number;
+  /** The group that cuts it off. */
+  cutBy: number;
 }
 
 /**
@@ -54,6 +55,8 @@ interface Voice {
  */
 export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, out: AudioNode, plucked?: PresetSound): Instrument {
   const voices = new Set<Voice>();
+  /** How many notes a key has played, for samples that take turns. */
+  const turns = new Map<number, number>();
   let silent = -Infinity;
   let gone = false;
   // live, all of it ahead, so that keys sound at once; an export has loaded what it needs
@@ -81,7 +84,7 @@ export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, 
       ...(how === 'plucked' && PLUCKED),
       ...(how === 'bound' && { delay: 0, attack: BOUND.attack }),
     };
-    const peak = LEVEL * region.gain * (velocity / 127) ** 2;
+    const peak = LEVEL * region.gain * (1 - (region.velocityTrack ?? 1) * (1 - (velocity / 127) ** 2));
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = 2 ** (((pitch - region.root) * region.centsPerKey + region.cents) / 1200);
@@ -119,14 +122,14 @@ export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, 
     // a sample too short to have a stroke only loops one wave
     source.start(time, region.offset + (how === 'bound' && buffer.duration > BOUND.skip * 4 ? BOUND.skip : 0));
 
-    const voice: Voice = { source, fade: fade.gain, begins: time, ends: Infinity, group: region.group };
+    const voice: Voice = { source, fade: fade.gain, begins: time, ends: Infinity, cutBy: region.cutBy ?? region.group };
     voices.add(voice);
     source.onended = () => {
       voices.delete(voice);
       nodes.at(-1)!.disconnect();
     };
     return (at) => {
-      if (voice.ends <= at) {
+      if (region.whole || voice.ends <= at) {
         return;
       }
       const { level, phase } = levelAt(e, at - time);
@@ -155,9 +158,14 @@ export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, 
     let releases: ((at: number) => void)[] | undefined;
     const release = () => off < Infinity && releases?.forEach((letGo) => letGo(off));
     const play = () => {
-      const parts = from.parts(note.pitch, note.velocity) ?? [];
+      const turn = turns.get(note.pitch) ?? 0;
+      turns.set(note.pitch, turn + 1);
+      const die = Math.random();
+      const parts = (from.parts(note.pitch, note.velocity) ?? []).filter(
+        ({ region: r }) => (!r.turn || turn % r.turn.of === r.turn.at - 1) && (!r.chance || (r.chance[0] <= die && die < r.chance[1])),
+      );
       const groups = new Set(parts.map((p) => p.region.group).filter(Boolean));
-      voices.forEach((v) => groups.has(v.group) && v.begins < note.time && cut(v, note.time));
+      voices.forEach((v) => groups.has(v.cutBy) && v.begins < note.time && cut(v, note.time));
       releases = parts.map(({ region, buffer }) => voiceOf(region, buffer, note));
       release();
     };
