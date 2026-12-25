@@ -1,5 +1,19 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
+import { createFonts } from './fonts';
+import de from './i18n/de.json';
+import en from './i18n/en.json';
 import icon from './icon.svg';
+
+/** SoundFonts for plugins: `ctx.services.get('soundFonts')`. */
+export interface SoundFontsService {
+  /** Keeps a `.sf2` or `.sf3` file on this device; its id. Throws `soundfonts.cannotRead` or `soundfonts.full`. */
+  add(file: File): Promise<string>;
+}
+declare module '@/plugin-api' {
+  interface ServiceMap {
+    soundFonts: SoundFontsService;
+  }
+}
 
 /** The sounds of SoundFont files as instruments for the tracks of the studio – the font of the app, and one's own. */
 export const soundFontsPlugin: Plugin = {
@@ -13,5 +27,48 @@ export const soundFontsPlugin: Plugin = {
     builtin: true,
     package: 'studiowerk',
   },
-  activate() {},
+  async activate(ctx) {
+    ctx.i18n.registerMessages('en', en);
+    ctx.i18n.registerMessages('de', de);
+    const fonts = await createFonts(ctx);
+    ctx.services.provide('soundFonts', { add: fonts.add });
+    async function run<R>(id: string, params: unknown): Promise<R> {
+      const result = await ctx.commands.execute<R>(id, params);
+      if (!result.ok) {
+        throw result.error;
+      }
+      return result.value;
+    }
+    ctx.commands.register({
+      id: 'soundfonts.take',
+      title: 'soundfonts.take',
+      palette: false,
+      undoable: true,
+      description:
+        'Gives the instrument track `trackId` – or a new one – a sound of a SoundFont, by its bank and program (`tonwerk` is the font of the app: bank 0 General MIDI, bank 128 drum kits). Returns the id of the track.',
+      params: {
+        type: 'object',
+        properties: { font: { type: 'string' }, bank: { type: 'number' }, program: { type: 'number' }, trackId: { type: 'string' } },
+        required: ['font', 'bank', 'program'],
+      },
+      run: async (p: { font: string; bank: number; program: number; trackId?: string }) => {
+        const instrumentId = await fonts.take(String(p?.font), p);
+        const name = ctx.services
+          .get('instruments')
+          .list()
+          .find((i) => i.id === instrumentId)!.name;
+        const id = p.trackId ?? (await run<string>('track.add', { kind: 'instrument', name }));
+        await run('track.set', { id, instrumentId });
+        return id;
+      },
+    });
+    ctx.commands.register({
+      id: 'soundfonts.remove',
+      title: 'soundfonts.remove',
+      palette: false,
+      description: 'Removes a SoundFont from this device; tracks with its sounds play on another instrument then.',
+      params: { type: 'object', properties: { font: { type: 'string' } }, required: ['font'] },
+      run: (p: { font: string }) => fonts.remove(String(p?.font)),
+    });
+  },
 };

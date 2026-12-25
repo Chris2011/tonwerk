@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { InstrumentRegistry } from '@/instruments/instruments';
+import type { PluginContext } from '@/plugin-api';
 import { createFontInstrument, levelAt } from '@/plugins/builtin/soundfonts/fontInstrument';
+import { BUILT_IN, createFonts } from '@/plugins/builtin/soundfonts/fonts';
 import { PresetSound } from '@/plugins/builtin/soundfonts/presetSound';
 import { readSoundFont } from '@/plugins/builtin/soundfonts/readSoundFont';
 
@@ -58,5 +61,51 @@ describe('an instrument on a sound of a SoundFont', () => {
     expect(sources[0]!.stop).toHaveBeenLastCalledWith(2.05);
     drums.silence(2.5);
     expect(sources[open]!.stop).toHaveBeenLastCalledWith(2.55);
+  });
+});
+
+describe('the SoundFonts of this device', () => {
+  function plugin(kept = new Map<string, unknown>()) {
+    const instruments = new InstrumentRegistry();
+    const storage = {
+      get: async (key: string, fallback: unknown) => kept.get(key) ?? fallback,
+      set: async (key: string, value: unknown) => void kept.set(key, value),
+      delete: async (key: string) => void kept.delete(key),
+    };
+    const ctx = { storage, services: { get: () => instruments } } as unknown as PluginContext;
+    return { ctx, kept, ids: () => instruments.list().map((i) => i.id) };
+  }
+
+  it('makes a sound that is taken an instrument, also after the next start, until its font is removed', async () => {
+    const { ctx, kept, ids } = plugin();
+    const fonts = await createFonts(ctx);
+    const id = await fonts.add(new File([bytes], 'Band.sf2'));
+    expect(fonts.files.value).toMatchObject([{ id, name: 'Band' }]);
+    // the same file again is the same font
+    expect(await fonts.add(new File([bytes], 'Band.sf2'))).toBe(id);
+    const violin = await fonts.take(id, { bank: 0, program: 40 });
+    await fonts.take(id, { bank: 0, program: 40 });
+    expect(ids()).toEqual([violin]);
+    await expect(fonts.take(id, { bank: 7, program: 40 })).rejects.toMatchObject({ code: 'soundfonts.unknown' });
+
+    const next = plugin(kept);
+    const again = await createFonts(next.ctx);
+    expect(next.ids()).toEqual([violin]);
+    await again.remove(id);
+    expect(next.ids()).toEqual([]);
+    expect([...kept.keys()].some((key) => key.startsWith('file:'))).toBe(false);
+  });
+
+  it('says what is wrong with a file, and keeps nothing of it', async () => {
+    const { ctx, kept } = plugin();
+    const fonts = await createFonts(ctx);
+    await expect(fonts.add(new File(['x'], 'x.sf2'))).rejects.toMatchObject({ code: 'soundfonts.cannotRead' });
+    expect(kept.size).toBe(0);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false })),
+    );
+    await expect(fonts.open(BUILT_IN)).rejects.toMatchObject({ code: 'soundfonts.notLoaded' });
+    vi.unstubAllGlobals();
   });
 });

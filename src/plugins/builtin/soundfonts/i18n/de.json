@@ -1,0 +1,35 @@
+{
+  "soundfonts": {
+    "name": "SoundFonts",
+    "description": "Mehr Klänge für die Instrumentenspuren im Studio: über hundert bringt Tonwerk mit, dazu die aus deinen eigenen SoundFont-Dateien (.sf2, .sf3).",
+    "title": "Mehr Klänge",
+    "back": "Zurück zum Song",
+    "forTrack": "Such einen Klang für „{name}“ aus. Mit ▶ hörst du ihn vorher an.",
+    "forNew": "Such einen Klang aus: Er bekommt eine eigene Spur. Mit ▶ hörst du ihn vorher an.",
+    "font": "Klänge aus",
+    "builtIn": "Tonwerk",
+    "search": "Klänge suchen",
+    "add": "SoundFont-Datei",
+    "hint": "SoundFonts sind Dateien voller Instrumentenklänge; viele gibt es kostenlos im Internet. Wähl eine aus oder zieh sie hierher – sie bleibt auf diesem Gerät.",
+    "loading": "Klänge werden geladen …",
+    "nothing": "Kein Klang mit diesem Namen.",
+    "instruments": "Instrumente",
+    "drums": "Schlagzeuge",
+    "hear": "{name} anhören",
+    "take": "Nehmen",
+    "takeNamed": "{name} nehmen",
+    "details": "Bank {bank} · Programm {program} · {from} bis {to}",
+    "remove": "SoundFont entfernen",
+    "removeText": "Diese SoundFont von diesem Gerät entfernen? Spuren mit ihren Klängen spielen dann auf einem anderen Instrument.",
+    "cancel": "Abbrechen"
+  },
+  "errors": {
+    "soundfonts": {
+      "cannotRead": "„{name}“ ist keine SoundFont, die Tonwerk lesen kann (.sf2 oder .sf3).",
+      "full": "„{name}“ konnte nicht gespeichert werden – ist auf dem Gerät noch Platz?",
+      "notLoaded": "Der Klang konnte nicht geladen werden.",
+      "gone": "Diese SoundFont ist nicht mehr auf diesem Gerät. Füg ihre Datei noch einmal hinzu.",
+      "unknown": "Diese SoundFont hat keinen solchen Klang."
+    }
+  }
+}

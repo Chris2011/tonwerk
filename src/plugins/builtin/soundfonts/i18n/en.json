@@ -1,0 +1,35 @@
+{
+  "soundfonts": {
+    "name": "SoundFonts",
+    "description": "More sounds for the instrument tracks of the studio: over a hundred that come with Tonwerk, and those of your own SoundFont files (.sf2, .sf3).",
+    "title": "More sounds",
+    "back": "Back to the song",
+    "forTrack": "Pick a sound for “{name}”. Listen first with ▶.",
+    "forNew": "Pick a sound: it gets a track of its own. Listen first with ▶.",
+    "font": "Sounds from",
+    "builtIn": "Tonwerk",
+    "search": "Search sounds",
+    "add": "SoundFont file",
+    "hint": "SoundFonts are files full of instrument sounds; many are free on the internet. Choose one or drop it here – it stays on this device.",
+    "loading": "Loading the sounds …",
+    "nothing": "No sound with this name.",
+    "instruments": "Instruments",
+    "drums": "Drum kits",
+    "hear": "Listen to {name}",
+    "take": "Use",
+    "takeNamed": "Use {name}",
+    "details": "Bank {bank} · Program {program} · {from} to {to}",
+    "remove": "Remove SoundFont",
+    "removeText": "Remove this SoundFont from this device? Tracks with its sounds will play on another instrument.",
+    "cancel": "Cancel"
+  },
+  "errors": {
+    "soundfonts": {
+      "cannotRead": "“{name}” is no SoundFont Tonwerk can read (.sf2 or .sf3).",
+      "full": "“{name}” could not be kept – is there room left on this device?",
+      "notLoaded": "The sound could not be loaded.",
+      "gone": "This SoundFont is no longer on this device. Add its file again.",
+      "unknown": "This SoundFont has no such sound."
+    }
+  }
+}
