@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { stored } from './stored';
 
 test('the chord library shows generated shapes, for each instrument, and the notes on a piano', async ({ page }) => {
   await page.goto('/chord-library/Am');
@@ -17,6 +18,7 @@ test('the chord library shows generated shapes, for each instrument, and the not
   await expect(page.getByTestId('chord-name')).toHaveText('Dm7');
 
   // the instrument is kept
+  await expect.poll(() => stored(page, ['chord-library', 'instrument'])).toBe('ukulele');
   await page.reload();
   await expect(page.getByTestId('chord-instrument-ukulele')).toHaveAttribute('aria-checked', 'true');
 });

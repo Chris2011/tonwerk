@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { stored } from './stored';
 
 // Content comes from the example plugin (dev builds): one unit with two `choice` exercises.
 test('a unit is played exercise by exercise; points, streak and the finished unit are kept', async ({ page }) => {
@@ -149,6 +150,7 @@ test('the daily workout starts from my progress, for the instrument chosen', asy
   await expect(page.getByTestId('play-mic')).toBeVisible();
 
   // the choice is kept
+  await expect.poll(() => stored(page, ['learn-path', 'workoutCurriculum'])).toBeTruthy();
   await page.reload();
   await expect(page.getByTestId('workout-instrument').locator('option:checked')).toHaveText('Guitar training');
 });
