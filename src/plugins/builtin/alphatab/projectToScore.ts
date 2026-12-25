@@ -35,7 +35,12 @@ function barsOf(project: Project, end: number, least: number) {
 
 const notesOf = (track: InstrumentTrack): TimedNote[] =>
   track.clips.flatMap((clip) =>
-    clip.notes.map((n) => ({ start: clip.startTick + n.tick, end: clip.startTick + n.tick + n.durationTicks, pitch: n.pitch })),
+    clip.notes.map((n) => ({
+      start: clip.startTick + n.tick,
+      end: clip.startTick + n.tick + n.durationTicks,
+      pitch: n.pitch,
+      ...(n.articulation && { articulation: n.articulation }),
+    })),
   );
 
 /** Ties, slides, bends … of a tab note, as alphaTab keeps them (the way back of `scoreToProject`). */
@@ -138,6 +143,7 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
     const bass = tab?.instrument === 'bass';
     const clef = drums ? m.Clef.Neutral : bass ? m.Clef.F4 : guitar || average >= BASS_BELOW ? m.Clef.G2 : m.Clef.F4;
 
+    let plucked = false;
     bars.forEach((bar, at) => {
       const b = new m.Bar();
       b.clef = clef;
@@ -181,7 +187,13 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
         const beat = new m.Beat();
         beat.duration = written.duration;
         beat.dots = written.dots;
-        for (const { pitch, tied } of written.notes) {
+        const plucks = written.notes.some((n) => n.articulation === 'pizzicato');
+        if (written.notes.length && plucks !== plucked) {
+          beat.text = plucks ? 'pizz.' : 'arco';
+          plucked = plucks;
+        }
+        beat.isLegatoOrigin = written.notes.some((n) => n.articulation === 'legato');
+        for (const { pitch, tied, articulation } of written.notes) {
           const note = new m.Note();
           if (drums) {
             note.percussionArticulation = pitch;
@@ -190,6 +202,7 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
             note.tone = pitch % 12;
           }
           note.isTieDestination = tied;
+          note.isStaccato = articulation === 'staccato';
           beat.addNote(note);
         }
         voice.addBeat(beat);

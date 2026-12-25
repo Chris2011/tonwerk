@@ -1,5 +1,5 @@
 import type { model } from '@coderline/alphatab';
-import { GM_DRUMS, type Project, type ServiceMap } from '@/plugin-api';
+import { GM_DRUMS, type Articulation, type Project, type ServiceMap } from '@/plugin-api';
 
 type Formats = ServiceMap['formats'];
 type Track = Project['tracks'][number];
@@ -31,6 +31,8 @@ const VELOCITIES: Record<number, number> = {
   12: 126,
   13: 127,
 };
+/** What an accent adds to how hard a note is played (alphaTab: 1 accent, 2 heavy; 3, tenuto, is none). */
+const ACCENTS: Record<number, number> = { 1: 1.2, 2: 1.35 };
 /** GM programs of basses: 32–39. */
 const isBass = (program: number) => program >= 32 && program <= 39;
 const pitchClass = (n: number) => ((n % 12) + 12) % 12;
@@ -103,6 +105,7 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
     const instrument = build.newTrack('instrument', common.name, index) as InstrumentTrack;
     // a tied note lengthens the one it is tied to: one note, not a new stroke
     const made = new Map<model.Note, InstrumentTrack['clips'][number]['notes'][number]>();
+    const articulation = articulationsOf(staff);
     const notes = staff.bars.flatMap((bar) =>
       bar.voices.flatMap((voice) =>
         voice.beats.flatMap((beat) =>
@@ -117,7 +120,8 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
               tick: beat.absolutePlaybackStart,
               durationTicks: beat.playbackDuration,
               pitch: note.realValue,
-              velocity: VELOCITIES[note.dynamics] ?? 92,
+              velocity: Math.min(127, Math.round((VELOCITIES[note.dynamics] ?? 92) * (ACCENTS[note.accentuated] ?? 1))),
+              ...articulation(note),
             };
             made.set(note, written);
             return [written];
@@ -134,6 +138,44 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
   });
   return project;
 }
+
+/**
+ * How the notes of a staff are played: staccato by its dot, legato below a slur (all but its last note) and for
+ * hammer-ons, pizzicato from the word "pizz." to "arco".
+ */
+function articulationsOf(staff: model.Staff): (note: model.Note) => { articulation?: Articulation } {
+  if (staff.isPercussion) {
+    return () => ({});
+  }
+  const beats = staff.bars.flatMap((bar) => bar.voices.flatMap((voice) => voice.beats));
+  const words = beats
+    .flatMap((beat) => {
+      const plucked = playedWith(beat.text ?? '');
+      return plucked === undefined ? [] : [{ tick: beat.absolutePlaybackStart, plucked }];
+    })
+    // the last word first: the one that counts is the first found
+    .sort((a, b) => b.tick - a.tick);
+  // a slur names its first and its last note; those between are found by voice and time
+  const slurs = beats.flatMap((beat) =>
+    beat.notes.flatMap(({ slurDestination: last }) =>
+      last ? [{ voice: beat.voice.index, from: beat.absolutePlaybackStart, to: last.beat.absolutePlaybackStart }] : [],
+    ),
+  );
+  return (note) => {
+    const { beat } = note;
+    const tick = beat.absolutePlaybackStart;
+    if (words.find((w) => w.tick <= tick)?.plucked) {
+      return { articulation: 'pizzicato' };
+    }
+    if (note.isStaccato) {
+      return { articulation: 'staccato' };
+    }
+    const slurred = slurs.some((s) => s.voice === beat.voice.index && s.from <= tick && tick < s.to);
+    return slurred || beat.isLegatoOrigin || note.isHammerPullOrigin ? { articulation: 'legato' } : {};
+  };
+}
+/** What a word in the score says about the strings: plucked, bowed again, or nothing. */
+const playedWith = (word: string) => (/^\s*pizz/i.test(word) ? true : /^\s*arco/i.test(word) ? false : undefined);
 
 /** Note values: whole (1) … sixty-fourth (64); longer and shorter ones are clamped to that range. */
 const durationOf = (duration: number) => Math.min(64, Math.max(1, duration));

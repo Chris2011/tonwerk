@@ -203,7 +203,16 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
           const tab = strings.length ? `<fret>${note.fret}</fret><string>${strings.length - note.string}</string>` : '';
           return `<Note>${ties}<pitch>${pitch}</pitch><tpc>${(flats ? FLAT_TPC : SHARP_TPC)[pitch % 12]}</tpc>${tab}${note.isDead ? '<dead>1</dead>' : ''}</Note>`;
         });
-        out.push(`<Chord>${value}${lyric}${notes.join('')}</Chord>`);
+        if (beat.text) {
+          out.push(`<StaffText><text>${esc(beat.text)}</text></StaffText>`);
+        }
+        const dot = beat.notes.some((n) => n.isStaccato) ? '<Articulation><subtype>articStaccatoAbove</subtype></Articulation>' : '';
+        const [last, next] = [beat.previousBeat, beat.nextBeat];
+        // one slur a step: bound to the next beat, and the end of the one before
+        const slurs =
+          (beat.isLegatoOrigin && next ? `<Spanner type="Slur"><Slur/><next>${location(beat, next)}</next></Spanner>` : '') +
+          (last?.isLegatoOrigin ? `<Spanner type="Slur"><prev>${location(beat, last)}</prev></Spanner>` : '');
+        out.push(`<Chord>${value}${lyric}${dot}${slurs}${notes.join('')}</Chord>`);
       }
       out.push('</voice></Measure>');
     });

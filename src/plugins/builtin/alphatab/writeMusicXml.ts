@@ -156,6 +156,7 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
     // alphaTab gives drum staves strings too: they are none to write
     const strings = staff.isStringed && !staff.isPercussion ? staff.stringTuning.tunings : [];
     let inWord = false;
+    let slurred = false;
     out.push(`<part id="${id}">`);
     staff.bars.forEach((bar, b) => {
       const master = score.masterBars[b]!;
@@ -201,6 +202,12 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
           out.push(`<note><rest/>${length}${look}</note>`);
           continue;
         }
+        if (beat.text) {
+          out.push(`<direction placement="above"><direction-type><words>${esc(beat.text)}</words></direction-type></direction>`);
+        }
+        // one slur from the first bound note to the one the last is bound to
+        const slur = beat.isLegatoOrigin === slurred ? '' : `<slur type="${slurred ? 'stop' : 'start'}" number="1"/>`;
+        slurred = beat.isLegatoOrigin;
         const words = beat.lyrics?.[0];
         beat.notes.forEach((note, n) => {
           const ties = (note.isTieDestination ? '<tie type="stop"/>' : '') + (note.isTieOrigin ? '<tie type="start"/>' : '');
@@ -213,7 +220,9 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
           const technical = strings.length
             ? `<technical><string>${strings.length - note.string + 1}</string><fret>${note.fret}</fret></technical>`
             : '';
-          const notations = tied || technical ? `<notations>${tied}${technical}</notations>` : '';
+          const staccato = note.isStaccato ? '<articulations><staccato/></articulations>' : '';
+          const marks = tied + (n === 0 ? slur : '') + technical + staccato;
+          const notations = marks ? `<notations>${marks}</notations>` : '';
           let lyric = '';
           if (n === 0 && words) {
             const ends = /\s$/.test(words);

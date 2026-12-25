@@ -7,18 +7,21 @@
  * tuplets when someone reads such songs in the player.
  */
 
+import type { Articulation } from '@/plugin-api';
+
 /** A note on the timeline (ticks): `pitch` is the MIDI note (or the drum on a drum track). */
 export interface TimedNote {
   start: number;
   end: number;
   pitch: number;
+  articulation?: Articulation;
 }
 
 /** A written beat: `duration` as alphaTab counts it (1 whole, 2 half … 16 sixteenth); `tied` notes go on from before. */
 export interface WrittenBeat {
   duration: number;
   dots: number;
-  notes: { pitch: number; tied: boolean }[];
+  notes: { pitch: number; tied: boolean; articulation?: Articulation }[];
 }
 
 /** Lengths in grid steps (sixteenths) and how they are written, longest first. */
@@ -35,9 +38,9 @@ const LENGTHS: [steps: number, duration: number, dots: number][] = [
 
 /** Snaps notes to the grid; a note never shrinks to nothing. */
 export function snap(notes: readonly TimedNote[], grid: number): TimedNote[] {
-  return notes.map(({ start, end, pitch }) => {
+  return notes.map(({ start, end, ...note }) => {
     const from = Math.round(start / grid) * grid;
-    return { pitch, start: from, end: Math.max(from + grid, Math.round(end / grid) * grid) };
+    return { ...note, start: from, end: Math.max(from + grid, Math.round(end / grid) * grid) };
   });
 }
 
@@ -48,16 +51,18 @@ export function beatsOfBar(notes: readonly TimedNote[], from: number, to: number
   return cuts.slice(0, -1).flatMap((start, i) => {
     const end = cuts[i + 1]!;
     // One note per pitch: two overlapping notes of the same pitch sound as one; it is new if either starts here.
-    const pitches = new Map<number, boolean>();
+    const pitches = new Map<number, { before: boolean; articulation?: Articulation }>();
     inside
       .filter((n) => n.start < end && n.end > start)
-      .forEach((n) => pitches.set(n.pitch, (pitches.get(n.pitch) ?? true) && n.start < start));
+      .forEach(({ pitch, start: began, articulation }) =>
+        pitches.set(pitch, { before: (pitches.get(pitch)?.before ?? true) && began < start, ...(articulation && { articulation }) }),
+      );
     let steps = Math.round((end - start) / grid);
     const beats: WrittenBeat[] = [];
     while (steps > 0) {
       const [length, duration, dots] = LENGTHS.find(([s]) => s <= steps)!;
       const first = beats.length === 0;
-      beats.push({ duration, dots, notes: [...pitches].map(([pitch, before]) => ({ pitch, tied: !first || before })) });
+      beats.push({ duration, dots, notes: [...pitches].map(([pitch, { before, ...how }]) => ({ pitch, tied: !first || before, ...how })) });
       steps -= length;
     }
     return beats;

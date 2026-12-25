@@ -6,6 +6,7 @@ import * as alphaTab from '@coderline/alphatab';
 import { projectToScore } from '@/plugins/builtin/alphatab/projectToScore';
 import { readMuseScore } from '@/plugins/builtin/format-musescore/readMuseScore';
 import { writeMscx, writeMscz } from '@/plugins/builtin/format-musescore/writeMuseScore';
+import { writeMusicXml } from '@/plugins/builtin/alphatab/writeMusicXml';
 import { createProject, createTrack } from '@/project/schema';
 import type { Project } from '@/project/types';
 
@@ -102,6 +103,27 @@ describe('MuseScore files', () => {
       const words = (p: Project) => p.tracks.flatMap((t) => (t.kind === 'instrument' ? (t.lyrics ?? []) : []));
       expect(words(copy)).toEqual(words(original));
       expect(copy.tracks[2]).toMatchObject({ instrument: { instrumentId: 'gm-drums' } });
+    });
+
+    it('staccato, slurs and pizzicato come back as they were, their notes as long as written', async () => {
+      const project = { ...createProject('Strings'), tracks: [] as Project['tracks'] };
+      const hows = ['legato', 'legato', undefined, 'staccato', 'pizzicato', 'pizzicato', undefined] as const;
+      const notes = hows.map((articulation, i) => ({
+        tick: i * 960,
+        durationTicks: 960,
+        pitch: 60 + i,
+        velocity: 80,
+        ...(articulation && { articulation }),
+      }));
+      const track = createTrack('instrument', 'Violin') as Extract<Project['tracks'][number], { kind: 'instrument' }>;
+      project.tracks = [{ ...track, instrument: { gmProgram: 40 }, clips: [{ id: 'c', startTick: 0, lengthTicks: 7680, notes }] }];
+      const back = (p: Project) => p.tracks.flatMap((t) => (t.kind === 'instrument' ? t.clips.flatMap((c) => c.notes) : []));
+      expect(back(await again(project))).toEqual(notes);
+      // and by way of MusicXML
+      const xml = writeMusicXml(alphaTab, projectToScore(alphaTab, project));
+      const score = await readScore({ name: 'a.musicxml', data: new TextEncoder().encode(xml).buffer as ArrayBuffer });
+      const played = back(scoreToProject(score, build, { importer: 'x' }));
+      expect(played.map((n) => [n.durationTicks, n.articulation])).toEqual(notes.map((n) => [n.durationTicks, n.articulation]));
     });
 
     it('a tab keeps its tuning, strings and frets', async () => {

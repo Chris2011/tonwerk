@@ -125,6 +125,9 @@ function readStaff(staff: Element, part: Part): StaffRead {
   let velocity = 80;
   /** Notes tied on, by pitch: the next one of that pitch lengthens them. */
   const open = new Map<number, Note>();
+  /** Slurs open in each voice, and whether the strings are plucked now. */
+  const slurs: number[] = [];
+  let plucked = false;
   children(staff, 'Measure').forEach((measure, bar) => {
     read.starts.push(at);
     const length = fraction(measure.getAttribute('len')) || meter;
@@ -152,6 +155,12 @@ function readStaff(staff: Element, part: Part): StaffRead {
           case 'Dynamic':
             velocity = num(el, 'velocity', DYNAMICS[text(el, 'subtype')] ?? velocity);
             break;
+          case 'StaffText':
+          case 'PlayTechAnnotation': {
+            const word = text(el, 'playTechType') || text(el, 'text');
+            plucked = /^pizz/i.test(word) || (plucked && !/^(arco|natural)/i.test(word));
+            break;
+          }
           case 'Harmony': {
             const root = child(el, 'root');
             if (root) {
@@ -182,6 +191,9 @@ function readStaff(staff: Element, part: Part): StaffRead {
             const staccato = articulations.some((a) => a.includes('staccat'));
             const accent = articulations.some((a) => a.includes('accent') || a.includes('marcato') || a.includes('sforzato'));
             const notes = el.tagName === 'Chord' ? children(el, 'Note') : [];
+            const slurEnds = children(el, 'Spanner').filter((s) => s.getAttribute('type') === 'Slur');
+            const slurred = (slurs[v] ?? 0) + slurEnds.reduce((n, s) => n + (child(s, 'next') ? 1 : 0) - (child(s, 'prev') ? 1 : 0), 0);
+            slurs[v] = Math.max(0, slurred);
             if (v === 0 && part.strings.length) {
               const chord = read.chords.find((c) => c.tick === tick)?.chord;
               beats.push({
@@ -212,8 +224,18 @@ function readStaff(staff: Element, part: Part): StaffRead {
               const continues = ties.some((s) => child(s, 'prev')) || !!child(n, 'endSpanner');
               const goesOn = ties.some((s) => child(s, 'next')) || !!child(n, 'Tie');
               const before = continues ? open.get(pitch) : undefined;
-              const note = before ?? { tick, durationTicks: 0, pitch, velocity: Math.min(127, Math.round(velocity * (accent ? 1.2 : 1))) };
-              note.durationTicks += staccato && !goesOn ? Math.round(duration / 2) : duration;
+              const note: Note = before ?? {
+                tick,
+                durationTicks: 0,
+                pitch,
+                velocity: Math.min(127, Math.round(velocity * (accent ? 1.2 : 1))),
+              };
+              // a dot at the end of a tie shortens only that end
+              note.durationTicks += staccato && before && !goesOn ? Math.round(duration / 2) : duration;
+              const articulation = plucked ? 'pizzicato' : staccato && !before && !goesOn ? 'staccato' : slurs[v] ? 'legato' : undefined;
+              if (articulation && !part.drums) {
+                note.articulation = articulation;
+              }
               if (!before) {
                 read.notes.push(note);
               }
@@ -249,7 +271,7 @@ const pitchClass = (n: number) => ((n % 12) + 12) % 12;
  * ourselves (MuseScore is GPL: no code taken). Each part becomes a track: one with strings a tab track (strings and
  * frets as written), drums the General MIDI kit, the others notes (all staves of a part together). Tempo, meter
  * and key from the first staff, chord symbols, lyrics with their syllables, dynamics and accents as velocity,
- * staccato as a shorter note. The sound a part uses is its MIDI program – the nearest one here.
+ * staccato, slurs and pizzicato as articulations. The sound a part uses is its MIDI program – the nearest one here.
  * shortcut: no page layout, repeats played once, a tab's first voice only; the MuseSounds a score chose
  * (`audiosettings.json`) are not read yet – part 2 keeps them for saving back.
  */

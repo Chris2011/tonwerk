@@ -13,6 +13,8 @@ version, fixes and translations the patch version.
 - Notes tied over in Guitar Pro and MusicXML files (piano, drums …) come in as one note, not a new stroke.
 - Writes Guitar Pro 5 (own writer, `writeGp5`, version 5.10) and GPX (`writeGpx`: alphaTab's GPIF score in an
   uncompressed BCFS container). A note tied over stays on its string in GP5, as Guitar Pro links ties by string.
+- Notes keep how they are played: accents as velocity, staccato, slurs and hammer-ons as legato, “pizz.” until “arco” as
+  pizzicato. MusicXML is written with staccato, slurs, “pizz.” and “arco”.
 
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 

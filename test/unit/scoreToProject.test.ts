@@ -52,6 +52,27 @@ describe('alphaTab score → Tonwerk project', () => {
     expect(beats[9]!.notes[0]!.techniques).toContainEqual({ type: 'bend', semitones: 2 });
   });
 
+  it('keeps how notes are played: accents as velocity, staccato, slurs, pizzicato until arco', async () => {
+    const project = await convert(
+      String.raw`\track "Violin" \staff{score} \instrument violin
+:8 C4{ac} C4{st} D4{slur s1} E4 F4{slur s1} G4 A4{txt "pizz."} B4 | C5{txt "arco"}.1`,
+    );
+    const [violin] = project.tracks;
+    const notes = violin!.kind === 'instrument' ? violin.clips[0]!.notes : [];
+    expect(notes[0]!.velocity).toBeGreaterThan(notes[1]!.velocity);
+    expect(notes.map((n) => n.articulation)).toEqual([
+      undefined,
+      'staccato',
+      'legato',
+      'legato',
+      undefined,
+      undefined,
+      'pizzicato',
+      'pizzicato',
+      undefined,
+    ]);
+  });
+
   it('turns a drum staff into an instrument track with the General MIDI drum kit', async () => {
     const project = await convert(
       String.raw`\track "Kit"
