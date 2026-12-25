@@ -31,6 +31,15 @@ test('free songs: found without the internet, one tap puts one into the library 
   expect(asked).toHaveLength(2);
 });
 
+test('free songs: string quartets on their own', async ({ page }) => {
+  await page.goto('/source-openscore');
+  await page.getByTestId('free-songs-kind').selectOption('strings');
+  const songs = page.getByTestId('free-songs-list').getByRole('listitem');
+  await expect(songs.first()).toContainText('Joseph Haydn');
+  await page.getByTestId('free-songs-search').fill('dvorak american');
+  await expect(songs).toHaveCount(1);
+});
+
 test('free songs: guitar pieces, with the licence, open like any song', async ({ page }) => {
   await page.route('https://raw.githubusercontent.com/**', (route) => route.fulfill({ path: 'test/fixtures/lilypond/band.ly' }));
   await page.goto('/source-openscore');

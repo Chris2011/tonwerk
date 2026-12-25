@@ -3,8 +3,8 @@
 Where to download songs, scores, tabs, MIDI, karaoke, play-alongs, stems, samples and instruments – free and paid –
 and how each gets into Tonwerk.
 
-Tonwerk fetches from two of these itself: **Free songs** in the song library loads scores of OpenScore Lieder and of the
-Mutopia Project (guitar and piano), one at a time, when you press Play. From all others you download what a site allows, then add the file to
+Tonwerk fetches from two of these itself: **Free songs** in the song library loads scores of OpenScore (Lieder and string
+quartets) and of the Mutopia Project (guitar and piano), one at a time, when you press Play. From all others you download what a site allows, then add the file to
 the song library (drop it on the page, or **Add songs**). Respect each site's licence and copyright: "free to
 download" is not "free to share or publish", and a paid or subscription file is licensed to you alone.
 
@@ -23,7 +23,7 @@ download" is not "free to share or publish", and a paid or subscription file is 
 
 | Source | What you get | Licence / terms | Into Tonwerk | API / bulk |
 |---|---|---|---|---|
-| [OpenScore](https://github.com/OpenScore) (Lieder, String Quartets) | 1,300+ Lieder, string quartets as MuseScore `.mscx`; MusicXML/MIDI/PDF via musescore.com | CC0 | MSCX directly; MusicXML | dump (GitHub) |
+| [OpenScore](https://github.com/OpenScore) (Lieder, String Quartets) | 1,460 Lieder, 180 string quartets as MuseScore `.mscx` and MusicXML; MIDI/PDF via musescore.com | CC0 | MSCX directly; MusicXML | dump (GitHub) |
 | [IMSLP / Petrucci Music Library](https://imslp.org) | 700k+ scores, mostly PDF scans; some MusicXML, MIDI, LilyPond, MuseScore uploads | Public domain (check your country) or CC per file; a disclaimer must be accepted | MusicXML/MIDI/MSCZ where uploaded, LilyPond; PDF scans not possible (no music recognition yet) | yes: JSON API for people and works; files by link |
 | [Mutopia Project](https://www.mutopiaproject.org) | 2,124 pieces as LilyPond, PDF, MIDI | Public domain or CC per piece | MIDI, LilyPond | source on [GitHub](https://github.com/MutopiaProject/MutopiaProject) |
 | [MuseScore.com](https://musescore.com) | Millions of user scores: PDF, MSCZ, MusicXML, MIDI, MP3 | Free account; many downloads need a MuseScore PRO subscription; each score has its own licence (many PD/CC0) | MSCZ, MusicXML, MIDI | no public API (unverified) |
@@ -203,8 +203,8 @@ download" is not "free to share or publish", and a paid or subscription file is 
 
 Open licence **and** a documented API or bulk dump – the candidates for `source-*` plugins (master plan, P8):
 
-1. **OpenScore** (GitHub): CC0 MuseScore and MusicXML scores, in formats Tonwerk opens. The Lieder are built in
-   (plugin `source-openscore`), the string quartets not yet.
+1. **OpenScore** (GitHub): CC0 MuseScore and MusicXML scores, in formats Tonwerk opens. The Lieder and the
+   string quartets are built in (plugin `source-openscore`).
 2. **PDMX** (Zenodo): 222k licence-clean MusicXML files; dump only, filter on `no_license_conflict`.
 3. **IMSLP**: JSON API; take the MusicXML, MIDI and MuseScore files (most are PDF scans); check public-domain status
    per country.

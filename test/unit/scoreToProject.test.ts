@@ -83,16 +83,19 @@ describe('alphaTab score → Tonwerk project', () => {
     expect(after).not.toHaveProperty('tuplet');
   });
 
-  it('a song of a collection (MusicXML) has its own title, not that of the collection', async () => {
+  it('a song of a collection (MusicXML) has its own title and composer, not the collection and arranger', async () => {
     const xml = (titles: string) => `<?xml version="1.0"?><score-partwise version="4.0">${titles}
       <part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list>
       <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>${'<note><rest/><duration>4</duration></note>'}</measure></part>
       </score-partwise>`;
-    const title = async (titles: string) =>
-      (await readScore({ name: 'a.musicxml', data: new TextEncoder().encode(xml(titles)).buffer as ArrayBuffer })).title;
+    const score = (head: string) => readScore({ name: 'a.musicxml', data: new TextEncoder().encode(xml(head)).buffer as ArrayBuffer });
+    const title = async (titles: string) => (await score(titles)).title;
     expect(await title('<work><work-title>Op.3</work-title></work><movement-title>Heidenröslein</movement-title>')).toBe('Heidenröslein');
     expect(await title('<work><work-title>Erlkönig</work-title></work>')).toBe('Erlkönig');
     expect(await title('<movement-title>Mondnacht</movement-title>')).toBe('Mondnacht');
+    // the music is by the composer, not by who arranged or typed it
+    const names = '<creator type="composer">Max Reger</creator><creator type="arranger">Typed by somebody</creator>';
+    expect((await score(`<identification>${names}</identification>`)).music).toBe('Max\u00a0Reger');
   });
 
   it('turns a drum staff into an instrument track with the General MIDI drum kit', async () => {
