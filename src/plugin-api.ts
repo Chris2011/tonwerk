@@ -17,6 +17,7 @@ export type { Disposable } from '@/shared/events';
 export { AppError } from '@/shared/errors';
 export { unzip, zip } from '@/shared/zip';
 export { persisted } from '@/shared/persisted';
+export { PRINT_WIDTH, printPage } from '@/shared/printPage';
 export { oggChecksum } from '@/shared/oggChecksum';
 export { toBase64 } from '@/shared/base64';
 export { FRAMES_PER_PEAK } from '@/audio/store/peaks';

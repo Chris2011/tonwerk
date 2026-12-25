@@ -160,3 +160,57 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * On paper (`printPage`): black on white in both themes, only the page itself – or only the sheet made for print.
+ */
+@page {
+  margin: 12mm;
+}
+[data-print] {
+  position: absolute;
+  top: 0;
+  left: -100vmax;
+  visibility: hidden;
+}
+@media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+    --color-base-100: #ffffff;
+    --color-base-200: #ffffff;
+    --color-base-300: #cccccc;
+    --color-base-content: #000000;
+    --color-primary: #000000;
+  }
+  body > :not(#app, [data-print]),
+  body:has(> [data-print]) > #app,
+  #app > :not(:has(main)),
+  :has(> main) > :not(main) {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  [data-print] {
+    position: static;
+    visibility: visible;
+  }
+  [data-print] h1 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  /* alphaTab places its rows by coordinates; in the flow of the page none is cut in two */
+  [data-print] .at-surface {
+    width: auto !important;
+    height: auto !important;
+  }
+  [data-print] .at-surface > div {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    break-inside: avoid;
+  }
+}
