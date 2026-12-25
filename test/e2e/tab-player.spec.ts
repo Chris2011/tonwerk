@@ -29,6 +29,21 @@ test('a song from the library opens in the tab player, plays and pauses', async 
   await expect(page.getByTestId('display-both')).toHaveAttribute('aria-checked', 'true');
 });
 
+test('prints the whole song at the width of paper, and nothing else', async ({ page }) => {
+  await page.addInitScript(() => (window.print = () => document.documentElement.setAttribute('data-printed', document.title)));
+  await addSongs(page, ['test/fixtures/guitarpro/riff.gp']);
+  await page.getByTestId('library-list').getByRole('button', { name: 'Play', exact: true }).click();
+  await page.getByTestId('tab-player-print').click();
+  await expect(page.locator('html')).toHaveAttribute('data-printed', /^Fixture Riff/, { timeout: 15_000 });
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('[data-print] svg').first()).toBeVisible();
+  await expect(page.locator('#app')).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('[data-print]')).toHaveCount(0);
+  await expect(page.getByTestId('tab-player-play')).toBeVisible();
+});
+
 test('a MIDI song shows as notation and plays', async ({ page }) => {
   await addSongs(page, ['test/fixtures/midi/riff.mid']);
   await page.getByTestId('library-list').getByRole('button', { name: 'Play', exact: true }).click();

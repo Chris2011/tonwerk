@@ -86,7 +86,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.1.0** |
 | [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** |
 | [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** |
-| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | **1.1.2** |
+| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | **1.2.0** |
 | [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.0.3** |
 | [AI assistant](plugins/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 |
 | [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 |
@@ -179,6 +179,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Piano roll 1.0.0, SoundFonts 1.0.0, Song files 1.1.0, MuseScore files 1.0.0, Instrument sounds 1.1.0, Instruments 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
+- **Print, or save as a PDF**: tabs and notes as they are shown, black on white _(Tab player 1.2.0)_
 - **Export as MP3**, and in pro mode as OGG or Opus: small files to send, in three qualities _(Export audio 1.0.0)_
 - **Export a part, and as FLAC**: one part of the song, the loop or some bars instead of all of it; FLAC files hold the
   same sound in less space _(Export audio 1.0.0)_
@@ -238,7 +239,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - The knob of the mixer's faders was half hidden; on narrow tablets the header was wider than the page.
 - Getting started: "Build beats" switches on the beat maker too, and without an instrument nothing is switched off.
   _(Getting started 1.1.0)_
-- The tab player opens a song with its play button in sight; the sheet scrolls only once it plays. _(Tab player 1.1.2)_
+- The tab player opens a song with its play button in sight; the sheet scrolls only once it plays. _(Tab player 1.2.0)_
 - **Tours end with their page**: leaving the tuner during its first tour no longer dims every page after it.
 - **A new page opens at its top**, and going back returns to where you were.
 

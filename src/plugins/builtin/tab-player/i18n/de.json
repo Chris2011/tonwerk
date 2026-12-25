@@ -86,7 +86,9 @@
         "question": "Ich höre nichts.",
         "answer": "Prüfe die Lautstärke des Geräts und ob die Spur stummgeschaltet ist. Auf iPhone oder iPad schaltet der Stummschalter Ton von Webseiten aus. Beim ersten Abspielen laden die Klänge, das kann einen Moment dauern."
       }
-    }
+    },
+    "print": "Drucken",
+    "printHint": "Druckt es, wie du es siehst – oder speichert es als PDF: Wähle das als Drucker."
   },
   "errors": {
     "tab-player": {
@@ -94,7 +96,8 @@
       "noTrack": "Diese Spur gibt es in dem Song nicht.",
       "lastTrack": "Eine Spur muss sichtbar bleiben.",
       "notOpen": "Im Tab-Player ist kein Song offen – öffne zuerst einen.",
-      "notReady": "Der Song lädt noch – versuch es gleich noch einmal."
+      "notReady": "Der Song lädt noch – versuch es gleich noch einmal.",
+      "print": "Das Blatt ließ sich nicht für den Druck vorbereiten."
     }
   }
 }

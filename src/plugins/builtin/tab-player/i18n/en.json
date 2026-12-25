@@ -86,7 +86,9 @@
         "question": "I hear no sound.",
         "answer": "Check the volume of the device and that the track is not muted. On an iPhone or iPad the silent switch mutes sound from web pages. The first play loads the sounds, which can take a moment."
       }
-    }
+    },
+    "print": "Print",
+    "printHint": "Prints it as you see it – or saves it as a PDF: choose that as the printer."
   },
   "errors": {
     "tab-player": {
@@ -94,7 +96,8 @@
       "noTrack": "No such track in this song.",
       "lastTrack": "One track must stay visible.",
       "notOpen": "No song is open in the tab player – open one first.",
-      "notReady": "The song is still loading – try again in a moment."
+      "notReady": "The song is still loading – try again in a moment.",
+      "print": "The sheet could not be made ready to print."
     }
   }
 }

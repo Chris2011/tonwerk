@@ -6,6 +6,8 @@ Shows a song from your library as tab, notation or both, and plays it with a cur
 bar to jump there.
 
 - **Simple mode:** the tab and a big Play button – nothing else to learn.
+- **Print** puts it on paper, or saves it as a PDF: as shown, black on white. For bigger or smaller notes, change the scale
+  in the print window.
 - **Pro mode** adds:
   - **Show:** tab, notes or both; page or one endless row.
   - **Line names** at the start of every line (the five lines of notation, the strings of the tab) and, if you

@@ -14,6 +14,7 @@ import SheetLabels from './SheetLabels.vue';
 import { sheetLabels, type LookupLike, type SheetLabel } from './sheetLabels';
 import { fretRange, soundingNotes, type NowPlaying, type PlayerPanel } from './playerPanels';
 import type { PlayerStateSource } from './playerState';
+import { printSheet } from './printSheet';
 import { sheetToPng } from './sheetImage';
 
 /**
@@ -174,6 +175,21 @@ async function change(track: number, patch: Partial<TrackState>): Promise<void> 
     ctx.ui.toast({ kind: 'error', text: `errors.${result.error.code}`, params: result.error.params });
   }
 }
+/** What is shown, on paper: the same tracks, tab or notes – always as pages. */
+const printing = shallowRef(false);
+async function print(): Promise<void> {
+  printing.value = true;
+  try {
+    await printSheet(score.value!, visible.value, {
+      title: song.value?.title ?? score.value!.title,
+      artist: song.value?.artist,
+      staveProfile: profile.value,
+    });
+  } catch {
+    ctx.ui.toast({ kind: 'error', text: 'errors.tab-player.print' });
+  }
+  printing.value = false;
+}
 onMounted(() =>
   load().catch(
     (e: unknown) =>
@@ -245,6 +261,15 @@ const layoutOptions = computed(() =>
       <div class="mb-4 flex flex-wrap items-center gap-3">
         <TwButton variant="primary" size="lg" class="min-w-36" :disabled="!ready" data-testid="tab-player-play" @click="api?.playPause()">
           {{ play.icon }} {{ t(ready ? play.label : 'tab-player.loading') }}
+        </TwButton>
+        <TwButton
+          variant="ghost"
+          :disabled="!score || printing"
+          :title="t('tab-player.printHint')"
+          data-testid="tab-player-print"
+          @click="print"
+        >
+          🖨 {{ t('tab-player.print') }}
         </TwButton>
         <template v-if="pro">
           <TwSegmentedControl

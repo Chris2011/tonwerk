@@ -3,7 +3,11 @@
 The plugin `tab-player`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.2] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- **Print**, or save as a PDF: what is shown – tab, notes or both, the tracks not hidden – as pages, no row cut in two.
 
 ### Fixed
 
