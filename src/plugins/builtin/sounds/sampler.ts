@@ -3,6 +3,10 @@ import { BANK, chooseSample, loadSample, readySample, type SampleSet } from './s
 
 /** How fast a note fades when its key is let go of (seconds): a finger back on the string, a damper. */
 const RELEASE_S = 0.08;
+/** A bound note – a hammer-on – begins this far into its recording, past the stroke, and fades in this fast (seconds). */
+const BOUND = { skip: 0.04, attack: 0.02 };
+/** Plucked short, with the hand on the string (seconds). */
+const PLUCKED_S = 0.15;
 
 const hz = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12);
 
@@ -23,7 +27,7 @@ function createSampler(set: SampleSet, ctx: BaseAudioContext, out: AudioNode): I
   BANK[set]?.forEach((url) => void loadSample(ctx, url).catch(() => {}));
 
   /** A voice from `time` on; it rings until let go of, or its recording ends. */
-  function start({ pitch, velocity, time }: Omit<NoteToPlay, 'duration'>): (at: number) => void {
+  function start({ pitch, velocity, time, how }: Omit<NoteToPlay, 'duration'>): (at: number) => void {
     const sample = chooseSample(set, hz(pitch));
     let off = Infinity;
     let voice: { source: AudioBufferSourceNode; amp: GainNode; ends: number } | undefined;
@@ -39,9 +43,16 @@ function createSampler(set: SampleSet, ctx: BaseAudioContext, out: AudioNode): I
       const amp = ctx.createGain();
       source.buffer = buffer;
       source.playbackRate.value = sample!.rate;
-      amp.gain.value = gainOf(buffer) * (velocity / 127) ** 2;
+      const loud = gainOf(buffer) * (velocity / 127) ** 2;
       source.connect(amp).connect(out);
-      source.start(time);
+      if (how === 'bound') {
+        amp.gain.setValueAtTime(0, time);
+        amp.gain.linearRampToValueAtTime(loud, time + BOUND.attack);
+        source.start(time, BOUND.skip);
+      } else {
+        amp.gain.value = loud;
+        source.start(time);
+      }
       voice = { source, amp, ends: Infinity };
       const made = voice;
       voices.add(made);
@@ -62,7 +73,7 @@ function createSampler(set: SampleSet, ctx: BaseAudioContext, out: AudioNode): I
       );
     }
     return (at) => {
-      off = Math.max(at, time);
+      off = Math.max(how === 'plucked' ? Math.min(at, time + PLUCKED_S) : at, time);
       release();
     };
   }

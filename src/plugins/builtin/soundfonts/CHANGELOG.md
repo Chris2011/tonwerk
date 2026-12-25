@@ -11,3 +11,4 @@ version, fixes and translations the patch version.
   those of your own files. Listen first, search by name; pro mode shows bank, program and range.
 - Parts of imported songs that had no sound of their own – violin, flute, trumpet … – play on the fitting sound of the font
   that comes with Tonwerk, not on the synthesizer.
+- Bound notes begin without a new stroke; plucked notes of bowed strings sound with the font's pizzicato strings.

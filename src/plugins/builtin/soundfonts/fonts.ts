@@ -20,6 +20,9 @@ export interface TakenSound extends Pick<Preset, 'name' | 'bank' | 'program'> {
 /** The font the tab player plays with; it comes with the app (SONiVOX, Apache-2.0). */
 export const BUILT_IN = 'tonwerk';
 const DRUM_BANK = 128;
+/** General MIDI: violin to tremolo strings and the string ensembles are bowed; plucked, they have a program of their own. */
+const BOWED = [40, 41, 42, 43, 44, 48, 49];
+const PIZZICATO = 45;
 export const isDrums = (preset: Pick<Preset, 'bank'>): boolean => preset.bank === DRUM_BANK;
 export const instrumentIdOf = (s: Pick<TakenSound, 'font' | 'bank' | 'program'>): string => `soundfonts.${s.font}.${s.bank}.${s.program}`;
 
@@ -56,6 +59,10 @@ export async function createFonts(ctx: PluginContext) {
 
   function typeOf(taking: TakenSound): InstrumentType {
     const sound = new PresetSound(() => open(taking.font), taking);
+    const plucked =
+      taking.bank === 0 && BOWED.includes(taking.program)
+        ? new PresetSound(() => open(taking.font), { bank: 0, program: PIZZICATO })
+        : undefined;
     return {
       id: instrumentIdOf(taking),
       name: taking.name,
@@ -64,12 +71,13 @@ export async function createFonts(ctx: PluginContext) {
       programs: [],
       async prepare(audio, pitches) {
         try {
-          await sound.load(audio, pitches);
+          const wanted = [...pitches];
+          await Promise.all([sound, plucked].map((s) => s?.load(audio, wanted)));
         } catch (error) {
           throw error instanceof AppError ? error : new AppError('soundfonts.notLoaded', String(error));
         }
       },
-      create: (audio, out) => createFontInstrument(sound, audio, out),
+      create: (audio, out) => createFontInstrument(sound, audio, out, plucked),
     };
   }
 

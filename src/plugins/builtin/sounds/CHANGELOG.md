@@ -9,6 +9,7 @@ version, fixes and translations the patch version.
 
 - The recordings as instruments for the tracks of the studio: piano, guitar, bass, banjo and ukulele. Tracks from an
   imported file get the one that fits by themselves.
+- Bound notes begin past the stroke of the recording, plucked ones are short.
 
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 

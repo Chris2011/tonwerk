@@ -6,6 +6,10 @@ import type { Region } from './readSoundFont';
 const LEVEL = 0.5;
 /** Quieter than this nothing is heard (−100 dB, where the format's envelopes end). */
 const FLOOR_DB = 100;
+/** A bound note fades in this fast (seconds), and begins this far into its sample: past the stroke. */
+const BOUND = { attack: 0.04, skip: 0.08 };
+/** A finger on a string, where the font has no plucked sound: as good as gone after a quarter of a second. */
+const PLUCKED = { attack: 0, hold: 0, decay: 1.5, sustain: FLOOR_DB };
 const fromDb = (db: number) => 10 ** (db / 20);
 
 /** The envelope of a region for one key: hold and decay in seconds, as the keyboard shortens them. */
@@ -44,14 +48,18 @@ interface Voice {
   group: number;
 }
 
-/** An instrument on a sound of a SoundFont: every note with its samples, loops, envelope, filter and place. */
-export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, out: AudioNode): Instrument {
+/**
+ * An instrument on a sound of a SoundFont: every note with its samples, loops, envelope, filter and place. `plucked`:
+ * the sound for plucked notes of an instrument that is bowed.
+ */
+export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, out: AudioNode, plucked?: PresetSound): Instrument {
   const voices = new Set<Voice>();
   let silent = -Infinity;
   let gone = false;
   // live, all of it ahead, so that keys sound at once; an export has loaded what it needs
   if (!('startRendering' in ctx)) {
     void sound.load(ctx).catch(() => {});
+    void plucked?.load(ctx).catch(() => {});
   }
 
   function cut(voice: Voice, at: number): void {
@@ -63,8 +71,16 @@ export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, 
   }
 
   /** One sample of a note. Gives back how to let go of it. */
-  function voiceOf(region: Region, buffer: AudioBuffer, { pitch, velocity, time }: Omit<NoteToPlay, 'duration'>): (at: number) => void {
-    const e = envelopeAt(region, pitch);
+  function voiceOf(
+    region: Region,
+    buffer: AudioBuffer,
+    { pitch, velocity, time, how }: Omit<NoteToPlay, 'duration'>,
+  ): (at: number) => void {
+    const e = {
+      ...envelopeAt(region, pitch),
+      ...(how === 'plucked' && PLUCKED),
+      ...(how === 'bound' && { delay: 0, attack: BOUND.attack }),
+    };
     const peak = LEVEL * region.gain * (velocity / 127) ** 2;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -100,7 +116,8 @@ export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, 
       nodes.push(panner);
     }
     [...nodes, out].reduce((from: AudioNode, to) => from.connect(to), source);
-    source.start(time, region.offset);
+    // a sample too short to have a stroke only loops one wave
+    source.start(time, region.offset + (how === 'bound' && buffer.duration > BOUND.skip * 4 ? BOUND.skip : 0));
 
     const voice: Voice = { source, fade: fade.gain, begins: time, ends: Infinity, group: region.group };
     voices.add(voice);
@@ -129,18 +146,22 @@ export function createFontInstrument(sound: PresetSound, ctx: BaseAudioContext, 
     };
   }
 
-  function start(note: Omit<NoteToPlay, 'duration'>): (at: number) => void {
+  function start(given: Omit<NoteToPlay, 'duration'>): (at: number) => void {
+    const pizzicato = given.how === 'plucked' && !!plucked?.parts(given.pitch, given.velocity)?.length;
+    const from = pizzicato ? plucked : sound;
+    // that sound is a plucked one by itself
+    const note = pizzicato ? { ...given, how: undefined } : given;
     let off = Infinity;
     let releases: ((at: number) => void)[] | undefined;
     const release = () => off < Infinity && releases?.forEach((letGo) => letGo(off));
     const play = () => {
-      const parts = sound.parts(note.pitch, note.velocity) ?? [];
+      const parts = from.parts(note.pitch, note.velocity) ?? [];
       const groups = new Set(parts.map((p) => p.region.group).filter(Boolean));
       voices.forEach((v) => groups.has(v.group) && v.begins < note.time && cut(v, note.time));
       releases = parts.map(({ region, buffer }) => voiceOf(region, buffer, note));
       release();
     };
-    if (sound.parts(note.pitch, note.velocity)) {
+    if (from.parts(note.pitch, note.velocity)) {
       play();
     } else {
       // not here yet (the first key played): as soon as it is, unless the note is over

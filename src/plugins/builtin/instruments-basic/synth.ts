@@ -17,6 +17,8 @@ export const SYNTH_DEFAULTS = {
 const WAVES: OscillatorType[] = ['sawtooth', 'square', 'triangle', 'sine'];
 /** Each note this loud at the most: chords do not clip. */
 const LEVEL = 0.2;
+/** A bound note swells this fast (seconds), and its filter does not open again. */
+const BOUND_S = 0.03;
 
 const hz = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12);
 
@@ -26,7 +28,7 @@ function createSynth(ctx: BaseAudioContext, out: AudioNode, given?: Readonly<Rec
   const voices = new Set<{ osc: OscillatorNode; amp: GainNode; ends: number }>();
 
   /** A voice from `time` on; it sounds until let go of. */
-  function start({ pitch, velocity, time }: Omit<NoteToPlay, 'duration'>): (at: number) => void {
+  function start({ pitch, velocity, time, how }: Omit<NoteToPlay, 'duration'>): (at: number) => void {
     const osc = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const amp = ctx.createGain();
@@ -40,10 +42,14 @@ function createSynth(ctx: BaseAudioContext, out: AudioNode, given?: Readonly<Rec
       [filter.frequency, p.cutoff, p.cutoff + p.envelope * (velocity / 127)],
       [amp.gain, 0, level],
     ] as const;
+    const attack = how === 'bound' ? BOUND_S : p.attack;
+    // a plucked string does not go on sounding
+    const sustain = how === 'plucked' ? 0 : p.sustain;
     for (const [param, low, high] of shapes) {
-      param.setValueAtTime(low, time);
-      param.linearRampToValueAtTime(high, time + p.attack);
-      param.setTargetAtTime(low + (high - low) * p.sustain, time + p.attack, p.decay / 3);
+      const held = low + (high - low) * sustain;
+      param.setValueAtTime(how === 'bound' && param !== amp.gain ? held : low, time);
+      param.linearRampToValueAtTime(how === 'bound' ? held : high, time + attack);
+      param.setTargetAtTime(held, time + attack, p.decay / 3);
     }
     osc.connect(filter).connect(amp).connect(out);
     osc.start(time);
@@ -54,7 +60,7 @@ function createSynth(ctx: BaseAudioContext, out: AudioNode, given?: Readonly<Rec
       amp.disconnect();
     };
     return (at) => {
-      const off = Math.max(at, time + p.attack);
+      const off = Math.max(at, time + attack);
       // and away after the note
       shapes.forEach(([param, low]) => param.setTargetAtTime(low, off, p.release / 3));
       voice.ends = off + p.release * 5;
