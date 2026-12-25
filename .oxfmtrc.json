@@ -10,5 +10,11 @@
   "bracketSpacing": true,
   "endOfLine": "lf",
   "insertFinalNewline": true,
-  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "package-lock.json", "src/plugins/builtin/source-openscore/songs.json"]
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "package-lock.json",
+    "src/plugins/builtin/source-openscore/songs.json",
+    "plugins/source-mutopia/src/pieces.json"
+  ]
 }

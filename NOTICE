@@ -60,6 +60,11 @@ of their own, on first use only:
 The list of free songs (plugin `source-openscore`, songs.json) is made from the OpenScore Lieder corpus,
 https://github.com/OpenScore/Lieder – CC0 1.0. The scores are not part of the app; it loads one when asked to.
 
+The list of free guitar and piano pieces (plugin `source-mutopia`, pieces.json) is made from the Mutopia Project,
+https://github.com/MutopiaProject/MutopiaProject. Each piece has a licence of its own – CC0 1.0, CC BY 4.0 or
+CC BY-SA 4.0 – which the list and the app name together with the person who typeset it. The scores are not part of the
+plugin; it loads one when asked to.
+
 The guide Taktilo (plugin `avatar-guide`) is drawn with three.js – MIT License, see
 node_modules/three/LICENSE; loaded with his page only. Taktilo himself is an original design made for Tonwerk.
 
