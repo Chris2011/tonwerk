@@ -1,7 +1,7 @@
 {
   "openscore": {
     "name": "Free songs",
-    "description": "About 1,460 classical songs for voice and piano, free to play and share, straight into your song library.",
+    "description": "About 1,460 classical songs for voice and piano and 180 string quartets, free to play and share, straight into your song library.",
     "source": "Free songs",
     "title": "Free songs",
     "subtitle": "Pieces to play and sing along with. Play puts one into your library.",
@@ -12,7 +12,8 @@
     "kinds": {
       "voice": "Voice and piano",
       "guitar": "Guitar",
-      "piano": "Piano"
+      "piano": "Piano",
+      "strings": "String quartet"
     },
     "language": "Language of the words",
     "allLanguages": "All languages",
@@ -33,7 +34,7 @@
     "terms": "free to use, change and share (CC0).",
     "faq": {
       "question": "Where do I get songs for free?",
-      "answer": "In the song library, press “Free songs”: about 1,460 classical songs for voice and piano, to play, print and share as you like. Searching works without the internet; a song is loaded once, when you first play it."
+      "answer": "In the song library, press “Free songs”: about 1,460 classical songs for voice and piano and 180 string quartets, to play, print and share as you like. Searching works without the internet; a song is loaded once, when you first play it."
     }
   },
   "errors": {

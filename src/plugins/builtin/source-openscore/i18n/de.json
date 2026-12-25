@@ -1,7 +1,7 @@
 {
   "openscore": {
     "name": "Freie Songs",
-    "description": "Rund 1.460 klassische Lieder für Gesang und Klavier, frei zum Spielen und Weitergeben, direkt in deine Songbibliothek.",
+    "description": "Rund 1.460 klassische Lieder für Gesang und Klavier und 180 Streichquartette, frei zum Spielen und Weitergeben, direkt in deine Songbibliothek.",
     "source": "Freie Songs",
     "title": "Freie Songs",
     "subtitle": "Stücke zum Spielen und Mitsingen. Abspielen legt eins in deine Bibliothek.",
@@ -12,7 +12,8 @@
     "kinds": {
       "voice": "Gesang und Klavier",
       "guitar": "Gitarre",
-      "piano": "Klavier"
+      "piano": "Klavier",
+      "strings": "Streichquartett"
     },
     "language": "Sprache des Textes",
     "allLanguages": "Alle Sprachen",
@@ -33,7 +34,7 @@
     "terms": "frei zum Nutzen, Ändern und Weitergeben (CC0).",
     "faq": {
       "question": "Woher bekomme ich kostenlose Songs?",
-      "answer": "Drück in der Songbibliothek auf „Freie Songs“: rund 1.460 klassische Lieder für Gesang und Klavier, die du spielen, drucken und weitergeben darfst. Die Suche geht ohne Internet; ein Lied wird einmal geladen, wenn du es zum ersten Mal abspielst."
+      "answer": "Drück in der Songbibliothek auf „Freie Songs“: rund 1.460 klassische Lieder für Gesang und Klavier und 180 Streichquartette, die du spielen, drucken und weitergeben darfst. Die Suche geht ohne Internet; ein Stück wird einmal geladen, wenn du es zum ersten Mal abspielst."
     }
   },
   "errors": {

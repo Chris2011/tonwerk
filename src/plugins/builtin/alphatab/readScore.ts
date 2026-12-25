@@ -21,5 +21,9 @@ export async function readScore(file: { name: string; data: ArrayBuffer }): Prom
     // a song of a collection: alphaTab takes the collection (`work-title`) for its title
     [score.title, score.subTitle] = [score.subTitle, score.title];
   }
+  if (MUSICXML.test(file.name) && score.artist) {
+    // alphaTab takes the arranger for who wrote the music; the composer is in `artist`
+    score.music = score.artist;
+  }
   return score;
 }

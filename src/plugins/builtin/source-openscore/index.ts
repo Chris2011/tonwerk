@@ -3,7 +3,7 @@ import { API_VERSION, AppError, type Disposable, type Plugin } from '@/plugin-ap
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
-import { findSongs, openScore, type FreeSong, type SongCollection, type SongKind } from './songs';
+import { findSongs, openScore, openScoreQuartets, type FreeSong, type SongCollection, type SongKind } from './songs';
 
 export type { FreeSong, SongCollection };
 
@@ -11,7 +11,7 @@ export type { FreeSong, SongCollection };
 const PATIENCE = 20_000;
 /** As many songs as `freeSongs.find` gives back. */
 const MOST = 50;
-const KINDS: SongKind[] = ['voice', 'guitar', 'piano'];
+const KINDS: SongKind[] = ['voice', 'guitar', 'piano', 'strings'];
 
 /** The page “Free songs”: other plugins put their collections on it. */
 export interface FreeSongsService {
@@ -44,14 +44,14 @@ function createFreeSongs(): FreeSongsService {
   };
 }
 
-/** Free songs one tap away from the song library: the OpenScore Lieder corpus (CC0), and what other plugins add. */
+/** Free songs one tap away from the song library: the OpenScore songs and string quartets (CC0), and what other plugins add. */
 export const openScorePlugin: Plugin = {
   manifest: {
     id: 'source-openscore',
     name: 'openscore.name',
     description: 'openscore.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     permissions: ['network'],
@@ -63,6 +63,7 @@ export const openScorePlugin: Plugin = {
     const library = ctx.services.get('library');
     const free = createFreeSongs();
     free.register(openScore);
+    free.register(openScoreQuartets);
     ctx.services.provide('freeSongs', free, {
       // a plugin's collection goes with the plugin
       forPlugin: (_plugin, track) => ({ ...free, register: (collection) => track(free.register(collection)) }),
@@ -87,7 +88,7 @@ export const openScorePlugin: Plugin = {
         type: 'object',
         properties: {
           query: { type: 'string' },
-          kind: { type: 'string', enum: KINDS, description: 'What it is for; voice: with piano' },
+          kind: { type: 'string', enum: KINDS, description: 'What it is for; voice: with piano, strings: quartet' },
           language: { type: 'string', description: 'Language of the words, e.g. DE, EN, FR' },
         },
         required: ['query'],

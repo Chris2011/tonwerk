@@ -1,8 +1,11 @@
 /** One line of `songs.json` (`scripts/fetch-openscore-list.mjs`); composer, set and title as the folders are called. */
 type Line = readonly [id: number, composer: string, set: string, title: string, languages: string, poet: string];
 
+/** One line of `quartets.json` (same script); composer and folder as on GitHub, the part 0 when the score is the whole work. */
+type QuartetLine = readonly [id: number, composer: string, folder: string, title: string, part: number];
+
 /** What a piece is for. */
-export type SongKind = 'voice' | 'guitar' | 'piano';
+export type SongKind = 'voice' | 'guitar' | 'piano' | 'strings';
 
 /** A song that is free to play and share. */
 export interface FreeSong {
@@ -54,18 +57,27 @@ const KNOWN = [
 /** Written the same however it is typed: `Après` and `apres`, `’` and `'`. */
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').replaceAll('’', "'").replaceAll('ß', 'ss').toLowerCase();
 const spaced = (folder: string) => folder.replaceAll('_', ' ').trim();
+/** `Indy,_Vincent_d’` → `Vincent d’Indy`. */
+function nameOf(composer: string): string {
+  const [last, ...first] = spaced(composer).split(', ');
+  return [...first, last].join(' ').replace('d’ ', 'd’');
+}
+/** The well-known ones first, the others as they were. */
+function knownFirst(all: readonly FreeSong[], known: readonly string[]): FreeSong[] {
+  const first = known.flatMap((id) => all.find((song) => song.id === id) ?? []);
+  return [...first, ...all.filter((song) => !first.includes(song))];
+}
 
 function songOf(line: Line, commit: string): FreeSong {
   const [id, composer, folder, name, languages, poet] = line;
   const set = spaced(folder);
   // in a set, the folder begins with the number of the song
   const title = set ? spaced(name).replace(/^\d+ (?=.)/, '') : spaced(name);
-  const [last, ...first] = spaced(composer).split(', ');
   const path = [composer, folder, name].map(encodeURIComponent).join('/');
   return {
     id: `lc${id}`,
     title,
-    composer: [...first, last].join(' '),
+    composer: nameOf(composer),
     set,
     poet,
     kind: 'voice',
@@ -83,9 +95,50 @@ export const openScore: SongCollection = {
   terms: 'openscore.terms',
   songs: async () => {
     const { commit, songs } = (await import('./songs.json')).default;
-    const all = (songs as unknown as Line[]).map((line) => songOf(line, commit));
-    const known = KNOWN.flatMap((id) => all.find((song) => song.id === `lc${id}`) ?? []);
-    return [...known, ...all.filter((song) => !known.includes(song))];
+    return knownFirst(
+      (songs as unknown as Line[]).map((line) => songOf(line, commit)),
+      KNOWN.map((id) => `lc${id}`),
+    );
+  },
+};
+
+const KNOWN_QUARTETS = [
+  20428156, // Haydn: Emperor
+  8885439, // Dvořák: American
+  7397765, // Schubert: Death and the Maiden
+  10675759, // Borodin: No. 2, with the Nocturne
+  7353137, // Mozart: The Hunt
+  7284122, // Haydn: The Lark
+  8482283, // Ravel
+  8661306, // Debussy
+];
+
+/** The OpenScore String Quartets: whole works, a few in single movements. The list comes with the app; nothing is fetched. */
+export const openScoreQuartets: SongCollection = {
+  id: 'openscore-quartets',
+  name: 'OpenScore String Quartets',
+  address: 'https://github.com/OpenScore/StringQuartets',
+  terms: 'openscore.terms',
+  songs: async () => {
+    const { commit, songs } = (await import('./quartets.json')).default;
+    const all = (songs as unknown as QuartetLine[]).map(([id, composer, folder, title, part]): FreeSong => {
+      const path = [composer, folder].map(encodeURIComponent).join('/');
+      return {
+        id: `sq${id}`,
+        title: part ? `${title} – ${part}` : title,
+        composer: nameOf(composer),
+        set: '',
+        poet: '',
+        kind: 'strings',
+        languages: [],
+        url: `https://raw.githubusercontent.com/OpenScore/StringQuartets/${commit}/scores/${path}/sq${id}.mxl`,
+        fileName: `sq${id}.mxl`,
+      };
+    });
+    return knownFirst(
+      all,
+      KNOWN_QUARTETS.map((id) => `sq${id}`),
+    );
   },
 };
 

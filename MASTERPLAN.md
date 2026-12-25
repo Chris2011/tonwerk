@@ -1234,6 +1234,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] PDF and print: notation, tabs and chord sheets as shown, through the browser's print window
 - [x] `source-openscore`: 1,462 art songs (OpenScore Lieder, CC0) – simple: search and play; pro: language, collection,
   poet, only add
+- [x] `source-openscore`, second part: 180 string quartets (OpenScore String Quartets, CC0) on the same page
 - [x] `source-mutopia` (a package): 527 guitar and piano pieces of the Mutopia Project on the same page – simple: choose
   guitar or piano; pro: opus, only add
 - [ ] More `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
@@ -1349,6 +1350,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **String quartets** (`source-openscore`): 196 scores of OpenScore String Quartets (CC0), in the same plugin,
+  as origin, licence and page are the same; the new kind `strings`. All 196 read with our reader; the slowest
+  to read (Reger op. 74, 1,403 bars) opens and plays in Chrome, about 10 s after the tap. Movements that are scores of
+  their own are numbered in the order of the corpus' `scores.tsv`. Found and fixed: alphaTab puts the arranger after “Music by”.
 - 2026-12-25 – **CI red since 2026-12-12**, so nothing was released. One real bug: clips of one recording each made its copy
   at the device's sample rate at the same time and got in each other's way (`atRate`, now one copy for all). The other
   four were the tests' fault: a page loaded anew before a setting was stored, a button that moves on purpose, a jam begun

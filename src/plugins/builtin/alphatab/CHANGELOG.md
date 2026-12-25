@@ -3,7 +3,13 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.0] – Unreleased
+## [1.1.1] – Unreleased
+
+### Fixed
+
+- A MusicXML score names its composer after "Music by", not who arranged or typed it.
+
+## [1.1.0] – 2026-12-25 · Tonwerk 0.5.0
 
 ### Added
 

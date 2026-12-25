@@ -3,7 +3,13 @@
 The plugin `source-openscore`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- About 180 string quartets (OpenScore String Quartets, CC0), Haydn to Bartók; **For** lists them on their own.
+
+## [1.0.0] – 2026-12-25 · Tonwerk 0.5.0
 
 ### Added
 

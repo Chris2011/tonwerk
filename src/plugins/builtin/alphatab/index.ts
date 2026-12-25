@@ -39,7 +39,7 @@ export const alphaTabPlugin: Plugin = {
     name: 'alphatab.name',
     description: 'alphatab.description',
     icon,
-    version: '1.1.0',
+    version: '1.1.1',
     apiVersion: API_VERSION,
     builtin: true,
   },
