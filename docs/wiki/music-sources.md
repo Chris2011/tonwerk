@@ -3,7 +3,8 @@
 Where to download songs, scores, tabs, MIDI, karaoke, play-alongs, stems, samples and instruments – free and paid –
 and how each gets into Tonwerk.
 
-Tonwerk **never fetches anything from these sites itself**. You download what a site allows, then add the file to
+Tonwerk fetches from one of these itself: **Free songs** in the song library loads scores of OpenScore Lieder, one at a
+time, when you press Play. From all others you download what a site allows, then add the file to
 the song library (drop it on the page, or **Add songs**). Respect each site's licence and copyright: "free to
 download" is not "free to share or publish", and a paid or subscription file is licensed to you alone.
 
@@ -202,7 +203,8 @@ download" is not "free to share or publish", and a paid or subscription file is 
 
 Open licence **and** a documented API or bulk dump – the candidates for `source-*` plugins (master plan, P8):
 
-1. **OpenScore** (GitHub): CC0 MuseScore and MusicXML scores, in formats Tonwerk opens.
+1. **OpenScore** (GitHub): CC0 MuseScore and MusicXML scores, in formats Tonwerk opens. The Lieder are built in
+   (plugin `source-openscore`), the string quartets not yet.
 2. **PDMX** (Zenodo): 222k licence-clean MusicXML files; dump only, filter on `no_license_conflict`.
 3. **IMSLP**: JSON API; take the MusicXML, MIDI and MuseScore files (most are PDF scans); check public-domain status
    per country.
