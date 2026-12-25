@@ -63,6 +63,7 @@ attribution in `NOTICE` and `docs/wiki/credits-and-legal.md`).
 | **Ardour** (open source, GPL-2 – ideas only) | Pro DAW depth: playlists/takes and comping, range editing, routing matrix with sidechain, VCAs and monitor section, snapshots, tempo ramps, time stretching and transient slicing, loudness-normalised export, deep MIDI, clip launcher (Cue page), plugin hosting | P6, P7, P8 (7.6) |
 | **Logic Pro** (ideas only) | Only what the plan lacks, each with a simple and a pro face: session players (drums, bass, keys) that follow a chord track, smart tempo, pitch correction per note, smart controls (a few big knobs over many parameters), MIDI effects, folder tracks, freeze, a mastering assistant. Already planned, so not taken twice: Live Loops → `clip-launcher`, step sequencer → `beat-maker`, stem splitter → `stem-split`, swipe comping → `takes`, arrangement markers → range editing | P6, P7 (7.6, 7.7) |
 | **BandLab** | Very simple multitrack recording, loop library, templates, "start a song in 30 s" | P6, P7 |
+| **Audacity** (GPL-3 – ideas only) | Open one recording, mark a spot in the waveform, cut, fade, clean, save – nothing else in sight; its projects open here | after P8 |
 | **LMMS** | Pattern/beat editor (step sequencer), piano roll, song editor, built-in synths | P7 |
 | **MuseScore Studio 4** (GPL-3 – ideas only) | Engraving, score, playback, MusicXML; its files open here and can be saved for it | P8, P9 |
 | **MuseSounds** (closed – ideas only) | Playback that reads the score: strings, brass, winds, choir and guitars that play legato, staccato, pizzicato and dynamics as written, not each note by itself | P8, P9 |
@@ -217,6 +218,8 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-abc` | ABC notation `.abc` | P8 |
 | `format-soundcraft` | SoundCraft session (JSON schema `craft-scraft-format`) | P8 |
 | `format-ffmpeg` | More audio codecs through ffmpeg.wasm | P8 |
+| `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 |
+| `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
 | `notation-editor` | Visual notation/tab editor | P9 |
 | `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
@@ -391,6 +394,7 @@ tonwerk/
 | Karaoke | `.lrc .kar`, UltraStar `.txt` | ✅ | ⏳ (LRC) | own parsers (`format-karaoke`; `.kar` in `format-midi`) |
 | Text tab / chords over lyrics | `.txt`, clipboard | ✅ | ✅ | own heuristics |
 | LMMS | `.mmp .mmpz` | ⚠️ partial | ⏳ | XML (+ zlib), patterns/notes/tempo; LMMS synth sounds approximated |
+| Audacity | `.aup3 .aup4`, `.aup` + `_data` | ⚠️ partial | – | SQLite with the audio in blocks and the project as binary XML; the old one XML with `.au` files. Own reader (Audacity is GPL: no code taken): tracks, clips, volume, pan, envelopes, labels; no effects. Back to Audacity: as WAV per track |
 | SoundCraft | session JSON | ⚠️ partial | ⏳ | open schema `craft-scraft-format` |
 | Tonwerk | `.tonwerk` | ✅ | ✅ | own format (ZIP) |
 | Audio | `.wav .aif(f) .flac .mp3 .ogg .opus .m4a/.aac .webm` | ✅ | WAV, FLAC | browser decoder, fallback ffmpeg.wasm |
@@ -1244,6 +1248,25 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [ ] Acceptance (8): a fixture of each format opened, a round trip for each writer, `docs/formats.md` complete
   (Playwright + Vitest)
 
+### Next after P8: a simple sound editor (asked for by the maintainer)
+Goal: open a recording, cut it, save it – as with Audacity, without tracks, mixer or a song around it. A page in Tonwerk,
+not a program of its own: waveform, clips, fades, `audio-tools` and `export-audio` are there and are used, not built
+twice. Video editing with animation is not part of Tonwerk (a project of its own, decided by the maintainer).
+- [ ] Plugin `sound-editor`, first part: open a file or record, drag over the waveform to mark, then delete, keep only this,
+  silence, copy and paste; undo; save as MP3 or WAV – simple: these as big buttons; pro: exact times, zoom to the
+  sample, cuts at zero crossings, every export format
+- [ ] `sound-editor`, second part: fade in and out, louder and quieter and the tools of `audio-tools` on what is marked; "On
+  into the studio" makes it a clip there
+- [ ] Take noise out (hiss, hum): simple: one button, less or more; pro: learn the noise from a marked spot, strength
+- [ ] More audio files open (with `format-ffmpeg` of P8): AIFF, WMA, AC-3, AMR and others the browser cannot read, and the
+  sound of a video file
+- [ ] Plugin `format-audacity`, first part: `.aup3` (Audacity 3) and `.aup4` (Audacity 4) opened – tracks, clips, volume,
+  pan, mute, solo, envelopes, labels as markers. One track opens in the sound editor, several in the studio; what is
+  left out (effects) is said. Read in pieces: projects can be gigabytes
+- [ ] `format-audacity`, second part: the old `.aup` with its `_data` folder, chosen as a folder or a ZIP
+- [ ] Acceptance: cut, clean and save a recording; an Audacity project of several tracks sounds in the studio as its
+  own export does
+
 ### Next: a friendlier UI for beginners (asked for by the maintainer)
 Goal: someone who has never made music finds their way without help, and a pro loses nothing. First an audit of
 every page with fresh eyes (a beginner's first ten minutes, desktop and phone), then the fixes it finds, page by page.
@@ -1350,6 +1373,9 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **Sound editor planned** (asked for by the maintainer): a page of its own for cutting one recording, and
+  Audacity's projects as a format. Audacity 4 saves `.aup4`, so both are planned; there is no official description of
+  either file, and whether `.aup4` differs from `.aup3` in more than added data has to be seen on real files.
 - 2026-12-25 – **String quartets** (`source-openscore`): 196 scores of OpenScore String Quartets (CC0), in the same plugin,
   as origin, licence and page are the same; the new kind `strings`. All 196 read with our reader; the slowest
   to read (Reger op. 74, 1,403 bars) opens and plays in Chrome, about 10 s after the tap. Movements that are scores of
