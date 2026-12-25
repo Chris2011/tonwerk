@@ -7,6 +7,7 @@ version, fixes and translations the patch version.
 
 ### Added
 
+- Tabs keep their triplets and other tuplets in the song, and a pick-up bar is a short bar of its own.
 - Writes songs as Guitar Pro 7, alphaTex and MIDI for the format plugins (`writeProject`); tab tracks go into the score
   with their tuning, capo, strings, frets, chords and techniques, not only instrument tracks.
 - Writes MusicXML (own writer, `writeMusicXml`); lyrics and the song's chords go into the score too.

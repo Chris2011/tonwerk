@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readScore } from '@/plugins/builtin/alphatab/readScore';
 import { scoreToProject } from '@/plugins/builtin/alphatab/scoreToProject';
+import { tabBeatTicks } from '@/project/tabBeat';
 import { createProject, createTrack } from '@/project/schema';
 
 const build = { newProject: createProject, newTrack: createTrack };
@@ -71,6 +72,15 @@ describe('alphaTab score → Tonwerk project', () => {
       'pizzicato',
       undefined,
     ]);
+  });
+
+  it('keeps the triplets of a tab', async () => {
+    const project = await convert(String.raw`\track "Guitar" \tuning E4 B3 G3 D3 A2 E2
+1.1.8{tu 3} 2.1.8{tu 3} 3.1.8{tu 3} 4.1.4 r.2`);
+    const [guitar] = project.tracks;
+    const [first, , , after] = guitar!.kind === 'tab' ? guitar.measures[0]!.beats : [];
+    expect(tabBeatTicks(first!, project.ppq)).toBe(320);
+    expect(after).not.toHaveProperty('tuplet');
   });
 
   it('turns a drum staff into an instrument track with the General MIDI drum kit', async () => {

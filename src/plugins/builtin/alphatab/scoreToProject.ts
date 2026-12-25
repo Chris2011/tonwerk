@@ -58,12 +58,20 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
   project.keyMap = [];
   masterBars.forEach((bar, index) => {
     const previous = masterBars[index - 1];
+    // a pick-up bar is as long as its notes: a short bar of its own
+    const short = bar.isAnacrusis ? (bar.calculateDuration() * bar.timeSignatureDenominator) / (4 * project.ppq) : 0;
     if (
       !previous ||
+      short ||
+      previous.isAnacrusis ||
       previous.timeSignatureNumerator !== bar.timeSignatureNumerator ||
       previous.timeSignatureDenominator !== bar.timeSignatureDenominator
     ) {
-      project.meterMap.push({ bar: index, numerator: bar.timeSignatureNumerator, denominator: bar.timeSignatureDenominator });
+      project.meterMap.push({
+        bar: index,
+        numerator: Number.isInteger(short) && short ? short : bar.timeSignatureNumerator,
+        denominator: bar.timeSignatureDenominator,
+      });
     }
     if (!previous || previous.keySignature !== bar.keySignature || previous.keySignatureType !== bar.keySignatureType) {
       const majorTonic = pitchClass(bar.keySignature * 7);
@@ -184,6 +192,7 @@ function tabBeat(beat: model.Beat): TabBeat {
   return {
     duration: durationOf(beat.duration),
     dots: beat.dots,
+    ...(beat.hasTuplet && { tuplet: [beat.tupletNumerator, beat.tupletDenominator] }),
     rest: beat.isRest,
     // Lowest string first, whatever order the file kept them in (Guitar Pro 5 lists them from the top).
     notes: [...beat.notes]

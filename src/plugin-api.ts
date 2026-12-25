@@ -45,6 +45,7 @@ export { GM_DRUMS, MASTER, PPQ } from '@/project/types';
 export { gmFamily } from '@/project/gm';
 export { chordAt, chordsToText, repeatChords, textToChords } from '@/project/chords';
 export { useSongKey } from '@/project/useSongKey';
+export { tabBeatTicks } from '@/project/tabBeat';
 export { partsOf, songParts, type Part } from '@/project/parts';
 export { cutClip, layClips, type ClipToLay } from '@/project/layClips';
 export { chordLine, drumLine, STEP_TICKS, type PhraseNote, type Voice } from '@/theory/phrase';

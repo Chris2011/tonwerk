@@ -7,6 +7,7 @@ features raise the minor version, fixes and translations the patch version.
 
 ### Added
 
+- Triplets of tabs come at their time.
 - A song from another plugin hears how it went (`playAlong.open({ onResult })`): points, accuracy, and whether the run
   was fair – the first track as written, at full tempo, without the wait mode.
 

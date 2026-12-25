@@ -1,5 +1,5 @@
 import { GM_DRUMS, gmFamily, type Project, type Track } from '@/plugin-api';
-import { timelineOf } from '@/plugin-api';
+import { tabBeatTicks, timelineOf } from '@/plugin-api';
 
 /** The drums a drum target or a hit names (ADR-005); other percussion is not played along. */
 export type Drum = 'kick' | 'snare' | 'hihat' | 'tom' | 'cymbal';
@@ -95,7 +95,7 @@ function notesOf(track: Track, ppq: number): TrackNote[] {
   let tick = 0;
   for (const measure of track.measures) {
     for (const beat of measure.beats) {
-      const length = ((ppq * 4) / beat.duration) * (2 - 0.5 ** beat.dots);
+      const length = tabBeatTicks(beat, ppq);
       if (!beat.rest) {
         for (const note of beat.notes) {
           const skipped = note.techniques?.some((t) => t.type === 'tie' || t.type === 'dead');

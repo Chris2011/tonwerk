@@ -302,6 +302,8 @@ export interface TabBeat {
   /** Duration as fraction of a whole note: 1, 2, 4, 8, 16, 32, 64. */
   duration: number;
   dots: number;
+  /** So many notes in the time of so many: `[3, 2]` is a triplet. Not every reader keeps it. */
+  tuplet?: [notes: number, time: number];
   rest: boolean;
   notes: TabNote[];
   chord?: string;
