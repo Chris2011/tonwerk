@@ -3,8 +3,8 @@
 Where to download songs, scores, tabs, MIDI, karaoke, play-alongs, stems, samples and instruments – free and paid –
 and how each gets into Tonwerk.
 
-Tonwerk fetches from one of these itself: **Free songs** in the song library loads scores of OpenScore Lieder, one at a
-time, when you press Play. From all others you download what a site allows, then add the file to
+Tonwerk fetches from two of these itself: **Free songs** in the song library loads scores of OpenScore Lieder and of the
+Mutopia Project (guitar and piano), one at a time, when you press Play. From all others you download what a site allows, then add the file to
 the song library (drop it on the page, or **Add songs**). Respect each site's licence and copyright: "free to
 download" is not "free to share or publish", and a paid or subscription file is licensed to you alone.
 
@@ -25,7 +25,7 @@ download" is not "free to share or publish", and a paid or subscription file is 
 |---|---|---|---|---|
 | [OpenScore](https://github.com/OpenScore) (Lieder, String Quartets) | 1,300+ Lieder, string quartets as MuseScore `.mscx`; MusicXML/MIDI/PDF via musescore.com | CC0 | MSCX directly; MusicXML | dump (GitHub) |
 | [IMSLP / Petrucci Music Library](https://imslp.org) | 700k+ scores, mostly PDF scans; some MusicXML, MIDI, LilyPond, MuseScore uploads | Public domain (check your country) or CC per file; a disclaimer must be accepted | MusicXML/MIDI/MSCZ where uploaded, LilyPond; PDF scans not possible (no music recognition yet) | yes: JSON API for people and works; files by link |
-| [Mutopia Project](https://www.mutopiaproject.org) | 2,124 pieces as LilyPond, PDF, MIDI | Public domain or CC per piece | MIDI, LilyPond | RSS; source on GitHub (unverified) |
+| [Mutopia Project](https://www.mutopiaproject.org) | 2,124 pieces as LilyPond, PDF, MIDI | Public domain or CC per piece | MIDI, LilyPond | source on [GitHub](https://github.com/MutopiaProject/MutopiaProject) |
 | [MuseScore.com](https://musescore.com) | Millions of user scores: PDF, MSCZ, MusicXML, MIDI, MP3 | Free account; many downloads need a MuseScore PRO subscription; each score has its own licence (many PD/CC0) | MSCZ, MusicXML, MIDI | no public API (unverified) |
 | [PDMX](https://zenodo.org/records/15571083) | ~254k public-domain/CC0 MusicXML files | Dataset CC BY, files PD/CC0; use the `no_license_conflict` subset (222,856 songs) | MusicXML | dump (Zenodo) |
 | [CPDL – Choral Public Domain Library](https://www.cpdl.org) | Choral scores: PDF, MusicXML, MIDI, Sibelius, LilyPond | CPDL licence: free to copy and perform (unverified) | MusicXML, MIDI, LilyPond | MediaWiki API (unverified) |
@@ -55,7 +55,7 @@ download" is not "free to share or publish", and a paid or subscription file is 
 | Source | What you get | Licence / terms | Into Tonwerk | API / bulk |
 |---|---|---|---|---|
 | [abcnotation.com](https://abcnotation.com) | Search over ~840k ABC tunes; sheet and MIDI | Varies by collection; see its copyright page | ABC planned; MIDI now | no |
-| [The Session](https://thesession.org) | Irish and trad tunes in ABC, sets, sessions | Community site; data on GitHub (check its LICENSE) | ABC planned | dump: [TheSession-data](https://github.com/adactio/TheSession-data) (CSV/JSON, weekly) |
+| [The Session](https://thesession.org) | Irish and trad tunes in ABC, sets, sessions | Community site; the data's licence forbids any use with language models | ABC, one tune at a time | dump: [TheSession-data](https://github.com/adactio/TheSession-data) (CSV/JSON, weekly) |
 | [Nottingham Music Database](https://ifdo.ca/~seymour/nottingham/nottingham.html) | ~1,000 folk tunes in ABC | Free (unverified) | ABC planned | dump (unverified) |
 | [Folk Tune Finder](https://www.folktunefinder.com) | Tune search with ABC | Free (unverified) | ABC planned | no |
 
@@ -210,13 +210,13 @@ Open licence **and** a documented API or bulk dump – the candidates for `sourc
    per country.
 4. **Wikimedia Commons**: MediaWiki API, free licences only – audio, MIDI, some MusicXML.
 5. **LRCLIB**: a keyless REST API for synced lyrics, for karaoke; send an app id and keep to the rate limits.
-6. **Mutopia Project**: PD/CC MIDI and LilyPond.
-7. **The Session** (GitHub data): a weekly ABC dump, once ABC opens; check its licence first.
-8. **Internet Archive**: a keyless search API; filter strictly on CC/PD licences.
-9. **Jamendo API v3**: CC music with download flags; free key, non-commercial only.
-10. **Freesound APIv2**: CC0/CC BY samples; non-commercial; show licence and credit per sound.
-11. **ccMixter**: CC stems and a cappellas for play-along.
-12. **Lakh MIDI**: a CC BY dataset of copyrighted songs – a bulk import for yourself, not a plugin.
+6. **Mutopia Project**: LilyPond scores, CC0, CC BY or CC BY-SA. 527 guitar and piano pieces are built in (plugin
+   `source-mutopia`); pieces for other instruments and those of several files not yet.
+7. **Internet Archive**: a keyless search API; filter strictly on CC/PD licences.
+8. **Jamendo API v3**: CC music with download flags; free key, non-commercial only.
+9. **Freesound APIv2**: CC0/CC BY samples; non-commercial; show licence and credit per sound.
+10. **ccMixter**: CC stems and a cappellas for play-along.
+11. **Lakh MIDI**: a CC BY dataset of copyrighted songs – a bulk import for yourself, not a plugin.
 
 **Not for plugins**: Musicnotes, Sheet Music Plus/Direct, Ultimate Guitar, Songsterr, mySongBook, MuseScore.com,
 Karaoke Version, USDB – no open API, terms that forbid automated access, or files licensed to one person. Download

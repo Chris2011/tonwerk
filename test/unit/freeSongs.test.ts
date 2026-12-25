@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mutopia } from '../../plugins/source-mutopia/src/pieces';
 import { findSongs, openScore } from '@/plugins/builtin/source-openscore/songs';
 
 describe('the list of free songs', () => {
@@ -17,6 +18,29 @@ describe('the list of free songs', () => {
     expect(songs[2]!.fileName).toBe('lc30321236.mxl');
     expect(new Set(songs.map((s) => s.id)).size).toBe(songs.length);
     expect(songs.filter((s) => !s.title || !s.composer || /_/.test(s.title + s.composer))).toEqual([]);
+  });
+
+  it('has guitar and piano pieces, each with who made the score and its licence', async () => {
+    const pieces = await mutopia.songs();
+    expect(pieces.length).toBeGreaterThan(500);
+    expect(pieces[0]).toEqual({
+      id: 'mutopia-795',
+      title: 'Spanish Romance',
+      composer: 'Anonymous',
+      set: '',
+      poet: '',
+      languages: [],
+      kind: 'guitar',
+      url: expect.stringMatching(/MutopiaProject\/[0-9a-f]{40}\/ftp\/Anonymous\/spanish-romance\/spanish-romance\.ly$/),
+      fileName: 'mutopia-795.ly',
+      credit: 'jeff covey · CC BY-SA 4.0 · Mutopia 795',
+    });
+    expect(new Set(pieces.map((p) => p.id)).size).toBe(pieces.length);
+    expect(
+      pieces.filter((p) => !/^.+ · (?:CC0 1\.0|CC BY(?:-SA)? 4\.0) · Mutopia \d+$/.test(p.credit!) || p.credit!.includes('@')),
+    ).toEqual([]);
+    expect(findSongs(pieces, 'joplin entertainer', { kind: 'piano' })).toHaveLength(1);
+    expect(findSongs(pieces, 'joplin', { kind: 'guitar' })).toEqual([]);
   });
 
   it('is searched by every word, whatever the accents, and by language', async () => {

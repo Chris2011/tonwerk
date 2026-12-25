@@ -30,3 +30,14 @@ test('free songs: found without the internet, one tap puts one into the library 
   await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
   expect(asked).toHaveLength(2);
 });
+
+test('free songs: guitar pieces, with the licence, open like any song', async ({ page }) => {
+  await page.route('https://raw.githubusercontent.com/**', (route) => route.fulfill({ path: 'test/fixtures/lilypond/band.ly' }));
+  await page.goto('/source-openscore');
+  await page.getByTestId('free-songs-kind').selectOption('guitar');
+  const first = page.getByTestId('free-songs-list').getByRole('listitem').first();
+  await expect(first).toContainText('Spanish Romance');
+  await expect(first).toContainText('jeff covey · CC BY-SA 4.0');
+  await first.getByTestId('free-songs-play').click();
+  await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
+});

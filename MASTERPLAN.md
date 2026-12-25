@@ -227,7 +227,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
 | `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward); songs/beats/notation from text open |
 | `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 ✅ |
-| `source-*` | Source plugins for freely licensed song libraries | P8 – `source-openscore` ✅, others open |
+| `source-*` | Source plugins for freely licensed song libraries | P8 – `source-openscore` ✅, `source-mutopia` ✅, others open |
 
 Until a feature ships, `src/plugins/builtin/planned/` registers a placeholder core plugin with the same id
 (currently `learn-path`, `tab-player`, `chord-sheets`, `play-along`, `studio`).
@@ -1234,6 +1234,8 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] PDF and print: notation, tabs and chord sheets as shown, through the browser's print window
 - [x] `source-openscore`: 1,462 art songs (OpenScore Lieder, CC0) – simple: search and play; pro: language, collection,
   poet, only add
+- [x] `source-mutopia` (a package): 527 guitar and piano pieces of the Mutopia Project on the same page – simple: choose
+  guitar or piano; pro: opus, only add
 - [ ] More `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
   `docs/wiki/music-sources.md` › "Fit for a source plugin"
 - [ ] Plugin `wam-host`: Web Audio Modules 2 instruments and effects of others in the studio
@@ -1346,6 +1348,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **Free guitar and piano pieces** (`source-mutopia`): 527 pieces of the Mutopia Project. One page for all
+  sources, so “Free songs” takes collections (service `freeSongs`) and offers what a piece is for; its commands are now
+  `freeSongs.*`. The LilyPond reader was tried on 1,781 pieces: 342 did not open, now 37. In the list are only pieces whose
+  bar checks fall on the bars we count (`readsWell`); 65 of them compared with Mutopia's MIDI files, none wrong. Not in it:
+  Capricho Árabe (right notes, but its bars are counted wrong after a pickup bar in the middle), pieces of several files.
+  The Session is out: its licence forbids any use of the data with language models.
 - 2026-12-25 – **Free songs** (`source-openscore`): the library takes places to get songs from (`registerSource`), the first
   is the OpenScore Lieder corpus. Its list (139 KB, 37 KB compressed) is made by `scripts/fetch-openscore-list.mjs` from the
   tree and `scores.yaml` and comes with the app, tied to a commit: searching sends nothing, links cannot break. 48 paths in
