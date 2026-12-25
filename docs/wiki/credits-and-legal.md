@@ -15,6 +15,7 @@
 - Instrument sounds (plugin `sounds`: piano, guitar, ukulele, bass, banjo – the lessons, the screen keyboard and the tuner's reference strings) from the FluidR3_GM SoundFont by Frank Wen, rendered per note by [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) – [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); fetched by `scripts/fetch-sound-samples.mjs`
 - Free songs (plugin `source-openscore`): the list and the scores of the [OpenScore Lieder](https://github.com/OpenScore/Lieder) corpus – [CC0](https://creativecommons.org/publicdomain/zero/1.0/); the list is made by `scripts/fetch-openscore-list.mjs`, a score is loaded from GitHub when asked for
 - Free guitar and piano pieces (plugin `source-mutopia`): the list and the scores of the [Mutopia Project](https://www.mutopiaproject.org/), from [its GitHub repository](https://github.com/MutopiaProject/MutopiaProject) – CC0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) or [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) per piece, shown with the person who typeset it; the list is made by `scripts/fetch-mutopia-list.mjs`
+- Instruments and effects of others (plugin `wam-host`): the host part of the [Web Audio Modules SDK](https://github.com/webaudiomodules/sdk) (MIT); the modules of its list are loaded, when you agree, from the [collection of the Web Audio Modules project](https://www.webaudiomodules.com) and belong to their makers (Wimmics, Sequencer Party and those they name)
 - Songs to start with (library): “Ode to Joy” (Beethoven), “Amazing Grace” and “Auld Lang Syne” (traditional, words by Robert Burns), all public domain, set by the Tonwerk authors; “First Riff” is their own
 - Architecture ideas from [SoundCraft](https://github.com/storytold/soundcraft) (MIT OR Apache-2.0): everything is a command with an id and JSON parameters, undo for everything, errors are values
 
@@ -26,6 +27,9 @@ only when you use them:
 - **AI assistant › Find models** searches [Hugging Face](https://huggingface.co) (public model list, no login) and
   sends the search words there; downloads go from Hugging Face to your own Ollama. The chat itself stays on your
   computer.
+
+- **Sounds and effects of others** loads a module you added from its address, whenever a song uses it. Its code is not
+  ours and can do everything the page can, sending data included; Tonwerk asks you before.
 
 ## Legal notice
 

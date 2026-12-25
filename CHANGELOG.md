@@ -70,6 +70,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Export audio](src/plugins/builtin/export-audio/CHANGELOG.md) (`export-audio`) | – | – | – | – | – | **1.0.0** |
 | [Instruments](src/plugins/builtin/instruments-basic/CHANGELOG.md) (`instruments-basic`) | – | – | – | – | – | **1.0.0** |
 | [SoundFonts](src/plugins/builtin/soundfonts/CHANGELOG.md) (`soundfonts`) | – | – | – | – | – | **1.0.0** |
+| [Sounds and effects of others](plugins/wam-host/CHANGELOG.md) (`wam-host`) | – | – | – | – | – | **1.0.0** |
 | [Piano roll](src/plugins/builtin/piano-roll/CHANGELOG.md) (`piano-roll`) | – | – | – | – | – | **1.0.0** |
 | [Mixer](src/plugins/builtin/mixer/CHANGELOG.md) (`mixer`) | – | – | – | – | – | **1.0.0** |
 | [Effects](src/plugins/builtin/fx-basic/CHANGELOG.md) (`fx-basic`) | – | – | – | – | – | **1.0.0** |
@@ -183,6 +184,9 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
 - **Free songs**: about 1,460 classical songs for voice and piano (OpenScore Lieder, CC0) to search and play from the song
   library; a score is loaded once, when you first play it _(Free songs 1.0.0, Song library 1.4.0)_
+- **Instruments and effects of others** in the studio (Web Audio Modules, what VST plugins are elsewhere): amps, pedals,
+  echoes and synthesizers from a short list, in pro mode any by its address. Tonwerk asks before it loads code of others
+  _(Sounds and effects of others 1.0.0, Mixer 1.0.0, Studio 1.0.0)_
 - **Free pieces for guitar and piano**: 527 from the Mutopia Project – Sor, Giuliani, Bach, Satie, Joplin – on the page
   **Free songs**, each with its licence _(Free guitar and piano pieces 1.0.0, Free songs 1.0.0, LilyPond files 1.0.0)_
 - **SFZ instruments** in the studio: a `.zip` or a folder with `.sfz` files and their samples – drop the ZIP on the song

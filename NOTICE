@@ -65,6 +65,10 @@ https://github.com/MutopiaProject/MutopiaProject. Each piece has a licence of it
 CC BY-SA 4.0 – which the list and the app name together with the person who typeset it. The scores are not part of the
 plugin; it loads one when asked to.
 
+The plugin `wam-host` bundles the part of @webaudiomodules/sdk that prepares an audio context for Web Audio Modules –
+MIT License, WebAudioModules Working Group, https://github.com/webaudiomodules/sdk. The modules in its list are not part
+of Tonwerk: it holds only their addresses, and each belongs to its makers under a licence of their own.
+
 The guide Taktilo (plugin `avatar-guide`) is drawn with three.js – MIT License, see
 node_modules/three/LICENSE; loaded with his page only. Taktilo himself is an original design made for Tonwerk.
 

@@ -38,6 +38,7 @@ import { learnVoicePlugin } from './builtin/learn-voice';
 import { libraryPlugin } from './builtin/library';
 import { openScorePlugin } from './builtin/source-openscore';
 import { mutopiaPlugin } from '../../plugins/source-mutopia/src';
+import { wamHostPlugin } from '../../plugins/wam-host/src';
 import { tabPlayerPlugin } from './builtin/tab-player';
 import { fretboardPlugin } from '../../plugins/fretboard/src';
 import { studioPlugin } from './builtin/studio';
@@ -126,6 +127,7 @@ export const builtinPlugins: Plugin[] = [
   exportAudioPlugin,
   instrumentsBasicPlugin,
   soundFontsPlugin,
+  ...(BUNDLE_PACKAGES ? [wamHostPlugin] : []),
   midiEffectsPlugin,
   pianoRollPlugin,
   beatMakerPlugin,

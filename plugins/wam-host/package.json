@@ -1,0 +1,14 @@
+{
+  "name": "Sounds and effects of others",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Instruments and effects of other makers in the studio: Web Audio Modules, from a short list or by their address.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "wam-host",
+    "main": "plugin.js",
+    "permissions": [
+      "network"
+    ]
+  }
+}

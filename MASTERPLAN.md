@@ -217,7 +217,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-abc` | ABC notation `.abc` | P8 |
 | `format-soundcraft` | SoundCraft session (JSON schema `craft-scraft-format`) | P8 |
 | `format-ffmpeg` | More audio codecs through ffmpeg.wasm | P8 |
-| `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 |
+| `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
 | `notation-editor` | Visual notation/tab editor | P9 |
 | `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
@@ -628,7 +628,7 @@ algorithmic), delay, chorus/flanger/phaser, distortion/overdrive, **amp sim + ca
   time for jamming and live performance, recorded into the arrangement on request.
 - **Third-party audio plugins:** desktop DAWs host LV2/VST; in the browser the open standard **Web Audio
   Modules 2 (WAM)** takes that role (`wam-host`): load, automate and save state of WAM instruments and
-  effects, sandboxed like any plugin.
+  effects. No sandbox: they need the page's audio context, so the user is asked before one is loaded.
 - **Templates:** track templates (e.g. "Guitar with amp sim") and session templates, see `templates` (7.7).
 - **Keyboard-driven editing:** every edit is a command with a shortcut; shortcuts editable in the settings.
 - **Scripting:** the script API `tw` (7.9) covers what Ardour does with Lua scripts – batch edits,
@@ -1238,7 +1238,8 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
   guitar or piano; pro: opus, only add
 - [ ] More `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
   `docs/wiki/music-sources.md` › "Fit for a source plugin"
-- [ ] Plugin `wam-host`: Web Audio Modules 2 instruments and effects of others in the studio
+- [x] Plugin `wam-host` (a package): Web Audio Modules 2 instruments and effects of others in the studio – simple: a short
+  list, put on a track, its own window; pro: any address, knobs, automation
 - [ ] Acceptance (8): a fixture of each format opened, a round trip for each writer, `docs/formats.md` complete
   (Playwright + Vitest)
 
@@ -1348,6 +1349,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **Instruments and effects of others** (`wam-host`): Web Audio Modules 2 in the studio. Effects and
+  instruments may now take time (`ready`), keep a state of their own in the song (`state`, text) and name a command for
+  their window (`settings`). Tried with 13 modules of the WAM project's collection: all load, all sound live and in an
+  export. Many instruments act on a note only on the page, so an export stops after each note until they answered (about
+  15 ms a note; Firefox cannot stop one). Code of others runs with all the page may do: asked before each, never by remote.
 - 2026-12-25 – **Free guitar and piano pieces** (`source-mutopia`): 527 pieces of the Mutopia Project. One page for all
   sources, so “Free songs” takes collections (service `freeSongs`) and offers what a piece is for; its commands are now
   `freeSongs.*`. The LilyPond reader was tried on 1,781 pieces: 342 did not open, now 37. In the list are only pieces whose
