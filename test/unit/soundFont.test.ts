@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readSoundFont } from '@/plugins/builtin/soundfonts/readSoundFont';
+import { wholeOgg } from '@/plugins/builtin/soundfonts/wholeOgg';
 
 // The SoundFont that comes with alphaTab, plain and packed: real files, saved by Viena and Polyphone.
 const FOLDER = 'node_modules/@coderline/alphatab/dist/soundfont';
@@ -43,6 +44,18 @@ describe('reading a SoundFont', () => {
     expect([a.packed, b.packed, b.sampleRate]).toEqual([false, true, a.sampleRate]);
     expect((await a.data()).byteLength % 2).toBe(0);
     expect(new TextDecoder().decode((await b.data()).slice(0, 4))).toBe('OggS');
+  });
+
+  it('makes a packed sample say it is longer, so that browsers decode it to its end', async () => {
+    const font = await open('sonivox.sf3');
+    const short = await font.sample(28).data();
+    const longer = wholeOgg(short);
+    const changed = [...new Uint8Array(longer)].flatMap((v, i) => (v === new Uint8Array(short)[i] ? [] : [i]));
+    const page = Buffer.from(short).lastIndexOf('OggS');
+    // only the length and the checksum of the last page
+    expect(changed.every((i) => (i >= page + 6 && i < page + 14) || (i >= page + 22 && i < page + 26))).toBe(true);
+    expect(new DataView(longer).getUint32(page + 6, true)).toBe(new DataView(short).getUint32(page + 6, true) + 4096);
+    expect(wholeOgg(new ArrayBuffer(3)).byteLength).toBe(3);
   });
 
   it('refuses other files', async () => {
