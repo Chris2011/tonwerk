@@ -396,7 +396,7 @@ export class ProjectPlayer {
       for (const note of this.notesOf(track, from, to)) {
         const at = time + note.at - from;
         if (at >= now) {
-          instrument!.play({ pitch: note.pitch, velocity: note.velocity, time: at, duration: note.duration });
+          instrument!.play({ pitch: note.pitch, velocity: note.velocity, time: at, duration: note.duration, how: note.how });
         }
       }
     }

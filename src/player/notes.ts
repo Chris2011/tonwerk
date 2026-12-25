@@ -1,6 +1,8 @@
 import type { Timeline } from '@/project/timeline';
 import type { DeepReadonly } from 'vue';
 import type { InstrumentTrack, Note } from '@/project/types';
+import type { NoteToPlay } from '@/instruments/instruments';
+import { phrased } from './phrasing';
 
 /** A note of a track in the song: when (seconds of the song) and how long. */
 export interface SongNote {
@@ -8,11 +10,12 @@ export interface SongNote {
   velocity: number;
   at: number;
   duration: number;
+  how?: NoteToPlay['how'];
 }
 
 /**
  * The notes of a track that begin from `from` up to `to` (seconds of the song); a clip cuts off what is past its end.
- * `change`: what the note effects of the track make of the notes of a clip, in ticks of the song.
+ * Each lasts and begins as its articulation says. `change`: what the note effects of the track make of the notes of a clip, in ticks of the song.
  */
 export function notesIn(
   track: DeepReadonly<InstrumentTrack>,
@@ -32,10 +35,10 @@ export function notesIn(
       const tick = startTick + n.tick;
       return tick < end ? [{ ...n, tick, durationTicks: Math.min(n.durationTicks, end - tick) }] : [];
     });
-    return change(played).flatMap(({ tick, durationTicks, pitch, velocity }) => {
+    return phrased(change(played)).flatMap(({ tick, durationTicks, pitch, velocity, how }) => {
       const at = seconds(tick);
       return at >= from && at < to && tick < end
-        ? [{ pitch, velocity, at, duration: seconds(Math.min(tick + durationTicks, end)) - at }]
+        ? [{ pitch, velocity, at, duration: seconds(Math.min(tick + durationTicks, end)) - at, ...(how && { how }) }]
         : [];
     });
   });

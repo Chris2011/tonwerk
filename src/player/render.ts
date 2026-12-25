@@ -120,7 +120,7 @@ export async function renderProject(
   for (const { track, type, notes: all } of notes) {
     const params = 'params' in track.instrument ? track.instrument.params : undefined;
     const instrument = type.create(ctx, channels.input(track.id)!, params);
-    all.forEach(({ pitch, velocity, at, duration }) => instrument.play({ pitch, velocity, time: at, duration }));
+    all.forEach(({ at, ...note }) => instrument.play({ ...note, time: at }));
   }
   return ctx.startRendering();
 }

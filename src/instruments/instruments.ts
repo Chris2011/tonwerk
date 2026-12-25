@@ -9,6 +9,11 @@ export interface NoteToPlay {
   velocity: number;
   time: number;
   duration: number;
+  /**
+   * `bound`: goes on from the note before without a new stroke; `plucked`: with a finger, on strings that are bowed
+   * else. An instrument that knows no difference plays it like any other.
+   */
+  how?: 'bound' | 'plucked';
 }
 
 /** One instrument of a track: plays notes into the node it was made for. */

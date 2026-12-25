@@ -1,6 +1,6 @@
 import { useIntervalFn } from '@vueuse/core';
 import { effectScope, shallowRef } from 'vue';
-import { PPQ, timelineOf, type Instrument, type PluginContext } from '@/plugin-api';
+import { phrased, PPQ, timelineOf, type Instrument, type PluginContext } from '@/plugin-api';
 import { launch, nextBar, notesOfRuns, type Column, type Recording, type Run } from './grid';
 
 /** Notes are handed over this long before they sound, checked this often. */
@@ -64,9 +64,9 @@ export function createLauncher(ctx: PluginContext) {
     if (to > from) {
       done = to;
       for (const { runs, instrument } of columns.values()) {
-        for (const n of notesOfRuns(runs, tickAt(from), tickAt(to))) {
+        for (const n of phrased(notesOfRuns(runs, tickAt(from), tickAt(to)))) {
           const time = clock.began + n.tick * clock.perTick;
-          instrument.play({ pitch: n.pitch, velocity: n.velocity, time, duration: n.durationTicks * clock.perTick });
+          instrument.play({ pitch: n.pitch, velocity: n.velocity, time, duration: n.durationTicks * clock.perTick, how: n.how });
         }
       }
     }

@@ -275,7 +275,14 @@ export interface Note {
   /** MIDI note number 0–127. */
   pitch: number;
   velocity: number;
+  articulation?: Articulation;
 }
+
+/**
+ * How a note is played, apart from how hard (that is its velocity, accents too): short, bound to the next one, or
+ * plucked instead of bowed.
+ */
+export type Articulation = 'staccato' | 'legato' | 'pizzicato';
 
 export interface TabTrack extends TrackBase {
   kind: 'tab';
