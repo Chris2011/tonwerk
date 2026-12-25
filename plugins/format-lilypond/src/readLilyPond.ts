@@ -16,7 +16,7 @@ const VELOCITIES: Record<string, number> = { ppp: 16, pp: 33, p: 49, mp: 64, mf:
 const MODES: Record<string, number> = { ionian: 0, dorian: 10, phrygian: 8, lydian: 7, mixolydian: 5, locrian: 1 };
 /** Commands with one argument that says nothing about what sounds. */
 const ONE_ARGUMENT = new Set(
-  'clef bar ottava bendAfter mark textMark sectionLabel barNumberCheck tag removeWithTag keepWithTag language version include magnifyMusic'.split(
+  'clef bar ottava bendAfter mark textMark sectionLabel barNumberCheck tag removeWithTag keepWithTag language version include magnifyMusic accidentalStyle'.split(
     ' ',
   ),
 );
@@ -48,6 +48,8 @@ interface Staff {
   drums: boolean;
   /** The strings, lowest first – a TabStaff. */
   tuning?: number[];
+  /** How far from what is written it sounds, in semitones (`\transposition`). */
+  sounds?: number;
   voices: Voice[];
   lyrics: Lyric[];
 }
@@ -75,6 +77,10 @@ interface Score {
   keys: { tick: number; tonic: number; mode: 'major' | 'minor' }[];
   tempos: { tick: number; bpm: number }[];
   pickup?: number;
+  /** Written to be heard: it has a `\midi` block. */
+  heard: boolean;
+  /** Where its author says a bar ends (`|`). */
+  checks: number[];
 }
 
 /** A LilyPond file: it has music, or a version, in LilyPond's words. */
@@ -83,9 +89,9 @@ export const isLilyPond = (text: string) =>
 
 const newVoice = (): Voice => ({ notes: [], beats: [], places: [], slur: false, tied: new Map() });
 
-class Reader {
+export class Reader {
   private readonly src: Source;
-  private readonly variables = new Map<string, { at: number; args: number }>();
+  private readonly variables = new Map<string, { at: number; args: string[] }>();
   private language: Language = 'nederlands';
   private depth = 0;
   // LilyPond's reader keeps the last length and the last chord for whatever comes next
@@ -93,6 +99,8 @@ class Reader {
   private last: Sounding[] = [];
   private repeat: { pitch: number; string?: number }[] = [];
   private pending: Technique[] = [];
+  /** Where the arguments of the music function being read start, by name: those that are music. */
+  private given = new Map<string, number>();
   /** The voice of the staff before, for the words written after it. */
   private sung?: Voice;
   private score!: Score;
@@ -159,10 +167,9 @@ class Reader {
     const name = /"([a-z\u00e7]+)(?:\.ly)?"/.exec(text)?.[1];
     if (name === 'nederlands' || name === 'english' || name === 'deutsch') {
       this.language = name;
-    } else if (
-      name &&
-      /^(?:arabic|catalan|espanol|espa\u00f1ol|fran\u00e7ais|italiano|norsk|portugues|portugu\u00eas|suomi|svenska|vlaams)$/.test(name)
-    ) {
+    } else if (name && /^(?:catalan|espanol|espa\u00f1ol|fran\u00e7ais|italiano|portugues|portugu\u00eas|vlaams)$/.test(name)) {
+      this.language = 'romance';
+    } else if (name && /^(?:arabic|norsk|suomi|svenska)$/.test(name)) {
       this.fail(`note names in "${name}" are not read yet`);
     }
   }
@@ -176,13 +183,16 @@ class Reader {
       src.at = from;
       const whole = src.scheme();
       const body = whole.indexOf('#{');
-      const checks = /define-\w+-function\s*(?:\([^()]*\)\s*)?\(((?:[^()]|\([^()]*\))*)\)/.exec(whole)?.[1] ?? '';
+      const [, names = '', checks = ''] = /define-\w+-function\s*(?:\(([^()]*)\)\s*)?\(((?:[^()]|\([^()]*\))*)\)/.exec(whole) ?? [];
       if (body >= 0) {
-        this.variables.set(name, { at: from + body + 2, args: checks.match(/\([^()]*\)|[^\s()]+/g)?.length ?? 0 });
+        const count = checks.match(/\([^()]*\)|[^\s()]+/g)?.length ?? 0;
+        // older files name the parser and the place first
+        const args = names.trim().split(/\s+/).slice(-count);
+        this.variables.set(name, { at: from + body + 2, args: Array.from({ length: count }, (_, i) => args[i] ?? '') });
       }
       return;
     }
-    this.variables.set(name, { at: from, args: 0 });
+    this.variables.set(name, { at: from, args: [] });
     while (!src.end) {
       if (src.block() !== undefined) {
         // words and endings written right after belong to it
@@ -204,11 +214,15 @@ class Reader {
           return;
         }
       }
+      const after = src.at;
+      src.space();
       // the next definition or block of the file: this one had no braces
-      if (src.match(/(?=\s*\n\s*(?:"?[A-Za-z][\w-]*"?\s*=|\\(?:score|header|book|bookpart|paper|layout|include|version|markup)\b))/y)) {
+      if (
+        src.text.slice(after, src.at).includes('\n') &&
+        src.match(/(?="?[A-Za-z][\w-]*"?\s*=|\\(?:score|header|book|bookpart|paper|layout|include|version|markup)\b)/y)
+      ) {
         return;
       }
-      src.space();
     }
   }
 
@@ -227,7 +241,7 @@ class Reader {
 
   private readScore(block: boolean): void {
     const { src } = this;
-    this.score = { staves: [], instrument: '', chords: [], meters: [], keys: [], tempos: [] };
+    this.score = { staves: [], instrument: '', chords: [], meters: [], keys: [], tempos: [], heard: false, checks: [] };
     this.staffIds = new Map();
     this.voiceIds = new Map();
     this.length = { value: 4, dots: 0, scale: 1 };
@@ -240,7 +254,10 @@ class Reader {
       while (!src.end && !src.next(/\}/y)) {
         if (src.next(/\\header/y)) {
           this.readHeader(header);
-        } else if (src.next(/\\(?:layout|midi)/y)) {
+        } else if (src.next(/\\layout\b/y)) {
+          src.value();
+        } else if (src.next(/\\midi\b/y)) {
+          this.score.heard = true;
           src.value();
         } else if (!this.song(fresh())) {
           src.at++;
@@ -301,7 +318,11 @@ class Reader {
     } else if (c === '\\') {
       this.command(ctx);
     } else if (/[#$]/.test(c)) {
-      src.scheme();
+      // `$music`: what a music function was given
+      const given = this.given.get(src.scheme().slice(1));
+      if (given !== undefined) {
+        this.use(ctx, { at: given, args: [] });
+      }
     } else if (c === '"') {
       src.string();
     } else if (c === '~') {
@@ -313,9 +334,10 @@ class Reader {
         ctx.voice.slur = c === '(';
       }
     } else if (/[-^_]/.test(c)) {
-      // something put over, under or on the note before: a finger, a text, a sign
+      // something put over, under or on the note before: a finger, a text (of one word without quotes), a sign
       src.at++;
-      if (!src.match(/[\d.>^_!+-]/y) && src.peek() === '"') {
+      src.space();
+      if (!src.match(/[\d.>^_!+-]|[A-Za-z]+/y) && src.peek() === '"') {
         src.string();
       }
     } else if (/\d/.test(c)) {
@@ -323,6 +345,11 @@ class Reader {
       this.sound(ctx, this.repeat, this.readLength());
     } else if (/[a-zA-Z]/.test(c)) {
       this.word(ctx);
+    } else if (c === '|') {
+      src.at++;
+      if (!ctx.mute) {
+        this.score.checks.push(Math.round(ctx.at));
+      }
     } else if (!src.match(/:\d*/y)) {
       src.at++;
     }
@@ -338,7 +365,7 @@ class Reader {
   }
 
   /** `<< … >>`: every part starts at the same time; after `\\` a part is a voice of its own. */
-  private together(ctx: Context): void {
+  private together(ctx: Context, close = />>/y): void {
     const start = ctx.at;
     let end = start;
     const inside = { ...ctx };
@@ -356,8 +383,8 @@ class Reader {
       inside.mode = ctx.mode;
       inside.factor = ctx.factor;
     }
-    if (!this.src.next(/>>/y) && !this.src.end) {
-      this.fail('">>" is missing');
+    if (!this.src.next(close) && !this.src.end) {
+      this.fail('the end of "<<" is missing');
     }
     ctx.at = end;
     ctx.relative = inside.relative;
@@ -372,7 +399,7 @@ class Reader {
       return;
     }
     const from = src.at;
-    const word = src.match(/[a-zA-Z]+(?:-(?:sharp|flat|natural)+)?/y)![0];
+    const word = src.match(/[a-zA-Zé]+(?:-(?:sharp|flat|natural)+)?/y)![0];
     if (word === 's') {
       // only room: often a frame of keys and meters beside the notes
       ctx.at += this.readLength() * ctx.factor;
@@ -393,7 +420,7 @@ class Reader {
   /** A pitch with its octave marks – or a drum by its name. */
   private pitch(ctx: Context): number {
     const { src } = this;
-    const word = src.match(/[a-zA-Z]+(?:-(?:sharp|flat|natural)+)?/y)?.[0] ?? '';
+    const word = src.match(/[a-zA-Zé]+(?:-(?:sharp|flat|natural)+)?/y)?.[0] ?? '';
     if (ctx.mode === 'drums') {
       return DRUMS.get(word) ?? this.fail(`"${word}" is no drum`);
     }
@@ -452,7 +479,7 @@ class Reader {
     voice.tied = new Map();
     this.last = pitches.map(({ pitch, string, techniques = [] }) => {
       const held = before.get(pitch);
-      const note = held ?? { tick, durationTicks: 0, pitch, velocity: ctx.velocity };
+      const note = held ?? { tick, durationTicks: 0, pitch: pitch + (ctx.staff?.sounds ?? 0), velocity: ctx.velocity };
       note.durationTicks = end - note.tick;
       if (!held) {
         voice.notes.push(note);
@@ -622,7 +649,8 @@ class Reader {
     if (kind === 'Lyrics') {
       if (src.next(/(?=\\lyricsto\b)/y)) {
         this.command(ctx);
-      } else {
+      } else if (!src.next(/(?=\\(?:new|context)\b|>>|\})/y)) {
+        // without words it only says where they will stand
         src.value();
         src.block();
       }
@@ -678,7 +706,16 @@ class Reader {
     const { src } = this;
     src.next(/\\lyric(?:mode|s)\b/y);
     src.space();
-    const variable = src.match(/\\([A-Za-z]+)/y)?.[1];
+    if (src.next(/\\(?:new|context)\s+Lyrics\b/y)) {
+      if (src.next(/=/y)) {
+        src.value();
+      }
+      while (src.next(/\\with\b/y)) {
+        src.value();
+      }
+      return this.words();
+    }
+    const variable = src.match(/\\([A-Za-z]+(?:[-_][A-Za-z]+)*)/y)?.[1];
     if (variable !== undefined) {
       const value = this.variables.get(variable);
       if (!value || ++this.depth > 300) {
@@ -772,7 +809,7 @@ class Reader {
 
   private command(ctx: Context): void {
     const { src } = this;
-    const name = src.match(/\\([A-Za-z]+(?:-[A-Za-z]+)*)/y)?.[1];
+    const name = src.match(/\\([A-Za-z]+(?:[-_][A-Za-z]+)*)/y)?.[1];
     if (name === undefined) {
       // \1 the string of the note before; \( \< \! and others say nothing here
       const string = src.match(/\\(\d+)/y);
@@ -822,6 +859,11 @@ class Reader {
         this.take(ctx, inside);
         break;
       }
+      case 'transposition':
+        // what a written c' sounds like on this instrument
+        src.space();
+        this.staffOf(ctx).sounds = this.pitch({ ...ctx, relative: undefined, transpose: 0, mode: 'notes' }) - 60;
+        break;
       case 'transpose': {
         const pitchAt = () => {
           src.space();
@@ -893,8 +935,37 @@ class Reader {
         ctx.relative = inside.relative;
         break;
       }
+      case 'simultaneous':
+      case 'sequential': {
+        // the long names of << >> and { }
+        if (src.next(/\{/y)) {
+          if (name === 'sequential') {
+            this.sequence(ctx, '}');
+          } else {
+            this.together(ctx, /\}/y);
+          }
+        }
+        break;
+      }
+      case 'scaleDurations': {
+        const [, n, d] = /(\d+)(?:\s*[./]\s*(\d+))?/.exec(src.value()) ?? [];
+        const inside = { ...ctx, factor: (ctx.factor * Number(n ?? 1)) / Number(d ?? 1) };
+        this.music(inside);
+        this.take(ctx, inside);
+        ctx.relative = inside.relative;
+        break;
+      }
+      case 'shape':
+        src.value();
+        src.next(/[A-Z][\w.]*/y);
+        break;
+      case 'offset':
+        src.next(/[\w-]+/y);
+        src.value();
+        src.next(/[A-Z][\w.]*/y);
+        break;
       case 'repeat': {
-        const [, kind, n] = src.next(/"?(\w+)"?\s+(\d+)/y) ?? [];
+        const [, kind, n] = src.next(/"?([a-z]+)"?\s*(\d+)/y) ?? [];
         // a volta plays once, like everywhere in Tonwerk's readers
         const times = kind === 'volta' || kind === 'segno' ? 1 : Math.min(512, Math.max(1, Number(n ?? 1)));
         const start = { at: src.at, relative: ctx.relative, length: this.length };
@@ -928,10 +999,10 @@ class Reader {
       }
       case 'tempo': {
         src.space();
-        if (/["\\]/.test(src.peek())) {
+        if (/["\\A-Z]/.test(src.peek())) {
           src.value();
         }
-        const m = src.next(/(\d+)(\.*)\s*=\s*#?(\d+)(?:\s*-\s*\d+)?/y);
+        const m = src.next(/(\d+)\s*(\.*)\s*=\s*#?(\d+)(?:\s*-\s*\d+)?/y);
         if (m) {
           const quarters = (4 / Number(m[1])) * (2 - 1 / 2 ** m[2]!.length);
           this.score.tempos.push({ tick: Math.round(ctx.at), bpm: Math.round(Number(m[3]) * quarters * 100) / 100 });
@@ -1013,24 +1084,57 @@ class Reader {
   }
 
   /** `\name`: the music it stands for, read here. */
-  private use(ctx: Context, { at, args }: { at: number; args: number }): void {
+  private use(ctx: Context, { at, args }: { at: number; args: string[] }): void {
     const { src } = this;
-    for (let i = 0; i < args; i++) {
+    const outside = this.given;
+    if (args.length) {
+      this.given = new Map();
+    }
+    for (const arg of args) {
+      src.space();
+      if (/[{\\]|<</y.test(src.peek(2))) {
+        this.given.set(arg, src.at);
+      }
       src.value();
     }
     const back = src.at;
     src.at = at;
-    if (args || src.text.slice(at - 2, at) === '#{') {
+    if (args.length || src.text.slice(at - 2, at) === '#{') {
       this.sequence(ctx, '#}');
     } else {
       this.song(ctx);
     }
     src.at = back;
+    this.given = outside;
   }
 }
 
+/**
+ * The scores that make the song: the parts, when each names its instrument; else the first – or, beside a page to print,
+ * the one to hear (at its true height, repeats played out), unless it leaves something out.
+ */
+export function chosen([first, ...others]: Score[]): Score[] {
+  if (!first) {
+    return [];
+  }
+  if (first.instrument && others.every((s) => s.instrument && s.instrument !== first.instrument)) {
+    return [first, ...others];
+  }
+  const poorer = (s: Score) =>
+    sizeOf(s) < sizeOf(first) || (first.keys.length && !s.keys.length) || (first.meters.length && !s.meters.length);
+  const complete = first.heard || first.staves.some((s) => s.tuning || s.lyrics.length);
+  return [(complete ? undefined : others.find((s) => s.heard && !poorer(s))) ?? first];
+}
+export const sizeOf = (score: Score) => score.staves.reduce((sum, s) => sum + s.voices.reduce((n, v) => n + v.notes.length, 0), 0);
+
+/** What a pickup leaves out of the first bar. */
+export function lead({ meters, pickup }: Score): number {
+  const meter = meters.find((m) => m.tick === 0)?.meter ?? [4, 4];
+  return pickup === undefined ? 0 : Math.max(0, (meter[0] * WHOLE) / meter[1] - pickup);
+}
+
 /** The bars of the song: where each starts, and the end. */
-function barsOf(meters: { tick: number; meter: [number, number] }[], end: number) {
+export function barsOf(meters: { tick: number; meter: [number, number] }[], end: number) {
   const sorted = [...meters].sort((a, b) => a.tick - b.tick);
   const bars: { tick: number; meter: [number, number] }[] = [];
   let meter: [number, number] = [4, 4];
@@ -1077,23 +1181,22 @@ function fretted(beat: Beat, tuning: number[]): TabNote[] {
  * (`\drummode`), tabs (`TabStaff` with its tuning), chord names (`\chordmode`), words (`\addlyrics`, `\lyricsto`); key,
  * meter, tempo, pickup, dynamics, instruments and names.
  * shortcut: `\repeat volta` and its endings play once, of several verses the first is taken, grace notes are left out,
- * other Scheme is stepped over; of several `\score` blocks the first – unless each names its instrument: then they are
- * the parts of one song.
+ * other Scheme is stepped over; of several `\score` blocks the first, or the one to hear – unless each names its
+ * instrument: then they are the parts of one song.
  */
 export function readLilyPond(text: string, build: Build, source: { importer: string; fileName?: string }): Project {
   const reader = new Reader(text);
-  const [first, ...others] = reader.scores;
+  const parts = chosen(reader.scores);
+  const [first] = parts;
   if (!first) {
     throw new Error('a LilyPond file without notes Tonwerk can read');
   }
-  const parts = first.instrument && others.every((s) => s.instrument && s.instrument !== first.instrument) ? [first, ...others] : [first];
   const project = build.newProject(reader.header.title || source.fileName?.replace(/\.[^.]+$/, '') || 'Song');
   project.artist = reader.header.composer || undefined;
   project.meta.source = { importer: source.importer, fileName: source.fileName };
 
   // a pickup fills the end of a first bar, so every later bar starts where a bar starts
-  const meter = first.meters.find((m) => m.tick === 0)?.meter ?? [4, 4];
-  const shift = first.pickup === undefined ? 0 : Math.max(0, (meter[0] * WHOLE) / meter[1] - first.pickup);
+  const shift = lead(first);
   const placed = (tick: number) => tick + shift;
   /** Of what every part says, each time once; what stands at the start stays there. */
   const once = <T extends { tick: number }>(list: T[]) =>

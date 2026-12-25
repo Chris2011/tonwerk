@@ -136,13 +136,22 @@ export const CHORDS: [symbol: string, lily: string][] = [
 const STEPS: Record<string, number> = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 };
 export const SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 
-export type Language = 'nederlands' | 'english' | 'deutsch';
+/** `romance`: do re mi, however a sharp is called there. */
+export type Language = 'nederlands' | 'english' | 'deutsch' | 'romance';
+const ROMANCE = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
 /** A note name: its step (0 = C) and alteration, in the language of the file; nothing when it is none. */
 export function noteName(word: string, language: Language): { step: number; alter: number } | undefined {
   if (language === 'english') {
-    const m = /^([a-g])(ss|ff|x|s|f|-sharpsharp|-flatflat|-sharp|-flat|-natural)?$/.exec(word);
-    const alter = { ss: 2, x: 2, ff: -2, s: 1, f: -1, '-sharpsharp': 2, '-flatflat': -2, '-sharp': 1, '-flat': -1 }[m?.[2] ?? ''] ?? 0;
+    const m = /^([a-g])(ss|ff|x|s|f|-?sharpsharp|-?flatflat|-?sharp|-?flat|-natural)?$/.exec(word);
+    const alter =
+      { ss: 2, x: 2, ff: -2, s: 1, f: -1, sharpsharp: 2, flatflat: -2, sharp: 1, flat: -1 }[m?.[2]?.replace('-', '') ?? ''] ?? 0;
     return m ? { step: STEPS[m[1]!]!, alter } : undefined;
+  }
+  if (language === 'romance') {
+    // a sharp is d (diesis), s (sostenido) or k (kruis), a flat b
+    const m = /^(do|re|mi|fa|sol|la|si)(dd|ss|kk|x|bb|d|s|k|b)?$/.exec(word.replace(/^ut/, 'do').replace('é', 'e'));
+    const sign = m?.[2] ?? '';
+    return m ? { step: ROMANCE.indexOf(m[1]!), alter: (sign.startsWith('b') ? -1 : 1) * (sign === 'x' ? 2 : sign.length) } : undefined;
   }
   if (language === 'deutsch') {
     if (word === 'b') {

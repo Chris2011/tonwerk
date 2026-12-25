@@ -3,6 +3,7 @@ import * as alphaTab from '@coderline/alphatab';
 import { describe, expect, it } from 'vitest';
 import { INSTRUMENTS } from '../../plugins/format-lilypond/src/names';
 import { isLilyPond, readLilyPond } from '../../plugins/format-lilypond/src/readLilyPond';
+import { readsWell } from '../../plugins/format-lilypond/src/readsWell';
 import { writeLilyPond } from '../../plugins/format-lilypond/src/writeLilyPond';
 import { readTuxGuitar } from '../../plugins/format-tuxguitar/src/readTuxGuitar';
 import { projectToScore } from '@/plugins/builtin/alphatab/projectToScore';
@@ -84,8 +85,44 @@ describe('LilyPond files', () => {
     expect(pitches("\\include \"deutsch.ly\" { b' h' his' }")).toEqual([70, 71, 72]);
     const moved = read("\\transpose c d { \\key c \\major c'4 }");
     expect([notesOf(moved.tracks[0])[0]![2], moved.keyMap[0]]).toEqual([62, { tick: 0, tonic: 2, mode: 'major' }]);
-    expect(() => read('\\include "italiano.ly" { do re mi }')).toThrow('italiano');
+    expect(pitches("\\include \"italiano.ly\" { do' red' mib' solb' sid' }")).toEqual([60, 63, 63, 66, 72]);
+    expect(pitches("\\language \"français\" { do' ré' fad' }")).toEqual([60, 62, 66]);
+    expect(pitches('\\include "english.ly" { cflat\' fsharp\' }')).toEqual([59, 66]);
+    expect(() => read('\\include "suomi.ly" { c d e }')).toThrow('suomi');
     expect(() => read('{ c4 do4 }')).toThrow('"do" is no note');
+  });
+
+  it('sounds an octave lower where the instrument does; takes the score to hear beside the one to print', () => {
+    expect(pitches("\\new Staff { \\transposition c c'4 e' }")).toEqual([48, 52]);
+    const music = "music = { \\repeat unfold 2 { c'4 } }";
+    const page = '\\score { \\music \\layout { } }';
+    expect(pitches(`${music} ${page} \\score { { \\transposition c \\music } \\midi { } }`)).toEqual([48, 48]);
+    expect(pitches(`${music} ${page} \\score { { \\transposition c \\music } \\layout { } }`)).toEqual([60, 60]);
+  });
+
+  it('reads what older and hand-made files write', () => {
+    // the long names of << >> and { }, a name with _, words without quotes, a comment before the next definition
+    const old = "up_a = \\relative c'' { c4^II d_dolce }\nlow = \\relative c' \\sequential { c2 }\n% end\n";
+    expect(pitches(`${old}\\score { \\simultaneous { \\context Voice = a \\up_a \\context Voice = b \\low } }`)).toEqual([60, 72, 74]);
+    // a definition without braces ends where the next begins, comments or not
+    expect(pitches("I = \\once \\override Stem #'length = ##t\n\n%% more\nup = { c'4 }\n{ \\up }")).toEqual([60]);
+    // music handed to a function
+    const hide = 'hide = #(define-music-function (parser location n m) (string? ly:music?) #{ \\omit Stem $m #})';
+    expect(pitches(`${hide} { c'4 \\hide "x" { d' e' } f' }`)).toEqual([60, 62, 64, 65]);
+    // << of a swell before a chord opens nothing
+    expect(pitches("up = { c'4\\<<e' g'> a'\\! }\n{ \\up }")).toEqual([60, 64, 67, 69]);
+    expect(notes("{ \\scaleDurations 2/3 { c'4 d' e' } f' }").map((n) => n[0])).toEqual([0, 640, 1280, 1920]);
+    expect(read('<< \\new Staff { c\'4 } \\new Lyrics = "one" \\new Staff { e\'4 } >>').tracks).toHaveLength(2);
+  });
+
+  it('tells whether a file is read as it was meant: bar checks on the bars, nothing left out', () => {
+    const bars = "c'4 d' e' f' | g'1 |";
+    expect(readsWell(`{ ${bars} }`)).toBe(true);
+    expect(readsWell(`{ \\partial 4 c'4 | ${bars} }`)).toBe(true);
+    expect(readsWell(`{ \\time 3/4 ${bars} }`)).toBe(false);
+    expect(readsWell(`{ ${bars} } \\score { { ${bars} ${bars} } }`)).toBe(false);
+    expect(readsWell("{ c'4 d' e' f' g'1 }")).toBe(false);
+    expect(readsWell('{ nonsense | }')).toBe(false);
   });
 
   it('lengths: kept, dotted, tuplets, scaled rests, ties, repeats, a note again by its length', () => {

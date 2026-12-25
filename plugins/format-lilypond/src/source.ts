@@ -41,7 +41,7 @@ export class Source {
   /** Past a Scheme expression after `#` or `$`: a list, a string, a word; `'` and friends before it. */
   scheme(): string {
     const from = this.at;
-    this.match(/[#$]+['`,@]*/y);
+    this.match(/[#$]+['`,@]*\s*/y);
     if (this.peek() === '(') {
       this.parens();
     } else if (this.string() === undefined) {
@@ -75,6 +75,10 @@ export class Source {
         this.at += close.length;
         return;
       }
+      // the < of a swell and the > of an accent belong to no block: `\<<c e>`, `c->>>`
+      if (this.match(/\\[^A-Za-z\s]|[-^_]>/y)) {
+        continue;
+      }
       if (!this.block() && this.string() === undefined) {
         if (/[#$]/.test(this.peek()) && this.peek(2) !== '#}') {
           this.scheme();
@@ -105,7 +109,7 @@ export class Source {
     if (/[#$]/.test(this.peek())) {
       this.scheme();
     } else if (this.block() === undefined && this.string() === undefined) {
-      const command = this.match(/\\([a-zA-Z]+(?:-[a-zA-Z]+)*)/y)?.[1];
+      const command = this.match(/\\([a-zA-Z]+(?:[-_][a-zA-Z]+)*)/y)?.[1];
       if (command === 'markup' || command === 'stringTuning' || command === 'with') {
         // commands and their arguments up to the text itself
         while (this.next(/\\[a-zA-Z-]+/y) || (this.next(/(?=#)/y) && this.scheme())) {
