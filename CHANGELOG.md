@@ -247,6 +247,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- A song with several clips or takes of one recording could not be played, mastered or exported when the microphone
+  recorded at another sample rate than the speakers play: “The audio could not be saved”.
 - A setting changed right after a page opened could jump back to the one before.
 - A song nobody named was called “New song” in German too.
 - The knob of the mixer's faders was half hidden; on narrow tablets the header was wider than the page.

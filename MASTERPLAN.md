@@ -1349,6 +1349,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **CI red since 2026-12-12**, so nothing was released. One real bug: clips of one recording each made its copy
+  at the device's sample rate at the same time and got in each other's way (`atRate`, now one copy for all). The other
+  four were the tests' fault: a page loaded anew before a setting was stored, a button that moves on purpose, a jam begun
+  in a bar that still played, a fake microphone that beeps twice as fast on Linux.
 - 2026-12-25 – **Instruments and effects of others** (`wam-host`): Web Audio Modules 2 in the studio. Effects and
   instruments may now take time (`ready`), keep a state of their own in the song (`state`, text) and name a command for
   their window (`settings`). Tried with 13 modules of the WAM project's collection: all load, all sound live and in an

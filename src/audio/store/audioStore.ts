@@ -40,6 +40,8 @@ export interface PlayableSource extends AudioSource {
 export function createAudioStore(files: AudioFiles) {
   /** Formats of the sources read so far; a stored file never changes. */
   const formats = new Map<string, AudioFormat>();
+  /** Copies at another rate being made now: the clips of one recording ask for the same one at the same time. */
+  const copying = new Map<string, Promise<void>>();
 
   async function opened(id: string): Promise<{ file: File; format: AudioFormat }> {
     const file = await files.read(audioFile(id));
@@ -216,16 +218,21 @@ export function createAudioStore(files: AudioFiles) {
         return { ...original, originalRate: sampleRate };
       }
       const copyId = `${id}@${sampleRate}`;
-      const frames = Math.ceil((original.frames * sampleRate) / original.sampleRate);
-      const there = await info(copyId).catch(() => undefined);
-      // fewer frames: the app was closed while it was made
-      if (there?.frames !== frames) {
-        await remove(copyId);
-        const samples = await resampled(await read(id, 0, original.frames), original.sampleRate, sampleRate, frames);
-        const writer = await store.create({ sampleRate, channels: original.channels }, undefined, copyId);
-        writer.write(samples);
-        await writer.finish();
-      }
+      const copy = async () => {
+        const frames = Math.ceil((original.frames * sampleRate) / original.sampleRate);
+        const there = await info(copyId).catch(() => undefined);
+        // fewer frames: the app was closed while it was made
+        if (there?.frames !== frames) {
+          await remove(copyId);
+          const samples = await resampled(await read(id, 0, original.frames), original.sampleRate, sampleRate, frames);
+          const writer = await store.create({ sampleRate, channels: original.channels }, undefined, copyId);
+          writer.write(samples);
+          await writer.finish();
+        }
+      };
+      const made = copying.get(copyId) ?? copy().finally(() => copying.delete(copyId));
+      copying.set(copyId, made);
+      await made;
       return { ...(await info(copyId)), originalRate: original.sampleRate };
     },
 

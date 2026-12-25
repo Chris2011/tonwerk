@@ -119,6 +119,31 @@ describe('audio store', () => {
     await expect(other.put('x', new Blob(['not a wav']))).rejects.toMatchObject({ code: 'audio.invalid' });
   });
 
+  it('makes a copy at another rate once, however many clips ask for it at the same time', async () => {
+    const { files } = disk();
+    const open = vi.spyOn(files, 'open');
+    const store = createAudioStore(files);
+    const writer = await store.create({ sampleRate: RATE, channels: 1 });
+    feed(writer, [ramp(500)]);
+    const { id } = await writer.finish();
+    const startRendering = vi.fn(async () => ({ getChannelData: () => ramp(1000) }));
+    vi.stubGlobal(
+      'OfflineAudioContext',
+      vi.fn(function () {
+        const node = { connect: vi.fn(), start: vi.fn() };
+        return { createBuffer: () => ({ copyToChannel: vi.fn() }), createBufferSource: () => node, startRendering };
+      }),
+    );
+    const copies = await Promise.all([1, 2, 3].map(() => store.atRate(id, 2 * RATE)));
+    vi.unstubAllGlobals();
+    expect(copies.map((c) => c.frames)).toEqual([1000, 1000, 1000]);
+    expect(startRendering).toHaveBeenCalledTimes(1);
+    expect(open.mock.calls.filter(([name]) => name === `${id}@${2 * RATE}.wav`)).toHaveLength(1);
+    // there now: not made again
+    await store.atRate(id, 2 * RATE);
+    expect(startRendering).toHaveBeenCalledTimes(1);
+  });
+
   it('clears what nothing uses – but not before it is a week old', async () => {
     const { files, content, age } = disk();
     const store = createAudioStore(files);
