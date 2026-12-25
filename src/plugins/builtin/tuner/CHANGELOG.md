@@ -3,7 +3,7 @@
 The plugin `tuner`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.3] – Unreleased
+## [1.0.3] – 2026-12-25 · Tonwerk 0.5.0
 
 ### Changed
 
