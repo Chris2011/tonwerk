@@ -16,6 +16,7 @@ version, fixes and translations the patch version.
   uncompressed BCFS container). A note tied over stays on its string in GP5, as Guitar Pro links ties by string.
 - Notes keep how they are played: accents as velocity, staccato, slurs and hammer-ons as legato, “pizz.” until “arco” as
   pizzicato. MusicXML is written with staccato, slurs, “pizz.” and “arco”.
+- A song of a collection in a MusicXML file has its own title, not that of the collection.
 
 ## [1.0.1] – 2026-12-08 · Tonwerk 0.4.0
 
