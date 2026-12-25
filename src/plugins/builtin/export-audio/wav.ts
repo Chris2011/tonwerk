@@ -1,6 +1,6 @@
 /** Bits a sample: whole numbers (16, 24) or floating point (32). */
 export type WavBits = 16 | 24 | 32;
-export type AudioFormat = 'wav' | 'flac';
+export type AudioFormat = 'wav' | 'flac' | 'mp3' | 'ogg' | 'opus';
 
 /**
  * Audio in whole numbers of 16 or 24 bits. 16 bits get a little noise (TPDF dither) so that quiet parts fade out

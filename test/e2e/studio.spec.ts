@@ -95,7 +95,13 @@ test('studio: record a song, hear it, undo, find it again', async ({ page }) => 
     bytes,
   );
   expect(seconds).toBeCloseTo(2, 2);
+  // small, in simple mode too
   await page.getByTestId('mode-simple').click();
+  await page.getByTestId('export-format-mp3').click();
+  await page.getByTestId('export-quality-small').click();
+  const mp3 = page.waitForEvent('download');
+  await page.getByTestId('export-start').click();
+  expect((await mp3).suggestedFilename()).toBe('New song.mp3');
   await page.getByRole('link', { name: 'Back to the song' }).click();
 
   await page.getByTestId('studio-title').fill('My first song');

@@ -201,7 +201,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `fx-basic` | EQ, compressor, gate, reverb, delay, chorus, phaser, distortion, amp sim | P6 |
 | `piano-roll` | MIDI editor | P6 |
 | `instruments-basic` | Subtractive synth, drum synth, sampler, SoundFont player | P6 |
-| `export-audio` | Bounce WAV (16/24/32f), FLAC, MP3/OGG through an encoder plugin, EBU R128 loudness analysis and normalise to a target, export ranges and stems | P6 |
+| `export-audio` | Bounce WAV (16/24/32f), FLAC, MP3/OGG/Opus, EBU R128 loudness analysis and normalise to a target, export ranges and stems | P6 |
 | `takes` | Playlists per track, loop recording into takes, comping (7.6) | P6 |
 | `audio-tools` | Time stretch, pitch shift, transient slicing/audio quantise, strip silence, normalise (7.6) | P6 |
 | `routing` | Routing matrix, sidechain, VCAs, monitor section (7.6) | P6 |
@@ -394,7 +394,7 @@ tonwerk/
 | SoundCraft | session JSON | ⚠️ partial | ⏳ | open schema `craft-scraft-format` |
 | Tonwerk | `.tonwerk` | ✅ | ✅ | own format (ZIP) |
 | Audio | `.wav .aif(f) .flac .mp3 .ogg .opus .m4a/.aac .webm` | ✅ | WAV, FLAC | browser decoder, fallback ffmpeg.wasm |
-| Audio (compressed export) | `.mp3 .ogg .opus` | – | ✅ | encoder plugin (WASM) |
+| Audio (compressed export) | `.mp3 .ogg .opus` | – | ✅ | `export-audio`: LAME and libvorbis (WASM), Opus by WebCodecs |
 | PDF / print | `.pdf` | – | ✅ | print view (notation/tabs/chords) |
 | Cakewalk | `.cwp` | ❌ directly | – | proprietary → export MIDI/WAV stems from Cakewalk, instructions in the import dialog |
 | BandLab | (cloud) | ❌ directly | – | export stems/MIDI from BandLab, then import |
@@ -1229,7 +1229,8 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
   pick from the app's own; pro: bank, program and range
 - [ ] `.sfz` (a text file with its samples beside it) the same way
 - [x] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
-- [ ] Plugin `format-ffmpeg`: more audio codecs through ffmpeg.wasm; MP3, OGG and Opus export
+- [x] MP3, OGG and Opus export (in `export-audio`) – simple: MP3, three qualities; pro: OGG, Opus, kbit/s
+- [ ] Plugin `format-ffmpeg`: open audio the browser cannot (ffmpeg.wasm)
 - [ ] PDF and print: notation, tabs and chord sheets as a print view
 - [ ] `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
   `docs/wiki/music-sources.md` › "Fit for a source plugin"
@@ -1343,6 +1344,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-25 – **MP3, OGG and Opus export.** Not through ffmpeg.wasm (tens of MB for three encoders) but
+  `wasm-media-encoders` (LAME 130 KB, libvorbis 440 KB, separate files loaded on first use, cached for offline) and the
+  browser's own Opus encoder with an Ogg writer of our own (`oggOpus.ts`); Opus is offered only where the browser has it.
+  Simple mode: WAV, FLAC, MP3 and Small/Good/Best; pro adds OGG, Opus and the kbit/s. Checked in Chrome at 44.1, 48 and
+  96 kHz: OGG and Opus come back as long as the song and in place, MP3 is 1105 samples late (no gapless header), so
+  loops are told to take WAV or FLAC. Found on the way: `persisted` overwrote a choice made before the stored one was
+  loaded. Notes: no title or cover in the files; LAME is LGPL, listed in `NOTICE`.
 - 2026-12-25 – **Songs of the library in the studio** (found with the articulations: imported songs had no way there):
   “Open in the studio” on a song. The library reads the file and hands the project to `studio.openScore`; `fromScore.ts`
   makes notes of tabs (ties, hammer-ons, slides, palm mute; dead notes silent) and leaves chord sheets out. The copy is kept

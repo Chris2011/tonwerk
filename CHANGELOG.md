@@ -179,6 +179,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
   _(Piano roll 1.0.0, SoundFonts 1.0.0, Song files 1.1.0, MuseScore files 1.0.0, Instrument sounds 1.1.0, Instruments 1.0.0)_
 - **Real instruments in the studio**: instrument tracks play recordings of a piano, guitar, bass, banjo or ukulele –
   imported tracks by themselves where one fits _(Instrument sounds 1.1.0, Studio 1.0.0)_
+- **Export as MP3**, and in pro mode as OGG or Opus: small files to send, in three qualities _(Export audio 1.0.0)_
 - **Export a part, and as FLAC**: one part of the song, the loop or some bars instead of all of it; FLAC files hold the
   same sound in less space _(Export audio 1.0.0)_
 - **Loudness on export**: the song brought to −14 LUFS for streaming, −16 for podcasts or −23 for broadcast, its peaks
@@ -232,6 +233,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Fixed
 
+- A setting changed right after a page opened could jump back to the one before.
 - A song nobody named was called “New song” in German too.
 - The knob of the mixer's faders was half hidden; on narrow tablets the header was wider than the page.
 - Getting started: "Build beats" switches on the beat maker too, and without an instrument nothing is switched off.

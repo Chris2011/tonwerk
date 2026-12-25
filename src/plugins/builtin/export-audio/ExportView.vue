@@ -1,17 +1,35 @@
 <script setup lang="ts">
+import { computedAsync } from '@vueuse/core';
 import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { persisted, timelineOf, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwCard, TwInput, TwPageHeader, TwSegmentedControl, TwSelect, TwToggle } from '@/shared/ui';
 import type { ExportPart, ExportResult } from './exportAudio';
+import { canOpus, KBPS, QUALITIES, type Quality } from './lossy';
 import type { AudioFormat, WavBits } from './wav';
 
 /** How the open song is exported: all or a part, format and bits, loudness, one file per track or not. */
 const { ctx } = defineProps<{ ctx: PluginContext }>();
 const { t } = useI18n();
 
-const format = persisted<AudioFormat>(ctx.storage, 'format', 'wav');
-const formats = (['wav', 'flac'] as const).map((value) => ({ value, label: value.toUpperCase() }));
+const pro = computed(() => ctx.services.get('settings').mode() === 'pro');
+const chosenFormat = persisted<AudioFormat>(ctx.storage, 'format', 'wav');
+const opus = computedAsync(canOpus, false);
+const LABELS: Record<AudioFormat, string> = { wav: 'WAV', flac: 'FLAC', mp3: 'MP3', ogg: 'OGG', opus: 'Opus' };
+const formats = computed(() =>
+  (Object.keys(LABELS) as AudioFormat[])
+    .filter((value) => value !== 'opus' || opus.value)
+    .filter((value) => (value !== 'ogg' && value !== 'opus') || pro.value || chosenFormat.value === value)
+    .map((value) => ({ value, label: LABELS[value] })),
+);
+/** Opus chosen once, in a browser that has none: WAV. */
+const format = computed<AudioFormat>({
+  get: () => (formats.value.some((f) => f.value === chosenFormat.value) ? chosenFormat.value : 'wav'),
+  set: (value) => (chosenFormat.value = value),
+});
+const lossy = computed(() => (format.value === 'wav' || format.value === 'flac' ? undefined : KBPS[format.value]));
+const quality = persisted<Quality>(ctx.storage, 'quality', 'good');
+const qualities = computed(() => QUALITIES.map((value) => ({ value, label: t(`export-audio.qualities.${value}.name`) })));
 const bits = persisted(ctx.storage, 'bits', '24');
 /** FLAC knows no 32 bits. */
 const depth = computed({
@@ -21,7 +39,6 @@ const depth = computed({
 const stems = persisted(ctx.storage, 'stems', false);
 /** The loudness to bring the mix to (LUFS), or `off`. */
 const target = persisted(ctx.storage, 'target', 'off');
-const pro = computed(() => ctx.services.get('settings').mode() === 'pro');
 /** What only professionals ask for stays out of simple mode – unless it is chosen. */
 const shown = (value: string, special: string, chosen: string) => value !== special || pro.value || chosen === special;
 const targets = computed(() =>
@@ -80,6 +97,7 @@ async function start(): Promise<void> {
     format: format.value,
     part: part.value ?? undefined,
     bits: Number(depth.value) as WavBits,
+    quality: quality.value,
     stems: stems.value,
     target: target.value === 'off' ? undefined : Number(target.value),
   });
@@ -122,8 +140,17 @@ async function start(): Promise<void> {
         </div>
         <div class="space-y-2">
           <p class="text-sm font-semibold">{{ t('export-audio.quality') }}</p>
-          <TwSegmentedControl v-model="depth" :options="options" :label="t('export-audio.quality')" test-id-prefix="export-bits" />
-          <p class="text-sm opacity-70">{{ t(`export-audio.bitsHint.${depth}`) }}</p>
+          <template v-if="lossy">
+            <TwSegmentedControl v-model="quality" :options="qualities" :label="t('export-audio.quality')" test-id-prefix="export-quality" />
+            <p class="text-sm opacity-70">
+              {{ t(`export-audio.qualities.${quality}.text`) }}
+              <template v-if="pro">{{ t('export-audio.kbps', { n: lossy[quality] }) }}</template>
+            </p>
+          </template>
+          <template v-else>
+            <TwSegmentedControl v-model="depth" :options="options" :label="t('export-audio.quality')" test-id-prefix="export-bits" />
+            <p class="text-sm opacity-70">{{ t(`export-audio.bitsHint.${depth}`) }}</p>
+          </template>
         </div>
         <div class="space-y-2">
           <p class="text-sm font-semibold">{{ t('export-audio.loudness') }}</p>

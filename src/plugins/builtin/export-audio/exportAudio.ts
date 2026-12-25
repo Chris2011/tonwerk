@@ -1,5 +1,6 @@
 import { AppError, measureLoudness, timelineOf, type Loudness, type PluginContext } from '@/plugin-api';
 import { encodeFlac } from './flac';
+import { encodeLossy, type Quality } from './lossy';
 import { encodeWav, fileName, wholeSamples, type AudioFormat, type WavBits } from './wav';
 
 /** A stretch of the song, and what its file is called after. */
@@ -11,8 +12,10 @@ export interface ExportPart {
 
 export interface ExportOptions {
   format: AudioFormat;
-  /** FLAC has no 32 bits: it gets 24. */
+  /** For WAV and FLAC. FLAC has no 32 bits: it gets 24. */
   bits: WavBits;
+  /** For MP3, OGG and Opus. */
+  quality: Quality;
   /** One file a track as well as the mix. */
   stems: boolean;
   /** The loudness the mix is brought to (LUFS); none: as it is. */
@@ -53,24 +56,34 @@ export function cut(channels: readonly Float32Array[], from: number, to: number)
   });
 }
 
-async function encode(channels: readonly Float32Array[], sampleRate: number, format: AudioFormat, bits: WavBits) {
+async function encode(
+  channels: readonly Float32Array[],
+  sampleRate: number,
+  { format, bits, quality }: Pick<ExportOptions, 'format' | 'bits' | 'quality'>,
+): Promise<{ data: BlobPart; clipped: number }> {
   if (format === 'wav') {
     return encodeWav(channels, sampleRate, bits);
+  }
+  if (format !== 'flac') {
+    return encodeLossy(channels, sampleRate, format, quality);
   }
   const whole = bits === 16 ? 16 : 24;
   const { samples, clipped } = wholeSamples(channels, whole);
   return { data: await encodeFlac(samples, sampleRate, whole), clipped };
 }
 
-function download(data: ArrayBuffer, name: string, format: AudioFormat): void {
-  const url = URL.createObjectURL(new Blob([data], { type: `audio/${format}` }));
+/** Where the ending of a file is not its type. */
+const TYPES: Partial<Record<AudioFormat, string>> = { mp3: 'mpeg', opus: 'ogg' };
+function download(data: BlobPart, name: string, format: AudioFormat): void {
+  const url = URL.createObjectURL(new Blob([data], { type: `audio/${TYPES[format] ?? format}` }));
   const link = Object.assign(document.createElement('a'), { href: url, download: name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /** The open song, or a part of it, as files to download: the mix, and with `stems` a file for each track that is not muted. */
-export async function exportAudio(ctx: PluginContext, { format, bits, stems, target, part }: ExportOptions): Promise<ExportResult> {
+export async function exportAudio(ctx: PluginContext, options: ExportOptions): Promise<ExportResult> {
+  const { format, stems, target, part } = options;
   const player = ctx.services.get('player');
   const project = ctx.project.get();
   const called = [project.title, part?.name ?? ''];
@@ -107,7 +120,7 @@ export async function exportAudio(ctx: PluginContext, { format, bits, stems, tar
     if (gain !== 1) {
       channels.forEach((channel) => channel.forEach((v, k) => (channel[k] = v * gain)));
     }
-    const file = await encode(channels, buffer.sampleRate, format, bits);
+    const file = await encode(channels, buffer.sampleRate, options);
     clipped += i === 0 ? file.clipped : 0;
     if (i > 0) {
       await new Promise((resolve) => setTimeout(resolve, BETWEEN_MS));

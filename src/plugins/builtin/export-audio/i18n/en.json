@@ -1,7 +1,7 @@
 {
   "export-audio": {
     "name": "Export audio",
-    "description": "Your song as WAV or FLAC files: the mix or a part of it, and each track if you like.",
+    "description": "Your song as WAV, FLAC, MP3, OGG or Opus files: the mix or a part of it, and each track if you like.",
     "open": "Export the song",
     "save": "Export the song as a file",
     "back": "Back to the song",
@@ -18,7 +18,10 @@
     "format": "Format",
     "formats": {
       "wav": "Opens everywhere.",
-      "flac": "The same sound in less space – nothing is lost."
+      "flac": "The same sound in less space – nothing is lost.",
+      "mp3": "Small, and plays on everything. For a loop take WAV or FLAC: MP3 adds a moment of silence.",
+      "ogg": "Small and free, sounds a little better than MP3 of the same size. Not every device plays it.",
+      "opus": "The smallest for the same sound. Browsers and new phones play it, old players do not."
     },
     "quality": "Quality",
     "bits": {
@@ -82,13 +85,41 @@
       "truePeak": {
         "title": "True peak",
         "text": "The highest level of the sound wave, also between the stored samples – where a song turned into MP3 would clip."
+      },
+      "mp3": {
+        "title": "MP3",
+        "text": "A small sound file: it leaves out what the ear hardly notices. Every player and phone opens it."
+      },
+      "ogg": {
+        "title": "OGG",
+        "text": "A small sound file like MP3, but free from the start (its sound is called Vorbis). Browsers and many programs open it."
+      },
+      "opus": {
+        "title": "Opus",
+        "text": "A newer kind of small sound file: it sounds better than MP3 at the same size. Calls and streams on the internet use it."
       }
-    }
+    },
+    "qualities": {
+      "small": {
+        "name": "Small",
+        "text": "For sending quickly; fine on a phone."
+      },
+      "good": {
+        "name": "Good",
+        "text": "Hardly to be told from the original."
+      },
+      "best": {
+        "name": "Best",
+        "text": "The biggest file, for good speakers."
+      }
+    },
+    "kbps": "About {n} kbit/s."
   },
   "errors": {
     "export-audio": {
       "part": "A part has to end after it begins.",
-      "silent": "The song has ended before this part."
+      "silent": "The song has ended before this part.",
+      "noOpus": "This browser cannot make Opus files. Take MP3 or OGG instead."
     }
   }
 }
