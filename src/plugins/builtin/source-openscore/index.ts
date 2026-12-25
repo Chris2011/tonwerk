@@ -1,15 +1,50 @@
-import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
+import { shallowReactive } from 'vue';
+import { API_VERSION, AppError, type Disposable, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
-import { fileNameOf, findSongs, freeSongs } from './songs';
+import { findSongs, openScore, type FreeSong, type SongCollection, type SongKind } from './songs';
+
+export type { FreeSong, SongCollection };
 
 /** How long a score may take to arrive (ms). */
 const PATIENCE = 20_000;
-/** As many songs as `openscore.find` gives back. */
+/** As many songs as `freeSongs.find` gives back. */
 const MOST = 50;
+const KINDS: SongKind[] = ['voice', 'guitar', 'piano'];
 
-/** Free art songs of the OpenScore Lieder corpus (CC0), one tap away from the song library. */
+/** The page “Free songs”: other plugins put their collections on it. */
+export interface FreeSongsService {
+  readonly collections: readonly SongCollection[];
+  register(collection: SongCollection): Disposable;
+  /** The songs of all collections. */
+  songs(): Promise<FreeSong[]>;
+}
+declare module '@/plugin-api' {
+  interface ServiceMap {
+    freeSongs: FreeSongsService;
+  }
+}
+
+function createFreeSongs(): FreeSongsService {
+  const collections = shallowReactive<SongCollection[]>([]);
+  const lists = new Map<SongCollection, Promise<FreeSong[]>>();
+  const listOf = (collection: SongCollection) => {
+    const list = lists.get(collection) ?? collection.songs();
+    lists.set(collection, list);
+    return list;
+  };
+  return {
+    collections,
+    songs: async () => (await Promise.all(collections.map(listOf))).flat(),
+    register(collection) {
+      collections.push(collection);
+      return { dispose: () => void collections.splice(collections.indexOf(collection), 1) };
+    },
+  };
+}
+
+/** Free songs one tap away from the song library: the OpenScore Lieder corpus (CC0), and what other plugins add. */
 export const openScorePlugin: Plugin = {
   manifest: {
     id: 'source-openscore',
@@ -26,45 +61,54 @@ export const openScorePlugin: Plugin = {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     const library = ctx.services.get('library');
+    const free = createFreeSongs();
+    free.register(openScore);
+    ctx.services.provide('freeSongs', free, {
+      // a plugin's collection goes with the plugin
+      forPlugin: (_plugin, track) => ({ ...free, register: (collection) => track(free.register(collection)) }),
+    });
     library.registerSource({ id: 'openscore', title: 'openscore.source', to: '/source-openscore' });
     ctx.ui.registerRoute({ path: '/source-openscore', component: () => import('./FreeSongsView.vue'), props: { ctx } });
     ctx.help.registerFaq({ id: 'openscore.free', question: 'openscore.faq.question', answer: 'openscore.faq.answer' });
 
     ctx.commands.register({
-      id: 'openscore.open',
+      id: 'freeSongs.open',
       title: 'openscore.title',
       category: 'app',
       run: () => ctx.ui.navigate('/source-openscore'),
     });
     ctx.commands.register({
-      id: 'openscore.find',
+      id: 'freeSongs.find',
       title: 'openscore.find',
       palette: false,
       readOnly: true,
-      description: `Free art songs (OpenScore Lieder, CC0) by words of title, composer, collection or poet; at most ${MOST}.`,
+      description: `Songs free to play and share, by words of title, composer, collection or poet; at most ${MOST}.`,
       params: {
         type: 'object',
-        properties: { query: { type: 'string' }, language: { type: 'string', description: 'Language of the words, e.g. DE, EN, FR' } },
+        properties: {
+          query: { type: 'string' },
+          kind: { type: 'string', enum: KINDS, description: 'What it is for; voice: with piano' },
+          language: { type: 'string', description: 'Language of the words, e.g. DE, EN, FR' },
+        },
         required: ['query'],
       },
-      run: async ({ query, language }: { query: string; language?: string }) =>
-        findSongs(await freeSongs(), String(query), language)
+      run: async ({ query, kind, language }: { query: string; kind?: string; language?: string }) =>
+        findSongs(await free.songs(), String(query), { kind, language })
           .slice(0, MOST)
-          .map(({ id, title, composer, set, poet, languages }) => ({ id, title, composer, set, poet, languages })),
+          .map(({ url: _url, fileName: _fileName, ...song }) => song),
     });
     ctx.commands.register({
-      id: 'openscore.add',
+      id: 'freeSongs.add',
       title: 'openscore.add',
       palette: false,
-      description: 'Downloads a free song (`id` of openscore.find) from GitHub into the song library; its id there.',
-      params: { type: 'object', properties: { id: { type: 'number' } }, required: ['id'] },
-      run: async ({ id }: { id: number }): Promise<string> => {
-        const song = (await freeSongs()).find((s) => s.id === id);
+      description: 'Downloads a free song (`id` of freeSongs.find) into the song library; its id there.',
+      params: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+      run: async ({ id }: { id: string }): Promise<string> => {
+        const song = (await free.songs()).find((s) => s.id === id);
         if (!song) {
           throw new AppError('openscore.unknown', `No free song ${id}`, { id });
         }
-        const name = fileNameOf(song);
-        const there = library.songs().find((s) => s.fileName === name);
+        const there = library.songs().find((s) => s.fileName === song.fileName);
         if (there) {
           return there.id;
         }
@@ -74,7 +118,7 @@ export const openScorePlugin: Plugin = {
         if (!data) {
           throw new AppError('openscore.notLoaded', `Could not download "${song.title}"`, { title: song.title });
         }
-        const added = await ctx.commands.execute<string>('library.add', { file: new File([data], name) });
+        const added = await ctx.commands.execute<string>('library.add', { file: new File([data], song.fileName) });
         if (!added.ok) {
           throw added.error;
         }

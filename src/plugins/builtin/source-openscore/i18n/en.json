@@ -4,9 +4,16 @@
     "description": "About 1,460 classical songs for voice and piano, free to play and share, straight into your song library.",
     "source": "Free songs",
     "title": "Free songs",
-    "subtitle": "Classical songs for voice and piano: sing along, or play the piano part. Play puts a song into your library.",
+    "subtitle": "Pieces to play and sing along with. Play puts one into your library.",
     "back": "Your songs",
     "search": "Search title, composer, poet",
+    "kind": "For",
+    "allKinds": "Everything",
+    "kinds": {
+      "voice": "Voice and piano",
+      "guitar": "Guitar",
+      "piano": "Piano"
+    },
     "language": "Language of the words",
     "allLanguages": "All languages",
     "count": "No song found. | One song | {n} songs",
@@ -22,7 +29,8 @@
     "more": "Show more",
     "find": "Find free songs",
     "add": "Add a free song",
-    "credit": "Free to use, change and share (CC0). A song is fetched from GitHub when you play it for the first time. Scores:",
+    "credit": "A piece is loaded from GitHub when you play it for the first time. The scores come from:",
+    "terms": "free to use, change and share (CC0).",
     "faq": {
       "question": "Where do I get songs for free?",
       "answer": "In the song library, press “Free songs”: about 1,460 classical songs for voice and piano, to play, print and share as you like. Searching works without the internet; a song is loaded once, when you first play it."

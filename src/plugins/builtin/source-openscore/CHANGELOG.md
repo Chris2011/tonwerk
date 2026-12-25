@@ -9,3 +9,4 @@ version, fixes and translations the patch version.
 
 - About 1,460 free art songs (OpenScore Lieder, CC0) to search and play, from the song library: the list comes with the
   app, a score is fetched when you want it and stays in your library.
+- Other plugins can put collections of their own on the page (service `freeSongs`).

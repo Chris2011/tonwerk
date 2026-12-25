@@ -17,4 +17,7 @@ Only add is that one score fetched from GitHub (which sees your IP address, as w
 The list is made by `node scripts/fetch-openscore-list.mjs` and belongs to one state of the corpus, so its links stay
 good; run it again to take in new songs.
 
-Commands: `openscore.open`, `openscore.find`, `openscore.add`.
+Other plugins put their collections on the same page with `register` of the service `freeSongs`; with more than one kind
+of piece the page offers **For**: voice and piano, guitar, piano.
+
+Commands: `freeSongs.open`, `freeSongs.find`, `freeSongs.add`.
