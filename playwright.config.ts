@@ -30,6 +30,8 @@ export default defineConfig({
   // second try is listed as flaky instead of failing the run on a busy runner.
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   retries: process.env.CI ? 1 : 0,
+  // Ten failures mean something general is broken: stop, so that the report is kept before the job's time limit.
+  maxFailures: process.env.CI ? 10 : 0,
   // CI runners are slower than a desktop: alphaTab and the SoundFont take longer to load there.
   expect: { timeout: process.env.CI ? 10_000 : 5_000 },
   // Fixed browser language: the languages plugin follows it on first start.
