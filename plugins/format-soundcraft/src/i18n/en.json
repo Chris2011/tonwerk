@@ -1,0 +1,19 @@
+{
+  "format-soundcraft": {
+    "name": "SoundCraft sessions",
+    "description": "Opens songs made with SoundCraft (.scraft, .scraftz): instruments and drums with their notes, tempo, meter, key, markers and volume. Recordings are not read.",
+    "format": "SoundCraft",
+    "terms": {
+      "soundcraft": {
+        "title": "SoundCraft",
+        "text": "A free program for recording and making music on the computer. Its songs are called sessions: .scraft files, or .scraftz with the recordings inside."
+      }
+    }
+  },
+  "errors": {
+    "format-soundcraft": {
+      "noNotes": "This SoundCraft session holds no notes. Recordings are not read: save them there as WAV and add them in the studio.",
+      "newer": "This session was saved by a newer SoundCraft (format {version}), which Tonwerk cannot read yet."
+    }
+  }
+}

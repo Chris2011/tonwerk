@@ -1,0 +1,12 @@
+{
+  "name": "SoundCraft sessions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Opens songs made with SoundCraft (.scraft, .scraftz): instruments and drums with their notes, tempo, meter, key, markers and volume. Recordings are not read.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "format-soundcraft",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

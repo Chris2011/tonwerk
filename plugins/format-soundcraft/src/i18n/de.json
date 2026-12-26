@@ -1,0 +1,19 @@
+{
+  "format-soundcraft": {
+    "name": "SoundCraft-Sessions",
+    "description": "Öffnet Songs aus SoundCraft (.scraft, .scraftz): Instrumente und Schlagzeug mit ihren Noten, Tempo, Taktart, Tonart, Marker und Lautstärke. Aufnahmen werden nicht gelesen.",
+    "format": "SoundCraft",
+    "terms": {
+      "soundcraft": {
+        "title": "SoundCraft",
+        "text": "Ein freies Programm zum Aufnehmen und Musikmachen am Computer. Seine Songs heißen Sessions: .scraft-Dateien, oder .scraftz mit den Aufnahmen darin."
+      }
+    }
+  },
+  "errors": {
+    "format-soundcraft": {
+      "noNotes": "Diese SoundCraft-Session enthält keine Noten. Aufnahmen werden nicht gelesen: Speichere sie dort als WAV und füge sie im Studio hinzu.",
+      "newer": "Diese Session stammt aus einem neueren SoundCraft (Format {version}). Tonwerk kann sie noch nicht lesen."
+    }
+  }
+}
