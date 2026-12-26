@@ -119,6 +119,8 @@ test('learning path', async ({ page }) => {
 });
 
 test('progress', async ({ page }) => {
+  // a fixed day: the week's names under the chart move on otherwise
+  await page.clock.setFixedTime('2026-12-24T12:00:00');
   await page.goto('/progress');
   await expect(page.getByTestId('progress-today-minutes')).toBeVisible();
   await shot(page, 'progress');
