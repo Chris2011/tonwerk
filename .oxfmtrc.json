@@ -17,6 +17,7 @@
     "src/plugins/builtin/format-ffmpeg/decoder/**",
     "src/plugins/builtin/source-openscore/quartets.json",
     "src/plugins/builtin/source-openscore/songs.json",
-    "plugins/source-mutopia/src/pieces.json"
+    "plugins/source-mutopia/src/pieces.json",
+    "plugins/source-songbook/src/songs.json"
   ]
 }
