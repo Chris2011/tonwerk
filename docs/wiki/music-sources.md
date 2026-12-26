@@ -11,7 +11,7 @@ download" is not "free to share or publish", and a paid or subscription file is 
 **How to read the tables**
 
 - **Into Tonwerk** names a format Tonwerk opens today – Guitar Pro (GP3/4/5, GPX, GP), MusicXML/MXL, MuseScore
-  (MSCZ/MSCX), MIDI/KAR, alphaTex, ChordPro, text tab, LRC, UltraStar, LMMS (MMP/MMPZ), audio (WAV/FLAC/MP3/OGG/Opus/M4A/WebM) – or
+  (MSCZ/MSCX), MIDI/KAR, alphaTex, ChordPro, text tab, LRC, UltraStar, LMMS (MMP/MMPZ), audio (WAV/FLAC/MP3/OGG/Opus/M4A/WebM/AIFF/WMA …) – or
   *planned* (TablEdit `.tef`, SoundFonts
   SF2/SF3/SFZ), or *not possible* and why.
 - **API / bulk**: whether a future `source-*` plugin could use it without scraping – *yes* (open API), *dump* (bulk
@@ -147,7 +147,7 @@ download" is not "free to share or publish", and a paid or subscription file is 
 | [99Sounds](https://99sounds.org) | Free sample packs | Royalty-free (unverified) | audio | no |
 | [Sonniss GDC bundles](https://sonniss.com/gameaudiogdc) | Many GB of sound effects | Royalty-free, commercial use (unverified) | audio | dump (yearly) |
 | [Philharmonia sound samples](https://philharmonia.co.uk/audio-sound-samples/) | Notes and phrases of every orchestra instrument (MP3) | Free to download, not to sell as is (terms differ between sources) | audio | no |
-| [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) | Chromatic instrument recordings | Free use (unverified) | audio (WAV; AIFF not supported) | no |
+| [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) | Chromatic instrument recordings | Free use (unverified) | audio (WAV, AIFF) | no |
 
 ## 11. Instruments, SoundFonts and sample libraries
 
