@@ -101,6 +101,7 @@ export class Reader {
   private readonly src: Source;
   private readonly variables = new Map<string, { at: number; args: string[] }>();
   private language: Language = 'nederlands';
+  private readonly old: boolean;
   private depth = 0;
   // LilyPond's reader keeps the last length and the last chord for whatever comes next
   private length = { value: 4, dots: 0, scale: 1 };
@@ -120,6 +121,8 @@ export class Reader {
 
   constructor(text: string) {
     this.src = new Source(text);
+    const [, major, minor] = text.match(/\\version\s*"(\d+)\.(\d+)/) ?? [];
+    this.old = Number(major) * 1000 + Number(minor) < 2018;
     this.file();
     for (const { staff, voice, words, score } of this.songs) {
       this.sing(voice(), staff, words, score);
@@ -437,7 +440,8 @@ export class Reader {
       return DRUMS.get(word) ?? this.fail(`"${word}" is no drum`);
     }
     const name = noteName(word, this.language) ?? this.fail(`"${word}" is no note`);
-    const marks = src.match(/[',]*/y)![0];
+    // `a ,` is `a,`
+    const marks = src.match(/(?:\s*[',])*/y)![0].replace(/\s/g, '');
     src.match(/[!?]*(?:=[',]*)?/y);
     const up = [...marks].reduce((sum, m) => sum + (m === "'" ? 1 : -1), 0);
     // places on the staff, seven an octave; c is C3
@@ -852,8 +856,8 @@ export class Reader {
       case 'relative':
       case 'fixed': {
         const inside = { ...ctx };
-        // without a pitch the first note stands as if it were written alone
-        inside.relative = 24;
+        // without a pitch the first note stands as if it were written alone; before LilyPond 2.18 it counted from middle c
+        inside.relative = this.old ? 28 : 24;
         if (src.next(/(?=[a-z])/y)) {
           const start = { ...ctx, relative: undefined, transpose: 0, mode: 'notes' as const };
           const pitch = this.pitch(start);

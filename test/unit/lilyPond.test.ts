@@ -76,6 +76,10 @@ describe('LilyPond files', () => {
     expect(pitches("{ c c' c, }")).toEqual([48, 60, 36]);
     expect(pitches("\\relative c' { c g' c b, <c e g> d' }")).toEqual([60, 67, 72, 59, 60, 64, 67, 74]);
     expect(pitches("\\relative { c'4 b }")).toEqual([60, 59]);
+    // before 2.18 from middle c
+    expect(pitches('\\version "2.10.33" \\relative { es4 g }')).toEqual([63, 67]);
+    expect(pitches('\\version "2.18.2" \\relative { es4 g }')).toEqual([51, 55]);
+    expect(pitches("\\relative c'' { a ,a c }")).toEqual([57, 57, 60]);
     expect(pitches("\\fixed c' { c g d' }")).toEqual([60, 67, 74]);
   });
 
