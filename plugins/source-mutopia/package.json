@@ -1,8 +1,8 @@
 {
-  "name": "Free guitar and piano pieces",
-  "version": "1.0.0",
+  "name": "Free classical pieces",
+  "version": "1.1.0",
   "private": true,
-  "description": "About 520 classical pieces for guitar and piano from the Mutopia Project, free to play and share, on the page “Free songs”.",
+  "description": "About 840 classical and traditional pieces for guitar, piano, organ, choir, violin and others from the Mutopia Project, free to play and share, on the page “Free songs”.",
   "license": "Apache-2.0",
   "tonwerk": {
     "id": "source-mutopia",

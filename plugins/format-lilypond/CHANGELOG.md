@@ -3,7 +3,15 @@
 The plugin `format-lilypond`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.0.1] – Unreleased
+
+### Fixed
+
+- `\relative` without a first pitch counts from middle c in files made for LilyPond before 2.18: they sounded an octave too
+  low.
+- An octave mark after a space (`a ,`) belongs to the note before it.
+
+## [1.0.0] – 2026-12-25
 
 ### Added
 

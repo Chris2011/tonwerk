@@ -4,14 +4,14 @@ import en from './i18n/en.json';
 import icon from '../icon.svg';
 import { mutopia } from './pieces';
 
-/** Puts free guitar and piano pieces of the Mutopia Project on the page “Free songs”. */
+/** Puts free pieces of the Mutopia Project on the page “Free songs”. */
 export const mutopiaPlugin: Plugin = {
   manifest: {
     id: 'source-mutopia',
     name: 'source-mutopia.name',
     description: 'source-mutopia.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     permissions: ['network'],

@@ -3,6 +3,13 @@
 The plugin `source-openscore`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.3.0] – Unreleased
+
+### Added
+
+- **For** knows choir, organ, bowed strings, wind instruments, several instruments, and koto and shamisen, for collections
+  that have such pieces.
+
 ## [1.2.0] – 2026-12-26 · Tonwerk 0.8.0
 
 ### Added

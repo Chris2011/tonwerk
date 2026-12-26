@@ -14,7 +14,7 @@ export const lilyPondFormatPlugin: Plugin = {
     name: 'format-lilypond.name',
     description: 'format-lilypond.description',
     icon,
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],
