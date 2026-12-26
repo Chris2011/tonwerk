@@ -1243,6 +1243,8 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] `source-openscore`, second part: 180 string quartets (OpenScore String Quartets, CC0) on the same page
 - [x] `source-mutopia` (a package): 527 guitar and piano pieces of the Mutopia Project on the same page – simple: choose
   guitar or piano; pro: opus, only add
+- [x] `source-mutopia`, second part: 318 more pieces – organ, choir, voice, bowed strings, wind, ensembles, koto and
+  shamisen – chosen under “For” on the same page
 - [x] `source-songbook` (a package): 213 well-known songs with melody, chords and words (The Public Domain Song Anthology,
   CC0) on the same page – simple: choose “Song with chords”; pro: poet, language, only add
 - [ ] More `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
@@ -1377,6 +1379,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-27 – **More free classical pieces** (`source-mutopia` 1.1.0, now 845 pieces): of 880 one-file pieces for other
+  instruments 319 pass `readsWell`. All 830 pieces that have a MIDI file at Mutopia were compared with it, the 527 of before too:
+  that found two mistakes in the LilyPond reader (`format-lilypond` 1.0.1) – `\relative` without a first pitch counted from
+  middle c before 2.18, and a mark after a space (`a ,`) belongs to the note before. Three piano pieces already in the
+  list (Rimsky-Korsakov, op. 11 nos. 2, 3 and 4) had hands an octave too low. Where counts still differ, repeats, tremolos or grace
+  notes are played out in the MIDI file. Left out: Giordani's Caro mio ben, an octave low for a reason not found.
 - 2026-12-26 – **P8, acceptance**: `formats.acceptance.test.ts` asks the plugins themselves which song formats there are:
   each reader opens a file of ours, each writer's copy gives the same song again (title, tempo, pitches of every part,
   chords, chord sheet), and `docs/formats.md` names every extension. A new format without them fails. It found

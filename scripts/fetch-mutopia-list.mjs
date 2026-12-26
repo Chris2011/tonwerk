@@ -1,4 +1,4 @@
-// Writes the list of the Mutopia Project's guitar and piano pieces into plugins/source-mutopia/src/pieces.json: what the
+// Writes the list of the Mutopia Project's pieces into plugins/source-mutopia/src/pieces.json: what the
 // plugin puts on the page "Free songs". The scores stay on GitHub, at the commit the list was made from.
 //
 // Source: https://github.com/MutopiaProject/MutopiaProject – every piece has a licence of its own (public domain, CC0, CC BY
@@ -19,32 +19,75 @@ const commit = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding
 const LICENCES = ['Public Domain', 'CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'CC-BY-3.0', 'CC-BY-SA-3.0'];
 const KINDS = [
   ['guitar', /^(?:classical guitar|guitar|2 guitars|guitar duet|(?:lute|vihuela), guitar)$/i],
-  ['piano', /^(?:piano|pianoforte|harpsichord, ?piano|harpsichord, ?(?:piano|clavichord), ?(?:piano|clavichord))$/i],
+  ['piano', /^(?:piano|pianoforte|clavier|harpsichord(?:, ?(?:piano|clavichord)){0,2})$/i],
+  ['organ', /^(?:organ|piano, orgue)$/i],
+  ['choir', /choir|satb|^voices? \((?!bass)[satb]{2,}\)|^3 soprani/i],
+  ['japanese', /koto|shamisen|shakuhachi/i],
+  ['voice', /^(?:voice|vocal)(?: \([a-z/]+\))?(?:(?:,| and) piano)?$/i],
+  ['bowed', /^(?:violine?s?|viola|cello|,| |and)+$/i],
+  ['wind', /^(?!.*(?:voice|soprano)).*(?:flute|recorder|clarinet|oboe|trumpet|brass)/i],
+  // what is left, most of it singing with strings
+  ['ensemble', /./],
 ];
 /** Names the files write short, in capitals, as a drawing or not at all, by Mutopia's short name. */
 const NAMES = {
+  AbtF: 'Franz Abt',
   AguadoD: 'Dionisio Aguado',
+  AlyabyevA: 'Alexander Alyabyev',
   Anonymous: 'Anonymous',
+  ArchangelskyA: 'Alexander Archangelsky',
+  ArneT: 'Thomas Arne',
   BeethovenLv: 'Ludwig van Beethoven',
+  BortnianskyD: 'Dmitry Bortniansky',
+  BourgeoisL: 'Loys Bourgeois',
   ChopinFF: 'Frédéric Chopin',
+  CrottiA: 'Arcangelo Crotti',
   CzernyC: 'Carl Czerny',
   DussekJL: 'Jan Ladislav Dussek',
+  EllorJ: 'James Ellor',
+  FarinelM: 'Michel Farinel',
+  FranckC: 'César Franck',
+  FriedrichII: 'Friedrich II.',
+  GiordanoG: 'Giuseppe Giordani',
   GobbaertsL: 'Louis Gobbaerts',
   HandelGF: 'Georg Friedrich Händel',
+  HasseJA: 'Johann Adolf Hasse',
+  HattonJ: 'John Hatton',
   HoretzkyF: 'Felix Horetzky',
+  HullahJ: 'John Hullah',
+  JarmanT: 'Thomas Jarman',
   KnjzeF: 'Frantisek Max Knjze',
+  KopylovA: 'Alexander Kopylov',
+  KuhnauJ: 'Johann Kuhnau',
+  LeoL: 'Leonardo Leo',
   LisztF: 'Franz Liszt',
   MatiegkaWT: 'Wenzel Thomas Matiegka',
   MinkusLA: 'Ludwig Minkus',
   PeaseAH: 'A. H. Pease',
+  PorporaN: 'Nicola Porpora',
+  PresJd: 'Josquin des Prez',
+  PriuliG: 'Giovanni Priuli',
   'Rimsky-KorsakovN': 'Nikolai Rimsky-Korsakov',
+  SancesGF: 'Giovanni Felice Sances',
+  SardainL: 'Ludovic Sardain',
+  SchulzJAP: 'Johann Abraham Peter Schulz',
   ScriabinA: 'Alexander Scriabin',
   SousaJP: 'John Philip Sousa',
+  StainerJ: 'John Stainer',
+  StetsenkoK: 'Kyrylo Stetsenko',
   TchaikovskyPI: 'Pyotr Ilyich Tchaikovsky',
+  TownerDB: 'Daniel B. Towner',
   Traditional: 'Traditional',
   VerdiG: 'Giuseppe Verdi',
+  VivaldiA: 'Antonio Vivaldi',
   WorrallH: 'H. Worrall',
+  ZanoniM: 'Michele Zanoni',
 };
+/** Read an octave lower than Mutopia's own MIDI file, by Mutopia's number. */
+const WRONG = [22];
+
+/** Movements whose file names only the work, by Mutopia's number. */
+const MOVEMENTS = { 1466: 'Fuga', 1467: 'Largo', 1468: 'Allegro assai' };
 
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 const { readsWell } = await server.ssrLoadModule('/plugins/format-lilypond/src/readsWell.ts');
@@ -78,17 +121,28 @@ const composerOf = (code) =>
 const songs = pieces.flatMap(({ text, header, place, code }) => {
   const kind = KINDS.find(([, pattern]) => pattern.test(header.mutopiainstrument ?? ''))?.[0];
   const licence = LICENCES.indexOf(header.license ?? header.copyright);
-  const title = (header.mutopiatitle || header.title || '').replace(/\.$/, '');
+  const title = (header.mutopiatitle || header.title || '').replace(/\.$/, '').replaceAll(' ,', ',');
   // names, never addresses
   const by = (header.maintainer ?? '').replace(/\s*[<(]?\S+(?:@| at )\S+[>)]?/g, '').trim();
   const number = /-(\d+)$/.exec(header.footer ?? '')?.[1];
-  if (!kind || licence < 0 || !title || !number || !by || /\ufffd/.test(title + by) || !readsWell(text)) {
+  if (WRONG.includes(Number(number)) || !kind || licence < 0 || !title || !number || !by || /\ufffd/.test(title + by) || !readsWell(text)) {
     return [];
   }
   const opus = header.opus && !title.includes(header.opus) ? header.opus : '';
   return [[Number(number), place, title, composerOf(code), opus.includes('\ufffd') ? '' : opus, kind, licence, by]];
 });
 await server.close();
+// movements the files call the same, told apart by what they add
+const same = new Map();
+songs.forEach((song) => same.set(song[2] + song[3], (same.get(song[2] + song[3]) ?? 0) + 1));
+for (const song of songs) {
+  if (MOVEMENTS[song[0]]) {
+    song[2] += ` ${MOVEMENTS[song[0]]}`;
+  } else if (same.get(song[2] + song[3]) > 1 && /^(?:BWV|Op\.)/.test(song[4])) {
+    song[2] += `, ${song[4]}`;
+    song[4] = '';
+  }
+}
 songs.sort((a, b) => a[3].localeCompare(b[3], 'en') || a[1].localeCompare(b[1], 'en', { numeric: true }));
 writeFileSync(
   new URL('../plugins/source-mutopia/src/pieces.json', import.meta.url),

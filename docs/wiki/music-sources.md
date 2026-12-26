@@ -4,7 +4,7 @@ Where to download songs, scores, tabs, MIDI, karaoke, play-alongs, stems, sample
 and how each gets into Tonwerk.
 
 Tonwerk fetches from three of these itself: **Free songs** in the song library loads scores of OpenScore (Lieder and string
-quartets), of the Mutopia Project (guitar and piano) and of The Public Domain Song Anthology (songs with chords), one at a
+quartets), of the Mutopia Project (guitar, piano, organ, choir and others) and of The Public Domain Song Anthology (songs with chords), one at a
 time, when you press Play. From all others you download what a site allows, then add the file to
 the song library (drop it on the page, or **Add songs**). Respect each site's licence and copyright: "free to
 download" is not "free to share or publish", and a paid or subscription file is licensed to you alone.
@@ -212,8 +212,8 @@ Open licence **and** a documented API or bulk dump – the candidates for `sourc
    per country.
 4. **Wikimedia Commons**: MediaWiki API, free licences only – audio, MIDI, some MusicXML.
 5. **LRCLIB**: a keyless REST API for synced lyrics, for karaoke; send an app id and keep to the rate limits.
-6. **Mutopia Project**: LilyPond scores, CC0, CC BY or CC BY-SA. 527 guitar and piano pieces are built in (plugin
-   `source-mutopia`); pieces for other instruments and those of several files not yet.
+6. **Mutopia Project**: LilyPond scores, CC0, CC BY or CC BY-SA. 845 pieces are built in (plugin
+   `source-mutopia`); not those of several files, nor those Tonwerk does not read right.
 7. **The Public Domain Song Anthology** (University of Virginia): CC0 songs with chords as MusicXML. 213 are built in
    (plugin `source-songbook`); the others wait until their writers have been dead for 70 years.
 8. **Internet Archive**: a keyless search API; filter strictly on CC/PD licences.

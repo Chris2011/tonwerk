@@ -67,7 +67,7 @@ Lieder, https://github.com/OpenScore/Lieder, and OpenScore String Quartets,
 https://github.com/OpenScore/StringQuartets – both CC0 1.0. The scores are not part of the app; it loads one when asked
 to.
 
-The list of free guitar and piano pieces (plugin `source-mutopia`, pieces.json) is made from the Mutopia Project,
+The list of free classical pieces (plugin `source-mutopia`, pieces.json) is made from the Mutopia Project,
 https://github.com/MutopiaProject/MutopiaProject. Each piece has a licence of its own – CC0 1.0, CC BY 4.0 or
 CC BY-SA 4.0 – which the list and the app name together with the person who typeset it. The scores are not part of the
 plugin; it loads one when asked to.

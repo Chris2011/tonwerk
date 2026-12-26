@@ -22,9 +22,9 @@ describe('the list of free songs', () => {
     expect(songs.filter((s) => !s.title || !s.composer || /_/.test(s.title + s.composer))).toEqual([]);
   });
 
-  it('has guitar and piano pieces, each with who made the score and its licence', async () => {
+  it('has classical pieces for many instruments, each with who made the score and its licence', async () => {
     const pieces = await mutopia.songs();
-    expect(pieces.length).toBeGreaterThan(500);
+    expect(pieces.length).toBeGreaterThan(800);
     expect(pieces[0]).toEqual({
       id: 'mutopia-795',
       title: 'Spanish Romance',
@@ -43,6 +43,10 @@ describe('the list of free songs', () => {
     ).toEqual([]);
     expect(findSongs(pieces, 'joplin entertainer', { kind: 'piano' })).toHaveLength(1);
     expect(findSongs(pieces, 'joplin', { kind: 'guitar' })).toEqual([]);
+    expect(findSongs(pieces, 'toccata fugue bach', { kind: 'organ' })).toHaveLength(1);
+    for (const kind of ['choir', 'voice', 'bowed', 'wind', 'ensemble', 'japanese'] as const) {
+      expect(pieces.filter((p) => p.kind === kind).length, kind).toBeGreaterThan(20);
+    }
   });
 
   it('has string quartets, the movements of a work told apart', async () => {

@@ -29,6 +29,10 @@ const KNOWN = [
   263, // Joplin: The Entertainer
   23, // Joplin: Maple Leaf Rag
   295, // Beethoven: Pathétique, Adagio
+  1780, // Bach: Toccata and Fugue in D minor
+  1534, // Bach: Air on the G string
+  528, // Beethoven: Ode to Joy
+  640, // Adam: Minuit, chrétiens (O Holy Night)
 ];
 
 function pieceOf([number, place, title, composer, set, kind, licence, typesetter]: Line, commit: string, licences: string[]): Piece {
@@ -47,7 +51,7 @@ function pieceOf([number, place, title, composer, set, kind, licence, typesetter
   };
 }
 
-/** Guitar and piano pieces of the Mutopia Project: the well-known ones first, then by composer. Nothing is fetched. */
+/** Pieces of the Mutopia Project: the well-known ones first, then by composer. Nothing is fetched. */
 export const mutopia: Collection = {
   id: 'mutopia',
   name: 'Mutopia Project',

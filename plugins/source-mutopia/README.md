@@ -1,14 +1,15 @@
-# Free guitar and piano pieces
+# Free classical pieces
 
-About 520 classical pieces for guitar (Sor, Giuliani, Carcassi, Aguado, Spanish Romance) and piano (Bach, Satie, Chopin,
-Joplin) from the [Mutopia Project](https://www.mutopiaproject.org/), on the page **Free songs** of the song library.
+About 840 pieces from the [Mutopia Project](https://www.mutopiaproject.org/), on the page **Free songs** of the song
+library: guitar (Sor, Giuliani, Carcassi, Aguado, Spanish Romance), piano (Bach, Satie, Chopin, Joplin), organ, choir, voice
+and piano, violin and cello, flute, clarinet and trumpet, arias with strings, and Japanese pieces for koto and shamisen.
 
-- **For** on that page picks guitar or piano; search by title, composer or opus.
+- **For** on that page picks the instrument; search by title, composer or opus.
 - **Play** puts a piece into your library and opens it. It is a LilyPond file: this plugin needs **LilyPond files**.
 
-**Only what Tonwerk reads right:** the list holds the pieces whose bar lines fall where Tonwerk counts them. 65 of the
-guitar pieces were compared with Mutopia's own MIDI files, and none was wrong; grace notes are left out, repeats may play
-once.
+**Only what Tonwerk reads right:** the list holds the pieces whose bar lines fall where Tonwerk counts them. 830 of
+them were compared with Mutopia's own MIDI files, and the one that was wrong is left out; grace notes are not read, repeats
+may play once.
 
 **What goes over the network:** the list comes with the plugin, so searching sends nothing. Only when you press Play or
 Only add is that one score fetched from GitHub (which sees your IP address, as with any download).

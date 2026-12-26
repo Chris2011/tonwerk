@@ -51,6 +51,12 @@ test('free songs: guitar pieces, with the licence, open like any song', async ({
   await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
 });
 
+test('free songs: pieces for other instruments', async ({ page }) => {
+  await page.goto('/source-openscore');
+  await page.getByTestId('free-songs-kind').selectOption('organ');
+  await expect(page.getByTestId('free-songs-list').getByRole('listitem').first()).toContainText('Toccata and Fugue');
+});
+
 test('free songs: well-known songs with chords open like any song', async ({ page }) => {
   // as the University of Virginia answers: any page may ask
   await page.route('https://dataverse.lib.virginia.edu/**', (route) =>
