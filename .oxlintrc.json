@@ -34,5 +34,5 @@
     // The new Error(message, { cause }) fix needs ES2022 lib types, tsconfig lib is ES2021
     "preserve-caught-error": "off"
   },
-  "ignorePatterns": ["**/node_modules/**", "**/dist/**"]
+  "ignorePatterns": ["**/node_modules/**", "**/dist/**", "src/plugins/builtin/format-ffmpeg/decoder/**"]
 }

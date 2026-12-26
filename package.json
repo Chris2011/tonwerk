@@ -33,7 +33,7 @@
   },
   "lint-staged": {
     "{src,test,scripts,portal,plugins}/**/*.{js,mjs,ts,vue}": [
-      "oxlint --fix",
+      "oxlint --fix --no-error-on-unmatched-pattern",
       "oxfmt --no-error-on-unmatched-pattern"
     ],
     "{src,test,scripts,portal,plugins}/**/*.{json,css,md}": "oxfmt --no-error-on-unmatched-pattern"
