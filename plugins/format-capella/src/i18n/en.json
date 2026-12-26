@@ -1,0 +1,13 @@
+{
+  "format-capella": {
+    "name": "Capella files",
+    "description": "Opens scores made with capella (.capx): notes, tempo, meter, words and repeats. Old .cap files: save them as .capx in capella first.",
+    "format": "Capella",
+    "terms": {
+      "capella": {
+        "title": "Capella",
+        "text": "A program for writing sheet music, common in German-speaking countries, in choirs above all. Its scores are .capx files."
+      }
+    }
+  }
+}

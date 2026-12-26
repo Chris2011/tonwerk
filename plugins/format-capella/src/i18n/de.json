@@ -1,0 +1,13 @@
+{
+  "format-capella": {
+    "name": "Capella-Dateien",
+    "description": "Öffnet Noten aus capella (.capx): Noten, Tempo, Taktart, Liedtext und Wiederholungen. Alte .cap-Dateien vorher in capella als .capx speichern.",
+    "format": "Capella",
+    "terms": {
+      "capella": {
+        "title": "Capella",
+        "text": "Ein Notenschreibprogramm, im deutschsprachigen Raum verbreitet, vor allem in Chören. Seine Noten sind .capx-Dateien."
+      }
+    }
+  }
+}

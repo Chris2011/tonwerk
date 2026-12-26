@@ -1,0 +1,12 @@
+{
+  "name": "Capella files",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Opens scores made with capella (.capx): notes, tempo, meter, words and repeats. Old .cap files: save them as .capx in capella first.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "format-capella",
+    "main": "plugin.js",
+    "permissions": []
+  }
+}

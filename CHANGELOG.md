@@ -15,7 +15,7 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.10.0](#0100--unreleased) | – | Words and chords of scores come along |
+| [0.10.0](#0100--unreleased) | – | Scores made with capella open; words and chords of scores come along |
 | [0.9.0](#090--2026-12-26) | 2026-12-26 | Songs made with SoundCraft open |
 | [0.8.0](#080--2026-12-26) | 2026-12-26 | 213 well-known songs with chords and words |
 | [0.7.0](#070--2026-12-26) | 2026-12-26 | AIFF, WMA and the sound of videos open in the studio |
@@ -45,6 +45,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [MEI files](plugins/format-mei/CHANGELOG.md) (`format-mei`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
 | [LMMS projects](plugins/format-lmms/CHANGELOG.md) (`format-lmms`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
 | [SoundCraft sessions](plugins/format-soundcraft/CHANGELOG.md) (`format-soundcraft`) | – | – | – | – | – | – | – | – | – | **1.0.0** | 1.0.0 |
+| [Capella files](plugins/format-capella/CHANGELOG.md) (`format-capella`) | – | – | – | – | – | – | – | – | – | – | **1.0.0** |
 | [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
 | [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.0.2** | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 |
 | [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
@@ -107,6 +108,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- **Scores made with capella** open (`.capx`): notes, tempo, meter, words and repeats – as the plugin “Capella files” from
+  the plugin page.
 - Words and chords of MusicXML, Guitar Pro and capella scores come along into the song: to sing along, for the studio's
   chord row and for the band.
 
