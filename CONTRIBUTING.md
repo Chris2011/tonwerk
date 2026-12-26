@@ -133,6 +133,16 @@ switched off. Details: [Plugins and commands](docs/llm-wiki/plugins-and-commands
 
 ## Before you open a pull request
 
+**At most 10 files and 400 changed lines** (added + deleted) in the whole pull request; new files, tests and docs count.
+A larger one is closed automatically, with a comment ([`.github/workflows/pr-size.yml`](.github/workflows/pr-size.yml)).
+Split the work into pull requests that each run on their own, and count before you open one:
+
+```bash
+git diff --shortstat origin/main...HEAD
+```
+
+Then run the checks:
+
 ```bash
 npm run lint && npm run format:check && npm run build && npm run test && npm run test:e2e && npm run wiki:lint
 ```

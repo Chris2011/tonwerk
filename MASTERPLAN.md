@@ -1375,6 +1375,9 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-26 – **Size limit of pull requests**: more than 10 files or 400 changed lines, and `pr-size.yml` closes it with
+  a comment. It runs as it is on `main` (`pull_request_target`, no code of the pull request), so a fork cannot switch it
+  off.
 - 2026-12-26 – **Well-known songs** (`source-songbook`): 213 of the 348 songs of The Public Domain Song Anthology (CC0),
   fetched one by one from the University of Virginia. The anthology follows US law, so only songs count that are
   traditional or whose writers all died by the end of 1955 – a test checks the years kept in `songs.json`. Every January

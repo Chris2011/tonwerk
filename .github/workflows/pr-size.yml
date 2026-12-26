@@ -1,0 +1,44 @@
+# Size limit of pull requests (CONTRIBUTING.md › Before you open a pull request): at most 10 files and 400 changed lines
+# (added + deleted) in the whole pull request. GitHub cannot refuse to create a larger one, so this closes it right away
+# with a comment and a red check.
+#
+# pull_request_target runs this file as it is on main, so a fork cannot change or remove the check in its own pull
+# request. It has a token that may write to pull requests: never check out or run code of the pull request here.
+
+name: Pull request size
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: pr-size-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  size:
+    name: At most 10 files and 400 changed lines
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Count, and close what is too large
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          MAX_FILES: 10
+          MAX_LINES: 400
+        run: |
+          pull="repos/$GITHUB_REPOSITORY/pulls/$NUMBER"
+          counts="$(gh api "$pull" --jq '"\(.changed_files) \(.additions + .deletions)"')"
+          read -r files lines <<< "$counts"
+          echo "$files files, $lines changed lines"
+          if [ "$files" -le "$MAX_FILES" ] && [ "$lines" -le "$MAX_LINES" ]; then
+            exit 0
+          fi
+          gh api -X PATCH "$pull" -f state=closed --silent
+          gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --silent -f body="Thank you for the work! This pull request changes $files files and $lines lines. The limit is $MAX_FILES files and $MAX_LINES changed lines (added + deleted), so it was closed automatically. Please split it into smaller pull requests that each run on their own – see [CONTRIBUTING.md](https://github.com/$GITHUB_REPOSITORY/blob/main/CONTRIBUTING.md#before-you-open-a-pull-request)."
+          echo "::error::$files files and $lines changed lines – the limit is $MAX_FILES files and $MAX_LINES lines. Split the pull request."
+          exit 1
