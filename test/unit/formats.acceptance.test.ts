@@ -82,7 +82,7 @@ const songOf = (project: Project) => ({
     .map((track) => {
       if (track.kind === 'tab') {
         return track.measures.flatMap((m) =>
-          m.beats.map((b) => b.notes.map((n) => track.tuning[n.string]! + n.fret).sort((a, b) => a - b)),
+          m.beats.map((beat) => beat.notes.map((n) => track.tuning[n.string]! + n.fret).sort((a, b) => a - b)),
         );
       }
       return track.kind === 'instrument' ? track.clips.flatMap((c) => c.notes.map((n) => n.pitch)) : [];
