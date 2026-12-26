@@ -12,9 +12,15 @@
     "kinds": {
       "song": "Song with chords",
       "voice": "Voice and piano",
+      "choir": "Choir",
       "guitar": "Guitar",
       "piano": "Piano",
-      "strings": "String quartet"
+      "organ": "Organ",
+      "strings": "String quartet",
+      "bowed": "Violin, viola, cello",
+      "wind": "Flute, clarinet, trumpet and others",
+      "ensemble": "Several instruments and voices",
+      "japanese": "Koto and shamisen (Japan)"
     },
     "language": "Language of the words",
     "allLanguages": "All languages",

@@ -20,6 +20,7 @@ The lists are made by `node scripts/fetch-openscore-list.mjs` and belong to one 
 stay good; run it again to take in new pieces.
 
 Other plugins put their collections on the same page with `register` of the service `freeSongs`; the
-kinds are voice and piano, guitar, piano, string quartet.
+kinds are song with chords, voice and piano, choir, guitar, piano, organ, string quartet, bowed strings, wind, several
+instruments, and koto and shamisen.
 
 Commands: `freeSongs.open`, `freeSongs.find`, `freeSongs.add`.

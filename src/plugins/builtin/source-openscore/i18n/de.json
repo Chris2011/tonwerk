@@ -12,9 +12,15 @@
     "kinds": {
       "song": "Lied mit Akkorden",
       "voice": "Gesang und Klavier",
+      "choir": "Chor",
       "guitar": "Gitarre",
       "piano": "Klavier",
-      "strings": "Streichquartett"
+      "organ": "Orgel",
+      "strings": "Streichquartett",
+      "bowed": "Geige, Bratsche, Cello",
+      "wind": "Flöte, Klarinette, Trompete und andere",
+      "ensemble": "Mehrere Instrumente und Stimmen",
+      "japanese": "Koto und Shamisen (Japan)"
     },
     "language": "Sprache des Textes",
     "allLanguages": "Alle Sprachen",

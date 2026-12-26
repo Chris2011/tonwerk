@@ -11,7 +11,7 @@ export type { FreeSong, SongCollection };
 const PATIENCE = 20_000;
 /** As many songs as `freeSongs.find` gives back. */
 const MOST = 50;
-const KINDS: SongKind[] = ['song', 'voice', 'guitar', 'piano', 'strings'];
+const KINDS: SongKind[] = ['song', 'voice', 'choir', 'guitar', 'piano', 'organ', 'strings', 'bowed', 'wind', 'ensemble', 'japanese'];
 
 /** The page “Free songs”: other plugins put their collections on it. */
 export interface FreeSongsService {
