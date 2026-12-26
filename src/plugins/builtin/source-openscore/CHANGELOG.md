@@ -3,6 +3,12 @@
 The plugin `source-openscore`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.0] – Unreleased
+
+### Added
+
+- **For** has “Song with chords”, for collections of songs with melody, chords and words.
+
 ## [1.1.0] – 2026-12-25 · Tonwerk 0.6.0
 
 ### Added

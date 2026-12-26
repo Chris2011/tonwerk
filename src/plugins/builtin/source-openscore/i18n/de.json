@@ -10,6 +10,7 @@
     "kind": "Für",
     "allKinds": "Alles",
     "kinds": {
+      "song": "Lied mit Akkorden",
       "voice": "Gesang und Klavier",
       "guitar": "Gitarre",
       "piano": "Klavier",
@@ -30,7 +31,7 @@
     "more": "Mehr zeigen",
     "find": "Freie Songs finden",
     "add": "Freien Song hinzufügen",
-    "credit": "Ein Stück wird beim ersten Abspielen von GitHub geladen. Die Noten kommen von:",
+    "credit": "Ein Stück wird beim ersten Abspielen aus seiner Sammlung geladen. Die Noten kommen von:",
     "terms": "frei zum Nutzen, Ändern und Weitergeben (CC0).",
     "faq": {
       "question": "Woher bekomme ich kostenlose Songs?",

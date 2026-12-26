@@ -11,7 +11,7 @@ export type { FreeSong, SongCollection };
 const PATIENCE = 20_000;
 /** As many songs as `freeSongs.find` gives back. */
 const MOST = 50;
-const KINDS: SongKind[] = ['voice', 'guitar', 'piano', 'strings'];
+const KINDS: SongKind[] = ['song', 'voice', 'guitar', 'piano', 'strings'];
 
 /** The page “Free songs”: other plugins put their collections on it. */
 export interface FreeSongsService {
@@ -51,7 +51,7 @@ export const openScorePlugin: Plugin = {
     name: 'openscore.name',
     description: 'openscore.description',
     icon,
-    version: '1.1.0',
+    version: '1.2.0',
     apiVersion: API_VERSION,
     builtin: true,
     permissions: ['network'],
@@ -88,7 +88,11 @@ export const openScorePlugin: Plugin = {
         type: 'object',
         properties: {
           query: { type: 'string' },
-          kind: { type: 'string', enum: KINDS, description: 'What it is for; voice: with piano, strings: quartet' },
+          kind: {
+            type: 'string',
+            enum: KINDS,
+            description: 'What it is for; song: melody with chords, voice: with piano, strings: quartet',
+          },
           language: { type: 'string', description: 'Language of the words, e.g. DE, EN, FR' },
         },
         required: ['query'],

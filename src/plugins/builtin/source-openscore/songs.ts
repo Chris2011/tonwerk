@@ -5,7 +5,7 @@ type Line = readonly [id: number, composer: string, set: string, title: string, 
 type QuartetLine = readonly [id: number, composer: string, folder: string, title: string, part: number];
 
 /** What a piece is for. */
-export type SongKind = 'voice' | 'guitar' | 'piano' | 'strings';
+export type SongKind = 'song' | 'voice' | 'guitar' | 'piano' | 'strings';
 
 /** A song that is free to play and share. */
 export interface FreeSong {

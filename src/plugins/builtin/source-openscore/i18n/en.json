@@ -10,6 +10,7 @@
     "kind": "For",
     "allKinds": "Everything",
     "kinds": {
+      "song": "Song with chords",
       "voice": "Voice and piano",
       "guitar": "Guitar",
       "piano": "Piano",
@@ -30,7 +31,7 @@
     "more": "Show more",
     "find": "Find free songs",
     "add": "Add a free song",
-    "credit": "A piece is loaded from GitHub when you play it for the first time. The scores come from:",
+    "credit": "A piece is loaded from its collection when you play it for the first time. The scores come from:",
     "terms": "free to use, change and share (CC0).",
     "faq": {
       "question": "Where do I get songs for free?",
