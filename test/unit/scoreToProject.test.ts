@@ -98,6 +98,28 @@ describe('alphaTab score → Tonwerk project', () => {
     expect((await score(`<identification>${names}</identification>`)).music).toBe('Max\u00a0Reger');
   });
 
+  it('MusicXML of Sibelius: real chords only, no row in its chord font, no footnotes, C743 as C7sus4', async () => {
+    const words = (text: string, font: string) =>
+      `<direction><direction-type><words font-family="${font}">${text}</words></direction-type></direction>`;
+    const degree = (value: number, type: string) =>
+      `<degree><degree-value>${value}</degree-value><degree-alter>0</degree-alter><degree-type>${type}</degree-type></degree>`;
+    const note = '<note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><type>half</type></note>';
+    const beats = async (chord: string) => {
+      const xml = `<?xml version="1.0"?><score-partwise version="3.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list>
+        <part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>
+        ${words('Verse', 'Plantin')}${words('D¨7€5', 'Opus Chords Std')}${chord}${note}${words('A footnote. '.repeat(9), 'Minion')}${note}</measure></part></score-partwise>`;
+      const score = await readScore({ name: 'a.musicxml', data: new TextEncoder().encode(xml).buffer as ArrayBuffer });
+      return score.tracks[0]!.staves[0]!.bars[0]!.voices[0]!.beats.map((b) => [b.chord?.name, b.text]);
+    };
+    const chord = `<harmony><root><root-step>C</root-step></root><kind>dominant</kind>${degree(4, 'add')}${degree(3, 'subtract')}</harmony>`;
+    expect(await beats(chord)).toEqual([
+      ['C7sus4', 'Verse'],
+      [undefined, null],
+    ]);
+    // without real chords, those words are better than nothing
+    expect((await beats('')).flat()).toContain('D¨7€5');
+  });
+
   it('turns a drum staff into an instrument track with the General MIDI drum kit', async () => {
     const project = await convert(
       String.raw`\track "Kit"
