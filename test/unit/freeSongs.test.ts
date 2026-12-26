@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mutopia } from '../../plugins/source-mutopia/src/pieces';
+import { songbook } from '../../plugins/source-songbook/src/songbook';
+import { songs as lines, writers } from '../../plugins/source-songbook/src/songs.json';
 import { findSongs, openScore, openScoreQuartets } from '@/plugins/builtin/source-openscore/songs';
 
 describe('the list of free songs', () => {
@@ -64,6 +66,27 @@ describe('the list of free songs', () => {
     expect(findSongs(quartets, 'mozart 464').map((q) => q.id)).toEqual(['sq7093885', 'sq7070781', 'sq7078259', 'sq7075297']);
     expect(findSongs(quartets, 'mozart 168')[0]!.title).toBe('String Quartet No.8 in F major, K.168');
     expect(findSongs(quartets, 'indy')[0]!.composer).toBe('Vincent d’Indy');
+  });
+
+  it('has well-known songs, free in the European Union too: every writer dead for 70 years', async () => {
+    const songs = await songbook.songs();
+    expect(songs).toHaveLength(213);
+    expect(songs[0]).toEqual({
+      id: 'songbook-3926',
+      title: 'Silent Night',
+      composer: 'Franz Xaver Gruber',
+      set: '',
+      poet: 'Joseph Mohr, John Freeman Young',
+      languages: ['EN'],
+      kind: 'song',
+      url: 'https://dataverse.lib.virginia.edu/api/access/datafile/3926',
+      fileName: 'songbook-3926.musicxml',
+    });
+    expect(new Set(songs.map((s) => s.id)).size).toBe(songs.length);
+    const died: Record<string, number> = { ...writers, Traditional: 0 };
+    const named = lines.flatMap(([, , music, words]) => `${music}, ${words}`.split(', ').filter(Boolean));
+    expect(named.filter((name) => !(died[name]! <= 1955))).toEqual([]);
+    expect(findSongs(songs, 'frere jacques', { kind: 'song', language: 'FR' })).toHaveLength(1);
   });
 
   it('is searched by every word, whatever the accents, and by language', async () => {

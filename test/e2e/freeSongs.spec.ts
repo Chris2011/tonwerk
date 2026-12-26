@@ -50,3 +50,16 @@ test('free songs: guitar pieces, with the licence, open like any song', async ({
   await first.getByTestId('free-songs-play').click();
   await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
 });
+
+test('free songs: well-known songs with chords open like any song', async ({ page }) => {
+  // as the University of Virginia answers: any page may ask
+  await page.route('https://dataverse.lib.virginia.edu/**', (route) =>
+    route.fulfill({ path: 'test/fixtures/musicxml/melody.musicxml', headers: { 'access-control-allow-origin': '*' } }),
+  );
+  await page.goto('/source-openscore');
+  await page.getByTestId('free-songs-kind').selectOption('song');
+  const first = page.getByTestId('free-songs-list').getByRole('listitem').first();
+  await expect(first).toContainText('Silent Night');
+  await first.getByTestId('free-songs-play').click();
+  await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
+});
