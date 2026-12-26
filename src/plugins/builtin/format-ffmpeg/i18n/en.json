@@ -1,0 +1,10 @@
+{
+  "format-ffmpeg": {
+    "name": "More audio files",
+    "description": "Opens recordings your browser cannot, such as AIFF, WMA or Apple Lossless, and the sound of videos.",
+    "faq": {
+      "question": "Which recordings and videos can I open?",
+      "answer": "Drop the file on a song in the studio. WAV, MP3, FLAC, OGG and M4A always work; AIFF, WMA, AC-3, AMR, Apple Lossless, WavPack and Monkey's Audio too. Of a video you get the sound. Files with copy protection cannot be opened."
+    }
+  }
+}

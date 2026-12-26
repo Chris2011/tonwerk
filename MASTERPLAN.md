@@ -217,7 +217,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-powertab` | Power Tab `.ptb` | P8 |
 | `format-abc` | ABC notation `.abc` | P8 |
 | `format-soundcraft` | SoundCraft session (JSON schema `craft-scraft-format`) | P8 |
-| `format-ffmpeg` | More audio codecs through ffmpeg.wasm | P8 |
+| `format-ffmpeg` | More audio files, and the sound of videos, through FFmpeg (WASM) | P8 ✅ |
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
@@ -1234,7 +1234,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] `.sfz` (a text file with its samples beside it) the same way: a ZIP or a folder, every `.sfz` in it a sound
 - [x] Sounds that play articulations as written: legato, staccato, pizzicato, accents and dynamics from the score
 - [x] MP3, OGG and Opus export (in `export-audio`) – simple: MP3, three qualities; pro: OGG, Opus, kbit/s
-- [ ] Plugin `format-ffmpeg`: open audio the browser cannot (ffmpeg.wasm)
+- [x] Plugin `format-ffmpeg`: open audio the browser cannot, and the sound of videos (own LGPL build of FFmpeg, WASM)
 - [x] PDF and print: notation, tabs and chord sheets as shown, through the browser's print window
 - [x] `source-openscore`: 1,462 art songs (OpenScore Lieder, CC0) – simple: search and play; pro: language, collection,
   poet, only add
@@ -1258,8 +1258,8 @@ twice. Video editing with animation is not part of Tonwerk (a project of its own
 - [ ] `sound-editor`, second part: fade in and out, louder and quieter and the tools of `audio-tools` on what is marked; "On
   into the studio" makes it a clip there
 - [ ] Take noise out (hiss, hum): simple: one button, less or more; pro: learn the noise from a marked spot, strength
-- [ ] More audio files open (with `format-ffmpeg` of P8): AIFF, WMA, AC-3, AMR and others the browser cannot read, and the
-  sound of a video file
+- [x] More audio files open: AIFF, WMA, AC-3, AMR and others, and the sound of a video (`format-ffmpeg` of P8; the editor
+  reads through `audio.files`)
 - [ ] Plugin `format-audacity`, first part: `.aup3` (Audacity 3) and `.aup4` (Audacity 4) opened – tracks, clips, volume,
   pan, mute, solo, envelopes, labels as markers. One track opens in the sound editor, several in the studio; what is
   left out (effects) is said. Read in pieces: projects can be gigabytes
@@ -1373,6 +1373,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-26 – **More audio files** (`format-ffmpeg`): AIFF, WMA, AC-3, AMR, Apple Lossless, WavPack … and the sound of
+  videos open in the studio. ffmpeg.wasm is GPL, so the decoder is a build of our own from FFmpeg's LGPL parts with
+  libav.js (`scripts/build-audio-decoder.sh`, 1.8 MB, loaded when needed). The browser is asked first; readers are
+  registered with the new `audio.files`. No AAC in it: browsers have that, in MKV too (Chrome).
 - 2026-12-25 – **Sound editor planned** (asked for by the maintainer): a page of its own for cutting one recording, and
   Audacity's projects as a format. Audacity 4 saves `.aup4`, so both are planned; there is no official description of
   either file, and whether `.aup4` differs from `.aup3` in more than added data has to be seen on real files.

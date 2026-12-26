@@ -15,7 +15,7 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.7.0](#070--unreleased) | – | … |
+| [0.7.0](#070--unreleased) | – | AIFF, WMA and the sound of videos open in the studio |
 | [0.6.0](#060--2026-12-25) | 2026-12-25 | 180 string quartets among the free songs |
 | [0.5.0](#050--2026-12-25) | 2026-12-25 | A studio: record, beats, loops, a band, mixer, mastering – and lessons for drums and voice |
 | [0.4.1](#041--2026-12-09) | 2026-12-09 | Plugin portal: cards of one size, the button inside |
@@ -70,6 +70,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.0.4** | 1.0.4 | 1.0.4 |
 | [Studio](src/plugins/builtin/studio/CHANGELOG.md) (`studio`) | – | – | – | – | – | **1.0.0** | 1.0.0 | **1.1.0** |
 | [Export audio](src/plugins/builtin/export-audio/CHANGELOG.md) (`export-audio`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
+| [More audio files](src/plugins/builtin/format-ffmpeg/CHANGELOG.md) (`format-ffmpeg`) | – | – | – | – | – | – | – | **1.0.0** |
 | [Instruments](src/plugins/builtin/instruments-basic/CHANGELOG.md) (`instruments-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [SoundFonts](src/plugins/builtin/soundfonts/CHANGELOG.md) (`soundfonts`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
 | [Sounds and effects of others](plugins/wam-host/CHANGELOG.md) (`wam-host`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
@@ -101,7 +102,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
-- Plugins can read audio files the browser cannot. _(Studio 1.1.0)_
+- **More audio files**: AIFF, WMA, AC-3, AMR, Apple Lossless, WavPack, Monkey's Audio and others open in the studio, and
+  of a video the sound – read on your device. _(More audio files 1.0.0, Studio 1.1.0)_
 
 ## [0.6.0] – 2026-12-25
 

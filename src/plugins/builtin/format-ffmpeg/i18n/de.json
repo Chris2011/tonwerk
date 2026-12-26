@@ -1,0 +1,10 @@
+{
+  "format-ffmpeg": {
+    "name": "Mehr Audiodateien",
+    "description": "Öffnet Aufnahmen, die dein Browser nicht kann, etwa AIFF, WMA oder Apple Lossless, und den Ton von Videos.",
+    "faq": {
+      "question": "Welche Aufnahmen und Videos kann ich öffnen?",
+      "answer": "Zieh die Datei im Studio auf einen Song. WAV, MP3, FLAC, OGG und M4A gehen immer; AIFF, WMA, AC-3, AMR, Apple Lossless, WavPack und Monkey's Audio auch. Von einem Video bekommst du den Ton. Dateien mit Kopierschutz lassen sich nicht öffnen."
+    }
+  }
+}

@@ -24,6 +24,8 @@ still to come, is chapter 6 of the [master plan](../MASTERPLAN.md#6-format-suppo
 | Tonwerk | `.tonwerk` | ✅ | ✅ | `snapshots` | `snapshots.test.ts` |
 | PDF | `.pdf` | – | through the print window: tab, notes, chord sheets | `tab-player`, `chord-sheets` | `printPage.test.ts` |
 | Audio | `.wav .flac .mp3 .ogg .opus .m4a .webm` | ✅ (browser decoder) | WAV, FLAC, MP3, OGG, Opus | `studio`, `export-audio` | `test/fixtures/recordings/`, `flac.test.ts`, `lossy.test.ts` |
+| More audio | `.aiff .wma .ac3 .amr .caf .au .w64 .wv .ape .tta .mp2`, Apple Lossless | ✅ (own FFmpeg build, WASM) | – | `format-ffmpeg` | `test/fixtures/audio/`, `ffmpegFormat.test.ts` |
+| Video, the sound of it | `.mp4 .mov .mkv .webm .avi .wmv .mpg .vob .ts .flv .3gp` | ✅ (browser, then the same build; no AAC in it) | – | `format-ffmpeg` | `test/fixtures/audio/` |
 
 **Saving a song** (library › **Save as …**): simple mode names the program the copy is for, pro mode lists every
 format a plugin writes. A copy is what a song becomes in Tonwerk's model – notes, tabs, chords, tempo, meter, key –
