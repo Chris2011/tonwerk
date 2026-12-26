@@ -11,7 +11,7 @@ export interface FormatsService {
   formatFor(name: string, type?: string, data?: ArrayBuffer): SongFormat | undefined;
   /** For a file picker's `accept`: ".gp,.gp5,.mid …". */
   accept(): string;
-  /** Opens a song file; throws `format.unknown` or `format.broken`. */
+  /** Opens a song file; throws `format.unknown`, `format.broken` or an `AppError` of the format. */
   read(file: SongFile | File): Promise<Project>;
   /** Writes a song with the format of this id; throws `format.unknown` or `format.notWritten`. */
   write(project: Project, formatId: string): Promise<{ data: Blob; extension: string }>;

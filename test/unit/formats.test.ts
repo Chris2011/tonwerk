@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AppError } from '@/shared/errors';
 import { acceptedExtensions, formatFor, readSong, registerFormat, type SongFormat } from '@/formats/formats';
 import { startFormats } from '@/formats/startFormats';
 import { getService } from '@/plugin-host/serviceRegistry';
@@ -30,11 +31,14 @@ describe('formats', () => {
     const offs = [
       registerFormat({ id: 'ok', name: 'ok', extensions: ['ok'], read: async () => song('Waltz') }),
       registerFormat({ id: 'throws', name: 'throws', extensions: ['bad'], read: async () => Promise.reject(new Error('truncated')) }),
+      registerFormat({ id: 'says', name: 'says', extensions: ['says'], read: async () => Promise.reject(new AppError('says.why', 'why')) }),
       registerFormat({ id: 'junk', name: 'junk', extensions: ['junk'], read: async () => ({ nonsense: true }) as never }),
     ];
     expect((await readSong(file('a.ok'))).title).toBe('Waltz');
     await expect(readSong(file('a.xyz'))).rejects.toMatchObject({ code: 'format.unknown', params: { name: 'a.xyz' } });
     await expect(readSong(file('a.bad'))).rejects.toMatchObject({ code: 'format.broken', params: { detail: 'truncated' } });
+    // a format that says itself what is wrong is not talked over
+    await expect(readSong(file('a.says'))).rejects.toMatchObject({ code: 'says.why' });
     await expect(readSong(file('a.junk'))).rejects.toMatchObject({ code: 'format.broken', params: { detail: 'project.invalid' } });
     offs.forEach((d) => d.dispose());
   });

@@ -61,7 +61,8 @@ export const acceptedExtensions = (): string =>
 
 /**
  * Opens a song file with the format that knows it. Whatever the format returns is checked like a stored project, so
- * a plugin can never hand broken data to the rest of the app. Errors: `format.unknown`, `format.broken`.
+ * a plugin can never hand broken data to the rest of the app. Errors: `format.unknown`, `format.broken`, or the
+ * `AppError` of the format's own, whose text says more.
  */
 export async function readSong(file: SongFile): Promise<Project> {
   const format = formatFor(file.name, file.type, file.data);
@@ -72,6 +73,9 @@ export async function readSong(file: SongFile): Promise<Project> {
   try {
     raw = await format.read(file);
   } catch (error) {
+    if (error instanceof AppError) {
+      throw error;
+    }
     const detail = error instanceof Error ? error.message : String(error);
     throw new AppError('format.broken', `${format.id} could not read "${file.name}": ${detail}`, { name: file.name, detail });
   }
