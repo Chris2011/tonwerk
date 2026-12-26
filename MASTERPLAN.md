@@ -217,6 +217,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-powertab` | Power Tab `.ptb` | P8 |
 | `format-abc` | ABC notation `.abc` | P8 |
 | `format-soundcraft` | SoundCraft session `.scraft`, `.scraftz` (JSON schema `craft-scraft-format`) | P8 ✅ (a package) |
+| `format-capella` | capella `.capx` (read by alphaTab) | P8 ✅ (a package) |
 | `format-ffmpeg` | More audio files, and the sound of videos, through FFmpeg (WASM) | P8 ✅ |
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 |
@@ -374,7 +375,7 @@ tonwerk/
 | MusicXML | `.musicxml .xml .mxl` | ✅ | ✅ | alphaTab / own writer |
 | MIDI | `.mid .midi` | ✅ | ✅ | own parser/writer |
 | alphaTex | `.atex`/text | ✅ | ✅ | alphaTab |
-| Capella | `.capx` | ✅ | – | alphaTab |
+| Capella | `.capx` | ✅ | – | alphaTab (plugin); the older binary `.cap` is not read |
 | TuxGuitar | `.tg` | ✅ | ⏳ | own parser (plugin) |
 | Power Tab | `.ptb` | ✅ | – | own parser (plugin) |
 | MuseScore | `.mscz .mscx` | ✅ | ✅ | ZIP + XML, own reader and writer from self-made files (MuseScore is GPL: no code taken): notes, tracks, tempo, chords, lyrics, articulations; no page layout |
@@ -1229,6 +1230,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
   written up nowhere, it needs files saved by TablEdit (maintainer)
 - [x] Plugin `format-lmms` (`.mmp`/`.mmpz`): patterns, notes, beats, tempo, tracks (own reader)
 - [x] Plugin `format-soundcraft` (`.scraft`, `.scraftz`): notes, tempo, meter, key, markers, tracks (own reader)
+- [x] Plugin `format-capella` (`.capx`): read by alphaTab – promised by the matrix, found missing by the acceptance
 - [x] SoundFonts (`.sf2`, `.sf3`) as sounds of an instrument track (plugin `soundfonts`) – simple: drop one on the song or
   pick from the app's own; pro: bank, program and range
 - [x] `.sfz` (a text file with its samples beside it) the same way: a ZIP or a folder, every `.sfz` in it a sound
@@ -1247,7 +1249,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
   `docs/wiki/music-sources.md` › "Fit for a source plugin"
 - [x] Plugin `wam-host` (a package): Web Audio Modules 2 instruments and effects of others in the studio – simple: a short
   list, put on a track, its own window; pro: any address, knobs, automation
-- [ ] Acceptance (8): a fixture of each format opened, a round trip for each writer, `docs/formats.md` complete
+- [x] Acceptance (8): a fixture of each format opened, a round trip for each writer, `docs/formats.md` complete
   (Playwright + Vitest)
 
 ### Next after P8: a simple sound editor (asked for by the maintainer)
@@ -1375,6 +1377,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-26 – **P8, acceptance**: `formats.acceptance.test.ts` asks the plugins themselves which song formats there are:
+  each reader opens a file of ours, each writer's copy gives the same song again (title, tempo, pitches of every part,
+  chords, chord sheet), and `docs/formats.md` names every extension. A new format without them fails. It found
+  that `.capx` was in the matrix and read by alphaTab, but no plugin offered it: package `format-capella` 1.0.0 (fixture
+  written by hand; no file saved by capella was at hand); that words and chords of MusicXML and Guitar Pro were lost on
+  reading, against what `docs/formats.md` said (`alphatab` 1.2.0, bass notes and syllables too, `.mxl` as well); and gaps in `docs/formats.md` (`.crd`, `.ily`, `.txt`,
+  SoundFonts). Left of P8: TablEdit (waits for files from the maintainer) and more sources if wanted.
 - 2026-12-26 – **SoundCraft sessions** (P8, package `format-soundcraft` 1.0.0): an own reader after the published format
   (`craft-scraft-format`, MIT OR Apache-2.0). Clips lie in samples there, notes in ticks (960 a quarter, as here), so a
   clip's place is worked out through the tempo map. Recordings are not read: a format plugin cannot hand audio to the

@@ -1,40 +1,15 @@
 import { readFileSync } from 'node:fs';
 import * as alphaTab from '@coderline/alphatab';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { readMei } from '../../plugins/format-mei/src/readMei';
 import { writeMei } from '../../plugins/format-mei/src/writeMei';
 import { projectToScore } from '@/plugins/builtin/alphatab/projectToScore';
 import { readMuseScore } from '@/plugins/builtin/format-musescore/readMuseScore';
 import { createProject, createTrack } from '@/project/schema';
 import type { Project } from '@/project/types';
+import { withDottedAttributes } from '../fixtures/dottedAttributes';
 
-// happy-dom 21 refuses attribute names with a dot (`meter.count`), which XML allows and every browser reads: in this
-// file they are parsed, and asked for, under another name. The browser tests read a MEI file with the real parser.
-const undotted = (name: string) => name.replace(/\./g, '_dot_');
-beforeAll(() => {
-  const Parser = globalThis.DOMParser;
-  vi.stubGlobal(
-    'DOMParser',
-    class {
-      parseFromString(text: string, type: DOMParserSupportedType) {
-        return new Parser().parseFromString(
-          text.replace(/<[a-zA-Z][^>]*>/g, (tag) => tag.replace(/([\w:]+(?:\.[\w]+)+)(?==")/g, undotted)),
-          type,
-        );
-      }
-    },
-  );
-  for (const method of ['getAttribute', 'hasAttribute'] as const) {
-    const real = Element.prototype[method] as (name: string) => never;
-    vi.spyOn(Element.prototype, method).mockImplementation(function (this: Element, name: string) {
-      return real.call(this, undotted(name));
-    });
-  }
-});
-afterAll(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
+withDottedAttributes();
 
 // band.mei and riff.mei: MuseScore 4.5 wrote them from our own band.mscz and riff.mscz.
 const build = { newProject: createProject, newTrack: createTrack };
