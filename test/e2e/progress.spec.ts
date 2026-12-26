@@ -17,7 +17,10 @@ test('my progress: the daily goal, practice time from an open lesson, and the pa
   // Seventy seconds with a lesson open count as one minute today.
   await page.goto('/learn-path/learn-piano.treble/c-to-g');
   await expect(page.getByTestId('learn-progress')).toBeVisible();
-  await page.clock.runFor(70_000);
+  // Jump from count to count: `runFor` would draw every frame of the 70 s, up to a minute on CI.
+  for (let i = 0; i < 7; i++) {
+    await page.clock.fastForward(10_000);
+  }
   await page.goto('/progress');
   await expect(page.getByTestId('progress-today-minutes')).toHaveText('1 of 5 minutes');
   await expect(page.getByTestId('week-chart').locator('[data-minutes="1"]')).toHaveCount(1);
