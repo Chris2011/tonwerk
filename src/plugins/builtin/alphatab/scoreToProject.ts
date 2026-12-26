@@ -42,7 +42,7 @@ const text = (value: string) => value.replace(/\s+/g, ' ').trim();
 /**
  * alphaTab's `Score` → a Tonwerk `Project` (MASTERPLAN 5.4). Stringed tracks become tab tracks (measures, beats,
  * strings and frets, techniques); the rest (piano, drums …) become instrument tracks with notes in ticks – alphaTab
- * counts 960 ticks per quarter like we do. Tempo, meter and key changes come along. Differences to keep in mind:
+ * counts 960 ticks per quarter like we do. Tempo, meter and key changes, chords and words come along. Differences to keep in mind:
  * alphaTab counts strings from 1 = lowest and lists the tuning highest first; we count from 0 = lowest, lowest first.
  * shortcut: only the first staff and, for tabs, the first voice are taken – enough to play along; take more with
  * the notation editor (P9).
@@ -87,6 +87,14 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
   const last = masterBars.at(-1);
   const endTick = last ? last.start + last.calculateDuration() : 0;
 
+  const chords = score.tracks.flatMap((track) =>
+    beatsOf(track.staves[0]!).flatMap((beat) => (beat.chord?.name ? [{ tick: beat.absolutePlaybackStart, chord: beat.chord.name }] : [])),
+  );
+  if (chords.length) {
+    // two parts may name the same chord: the first part's counts
+    project.chords = [...new Map(chords.reverse().map((c) => [c.tick, c])).values()].sort((a, b) => a.tick - b.tick);
+  }
+
   project.tracks = score.tracks.map((track, index) => {
     const staff = track.staves[0]!;
     const info = track.playbackInfo;
@@ -114,6 +122,11 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
     // a tied note lengthens the one it is tied to: one note, not a new stroke
     const made = new Map<model.Note, InstrumentTrack['clips'][number]['notes'][number]>();
     const articulation = articulationsOf(staff);
+    const lyrics = beatsOf(staff).flatMap((beat) => {
+      const words = text(beat.lyrics?.[0] ?? '');
+      // as our lyrics are kept: a space ends a word, a syllable that goes on has none
+      return words ? [{ tick: beat.absolutePlaybackStart, text: words.endsWith('-') ? words.slice(0, -1) : `${words} ` }] : [];
+    });
     const notes = staff.bars.flatMap((bar) =>
       bar.voices.flatMap((voice) =>
         voice.beats.flatMap((beat) =>
@@ -141,11 +154,15 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
       ...instrument,
       ...common,
       instrument: staff.isPercussion ? { instrumentId: GM_DRUMS } : { gmProgram: info.program },
+      ...(lyrics.length ? { lyrics } : {}),
       clips: [{ id: crypto.randomUUID(), startTick: 0, lengthTicks: endTick, notes }],
     } satisfies InstrumentTrack;
   });
   return project;
 }
+
+/** The beats of a staff's first voice, in order. */
+const beatsOf = (staff: model.Staff) => staff.bars.flatMap((bar) => bar.voices[0]?.beats ?? []);
 
 /**
  * How the notes of a staff are played: staccato by its dot, legato below a slur (all but its last note) and for

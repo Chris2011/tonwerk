@@ -6,6 +6,7 @@ import { writeProject } from '@/plugins/builtin/alphatab/writeProject';
 import { readMidi } from '@/plugins/builtin/format-midi/readMidi';
 import { createProject, createTrack } from '@/project/schema';
 import type { Project } from '@/project/types';
+import { zip } from '@/shared/zip';
 
 const build = { newProject: createProject, newTrack: createTrack };
 const bytes = (path: string) => {
@@ -161,7 +162,7 @@ describe('songs written by alphaTab (save as)', () => {
       const project = createProject('Band');
       project.chords = [
         { tick: 0, chord: 'Am7' },
-        { tick: 1920, chord: 'C/G' },
+        { tick: 1920, chord: 'C/Bb' },
       ];
       const voice = createTrack('instrument', 'Voice');
       const drums = createTrack('instrument', 'Drums');
@@ -188,10 +189,23 @@ describe('songs written by alphaTab (save as)', () => {
       expect(xml).toContain('<syllabic>begin</syllabic><text>Hel</text>');
       expect(xml).toContain('<syllabic>end</syllabic><text>lo</text>');
       expect(xml).toContain('<kind text="m7">minor-seventh</kind>');
-      expect(xml).toContain('<bass><bass-step>G</bass-step></bass>');
+      expect(xml).toContain('<bass><bass-step>B</bass-step><bass-alter>-1</bass-alter></bass>');
       // drums are no strings, even where alphaTab gives their staff some
       expect(xml).not.toContain('<staff-details>');
       const again = await read('band.musicxml', new TextEncoder().encode(xml).buffer as ArrayBuffer);
+      const packed = await zip([
+        { name: 'META-INF/container.xml', data: new Blob(['<container><rootfiles><rootfile full-path="a.xml"/></rootfiles></container>']) },
+        { name: 'a.xml', data: new Blob([xml]) },
+      ]);
+      for (const song of [again, await read('band.mxl', await packed.arrayBuffer())]) {
+        expect(song.chords).toEqual(project.chords);
+        expect(song.tracks[0]).toMatchObject({
+          lyrics: [
+            { tick: 0, text: 'Hel' },
+            { tick: 960, text: 'lo ' },
+          ],
+        });
+      }
       const [, kit] = again.tracks;
       expect(kit).toMatchObject({ instrument: { instrumentId: 'gm-drums' } });
       expect(

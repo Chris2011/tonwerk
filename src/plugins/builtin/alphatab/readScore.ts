@@ -1,4 +1,5 @@
 import type { model } from '@coderline/alphatab';
+import { unzip } from '@/plugin-api';
 
 /** alphaTex is plain text; alphaTab's automatic detection only looks at binary and XML formats. */
 const ALPHATEX = /\.(atex|alphatex)$/i;
@@ -7,21 +8,49 @@ const MUSICXML = /\.(musicxml|xml|mxl)$/i;
 /** Longer words above a note are a footnote of the page, not a direction to play by. */
 const LONGEST_DIRECTION = 50;
 
+/** The score of a packed MusicXML file (.mxl), which its container names; a plain one as it is; none: undefined. */
+async function unpacked(data: ArrayBuffer): Promise<string | undefined> {
+  if (new TextDecoder().decode(data.slice(0, 2)) !== 'PK') {
+    return new TextDecoder().decode(data);
+  }
+  const files = await unzip(new Blob([data]));
+  const container = await (await files.get('META-INF/container.xml')?.())?.text();
+  const name = /<rootfile\b[^>]*full-path="([^"]+)"/.exec(container ?? '')?.[1] ?? '';
+  return (await files.get(name)?.())?.text();
+}
+
+const step = (bass: string, name: string) => new RegExp(`<bass-${name}\\b[^>]*>\\s*([^<\\s]+)`).exec(bass)?.[1];
+
 /**
- * MusicXML without words that cannot be read above the staff: footnotes, and – where there are real chords – the second row
- * of them that Sibelius writes as words in its chord font, in which `¨` is a flat.
- * shortcut: not in packed files (.mxl), unpack them here when one turns up
+ * MusicXML as alphaTab reads all of it: a syllable that goes on ends with a hyphen, and a chord's bass note is written as
+ * a last degree ("/G") – it drops both otherwise. Without words that cannot be read above the staff: footnotes, and –
+ * where there are real chords – the second row of them that Sibelius writes as words in its chord font, in which `¨`
+ * is a flat.
  */
-function readableWords(data: ArrayBuffer): Uint8Array {
-  const bytes = new Uint8Array(data);
-  const text = String.fromCharCode(...bytes.subarray(0, 2)) === 'PK' ? '' : new TextDecoder().decode(bytes);
+async function readableXml(data: ArrayBuffer): Promise<Uint8Array> {
+  const text = await unpacked(data);
+  if (text === undefined) {
+    return new Uint8Array(data);
+  }
   const chords = text.includes('<harmony');
-  const readable = text.replace(/<direction\b[^>]*>[\s\S]*?<\/direction>/g, (direction) => {
-    const [, font, words] = /<words\b([^>]*)>([^<]*)/.exec(direction) ?? [];
-    const drop = words !== undefined && (words.length > LONGEST_DIRECTION || (chords && /font-family="[^"]*Chords/.test(font!)));
-    return drop ? '' : direction;
-  });
-  return readable === text ? bytes : new TextEncoder().encode(readable);
+  const readable = text
+    .replace(/<lyric\b[^>]*>[\s\S]*?<\/lyric>/g, (lyric) =>
+      /<syllabic>\s*(begin|middle)\s*</.test(lyric) ? lyric.replace(/-?\s*<\/text>(?![\s\S]*<\/text>)/, '-</text>') : lyric,
+    )
+    .replace(/(<harmony\b[^>]*>[\s\S]*?)<\/harmony>/g, (harmony, start: string) => {
+      const bass = /<bass>[\s\S]*?<\/bass>/.exec(harmony)?.[0] ?? '';
+      const note = step(bass, 'step');
+      const alter = Number(step(bass, 'alter') ?? 0);
+      const name = `/${note}${(alter < 0 ? 'b' : '#').repeat(Math.abs(alter))}`;
+      return note ? `${start}<degree><degree-value>${name}</degree-value></degree></harmony>` : harmony;
+    })
+    .replace(/<direction\b[^>]*>[\s\S]*?<\/direction>/g, (direction) => {
+      const [, font, words] = /<words\b([^>]*)>([^<]*)/.exec(direction) ?? [];
+      const drop = words !== undefined && (words.length > LONGEST_DIRECTION || (chords && /font-family="[^"]*Chords/.test(font!)));
+      return drop ? '' : direction;
+    });
+  // unchanged, it goes on as it came: a file in UTF-16 is no text here, but alphaTab reads it
+  return readable === text ? new Uint8Array(data) : new TextEncoder().encode(readable);
 }
 
 /**
@@ -37,7 +66,7 @@ export async function readScore(file: { name: string; data: ArrayBuffer }): Prom
     return importer.readScore();
   }
   const score = alphaTab.importer.ScoreLoader.loadScoreFromBytes(
-    MUSICXML.test(file.name) ? readableWords(file.data) : new Uint8Array(file.data),
+    MUSICXML.test(file.name) ? await readableXml(file.data) : new Uint8Array(file.data),
     settings,
   );
   if (MUSICXML.test(file.name) && score.subTitle) {
@@ -51,7 +80,7 @@ export async function readScore(file: { name: string; data: ArrayBuffer }): Prom
   if (MUSICXML.test(file.name)) {
     // “4 instead of 3” comes out as `C743`
     const chords = score.tracks.flatMap((track) => track.staves.flatMap((staff) => [...(staff.chords?.values() ?? [])]));
-    chords.forEach((chord) => (chord.name = chord.name.replace(/43$/, 'sus4')));
+    chords.forEach((chord) => (chord.name = chord.name.replace(/43(?=\/|$)/, 'sus4')));
   }
   return score;
 }
