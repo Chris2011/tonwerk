@@ -230,7 +230,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
 | `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward); songs/beats/notation from text open |
 | `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 ✅ |
-| `source-*` | Source plugins for freely licensed song libraries | P8 – `source-openscore` ✅, `source-mutopia` ✅, others open |
+| `source-*` | Source plugins for freely licensed song libraries | P8 – `source-openscore` ✅, `source-mutopia` ✅, `source-songbook` ✅, others open |
 
 Until a feature ships, `src/plugins/builtin/planned/` registers a placeholder core plugin with the same id
 (currently `learn-path`, `tab-player`, `chord-sheets`, `play-along`, `studio`).
@@ -1241,6 +1241,8 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [x] `source-openscore`, second part: 180 string quartets (OpenScore String Quartets, CC0) on the same page
 - [x] `source-mutopia` (a package): 527 guitar and piano pieces of the Mutopia Project on the same page – simple: choose
   guitar or piano; pro: opus, only add
+- [x] `source-songbook` (a package): 213 well-known songs with melody, chords and words (The Public Domain Song Anthology,
+  CC0) on the same page – simple: choose “Song with chords”; pro: poet, language, only add
 - [ ] More `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
   `docs/wiki/music-sources.md` › "Fit for a source plugin"
 - [x] Plugin `wam-host` (a package): Web Audio Modules 2 instruments and effects of others in the studio – simple: a short
@@ -1373,6 +1375,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-26 – **Well-known songs** (`source-songbook`): 213 of the 348 songs of The Public Domain Song Anthology (CC0),
+  fetched one by one from the University of Virginia. The anthology follows US law, so only songs count that are
+  traditional or whose writers all died by the end of 1955 – a test checks the years kept in `songs.json`. Every January
+  more become free. The files name no tempo: all start at 120.
 - 2026-12-26 – **More audio files** (`format-ffmpeg`): AIFF, WMA, AC-3, AMR, Apple Lossless, WavPack … and the sound of
   videos open in the studio. ffmpeg.wasm is GPL, so the decoder is a build of our own from FFmpeg's LGPL parts with
   libav.js (`scripts/build-audio-decoder.sh`, 1.8 MB, loaded when needed). The browser is asked first; readers are

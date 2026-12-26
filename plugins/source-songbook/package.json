@@ -1,0 +1,14 @@
+{
+  "name": "Free well-known songs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "213 songs many people know, with melody, chords and words, free to play and share, on the page “Free songs”.",
+  "license": "Apache-2.0",
+  "tonwerk": {
+    "id": "source-songbook",
+    "main": "plugin.js",
+    "permissions": [
+      "network"
+    ]
+  }
+}
