@@ -15,7 +15,8 @@ version and puts the web app online.
 
 | Version                      | Date | In one sentence                                                                        |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------- |
-| [0.8.0](#080--unreleased) | – | 213 well-known songs with chords and words |
+| [0.9.0](#090--unreleased) | – | Songs made with SoundCraft open |
+| [0.8.0](#080--2026-12-26) | 2026-12-26 | 213 well-known songs with chords and words |
 | [0.7.0](#070--2026-12-26) | 2026-12-26 | AIFF, WMA and the sound of videos open in the studio |
 | [0.6.0](#060--2026-12-25) | 2026-12-25 | 180 string quartets among the free songs |
 | [0.5.0](#050--2026-12-25) | 2026-12-25 | A studio: record, beats, loops, a band, mixer, mastering – and lessons for drums and voice |
@@ -27,80 +28,92 @@ version and puts the web app online.
 
 Plugin versions per app version (**bold** = new version, plain = unchanged, – = not there yet):
 
-| Plugin | 0.1.0 | 0.2.0 | 0.3.0 | 0.4.0 | 0.4.1 | 0.5.0 | 0.6.0 | 0.7.0 | 0.8.0 |
-| ----------------------------------------------------------------------------------- | --------- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [Song files (alphaTab)](src/plugins/builtin/alphatab/CHANGELOG.md) (`alphatab`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | **1.1.1** | 1.1.1 | **1.1.2** |
-| [alphaTex files](src/plugins/builtin/format-alphatex/CHANGELOG.md) (`format-alphatex`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.1.0** | 1.1.0 | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 |
-| [ChordPro files](plugins/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Text tabs](plugins/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Karaoke files](plugins/format-karaoke/CHANGELOG.md) (`format-karaoke`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [ABC tunes](plugins/format-abc/CHANGELOG.md) (`format-abc`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [TuxGuitar files](plugins/format-tuxguitar/CHANGELOG.md) (`format-tuxguitar`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Power Tab files](plugins/format-powertab/CHANGELOG.md) (`format-powertab`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [LilyPond files](plugins/format-lilypond/CHANGELOG.md) (`format-lilypond`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [MEI files](plugins/format-mei/CHANGELOG.md) (`format-mei`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [LMMS projects](plugins/format-lmms/CHANGELOG.md) (`format-lmms`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 |
-| [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.0.2** | 1.0.2 | 1.0.2 | 1.0.2 |
-| [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Chord trainer](plugins/chord-trainer/CHANGELOG.md) (`chord-trainer`) | – | – | – | **1.0.0** | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 |
-| [Setlists](plugins/setlists/CHANGELOG.md) (`setlists`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | – | **1.0.0** | 1.0.0 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [Keys for play-along](src/plugins/builtin/play-keys/CHANGELOG.md) (`play-keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Guitar and bass for play-along](src/plugins/builtin/play-guitar/CHANGELOG.md) (`play-guitar`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Drums for play-along](src/plugins/builtin/play-drums/CHANGELOG.md) (`play-drums`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Singing for play-along](src/plugins/builtin/play-vocals/CHANGELOG.md) (`play-vocals`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Other instruments for play-along](src/plugins/builtin/play-other/CHANGELOG.md) (`play-other`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [MuseScore files](src/plugins/builtin/format-musescore/CHANGELOG.md) (`format-musescore`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Fretboard](plugins/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 |
-| [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 |
-| [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.0.2** | 1.0.2 | 1.0.2 | 1.0.2 |
-| [Taktilo](src/plugins/builtin/avatar-guide/CHANGELOG.md) (`avatar-guide`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | 1.0.3 | 1.0.3 | 1.0.3 | 1.0.3 |
-| [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.1.0** | 1.1.0 | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 |
-| [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [Drum lessons](src/plugins/builtin/learn-drums/CHANGELOG.md) (`learn-drums`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Singing lessons](src/plugins/builtin/learn-voice/CHANGELOG.md) (`learn-voice`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | 1.3.0 | **1.4.0** | 1.4.0 | 1.4.0 | 1.4.0 |
-| [Free songs](src/plugins/builtin/source-openscore/CHANGELOG.md) (`source-openscore`) | – | – | – | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.2.0** |
-| [Free guitar and piano pieces](plugins/source-mutopia/CHANGELOG.md) (`source-mutopia`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Free well-known songs](plugins/source-songbook/CHANGELOG.md) (`source-songbook`) | – | – | – | – | – | – | – | – | **1.0.0** |
-| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.0.4** | 1.0.4 | 1.0.4 | 1.0.4 |
-| [Studio](src/plugins/builtin/studio/CHANGELOG.md) (`studio`) | – | – | – | – | – | **1.0.0** | 1.0.0 | **1.1.0** | 1.1.0 |
-| [Export audio](src/plugins/builtin/export-audio/CHANGELOG.md) (`export-audio`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [More audio files](src/plugins/builtin/format-ffmpeg/CHANGELOG.md) (`format-ffmpeg`) | – | – | – | – | – | – | – | **1.0.0** | 1.0.0 |
-| [Instruments](src/plugins/builtin/instruments-basic/CHANGELOG.md) (`instruments-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [SoundFonts](src/plugins/builtin/soundfonts/CHANGELOG.md) (`soundfonts`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Sounds and effects of others](plugins/wam-host/CHANGELOG.md) (`wam-host`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Piano roll](src/plugins/builtin/piano-roll/CHANGELOG.md) (`piano-roll`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Mixer](src/plugins/builtin/mixer/CHANGELOG.md) (`mixer`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Effects](src/plugins/builtin/fx-basic/CHANGELOG.md) (`fx-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Hit the note](src/plugins/builtin/pitch-trainer/CHANGELOG.md) (`pitch-trainer`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Takes](src/plugins/builtin/takes/CHANGELOG.md) (`takes`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Routing](src/plugins/builtin/routing/CHANGELOG.md) (`routing`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Mastering](src/plugins/builtin/mastering/CHANGELOG.md) (`mastering`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Beat maker](src/plugins/builtin/beat-maker/CHANGELOG.md) (`beat-maker`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Note helpers](src/plugins/builtin/midi-effects/CHANGELOG.md) (`midi-effects`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Band](src/plugins/builtin/session-players/CHANGELOG.md) (`session-players`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Loops](src/plugins/builtin/loops/CHANGELOG.md) (`loops`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Clip launcher](src/plugins/builtin/clip-launcher/CHANGELOG.md) (`clip-launcher`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Song templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 |
-| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 |
-| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.0.3** | 1.0.3 | 1.0.3 | 1.0.3 |
-| [AI assistant](plugins/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
-| [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
-| [Example plugin](plugins/example/CHANGELOG.md) (`example`, a plugin package; dev builds only) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| Plugin | 0.1.0 | 0.2.0 | 0.3.0 | 0.4.0 | 0.4.1 | 0.5.0 | 0.6.0 | 0.7.0 | 0.8.0 | 0.9.0 |
+| ----------------------------------------------------------------------------------- | --------- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [Song files (alphaTab)](src/plugins/builtin/alphatab/CHANGELOG.md) (`alphatab`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | **1.1.1** | 1.1.1 | **1.1.2** | 1.1.2 |
+| [alphaTex files](src/plugins/builtin/format-alphatex/CHANGELOG.md) (`format-alphatex`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [Guitar Pro files](src/plugins/builtin/format-guitarpro/CHANGELOG.md) (`format-guitarpro`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [MIDI files](src/plugins/builtin/format-midi/CHANGELOG.md) (`format-midi`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.1.0** | 1.1.0 | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
+| [ChordPro files](plugins/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Text tabs](plugins/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Karaoke files](plugins/format-karaoke/CHANGELOG.md) (`format-karaoke`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [ABC tunes](plugins/format-abc/CHANGELOG.md) (`format-abc`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [TuxGuitar files](plugins/format-tuxguitar/CHANGELOG.md) (`format-tuxguitar`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Power Tab files](plugins/format-powertab/CHANGELOG.md) (`format-powertab`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [LilyPond files](plugins/format-lilypond/CHANGELOG.md) (`format-lilypond`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [MEI files](plugins/format-mei/CHANGELOG.md) (`format-mei`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [LMMS projects](plugins/format-lmms/CHANGELOG.md) (`format-lmms`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [SoundCraft sessions](plugins/format-soundcraft/CHANGELOG.md) (`format-soundcraft`) | – | – | – | – | – | – | – | – | – | **1.0.0** |
+| [Chords & lyrics](plugins/chord-sheets/CHANGELOG.md) (`chord-sheets`) | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
+| [Chord library](plugins/chord-library/CHANGELOG.md) (`chord-library`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.0.2** | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 |
+| [Keys](plugins/keys/CHANGELOG.md) (`keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Chord trainer](plugins/chord-trainer/CHANGELOG.md) (`chord-trainer`) | – | – | – | **1.0.0** | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
+| [Setlists](plugins/setlists/CHANGELOG.md) (`setlists`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Play along](src/plugins/builtin/play-along/CHANGELOG.md) (`play-along`) | – | – | – | **1.0.0** | 1.0.0 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [Keys for play-along](src/plugins/builtin/play-keys/CHANGELOG.md) (`play-keys`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Guitar and bass for play-along](src/plugins/builtin/play-guitar/CHANGELOG.md) (`play-guitar`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Drums for play-along](src/plugins/builtin/play-drums/CHANGELOG.md) (`play-drums`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Singing for play-along](src/plugins/builtin/play-vocals/CHANGELOG.md) (`play-vocals`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Other instruments for play-along](src/plugins/builtin/play-other/CHANGELOG.md) (`play-other`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [MusicXML files](src/plugins/builtin/format-musicxml/CHANGELOG.md) (`format-musicxml`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [MuseScore files](src/plugins/builtin/format-musescore/CHANGELOG.md) (`format-musescore`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Fretboard](plugins/fretboard/CHANGELOG.md) (`fretboard`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 |
+| [Glossary](src/plugins/builtin/glossary/CHANGELOG.md) (`glossary`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 |
+| [FAQ](src/plugins/builtin/faq/CHANGELOG.md) (`faq`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.0.2** | 1.0.2 | 1.0.2 | 1.0.2 | 1.0.2 |
+| [Taktilo](src/plugins/builtin/avatar-guide/CHANGELOG.md) (`avatar-guide`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [Languages](src/plugins/builtin/languages/CHANGELOG.md) (`languages`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | 1.0.3 | 1.0.3 | 1.0.3 | 1.0.3 | 1.0.3 |
+| [Guitar lessons](src/plugins/builtin/learn-guitar/CHANGELOG.md) (`learn-guitar`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [Learn an instrument](src/plugins/builtin/learn-path/CHANGELOG.md) (`learn-path`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.1.0** | 1.1.0 | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
+| [Piano lessons](src/plugins/builtin/learn-piano/CHANGELOG.md) (`learn-piano`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [Drum lessons](src/plugins/builtin/learn-drums/CHANGELOG.md) (`learn-drums`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Singing lessons](src/plugins/builtin/learn-voice/CHANGELOG.md) (`learn-voice`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Song library](src/plugins/builtin/library/CHANGELOG.md) (`library`) | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | 1.3.0 | **1.4.0** | 1.4.0 | 1.4.0 | 1.4.0 | 1.4.0 |
+| [Free songs](src/plugins/builtin/source-openscore/CHANGELOG.md) (`source-openscore`) | – | – | – | – | – | **1.0.0** | **1.1.0** | 1.1.0 | **1.2.0** | 1.2.0 |
+| [Free guitar and piano pieces](plugins/source-mutopia/CHANGELOG.md) (`source-mutopia`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Free well-known songs](plugins/source-songbook/CHANGELOG.md) (`source-songbook`) | – | – | – | – | – | – | – | – | **1.0.0** | 1.0.0 |
+| [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.0.4** | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 |
+| [Studio](src/plugins/builtin/studio/CHANGELOG.md) (`studio`) | – | – | – | – | – | **1.0.0** | 1.0.0 | **1.1.0** | 1.1.0 | 1.1.0 |
+| [Export audio](src/plugins/builtin/export-audio/CHANGELOG.md) (`export-audio`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [More audio files](src/plugins/builtin/format-ffmpeg/CHANGELOG.md) (`format-ffmpeg`) | – | – | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 |
+| [Instruments](src/plugins/builtin/instruments-basic/CHANGELOG.md) (`instruments-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [SoundFonts](src/plugins/builtin/soundfonts/CHANGELOG.md) (`soundfonts`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Sounds and effects of others](plugins/wam-host/CHANGELOG.md) (`wam-host`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Piano roll](src/plugins/builtin/piano-roll/CHANGELOG.md) (`piano-roll`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Mixer](src/plugins/builtin/mixer/CHANGELOG.md) (`mixer`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Effects](src/plugins/builtin/fx-basic/CHANGELOG.md) (`fx-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Hit the note](src/plugins/builtin/pitch-trainer/CHANGELOG.md) (`pitch-trainer`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Takes](src/plugins/builtin/takes/CHANGELOG.md) (`takes`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Routing](src/plugins/builtin/routing/CHANGELOG.md) (`routing`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Mastering](src/plugins/builtin/mastering/CHANGELOG.md) (`mastering`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Beat maker](src/plugins/builtin/beat-maker/CHANGELOG.md) (`beat-maker`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Note helpers](src/plugins/builtin/midi-effects/CHANGELOG.md) (`midi-effects`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Band](src/plugins/builtin/session-players/CHANGELOG.md) (`session-players`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Loops](src/plugins/builtin/loops/CHANGELOG.md) (`loops`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Clip launcher](src/plugins/builtin/clip-launcher/CHANGELOG.md) (`clip-launcher`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Song templates](src/plugins/builtin/templates/CHANGELOG.md) (`templates`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Snapshots](src/plugins/builtin/snapshots/CHANGELOG.md) (`snapshots`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Audio tools](src/plugins/builtin/audio-tools/CHANGELOG.md) (`audio-tools`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
+| [Getting started](src/plugins/builtin/onboarding/CHANGELOG.md) (`onboarding`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [My progress](src/plugins/builtin/progress/CHANGELOG.md) (`progress`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [Instrument sounds](src/plugins/builtin/sounds/CHANGELOG.md) (`sounds`) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
+| [Tab player](src/plugins/builtin/tab-player/CHANGELOG.md) (`tab-player`) | **1.0.0** | **1.0.1** | **1.1.0** | **1.1.1** | 1.1.1 | **1.2.0** | 1.2.0 | 1.2.0 | 1.2.0 | 1.2.0 |
+| [Tuner](src/plugins/builtin/tuner/CHANGELOG.md) (`tuner`) | **1.0.0** | 1.0.0 | **1.0.1** | **1.0.2** | 1.0.2 | **1.0.3** | 1.0.3 | 1.0.3 | 1.0.3 | 1.0.3 |
+| [AI assistant](plugins/ai-assistant/CHANGELOG.md) (`ai-assistant`) | – | **1.0.0** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
+| [Remote control](src/plugins/builtin/remote-api/CHANGELOG.md) (`remote-api`, development only) | – | **1.0.0** | **1.1.0** | **1.1.1** | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 | 1.1.1 |
+| [Example plugin](plugins/example/CHANGELOG.md) (`example`, a plugin package; dev builds only) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
 
-## [0.8.0] – Unreleased
+## [0.9.0] – Unreleased
+
+### Added
+
+- **SoundCraft sessions** (`.scraft`, `.scraftz`) open: instruments and drums with their notes, tempo, meter, key, markers
+  and volume – with the nearest sounds here; recordings are not read. _(SoundCraft sessions 1.0.0)_
+
+### Changed
+
+- A file that does not open says why in the format's own words, where the format knows.
+
+## [0.8.0] – 2026-12-26
 
 ### Added
 

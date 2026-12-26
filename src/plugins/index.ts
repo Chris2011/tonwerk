@@ -11,6 +11,7 @@ import { powerTabFormatPlugin } from '../../plugins/format-powertab/src';
 import { lilyPondFormatPlugin } from '../../plugins/format-lilypond/src';
 import { meiFormatPlugin } from '../../plugins/format-mei/src';
 import { lmmsFormatPlugin } from '../../plugins/format-lmms/src';
+import { soundCraftFormatPlugin } from '../../plugins/format-soundcraft/src';
 import { textTabFormatPlugin } from '../../plugins/format-texttab/src';
 import { chordSheetsPlugin } from '../../plugins/chord-sheets/src';
 import { chordLibraryPlugin } from '../../plugins/chord-library/src';
@@ -104,6 +105,7 @@ export const builtinPlugins: Plugin[] = [
         lilyPondFormatPlugin,
         meiFormatPlugin,
         lmmsFormatPlugin,
+        soundCraftFormatPlugin,
       ]
     : []),
   libraryPlugin,

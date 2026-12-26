@@ -39,6 +39,7 @@ const FORMATS = [
   ['LilyPond', 'test/fixtures/lilypond/fx.ly'],
   ['MEI', 'test/fixtures/mei/band.mei'],
   ['LMMS', 'test/fixtures/lmms/band.mmp'],
+  ['SoundCraft', 'test/fixtures/soundcraft/band.scraft'],
 ] as const;
 
 for (const [format, file] of FORMATS) {

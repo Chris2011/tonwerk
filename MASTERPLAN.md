@@ -216,7 +216,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-tuxguitar` | TuxGuitar `.tg` | P8 |
 | `format-powertab` | Power Tab `.ptb` | P8 |
 | `format-abc` | ABC notation `.abc` | P8 |
-| `format-soundcraft` | SoundCraft session (JSON schema `craft-scraft-format`) | P8 |
+| `format-soundcraft` | SoundCraft session `.scraft`, `.scraftz` (JSON schema `craft-scraft-format`) | P8 ✅ (a package) |
 | `format-ffmpeg` | More audio files, and the sound of videos, through FFmpeg (WASM) | P8 ✅ |
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 |
@@ -395,7 +395,7 @@ tonwerk/
 | Text tab / chords over lyrics | `.txt`, clipboard | ✅ | ✅ | own heuristics |
 | LMMS | `.mmp .mmpz` | ⚠️ partial | ⏳ | XML (+ zlib), patterns/notes/tempo; LMMS synth sounds approximated |
 | Audacity | `.aup3 .aup4`, `.aup` + `_data` | ⚠️ partial | – | SQLite with the audio in blocks and the project as binary XML; the old one XML with `.au` files. Own reader (Audacity is GPL: no code taken): tracks, clips, volume, pan, envelopes, labels; no effects. Back to Audacity: as WAV per track |
-| SoundCraft | session JSON | ⚠️ partial | ⏳ | open schema `craft-scraft-format` |
+| SoundCraft | `.scraft .scraftz` | ⚠️ partial | ⏳ | open schema `craft-scraft-format` (JSON; ZIP with the audio): notes, tempo, meter, key, markers, faders; no recordings yet |
 | Tonwerk | `.tonwerk` | ✅ | ✅ | own format (ZIP) |
 | Audio | `.wav .aif(f) .flac .mp3 .ogg .opus .m4a/.aac .webm` | ✅ | WAV, FLAC | browser decoder, fallback ffmpeg.wasm |
 | Audio (compressed export) | `.mp3 .ogg .opus` | – | ✅ | `export-audio`: LAME and libvorbis (WASM), Opus by WebCodecs |
@@ -1228,7 +1228,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 - [ ] Plugin `format-tabledit` (`.tef`, own reader, reverse-engineered from self-made files) – waits: the format is
   written up nowhere, it needs files saved by TablEdit (maintainer)
 - [x] Plugin `format-lmms` (`.mmp`/`.mmpz`): patterns, notes, beats, tempo, tracks (own reader)
-- [ ] Plugin `format-soundcraft` (session JSON): patterns, notes, tempo, tracks
+- [x] Plugin `format-soundcraft` (`.scraft`, `.scraftz`): notes, tempo, meter, key, markers, tracks (own reader)
 - [x] SoundFonts (`.sf2`, `.sf3`) as sounds of an instrument track (plugin `soundfonts`) – simple: drop one on the song or
   pick from the app's own; pro: bank, program and range
 - [x] `.sfz` (a text file with its samples beside it) the same way: a ZIP or a folder, every `.sfz` in it a sound
@@ -1375,6 +1375,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-26 – **SoundCraft sessions** (P8, package `format-soundcraft` 1.0.0): an own reader after the published format
+  (`craft-scraft-format`, MIT OR Apache-2.0). Clips lie in samples there, notes in ticks (960 a quarter, as here), so a
+  clip's place is worked out through the tempo map. Recordings are not read: a format plugin cannot hand audio to the
+  studio yet; a session with recordings only says so – for that the format registry now lets a format's own error
+  through. The fixture is self-made, no file saved by SoundCraft was at hand. Of P8 are left: TablEdit (waits for files),
+  more sources if wanted, the acceptance.
 - 2026-12-26 – **Size limit of pull requests**: more than 10 files or 400 changed lines, and `pr-size.yml` closes it with
   a comment. It runs as it is on `main` (`pull_request_target`, no code of the pull request), so a fork cannot switch it
   off.

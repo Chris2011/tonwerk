@@ -12,7 +12,7 @@ download" is not "free to share or publish", and a paid or subscription file is 
 **How to read the tables**
 
 - **Into Tonwerk** names a format Tonwerk opens today – Guitar Pro (GP3/4/5, GPX, GP), MusicXML/MXL, MuseScore
-  (MSCZ/MSCX), MIDI/KAR, alphaTex, ChordPro, text tab, LRC, UltraStar, LMMS (MMP/MMPZ), audio (WAV/FLAC/MP3/OGG/Opus/M4A/WebM/AIFF/WMA …) – or
+  (MSCZ/MSCX), MIDI/KAR, alphaTex, ChordPro, text tab, LRC, UltraStar, LMMS (MMP/MMPZ), SoundCraft (SCRAFT/SCRAFTZ), audio (WAV/FLAC/MP3/OGG/Opus/M4A/WebM/AIFF/WMA …) – or
   *planned* (TablEdit `.tef`, SoundFonts
   SF2/SF3/SFZ), or *not possible* and why.
 - **API / bulk**: whether a future `source-*` plugin could use it without scraping – *yes* (open API), *dump* (bulk
