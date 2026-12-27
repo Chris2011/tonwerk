@@ -1,6 +1,7 @@
 import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
 import { CHANGES, type Change } from './change';
 import { createEditor, EDITS, type Edit, type Editor } from './editor';
+import type { EditedSound } from './pieces';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
@@ -14,7 +15,7 @@ export const soundEditorPlugin: Plugin = {
     name: 'sound-editor.name',
     description: 'sound-editor.description',
     icon,
-    version: '1.2.0',
+    version: '1.3.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',
@@ -45,6 +46,14 @@ export const soundEditorPlugin: Plugin = {
         }
         return own.open(p.file);
       },
+    });
+    ctx.commands.register({
+      id: 'sound-editor.open-sound',
+      title: 'sound-editor.openFile',
+      palette: false,
+      // for plugins that read a file of their own: the recordings are in the audio store already
+      remote: false,
+      run: (sound: EditedSound) => own.openSound(sound),
     });
     ctx.commands.register({
       id: 'sound-editor.record',

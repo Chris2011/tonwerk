@@ -3,6 +3,12 @@
 The plugin `studio`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.0] – Unreleased
+
+### Added
+
+- The song list offers to open an Audacity project, when that plugin is on.
+
 ## [1.1.0] – 2026-12-26 · Tonwerk 0.7.0
 
 ### Added

@@ -3,7 +3,13 @@
 The plugin `sound-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.0] – Unreleased
+## [1.3.0] – Unreleased
+
+### Added
+
+- Opens a project of Audacity 3 or 4 (`.aup3`, `.aup4`) chosen or dropped here, through the plugin **Audacity projects**.
+
+## [1.2.0] – 2026-12-27 · Tonwerk 0.14.0
 
 ### Added
 

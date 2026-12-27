@@ -48,6 +48,7 @@ import { studioPlugin } from './builtin/studio';
 import { exportAudioPlugin } from './builtin/export-audio';
 import { soundEditorPlugin } from './builtin/sound-editor';
 import { ffmpegFormatPlugin } from './builtin/format-ffmpeg';
+import { audacityFormatPlugin } from './builtin/format-audacity';
 import { instrumentsBasicPlugin } from './builtin/instruments-basic';
 import { soundFontsPlugin } from './builtin/soundfonts';
 import { midiEffectsPlugin } from './builtin/midi-effects';
@@ -134,6 +135,7 @@ export const builtinPlugins: Plugin[] = [
   exportAudioPlugin,
   soundEditorPlugin,
   ffmpegFormatPlugin,
+  audacityFormatPlugin,
   instrumentsBasicPlugin,
   soundFontsPlugin,
   ...(BUNDLE_PACKAGES ? [wamHostPlugin] : []),
