@@ -270,6 +270,14 @@ export function createEditor(ctx: PluginContext) {
     }
   }
 
+  /** Recordings already on this device, one after the other. */
+  function openSound({ name, sampleRate, channels, pieces }: EditedSound): void {
+    if (state.value !== 'idle' || !lengthOf(pieces)) {
+      throw new AppError('sound-editor.nothing', 'Busy, or no sound');
+    }
+    change({ name, sampleRate, channels, pieces }, NOTHING);
+  }
+
   let recording: { frames: number; peak: number; finish(): Promise<void> } | undefined;
   /** Stopped before the microphone was even open. */
   let stopped = false;
@@ -357,6 +365,7 @@ export function createEditor(ctx: PluginContext) {
     learnNoise,
     clip,
     open,
+    openSound,
     record,
     stopRecording,
     /** How long the recording is by now (seconds), and how loud it is (0 … 1). */

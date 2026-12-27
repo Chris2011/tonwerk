@@ -25,6 +25,7 @@ describe('recordings follow the tempo', () => {
         return {
           id,
           write: ([c]) => void (data = Float32Array.from(c!)),
+          written: async () => {},
           finish: async () => (sources.set(id, data), { id, sampleRate: RATE, channels: 1, frames: data.length }),
           discard: async () => {},
         };

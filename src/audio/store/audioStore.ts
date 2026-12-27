@@ -15,6 +15,8 @@ export interface AudioWriter {
   id: string;
   /** The next samples, one array a channel. Never waits: they are written about once a second. */
   write(channels: readonly Float32Array[]): void;
+  /** Once what was written before is on the disk – for a source faster than that, which would fill the memory. */
+  written(): Promise<void>;
   /** Writes what is left and closes the file; what was lost to a full disk is not in its length. */
   finish(): Promise<AudioSource>;
   /** Throws the recording away. */
@@ -172,6 +174,7 @@ export function createAudioStore(files: AudioFiles) {
             }
           }
         },
+        written: () => queue,
         async finish() {
           flush();
           await queue;
