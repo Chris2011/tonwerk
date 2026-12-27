@@ -219,7 +219,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-soundcraft` | SoundCraft session `.scraft`, `.scraftz` (JSON schema `craft-scraft-format`) | P8 ✅ (a package) |
 | `format-capella` | capella `.capx` (read by alphaTab) | P8 ✅ (a package) |
 | `format-ffmpeg` | More audio files, and the sound of videos, through FFmpeg (WASM) | P8 ✅ |
-| `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 (first part ✅) |
+| `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 (✅ but taking noise out) |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
 | `notation-editor` | Visual notation/tab editor | P9 |
@@ -1261,7 +1261,7 @@ twice. Video editing with animation is not part of Tonwerk (a project of its own
 - [x] Plugin `sound-editor`, first part: open a file or record, drag over the waveform to mark, then delete, keep only this,
   silence, copy and paste; undo; save as MP3 or WAV – simple: these as big buttons; pro: exact times, zoom to the
   sample, cuts at zero crossings, every export format
-- [ ] `sound-editor`, second part: fade in and out, louder and quieter and the tools of `audio-tools` on what is marked; "On
+- [x] `sound-editor`, second part: fade in and out, louder and quieter and the tools of `audio-tools` on what is marked; "On
   into the studio" makes it a clip there
 - [ ] Take noise out (hiss, hum): simple: one button, less or more; pro: learn the noise from a marked spot, strength
 - [x] More audio files open: AIFF, WMA, AC-3, AMR and others, and the sound of a video (`format-ffmpeg` of P8; the editor
@@ -1379,6 +1379,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-27 – **Sound editor, second part** (`sound-editor` 1.1.0, `audio-tools` 1.1.0): fades, louder and quieter, and the
+  audio tools that need no song, through a new service `audioTools` which the clip commands use too. A changed part becomes a
+  recording of its own in the list of pieces, so undo stays one step and nothing is lost by going too loud (samples are
+  floats). With nothing marked they change everything, a fade the first or last two seconds. "On the beat" and smart tempo
+  stay in the studio: they need a song. "On into the studio" makes a new song, in pro mode also a track of the open one.
+  Tempo and pitch take about 20 ms a second of mono audio, tuning about 55 – on the page itself, so minutes stall it.
 - 2026-12-27 – **Sound editor, first part** (`sound-editor` 1.0.0, a page and a tile of its own): open or record, mark, delete,
   keep only this, silence, copy, paste, undo, save. The sound is a list of pieces of recordings in the audio store: a
   cut changes the list and no sample, so every undo step costs nothing and the recording stays whole. The list is kept

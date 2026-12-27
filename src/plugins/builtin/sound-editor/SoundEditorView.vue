@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwButton, TwCard, TwPageHeader, TwProgress } from '@/shared/ui';
 import type { Edit, Editor } from './editor';
+import ChangeSound from './ChangeSound.vue';
 import MarkedTimes from './MarkedTimes.vue';
 import SaveSound from './SaveSound.vue';
 import SoundWave from './SoundWave.vue';
@@ -15,6 +16,8 @@ const { ctx, editor } = defineProps<{ ctx: PluginContext; editor: Editor }>();
 const { t } = useI18n();
 const { sound, state, playback, can, length } = editor;
 const pro = computed(() => ctx.services.get('settings').mode() === 'pro');
+/** The studio may be switched off. */
+const studio = ctx.commands.list().some((c) => c.id === 'studio.addRecording');
 const busy = computed(() => state.value !== 'idle');
 
 async function run(id: string, params?: object): Promise<void> {
@@ -69,7 +72,9 @@ function key(event: KeyboardEvent): void {
   if (action && !event.altKey) {
     event.preventDefault();
     event.stopImmediatePropagation();
-    void action();
+    if (!busy.value) {
+      void action();
+    }
   }
 }
 useEventListener(window, 'keydown', key, { capture: true });
@@ -137,13 +142,24 @@ onScopeDispose(() => {
               <span aria-hidden="true">{{ icon }}</span> {{ t(`sound-editor.edits.${what}`) }}
             </TwButton>
           </div>
-          <p class="text-sm opacity-70">{{ t('sound-editor.hint') }}</p>
           <MarkedTimes v-if="pro" :editor="editor" />
+          <ChangeSound :pro="pro" :disabled="busy || !length" @change="(how, amount) => run('change', { how, amount })" />
+          <p class="min-h-5 text-sm opacity-70" role="status">
+            {{ state === 'working' ? t('sound-editor.working') : t('sound-editor.hint') }}
+          </p>
         </div>
       </TwCard>
       <TwCard v-if="sound">
         <div class="space-y-2">
           <SaveSound :ctx="ctx" :disabled="busy || !length" @save="run('save', $event)" />
+          <div v-if="studio" class="flex flex-wrap gap-2">
+            <TwButton :disabled="busy || !length" data-testid="sound-studio" @click="run('studio')">
+              🎛️ {{ t('sound-editor.studio') }}
+            </TwButton>
+            <TwButton v-if="pro" :disabled="busy || !length" data-testid="sound-studio-open" @click="run('studio', { into: 'open' })">
+              {{ t('sound-editor.studioOpen') }}
+            </TwButton>
+          </div>
           <p class="min-h-5 text-sm opacity-70" role="status">{{ state === 'saving' ? t('sound-editor.saving') : '' }}</p>
         </div>
       </TwCard>

@@ -67,6 +67,25 @@ test('a file is opened, cut, kept over a reload and saved', async ({ page }) => 
   await expect(page.getByTestId('sound-name')).toHaveText('My take');
 });
 
+test('a part is faded, everything made slower, and the sound goes on into the studio', async ({ page }) => {
+  await page.goto('/sound-editor');
+  await open(page, 'Riff.wav', tone);
+  const times = page.getByTestId('sound-times');
+  await drag(page, 0.5, 0.75);
+  await page.getByTestId('sound-fadeOut').click();
+  await expect(page.getByTestId('sound-undo')).toBeEnabled();
+  await expect(times).toContainText('0:20.0 long');
+  await page.getByTestId('sound-delete').click();
+  await expect(times).toContainText('0:15.0 long');
+  await page.getByTestId('sound-more').click();
+  await page.getByTestId('sound-slower').click();
+  await expect(times).toContainText('0:16.7 long', { timeout: 30_000 });
+  await page.getByTestId('sound-studio').click();
+  await expect(page).toHaveURL(/\/studio\/song$/);
+  await expect(page.getByTestId('studio-clip')).toHaveCount(1);
+  await expect(page.getByTestId('studio-tracks')).toContainText('Riff');
+});
+
 test('a recording from the microphone; exact times in pro mode', async ({ page }) => {
   await page.goto('/sound-editor');
   await page.getByTestId('sound-record').click();

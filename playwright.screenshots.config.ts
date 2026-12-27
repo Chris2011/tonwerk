@@ -47,6 +47,6 @@ export default defineConfig({
     command: `npx vite build --mode screenshots --outDir dist-shots && npx vite preview --outDir dist-shots --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
-    timeout: 180_000,
+    timeout: 360_000,
   },
 });

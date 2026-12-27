@@ -284,5 +284,6 @@ test('sound editor', async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(x + width * 0.625, y + 50);
   await page.mouse.up();
+  await page.getByTestId('sound-more').click();
   await shot(page, 'sound-editor');
 });
