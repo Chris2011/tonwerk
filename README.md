@@ -49,6 +49,8 @@ and keeps your data on your own device.
   **[jam](src/plugins/builtin/clip-launcher/README.md)** with the parts of your song. Then the
   **[mixer](src/plugins/builtin/mixer/README.md)** with effects, **[mastering](src/plugins/builtin/mastering/README.md)** in one
   step, and the **[export](src/plugins/builtin/export-audio/README.md)** as WAV, FLAC, MP3, OGG or Opus.
+- **[Sound editor](src/plugins/builtin/sound-editor/README.md)** – open or record one sound, cut out what is too much, and
+  save it as MP3 or WAV.
 - **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points
   and a daily streak; **[My progress](src/plugins/builtin/progress/README.md)** shows your daily goal and how far you got.
 - **[Getting started](src/plugins/builtin/onboarding/README.md)** – a short assistant on the first start sets Tonwerk up for

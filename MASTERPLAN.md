@@ -219,7 +219,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-soundcraft` | SoundCraft session `.scraft`, `.scraftz` (JSON schema `craft-scraft-format`) | P8 ✅ (a package) |
 | `format-capella` | capella `.capx` (read by alphaTab) | P8 ✅ (a package) |
 | `format-ffmpeg` | More audio files, and the sound of videos, through FFmpeg (WASM) | P8 ✅ |
-| `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 |
+| `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 (first part ✅) |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
 | `notation-editor` | Visual notation/tab editor | P9 |
@@ -1258,7 +1258,7 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
 Goal: open a recording, cut it, save it – as with Audacity, without tracks, mixer or a song around it. A page in Tonwerk,
 not a program of its own: waveform, clips, fades, `audio-tools` and `export-audio` are there and are used, not built
 twice. Video editing with animation is not part of Tonwerk (a project of its own, decided by the maintainer).
-- [ ] Plugin `sound-editor`, first part: open a file or record, drag over the waveform to mark, then delete, keep only this,
+- [x] Plugin `sound-editor`, first part: open a file or record, drag over the waveform to mark, then delete, keep only this,
   silence, copy and paste; undo; save as MP3 or WAV – simple: these as big buttons; pro: exact times, zoom to the
   sample, cuts at zero crossings, every export format
 - [ ] `sound-editor`, second part: fade in and out, louder and quieter and the tools of `audio-tools` on what is marked; "On
@@ -1379,6 +1379,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-27 – **Sound editor, first part** (`sound-editor` 1.0.0, a page and a tile of its own): open or record, mark, delete,
+  keep only this, silence, copy, paste, undo, save. The sound is a list of pieces of recordings in the audio store: a
+  cut changes the list and no sample, so every undo step costs nothing and the recording stays whole. The list is kept
+  in the plugin's storage, which also keeps its recordings from being cleared. Cuts move to the next upward zero
+  crossing within 25 ms (off in pro mode). Files are written by `export-audio` through its new service `audioExport`.
+  Files are decoded, and saved, whole in memory: hour-long stereo needs over a gigabyte.
 - 2026-12-27 – **More free classical pieces** (`source-mutopia` 1.1.0, now 845 pieces): of 880 one-file pieces for other
   instruments 319 pass `readsWell`. All 830 pieces that have a MIDI file at Mutopia were compared with it, the 527 of before too:
   that found two mistakes in the LilyPond reader (`format-lilypond` 1.0.1) – `\relative` without a first pitch counted from

@@ -14,7 +14,7 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
   test('everything is big enough to tap', async ({ page }) => {
-    for (const path of ['/', '/learn-path', '/tuner', '/metronome-ui', '/beat-maker', '/faq', '/plugins', '/settings']) {
+    for (const path of ['/', '/learn-path', '/tuner', '/metronome-ui', '/beat-maker', '/sound-editor', '/faq', '/plugins', '/settings']) {
       await page.goto(path);
       await expect(page.locator('main :is(h1, h2)').first()).toBeVisible();
       await expect.poll(() => small(page), { message: path }).toEqual([]);

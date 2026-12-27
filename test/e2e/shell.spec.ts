@@ -10,17 +10,17 @@ test('home shows the areas', async ({ page }) => {
   await expect(tiles).toHaveCount(6);
   await expect(page.getByTestId('home-start')).toContainText('Start here');
   await page.getByTestId('home-more').click();
-  await expect(tiles).toHaveCount(14);
+  await expect(tiles).toHaveCount(15);
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/); // before that, back would leave the app
   await page.goBack();
-  await expect(tiles).toHaveCount(14); // still open
+  await expect(tiles).toHaveCount(15); // still open
   // One tile for songs, whatever plays them.
   await expect(page.locator('[data-testid^="tile-"][href="/library"]')).toHaveCount(1);
   await page.getByTestId('home-more').click();
   await expect(tiles).toHaveCount(6);
   await page.getByTestId('mode-pro').click();
-  await expect(tiles).toHaveCount(14);
+  await expect(tiles).toHaveCount(15);
   await expect(page.getByTestId('home-more')).toHaveCount(0);
 });
 
@@ -102,7 +102,7 @@ test('the glossary is a plugin with a tile, a page and a search', async ({ page 
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/);
   // every term the plugins register: the glossary's own and those of the others
-  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(142);
+  await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(143);
   await page.getByRole('searchbox', { name: 'Search terms' }).fill('capo');
   await expect(page.getByTestId('glossary-list').getByRole('listitem')).toHaveCount(1);
   await expect(page.getByTestId('glossary-list')).toContainText('Capo');

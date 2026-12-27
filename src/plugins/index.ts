@@ -46,6 +46,7 @@ import { tabPlayerPlugin } from './builtin/tab-player';
 import { fretboardPlugin } from '../../plugins/fretboard/src';
 import { studioPlugin } from './builtin/studio';
 import { exportAudioPlugin } from './builtin/export-audio';
+import { soundEditorPlugin } from './builtin/sound-editor';
 import { ffmpegFormatPlugin } from './builtin/format-ffmpeg';
 import { instrumentsBasicPlugin } from './builtin/instruments-basic';
 import { soundFontsPlugin } from './builtin/soundfonts';
@@ -131,6 +132,7 @@ export const builtinPlugins: Plugin[] = [
   ...(BUNDLE_PACKAGES ? [aiAssistantPlugin] : []),
   studioPlugin,
   exportAudioPlugin,
+  soundEditorPlugin,
   ffmpegFormatPlugin,
   instrumentsBasicPlugin,
   soundFontsPlugin,
