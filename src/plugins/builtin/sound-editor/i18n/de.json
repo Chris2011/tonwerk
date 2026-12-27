@@ -62,11 +62,21 @@
       "more": "Mehr Werkzeuge",
       "less": "Weniger Werkzeuge",
       "semitones": "{n} Halbtöne",
-      "amount": "Wie viel: {tool}"
+      "amount": "Wie viel: {tool}",
+      "denoise": "Entrauschen",
+      "little": "Wenig",
+      "normal": "Normal",
+      "strong": "Stark"
     },
     "working": "Wird berechnet … ein langer Teil kann etwas dauern.",
     "studio": "Weiter ins Studio",
     "studioOpen": "In den offenen Song",
+    "noise": {
+      "learn": "Das ist nur Rauschen",
+      "forget": "Rauschen vergessen",
+      "learned": "Rauschen aus der markierten Stelle gelernt.",
+      "auto": "Das Rauschen wird von selbst erkannt. Genauer: eine Stelle nur mit Rauschen markieren und den Knopf drücken."
+    },
     "terms": {
       "zeroCrossing": {
         "title": "Nulldurchgang",

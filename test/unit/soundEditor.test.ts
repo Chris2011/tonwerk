@@ -57,19 +57,19 @@ describe('changes', () => {
     throw new Error('not needed');
   };
 
-  it('fades in and out, louder and quieter, and leaves the samples given alone', () => {
+  it('fades in and out, louder and quieter, and leaves the samples given alone', async () => {
     const ones = new Float32Array(100).fill(1);
-    const [up] = changed('fadeIn', [ones], RATE, undefined, none);
-    const [down] = changed('fadeOut', [ones], RATE, undefined, none);
+    const [up] = await changed('fadeIn', [ones], RATE, undefined, none, none);
+    const [down] = await changed('fadeOut', [ones], RATE, undefined, none, none);
     expect([up![0]! < 0.001, up![99]! > 0.999, [...up!].every((v, i) => !i || v > up![i - 1]!)]).toEqual([true, true, true]);
     expect(down![10]).toBeCloseTo(up![89]!, 5);
-    expect(changed('gain', [ones], RATE, -6, none)[0]![0]).toBeCloseTo(0.501, 3);
+    expect((await changed('gain', [ones], RATE, -6, none, none))[0]![0]).toBeCloseTo(0.501, 3);
     expect(ones.every((v) => v === 1)).toBe(true);
   });
 
-  it('refuses a volume that is none', () => {
+  it('refuses a volume that is none', async () => {
     for (const amount of [undefined, NaN, 25]) {
-      expect(() => changed('gain', [new Float32Array(1)], RATE, amount, none)).toThrow(/dB/);
+      await expect(changed('gain', [new Float32Array(1)], RATE, amount, none, none)).rejects.toThrow(/dB/);
     }
   });
 });
@@ -91,7 +91,12 @@ async function setup(kept: Record<string, unknown> = {}, there = ['a']) {
       return { write: ([c]: Float32Array[]) => (frames += c!.length), finish: async () => ({ id: 'new', frames }) };
     },
   };
-  const audioTools = { reverse: (c: Float32Array[]) => c, tempo: (c: Float32Array[]) => c.map((v) => v.slice(0, v.length / 2)) };
+  const denoise = vi.fn(async (c: Float32Array[], ..._rest: unknown[]) => c);
+  const audioTools = {
+    denoise,
+    reverse: (c: Float32Array[]) => c,
+    tempo: (c: Float32Array[]) => c.map((v) => v.slice(0, v.length / 2)),
+  };
   const sound = { numberOfChannels: 2, length: 500, getChannelData: () => new Float32Array(500) };
   const services: Record<string, unknown> = {
     audio: {
@@ -112,7 +117,7 @@ async function setup(kept: Record<string, unknown> = {}, there = ['a']) {
   const editor = createEditor(ctx);
   await editor.loaded;
   await nextTick();
-  return { editor, kept };
+  return { editor, kept, denoise };
 }
 const SOUND = { name: 'Take', sampleRate: RATE, channels: 1, pieces: [piece('a', 0, 1000)] };
 
@@ -191,6 +196,22 @@ describe('sound editor', () => {
     expect(editor.sound.value!.pieces).toEqual([piece('new', 0, 10_000)]);
     await expect(editor.alter('gain', 99)).rejects.toMatchObject({ code: 'sound-editor.invalid' });
     expect(editor.state.value).toBe('idle');
+  });
+
+  it('learns the noise from the whole sound, or from the part marked as noise', async () => {
+    const { editor, denoise } = await setup({ sound: SOUND, smooth: false });
+    const sampleOf = (call: number) => denoise.mock.calls[call]![3] as { sound: Float32Array[]; pure: boolean };
+    editor.mark(200, 600);
+    await editor.alter('denoise', 6);
+    expect([sampleOf(0).sound[0]!.length, sampleOf(0).pure]).toEqual([1000, false]);
+    editor.mark(0, 100);
+    editor.learnNoise();
+    editor.mark(200, 600);
+    await editor.alter('denoise', 6);
+    expect([sampleOf(1).sound[0]!.length, sampleOf(1).pure]).toEqual([100, true]);
+    editor.mark(5);
+    editor.learnNoise();
+    expect(editor.noise.value).toBeUndefined();
   });
 
   it('hands on one stretch of a recording as it is, and several as one new recording', async () => {

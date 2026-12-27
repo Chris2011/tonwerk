@@ -62,11 +62,21 @@
       "more": "More tools",
       "less": "Fewer tools",
       "semitones": "{n} semitones",
-      "amount": "How much: {tool}"
+      "amount": "How much: {tool}",
+      "denoise": "Take noise out",
+      "little": "A little",
+      "normal": "Normal",
+      "strong": "A lot"
     },
     "working": "Working … a long part can take a while.",
     "studio": "On into the studio",
     "studioOpen": "Into the open song",
+    "noise": {
+      "learn": "This is only noise",
+      "forget": "Forget the noise",
+      "learned": "Noise learned from the part you marked.",
+      "auto": "The noise is found by itself. To be exact, mark a part with only noise and press the button."
+    },
     "terms": {
       "zeroCrossing": {
         "title": "Zero crossing",

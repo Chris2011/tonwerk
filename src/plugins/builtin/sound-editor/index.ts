@@ -14,7 +14,7 @@ export const soundEditorPlugin: Plugin = {
     name: 'sound-editor.name',
     description: 'sound-editor.description',
     icon,
-    version: '1.1.0',
+    version: '1.2.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',
@@ -82,7 +82,7 @@ export const soundEditorPlugin: Plugin = {
       title: 'sound-editor.change',
       palette: false,
       description:
-        'Changes how the sound open in the sound editor sounds: `gain` by `amount` dB (−24 … 24), `fadeIn`, `fadeOut`, `normalise` to a peak of `amount` dB (default −1), `reverse`, `tempo` at `amount` percent of its speed (50 … 200), `pitch` by `amount` semitones (−12 … 12), `pauses` quieter than `amount` dB (default −50) made short, `tune` sung notes by `amount` 0 … 1 (default 1). The part is `from` … `to` in seconds, or what is marked, or everything. Returns the length in seconds.',
+        'Changes how the sound open in the sound editor sounds: `gain` by `amount` dB (−24 … 24), `fadeIn`, `fadeOut`, `normalise` to a peak of `amount` dB (default −1), `reverse`, `tempo` at `amount` percent of its speed (50 … 200), `pitch` by `amount` semitones (−12 … 12), `pauses` quieter than `amount` dB (default −50) made short, `tune` sung notes by `amount` 0 … 1 (default 1), `denoise` steady noise up to `amount` dB quieter (default 12). The part is `from` … `to` in seconds, or what is marked, or everything. Returns the length in seconds.',
       params: {
         type: 'object',
         properties: {
@@ -103,6 +103,22 @@ export const soundEditorPlugin: Plugin = {
         }
         await own.alter(p.how, typeof p.amount === 'number' ? p.amount : undefined);
         return own.length.value / rate;
+      },
+    });
+    ctx.commands.register({
+      id: 'sound-editor.noise',
+      title: 'sound-editor.noise.learn',
+      palette: false,
+      description:
+        'Learns the noise that `denoise` takes out from the part `from` … `to` in seconds, which should be only noise; without them from what is marked, and with nothing marked the noise is forgotten: `denoise` then finds it by itself.',
+      params: { type: 'object', properties: { from: { type: 'number', minimum: 0 }, to: { type: 'number', minimum: 0 } } },
+      run: (p?: { from?: number; to?: number }) => {
+        const rate = own.sound.value?.sampleRate ?? 1;
+        if (typeof p?.from === 'number' && typeof p.to === 'number') {
+          own.mark(p.from * rate, p.to * rate);
+        }
+        own.learnNoise();
+        return !!own.noise.value;
       },
     });
     ctx.commands.register({

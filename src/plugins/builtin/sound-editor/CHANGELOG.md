@@ -3,7 +3,14 @@
 The plugin `sound-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.0] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- Take noise out: hiss and hum found by itself and made quieter, a little, normally or a lot. In pro mode by 6 to 30 dB,
+  and the noise learned from a marked part.
+
+## [1.1.0] – 2026-12-27 · Tonwerk 0.13.0
 
 ### Added
 

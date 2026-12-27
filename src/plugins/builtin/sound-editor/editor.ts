@@ -1,6 +1,6 @@
 import { computed, shallowRef } from 'vue';
 import { AppError, persisted, type Disposable, type PluginContext } from '@/plugin-api';
-import { changed, type Change } from './change';
+import { changed, type Change, type NoiseSample } from './change';
 import { lengthOf, readPieces, replace, slice, zeroCrossing, type EditedSound } from './pieces';
 import { createPlayback } from './playback';
 
@@ -41,6 +41,8 @@ export function createEditor(ctx: PluginContext) {
   const past = shallowRef<Step[]>([]);
   const future = shallowRef<Step[]>([]);
   const copied = shallowRef<Pick<EditedSound, 'sampleRate' | 'channels' | 'pieces'>>();
+  /** Pro mode: a stretch that is only noise, to know it by. */
+  const noise = shallowRef<Pick<EditedSound, 'sampleRate' | 'channels' | 'pieces'>>();
   const state = shallowRef<'idle' | 'reading' | 'recording' | 'working' | 'saving'>('idle');
   const length = computed(() => lengthOf(sound.value?.pieces ?? []));
 
@@ -164,6 +166,18 @@ export function createEditor(ctx: PluginContext) {
     const fade = Math.min(Math.floor(all / 2), Math.round(FADE * sound.value!.sampleRate));
     return { from: how === 'fadeOut' ? all - fade : 0, to: how === 'fadeIn' ? fade : all };
   }
+  /** The noise learned – or the whole sound, whose quiet moments tell, also when only a loud part is marked. */
+  async function noiseSample(now: EditedSound): Promise<NoiseSample> {
+    const learned = noise.value?.sampleRate === now.sampleRate ? noise.value : undefined;
+    const { pieces } = learned ?? now;
+    return { sound: await readPieces(pieces, now.channels, 0, lengthOf(pieces), store.read), pure: !!learned };
+  }
+  /** Learns the noise from what is marked; with nothing marked it is forgotten. */
+  function learnNoise(): void {
+    const { from, to } = marked.value;
+    noise.value = sound.value && to > from ? { ...sound.value, pieces: slice(sound.value.pieces, from, to) } : undefined;
+  }
+
   /**
    * Changes the samples of what is marked. The part becomes a recording of its own, so the one before stays for undo.
    * shortcut: worked out where it is called – minutes of tempo, pitch or tuning stall the page; a worker when that hurts.
@@ -181,7 +195,14 @@ export function createEditor(ctx: PluginContext) {
       const { from, to } = await partFor(how);
       const before = await readPieces(now.pieces, now.channels, from, to - from, store.read);
       const { id, frames } = await keep(
-        changed(how, before, now.sampleRate, amount, () => ctx.services.get('audioTools')),
+        await changed(
+          how,
+          before,
+          now.sampleRate,
+          amount,
+          () => ctx.services.get('audioTools'),
+          () => noiseSample(now),
+        ),
         now.sampleRate,
       );
       const pieces = replace(now.pieces, from, to, [{ sourceId: id, offset: 0, length: frames }]);
@@ -332,6 +353,8 @@ export function createEditor(ctx: PluginContext) {
     mark,
     edit,
     alter,
+    noise,
+    learnNoise,
     clip,
     open,
     record,
