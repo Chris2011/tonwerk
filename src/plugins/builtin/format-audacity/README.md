@@ -19,5 +19,6 @@ Close the project in Audacity first: while it is open, the last changes lie in a
 The file is read piece by piece and stays as it is. The recordings are kept on this device as 32-bit sound, which takes
 twice the room of a 16-bit project.
 
-There is no official description of the format. The reader is written after what others found out about it, and tested
-with files made in the same shape, not yet with a project saved by Audacity itself. No code of Audacity was taken.
+There is no official description of the format. The reader is written after what others found out about it; no code of
+Audacity was taken. Nine projects saved by Audacity 3, whose authors published the exported WAV files too, sound here as
+those files do. A project of Audacity 4.0 opens as well; there was no export to compare it with.

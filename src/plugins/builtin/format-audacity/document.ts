@@ -70,7 +70,7 @@ export function readDocument(dict: Uint8Array, doc: Uint8Array): Element {
   const top: Element = { name: '', attributes: {}, children: [] };
   const open = [top];
   const set = (value: () => Attribute) => {
-    // the name comes before the value
+    // The name comes before the value. Written twice, the last one counts: the `gain` of a track's picture, then its own.
     const key = name();
     open.at(-1)!.attributes[key] = value();
   };

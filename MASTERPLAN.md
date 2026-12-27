@@ -1379,6 +1379,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-27 – **Real Audacity projects** (`format-audacity` 1.0.1): 22 projects published by others, read on this computer
+  only, none kept. Nine of a sound theme (CC BY-SA) with Audacity's exported WAVs: same length to the sample, difference
+  55 to 80 dB below the sound (the dither of 16 bits) or none. They showed one mistake: the envelope of a stereo clip is
+  written with its left channel only and holds for both. Audacity 4.0.0's own file opens; the `test.aup4` in Audacity's
+  repository is damaged, SQLite refuses it as well. Not seen yet: stretched clips, labels and trims against an export.
 - 2026-12-27 – **Audacity projects** (`format-audacity` 1.0.0, built in, as the sound editor and the studio offer it): an own
   reader for `.aup3` and `.aup4` – a small SQLite reader that takes the file page by page, and the project's document as
   numbered records. 350 MB (11 minutes, three channels, 31 clips) open in 10 s with 67 MB of memory. Clips cut from one

@@ -49,6 +49,8 @@ export interface AudacityProject {
   block(id: number): Promise<Float32Array>;
 }
 
+/** Effects can be switched off, one by one or all of a track. */
+const isOn = (element: Element) => element.attributes.active !== false;
 const all = (element: Element, name: string) => element.children.filter((c) => c.name === name);
 const number = (element: Element, name: string, fallback = 0): number => {
   const value = Number(element.attributes[name] ?? fallback);
@@ -100,7 +102,8 @@ const alike = (a: Clip, b: Clip, rate: number) =>
   [a.start - b.start, a.trimLeft - b.trimLeft, a.trimRight - b.trimRight].every((d) => Math.abs(d) * rate < 1) &&
   a.stretch === b.stretch &&
   a.semitones === b.semitones &&
-  JSON.stringify(a.envelope) === JSON.stringify(b.envelope);
+  // written with the left one only, it is for both
+  (!b.envelope.length || JSON.stringify(a.envelope) === JSON.stringify(b.envelope));
 
 /** The wave tracks: a stereo one is written as two, the first of them linked to the second. */
 function tracksOf(root: Element, bpm: number | undefined): AudacityTrack[] {
@@ -164,7 +167,9 @@ export async function readProject(file: Blob): Promise<AudacityProject> {
     const root = readDocument(dict, doc);
     const bpm = number(root, 'time_signature_tempo') || undefined;
     const meter = [number(root, 'time_signature_upper'), number(root, 'time_signature_lower')] as const;
-    const effects = [root, ...all(root, 'wavetrack')].some((e) => all(e, 'effects').some((list) => list.children.length));
+    const effects = [root, ...all(root, 'wavetrack')].some((e) =>
+      all(e, 'effects').some((list) => isOn(list) && all(list, 'effect').some(isOn)),
+    );
     return {
       bpm: bpm && Math.max(20, Math.min(400, bpm)),
       meter: meter[0] >= 1 && [1, 2, 4, 8, 16, 32].includes(meter[1]) ? [Math.round(meter[0]), meter[1]] : undefined,

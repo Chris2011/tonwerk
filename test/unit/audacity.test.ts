@@ -93,7 +93,7 @@ describe('an Audacity project', () => {
             ],
           ],
           ['notetrack'],
-          ['effects', { active: true }, [['effect', { id: 'x' }]]],
+          ['effects', { active: true }, [['effect', { id: 'x', active: true }]]],
         ],
         { time_signature_tempo: { double: 60 }, time_signature_upper: 3, time_signature_lower: 4 },
       ),
@@ -150,6 +150,23 @@ describe('an Audacity project', () => {
     expect(20 * Math.log10(loudest(1980) / 0.5)).toBeCloseTo(-10, 0);
     const crossings = slower!.filter((v, i) => i > 0 && slower![i - 1]! < 0 && v >= 0).length;
     expect(Math.abs(crossings - 300)).toBeLessThan(5);
+  });
+
+  it('takes the volume curve written with the left channel for both', async () => {
+    const point = (t: number, val: number): Xml => ['controlpoint', { t: { double: t }, val: { double: val } }];
+    const side = (id: number, linked: number, curve: Xml[]) =>
+      track({ linked }, [clip({}, [sequence([{ start: 0, id }], 100), ['envelope', { numpoints: curve.length }, curve]])]);
+    const { sound, sources, leftOut } = await open(
+      project([side(1, 3, [point(0, 0.5)]), side(2, 0, []), track({}, []), ['effects', { active: true }, [['effect', { active: false }]]]]),
+      [1, 2].map((id) => ({ id, samples: ramp(100, id) })),
+      { toEditor: false },
+    );
+    expect(sound).toBeUndefined();
+    // an effect that is switched off is not missed
+    expect(leftOut).toEqual([]);
+    const [stereo] = [...sources.values()];
+    expect(sources.size).toBe(1);
+    expect(stereo!.channels.map((c) => c[0])).toEqual([1, 2].map((v) => Math.fround(v / 4096)));
   });
 
   it('takes what a crash left over what was saved, and both sequences of a clip as stereo', async () => {
