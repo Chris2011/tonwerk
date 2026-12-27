@@ -3,6 +3,7 @@ import { normaliseDb, peakOf, soundRanges } from '@/plugins/builtin/audio-tools/
 import { pitchShift, stretch } from '@/audio/stretch';
 import { attacksOf, slicesOf } from '@/plugins/builtin/audio-tools/quantise';
 import { beatsOf, bpmOf } from '@/plugins/builtin/audio-tools/beats';
+import { soundTools } from '@/plugins/builtin/audio-tools/sound';
 import { notesOf, pitchTrack, shiftPitch, shiftsOf, sourceOf } from '@/plugins/builtin/audio-tools/tune';
 import { PPQ, timelineOf } from '@/plugin-api';
 
@@ -28,6 +29,33 @@ it('finds the sound between pauses, closes short gaps and keeps a little room ar
     { start: 980, end: 1120 },
   ]);
   expect(soundRanges([new Float32Array(500)], rate)).toEqual([]);
+});
+
+describe('tools for samples', () => {
+  const rate = 1000;
+
+  it('brings the peak to a target and plays backwards', () => {
+    expect(peakOf(soundTools.normalise([Float32Array.of(0.1, -0.25)], rate, 0))).toBeCloseTo(1, 5);
+    expect([...soundTools.normalise([new Float32Array(2)], rate)[0]!]).toEqual([0, 0]);
+    expect(soundTools.reverse([Float32Array.of(1, 2, 3)])).toEqual([Float32Array.of(3, 2, 1)]);
+  });
+
+  it('shortens long pauses to 0.3 seconds, without an edge where the parts meet', () => {
+    const audio = new Float32Array(5000).fill(0.001);
+    audio.fill(0.5, 0, 1000);
+    audio.fill(0.5, 4000, 5000);
+    const [out] = soundTools.pauses([audio], rate);
+    expect(out!.length).toBe(2300);
+    expect([out![0], out![1149], out![1150], out![2299]]).toEqual([0.5, 0, 0, 0.5]);
+    expect(() => soundTools.pauses([new Float32Array(500)], rate)).toThrow(/Silent/);
+  });
+
+  it('refuses amounts out of reach', () => {
+    const audio = [new Float32Array(10)];
+    expect(() => soundTools.tempo(audio, rate, 10)).toThrow(/50 to 200/);
+    expect(() => soundTools.pitch(audio, rate, 0)).toThrow(/semitones/);
+    expect(() => soundTools.tune(audio, rate, 2)).toThrow(/0 to 1/);
+  });
 });
 
 describe('stretch and pitch', () => {

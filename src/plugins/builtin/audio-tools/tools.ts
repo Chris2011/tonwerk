@@ -1,8 +1,9 @@
-import { AppError, GRIDS, pitchShift, stretch, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
+import { AppError, GRIDS, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
 import { normaliseDb, peakOf, soundRanges } from './analyse';
 import { beatsOf, bpmOf } from './beats';
 import { endsOf, notesOf, pitchTrack, shiftPitch, shiftsOf, sourceOf, type NoteEdit } from './tune';
 import { attacksOf, slicesOf } from './quantise';
+import { monoOf, soundTools } from './sound';
 
 /** Fades where silence was cut away (ms): no click at the new edges. */
 const EDGE_MS = 5;
@@ -82,12 +83,7 @@ export function registerAudioTools(ctx: PluginContext): void {
     run: async (p: { id: string }) => {
       const found = find(p?.id);
       const { channels, rate } = await audioOf(found.clip);
-      return replaceWith(
-        found,
-        channels.map((c) => c.slice().reverse()),
-        rate,
-        true,
-      );
+      return replaceWith(found, soundTools.reverse(channels), rate, true);
     },
   });
 
@@ -104,16 +100,9 @@ export function registerAudioTools(ctx: PluginContext): void {
       required: ['id', 'percent'],
     },
     run: async (p: { id: string; percent: number }) => {
-      if (!(p?.percent >= 50 && p.percent <= 200)) {
-        throw new AppError('audio-tools.invalid', 'Tempo goes from 50 to 200 %');
-      }
-      const found = find(p.id);
+      const found = find(p?.id);
       const { channels, rate } = await audioOf(found.clip);
-      return replaceWith(
-        found,
-        channels.map((c) => stretch(c, 100 / p.percent, rate)),
-        rate,
-      );
+      return replaceWith(found, soundTools.tempo(channels, rate, p.percent), rate);
     },
   });
 
@@ -129,16 +118,9 @@ export function registerAudioTools(ctx: PluginContext): void {
       required: ['id', 'semitones'],
     },
     run: async (p: { id: string; semitones: number }) => {
-      if (!(p?.semitones >= -12 && p.semitones <= 12) || p.semitones === 0) {
-        throw new AppError('audio-tools.invalid', 'From −12 to 12 semitones, not 0');
-      }
-      const found = find(p.id);
+      const found = find(p?.id);
       const { channels, rate } = await audioOf(found.clip);
-      return replaceWith(
-        found,
-        channels.map((c) => pitchShift(c, p.semitones, rate)),
-        rate,
-      );
+      return replaceWith(found, soundTools.pitch(channels, rate, p.semitones), rate);
     },
   });
 
@@ -294,9 +276,7 @@ export function registerAudioTools(ctx: PluginContext): void {
   /** The voice of a clip: one channel of it, its pitch every 10 ms, and the notes in it. */
   async function voiceOf(clip: Found['clip']) {
     const { channels, rate } = await audioOf(clip);
-    const mono = new Float32Array(clip.lengthSamples);
-    channels.forEach((c) => c.forEach((v, i) => (mono[i]! += v / channels.length)));
-    const track = pitchTrack(mono, rate);
+    const track = pitchTrack(monoOf(channels), rate);
     return { channels, rate, track, notes: notesOf(track) };
   }
 
