@@ -44,7 +44,8 @@ const formats = startFormats();
 const pluginOf = new Map<string, string>();
 const services: Partial<ServiceMap> = { theory };
 const plugins = builtinPlugins.filter(
-  (p) => p.manifest.id === 'alphatab' || (p.manifest.id.startsWith('format-') && p.manifest.id !== 'format-ffmpeg'),
+  // the two left out read sound, not songs of notes
+  ({ manifest: { id } }) => id === 'alphatab' || (id.startsWith('format-') && !['format-ffmpeg', 'format-audacity'].includes(id)),
 );
 for (const plugin of plugins) {
   await plugin.activate({

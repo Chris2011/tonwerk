@@ -1,0 +1,38 @@
+{
+  "format-audacity": {
+    "name": "Audacity-Projekte",
+    "description": "Öffnet Projekte aus Audacity 3 und 4 (.aup3, .aup4): eine einzelne Spur im Audio-Editor, mehrere im Studio.",
+    "title": "Audacity-Projekt öffnen",
+    "subtitle": "Mit deinen Spuren geht es hier weiter. Das Projekt selbst bleibt, wie es ist.",
+    "drop": "Zieh ein Projekt hierher (.aup3 oder .aup4)",
+    "choose": "Projekt auswählen",
+    "reading": "{name} wird geöffnet …",
+    "progress": "Wie viel gelesen ist",
+    "opened": "{name} ist offen.",
+    "leftOut": "Nicht alles kam mit:",
+    "without": {
+      "effects": "Effekte, die Audacity beim Abspielen dazurechnet. Wende sie vorher dort an, dann stecken sie im Klang.",
+      "notes": "Notenspuren (MIDI).",
+      "speed": "Die Zeitspur, die das Tempo ändert. Alles läuft in normaler Geschwindigkeit."
+    },
+    "go": "Weiter",
+    "terms": {
+      "audacity": {
+        "title": "Audacity",
+        "text": "Ein freies Programm, um am Computer Ton aufzunehmen und zu schneiden. Es speichert die Arbeit in Projekten: Dateien mit der Endung .aup3 oder .aup4."
+      }
+    },
+    "faq": {
+      "question": "Kann ich meine Audacity-Projekte öffnen?",
+      "answer": "Ja, .aup3 und .aup4. Öffne die Songliste im Studio und drücke „Audacity-Projekt öffnen“, oder zieh die Datei auf den Audio-Editor. Schließe das Projekt vorher in Audacity, sonst fehlen vielleicht die letzten Änderungen. Ältere Projekte (.aup): in Audacity 3 öffnen und neu speichern."
+    }
+  },
+  "errors": {
+    "format-audacity": {
+      "notProject": "Das ist kein Projekt aus Audacity 3 oder 4. Ältere (.aup): in Audacity 3 öffnen und neu speichern.",
+      "broken": "Dieses Projekt lässt sich nicht lesen, es scheint beschädigt. Wenn Audacity es noch öffnet, speichere es dort unter neuem Namen und nimm diese Datei.",
+      "empty": "In diesem Projekt ist kein Ton. Speichere es in Audacity, schließe es dort und versuche es noch einmal.",
+      "busy": "Es wird noch ein anderes Projekt geöffnet."
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "format-audacity": {
+    "name": "Audacity projects",
+    "description": "Opens projects of Audacity 3 and 4 (.aup3, .aup4): a single track in the sound editor, several in the studio.",
+    "title": "Open an Audacity project",
+    "subtitle": "Your tracks go on here. The project itself stays as it is.",
+    "drop": "Drop a project here (.aup3 or .aup4)",
+    "choose": "Choose a project",
+    "reading": "Opening {name} …",
+    "progress": "How much is read",
+    "opened": "{name} is open.",
+    "leftOut": "Not everything came along:",
+    "without": {
+      "effects": "Effects that Audacity adds while playing. Apply them there first, then they are in the sound.",
+      "notes": "Note tracks (MIDI).",
+      "speed": "The time track, which changes the speed. Everything plays at its normal speed."
+    },
+    "go": "Go on",
+    "terms": {
+      "audacity": {
+        "title": "Audacity",
+        "text": "A free program to record and cut sound on a computer. It keeps its work in projects: files ending in .aup3 or .aup4."
+      }
+    },
+    "faq": {
+      "question": "Can I open my Audacity projects?",
+      "answer": "Yes, .aup3 and .aup4. Open the song list of the studio and press “Open an Audacity project”, or drop the file on the sound editor. Close the project in Audacity first, or the last changes may be missing. Older projects (.aup): open them in Audacity 3 and save them again."
+    }
+  },
+  "errors": {
+    "format-audacity": {
+      "notProject": "This is not a project of Audacity 3 or 4. Older ones (.aup): open them in Audacity 3 and save them again.",
+      "broken": "This project cannot be read, it seems damaged. If Audacity still opens it, save it there under a new name and try that file.",
+      "empty": "There is no sound in this project. Save it in Audacity, close it there, and try again.",
+      "busy": "Another project is still being opened."
+    }
+  }
+}
