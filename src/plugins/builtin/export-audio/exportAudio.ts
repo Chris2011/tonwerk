@@ -56,10 +56,13 @@ export function cut(channels: readonly Float32Array[], from: number, to: number)
   });
 }
 
+/** What a sound is written as. */
+export type FileOptions = Pick<ExportOptions, 'format' | 'bits' | 'quality'>;
+
 async function encode(
   channels: readonly Float32Array[],
   sampleRate: number,
-  { format, bits, quality }: Pick<ExportOptions, 'format' | 'bits' | 'quality'>,
+  { format, bits, quality }: FileOptions,
 ): Promise<{ data: BlobPart; clipped: number }> {
   if (format === 'wav') {
     return encodeWav(channels, sampleRate, bits);
@@ -79,6 +82,13 @@ function download(data: BlobPart, name: string, format: AudioFormat): void {
   const link = Object.assign(document.createElement('a'), { href: url, download: name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+/** Any sound as a file to download, e.g. a recording cut in the sound editor. */
+export async function saveSound(channels: readonly Float32Array[], sampleRate: number, name: string, options: FileOptions) {
+  const { data, clipped } = await encode(channels, sampleRate, options);
+  download(data, fileName(options.format, name), options.format);
+  return { clipped };
 }
 
 /** The open song, or a part of it, as files to download: the mix, and with `stems` a file for each track that is not muted. */

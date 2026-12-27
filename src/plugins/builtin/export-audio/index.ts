@@ -1,12 +1,25 @@
 import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
-import { QUALITIES } from './lossy';
-import { exportAudio, type ExportOptions } from './exportAudio';
+import { canOpus, QUALITIES } from './lossy';
+import { exportAudio, saveSound, type ExportOptions } from './exportAudio';
 import type { AudioFormat } from './wav';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 
 const FORMATS: AudioFormat[] = ['wav', 'flac', 'mp3', 'ogg', 'opus'];
+
+/** Sounds as files, for other plugins: `ctx.services.get('audioExport')`. */
+export interface AudioExportService {
+  /** The formats this browser can write. */
+  formats(): Promise<AudioFormat[]>;
+  /** Downloads a sound under a name (without an ending). `clipped`: samples cut off at full scale. */
+  save: typeof saveSound;
+}
+declare module '@/plugin-api' {
+  interface ServiceMap {
+    audioExport: AudioExportService;
+  }
+}
 
 /** The open song as WAV, FLAC, MP3, OGG or Opus files: the mix, and a file for each track if wanted. */
 export const exportAudioPlugin: Plugin = {
@@ -15,7 +28,7 @@ export const exportAudioPlugin: Plugin = {
     name: 'export-audio.name',
     description: 'export-audio.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',
@@ -32,6 +45,10 @@ export const exportAudioPlugin: Plugin = {
     ctx.glossary.registerTerm({ id: 'lufs', title: 'export-audio.terms.lufs.title', text: 'export-audio.terms.lufs.text' });
     ctx.glossary.registerTerm({ id: 'true-peak', title: 'export-audio.terms.truePeak.title', text: 'export-audio.terms.truePeak.text' });
     ctx.ui.registerRoute({ path: '/export-audio', component: () => import('./ExportView.vue'), props: { ctx } });
+    ctx.services.provide('audioExport', {
+      formats: async () => ((await canOpus()) ? FORMATS : FORMATS.filter((f) => f !== 'opus')),
+      save: saveSound,
+    });
     ctx.commands.register({
       id: 'export-audio.open',
       title: 'export-audio.open',
