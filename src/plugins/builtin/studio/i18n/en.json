@@ -32,7 +32,8 @@
       "empty": "Nothing here yet. Start your first recording!",
       "room": "Room left for about {hours} hours of recordings.",
       "template": "Start with a template",
-      "openFile": "Open a song from a file"
+      "openFile": "Open a song from a file",
+      "openAudacity": "Open an Audacity project"
     },
     "song": {
       "add": "Add …",

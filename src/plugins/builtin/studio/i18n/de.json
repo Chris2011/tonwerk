@@ -32,7 +32,8 @@
       "empty": "Noch nichts da. Starte deine erste Aufnahme!",
       "room": "Platz für noch etwa {hours} Stunden Aufnahmen.",
       "template": "Mit einer Vorlage starten",
-      "openFile": "Song aus Datei öffnen"
+      "openFile": "Song aus Datei öffnen",
+      "openAudacity": "Audacity-Projekt öffnen"
     },
     "song": {
       "add": "Hinzufügen …",

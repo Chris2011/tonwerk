@@ -220,7 +220,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-capella` | capella `.capx` (read by alphaTab) | P8 ✅ (a package) |
 | `format-ffmpeg` | More audio files, and the sound of videos, through FFmpeg (WASM) | P8 ✅ |
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
-| `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 |
+| `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 – `.aup3`, `.aup4` ✅, `.aup` open |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
 | `notation-editor` | Visual notation/tab editor | P9 |
 | `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
@@ -395,7 +395,7 @@ tonwerk/
 | Karaoke | `.lrc .kar`, UltraStar `.txt` | ✅ | ⏳ (LRC) | own parsers (`format-karaoke`; `.kar` in `format-midi`) |
 | Text tab / chords over lyrics | `.txt`, clipboard | ✅ | ✅ | own heuristics |
 | LMMS | `.mmp .mmpz` | ⚠️ partial | ⏳ | XML (+ zlib), patterns/notes/tempo; LMMS synth sounds approximated |
-| Audacity | `.aup3 .aup4`, `.aup` + `_data` | ⚠️ partial | – | SQLite with the audio in blocks and the project as binary XML; the old one XML with `.au` files. Own reader (Audacity is GPL: no code taken): tracks, clips, volume, pan, envelopes, labels; no effects. Back to Audacity: as WAV per track |
+| Audacity | `.aup3 .aup4`, `.aup` + `_data` | ⚠️ partial (`.aup3 .aup4`) | – | SQLite with the audio in blocks and the project as binary XML; the old one XML with `.au` files. Own reader (Audacity is GPL: no code taken): tracks, clips, volume, pan, envelopes, labels; no effects. Back to Audacity: as WAV per track |
 | SoundCraft | `.scraft .scraftz` | ⚠️ partial | ⏳ | open schema `craft-scraft-format` (JSON; ZIP with the audio): notes, tempo, meter, key, markers, faders; no recordings yet |
 | Tonwerk | `.tonwerk` | ✅ | ✅ | own format (ZIP) |
 | Audio | `.wav .aif(f) .flac .mp3 .ogg .opus .m4a/.aac .webm` | ✅ | WAV, FLAC | browser decoder, fallback ffmpeg.wasm |
@@ -1266,7 +1266,7 @@ twice. Video editing with animation is not part of Tonwerk (a project of its own
 - [x] Take noise out (hiss, hum): simple: one button, less or more; pro: learn the noise from a marked spot, strength
 - [x] More audio files open: AIFF, WMA, AC-3, AMR and others, and the sound of a video (`format-ffmpeg` of P8; the editor
   reads through `audio.files`)
-- [ ] Plugin `format-audacity`, first part: `.aup3` (Audacity 3) and `.aup4` (Audacity 4) opened – tracks, clips, volume,
+- [x] Plugin `format-audacity`, first part: `.aup3` (Audacity 3) and `.aup4` (Audacity 4) opened – tracks, clips, volume,
   pan, mute, solo, envelopes, labels as markers. One track opens in the sound editor, several in the studio; what is
   left out (effects) is said. Read in pieces: projects can be gigabytes
 - [ ] `format-audacity`, second part: the old `.aup` with its `_data` folder, chosen as a folder or a ZIP
@@ -1379,6 +1379,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-27 – **Audacity projects** (`format-audacity` 1.0.0, built in, as the sound editor and the studio offer it): an own
+  reader for `.aup3` and `.aup4` – a small SQLite reader that takes the file page by page, and the project's document as
+  numbered records. 350 MB (11 minutes, three channels, 31 clips) open in 10 s with 67 MB of memory. Clips cut from one
+  recording share it and keep their trims; envelopes, stretch and pitch are worked into the sound. Mono pans sound as
+  there: another place and gain on our panner give both sides the same level. Facts from descriptions of the format,
+  no code. Not tested yet: a project saved by Audacity itself – that is part of the acceptance.
 - 2026-12-27 – **Noise taken out** (`sound-editor` 1.2.0, `audio-tools` 1.2.0): own code, a Wiener filter over windows of 43 ms
   whose guess leans on the window before (no twinkling rest). The noise at each pitch is what is there in the quietest tenth of
   up to 1500 looks over the whole sound, or a part marked as noise. Measured on made-up notes with hiss and hum: pauses 12 dB

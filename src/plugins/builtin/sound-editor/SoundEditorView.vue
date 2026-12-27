@@ -21,7 +21,7 @@ const studio = ctx.commands.list().some((c) => c.id === 'studio.addRecording');
 const busy = computed(() => state.value !== 'idle');
 
 async function run(id: string, params?: object): Promise<void> {
-  const result = await ctx.commands.execute(`sound-editor.${id}`, params);
+  const result = await ctx.commands.execute(id.includes('.') ? id : `sound-editor.${id}`, params);
   if (!result.ok) {
     ctx.ui.toast({ kind: 'error', text: `errors.${result.error.code}`, params: result.error.params });
   }
@@ -30,9 +30,19 @@ const edit = (what: Edit) => run('edit', { what });
 const play = () => run(playback.playing.value ? 'stop' : 'play');
 
 const picker = useFileDialog({ multiple: false, reset: true });
-const open = (files: File[] | FileList | null) => files?.[0] && void run('open-file', { file: files[0] });
+/** Projects of another program, which a plugin opens: a single track comes back here. */
+const PROJECT = '.aup3,.aup4';
+const projects = ctx.commands.list().some((c) => c.id === 'format-audacity.open');
+async function open(files: File[] | FileList | null): Promise<void> {
+  const file = files?.[0];
+  if (!file || busy.value) {
+    return;
+  }
+  const isProject = projects && PROJECT.split(',').some((ending) => file.name.toLowerCase().endsWith(ending));
+  await run(isProject ? 'format-audacity.open' : 'sound-editor.open-file', { file });
+}
 picker.onChange(open);
-const choose = () => picker.open({ accept: ctx.services.get('audio').files.accept() });
+const choose = () => picker.open({ accept: [ctx.services.get('audio').files.accept(), ...(projects ? [PROJECT] : [])].join(',') });
 const page = useTemplateRef('page');
 const { isOverDropZone } = useDropZone(page, { onDrop: open });
 
