@@ -550,7 +550,8 @@ test('studio: a recording slower and a semitone higher', async ({ page }) => {
   await page.waitForTimeout(2000);
   await page.getByTestId('studio-stop').click();
   const clip = page.getByTestId('studio-clip');
-  const width = async () => (await clip.first().boundingBox())!.width;
+  // none for a moment while another clip takes its place
+  const width = async () => (await clip.first().boundingBox())?.width ?? 0;
   const before = await width();
   await clip.first().click();
   await page.getByTestId('studio-slower').click();

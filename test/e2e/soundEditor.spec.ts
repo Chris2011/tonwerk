@@ -22,10 +22,13 @@ async function open(page: Page, name: string, buffer: Buffer) {
   await (await chooser).setFiles({ name, mimeType: 'audio/wav', buffer });
 }
 async function drag(page: Page, from: number, to: number) {
-  const { x, y, width } = (await page.getByTestId('sound-wave').boundingBox())!;
-  await page.mouse.move(x + width * from, y + 40);
+  const wave = page.getByTestId('sound-wave');
+  // out from under the header, when the page is scrolled
+  await wave.hover();
+  const { x, y, width, height } = (await wave.boundingBox())!;
+  await page.mouse.move(x + width * from, y + height / 2);
   await page.mouse.down();
-  await page.mouse.move(x + width * to, y + 40);
+  await page.mouse.move(x + width * to, y + height / 2);
   await page.mouse.up();
 }
 
