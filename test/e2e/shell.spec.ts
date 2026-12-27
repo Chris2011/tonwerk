@@ -12,6 +12,7 @@ test('home shows the areas', async ({ page }) => {
   await page.getByTestId('home-more').click();
   await expect(tiles).toHaveCount(14);
   await page.getByTestId('tile-glossary.open').click();
+  await expect(page).toHaveURL(/\/glossary$/); // before that, back would leave the app
   await page.goBack();
   await expect(tiles).toHaveCount(14); // still open
   // One tile for songs, whatever plays them.
