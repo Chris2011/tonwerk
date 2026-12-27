@@ -1,5 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { pluckedString, SAMPLE_RATE } from '../fixtures/signals';
+import { writeWav } from '../fixtures/wav';
 import { differs } from './differs';
 
 /**
@@ -261,4 +263,26 @@ test('studio', async ({ page }) => {
   await page.getByTestId('beat-begin-rock').click();
   await expect(page.getByTestId('beat-row')).toHaveCount(5);
   await shot(page, 'beat-maker');
+});
+
+test('sound editor', async ({ page }) => {
+  // a melody of plucked strings, louder and softer
+  const notes = [220, 277, 330, 440, 330, 277, 247, 330].map((f) => pluckedString(f, SAMPLE_RATE));
+  const samples = Float32Array.from({ length: 8 * SAMPLE_RATE }, (_, i) => {
+    const n = Math.floor(i / SAMPLE_RATE);
+    return notes[n]![i % SAMPLE_RATE]! * (0.4 + 0.15 * (n % 4));
+  });
+  await page.goto('/sound-editor');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('sound-open').click();
+  await (
+    await chooser
+  ).setFiles({ name: 'Evening melody.wav', mimeType: 'audio/wav', buffer: Buffer.from(writeWav(samples, SAMPLE_RATE)) });
+  const wave = page.getByTestId('sound-wave');
+  const { x, y, width } = (await wave.boundingBox())!;
+  await page.mouse.move(x + width * 0.375, y + 50);
+  await page.mouse.down();
+  await page.mouse.move(x + width * 0.625, y + 50);
+  await page.mouse.up();
+  await shot(page, 'sound-editor');
 });
