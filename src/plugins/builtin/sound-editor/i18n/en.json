@@ -1,0 +1,58 @@
+{
+  "sound-editor": {
+    "name": "Sound editor",
+    "description": "Open or record one sound, cut it, and save it as a file.",
+    "open": "Sound editor: cut a recording",
+    "edit": "Change the sound",
+    "subtitle": "Open a recording, cut out what is too much, save it.",
+    "tile": {
+      "title": "Cut a recording",
+      "text": "Open or record a sound, take out what is too much, save it."
+    },
+    "openFile": "Open a file",
+    "record": "Record",
+    "recording": "Recording",
+    "reading": "Reading the file …",
+    "drop": "or drop a file here – WAV, MP3, FLAC, OGG …",
+    "level": "How loud you are",
+    "play": "Play",
+    "stop": "Stop",
+    "wave": "The sound. Arrow keys move the place, with Shift they mark.",
+    "scroll": "Move along the sound",
+    "marked": "Marked: {from} to {to}",
+    "length": "{time} long",
+    "zoomAll": "Show all",
+    "zoomIn": "Closer",
+    "zoomOut": "Further away",
+    "hint": "Drag over the sound to mark a part. Tap once to choose a place.",
+    "edits": {
+      "delete": "Delete",
+      "keep": "Keep only this",
+      "silence": "Silence",
+      "copy": "Copy",
+      "paste": "Paste",
+      "undo": "Undo",
+      "redo": "Redo"
+    },
+    "from": "From",
+    "to": "To",
+    "smooth": "Cut at zero crossings",
+    "save": "Save",
+    "saveAs": "Save as {format}",
+    "saving": "Saving …",
+    "saved": "Saved – the file is in your downloads.",
+    "clipped": "Saved. The sound is too loud in places: those were cut off.",
+    "terms": {
+      "zeroCrossing": {
+        "title": "Zero crossing",
+        "text": "A moment where the sound wave passes through its middle line. Cut there, two parts meet without a click."
+      }
+    }
+  },
+  "errors": {
+    "sound-editor": {
+      "nothing": "Mark a part of the sound first.",
+      "cannotRead": "“{name}” cannot be read as a sound."
+    }
+  }
+}

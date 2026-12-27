@@ -78,6 +78,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Metronome](src/plugins/builtin/metronome-ui/CHANGELOG.md) (`metronome-ui`) | **1.0.0** | **1.0.1** | **1.0.2** | **1.0.3** | 1.0.3 | **1.0.4** | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 | 1.0.4 |
 | [Studio](src/plugins/builtin/studio/CHANGELOG.md) (`studio`) | – | – | – | – | – | **1.0.0** | 1.0.0 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
 | [Export audio](src/plugins/builtin/export-audio/CHANGELOG.md) (`export-audio`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | **1.1.0** |
+| [Sound editor](src/plugins/builtin/sound-editor/CHANGELOG.md) (`sound-editor`) | – | – | – | – | – | – | – | – | – | – | – | – | **1.0.0** |
 | [More audio files](src/plugins/builtin/format-ffmpeg/CHANGELOG.md) (`format-ffmpeg`) | – | – | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
 | [Instruments](src/plugins/builtin/instruments-basic/CHANGELOG.md) (`instruments-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
 | [SoundFonts](src/plugins/builtin/soundfonts/CHANGELOG.md) (`soundfonts`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
@@ -107,6 +108,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Example plugin](plugins/example/CHANGELOG.md) (`example`, a plugin package; dev builds only) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
 
 ## [0.12.0] – Unreleased
+
+### Added
+
+- **Sound editor**: open a recording or make one, mark a part and delete it, keep only it, silence, copy or paste it –
+  then save it as MP3 or WAV. In pro mode with exact times, a look down to the sample and every format of the export.
+  _(Sound editor 1.0.0, Export audio 1.1.0)_
 
 ## [0.11.0] – 2026-12-27
 

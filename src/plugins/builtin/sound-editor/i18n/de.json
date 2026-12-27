@@ -1,0 +1,58 @@
+{
+  "sound-editor": {
+    "name": "Audio-Editor",
+    "description": "Eine Aufnahme öffnen oder machen, schneiden und als Datei speichern.",
+    "open": "Audio-Editor: Aufnahme schneiden",
+    "edit": "Aufnahme ändern",
+    "subtitle": "Aufnahme öffnen, Überflüssiges herausschneiden, speichern.",
+    "tile": {
+      "title": "Aufnahme schneiden",
+      "text": "Eine Aufnahme öffnen oder machen, Überflüssiges herausschneiden, speichern."
+    },
+    "openFile": "Datei öffnen",
+    "record": "Aufnehmen",
+    "recording": "Aufnahme",
+    "reading": "Datei wird gelesen …",
+    "drop": "oder eine Datei hierher ziehen – WAV, MP3, FLAC, OGG …",
+    "level": "Wie laut du bist",
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "wave": "Die Aufnahme. Pfeiltasten bewegen die Stelle, mit Umschalt markieren sie.",
+    "scroll": "Durch die Aufnahme bewegen",
+    "marked": "Markiert: {from} bis {to}",
+    "length": "{time} lang",
+    "zoomAll": "Alles zeigen",
+    "zoomIn": "Näher",
+    "zoomOut": "Weiter weg",
+    "hint": "Zieh über die Aufnahme, um einen Teil zu markieren. Tippe einmal, um eine Stelle zu wählen.",
+    "edits": {
+      "delete": "Löschen",
+      "keep": "Nur das behalten",
+      "silence": "Stille",
+      "copy": "Kopieren",
+      "paste": "Einfügen",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen"
+    },
+    "from": "Von",
+    "to": "Bis",
+    "smooth": "An Nulldurchgängen schneiden",
+    "save": "Speichern",
+    "saveAs": "Als {format} speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Gespeichert – die Datei liegt in deinen Downloads.",
+    "clipped": "Gespeichert. Die Aufnahme ist stellenweise zu laut: Dort wurde sie abgeschnitten.",
+    "terms": {
+      "zeroCrossing": {
+        "title": "Nulldurchgang",
+        "text": "Ein Moment, in dem die Schallwelle durch ihre Mittellinie geht. Wird dort geschnitten, knackt es an der Stelle nicht."
+      }
+    }
+  },
+  "errors": {
+    "sound-editor": {
+      "nothing": "Markiere zuerst einen Teil der Aufnahme.",
+      "cannotRead": "„{name}“ lässt sich nicht als Ton lesen."
+    }
+  }
+}
