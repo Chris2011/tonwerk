@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PluginContext } from '@/plugin-api';
 import { createEditor } from '@/plugins/builtin/sound-editor/editor';
 import { lengthOf, readPieces, replace, slice, zeroCrossing, type Piece } from '@/plugins/builtin/sound-editor/pieces';
+import { formatTime, parseTime } from '@/plugins/builtin/sound-editor/time';
+import { fromPeaks, fromSamples } from '@/plugins/builtin/sound-editor/wave';
 
 const RATE = 1000;
 const piece = (sourceId: string, offset: number, length: number): Piece => ({ sourceId, offset, length });
@@ -35,6 +37,24 @@ describe('pieces', () => {
     expect(zeroCrossing([wave], 30)).toBe(21);
     expect(zeroCrossing([wave], 50)).toBe(61);
     expect(zeroCrossing([new Float32Array(100).fill(0.5)], 30)).toBe(30);
+  });
+});
+
+describe('waveform of a cut sound', () => {
+  it('shows each piece where it plays, from the peaks and from the samples', () => {
+    const loud = Int16Array.from([-100, 100, -200, 200, -300, 300, -400, 400]);
+    const view = { from: 0, length: 30, columns: 3, framesPerPeak: 10 };
+    expect([...fromPeaks([piece('a', 20, 10), { offset: 0, length: 10 }, piece('a', 0, 10)], () => loud, view)]).toEqual([
+      -300, 300, 0, 0, -100, 100,
+    ]);
+    expect([...fromSamples([Float32Array.of(0, 1, -1, 0), Float32Array.of(0, 0, 0, 2)], 2)]).toEqual([0, 32767, -32767, 32767]);
+  });
+});
+
+describe('times', () => {
+  it('writes and reads minutes and seconds', () => {
+    expect([formatTime(0), formatTime(62.5), formatTime(59.96), formatTime(3.0405, 3)]).toEqual(['0:00.0', '1:02.5', '1:00.0', '0:03.041']);
+    expect([parseTime('1:02.5'), parseTime(' 62,5 '), parseTime('x'), parseTime('')]).toEqual([62.5, 62.5, undefined, undefined]);
   });
 });
 
