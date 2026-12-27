@@ -33,7 +33,8 @@
       "allSilent": "This clip is silent all through – nothing to keep.",
       "invalid": "That amount is outside what the tool does.",
       "noBeat": "No steady beat of a whole bar heard in this clip.",
-      "noNotes": "No sung notes heard in this clip."
+      "noNotes": "No sung notes heard in this clip.",
+      "tooShort": "This part is too short to tell the noise. Mark at least a quarter of a second."
     }
   }
 }

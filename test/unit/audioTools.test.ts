@@ -58,6 +58,49 @@ describe('tools for samples', () => {
   });
 });
 
+describe('noise taken out', () => {
+  const rate = 8000;
+  let seed = 1;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const hum = (i: number) => 0.02 * Math.sin((2 * Math.PI * 50 * i) / rate);
+  const noise = Float32Array.from({ length: 9 * rate }, (_, i) => 0.01 * random() + hum(i));
+  /** A note every 1.5 s that has died away after a second. */
+  const notes = noise.map((_, i) => {
+    const t = (i / rate) % 1.5;
+    return t < 1 ? 0.4 * Math.exp(-4 * t) * Math.sin(2 * Math.PI * 330 * t) : 0;
+  });
+  const noisy = notes.map((v, i) => v + noise[i]!);
+  const db = (audio: Float32Array, from: number, to: number) => {
+    const part = audio.subarray(from * rate, to * rate);
+    return 10 * Math.log10(part.reduce((sum, v) => sum + v * v, 0) / part.length + 1e-20);
+  };
+
+  it('makes the pauses quieter by as much as wanted and leaves the notes', async () => {
+    for (const sample of [undefined, { sound: [noise.subarray(0, rate)], pure: true }]) {
+      const [out] = await soundTools.denoise([noisy], rate, 12, sample);
+      expect(db(out!, 2.75, 2.95) - db(noisy, 2.75, 2.95)).toBeLessThan(-10);
+      expect(Math.abs(db(out!, 3, 3.1) - db(notes, 3, 3.1))).toBeLessThan(0.3);
+      const left = out!.map((v, i) => v - notes[i]!);
+      expect(db(left, 1.5, 7.5) - db(noise, 1.5, 7.5)).toBeLessThan(-7);
+    }
+  });
+
+  it('keeps both sides of a stereo sound apart', async () => {
+    const [left, right] = await soundTools.denoise([noisy, new Float32Array(noisy.length)], rate, 12);
+    expect(db(left!, 3, 3.1)).toBeGreaterThan(-20);
+    expect(db(right!, 0, 9)).toBeLessThan(-100);
+  });
+
+  it('leaves a held note and a clean sound as they are, and says when a part is too short', async () => {
+    const held = noise.map((_, i) => 0.3 * Math.sin((2 * Math.PI * 220 * i) / rate));
+    const [out] = await soundTools.denoise([held], rate, 24);
+    expect(db(out!, 1, 8)).toBeCloseTo(db(held, 1, 8), 1);
+    const silence = await soundTools.denoise([new Float32Array(rate)], rate);
+    expect(silence[0]!.every((v) => v === 0)).toBe(true);
+    await expect(soundTools.denoise([new Float32Array(100)], rate)).rejects.toMatchObject({ code: 'audio-tools.tooShort' });
+  });
+});
+
 describe('stretch and pitch', () => {
   const rate = 8000;
   const sine = (hz: number, seconds: number) =>

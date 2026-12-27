@@ -59,6 +59,7 @@ export { COMP_FADE_MS } from '@/project/comp';
 export { GRIDS, nextTick, snapTick, type Grid } from '@/project/grid';
 export { measureLoudness, type Loudness } from '@/analysis/loudness';
 export { createOnsetDetector, type Onset } from '@/analysis/onset';
+export { createFft } from '@/analysis/fft';
 export { createPitchDetector, type Pitch } from '@/analysis/pitch';
 export { pitchShift, resample, stretch } from '@/audio/stretch';
 export { AUTOMATION_RANGE, controlTarget, insertTarget, valueAt } from '@/project/automation';

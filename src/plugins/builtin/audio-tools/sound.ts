@@ -1,4 +1,5 @@
 import { AppError, pitchShift, stretch } from '@/plugin-api';
+import { denoise } from './denoise';
 import { normaliseDb, peakOf, soundRanges } from './analyse';
 import { notesOf, pitchTrack, shiftPitch, shiftsOf } from './tune';
 
@@ -59,6 +60,16 @@ export const soundTools = {
       }
       return out;
     });
+  },
+  /**
+   * Steady noise up to `db` quieter – hiss, hum. It is learned from `sample`: only noise (`pure`), or any sound, whose
+   * quiet moments then tell.
+   */
+  async denoise(channels: Sound, rate: number, db = 12, sample = { sound: channels, pure: false }): Promise<Float32Array[]> {
+    if (!(db > 0 && db <= 40)) {
+      throw new AppError('audio-tools.invalid', 'Up to 40 dB quieter');
+    }
+    return denoise(channels, rate, db, sample);
   },
   /** Sung notes `amount` (0 … 1) of the way to the nearest semitone. */
   tune(channels: Sound, rate: number, amount = 1): Float32Array[] {

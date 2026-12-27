@@ -33,7 +33,8 @@
       "allSilent": "Dieser Clip ist durchgehend still – nichts zu behalten.",
       "invalid": "Dieser Wert liegt außerhalb dessen, was das Werkzeug kann.",
       "noBeat": "In diesem Clip ist kein gleichmäßiger Schlag über einen ganzen Takt zu hören.",
-      "noNotes": "In diesem Clip sind keine gesungenen Noten zu hören."
+      "noNotes": "In diesem Clip sind keine gesungenen Noten zu hören.",
+      "tooShort": "Diese Stelle ist zu kurz, um das Rauschen zu erkennen. Markiere mindestens eine Viertelsekunde."
     }
   }
 }
