@@ -1,4 +1,5 @@
 import { API_VERSION, AppError, type Plugin } from '@/plugin-api';
+import { CHANGES, type Change } from './change';
 import { createEditor, EDITS, type Edit, type Editor } from './editor';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
@@ -13,13 +14,13 @@ export const soundEditorPlugin: Plugin = {
     name: 'sound-editor.name',
     description: 'sound-editor.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',
     permissions: ['audio-input'],
-    // writes the files
-    dependsOn: ['export-audio'],
+    // the first changes the sound, the second writes the files
+    dependsOn: ['audio-tools', 'export-audio'],
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
@@ -76,6 +77,55 @@ export const soundEditorPlugin: Plugin = {
         return own.length.value / rate;
       },
     });
+    ctx.commands.register({
+      id: 'sound-editor.change',
+      title: 'sound-editor.change',
+      palette: false,
+      description:
+        'Changes how the sound open in the sound editor sounds: `gain` by `amount` dB (−24 … 24), `fadeIn`, `fadeOut`, `normalise` to a peak of `amount` dB (default −1), `reverse`, `tempo` at `amount` percent of its speed (50 … 200), `pitch` by `amount` semitones (−12 … 12), `pauses` quieter than `amount` dB (default −50) made short, `tune` sung notes by `amount` 0 … 1 (default 1). The part is `from` … `to` in seconds, or what is marked, or everything. Returns the length in seconds.',
+      params: {
+        type: 'object',
+        properties: {
+          how: { type: 'string', enum: CHANGES },
+          amount: { type: 'number' },
+          from: { type: 'number', minimum: 0 },
+          to: { type: 'number', minimum: 0 },
+        },
+        required: ['how'],
+      },
+      run: async (p: { how: Change; amount?: number; from?: number; to?: number }) => {
+        if (!CHANGES.includes(p?.how)) {
+          throw new AppError('sound-editor.invalid', `One of ${CHANGES.join(', ')}`);
+        }
+        const rate = own.sound.value?.sampleRate ?? 1;
+        if (typeof p.from === 'number' && typeof p.to === 'number') {
+          own.mark(p.from * rate, p.to * rate);
+        }
+        await own.alter(p.how, typeof p.amount === 'number' ? p.amount : undefined);
+        return own.length.value / rate;
+      },
+    });
+    ctx.commands.register({
+      id: 'sound-editor.studio',
+      title: 'sound-editor.studio',
+      palette: false,
+      description: 'Puts the sound on a track of its own in the studio: in a new song, or with `into: "open"` in the open one.',
+      params: { type: 'object', properties: { into: { type: 'string', enum: ['new', 'open'] } } },
+      run: async (p?: { into?: string }) => {
+        const clip = await own.clip();
+        if (p?.into !== 'open') {
+          await execute('project.new', { title: clip.name });
+        }
+        await execute('studio.addRecording', { ...clip, startTick: 0 });
+        await ctx.ui.navigate('/studio/song');
+      },
+    });
+    async function execute(id: string, params: object): Promise<void> {
+      const result = await ctx.commands.execute(id, params);
+      if (!result.ok) {
+        throw result.error;
+      }
+    }
     ctx.commands.register({ id: 'sound-editor.play', title: 'sound-editor.play', palette: false, run: () => void own.play().catch(tell) });
     ctx.commands.register({ id: 'sound-editor.stop', title: 'sound-editor.stop', palette: false, run: () => own.playback.stop() });
     ctx.commands.register({

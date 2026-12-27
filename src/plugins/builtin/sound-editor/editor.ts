@@ -1,5 +1,6 @@
 import { computed, shallowRef } from 'vue';
 import { AppError, persisted, type Disposable, type PluginContext } from '@/plugin-api';
+import { changed, type Change } from './change';
 import { lengthOf, readPieces, replace, slice, zeroCrossing, type EditedSound } from './pieces';
 import { createPlayback } from './playback';
 
@@ -19,6 +20,10 @@ interface Step {
 
 /** How far a cut may move to a zero crossing (seconds): a whole wave of the lowest note of a bass. */
 const NEAR = 0.025;
+/** A fade with nothing marked: this long (seconds), at the beginning or the end of the sound. */
+const FADE = 2;
+/** Samples read and written at a time, when the sound becomes one recording (seconds). */
+const CHUNK = 10;
 const NOTHING: Marked = { from: 0, to: 0 };
 
 /** The one sound of the sound editor, its undo steps, and what is copied. */
@@ -36,7 +41,7 @@ export function createEditor(ctx: PluginContext) {
   const past = shallowRef<Step[]>([]);
   const future = shallowRef<Step[]>([]);
   const copied = shallowRef<Pick<EditedSound, 'sampleRate' | 'channels' | 'pieces'>>();
-  const state = shallowRef<'idle' | 'reading' | 'recording' | 'saving'>('idle');
+  const state = shallowRef<'idle' | 'reading' | 'recording' | 'working' | 'saving'>('idle');
   const length = computed(() => lengthOf(sound.value?.pieces ?? []));
 
   const loaded = sound.loaded.then(async () => {
@@ -137,6 +142,90 @@ export function createEditor(ctx: PluginContext) {
     }
   }
 
+  /** Samples as a recording on this device. */
+  async function keep(channels: readonly Float32Array[], sampleRate: number): Promise<{ id: string; frames: number }> {
+    const writer = await store.create({ sampleRate, channels: channels.length });
+    writer.write(channels);
+    const { id, frames } = await writer.finish();
+    if (frames < channels[0]!.length) {
+      await store.remove(id);
+      throw new AppError('audio.full', 'No room for the sound');
+    }
+    return { id, frames };
+  }
+
+  /** What a change is for: what is marked – or all of it, and for a fade the first or last moments. */
+  async function partFor(how: Change): Promise<Marked> {
+    const { from, to } = marked.value;
+    if (to > from) {
+      return cuts({ from, to });
+    }
+    const all = length.value;
+    const fade = Math.min(Math.floor(all / 2), Math.round(FADE * sound.value!.sampleRate));
+    return { from: how === 'fadeOut' ? all - fade : 0, to: how === 'fadeIn' ? fade : all };
+  }
+  /**
+   * Changes the samples of what is marked. The part becomes a recording of its own, so the one before stays for undo.
+   * shortcut: worked out where it is called – minutes of tempo, pitch or tuning stall the page; a worker when that hurts.
+   */
+  async function alter(how: Change, amount?: number): Promise<void> {
+    const now = sound.value;
+    if (state.value !== 'idle' || !now || !length.value) {
+      throw new AppError('sound-editor.nothing', 'No sound to change', { how });
+    }
+    playback.stop();
+    state.value = 'working';
+    try {
+      // the page says so first
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      const { from, to } = await partFor(how);
+      const before = await readPieces(now.pieces, now.channels, from, to - from, store.read);
+      const { id, frames } = await keep(
+        changed(how, before, now.sampleRate, amount, () => ctx.services.get('audioTools')),
+        now.sampleRate,
+      );
+      const pieces = replace(now.pieces, from, to, [{ sourceId: id, offset: 0, length: frames }]);
+      const place = Math.min(marked.value.from, lengthOf(pieces));
+      const wasMarked = marked.value.to > marked.value.from;
+      change({ ...now, pieces }, wasMarked ? { from, to: from + frames } : { from: place, to: place });
+    } finally {
+      state.value = 'idle';
+    }
+  }
+
+  /** The whole sound as one stretch of one recording, as a clip of a song wants it. */
+  async function clip(): Promise<{ name: string; sourceId: string; offsetSamples: number; lengthSamples: number }> {
+    const now = sound.value;
+    if (state.value !== 'idle' || !now || !length.value) {
+      throw new AppError('sound-editor.nothing', 'No sound to hand on');
+    }
+    const [only, more] = now.pieces;
+    if (only?.sourceId && !more) {
+      return { name: now.name, sourceId: only.sourceId, offsetSamples: only.offset, lengthSamples: only.length };
+    }
+    state.value = 'saving';
+    try {
+      const { pieces, channels, sampleRate, name } = now;
+      const writer = await store.create({ sampleRate, channels });
+      try {
+        for (let at = 0; at < length.value; at += CHUNK * sampleRate) {
+          writer.write(await readPieces(pieces, channels, at, Math.min(length.value - at, CHUNK * sampleRate), store.read));
+        }
+      } catch (error) {
+        await writer.discard().catch(() => {});
+        throw error;
+      }
+      const { id, frames } = await writer.finish();
+      if (frames < length.value) {
+        await store.remove(id);
+        throw new AppError('audio.full', 'No room for the sound');
+      }
+      return { name, sourceId: id, offsetSamples: 0, lengthSamples: frames };
+    } finally {
+      state.value = 'idle';
+    }
+  }
+
   /** Another sound in place of the one there – which undo brings back. */
   const take = (name: string, id: string, sampleRate: number, channels: number, frames: number) =>
     change({ name, sampleRate, channels, pieces: [{ sourceId: id, offset: 0, length: frames }] }, NOTHING);
@@ -153,13 +242,7 @@ export function createEditor(ctx: PluginContext) {
         throw new AppError('sound-editor.cannotRead', `Cannot read ${file.name}: ${String(error)}`, { name: file.name });
       });
       const channels = Array.from({ length: Math.min(2, decoded.numberOfChannels) }, (_, c) => decoded.getChannelData(c));
-      const writer = await store.create({ sampleRate, channels: channels.length });
-      writer.write(channels);
-      const { id, frames } = await writer.finish();
-      if (frames < decoded.length) {
-        await store.remove(id);
-        throw new AppError('audio.full', 'No room for the file');
-      }
+      const { id, frames } = await keep(channels, sampleRate);
       take(file.name.replace(/\.[^.]+$/, '').trim() || file.name, id, sampleRate, channels.length, frames);
     } finally {
       state.value = 'idle';
@@ -248,6 +331,8 @@ export function createEditor(ctx: PluginContext) {
     can,
     mark,
     edit,
+    alter,
+    clip,
     open,
     record,
     stopRecording,

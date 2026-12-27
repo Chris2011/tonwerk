@@ -24,7 +24,7 @@
     "zoomAll": "Show all",
     "zoomIn": "Closer",
     "zoomOut": "Further away",
-    "hint": "Drag over the sound to mark a part. Tap once to choose a place.",
+    "hint": "Drag over the sound to mark a part. Tap once to choose a place. With nothing marked, the sound tools change everything.",
     "edits": {
       "delete": "Delete",
       "keep": "Keep only this",
@@ -42,6 +42,31 @@
     "saving": "Saving …",
     "saved": "Saved – the file is in your downloads.",
     "clipped": "Saved. The sound is too loud in places: those were cut off.",
+    "change": "Change how the sound sounds",
+    "changes": {
+      "gain": "Change volume",
+      "louder": "Louder",
+      "quieter": "Quieter",
+      "fadeIn": "Fade in",
+      "fadeOut": "Fade out",
+      "normalise": "As loud as possible",
+      "reverse": "Backwards",
+      "pauses": "Shorten pauses",
+      "tune": "Put singing in tune",
+      "tempo": "Change tempo",
+      "slower": "Slower",
+      "faster": "Faster",
+      "pitch": "Change pitch",
+      "higher": "Higher",
+      "lower": "Lower",
+      "more": "More tools",
+      "less": "Fewer tools",
+      "semitones": "{n} semitones",
+      "amount": "How much: {tool}"
+    },
+    "working": "Working … a long part can take a while.",
+    "studio": "On into the studio",
+    "studioOpen": "Into the open song",
     "terms": {
       "zeroCrossing": {
         "title": "Zero crossing",
@@ -52,7 +77,8 @@
   "errors": {
     "sound-editor": {
       "nothing": "Mark a part of the sound first.",
-      "cannotRead": "“{name}” cannot be read as a sound."
+      "cannotRead": "“{name}” cannot be read as a sound.",
+      "invalid": "That amount is outside what the tool does."
     }
   }
 }

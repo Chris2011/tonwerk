@@ -3,7 +3,16 @@
 The plugin `sound-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- Fade in and out, louder and quieter, for what is marked or for everything.
+- The audio tools for what is marked: as loud as possible, backwards, pauses shortened, singing put in tune, slower or
+  faster, higher or lower – by a step, in pro mode by any amount.
+- On into the studio: the sound as a track of a new song, in pro mode also of the open one.
+
+## [1.0.0] – 2026-12-27 · Tonwerk 0.12.0
 
 ### Added
 

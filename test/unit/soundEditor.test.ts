@@ -1,6 +1,7 @@
 import { nextTick } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import type { PluginContext } from '@/plugin-api';
+import { changed } from '@/plugins/builtin/sound-editor/change';
 import { createEditor } from '@/plugins/builtin/sound-editor/editor';
 import { lengthOf, readPieces, replace, slice, zeroCrossing, type Piece } from '@/plugins/builtin/sound-editor/pieces';
 import { formatTime, parseTime } from '@/plugins/builtin/sound-editor/time';
@@ -51,6 +52,28 @@ describe('waveform of a cut sound', () => {
   });
 });
 
+describe('changes', () => {
+  const none = () => {
+    throw new Error('not needed');
+  };
+
+  it('fades in and out, louder and quieter, and leaves the samples given alone', () => {
+    const ones = new Float32Array(100).fill(1);
+    const [up] = changed('fadeIn', [ones], RATE, undefined, none);
+    const [down] = changed('fadeOut', [ones], RATE, undefined, none);
+    expect([up![0]! < 0.001, up![99]! > 0.999, [...up!].every((v, i) => !i || v > up![i - 1]!)]).toEqual([true, true, true]);
+    expect(down![10]).toBeCloseTo(up![89]!, 5);
+    expect(changed('gain', [ones], RATE, -6, none)[0]![0]).toBeCloseTo(0.501, 3);
+    expect(ones.every((v) => v === 1)).toBe(true);
+  });
+
+  it('refuses a volume that is none', () => {
+    for (const amount of [undefined, NaN, 25]) {
+      expect(() => changed('gain', [new Float32Array(1)], RATE, amount, none)).toThrow(/dB/);
+    }
+  });
+});
+
 describe('times', () => {
   it('writes and reads minutes and seconds', () => {
     expect([formatTime(0), formatTime(62.5), formatTime(59.96), formatTime(3.0405, 3)]).toEqual(['0:00.0', '1:02.5', '1:00.0', '0:03.041']);
@@ -68,6 +91,7 @@ async function setup(kept: Record<string, unknown> = {}, there = ['a']) {
       return { write: ([c]: Float32Array[]) => (frames += c!.length), finish: async () => ({ id: 'new', frames }) };
     },
   };
+  const audioTools = { reverse: (c: Float32Array[]) => c, tempo: (c: Float32Array[]) => c.map((v) => v.slice(0, v.length / 2)) };
   const sound = { numberOfChannels: 2, length: 500, getChannelData: () => new Float32Array(500) };
   const services: Record<string, unknown> = {
     audio: {
@@ -76,6 +100,7 @@ async function setup(kept: Record<string, unknown> = {}, there = ['a']) {
       files: { decode: async (file: File) => (file.name.endsWith('.txt') ? Promise.reject(new Error('no')) : sound) },
     },
     input: {},
+    audioTools,
   };
   const ctx = {
     services: { get: (id: string) => services[id] },
@@ -144,6 +169,38 @@ describe('sound editor', () => {
   it('starts empty when a recording is gone from the device', async () => {
     const { editor } = await setup({ sound: SOUND }, []);
     expect(editor.sound.value).toBeNull();
+  });
+
+  it('puts what was changed in the place of what is marked, one step to undo', async () => {
+    const { editor } = await setup({ sound: SOUND, smooth: false });
+    editor.mark(200, 600);
+    const busy = editor.alter('tempo', 200);
+    await expect(editor.alter('reverse')).rejects.toMatchObject({ code: 'sound-editor.nothing' });
+    await busy;
+    expect(editor.sound.value!.pieces).toEqual([piece('a', 0, 200), piece('new', 0, 200), piece('a', 600, 400)]);
+    expect(editor.marked.value).toEqual({ from: 200, to: 400 });
+    await editor.edit('undo');
+    expect(editor.sound.value).toEqual(SOUND);
+  });
+
+  it('changes everything with nothing marked, a fade only the beginning or the end', async () => {
+    const { editor } = await setup({ sound: { ...SOUND, pieces: [piece('a', 0, 10_000)] }, smooth: false });
+    await editor.alter('fadeOut');
+    expect(editor.sound.value!.pieces).toEqual([piece('a', 0, 8000), piece('new', 0, 2000)]);
+    await editor.alter('gain', 3);
+    expect(editor.sound.value!.pieces).toEqual([piece('new', 0, 10_000)]);
+    await expect(editor.alter('gain', 99)).rejects.toMatchObject({ code: 'sound-editor.invalid' });
+    expect(editor.state.value).toBe('idle');
+  });
+
+  it('hands on one stretch of a recording as it is, and several as one new recording', async () => {
+    const { editor } = await setup({ sound: SOUND, smooth: false });
+    editor.mark(100, 400);
+    await editor.edit('keep');
+    expect(await editor.clip()).toEqual({ name: 'Take', sourceId: 'a', offsetSamples: 100, lengthSamples: 300 });
+    editor.mark(100, 200);
+    await editor.edit('delete');
+    expect(await editor.clip()).toEqual({ name: 'Take', sourceId: 'new', offsetSamples: 0, lengthSamples: 200 });
   });
 
   it('gives all samples to be saved', async () => {
