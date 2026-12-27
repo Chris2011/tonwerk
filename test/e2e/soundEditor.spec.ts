@@ -86,6 +86,24 @@ test('a part is faded, everything made slower, and the sound goes on into the st
   await expect(page.getByTestId('studio-tracks')).toContainText('Riff');
 });
 
+test('the noise is taken out, in pro mode learned from a marked part', async ({ page }) => {
+  await page.goto('/sound-editor');
+  await open(page, 'Hiss.wav', tone);
+  const undo = page.getByTestId('sound-undo');
+  await page.getByTestId('sound-denoise').click();
+  await expect(undo).toBeEnabled({ timeout: 45_000 });
+  await undo.click();
+  await expect(undo).toBeDisabled();
+
+  await page.getByTestId('mode-pro').click();
+  await drag(page, 0.25, 0.3);
+  await page.getByTestId('sound-noise').click();
+  await expect(page.getByTestId('sound-noise-known')).toContainText('learned');
+  await page.getByTestId('sound-denoise').click();
+  await expect(undo).toBeEnabled({ timeout: 45_000 });
+  await expect(page.getByTestId('sound-times')).toContainText('0:20.0 long');
+});
+
 test('a recording from the microphone; exact times in pro mode', async ({ page }) => {
   await page.goto('/sound-editor');
   await page.getByTestId('sound-record').click();

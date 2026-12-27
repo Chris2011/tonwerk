@@ -12,12 +12,16 @@ Open a recording, cut it, make it sound right, save it – without tracks, a mix
 - **Fade in**, **Fade out**, **Louder**, **Quieter** change what is marked; with nothing marked everything – a fade then
   takes the first or last two seconds. **More tools**: as loud as possible, backwards, shorten pauses, put singing in
   tune, slower and faster, higher and lower.
+- **Take noise out** makes steady noise quieter – hiss, hum, a fan –, a little, normally or a lot. The noise is found by
+  itself in the quiet moments of the sound. Noise that changes, such as voices or traffic, stays; a quiet tone that is held
+  all through may be taken for hum.
 - **+** and **−** look closer, down to the single sample.
 - **Save as MP3** or **Save as WAV** downloads it. Your file on the disk stays as it was.
 - **On into the studio** makes it the first track of a new song.
-- In pro mode: choose how much each tool does, put the sound into the open song instead, type the exact times of what is
-  marked, choose any format and quality of the export, and switch off
-  that cuts move a little to a zero crossing (which keeps them from clicking).
+- In pro mode: mark a part with nothing but noise and press **This is only noise**, and exactly that is taken out.
+  Choose how much each tool does, put the sound into the open song instead, type the exact times of what is marked,
+  choose any format and quality of the export, and switch off that cuts move a little to a zero crossing (which keeps
+  them from clicking).
 
 Keys: Space plays, Delete deletes, Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A, Ctrl+Z and Ctrl+Y as everywhere; with the waveform
 chosen the arrow keys move the place, with Shift they mark.

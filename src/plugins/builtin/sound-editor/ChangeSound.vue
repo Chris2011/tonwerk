@@ -15,7 +15,7 @@ interface Tool {
   how: Change;
   icon: string;
   amount?: number;
-  /** Pro mode: the amounts to choose from. */
+  /** The amounts to choose from: in pro mode for each tool that has one. */
   amounts?: { value: string; label: string }[];
 }
 const FADES: Tool[] = [
@@ -38,6 +38,7 @@ const MORE: Tool[] = [
   { name: 'lower', how: 'pitch', icon: '⬇️', amount: -1 },
 ];
 
+const more = shallowRef(false);
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`.replace('-', '−'));
 const choices = (amounts: number[], label: (n: number) => string) => amounts.map((n) => ({ value: String(n), label: label(n) }));
 const PRO = computed<Tool[]>(() => [
@@ -53,14 +54,37 @@ const PRO = computed<Tool[]>(() => [
   },
   { name: 'pauses', how: 'pauses', icon: '⏩', amounts: choices([-60, -50, -40, -30], (n) => `${signed(n)} dB`) },
   { name: 'tune', how: 'tune', icon: '🎤', amounts: choices([0.25, 0.5, 0.75, 1], (n) => `${n * 100} %`) },
+  { name: 'denoise', how: 'denoise', icon: '🧹', amounts: choices([6, 9, 12, 18, 24, 30], (n) => `−${n} dB`) },
   REVERSE,
 ]);
+/** Simple mode: in words. */
+const DENOISE = computed<Tool>(() => ({
+  name: 'denoise',
+  how: 'denoise',
+  icon: '🧹',
+  amounts: (
+    [
+      ['6', 'little'],
+      ['12', 'normal'],
+      ['24', 'strong'],
+    ] as const
+  ).map(([value, name]) => ({ value, label: t(`sound-editor.changes.${name}`) })),
+}));
 
-const more = shallowRef(false);
-const shown = computed(() => (pro ? PRO.value : [...FADES, ...LEVELS, ...(more.value ? MORE : [])]));
-/** Pro mode: the amount chosen for each tool. */
-const chosen = shallowRef<Record<string, string>>({ gain: '3', normalise: '-1', tempo: '90', pitch: '1', pauses: '-50', tune: '1' });
-const use = ({ name, how, amount, amounts }: Tool) => emit('change', how, amounts ? Number(chosen.value[name]) : amount);
+const shown = computed(() => (pro ? PRO.value : [...FADES, ...LEVELS, DENOISE.value, ...(more.value ? MORE : [])]));
+/** The amount chosen for each tool. */
+const chosen = shallowRef<Record<string, string>>({
+  gain: '3',
+  normalise: '-1',
+  tempo: '90',
+  pitch: '1',
+  pauses: '-50',
+  tune: '1',
+  denoise: '12',
+});
+// chosen in the other mode, and not on offer in this one: the middle
+const amountOf = ({ name, amounts }: Tool) => (amounts!.some((a) => a.value === chosen.value[name]) ? chosen.value[name]! : '12');
+const use = (tool: Tool) => emit('change', tool.how, tool.amounts ? Number(amountOf(tool)) : tool.amount);
 </script>
 
 <template>
@@ -72,7 +96,7 @@ const use = ({ name, how, amount, amounts }: Tool) => emit('change', how, amount
       <TwSelect
         v-if="tool.amounts"
         size="sm"
-        :model-value="chosen[tool.name]!"
+        :model-value="amountOf(tool)"
         :options="tool.amounts"
         :label="t('sound-editor.changes.amount', { tool: t(`sound-editor.changes.${tool.name}`) })"
         :data-testid="`sound-${tool.name}-amount`"

@@ -14,7 +14,7 @@ import { formatTime } from './time';
 /** One recording: opened or made here, cut, and saved as a file. */
 const { ctx, editor } = defineProps<{ ctx: PluginContext; editor: Editor }>();
 const { t } = useI18n();
-const { sound, state, playback, can, length } = editor;
+const { sound, state, playback, can, length, noise } = editor;
 const pro = computed(() => ctx.services.get('settings').mode() === 'pro');
 /** The studio may be switched off. */
 const studio = ctx.commands.list().some((c) => c.id === 'studio.addRecording');
@@ -144,6 +144,12 @@ onScopeDispose(() => {
           </div>
           <MarkedTimes v-if="pro" :editor="editor" />
           <ChangeSound :pro="pro" :disabled="busy || !length" @change="(how, amount) => run('change', { how, amount })" />
+          <div v-if="pro" class="flex flex-wrap items-center gap-2">
+            <TwButton size="sm" :disabled="busy || (!noise && !can.delete())" data-testid="sound-noise" @click="run('noise')">
+              {{ t(`sound-editor.noise.${noise && !can.delete() ? 'forget' : 'learn'}`) }}
+            </TwButton>
+            <p class="text-sm opacity-70" data-testid="sound-noise-known">{{ t(`sound-editor.noise.${noise ? 'learned' : 'auto'}`) }}</p>
+          </div>
           <p class="min-h-5 text-sm opacity-70" role="status">
             {{ state === 'working' ? t('sound-editor.working') : t('sound-editor.hint') }}
           </p>
