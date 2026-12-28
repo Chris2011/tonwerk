@@ -31,7 +31,7 @@ const play = () => run(playback.playing.value ? 'stop' : 'play');
 
 const picker = useFileDialog({ multiple: false, reset: true });
 /** Projects of another program, which a plugin opens: a single track comes back here. */
-const PROJECT = '.aup3,.aup4';
+const PROJECT = '.aup3,.aup4,.aup';
 const projects = ctx.commands.list().some((c) => c.id === 'format-audacity.open');
 async function open(files: File[] | FileList | null): Promise<void> {
   const file = files?.[0];

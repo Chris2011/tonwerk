@@ -5,7 +5,7 @@ Open a recording, cut it, make it sound right, save it – without tracks, a mix
 ![The sound editor: the waveform with a part marked, and the buttons to cut it](../../../../docs/screenshots/sound-editor.png)
 
 - **Open a file** (or drop one on the page), or press **Record** and make one with the microphone.
-- A project of Audacity 3 or 4 opens too: with a single track here, with several in the studio.
+- A project of Audacity opens too: with a single track here, with several in the studio.
 - Drag over the sound to mark a part; drag one of its ends to change it. **Play** plays what is marked, or everything
   from the place you tapped on.
 - **Delete** takes the part out, **Keep only this** everything else, **Silence** makes it quiet. **Copy** and **Paste**
