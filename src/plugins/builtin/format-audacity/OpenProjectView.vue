@@ -4,28 +4,31 @@ import { computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwCard, TwPageHeader, TwProgress } from '@/shared/ui';
+import { fromDrop, fromList } from './chosen';
 import type { Opener } from './opener';
+import type { Files } from './readOldProject';
 
 /** An Audacity project chosen or dropped here, how far it is, and what of it was left out. */
 const { ctx, opener } = defineProps<{ ctx: PluginContext; opener: Opener }>();
 const { t } = useI18n();
-const { reading, outcome } = opener;
+const { reading, outcome, choice } = opener;
 const percent = computed(() => Math.round((reading.value?.done ?? 0) * 100));
 
-async function open(files: readonly File[] | FileList | null): Promise<void> {
-  const file = files?.[0];
-  if (!file || reading.value) {
+async function open(files: Files, path?: string): Promise<void> {
+  if (!files.size || reading.value) {
     return;
   }
-  const result = await ctx.commands.execute('format-audacity.open', { file });
+  const result = await ctx.commands.execute('format-audacity.open', { files, path });
   if (!result.ok) {
     ctx.ui.toast({ kind: 'error', text: `errors.${result.error.code}`, params: result.error.params });
   }
 }
 const drop = useTemplateRef('drop');
-const { isOverDropZone } = useDropZone(drop, { onDrop: (files) => void open(files) });
-const picker = useFileDialog({ accept: '.aup3,.aup4', multiple: false, reset: true });
-picker.onChange((files) => void open(files));
+const { isOverDropZone } = useDropZone(drop, { onDrop: async (_, event) => open(await fromDrop(event.dataTransfer)) });
+const picker = useFileDialog({ accept: '.aup3,.aup4,.aup,.zip', multiple: false, reset: true });
+picker.onChange((files) => void open(fromList(files ?? [])));
+const folder = useFileDialog({ directory: true, reset: true });
+folder.onChange((files) => void open(fromList(files ?? [])));
 </script>
 
 <template>
@@ -46,11 +49,25 @@ picker.onChange((files) => void open(files));
           <TwButton variant="primary" :to="outcome.to" data-testid="audacity-go">{{ t('format-audacity.go') }}</TwButton>
         </template>
       </TwAlert>
+      <TwCard v-if="choice" data-testid="audacity-which">
+        <h2 class="font-semibold">{{ t('format-audacity.which') }}</h2>
+        <ul class="mt-2 space-y-1">
+          <li v-for="path in choice.paths" :key="path">
+            <TwButton variant="outline" class="max-w-full break-all" @click="open(choice.files, path)">{{
+              path.replace(/^\//, '')
+            }}</TwButton>
+          </li>
+        </ul>
+      </TwCard>
       <TwCard :class="{ 'border-primary': isOverDropZone }" class="text-center">
         <p class="opacity-80">{{ t('format-audacity.drop') }}</p>
-        <TwButton class="mt-3" :variant="outcome ? 'default' : 'primary'" data-testid="audacity-choose" @click="picker.open()">
-          {{ t('format-audacity.choose') }}
-        </TwButton>
+        <div class="mt-3 flex flex-wrap justify-center gap-3">
+          <TwButton :variant="outcome || choice ? 'default' : 'primary'" data-testid="audacity-choose" @click="picker.open()">
+            {{ t('format-audacity.choose') }}
+          </TwButton>
+          <TwButton variant="ghost" data-testid="audacity-folder" @click="folder.open()">{{ t('format-audacity.folder') }}</TwButton>
+        </div>
+        <p class="mt-3 text-sm opacity-70">{{ t('format-audacity.folderHint') }}</p>
       </TwCard>
     </template>
   </section>

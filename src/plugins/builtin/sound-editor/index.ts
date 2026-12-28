@@ -15,7 +15,7 @@ export const soundEditorPlugin: Plugin = {
     name: 'sound-editor.name',
     description: 'sound-editor.description',
     icon,
-    version: '1.3.0',
+    version: '1.3.1',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',

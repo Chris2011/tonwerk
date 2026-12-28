@@ -3,7 +3,15 @@
 The plugin `format-audacity`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.1] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- Opens the older projects of Audacity 1.2 to 2.4: an `.aup` file and the `_data` folder with its sound, dropped together,
+  chosen as a folder, or packed as a ZIP. Of several projects in there one is picked.
+- Sound that is missing, or lies in a file elsewhere on the original computer, is silent, which is said.
+
+## [1.0.1] – 2026-12-27 · Tonwerk 0.15.1
 
 ### Fixed
 

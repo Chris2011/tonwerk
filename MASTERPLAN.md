@@ -220,7 +220,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-capella` | capella `.capx` (read by alphaTab) | P8 ✅ (a package) |
 | `format-ffmpeg` | More audio files, and the sound of videos, through FFmpeg (WASM) | P8 ✅ |
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
-| `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 – `.aup3`, `.aup4` ✅, `.aup` open |
+| `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 ✅ |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
 | `notation-editor` | Visual notation/tab editor | P9 |
 | `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
@@ -395,7 +395,7 @@ tonwerk/
 | Karaoke | `.lrc .kar`, UltraStar `.txt` | ✅ | ⏳ (LRC) | own parsers (`format-karaoke`; `.kar` in `format-midi`) |
 | Text tab / chords over lyrics | `.txt`, clipboard | ✅ | ✅ | own heuristics |
 | LMMS | `.mmp .mmpz` | ⚠️ partial | ⏳ | XML (+ zlib), patterns/notes/tempo; LMMS synth sounds approximated |
-| Audacity | `.aup3 .aup4`, `.aup` + `_data` | ⚠️ partial (`.aup3 .aup4`) | – | SQLite with the audio in blocks and the project as binary XML; the old one XML with `.au` files. Own reader (Audacity is GPL: no code taken): tracks, clips, volume, pan, envelopes, labels; no effects. Back to Audacity: as WAV per track |
+| Audacity | `.aup3 .aup4`, `.aup` + `_data` | ✅ | – | SQLite with the audio in blocks and the project as binary XML; the old one XML with `.au` files. Own reader (Audacity is GPL: no code taken): tracks, clips, volume, pan, envelopes, labels; no effects. Back to Audacity: as WAV per track |
 | SoundCraft | `.scraft .scraftz` | ⚠️ partial | ⏳ | open schema `craft-scraft-format` (JSON; ZIP with the audio): notes, tempo, meter, key, markers, faders; no recordings yet |
 | Tonwerk | `.tonwerk` | ✅ | ✅ | own format (ZIP) |
 | Audio | `.wav .aif(f) .flac .mp3 .ogg .opus .m4a/.aac .webm` | ✅ | WAV, FLAC | browser decoder, fallback ffmpeg.wasm |
@@ -1269,7 +1269,7 @@ twice. Video editing with animation is not part of Tonwerk (a project of its own
 - [x] Plugin `format-audacity`, first part: `.aup3` (Audacity 3) and `.aup4` (Audacity 4) opened – tracks, clips, volume,
   pan, mute, solo, envelopes, labels as markers. One track opens in the sound editor, several in the studio; what is
   left out (effects) is said. Read in pieces: projects can be gigabytes
-- [ ] `format-audacity`, second part: the old `.aup` with its `_data` folder, chosen as a folder or a ZIP
+- [x] `format-audacity`, second part: the old `.aup` with its `_data` folder, dropped, chosen as a folder or a ZIP
 - [ ] Acceptance: cut, clean and save a recording; an Audacity project of several tracks sounds in the studio as its
   own export does
 
@@ -1379,6 +1379,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-28 – **Older Audacity projects** (`format-audacity` 1.1.0): `.aup`, an XML file with short AU files in `_data`,
+  turned into the document the newer reader already knows, so that everything after it is shared. Files are found by
+  name in the project's own folder, since two projects use the same names. Tried with 30 projects published by others
+  (none kept), from Audacity 1.2.6 on: 29 open, one has no sound files in its repository and says so. Seven have an
+  export and match it (48 to 211 dB); two of them could be compared only in part, since the export is shorter or a track
+  has another sample rate. Not seen in a real file: 24 bits, big-endian. Not read: files a project points to
+  elsewhere, even if they are there.
 - 2026-12-27 – **Real Audacity projects** (`format-audacity` 1.0.1): 22 projects published by others, read on this computer
   only, none kept. Nine of a sound theme (CC BY-SA) with Audacity's exported WAVs: same length to the sample, difference
   55 to 80 dB below the sound (the dither of 16 bits) or none. They showed one mistake: the envelope of a stereo clip is
