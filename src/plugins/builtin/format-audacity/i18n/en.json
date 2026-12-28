@@ -1,10 +1,10 @@
 {
   "format-audacity": {
     "name": "Audacity projects",
-    "description": "Opens projects of Audacity 3 and 4 (.aup3, .aup4): a single track in the sound editor, several in the studio.",
+    "description": "Opens projects of Audacity (.aup3, .aup4 and the older .aup): a single track in the sound editor, several in the studio.",
     "title": "Open an Audacity project",
     "subtitle": "Your tracks go on here. The project itself stays as it is.",
-    "drop": "Drop a project here (.aup3 or .aup4)",
+    "drop": "Drop a project here (.aup3, .aup4, or an older .aup with its folder)",
     "choose": "Choose a project",
     "reading": "Opening {name} …",
     "progress": "How much is read",
@@ -13,26 +13,31 @@
     "without": {
       "effects": "Effects that Audacity adds while playing. Apply them there first, then they are in the sound.",
       "notes": "Note tracks (MIDI).",
-      "speed": "The time track, which changes the speed. Everything plays at its normal speed."
+      "speed": "The time track, which changes the speed. Everything plays at its normal speed.",
+      "missing": "Recordings that are not in the folder, or lie elsewhere on the original computer. They are silent here."
     },
     "go": "Go on",
     "terms": {
       "audacity": {
         "title": "Audacity",
-        "text": "A free program to record and cut sound on a computer. It keeps its work in projects: files ending in .aup3 or .aup4."
+        "text": "A free program to record and cut sound on a computer. It keeps its work in projects: files ending in .aup3 or .aup4, before 2021 a file ending in .aup and a folder with the sound."
       }
     },
     "faq": {
       "question": "Can I open my Audacity projects?",
-      "answer": "Yes, .aup3 and .aup4. Open the song list of the studio and press “Open an Audacity project”, or drop the file on the sound editor. Close the project in Audacity first, or the last changes may be missing. Older projects (.aup): open them in Audacity 3 and save them again."
-    }
+      "answer": "Yes. Open the song list of the studio and press “Open an Audacity project”. Close the project in Audacity first, or the last changes may be missing. An older one (.aup) needs the folder with its sound, “… _data”: choose the folder that holds both, or a ZIP file of it."
+    },
+    "folder": "Choose a folder",
+    "folderHint": "Older projects (.aup) keep their sound in a folder beside them, “… _data”. Choose the folder that holds both, or a ZIP file of it.",
+    "which": "Which project shall be opened?"
   },
   "errors": {
     "format-audacity": {
-      "notProject": "This is not a project of Audacity 3 or 4. Older ones (.aup): open them in Audacity 3 and save them again.",
+      "notProject": "No Audacity project was found here. Its file ends in .aup3, .aup4 or .aup.",
       "broken": "This project cannot be read, it seems damaged. If Audacity still opens it, save it there under a new name and try that file.",
       "empty": "There is no sound in this project. Save it in Audacity, close it there, and try again.",
-      "busy": "Another project is still being opened."
+      "busy": "Another project is still being opened.",
+      "noFolder": "The sound of this project is missing: it lies in the folder “… _data” beside it. Choose the folder that holds both, or a ZIP file of it."
     }
   }
 }

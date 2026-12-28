@@ -140,3 +140,38 @@ export const sequence = (blocks: readonly { start: number; id: number }[], lengt
   { maxsamples: 262_144, sampleformat: FLOAT, numsamples: { long: length } },
   blocks.map(({ start, id }) => ['waveblock', { start: { long: start }, blockid: { long: id } }]),
 ];
+
+/** A sound file of an older project, its samples after a summary; `big`: written on an old Mac. */
+export function au(samples: readonly number[] | Float32Array, { kind = 6 as 3 | 4 | 6, big = false } = {}): Uint8Array<ArrayBuffer> {
+  const [from, size] = [100, { 3: 2, 4: 3, 6: 4 }[kind]];
+  const view = new DataView(new ArrayBuffer(from + samples.length * size));
+  [0x2e73_6e64, from, 0xffff_ffff, kind, 8000, 1].forEach((v, i) => view.setUint32(i * 4, v, !big));
+  samples.forEach((v: number, i: number) => {
+    const at = from + i * size;
+    if (kind === 6) {
+      view.setFloat32(at, v, !big);
+    } else if (kind === 3) {
+      view.setInt16(at, Math.round(v * 0x8000), !big);
+    } else {
+      const whole = Math.round(v * 0x80_0000);
+      [16, 8, 0].forEach((shift, b) => view.setUint8(at + (big ? b : 2 - b), whole >> shift));
+    }
+  });
+  return new Uint8Array(view.buffer);
+}
+
+/** An older project of one track (`.aup`), as Audacity 2 writes it; `blocks` is what its `waveblock`s hold. */
+export const oldAup = (blocks: readonly { start: number; xml: string }[], length: number, folder = 'Old_data', track = '') =>
+  `<?xml version="1.0" standalone="no" ?>
+<!DOCTYPE project PUBLIC "-//audacityproject-1.3.0//DTD//EN" "http://audacity.sourceforge.net/xml/audacityproject-1.3.0.dtd" >
+<project xmlns="http://audacity.sourceforge.net/xml/" projname="${folder}" version="1.3.0" audacityversion="2.4.2" rate="8000.0">
+  <tags/>
+  <wavetrack name="Voice" channel="2" linked="0" mute="0" solo="0" rate="8000" gain="1.0" pan="0.0">
+    <waveclip offset="0.00000000">
+      <sequence maxsamples="262144" sampleformat="262159" numsamples="${length}">
+        ${blocks.map(({ start, xml }) => `<waveblock start="${start}">${xml}</waveblock>`).join('')}
+      </sequence>
+      <envelope numpoints="0"/>
+    </waveclip>
+  </wavetrack>${track}
+</project>`;

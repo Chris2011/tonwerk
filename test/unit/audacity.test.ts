@@ -176,7 +176,7 @@ describe('an Audacity project', () => {
       [1, 2].map((id) => ({ id, samples: ramp(10, id) })),
       { autosave: project([track({ name: 'Rescued' }, [clip({}, two)])]) },
     );
-    const { tracks } = await readProject(new Blob([data]));
+    const { tracks } = await readProject(fileOf(data));
     expect(tracks).toMatchObject([{ name: 'Rescued', clips: [{ channels: [{ length: 10 }, { length: 10 }] }] }]);
   });
 

@@ -1,5 +1,6 @@
 import { AppError } from '@/plugin-api';
 import { readDocument, type Element } from './document';
+import { readOldProject, type Files } from './readOldProject';
 import { openDatabase, type Value } from './sqlite';
 
 /** The samples of one channel of a clip, in blocks of the file. */
@@ -37,7 +38,7 @@ export interface AudacityTrack {
 }
 
 /** What a project holds that is not read. */
-export type LeftOut = 'effects' | 'notes' | 'speed';
+export type LeftOut = 'effects' | 'missing' | 'notes' | 'speed';
 
 export interface AudacityProject {
   bpm?: number;
@@ -147,24 +148,41 @@ function tracksOf(root: Element, bpm: number | undefined): AudacityTrack[] {
   return tracks;
 }
 
-/**
- * An Audacity 3 or 4 project (`.aup3`, `.aup4`): a database with the tracks as one document and the samples in blocks,
- * which stay in the file until they are asked for. Throws `format-audacity.notProject`, `.broken`, or `.empty`.
- */
-export async function readProject(file: Blob): Promise<AudacityProject> {
-  const broken = (error: unknown) => (error instanceof AppError ? error : new AppError('format-audacity.broken', String(error)));
+/** An Audacity 3 or 4 project (`.aup3`, `.aup4`): a database with the tracks as one document and the samples in blocks. */
+async function readDatabase(file: Blob) {
   const db = await openDatabase(file).catch(() => undefined);
   if (db?.application !== 'AUDY') {
     throw new AppError('format-audacity.notProject', 'Not an Audacity 3 or 4 project');
   }
+  // what was not saved before a crash counts more, as in Audacity
+  const row = (await db.row('autosave', 1)) ?? (await db.row('project', 1));
+  const [, dict, doc] = row ?? [];
+  if (!(dict instanceof Uint8Array && doc instanceof Uint8Array)) {
+    throw new AppError('format-audacity.empty', 'The project was never saved');
+  }
+  return {
+    root: readDocument(dict, doc),
+    missing: false,
+    async block(id: number) {
+      const found = await db.row('sampleblocks', id);
+      const samples = found?.at(-1);
+      if (!(samples instanceof Uint8Array)) {
+        throw new RangeError(`Block ${id} is missing`);
+      }
+      return samplesOf(found![1]!, samples);
+    },
+  };
+}
+
+/**
+ * A project of Audacity; an old one (`.aup`) finds its sound among `files`. The samples stay where they are until they
+ * are asked for. Throws `format-audacity.notProject`, `.broken`, `.empty`, or `.noFolder`.
+ */
+export async function readProject(file: File, files: Files = new Map()): Promise<AudacityProject> {
+  const broken = (error: unknown) => (error instanceof AppError ? error : new AppError('format-audacity.broken', String(error)));
   try {
-    // what was not saved before a crash counts more, as in Audacity
-    const row = (await db.row('autosave', 1)) ?? (await db.row('project', 1));
-    const [, dict, doc] = row ?? [];
-    if (!(dict instanceof Uint8Array && doc instanceof Uint8Array)) {
-      throw new AppError('format-audacity.empty', 'The project was never saved');
-    }
-    const root = readDocument(dict, doc);
+    const isOld = (await file.slice(0, 5).text()) === '<?xml';
+    const { root, missing, block } = await (isOld ? readOldProject(file, files) : readDatabase(file));
     const bpm = number(root, 'time_signature_tempo') || undefined;
     const meter = [number(root, 'time_signature_upper'), number(root, 'time_signature_lower')] as const;
     const effects = [root, ...all(root, 'wavetrack')].some((e) =>
@@ -179,18 +197,14 @@ export async function readProject(file: Blob): Promise<AudacityProject> {
         .map((label) => ({ t: Math.max(0, number(label, 't')), title: String(label.attributes.title ?? '') }))
         .sort((a, b) => a.t - b.t),
       leftOut: [
+        ...(missing ? (['missing'] as const) : []),
         ...(effects ? (['effects'] as const) : []),
         ...(all(root, 'notetrack').length ? (['notes'] as const) : []),
         ...(all(root, 'timetrack').length ? (['speed'] as const) : []),
       ],
       async block(id) {
         try {
-          const found = await db.row('sampleblocks', id);
-          const samples = found?.at(-1);
-          if (!(samples instanceof Uint8Array)) {
-            throw new RangeError(`Block ${id} is missing`);
-          }
-          return samplesOf(found![1]!, samples);
+          return await block(id);
         } catch (error) {
           throw broken(error);
         }

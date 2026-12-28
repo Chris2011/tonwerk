@@ -1,4 +1,5 @@
 import { AppError, timelineOf, type Project, type ServiceMap } from '@/plugin-api';
+import type { Files } from './readOldProject';
 import { readProject, type AudacityTrack, type Clip, type LeftOut } from './readProject';
 import { heard, isPlain, soundOf } from './sound';
 
@@ -47,9 +48,9 @@ export async function openProject(
   file: File,
   { store }: Pick<ServiceMap['audio'], 'store'>,
   { newProject, newTrack }: Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>,
-  { toEditor = true, progress = () => {} }: { toEditor?: boolean; progress?: (done: number) => void } = {},
+  { files, toEditor = true, progress = () => {} }: { files?: Files; toEditor?: boolean; progress?: (done: number) => void } = {},
 ): Promise<Opened> {
-  const project = await readProject(file);
+  const project = await readProject(file, files);
   const { tracks, labels, leftOut } = project;
   const isHeard = (track: AudacityTrack) => (clip: Clip) => {
     const { from, to } = heard(clip, track.rate);

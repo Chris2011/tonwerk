@@ -1,10 +1,10 @@
 {
   "format-audacity": {
     "name": "Audacity-Projekte",
-    "description": "Öffnet Projekte aus Audacity 3 und 4 (.aup3, .aup4): eine einzelne Spur im Audio-Editor, mehrere im Studio.",
+    "description": "Öffnet Projekte von Audacity (.aup3, .aup4 und die älteren .aup): eine einzelne Spur im Audio-Editor, mehrere im Studio.",
     "title": "Audacity-Projekt öffnen",
     "subtitle": "Mit deinen Spuren geht es hier weiter. Das Projekt selbst bleibt, wie es ist.",
-    "drop": "Zieh ein Projekt hierher (.aup3 oder .aup4)",
+    "drop": "Zieh ein Projekt hierher (.aup3, .aup4 oder ein älteres .aup mit seinem Ordner)",
     "choose": "Projekt auswählen",
     "reading": "{name} wird geöffnet …",
     "progress": "Wie viel gelesen ist",
@@ -13,26 +13,31 @@
     "without": {
       "effects": "Effekte, die Audacity beim Abspielen dazurechnet. Wende sie vorher dort an, dann stecken sie im Klang.",
       "notes": "Notenspuren (MIDI).",
-      "speed": "Die Zeitspur, die das Tempo ändert. Alles läuft in normaler Geschwindigkeit."
+      "speed": "Die Zeitspur, die das Tempo ändert. Alles läuft in normaler Geschwindigkeit.",
+      "missing": "Aufnahmen, die nicht im Ordner sind oder woanders auf dem ursprünglichen Computer liegen. Hier sind sie still."
     },
     "go": "Weiter",
     "terms": {
       "audacity": {
         "title": "Audacity",
-        "text": "Ein freies Programm, um am Computer Ton aufzunehmen und zu schneiden. Es speichert die Arbeit in Projekten: Dateien mit der Endung .aup3 oder .aup4."
+        "text": "Ein kostenloses Programm, mit dem man am Computer Ton aufnimmt und schneidet. Es speichert die Arbeit in Projekten: Dateien mit der Endung .aup3 oder .aup4, vor 2021 eine Datei mit der Endung .aup und ein Ordner mit dem Ton."
       }
     },
     "faq": {
       "question": "Kann ich meine Audacity-Projekte öffnen?",
-      "answer": "Ja, .aup3 und .aup4. Öffne die Songliste im Studio und drücke „Audacity-Projekt öffnen“, oder zieh die Datei auf den Audio-Editor. Schließe das Projekt vorher in Audacity, sonst fehlen vielleicht die letzten Änderungen. Ältere Projekte (.aup): in Audacity 3 öffnen und neu speichern."
-    }
+      "answer": "Ja. Öffne die Songliste im Studio und drücke „Audacity-Projekt öffnen“. Schließ das Projekt vorher in Audacity, sonst fehlen vielleicht die letzten Änderungen. Ein älteres (.aup) braucht den Ordner mit seinem Ton, „… _data“: Wähle den Ordner, in dem beides liegt, oder eine ZIP-Datei davon."
+    },
+    "folder": "Ordner auswählen",
+    "folderHint": "Ältere Projekte (.aup) haben ihren Ton in einem Ordner daneben, „… _data“. Wähle den Ordner, in dem beides liegt, oder eine ZIP-Datei davon.",
+    "which": "Welches Projekt soll geöffnet werden?"
   },
   "errors": {
     "format-audacity": {
-      "notProject": "Das ist kein Projekt aus Audacity 3 oder 4. Ältere (.aup): in Audacity 3 öffnen und neu speichern.",
+      "notProject": "Hier ist kein Audacity-Projekt. Seine Datei endet auf .aup3, .aup4 oder .aup.",
       "broken": "Dieses Projekt lässt sich nicht lesen, es scheint beschädigt. Wenn Audacity es noch öffnet, speichere es dort unter neuem Namen und nimm diese Datei.",
       "empty": "In diesem Projekt ist kein Ton. Speichere es in Audacity, schließe es dort und versuche es noch einmal.",
-      "busy": "Es wird noch ein anderes Projekt geöffnet."
+      "busy": "Es wird noch ein anderes Projekt geöffnet.",
+      "noFolder": "Der Ton dieses Projekts fehlt: Er liegt im Ordner „… _data“ daneben. Wähle den Ordner, in dem beides liegt, oder eine ZIP-Datei davon."
     }
   }
 }
