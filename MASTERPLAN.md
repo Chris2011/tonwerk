@@ -1270,8 +1270,8 @@ twice. Video editing with animation is not part of Tonwerk (a project of its own
   pan, mute, solo, envelopes, labels as markers. One track opens in the sound editor, several in the studio; what is
   left out (effects) is said. Read in pieces: projects can be gigabytes
 - [x] `format-audacity`, second part: the old `.aup` with its `_data` folder, dropped, chosen as a folder or a ZIP
-- [ ] Acceptance: cut, clean and save a recording; an Audacity project of several tracks sounds in the studio as its
-  own export does
+- [x] Acceptance: cut, clean and save a recording; an Audacity project of several tracks sounds in the studio as its
+  own export does (Playwright)
 
 ### Next: a friendlier UI for beginners (asked for by the maintainer)
 Goal: someone who has never made music finds their way without help, and a pro loses nothing. First an audit of
@@ -1379,6 +1379,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-28 – **Sound editor, acceptance** written as browser tests (CI): `soundEditor.acceptance.spec.ts` – a noisy
+  recording cut, cleaned and saved: in the file the hiss is about 12 dB down, the tone as loud as before; and a project of
+  several tracks (pan, volume, envelope, trim, one muted) whose export is what Audacity's rules give, to −60 dB (measured:
+  −129). It found three mistakes: the song was mixed at 48,000 instead of the project's rate, so that clips began a part
+  of a sample off (a real project with five tracks: 23 dB before, 66 now); a panned stereo track had one side moved over;
+  a muted track made the file longer. All 18 real projects with an export were exported by the studio itself, not by a
+  script: 16 match (42 dB and more; the lowest has a track at 96,000; one export holds only half the song), one has no sound files, and in one a single sound
+  was changed after its export.
 - 2026-12-28 – **Older Audacity projects** (`format-audacity` 1.1.0): `.aup`, an XML file with short AU files in `_data`,
   turned into the document the newer reader already knows, so that everything after it is shared. Files are found by
   name in the project's own folder, since two projects use the same names. Tried with 30 projects published by others

@@ -1,12 +1,12 @@
 /**
  * Minimal WAV reading and writing for tests: PCM 16/24/32-bit and 32-bit float, any channel count.
- * Reading returns the first channel (where an instrument cable or a mono microphone usually is).
+ * Reading returns the first channel (where an instrument cable or a mono microphone usually is) unless asked for another.
  */
 
 export interface Wav {
   sampleRate: number;
   channels: number;
-  /** First channel, −1 … 1. */
+  /** Of one channel, −1 … 1. */
   samples: Float32Array;
 }
 
@@ -18,7 +18,7 @@ const DECODERS: Record<string, (view: DataView, at: number) => number> = {
 };
 const FORMATS: Record<number, string> = { 1: 'pcm', 3: 'float', 0xfffe: 'pcm' };
 
-export function readWav(bytes: ArrayBuffer | Uint8Array): Wav {
+export function readWav(bytes: ArrayBuffer | Uint8Array, channel = 0): Wav {
   const buffer = bytes instanceof Uint8Array ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : bytes;
   const view = new DataView(buffer);
   const tag = (at: number) => String.fromCharCode(...new Uint8Array(buffer, at, 4));
@@ -46,7 +46,7 @@ export function readWav(bytes: ArrayBuffer | Uint8Array): Wav {
       const frame = (bits / 8) * channels;
       const samples = new Float32Array(Math.floor(size / frame));
       for (let i = 0; i < samples.length; i++) {
-        samples[i] = decode(view, body + i * frame);
+        samples[i] = decode(view, body + i * frame + channel * (bits / 8));
       }
       return { sampleRate, channels, samples };
     }
