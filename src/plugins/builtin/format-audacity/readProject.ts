@@ -41,6 +41,8 @@ export interface AudacityTrack {
 export type LeftOut = 'effects' | 'missing' | 'notes' | 'speed';
 
 export interface AudacityProject {
+  /** Samples a second of the mix; clips begin on one of them. */
+  rate: number;
   bpm?: number;
   meter?: [numerator: number, denominator: number];
   tracks: AudacityTrack[];
@@ -189,6 +191,7 @@ export async function readProject(file: File, files: Files = new Map()): Promise
       all(e, 'effects').some((list) => isOn(list) && all(list, 'effect').some(isOn)),
     );
     return {
+      rate: number(root, 'rate', 44_100),
       bpm: bpm && Math.max(20, Math.min(400, bpm)),
       meter: meter[0] >= 1 && [1, 2, 4, 8, 16, 32].includes(meter[1]) ? [Math.round(meter[0]), meter[1]] : undefined,
       tracks: tracksOf(root, bpm),

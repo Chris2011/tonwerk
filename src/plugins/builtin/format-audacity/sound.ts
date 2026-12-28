@@ -57,9 +57,14 @@ export function sequenceReader(sequence: Sequence, block: AudacityProject['block
 
 /**
  * The samples of a clip's recording in chunks, one array a channel. A plain clip: all of it, so that its ends can be
- * pulled out again; any other: what is heard, with its volume, length and pitch worked in.
+ * pulled out again; any other: what is heard, with its volume, length and pitch worked in. `gains`: one a channel.
  */
-export async function* soundOf(clip: Clip, rate: number, gain: number, block: AudacityProject['block']): AsyncGenerator<Float32Array[]> {
+export async function* soundOf(
+  clip: Clip,
+  rate: number,
+  gains: readonly number[],
+  block: AudacityProject['block'],
+): AsyncGenerator<Float32Array[]> {
   const plain = isPlain(clip);
   const { from, to } = plain ? { from: 0, to: Math.max(0, ...clip.channels.map((c) => c.length)) } : heard(clip, rate);
   const readers = clip.channels.map((c) => sequenceReader(c, block));
@@ -74,10 +79,10 @@ export async function* soundOf(clip: Clip, rate: number, gain: number, block: Au
     if (clip.semitones) {
       channels = channels.map((c) => pitchShift(c, clip.semitones, rate));
     }
-    if (!plain || gain !== 1) {
+    if (!plain || gains.some((gain) => gain !== 1)) {
       for (let i = 0; i < channels[0]!.length; i++) {
-        const v = gain * (plain ? 1 : volume(clip.trimLeft + (written + i) / rate));
-        channels.forEach((c) => (c[i]! *= v));
+        const v = plain ? 1 : volume(clip.trimLeft + (written + i) / rate);
+        channels.forEach((c, k) => (c[i]! *= v * gains[k]!));
       }
     }
     written += channels[0]!.length;

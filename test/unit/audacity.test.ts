@@ -104,6 +104,8 @@ describe('an Audacity project', () => {
     expect(sources.size).toBe(2);
     expect(song).toMatchObject({
       title: 'Song',
+      // too low to mix at: not the project's 8000
+      sampleRate: 48_000,
       tempoMap: [{ tick: 0, bpm: 60 }],
       meterMap: [{ bar: 0, numerator: 3, denominator: 4 }],
       markers: [
@@ -122,6 +124,12 @@ describe('an Audacity project', () => {
     expect(bass!.trimDb).toBeCloseTo(8, 5);
     const stereo = sources.get((drums as { clips: { sourceId: string }[] }).clips[0]!.sourceId)!;
     expect(stereo.channels.map((c) => c[0])).toEqual([Math.fround(1 / 2048), Math.fround(2 / 2048)]);
+  });
+
+  it('is mixed at the rate of the project, as there', async () => {
+    const body = sequence([{ start: 0, id: 1 }], 10);
+    const root = project([track({}, [clip({}, [body])]), track({}, [])], { rate: { double: 44_100 } });
+    expect((await open(root, [{ id: 1, samples: ramp(10) }])).song!.sampleRate).toBe(44_100);
   });
 
   it('works volume, length and pitch into the sound of a clip', async () => {
@@ -189,6 +197,16 @@ describe('an Audacity project', () => {
       expect(near).toBeCloseTo(1, 6);
       expect(far).toBeCloseTo(1 - Math.abs(pan), 6);
     }
+  });
+
+  it('makes the far side of a panned stereo track quieter, and moves nothing over', async () => {
+    const side = (id: number, linked: number) => track({ linked, pan: { double: 0.5 } }, [clip({}, [sequence([{ start: 0, id }], 100)])]);
+    const { song, sources } = await open(project([side(1, 1), side(2, 0)]), [
+      { id: 1, samples: ramp(100, 100) },
+      { id: 2, samples: ramp(100, 200) },
+    ]);
+    expect(song!.tracks).toMatchObject([{ pan: 0, volumeDb: 0 }]);
+    expect([...sources.values()][0]!.channels.map((c) => c[0]! * 2048)).toEqual([50, 200]);
   });
 
   it('says what is wrong, and leaves no recording behind', async () => {

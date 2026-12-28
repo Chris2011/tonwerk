@@ -3,7 +3,15 @@
 The plugin `format-audacity`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.0] – Unreleased
+## [1.1.1] – Unreleased
+
+### Fixed
+
+- A project of several tracks is mixed at its own sample rate. At another one each clip began up to half a sample off, so
+  that high sounds on several tracks added up differently.
+- A panned stereo track sounds as in Audacity: the far side is quieter, nothing moves over to the other.
+
+## [1.1.0] – 2026-12-28 · Tonwerk 0.16.0
 
 ### Added
 

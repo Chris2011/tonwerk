@@ -5,7 +5,7 @@ import { AppError } from '@/shared/errors';
 import type { EffectRegistry } from '@/effects/effects';
 import type { NoteEffectRegistry } from '@/noteEffects/noteEffects';
 import type { InstrumentRegistry } from '@/instruments/instruments';
-import { Channels, gainOf } from './channels';
+import { audibleOf, Channels, gainOf } from './channels';
 import { activeLanes, automationEvents } from '@/project/automation';
 import { notesIn } from './notes';
 import { CURVE_S } from './projectPlayer';
@@ -32,8 +32,12 @@ export async function renderProject(
 ): Promise<AudioBuffer> {
   const timeline = timelineOf(project);
   const tracks = trackId ? project.tracks.filter((t) => t.id === trackId).map((t) => ({ ...t, mute: false, solo: false })) : project.tracks;
+  // what is not heard does not make the file longer
+  const muted = new Set(project.vcas?.flatMap((v) => (v.mute ? [v.id] : [])));
+  const audible = audibleOf(tracks.map((t) => ({ ...t, mute: t.mute || (!!t.vca && muted.has(t.vca)) })));
+  const heard = trackId ? tracks : tracks.filter((t) => audible.get(t.id));
   const parts = await Promise.all(
-    tracks.flatMap((track) =>
+    heard.flatMap((track) =>
       track.kind === 'audio'
         ? track.clips.map(async (clip) => {
             const source = await store.atRate(clip.sourceId, sampleRate);
@@ -50,7 +54,7 @@ export async function renderProject(
         : [],
     ),
   );
-  const notes = tracks.flatMap((track) => {
+  const notes = heard.flatMap((track) => {
     const type = track.kind === 'instrument' && instruments?.forTrack(track.instrument);
     return type && track.kind === 'instrument'
       ? [{ track, type, notes: notesIn(track, timeline, 0, Infinity, noteEffects?.chain(track.noteEffects, project)?.apply) }]

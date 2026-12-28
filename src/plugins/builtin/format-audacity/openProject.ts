@@ -21,6 +21,9 @@ export interface Opened {
 /** What a track's fader reaches (dB); what is louder goes before the effects. */
 const FADER = { least: -96, most: 12 };
 
+/** What every browser mixes at, and no less than instruments added later need; outside of it the song keeps its own rate. */
+const RATE = { least: 44_100, most: 96_000 };
+
 /**
  * Audacity makes the far side quieter and leaves the near one; here the far side moves over to the near one. For a mono
  * sound this place and gain give both sides the same level as there.
@@ -29,6 +32,10 @@ export function panOf(pan: number): { pan: number; gain: number } {
   const place = 1 - (4 / Math.PI) * Math.atan(1 - Math.abs(pan));
   return { pan: Math.sign(pan) * place, gain: 1 / (1 + Math.sin((place * Math.PI) / 2)) };
 }
+
+/** How loud Audacity leaves the two sides of a stereo track; our panner would move one over to the other instead. */
+const sidesOf = ({ pan, clips }: AudacityTrack): [left: number, right: number] | undefined =>
+  pan && clips.length && clips.every((clip) => clip.channels.length === 2) ? [Math.min(1, 1 - pan), Math.min(1, 1 + pan)] : undefined;
 
 interface PlacedClip {
   clip: Clip;
@@ -68,6 +75,7 @@ export async function openProject(
     JSON.stringify([
       track.rate,
       clip.channels,
+      sidesOf(track),
       isPlain(clip) ? 0 : [clip.trimLeft, clip.trimRight, clip.stretch, clip.semitones, clip.envelope],
     ]);
   const jobs = new Map(
@@ -89,8 +97,9 @@ export async function openProject(
     for (const [key, { track, clip }] of jobs) {
       const writer = await store.create({ sampleRate: track.rate, channels: clip.channels.length });
       let frames = 0;
+      const gains = sidesOf(track) ?? clip.channels.map(() => (only ? track.gain : 1));
       try {
-        for await (const channels of soundOf(clip, track.rate, only ? track.gain : 1, project.block)) {
+        for await (const channels of soundOf(clip, track.rate, gains, project.block)) {
           writer.write(channels);
           // the disk may be slower than the file is read
           await writer.written();
@@ -149,6 +158,10 @@ export async function openProject(
 
   const song = newProject(name);
   song.meta.source = { importer: 'format-audacity', fileName: file.name };
+  // mixed as there: at another rate every clip would begin a part of a sample off, and the tracks not fit as before
+  if (project.rate >= RATE.least && project.rate <= RATE.most) {
+    song.sampleRate = project.rate;
+  }
   if (project.bpm) {
     song.tempoMap = [{ tick: 0, bpm: project.bpm }];
   }
@@ -158,7 +171,7 @@ export async function openProject(
   const timeline = timelineOf(song);
   song.markers = labels.map(({ t, title }) => ({ id: crypto.randomUUID(), tick: Math.round(timeline.tick(t * 1000)), name: title }));
   song.tracks = tracks.map((track, i) => {
-    const place = panOf(track.pan);
+    const place = panOf(sidesOf(track) ? 0 : track.pan);
     const db = 20 * Math.log10(Math.max(1e-6, track.gain * place.gain));
     const volumeDb = Math.max(FADER.least, Math.min(FADER.most, db));
     return {

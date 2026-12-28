@@ -3,7 +3,7 @@
 The plugin `sound-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.3.1] – Unreleased
+## [1.3.1] – 2026-12-28 · Tonwerk 0.16.0
 
 ### Changed
 
