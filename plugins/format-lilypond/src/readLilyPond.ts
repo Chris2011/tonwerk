@@ -849,7 +849,12 @@ export class Reader {
       return;
     }
     if (VELOCITIES[name] !== undefined) {
-      ctx.velocity = VELOCITIES[name];
+      const velocity = VELOCITIES[name];
+      ctx.velocity = velocity;
+      // written after the first note it is for
+      if (ctx.voice?.beats.at(-1)?.notes === this.last) {
+        this.last.filter((l) => !l.techniques.some((t) => t.type === 'tie')).forEach((l) => (l.note.velocity = velocity));
+      }
       return;
     }
     switch (name) {

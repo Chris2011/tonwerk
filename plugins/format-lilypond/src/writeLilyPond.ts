@@ -1,4 +1,5 @@
 import type { model } from '@coderline/alphatab';
+import { DYNAMICS } from '@/plugin-api';
 import { CHORDS, DRUM_NAMES, INSTRUMENTS } from './names';
 
 const SHARP = ['c', 'cis', 'd', 'dis', 'e', 'f', 'fis', 'g', 'gis', 'a', 'ais', 'b'];
@@ -44,9 +45,9 @@ function chordOf(name: string, length: string): string {
 /**
  * An alphaTab score (as `projectToScore` builds it) as LilyPond 2.24 source, with a writer of our own: a staff per track
  * with its name and MIDI instrument, tabs as `TabStaff` with their tuning, drums in `\drummode`; notes in absolute
- * octaves, chords, rests, ties, words (`\lyricsto`), chord names; key, meter and tempo with their changes. It makes a
+ * octaves, chords, rests, ties, tuplets, dynamics, words (`\lyricsto`), chord names; key, meter and tempo with their changes. It makes a
  * page and a MIDI file.
- * shortcut: one voice per staff and no tuplets – projectToScore writes neither; a capo is written as the pitch the
+ * shortcut: one voice per staff – projectToScore writes no more; a capo is written as the pitch the
  * strings then have; of the techniques only slides, harmonics and dead notes are; a drum LilyPond has no name for is
  * written as a cowbell.
  */
@@ -139,8 +140,13 @@ export function writeLilyPond(score: model.Score): string {
       for (const beat of beats) {
         tempoUpTo((beat.absolutePlaybackStart - master.start) / master.calculateDuration());
         const length = `${beat.duration}${'.'.repeat(beat.dots)}`;
+        const together = beat.tupletGroup?.beats;
+        const end = together?.at(-1) === beat ? ' }' : '';
+        if (together?.[0] === beat) {
+          line.push(`\\tuplet ${beat.tupletNumerator}/${beat.tupletDenominator} {`);
+        }
         if (!beat.notes.length) {
-          line.push(`r${length}`);
+          line.push(`r${length}${end}`);
           continue;
         }
         const single = beat.notes.length === 1;
@@ -155,7 +161,8 @@ export function writeLilyPond(score: model.Score): string {
             (note.isTieOrigin ? '~' : '');
           return `${note.isDead && strings.length ? '\\deadNote ' : ''}${name}${single ? length : ''}${signs}`;
         });
-        line.push(single ? notes[0]! : `<${notes.join(' ')}>${length}`);
+        const loud = beat.showDynamics ? `\\${DYNAMICS[beat.dynamics]!.name}` : '';
+        line.push((single ? notes[0]! : `<${notes.join(' ')}>${length}`) + loud + end);
         // a held note takes no word
         if (!beat.notes.every((n) => n.isTieDestination)) {
           const lyric = beat.lyrics?.[0];

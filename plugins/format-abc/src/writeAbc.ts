@@ -1,4 +1,5 @@
 import type { model } from '@coderline/alphatab';
+import { DYNAMICS } from '@/plugin-api';
 
 /** Letters by semitone, spelled with sharps and with flats: [letter, alter]. */
 const SHARP: [string, number][] = [
@@ -71,8 +72,8 @@ const keyName = (fifths: number, minor: boolean) => (minor ? `${MINOR[fifths + 7
 /**
  * An alphaTab score (as `projectToScore` builds it) as ABC notation 2.1, with a writer of our own: the header (title,
  * composer, meter, unit, tempo, key), a voice per track with its MIDI program (drums on channel 10), bars of notes,
- * rests, chords, ties, chord symbols and lyrics (`w:`); meter, tempo and key changes inline.
- * shortcut: one voice per track and no tuplets – projectToScore writes neither.
+ * rests, chords, ties, tuplets, dynamics, chord symbols and lyrics (`w:`); meter, tempo and key changes inline.
+ * shortcut: one voice per track – projectToScore writes no more.
  */
 export function writeAbc(score: model.Score): string {
   const masters = score.masterBars;
@@ -127,10 +128,15 @@ export function writeAbc(score: model.Score): string {
         line += `z${length(master.calculateDuration())}`;
       }
       for (const beat of beats) {
+        const together = beat.tupletGroup?.beats;
+        if (together?.[0] === beat) {
+          line += `(${beat.tupletNumerator}:${beat.tupletDenominator}:${together.length}`;
+        }
         if (beat.chordId) {
           line += `"${staff.chords?.get(beat.chordId)?.name ?? beat.chordId}"`;
         }
-        const len = length(beat.playbackDuration);
+        const [notesIn, time] = beat.hasTuplet ? [beat.tupletNumerator, beat.tupletDenominator] : [1, 1];
+        const len = length((beat.playbackDuration * notesIn) / time);
         if (!beat.notes.length) {
           line += `z${len}`;
           continue;
@@ -139,6 +145,7 @@ export function writeAbc(score: model.Score): string {
           (n) =>
             pitchOf(staff.isPercussion ? n.percussionArticulation : n.realValue, fifths < 0, key, accidentals) + (n.isTieOrigin ? '-' : ''),
         );
+        line += beat.showDynamics ? `!${DYNAMICS[beat.dynamics]!.name}!` : '';
         line += notes.length > 1 ? `[${notes.join('')}]${len}` : notes[0] + len;
         // a word for each sung note; a held note (tied from before) takes none
         if (!beat.notes.every((n) => n.isTieDestination)) {

@@ -1,4 +1,5 @@
 import type { model } from '@coderline/alphatab';
+import { DYNAMICS } from '@/plugin-api';
 
 const SHARP = ['c', 'cs', 'd', 'ds', 'e', 'f', 'fs', 'g', 'gs', 'a', 'as', 'b'];
 const FLAT = ['c', 'df', 'd', 'ef', 'e', 'f', 'gf', 'g', 'af', 'a', 'bf', 'b'];
@@ -17,9 +18,10 @@ const keyOf = (bar: model.Bar | undefined) => {
 
 /**
  * An alphaTab score (as `projectToScore` builds it) as MEI 5 (common Western notation), with a writer of our own: a
- * staff per track with its name, MIDI instrument and clef; notes, chords, rests, ties, words, chord symbols, tempo;
+ * staff per track with its name, MIDI instrument and clef; notes, chords, rests, ties, tuplets, dynamics, words, chord
+ * symbols, tempo;
  * meter and key with their changes. Tabs are written as notation.
- * shortcut: one layer per staff and no tuplets – projectToScore writes neither.
+ * shortcut: one layer per staff – projectToScore writes no more.
  */
 export function writeMei(score: model.Score): string {
   let count = 0;
@@ -93,7 +95,7 @@ export function writeMei(score: model.Score): string {
       const bar = staff.bars[b];
       const beats = bar?.voices[0]?.beats ?? [];
       const names = (bar?.keySignature ?? 0) < 0 ? FLAT : SHARP;
-      const events = beats.map((beat) => {
+      const eventOf = (beat: model.Beat): string => {
         const dur = `dur="${beat.duration}"${beat.dots ? ` dots="${beat.dots}"` : ''}`;
         if (!beat.notes.length) {
           return `<rest ${dur}/>`;
@@ -122,7 +124,15 @@ export function writeMei(score: model.Score): string {
         if (beat.chordId) {
           marks.push(`<harm staff="${s + 1}" startid="#${chordId}">${esc(staff.chords?.get(beat.chordId)?.name ?? beat.chordId)}</harm>`);
         }
-        return single ? notes[0] : `<chord xml:id="${chordId}" ${dur}>${notes.join('')}${verse}</chord>`;
+        if (beat.showDynamics) {
+          marks.push(`<dynam staff="${s + 1}" startid="#${chordId}">${DYNAMICS[beat.dynamics]!.name}</dynam>`);
+        }
+        return single ? notes[0]! : `<chord xml:id="${chordId}" ${dur}>${notes.join('')}${verse}</chord>`;
+      };
+      const events = beats.map((beat) => {
+        const together = beat.tupletGroup?.beats;
+        const begin = together?.[0] === beat ? `<tuplet num="${beat.tupletNumerator}" numbase="${beat.tupletDenominator}">` : '';
+        return begin + eventOf(beat) + (together?.at(-1) === beat ? '</tuplet>' : '');
       });
       out.push(`<staff n="${s + 1}"><layer n="1">${events.length ? events.join('') : '<mRest/>'}</layer></staff>`);
     });

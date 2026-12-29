@@ -1,4 +1,4 @@
-import { GM_DRUMS, PPQ, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
+import { DYNAMICS, GM_DRUMS, PPQ, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
 
 type Build = Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -87,6 +87,7 @@ interface Voice {
   lyrics: Lyric[];
   /** The notes the next `w:` line puts words on: one per sung note, in order. */
   sung: Note[];
+  velocity: number;
   at: number;
   bar: number;
   /** Notes tied over, by pitch. */
@@ -130,6 +131,7 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
         notes: [],
         lyrics: [],
         sung: [],
+        velocity: 80,
         at: 0,
         bar: 0,
         tied: new Map(),
@@ -264,7 +266,7 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
       let sung: Note | undefined;
       for (const { pitch, tie } of rest ? [] : pitches) {
         const before = voice.tied.get(pitch);
-        const note = before ?? { tick: voice.at, durationTicks: 0, pitch, velocity: 80 };
+        const note = before ?? { tick: voice.at, durationTicks: 0, pitch, velocity: voice.velocity };
         note.durationTicks += ticks;
         if (!before) {
           voice.notes.push(note);
@@ -325,6 +327,7 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
       }
       if (c === '!' || c === '+') {
         const end = line.indexOf(c, i + 1);
+        voice.velocity = DYNAMICS.find((d) => d.name === line.slice(i + 1, end))?.velocity ?? voice.velocity;
         i = end < 0 ? i + 1 : end + 1;
         continue;
       }

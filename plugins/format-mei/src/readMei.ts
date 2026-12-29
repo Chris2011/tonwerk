@@ -1,4 +1,4 @@
-import { GM_DRUMS, PPQ, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
+import { DYNAMICS, GM_DRUMS, PPQ, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
 
 type Build = Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -92,6 +92,7 @@ export function readMei(text: string, build: Build, source: { importer: string; 
   /** What sounds under an id: when it starts and its notes, for ties, chord symbols and tempo marks. */
   const byId = new Map<string, { tick: number; notes: Note[] }>();
   const ties: [from: string, to: string][] = [];
+  const loud: { staff: Staff; tick: number; velocity: number }[] = [];
   /** Notes tied by attribute, still open: by staff and pitch. */
   const open = new Map<string, Note>();
   const joined = new Set<Note>();
@@ -261,6 +262,12 @@ export function readMei(text: string, build: Build, source: { importer: string; 
         chords.push({ tick: when(harm), chord });
       }
     }
+    for (const mark of kids(el, 'dynam')) {
+      const velocity = DYNAMICS.find((d) => d.name === words(mark))?.velocity;
+      if (velocity) {
+        loud.push({ staff: staffOf(mark.getAttribute('staff') ?? '1'), tick: when(mark), velocity });
+      }
+    }
     for (const tempo of kids(el, 'tempo')) {
       const mm = num(tempo.getAttribute('mm'));
       const unit = num(tempo.getAttribute('mm.unit')) ?? 4;
@@ -287,6 +294,11 @@ export function readMei(text: string, build: Build, source: { importer: string; 
     }
   };
   section(score);
+
+  // as loud as the last mark before says
+  for (const { staff, tick, velocity } of loud.sort((a, b) => a.tick - b.tick)) {
+    staff.notes.filter((n) => n.tick >= tick).forEach((n) => (n.velocity = velocity));
+  }
 
   // ties by id, in order: the second note only lengthens the first
   for (const [from, to] of ties) {
