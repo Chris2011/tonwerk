@@ -330,3 +330,22 @@ test('tab editor', async ({ page }) => {
   }
   await shot(page, 'tab-editor');
 });
+
+test('note editor', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-piano').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  const keys = async (length: number, ...pitches: number[]) => {
+    await page.getByTestId(`tab-length-${length}`).click();
+    for (const pitch of pitches) {
+      await page.locator(`[data-midi="${pitch}"]`).click();
+    }
+  };
+  await keys(4, 67);
+  await keys(8, 69, 71);
+  await keys(4, 72, 71, 69, 66);
+  await keys(2, 67);
+  await page.getByTestId('tab-how-chord').click();
+  await keys(1, 60, 64, 67, 72);
+  await shot(page, 'note-editor');
+});

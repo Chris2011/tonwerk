@@ -75,8 +75,10 @@ test('notes changed in the piano roll are no tab any more, and can be made one a
   await page.getByTestId('piano-roll-up').click();
   await toSong(page);
   await page.getByTestId('studio-notes').click();
-  await expect(page.getByTestId('studio-clip-tab')).toHaveText('As a tab');
+  await expect(page.getByTestId('studio-clip-tab')).toHaveText('As sheet music');
   await page.getByTestId('studio-clip-tab').click();
+  await expect(where(page)).toContainText('Bar 1, beat 1: C♯3');
+  await page.getByTestId('staff-make-tab').click();
   await page.getByTestId('tab-make-bass').click();
   await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
   // the G string at fret 5, one higher
@@ -105,4 +107,60 @@ test('bars repeated, copied and taken out; another tuning and a capo', async ({ 
   await page.getByTestId('tab-capo').selectOption('2');
   await expect(page.getByTestId('tab-capo')).toHaveValue('2');
   await expect(page.getByTestId('tab-tuning')).toHaveValue('guitar-drop-d');
+});
+
+test('notes on a staff: with the piano keys, typed, as a chord, higher, in another key, and undone', async ({ page }) => {
+  const key = (midi: number) => page.locator(`[data-midi="${midi}"]`).click();
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-piano').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  await key(64);
+  await key(67);
+  await expect(where(page)).toContainText('Bar 1, beat 3: nothing yet');
+  await page.keyboard.press('f');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowLeft');
+  await expect(where(page)).toContainText('beat 3: F♯4');
+  await page.getByTestId('tab-next').click();
+
+  // together: the last beat of the bar, then a half note over the bar line
+  await page.getByTestId('tab-how-chord').click();
+  await key(60);
+  await key(64);
+  await page.getByTestId('tab-length-2').click();
+  await expect(where(page)).toContainText('beat 4: C4 E4');
+  await page.getByTestId('tab-next').click();
+  await expect(where(page)).toContainText('Bar 2, beat 2');
+
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('staff-key').selectOption('7:major');
+  await page.getByRole('heading', { level: 1 }).click();
+  await page.keyboard.press('f');
+  await expect(where(page)).toContainText('Bar 2, beat 2: F♯');
+  await page.getByTestId('staff-staccato').click();
+  await expect(page.getByTestId('staff-staccato')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('tab-delete').click();
+  await expect(where(page)).toContainText('nothing yet');
+  await page.getByTestId('tab-undo').click();
+  await expect(where(page)).toContainText('beat 2: F♯');
+});
+
+test('a tap on a line of the staff writes, a tap on the note chooses it', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-violin').click();
+  const cursor = page.getByTestId('tab-cursor');
+  await expect(cursor).toBeVisible({ timeout: 20_000 });
+  // the cursor stands ten above and below the lines; its middle is the middle line, a B
+  const tapCursor = async () => {
+    const box = (await cursor.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  await tapCursor();
+  await expect(where(page)).toContainText('Bar 1, beat 2: nothing yet');
+  await page.getByTestId('tab-back').click();
+  await expect(where(page)).toContainText('Bar 1, beat 1: B4');
+  // drawn anew
+  await page.waitForTimeout(1000);
+  await tapCursor();
+  await expect(where(page)).toContainText('Bar 1, beat 1: B4');
 });

@@ -58,7 +58,7 @@
       "addFile": "Audiodatei hinzufügen",
       "dropHint": "oder Dateien hierher ziehen – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument-Spur",
-      "addTab": "Tab für Gitarre, Bass …",
+      "addTab": "＋ Tab oder Noten schreiben",
       "addBeat": "Beat",
       "chords": "Akkorde",
       "loops": "Loops",
@@ -110,7 +110,7 @@
       "delete": "Löschen",
       "notes": "Noten {n} von {track}",
       "editTab": "Tab bearbeiten",
-      "makeTab": "Als Tab",
+      "makeTab": "Als Notenblatt",
       "editNotes": "Noten bearbeiten",
       "keepLoop": "Als Loop merken",
       "followsTempo": "Folgt dem Tempo"

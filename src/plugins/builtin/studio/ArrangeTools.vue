@@ -10,7 +10,7 @@ const zoom = defineModel<number>('zoom', { required: true });
 const grid = defineModel<Grid>('grid', { required: true });
 /** `follows`: pro mode, a recording chosen – whether it follows the tempo; undefined hides the switch. */
 /** `loops`: pro mode, a clip chosen that can be kept as a loop. */
-/** `tab`: the chosen notes are a tab to edit, or can be made one. */
+/** `tab`: the chosen notes are a tab to edit, or notes for a staff. */
 const { chosen, canSplit, notes, tab, follows, loops } = defineProps<{
   chosen: boolean;
   canSplit: boolean;

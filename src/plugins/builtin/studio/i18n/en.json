@@ -58,7 +58,7 @@
       "addFile": "Add an audio file",
       "dropHint": "or drop files here – WAV, MP3, FLAC, OGG …",
       "addInstrument": "Instrument track",
-      "addTab": "Tab for guitar, bass …",
+      "addTab": "＋ Write a tab or notes",
       "addBeat": "Beat",
       "chords": "Chords",
       "loops": "Loops",
@@ -110,7 +110,7 @@
       "delete": "Delete",
       "notes": "Notes {n} of {track}",
       "editTab": "Edit tab",
-      "makeTab": "As a tab",
+      "makeTab": "As sheet music",
       "editNotes": "Edit notes",
       "keepLoop": "Keep as a loop",
       "followsTempo": "Follows the tempo"

@@ -147,7 +147,7 @@ const noteClips = computed(() =>
 const chosenNotes = computed(() => noteClips.value.some(({ clip }) => clip.id === chosenId.value));
 const canEditNotes = studio.has('piano-roll.open');
 const canEditTab = studio.has('notation-editor.open');
-/** The chosen notes are a tab to edit, or – drums are not – could be made one. */
+/** The chosen notes are a tab to edit, or – drums are not – can be edited on a staff. */
 const chosenTab = computed(() => {
   const track = canEditTab && tracks.value.find((tr) => tr.kind === 'instrument' && tr.clips.some((c) => c.id === chosenId.value));
   if (!track || track.kind !== 'instrument') {

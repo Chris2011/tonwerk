@@ -1,6 +1,9 @@
-# Tab editor
+# Tabs and notes
 
-Write tabs for guitar, bass or ukulele. **Write a tab** (or **＋ Tab** in the studio) asks what it is for; then you tap.
+Write a tab for guitar, bass or ukulele, or notes on a staff for any instrument. **Write a tab or notes** asks what it is for;
+then you tap.
+
+## Tabs
 
 ![A tab in the editor, with the fretboard to tap the notes on](../../../../docs/screenshots/tab-editor.png)
 
@@ -19,7 +22,24 @@ Write tabs for guitar, bass or ukulele. **Write a tab** (or **＋ Tab** in the s
 A song of the library opened in the studio brings its tabs along: choose the clip, then **Edit tab**. When its notes are
 changed elsewhere – in the piano roll, or cut in two – it is no tab any more; undo brings it back.
 
-**Notes become a tab**: choose any clip of notes in the studio, then **As a tab**, and say what you play it on. Lengths snap to
+**Notes become a tab**: open them on a staff (below), then **As a tab …**, and say what you play it on. Lengths snap to
 sixteenths and every note gets a place low on the neck. Notes no string has are left out, and you are told how many.
 
-One voice; triplets of free notes are not found. Package: Notenwerk.
+## Notes on a staff
+
+![Notes on a staff, with piano keys below](../../../../docs/screenshots/note-editor.png)
+
+- **Tap a line or a gap**, play the **piano keys** below, or a **MIDI keyboard**: the note lands where the cursor is. On a MIDI
+  keyboard, keys held down together are a chord; on the screen choose **Together**.
+- Tap a note to choose it, then make it **higher** or **lower**, give it another **length**, or **delete** it. Right after you
+  wrote a note, **higher** and **lower** still mean that one.
+- Nothing shifts: a longer note takes the room of what follows, and what is deleted becomes a rest.
+- **Pro mode** adds dots, short and bound notes, the key of the song, and taking bars out.
+- **Keys:** `C` to `B` write the nearest such note, arrows move left and right and make a note higher or lower (with `Shift` an
+  octave), the others as for tabs.
+
+The staff shows the notes of the clip, so every part of a song can be opened: choose its clip in the studio, then **As sheet
+music**. What you change here is changed in the piano roll too, and the other way round. Notes played freely are drawn on
+sixteenths but keep their timing until you change them.
+
+One voice on one staff; no triplets, dynamics or words on the staff yet. Package: Notenwerk.
