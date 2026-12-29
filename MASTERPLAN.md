@@ -222,7 +222,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 ✅ |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
-| `notation-editor` | Visual notation/tab editor | P9 – tabs ✅, notation and drums open |
+| `notation-editor` | Visual notation/tab editor | P9 – tabs and notes ✅, drums open |
 | `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
@@ -1308,7 +1308,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
   ties, techniques, bars and beats put in and taken out, keys for everything
 - [x] Tabs: other tunings and the capo, bars repeated, copied and pasted, a tab made from any notes (`notation-editor.fromNotes`)
 - [ ] Tabs: a second voice
-- [ ] Notes: a staff to write on, for every instrument track, with the piano keys or a MIDI keyboard; dynamics, words
+- [x] Notes: a staff to write on, for every instrument track, with the piano keys or a MIDI keyboard
+- [ ] Notes: triplets (`beatsOfBar`), dynamics, words; two staves for the piano
 - [ ] Drums on a staff
 - [ ] Plugin `notation-text`: the song as text (alphaTex and ABC first, then TonScript and LilyPond), errors in plain words at
   their line, in sync with the sheet
@@ -1396,6 +1397,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-29 – **Notes on a staff** (`notation-editor` 1.1.0, app 0.19.0). No notation is kept: the staff is a view of the
+  notes of a clip, cut into written beats by `beatsOfBar`, so piano roll, recordings and staff never disagree and every clip
+  can be opened. The price: what the notes do not say – triplets, a second voice, which hand – is not on the staff yet. The
+  cursor is a time, not a beat; `staffPlace.ts` finds time and line from what alphaTab drew. Edits match notes by where they
+  are drawn (sixteenths) and leave the timing of all others. `ClipView` opens a clip as a tab or as notes.
 - 2026-12-29 – **Tab editor, part 2** (still app 0.18.0): whole bars (simple: repeat; pro: 1 to 8 copied, pasted, taken out),
   tunings of the theory service and the capo – frets stay, notes sound as tuned. **As a tab** writes free notes as a tab: the
   cutting of notes into written beats moved from `alphatab` to `src/project/writtenNotes.ts`, placing on strings from

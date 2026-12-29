@@ -139,8 +139,8 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
     const average = own.reduce((sum, n) => sum + n.pitch, 0) / Math.max(1, own.length);
     // Guitars are written an octave above their sound, in the treble clef with an 8 below.
     const guitar = gmFamily(program) === 'guitar' || tab?.instrument === 'guitar';
-    const bass = tab?.instrument === 'bass';
-    const clef = drums ? m.Clef.Neutral : bass ? m.Clef.F4 : guitar || average >= BASS_BELOW ? m.Clef.G2 : m.Clef.F4;
+    const bass = tab ? tab.instrument === 'bass' : !drums && gmFamily(program) === 'bass';
+    const clef = drums ? m.Clef.Neutral : bass ? m.Clef.F4 : guitar || !own.length || average >= BASS_BELOW ? m.Clef.G2 : m.Clef.F4;
 
     let plucked = false;
     bars.forEach((bar, at) => {

@@ -3,7 +3,13 @@
 The plugin `studio`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.3.0] – Unreleased
+## [1.3.1] – Unreleased
+
+### Changed
+
+- **As sheet music** opens the notes of a clip on a staff; from there they can be made a tab.
+
+## [1.3.0] – 2026-12-29 · Tonwerk 0.18.0
 
 ### Added
 

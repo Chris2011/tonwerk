@@ -3,7 +3,13 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.1] – Unreleased
+## [1.2.2] – Unreleased
+
+### Fixed
+
+- A bass is written in the bass clef an octave above its sound, as usual, instead of far below the lines.
+
+## [1.2.1] – 2026-12-29 · Tonwerk 0.18.0
 
 ### Fixed
 
