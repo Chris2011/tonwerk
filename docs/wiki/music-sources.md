@@ -5,7 +5,8 @@ and how each gets into Tonwerk.
 
 Tonwerk fetches from three of these itself: **Free songs** in the song library loads scores of OpenScore (Lieder and string
 quartets), of the Mutopia Project (guitar, piano, organ, choir and others) and of The Public Domain Song Anthology (songs with chords), one at a
-time, when you press Play. From all others you download what a site allows, then add the file to
+time, when you press Play. The studio fetches **Free instruments** (VSCO 2 Community Edition and some of SFZ Instruments) in the same way: open an
+instrument track, **More sounds**. From all others you download what a site allows, then add the file to
 the song library (drop it on the page, or **Add songs**). Respect each site's licence and copyright: "free to
 download" is not "free to share or publish", and a paid or subscription file is licensed to you alone.
 
@@ -155,14 +156,14 @@ download" is not "free to share or publish", and a paid or subscription file is 
 
 | Source | What you get | Licence / terms | Into Tonwerk | API / bulk |
 |---|---|---|---|---|
-| [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | Orchestral samples: SFZ and WAV | CC0 | SFZ; WAV | dump (unverified) |
+| [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/) | Orchestral samples: SFZ and WAV | CC0 | **built in**: More sounds › Free instruments; SFZ; WAV | dump ([GitHub](https://github.com/sgossner/VSCO-2-CE), branch `SFZ`) |
 | [GeneralUser GS](https://schristiancollins.com/generaluser.php) | A compact General MIDI SoundFont | Free, own permissive licence (unverified) | SF2 planned | dump (unverified) |
 | [MuseScore_General / FluidR3_GM](https://musescore.org/en/handbook/4/soundfonts-and-sfz-files) | General MIDI SoundFonts (`.sf2`/`.sf3`) | MIT (unverified) | SF2/SF3 | dump |
 | [Pianobook](https://www.pianobook.co.uk) | ~1,800 free community instruments (Decent Sampler, Kontakt, SFZ …) | Free account; terms per pack | SFZ; Decent Sampler and Kontakt not possible | no |
 | [Sonatina Symphonic Orchestra](https://github.com/peastman/sso) | Orchestral SFZ library | CC Sampling Plus 1.0 (unverified) | SFZ | dump |
 | [Virtual Playing Orchestra](https://virtualplaying.com) | Orchestral SFZ from free libraries | Free, mixed sources (unverified) | SFZ | dump |
 | [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander) | A sampled grand piano, SFZ | CC BY 3.0 (unverified) | SFZ | dump |
-| [SFZ Instruments](https://sfzinstruments.github.io) / [Karoryfer Samples](https://www.karoryfer.com) | Curated free SFZ instruments | Mostly CC0/CC BY (unverified) | SFZ | dump |
+| [SFZ Instruments](https://sfzinstruments.github.io) / [Karoryfer Samples](https://www.karoryfer.com) | Curated free SFZ instruments | CC0, CC BY or Unlicense per instrument, some without a licence | seven **built in**; SFZ | dump ([GitHub](https://github.com/sfzinstruments)) |
 | [Musical Artifacts](https://musical-artifacts.com) | A community database of SF2/SFZ files | Licence per file (unverified) | SF2/SFZ | yes: JSON API (unverified) |
 | [FreePats](https://freepats.zenvoid.org) | Free instrument samples (SF2/SFZ) | GPL or CC0 per set (unverified) | SF2/SFZ | dump |
 | [Splice INSTRUMENT](https://splice.com/instrument/labs-instrument) | Plugin instruments, the former free LABS packs among them | Free account; newer packs need a paid plan | not possible: plugins only, no sample files | no |
@@ -220,7 +221,9 @@ Open licence **and** a documented API or bulk dump – the candidates for `sourc
 9. **Jamendo API v3**: CC music with download flags; free key, non-commercial only.
 10. **Freesound APIv2**: CC0/CC BY samples; non-commercial; show licence and credit per sound.
 11. **ccMixter**: CC stems and a cappellas for play-along.
-11. **Lakh MIDI**: a CC BY dataset of copyrighted songs – a bulk import for yourself, not a plugin.
+12. **Lakh MIDI**: a CC BY dataset of copyrighted songs – a bulk import for yourself, not a plugin.
+13. **VSCO 2 CE** and **SFZ Instruments** (GitHub): sampled instruments. 54 sounds under CC0 or the Unlicense are built in
+    (plugin `soundfonts`); not those over 100 MB, nor those that ask for a credit in every song.
 
 **Not for plugins**: Musicnotes, Sheet Music Plus/Direct, Ultimate Guitar, Songsterr, mySongBook, MuseScore.com,
 Karaoke Version, USDB – no open API, terms that forbid automated access, or files licensed to one person. Download

@@ -15,6 +15,7 @@
 - Treble clef of the logo from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg (SIL Open Font License 1.1), read with [opentype.js](https://github.com/opentypejs/opentype.js) (MIT) by `scripts/build-logo.mjs`
 - Instrument sounds (plugin `sounds`: piano, guitar, ukulele, bass, banjo – the lessons, the screen keyboard and the tuner's reference strings) from the FluidR3_GM SoundFont by Frank Wen, rendered per note by [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) – [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); fetched by `scripts/fetch-sound-samples.mjs`
 - Free songs (plugin `source-openscore`): the lists and the scores of [OpenScore Lieder](https://github.com/OpenScore/Lieder) and [OpenScore String Quartets](https://github.com/OpenScore/StringQuartets) – [CC0](https://creativecommons.org/publicdomain/zero/1.0/); the lists are made by `scripts/fetch-openscore-list.mjs`, a score is loaded from GitHub when asked for
+- Free instruments (plugin `soundfonts`): the list and the recordings of [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios and of [SFZ Instruments](https://github.com/sfzinstruments) (Osiris Piano by Versilian Studios and Karoryfer Samples; Bear Sax and Gogodze Phu Vol I by Karoryfer Samples; body percussion and erhu by D. Smolken; guitar banjo by itsclipping) – CC0 – and the steel drum by Jeff Learman ([Unlicense](https://unlicense.org)); the list is made by `scripts/fetch-instruments-list.mjs`, an instrument is loaded from GitHub when asked for
 - Free classical pieces (plugin `source-mutopia`): the list and the scores of the [Mutopia Project](https://www.mutopiaproject.org/), from [its GitHub repository](https://github.com/MutopiaProject/MutopiaProject) – CC0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) or [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) per piece, shown with the person who typeset it; the list is made by `scripts/fetch-mutopia-list.mjs`
 - Free well-known songs (plugin `source-songbook`): the list and the songs of [The Public Domain Song Anthology](https://doi.org/10.18130/V3/C4RD06) by David Berger and Chuck Israels (Aperio, 2020) – CC0; only songs that are traditional or whose named writers all died by the end of 1955, checked with [Wikidata](https://www.wikidata.org) (CC0)
 - Instruments and effects of others (plugin `wam-host`): the host part of the [Web Audio Modules SDK](https://github.com/webaudiomodules/sdk) (MIT); the modules of its list are loaded, when you agree, from the [collection of the Web Audio Modules project](https://www.webaudiomodules.com) and belong to their makers (Wimmics, Sequencer Party and those they name)
@@ -30,6 +31,8 @@ only when you use them:
   sends the search words there; downloads go from Hugging Face to your own Ollama. The chat itself stays on your
   computer.
 
+- **More sounds › Free instruments** loads the instrument you fetch from [GitHub](https://github.com); looking and
+  searching send nothing.
 - **Sounds and effects of others** loads a module you added from its address, whenever a song uses it. Its code is not
   ours and can do everything the page can, sending data included; Tonwerk asks you before.
 

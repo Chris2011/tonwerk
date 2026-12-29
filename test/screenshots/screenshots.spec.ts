@@ -287,3 +287,9 @@ test('sound editor', async ({ page }) => {
   await page.getByTestId('sound-more').click();
   await shot(page, 'sound-editor');
 });
+
+test('free instruments', async ({ page }) => {
+  await page.goto('/soundfonts/free');
+  await expect(page.getByTestId('free-instrument-piano')).toBeVisible();
+  await shot(page, 'free-instruments');
+});

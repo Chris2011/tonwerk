@@ -8,6 +8,13 @@ More sounds for the instrument tracks of the studio.
   device.
 - **SFZ instruments**: choose the `.zip` they came in (or drop it on the song), or a folder with the `.sfz` files and their
   samples. Every `.sfz` in it is a sound.
+- **Free instruments**: recordings of real instruments that are free for every song – grand piano, organ, strings, harp,
+  woodwinds, brass, bells, drums. **Fetch** loads one from GitHub (5 to 84 MB) and keeps it on this device. Pro mode adds
+  other ways to play them – short, plucked, tremolo – and says who recorded them. The list is made by
+  `scripts/fetch-instruments-list.mjs`; looking at it asks nobody.
+
+  ![Free instruments](../../../../docs/screenshots/free-instruments.png)
+
 - Listen to a sound with ▶, then **Use** gives it to the track. From then on it is in the track's list of instruments.
 - Pro mode shows bank, program and the keys a sound covers.
 
