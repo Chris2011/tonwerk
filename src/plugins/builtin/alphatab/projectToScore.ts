@@ -1,6 +1,6 @@
 import type * as AlphaTabModule from '@coderline/alphatab';
 import type { model } from '@coderline/alphatab';
-import { beatsOfBar, GM_DRUMS, gmFamily, PPQ, snap, type Project, type TimedNote } from '@/plugin-api';
+import { beatsOfBar, GM_DRUMS, gmFamily, levelsOf, PPQ, snap, type Project, type TimedNote } from '@/plugin-api';
 
 type AlphaTab = typeof AlphaTabModule;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -38,6 +38,7 @@ const notesOf = (track: InstrumentTrack): TimedNote[] =>
       start: clip.startTick + n.tick,
       end: clip.startTick + n.tick + n.durationTicks,
       pitch: n.pitch,
+      velocity: n.velocity,
       ...(n.articulation && { articulation: n.articulation }),
     })),
   );
@@ -142,6 +143,16 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
     const bass = tab ? tab.instrument === 'bass' : !drums && gmFamily(program) === 'bass';
     const clef = drums ? m.Clef.Neutral : bass ? m.Clef.F4 : guitar || !own.length || average >= BASS_BELOW ? m.Clef.G2 : m.Clef.F4;
 
+    const beats = tab ? [] : bars.map((bar) => beatsOfBar(own, bar.start, bar.start + bar.length, GRID));
+    const levels = levelsOf(
+      beats.map((bar) =>
+        bar.map(({ notes: all }) => {
+          const fresh = all.filter((n) => !n.tied).map((n) => n.velocity!);
+          return fresh.length ? Math.max(...fresh) : undefined;
+        }),
+      ),
+    );
+    let level: number | undefined;
     let plucked = false;
     bars.forEach((bar, at) => {
       const b = new m.Bar();
@@ -185,13 +196,18 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
         }
         return;
       }
-      for (const written of beatsOfBar(own, bar.start, bar.start + bar.length, GRID)) {
+      beats[at]!.forEach((written, i) => {
         const beat = new m.Beat();
         beat.duration = written.duration;
         beat.dots = written.dots;
         if (written.tuplet) {
           [beat.tupletNumerator, beat.tupletDenominator] = written.tuplet;
         }
+        // alphaTab counts the levels as we do
+        const loud = levels[at]![i];
+        beat.showDynamics = written.notes.length > 0 && loud !== level;
+        level = written.notes.length ? loud : level;
+        beat.dynamics = (level ?? beat.dynamics) as model.DynamicValue;
         const plucks = written.notes.some((n) => n.articulation === 'pizzicato');
         if (written.notes.length && plucks !== plucked) {
           beat.text = plucks ? 'pizz.' : 'arco';
@@ -206,12 +222,13 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
             note.octave = Math.floor(pitch / 12);
             note.tone = pitch % 12;
           }
+          note.dynamics = beat.dynamics;
           note.isTieDestination = tied;
           note.isStaccato = articulation === 'staccato';
           beat.addNote(note);
         }
         voice.addBeat(beat);
-      }
+      });
     });
   });
   score.finish(new alphaTab.Settings());

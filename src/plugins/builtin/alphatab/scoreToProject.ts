@@ -1,5 +1,5 @@
 import type { model } from '@coderline/alphatab';
-import { GM_DRUMS, type Articulation, type Project, type ServiceMap } from '@/plugin-api';
+import { DYNAMICS, GM_DRUMS, type Articulation, type Project, type ServiceMap } from '@/plugin-api';
 
 type Formats = ServiceMap['formats'];
 type Track = Project['tracks'][number];
@@ -19,14 +19,7 @@ const VELOCITIES: Record<number, number> = {
   10: 8,
   9: 12,
   8: 16,
-  0: 24,
-  1: 36,
-  2: 50,
-  3: 64,
-  4: 78,
-  5: 92,
-  6: 106,
-  7: 118,
+  ...DYNAMICS.map((d) => d.velocity),
   11: 124,
   12: 126,
   13: 127,

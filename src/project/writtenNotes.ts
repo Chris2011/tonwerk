@@ -18,6 +18,7 @@ export interface TimedNote {
   end: number;
   pitch: number;
   articulation?: Articulation;
+  velocity?: number;
 }
 
 /** A written beat: `duration` as alphaTab counts it (1 whole, 2 half … 16 sixteenth); `tied` notes go on from before. */
@@ -26,7 +27,7 @@ export interface WrittenBeat {
   dots: number;
   /** Three in the time of two. */
   tuplet?: [notes: number, time: number];
-  notes: { pitch: number; tied: boolean; articulation?: Articulation }[];
+  notes: { pitch: number; tied: boolean; articulation?: Articulation; velocity?: number }[];
 }
 
 /** Lengths in grid steps (sixteenths) and how they are written, longest first. */
@@ -103,11 +104,15 @@ export function beatsOfBar(notes: readonly TimedNote[], from: number, to: number
   return places.slice(0, -1).flatMap((start, i) => {
     const end = places[i + 1]!;
     // One note per pitch: two overlapping notes of the same pitch sound as one; it is new if either starts here.
-    const pitches = new Map<number, { before: boolean; articulation?: Articulation }>();
+    const pitches = new Map<number, { before: boolean; articulation?: Articulation; velocity?: number }>();
     inside
       .filter((n) => n.start < end && n.end > start)
-      .forEach(({ pitch, start: began, articulation }) =>
-        pitches.set(pitch, { before: (pitches.get(pitch)?.before ?? true) && began < start, ...(articulation && { articulation }) }),
+      .forEach(({ pitch, start: began, articulation, velocity }) =>
+        pitches.set(pitch, {
+          before: (pitches.get(pitch)?.before ?? true) && began < start,
+          ...(articulation && { articulation }),
+          ...(velocity && { velocity }),
+        }),
       );
     const written = (first: boolean) => [...pitches].map(([pitch, { before, ...how }]) => ({ pitch, tied: !first || before, ...how }));
     const triplet = triplets.find((t) => start >= t.start && start < t.end);

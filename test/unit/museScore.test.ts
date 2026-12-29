@@ -112,7 +112,7 @@ describe('MuseScore files', () => {
         tick: i * 960,
         durationTicks: 960,
         pitch: 60 + i,
-        velocity: 80,
+        velocity: 78,
         ...(articulation && { articulation }),
       }));
       const track = createTrack('instrument', 'Violin') as Extract<Project['tracks'][number], { kind: 'instrument' }>;

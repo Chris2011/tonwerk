@@ -1,5 +1,6 @@
 import type * as AlphaTabModule from '@coderline/alphatab';
 import type { model } from '@coderline/alphatab';
+import { DYNAMICS } from '@/plugin-api';
 
 type AlphaTab = typeof AlphaTabModule;
 
@@ -197,13 +198,26 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
           out.push(harmony(staff.chords?.get(beat.chordId)?.name ?? beat.chordId));
         }
         const length = `<duration>${beat.playbackDuration}</duration>`;
-        const look = `<voice>1</voice><type>${TYPES[beat.duration] ?? 'quarter'}</type>${'<dot/>'.repeat(beat.dots)}`;
+        const look = `<voice>1</voice><type>${TYPES[beat.duration] ?? 'quarter'}</type>${'<dot/>'.repeat(beat.dots)}${
+          beat.hasTuplet
+            ? `<time-modification><actual-notes>${beat.tupletNumerator}</actual-notes><normal-notes>${beat.tupletDenominator}</normal-notes></time-modification>`
+            : ''
+        }`;
+        const together = beat.tupletGroup?.beats;
+        const tuplet =
+          (together?.[0] === beat ? '<tuplet type="start" number="1"/>' : '') +
+          (together?.at(-1) === beat ? '<tuplet type="stop" number="1"/>' : '');
         if (!beat.notes.length) {
-          out.push(`<note><rest/>${length}${look}</note>`);
+          out.push(`<note><rest/>${length}${look}${tuplet && `<notations>${tuplet}</notations>`}</note>`);
           continue;
         }
         if (beat.text) {
           out.push(`<direction placement="above"><direction-type><words>${esc(beat.text)}</words></direction-type></direction>`);
+        }
+        if (beat.showDynamics) {
+          out.push(
+            `<direction placement="below"><direction-type><dynamics><${DYNAMICS[beat.dynamics]!.name}/></dynamics></direction-type></direction>`,
+          );
         }
         // one slur from the first bound note to the one the last is bound to
         const slur = beat.isLegatoOrigin === slurred ? '' : `<slur type="${slurred ? 'stop' : 'start'}" number="1"/>`;
@@ -221,7 +235,7 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
             ? `<technical><string>${strings.length - note.string + 1}</string><fret>${note.fret}</fret></technical>`
             : '';
           const staccato = note.isStaccato ? '<articulations><staccato/></articulations>' : '';
-          const marks = tied + (n === 0 ? slur : '') + technical + staccato;
+          const marks = tied + (n === 0 ? slur + tuplet : '') + technical + staccato;
           const notations = marks ? `<notations>${marks}</notations>` : '';
           let lyric = '';
           if (n === 0 && words) {

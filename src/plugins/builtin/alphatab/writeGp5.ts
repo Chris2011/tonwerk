@@ -96,8 +96,9 @@ function writeNote(out: Bytes, m: AlphaTab['model'], note: model.Note, fret: num
   const slide = (note.slideOutType as number) !== 0;
   const harmonic = (note.harmonicType as number) !== 0;
   const fx2 = (note.isPalmMute ? 0x02 : 0) | (slide ? 0x08 : 0) | (harmonic ? 0x10 : 0) | ((note.vibrato as number) !== 0 ? 0x40 : 0);
-  out.byte(0x20 | (fx1 || fx2 ? 0x08 : 0));
+  out.byte(0x20 | 0x10 | (fx1 || fx2 ? 0x08 : 0));
   out.byte(note.isDead ? 3 : note.isTieDestination ? 2 : 1);
+  out.byte(note.dynamics + 1); // 1 ppp … 8 fff
   out.byte(fret);
   out.byte(0);
   if (fx1 || fx2) {
@@ -130,11 +131,16 @@ function writeBeat(out: Bytes, m: AlphaTab['model'], staff: model.Staff, beat: m
   const strings = stringsOf(staff);
   const notes = placed(staff, beat, strings);
   const chord = beat.chordId ? (staff.chords?.get(beat.chordId)?.name ?? beat.chordId) : '';
-  out.byte((beat.dots ? 0x01 : 0) | (chord ? 0x02 : 0) | (tempo !== undefined ? 0x10 : 0) | (notes.size ? 0 : 0x40));
+  out.byte(
+    (beat.dots ? 0x01 : 0) | (chord ? 0x02 : 0) | (tempo !== undefined ? 0x10 : 0) | (beat.hasTuplet ? 0x20 : 0) | (notes.size ? 0 : 0x40),
+  );
   if (!notes.size) {
     out.byte(0x02); // a rest
   }
   out.byte(DURATIONS[beat.duration] ?? 0);
+  if (beat.hasTuplet) {
+    out.int(beat.tupletNumerator);
+  }
   if (chord) {
     out.bytes(17);
     out.fixed(chord, 21);

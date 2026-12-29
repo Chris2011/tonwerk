@@ -1,6 +1,6 @@
 import type * as AlphaTabModule from '@coderline/alphatab';
 import type { model } from '@coderline/alphatab';
-import { zip } from '@/plugin-api';
+import { DYNAMICS, zip } from '@/plugin-api';
 
 type AlphaTab = typeof AlphaTabModule;
 
@@ -179,8 +179,22 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
           out.push(harmony(staff.chords?.get(beat.chordId)?.name ?? beat.chordId));
         }
         const value = `${beat.dots ? `<dots>${beat.dots}</dots>` : ''}<durationType>${VALUES[beat.duration] ?? 'quarter'}</durationType>`;
+        const together = beat.tupletGroup?.beats;
+        const end = together?.at(-1) === beat ? '<endTuplet/>' : '';
+        if (together?.[0] === beat) {
+          const [notes, time] = [beat.tupletNumerator, beat.tupletDenominator];
+          // so many of these fill the group
+          const base = (3840 * time) / together.reduce((sum, b) => sum + b.playbackDuration, 0);
+          out.push(
+            `<Tuplet><normalNotes>${time}</normalNotes><actualNotes>${notes}</actualNotes><baseNote>${VALUES[base] ?? VALUES[beat.duration] ?? 'eighth'}</baseNote><Number><style>tuplet</style><text>${notes}</text></Number></Tuplet>`,
+          );
+        }
+        if (beat.showDynamics) {
+          const { name, velocity } = DYNAMICS[beat.dynamics]!;
+          out.push(`<Dynamic><subtype>${name}</subtype><velocity>${velocity}</velocity></Dynamic>`);
+        }
         if (!beat.notes.length) {
-          out.push(`<Rest>${value}</Rest>`);
+          out.push(`<Rest>${value}</Rest>${end}`);
           continue;
         }
         let lyric = '';
@@ -212,7 +226,7 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
         const slurs =
           (beat.isLegatoOrigin && next ? `<Spanner type="Slur"><Slur/><next>${location(beat, next)}</next></Spanner>` : '') +
           (last?.isLegatoOrigin ? `<Spanner type="Slur"><prev>${location(beat, last)}</prev></Spanner>` : '');
-        out.push(`<Chord>${value}${lyric}${dot}${slurs}${notes.join('')}</Chord>`);
+        out.push(`<Chord>${value}${lyric}${dot}${slurs}${notes.join('')}</Chord>${end}`);
       }
       out.push('</voice></Measure>');
     });
