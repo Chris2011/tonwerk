@@ -10,12 +10,12 @@ const zoom = defineModel<number>('zoom', { required: true });
 const grid = defineModel<Grid>('grid', { required: true });
 /** `follows`: pro mode, a recording chosen – whether it follows the tempo; undefined hides the switch. */
 /** `loops`: pro mode, a clip chosen that can be kept as a loop. */
-/** `tab`: the chosen notes were written as a tab. */
+/** `tab`: the chosen notes are a tab to edit, or can be made one. */
 const { chosen, canSplit, notes, tab, follows, loops } = defineProps<{
   chosen: boolean;
   canSplit: boolean;
   notes?: boolean;
-  tab?: boolean;
+  tab?: 'edit' | 'make';
   follows?: boolean;
   loops?: boolean;
 }>();
@@ -40,12 +40,17 @@ const grids = computed(() => GRIDS.map((value) => ({ value, label: t(`studio.arr
     >
     <TwSelect v-model="grid" size="sm" :options="grids" :label="t('studio.arrange.gridLabel')" data-testid="studio-grid" />
     <div v-if="chosen" class="flex flex-wrap gap-2 sm:ms-auto" data-testid="studio-clip-tools">
-      <TwButton v-if="tab" size="sm" variant="primary" data-testid="studio-clip-tab" @click="emit('tab')">{{
-        t('studio.arrange.editTab')
+      <TwButton v-if="tab" size="sm" :variant="tab === 'edit' ? 'primary' : 'outline'" data-testid="studio-clip-tab" @click="emit('tab')">{{
+        t(tab === 'edit' ? 'studio.arrange.editTab' : 'studio.arrange.makeTab')
       }}</TwButton>
-      <TwButton v-if="notes" size="sm" :variant="tab ? 'outline' : 'primary'" data-testid="studio-clip-notes" @click="emit('notes')">{{
-        t('studio.arrange.editNotes')
-      }}</TwButton>
+      <TwButton
+        v-if="notes"
+        size="sm"
+        :variant="tab === 'edit' ? 'outline' : 'primary'"
+        data-testid="studio-clip-notes"
+        @click="emit('notes')"
+        >{{ t('studio.arrange.editNotes') }}</TwButton
+      >
       <TwButton
         v-else
         size="sm"

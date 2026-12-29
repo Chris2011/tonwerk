@@ -1306,7 +1306,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
   kept when a score is opened in the studio, written again by every writer
 - [x] Plugin `notation-editor`, tabs: simple: tap the notes on a fretboard, note lengths, rests, play; pro: dots, triplets,
   ties, techniques, bars and beats put in and taken out, keys for everything
-- [ ] Tabs: other tunings and the capo for a new tab, copy and paste, a second voice, a tab made from any notes of a guitar
+- [x] Tabs: other tunings and the capo, bars repeated, copied and pasted, a tab made from any notes (`notation-editor.fromNotes`)
+- [ ] Tabs: a second voice
 - [ ] Notes: a staff to write on, for every instrument track, with the piano keys or a MIDI keyboard; dynamics, words
 - [ ] Drums on a staff
 - [ ] Plugin `notation-text`: the song as text (alphaTex and ABC first, then TonScript and LilyPond), errors in plain words at
@@ -1395,6 +1396,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-29 – **Tab editor, part 2** (still app 0.18.0): whole bars (simple: repeat; pro: 1 to 8 copied, pasted, taken out),
+  tunings of the theory service and the capo – frets stay, notes sound as tuned. **As a tab** writes free notes as a tab: the
+  cutting of notes into written beats moved from `alphatab` to `src/project/writtenNotes.ts`, placing on strings from
+  `play-along` to `src/theory/placeOnStrings.ts`, both now in the plugin API. A note held over a bar line stays on its string.
+  Limits: sixteenth grid without triplets, no hand position across notes. 0.18.0 had not been released: a browser test loaded
+  the page before the song was saved.
 - 2026-12-29 – **Tab editor** (`notation-editor` 1.0.0, app 0.18.0): P9 begins with tabs. A written tab is no track of its own
   kind but a clip of notes that remembers how it is written (`NoteClip.tab`): player, mixer, export, freeze and arrange view
   need nothing new. What the notes say counts – `tabOf` compares them, so a change in the piano roll never leaves a wrong tab

@@ -110,6 +110,7 @@
       "delete": "Löschen",
       "notes": "Noten {n} von {track}",
       "editTab": "Tab bearbeiten",
+      "makeTab": "Als Tab",
       "editNotes": "Noten bearbeiten",
       "keepLoop": "Als Loop merken",
       "followsTempo": "Folgt dem Tempo"

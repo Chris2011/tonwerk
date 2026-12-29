@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 const pick = (page: Page, string: number, fret: number) => page.getByTestId(`tab-fret-${string}-${fret}`).click();
+/** By the link, not by loading the page: a song is saved a moment after it changed. */
+const toSong = (page: Page) => page.getByRole('link', { name: /to the song/i }).click();
 const where = (page: Page) => page.getByTestId('tab-where');
 
 test('a tab written on the fretboard and with the keys, changed again from the studio, saved for other programs', async ({ page }) => {
@@ -38,7 +40,7 @@ test('a tab written on the fretboard and with the keys, changed again from the s
   await expect(page.getByTestId('tab-play')).toContainText('Play');
 
   // in the studio it is a track; its clip opens here again
-  await page.goto('/studio/song');
+  await toSong(page);
   await page.getByTestId('studio-notes').click();
   await page.getByTestId('studio-clip-tab').click();
   await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
@@ -60,19 +62,47 @@ test('a tab written on the fretboard and with the keys, changed again from the s
   );
 });
 
-test('notes changed in the piano roll are no tab any more', async ({ page }) => {
+test('notes changed in the piano roll are no tab any more, and can be made one again', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-bass').click();
   await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
   await pick(page, 3, 5);
   await expect(where(page)).toContainText('note 2');
-  await page.goto('/studio/song');
+  await toSong(page);
   await page.getByTestId('studio-notes').click();
-  await expect(page.getByTestId('studio-clip-tab')).toBeVisible();
+  await expect(page.getByTestId('studio-clip-tab')).toHaveText('Edit tab');
   await page.getByTestId('studio-clip-notes').click();
   await page.getByTestId('piano-roll-up').click();
-  await page.goto('/studio/song');
+  await toSong(page);
   await page.getByTestId('studio-notes').click();
-  await expect(page.getByTestId('studio-clip-notes')).toBeVisible();
-  await expect(page.getByTestId('studio-clip-tab')).toHaveCount(0);
+  await expect(page.getByTestId('studio-clip-tab')).toHaveText('As a tab');
+  await page.getByTestId('studio-clip-tab').click();
+  await page.getByTestId('tab-make-bass').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  // the G string at fret 5, one higher
+  await expect(page.getByTestId('tab-fret-3-6')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('bars repeated, copied and taken out; another tuning and a capo', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-guitar').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  await pick(page, 0, 3);
+  await page.getByTestId('tab-repeat').click();
+  await expect(where(page)).toContainText('Bar 2, note 1');
+  await expect(page.getByTestId('tab-fret-0-3')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('tab-copy').click();
+  await page.getByTestId('tab-paste').click();
+  await expect(where(page)).toContainText('Bar 3, note 1');
+  await page.getByTestId('tab-span').selectOption('2');
+  await page.getByTestId('tab-remove-bar').click();
+  await expect(where(page)).toContainText('Bar 2, note 1');
+
+  await page.getByTestId('tab-tuning').selectOption('guitar-drop-d');
+  await expect(where(page)).toContainText('(D)');
+  await page.getByTestId('tab-capo').selectOption('2');
+  await expect(page.getByTestId('tab-capo')).toHaveValue('2');
+  await expect(page.getByTestId('tab-tuning')).toHaveValue('guitar-drop-d');
 });

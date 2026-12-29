@@ -147,10 +147,17 @@ const noteClips = computed(() =>
 const chosenNotes = computed(() => noteClips.value.some(({ clip }) => clip.id === chosenId.value));
 const canEditNotes = studio.has('piano-roll.open');
 const canEditTab = studio.has('notation-editor.open');
-/** The chosen notes were written as a tab, and still are one. */
+/** The chosen notes are a tab to edit, or – drums are not – could be made one. */
 const chosenTab = computed(() => {
-  const clip = noteClips.value.find((c) => c.clip.id === chosenId.value)?.clip;
-  return !!clip && canEditTab && !!tabOf(clip, studio.timeline.value, studio.project.value.ppq);
+  const track = canEditTab && tracks.value.find((tr) => tr.kind === 'instrument' && tr.clips.some((c) => c.id === chosenId.value));
+  if (!track || track.kind !== 'instrument') {
+    return undefined;
+  }
+  const clip = track.clips.find((c) => c.id === chosenId.value)!;
+  if (tabOf(clip, studio.timeline.value, studio.project.value.ppq)) {
+    return 'edit';
+  }
+  return studio.instrumentOf(track.instrument)?.drums ? undefined : 'make';
 });
 const canKeepLoop = studio.has('loops.keep');
 const canTakes = studio.has('takes.open');
@@ -497,7 +504,7 @@ watch(
             :locked="locked"
             :muted="muted"
             @select="chosenId = clip.id"
-            @open="chosenTab ? run('notation-editor.open', { clipId: clip.id }) : canEditNotes && openNotes(clip.id)"
+            @open="chosenTab === 'edit' ? run('notation-editor.open', { clipId: clip.id }) : canEditNotes && openNotes(clip.id)"
             @move="run('clip.move', { id: clip.id, startTick: $event })"
             @copy="copy"
             @remove="remove"

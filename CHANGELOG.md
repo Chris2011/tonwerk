@@ -123,7 +123,10 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 - **Tab editor**: write a tab for guitar, bass or ukulele. Tap the notes on a fretboard or type them, choose how long they
   are, hear them, and save the song for Guitar Pro, MuseScore and other programs. A tab is a track of your song, so you can
-  record to it and mix it. Pro mode adds triplets, bends, slides and other techniques. _(Tab editor 1.0.0)_
+  record to it and mix it. Pro mode adds triplets, bends, slides and other techniques, whole bars to copy, other tunings and
+  a capo. _(Tab editor 1.0.0)_
+- **As a tab**: the notes of a clip – from a MIDI file, the piano roll or played in – become a tab for guitar, bass or
+  ukulele. _(Tab editor 1.0.0)_
 - In the studio: **＋ Tab for guitar, bass …**, and **Edit tab** for tabs – those of songs opened from the library too.
   _(Studio 1.3.0)_
 
