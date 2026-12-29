@@ -357,3 +357,23 @@ test('note editor', async ({ page }) => {
   await keys(1, 60, 64, 67, 72);
   await shot(page, 'note-editor');
 });
+
+test('drum notes', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-drums').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  const line = async (length: number, times: number, ...pads: string[]) => {
+    await page.getByTestId(`tab-length-${length}`).click();
+    for (let i = 0; i < times; i++) {
+      await page.getByTestId(`staff-pad-${pads[i % pads.length]}`).click();
+    }
+  };
+  await line(8, 8, 'hat');
+  await line(4, 4, 'crash', 'highTom', 'midTom', 'lowTom');
+  await page.getByTestId('tab-length-1').click();
+  for (let i = 0; i < 12; i++) {
+    await page.getByTestId('tab-back').click();
+  }
+  await line(4, 5, 'kick', 'snare');
+  await shot(page, 'drum-notes');
+});

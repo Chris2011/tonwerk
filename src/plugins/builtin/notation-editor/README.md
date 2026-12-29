@@ -34,6 +34,9 @@ sixteenths or triplets and every note gets a place low on the neck. Notes no str
 - Tap a note to choose it, then make it **higher** or **lower**, give it another **length**, or **delete** it. Right after you
   wrote a note, **higher** and **lower** still mean that one.
 - Nothing shifts: a longer note takes the room of what follows, and what is deleted becomes a rest.
+- **Drums** have pads instead of piano keys, also on the keys `1` to `9`. A hit joins what is there: write the hi-hat in eighths,
+  go back, choose 1/4 and put kick and snare below it. The length says how far the cursor goes on. **Together** stays in place,
+  and takes a drum away when you tap it again.
 - **How loud**: soft, medium or loud counts from the cursor up to the next sign.
 - **Pro mode** adds dots, triplets, all signs from ppp to fff, short and bound notes, the key of the song, and taking bars out.
 - **Keys:** `C` to `B` write the nearest such note, arrows move left and right and make a note higher or lower (with `Shift` an
@@ -44,4 +47,6 @@ music**. What you change here is changed in the piano roll too, and the other wa
 sixteenths or as triplets but keep their timing until you change them; how loud they are is shown bar by bar.
 
 A triplet fills a beat of its own: three eighths, or three quarters in two beats; triplets of sixteenths are not there yet.
+![A beat on a staff, with drum pads below](../../../../docs/screenshots/drum-notes.png)
+
 One voice on one staff; no words on the staff yet. Package: Notenwerk.
