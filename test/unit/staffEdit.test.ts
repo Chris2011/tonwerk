@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as edit from '@/plugins/builtin/notation-editor/staffEdit';
-import { letterNear, pitchOf, spotOf, tapAt, type DrawnStaff } from '@/plugins/builtin/notation-editor/staffPlace';
+import { drumOn, padOf, PADS } from '@/plugins/builtin/notation-editor/drums';
+import { letterNear, lineOf, pitchOf, spotOf, tapAt, type DrawnStaff } from '@/plugins/builtin/notation-editor/staffPlace';
 
 const Q = 960;
 const BAR = 4 * Q;
@@ -93,6 +94,32 @@ describe('triplets and loudness on a staff', () => {
   });
 });
 
+describe('drums on a staff', () => {
+  const E = Q / 2;
+  const kicks = [note(0, Q, 36), note(2 * Q, Q, 36)];
+
+  it('a hit joins what is there and ends nothing', () => {
+    const both = edit.hit(edit.hit(kicks, 0, 42, E), E, 42, E);
+    expect(read(both)).toEqual(['0+1 36', '0+0.5 42', '0.5+0.5 42', '2+1 36']);
+    expect(edit.hit(both, 0, 42, E)).toBe(both);
+  });
+
+  it('goes on and back by a length, but past no hit', () => {
+    expect(edit.step(kicks, 0, E)).toBe(E);
+    expect(edit.step(kicks, 0, 4 * Q)).toBe(2 * Q);
+    expect(edit.step(kicks, 2 * Q, -E)).toBe(1.5 * Q);
+    expect(edit.step(kicks, 2 * Q, -4 * Q)).toBe(0);
+    expect(edit.step([], 0, -E)).toBe(0);
+  });
+
+  it('a line means its drum, and every drum stands where it is tapped', () => {
+    expect([-1, 3, 7, 8, 20].map(drumOn)).toEqual([42, 38, 36, 36, 44]);
+    expect(PADS.map((p) => padOf(drumOn(p.line))!.line)).toEqual(PADS.map((p) => p.line));
+    expect(padOf(35)?.id).toBe('kick');
+    expect(padOf(56)).toBeUndefined();
+  });
+});
+
 describe('the staff on paper', () => {
   const beat = (x: number, start: number, ticks: number, notes: [number, number][] = []) => ({
     onNotesX: x,
@@ -125,6 +152,9 @@ describe('the staff on paper', () => {
     const free = tapAt(treble, 205, 130, Q)!;
     expect(free).toEqual({ tick: 2 * Q, step: pitchOfStep(67) });
     expect(pitchOf(free.step, C)).toBe(67);
+    // drums: between the notes too, and the lines have no pitch
+    expect(tapAt(treble, 78, 115, Q / 2, true)).toEqual({ tick: Q / 2, step: 42 });
+    expect(lineOf(42)).toBe(3);
     // one ledger line below: middle C
     expect(pitchOf(tapAt(treble, 100, 150, Q)!.step, C)).toBe(60);
   });

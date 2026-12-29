@@ -57,19 +57,22 @@ export interface Tapped {
   /** The note that is drawn there. */
   pitch?: number;
 }
-/** What a tap means: the nearest beat of the row, in silence the nearest place `ticks` apart, and the line or gap. */
-export function tapAt(drawn: DrawnStaff, x: number, y: number, ticks: number): Tapped | undefined {
+/**
+ * What a tap means: the nearest beat of the row, in silence – for drums everywhere (`between`) – the nearest place `ticks`
+ * apart, and the line or gap.
+ */
+export function tapAt(drawn: DrawnStaff, x: number, y: number, ticks: number, between = false): Tapped | undefined {
   const bars = barsOf(drawn);
   const row = Math.min(...bars.map((b) => Math.abs(middle(b) - y)));
   const places = bars
     .filter((b) => Math.abs(middle(b) - y) === row)
     .flatMap((bar) =>
       beatsOf(bar).flatMap((beat) =>
-        Array.from({ length: beat.notes.length ? 1 : Math.ceil(beat.ticks / ticks) }, (_, i) => ({
+        Array.from({ length: beat.notes.length && !between ? 1 : Math.ceil(beat.ticks / ticks) }, (_, i) => ({
           bar,
           tick: beat.start + i * ticks,
           far: Math.abs(beat.x + ((i * ticks) / beat.ticks) * (beat.until - beat.x) - x),
-          notes: beat.notes,
+          notes: i ? [] : beat.notes,
         })),
       ),
     );
@@ -83,6 +86,9 @@ export function tapAt(drawn: DrawnStaff, x: number, y: number, ticks: number): T
   const hit = notes.find((n) => Math.abs(n.noteHeadBounds.y + n.noteHeadBounds.h / 2 - y) < half);
   return { tick, step: top - Math.round((y - bar.realBounds.y) / half), ...(hit && { pitch: hit.note.realValue }) };
 }
+
+/** Lines and gaps below the top line of a staff without a pitch. */
+export const lineOf = (step: number) => TOP.treble - step;
 
 /** Semitones of the plain letters C … B above C. */
 const NATURAL = [0, 2, 4, 5, 7, 9, 11];

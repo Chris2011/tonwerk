@@ -12,7 +12,7 @@ export const notationEditorPlugin: Plugin = {
     name: 'notation-editor.name',
     description: 'notation-editor.description',
     icon,
-    version: '1.2.0',
+    version: '1.3.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'notenwerk',
@@ -51,7 +51,7 @@ export const notationEditorPlugin: Plugin = {
       palette: false,
       undoable: true,
       description:
-        'Puts a track with one empty bar at the start of the open song: a tab for `guitar`, `bass` or `ukulele`, a staff for `piano`, `violin` or `flute`. Returns the id of the clip; `noteClip.setTab` or `noteClip.setNotes` writes it.',
+        'Puts a track with one empty bar at the start of the open song: a tab for `guitar`, `bass` or `ukulele`, a staff for `piano`, `violin`, `flute` or `drums`. Returns the id of the clip; `noteClip.setTab` or `noteClip.setNotes` writes it.',
       params: {
         type: 'object',
         properties: { instrument: { type: 'string', enum: Object.keys({ ...INSTRUMENTS, ...ON_STAFF }) } },
@@ -66,7 +66,7 @@ export const notationEditorPlugin: Plugin = {
         }
         const name = ctx.i18n.t(`notation-editor.instruments.${p.instrument}.name`);
         const trackId = await run<string>('track.addLike', {
-          track: { kind: 'instrument', name, instrument: { gmProgram: given.gmProgram } },
+          track: { kind: 'instrument', name, instrument: 'sound' in given ? given.sound : { gmProgram: given.gmProgram } },
         });
         const { numerator, denominator } = [...ctx.project.get().meterMap].sort((a, b) => a.bar - b.bar)[0] ?? {
           numerator: 4,

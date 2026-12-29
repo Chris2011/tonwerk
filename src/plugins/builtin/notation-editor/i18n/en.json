@@ -32,6 +32,10 @@
       "flute": {
         "name": "Flute",
         "text": "Melodies, soft."
+      },
+      "drums": {
+        "name": "Drums",
+        "text": "Kick, snare, hi-hat and more."
       }
     },
     "back": "To the song",
@@ -150,7 +154,25 @@
       "ff": "Very loud",
       "fff": "As loud as possible"
     },
-    "staffKeys": "Keys: C to B write notes, ← → move, ↑ ↓ make a note higher or lower (with Shift an octave), + and − the length, . dots, T triplets, R rests, Del deletes, Space plays."
+    "staffKeys": "Keys: C to B write notes, ← → move, ↑ ↓ make a note higher or lower (with Shift an octave), + and − the length, . dots, T triplets, R rests, Del deletes, Space plays.",
+    "drums": {
+      "label": "Drums",
+      "kick": "Kick",
+      "snare": "Snare",
+      "hat": "Hi-hat",
+      "openHat": "Open hat",
+      "crash": "Crash",
+      "ride": "Ride",
+      "highTom": "High tom",
+      "midTom": "Middle tom",
+      "lowTom": "Low tom",
+      "pedalHat": "Hi-hat, foot",
+      "sideStick": "Side stick",
+      "clap": "Clap",
+      "other": "Drum {number}",
+      "subtitle": "Tap a drum: it is written where the cursor is, on top of what is there.",
+      "keys": "Keys: 1 to 9 hit the drums in the order above, ← → move, + and − how far, . dots, T triplets, R rests, Del deletes, Space plays."
+    }
   },
   "errors": {
     "notation-editor": {

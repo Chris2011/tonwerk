@@ -80,13 +80,13 @@ export function clear(notes: Notes, from: number, to: number): Notes {
     return [endOf(n) > from ? { ...n, durationTicks: from - n.tick } : n];
   });
 }
-/** Room for a note: beside one of a triplet, nothing else can stand in the same beat. */
-function room(notes: Notes, tick: number, ticks: number): Notes {
-  const rest = clear(notes, tick, tick + ticks);
+/** Beside a note of a triplet, nothing but thirds can stand in the same beat. */
+function beside(rest: Notes, tick: number, ticks: number): Notes {
   const beat = Math.ceil((tick + ticks) / PPQ) * PPQ;
   const { startOf } = drawn(rest);
   return ticks % GRID ? rest.filter((n) => startOf(n) < tick || startOf(n) >= beat || startOf(n) % THIRD === 0) : rest;
 }
+const room = (notes: Notes, tick: number, ticks: number) => beside(clear(notes, tick, tick + ticks), tick, ticks);
 /** Whether such a length can be written there: a triplet only from a beat on, in thirds. */
 export const fits = (tick: number, ticks: number) => ticks % GRID === 0 || tick % THIRD === 0;
 /** A place that is neither on the grid nor in a triplet moves on to the next beat. */
@@ -106,6 +106,18 @@ export function toggle(notes: Notes, tick: number, pitch: number, ticks: number,
   }
   const without = notes.filter((n) => startOf(n) !== tick || n.pitch !== pitch);
   return without.length < notes.length ? without : [...notes, { ...other, pitch }];
+}
+/** One more drum: a hit ends nothing and takes no room. */
+export const hit = (notes: Notes, tick: number, pitch: number, ticks: number, velocity = velocityAt(notes, tick)): Notes =>
+  chordAt(notes, tick).some((n) => n.pitch === pitch)
+    ? notes
+    : [...beside(notes, tick, ticks), { tick, durationTicks: ticks, pitch, velocity }];
+/** On or back by one length, but past no hit. */
+export function step(notes: Notes, tick: number, ticks: number): number {
+  const starts = notes.map(drawn(notes).startOf);
+  return ticks > 0
+    ? Math.min(settle(tick + ticks), ...starts.filter((t) => t > tick))
+    : Math.max(0, settle(tick + ticks, Math.floor), ...starts.filter((t) => t < tick));
 }
 export function setLength(notes: Notes, tick: number, ticks: number): Notes {
   const chord = chordAt(notes, tick);
@@ -163,13 +175,13 @@ export function forward(notes: Notes, tick: number, ticks: number): number {
 export function back(notes: Notes, tick: number, ticks: number): number {
   const { startOf, endOf } = drawn(notes);
   const before = notes.filter((n) => startOf(n) < tick);
-  const step = settle(tick - ticks, Math.floor);
+  const near = settle(tick - ticks, Math.floor);
   if (!before.length) {
-    return Math.max(0, step);
+    return Math.max(0, near);
   }
   const last = Math.max(...before.map(startOf));
   const end = Math.max(...before.map(endOf));
-  return end < tick ? Math.max(end, step) : last;
+  return end < tick ? Math.max(end, near) : last;
 }
 
 /** The bar from `from` to `to` once more after itself; what followed moves on. */

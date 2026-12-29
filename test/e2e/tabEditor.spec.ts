@@ -166,6 +166,38 @@ test('triplets and loudness on a staff', async ({ page }) => {
   await expect(level.locator('option:checked')).toHaveText('p – Soft');
 });
 
+test('drums on a staff: one on top of the other, by pads, keys and a tap', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-drums').click();
+  const cursor = page.getByTestId('tab-cursor');
+  await expect(cursor).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId('tab-length-8').click();
+  await page.getByTestId('staff-pad-hat').click();
+  await page.keyboard.press('3');
+  await expect(where(page)).toContainText('Bar 1, beat 2: nothing yet');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(where(page)).toContainText('beat 1: Hi-hat');
+  await page.getByTestId('tab-length-4').click();
+  await page.keyboard.press('1');
+  await expect(where(page)).toContainText('Bar 1, beat 2: nothing yet');
+  // the middle of the staff: the drum nearest to it
+  await page.waitForTimeout(1000);
+  const box = (await cursor.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(where(page)).toContainText('Bar 1, beat 3: nothing yet');
+  await page.getByTestId('tab-back').click();
+  await expect(where(page)).toContainText('beat 2: Middle tom');
+  await page.getByTestId('tab-back').click();
+  await page.getByTestId('tab-back').click();
+  await expect(where(page)).toContainText('beat 1: Kick + Hi-hat');
+  await expect(page.getByTestId('staff-pad-kick')).toHaveAttribute('aria-pressed', 'true');
+  // together: the same drum again goes
+  await page.getByTestId('tab-how-chord').click();
+  await page.getByTestId('staff-pad-kick').click();
+  await expect(where(page)).toContainText('beat 1: Hi-hat');
+});
+
 test('a tap on a line of the staff writes, a tap on the note chooses it', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-violin').click();

@@ -2,25 +2,32 @@
 import { useEventListener } from '@vueuse/core';
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { DYNAMICS, dynamicOf, persisted, PPQ, showNote, useSongKey, type Articulation, type PluginContext } from '@/plugin-api';
+import { DYNAMICS, dynamicOf, GM_DRUMS, persisted, PPQ, showNote, useSongKey, type Articulation, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwPianoKeyboard, TwSegmentedControl, TwSelect, TwToggle } from '@/shared/ui';
+import DrumPads from './DrumPads.vue';
+import { drumOn, isDrum, padOf, PADS } from './drums';
 import EditorBar from './EditorBar.vue';
 import { forEditor } from './keys';
 import MakeTab from './MakeTab.vue';
 import MidiKeys from './MidiKeys.vue';
 import * as edit from './staffEdit';
-import { letterNear, pitchOf, type Tapped } from './staffPlace';
+import { letterNear, lineOf, pitchOf, type Tapped } from './staffPlace';
 import StaffSheet from './StaffSheet.vue';
 import { useSound } from './useSound';
 import { useStaff } from './useStaff';
 
-/** Notes on a staff: tapped on its lines, on piano keys, played on a MIDI keyboard, or typed. */
+/** Notes on a staff: tapped on its lines, on piano keys or drum pads, played on a MIDI keyboard, or typed. */
 const { ctx, clipId } = defineProps<{ ctx: PluginContext; clipId: string }>();
 const { t } = useI18n();
 const settings = ctx.services.get('settings');
 const pro = computed(() => settings.mode() === 'pro');
 const staff = useStaff(ctx, () => clipId);
 const { notes, found } = staff;
+/** Drums: hits are added to what is there, and a length is only how far the cursor goes on. */
+const kit = computed(() => {
+  const sound = found.value?.track.instrument;
+  return !!sound && 'instrumentId' in sound && sound.instrumentId === GM_DRUMS;
+});
 const { playing, position, play, sound } = useSound(ctx);
 
 const cursor = shallowRef<edit.Spot>({ tick: staff.least.value });
@@ -29,7 +36,7 @@ const chord = computed(() => edit.chordAt(notes.value, cursor.value.tick));
 const wished = shallowRef<edit.Length>({ duration: 4, dotted: false });
 const length = computed(() => {
   const { startOf, endOf } = edit.drawn(notes.value);
-  return chord.value.length ? edit.lengthOf(Math.max(...chord.value.map((n) => endOf(n) - startOf(n)))) : wished.value;
+  return chord.value.length && !kit.value ? edit.lengthOf(Math.max(...chord.value.map((n) => endOf(n) - startOf(n)))) : wished.value;
 });
 const ticks = computed(() => edit.ticksOf(wished.value));
 const how = persisted<'melody' | 'chord'>(ctx.storage, 'how', 'melody');
@@ -50,9 +57,32 @@ function fits(): boolean {
   }
   return ok;
 }
+/** A hit on a drum; false where none can be. */
+function strike(pitch: number, join: boolean): boolean {
+  const { tick } = cursor.value;
+  if (!join && !fits()) {
+    return false;
+  }
+  const together = how.value === 'chord' && !join;
+  const at = join ? last : tick;
+  const there = chord.value.some((n) => n.pitch === pitch);
+  const after =
+    together && there ? edit.remove(notes.value, { tick, pitch }) : edit.hit(notes.value, at, pitch, ticks.value, velocity.value);
+  void staff.save(after);
+  if (!together && !join) {
+    last = tick;
+    // over what is there: a kick every beat under a hi-hat in eighths
+    cursor.value = { tick: edit.settle(tick + ticks.value) };
+  }
+  return true;
+}
 function write(pitch: number, join = false): void {
   const { tick } = cursor.value;
-  if (join) {
+  if (kit.value) {
+    if (!strike(pitch, join)) {
+      return;
+    }
+  } else if (join) {
     void staff.save(edit.toggle(notes.value, last, pitch, ticks.value));
   } else if (!fits()) {
     return;
@@ -72,15 +102,17 @@ function tap({ tick, step, pitch }: Tapped): void {
   cursor.value = { tick: Math.max(staff.least.value, edit.settle(tick, Math.floor)), pitch };
   next.value = undefined;
   if (pitch === undefined) {
-    write(pitchOf(step, accidentals.value));
+    write(kit.value ? drumOn(lineOf(step)) : pitchOf(step, accidentals.value));
   } else {
     hear(pitch);
   }
 }
 function move(direction: -1 | 1): void {
   const to = direction > 0 ? edit.forward : edit.back;
+  const { tick } = cursor.value;
   next.value = undefined;
-  cursor.value = { tick: Math.max(staff.least.value, to(notes.value, cursor.value.tick, ticks.value)) };
+  const there = kit.value ? edit.step(notes.value, tick, direction * ticks.value) : to(notes.value, tick, ticks.value);
+  cursor.value = { tick: Math.max(staff.least.value, there) };
 }
 function rest(): void {
   const { tick } = cursor.value;
@@ -117,7 +149,7 @@ function transpose(by: number): void {
 }
 function setLength(to: edit.Length): void {
   wished.value = edit.possible(to);
-  if (chord.value.length && !fits()) {
+  if (kit.value || (chord.value.length && !fits())) {
     return;
   }
   void staff.save(edit.setLength(notes.value, cursor.value.tick, ticks.value));
@@ -204,8 +236,8 @@ function key(event: KeyboardEvent): void {
   const acts: Record<string, (() => unknown) | undefined> = {
     ArrowLeft: () => move(-1),
     ArrowRight: () => move(1),
-    ArrowUp: () => transpose(event.shiftKey ? 12 : 1),
-    ArrowDown: () => transpose(event.shiftKey ? -12 : -1),
+    ArrowUp: kit.value ? undefined : () => transpose(event.shiftKey ? 12 : 1),
+    ArrowDown: kit.value ? undefined : () => transpose(event.shiftKey ? -12 : -1),
     Delete: remove,
     Backspace: remove,
     '+': longer(-1),
@@ -216,8 +248,9 @@ function key(event: KeyboardEvent): void {
     ' ': target.closest('button, a') ? undefined : listen,
   };
   // the German H is the B
-  const letter = LETTERS.indexOf(event.key.toUpperCase().replace('H', 'B'));
-  const act = letter < 0 ? acts[event.key] : () => write(letterNear(letter, near.value, accidentals.value));
+  const letter = kit.value ? -1 : LETTERS.indexOf(event.key.toUpperCase().replace('H', 'B'));
+  const pad = kit.value && /^[1-9]$/.test(event.key) ? PADS[Number(event.key) - 1] : undefined;
+  const act = pad ? () => write(pad.pitch) : letter < 0 ? acts[event.key] : () => write(letterNear(letter, near.value, accidentals.value));
   if (act) {
     event.preventDefault();
     event.stopPropagation();
@@ -230,8 +263,14 @@ const listen = () => play(staff.origin.value + Math.max(staff.least.value, staff
 /** The pitch a typed letter goes near to: the note before, or the middle of the staff. */
 const near = computed(() => edit.chordAt(notes.value, meant.value.tick)[0]?.pitch ?? 71);
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const drumName = (pitch: number) => {
+  const pad = padOf(pitch);
+  return pad ? t(`notation-editor.drums.${pad.id}`) : t('notation-editor.drums.other', { number: pitch });
+};
 const nameOf = (pitch: number) =>
-  showNote(`${scale.value.find((n) => n.pc === pitch % 12)?.name ?? NAMES[pitch % 12]!}${Math.floor(pitch / 12) - 1}`);
+  kit.value
+    ? drumName(pitch)
+    : showNote(`${scale.value.find((n) => n.pc === pitch % 12)?.name ?? NAMES[pitch % 12]!}${Math.floor(pitch / 12) - 1}`);
 const where = computed(() => {
   const { tick } = cursor.value;
   const beat = Math.floor((tick - staff.barStart(bar.value)) / ((PPQ * 4) / staff.meterAt(tick).denominator)) + 1;
@@ -239,7 +278,7 @@ const where = computed(() => {
   return t('notation-editor.staffAt', {
     bar: staff.first.value + bar.value + 1,
     beat,
-    notes: names.join(' ') || t('notation-editor.nothing'),
+    notes: names.join(kit.value ? ' + ' : ' ') || t('notation-editor.nothing'),
   });
 });
 const song = computed(() => staff.songWith(cursor.value));
@@ -260,6 +299,9 @@ const listening = midi.onNote(({ type, note }) => {
     down.delete(note);
     return;
   }
+  if (kit.value && !isDrum(note)) {
+    return;
+  }
   write(note, down.size > 0 && how.value === 'melody');
   down.add(note);
 });
@@ -268,10 +310,13 @@ onBeforeUnmount(() => listening.dispose());
 
 <template>
   <div ref="root" class="space-y-4" data-testid="staff-editor">
-    <TwPageHeader :title="found?.track.name ?? ''" :subtitle="t('notation-editor.staffSubtitle')" />
+    <TwPageHeader
+      :title="found?.track.name ?? ''"
+      :subtitle="t(kit ? 'notation-editor.drums.subtitle' : 'notation-editor.staffSubtitle')"
+    />
     <EditorBar :ctx="ctx" :playing="playing" :empty="!notes.length" :where="where" @play="listen">
       <TwButton
-        v-if="notes.length"
+        v-if="notes.length && !kit"
         variant="ghost"
         size="sm"
         :aria-expanded="making"
@@ -292,6 +337,7 @@ onBeforeUnmount(() => listening.dispose());
       :cursor="cursor"
       :position="now"
       :ticks="ticks"
+      :between="kit"
       @tap="tap"
       @failed="failed = true"
     />
@@ -319,16 +365,20 @@ onBeforeUnmount(() => listening.dispose());
         <TwButton size="sm" :aria-label="t('notation-editor.previous')" data-testid="tab-back" @click="move(-1)">←</TwButton>
         <TwButton size="sm" data-testid="tab-next" @click="move(1)">{{ t('notation-editor.next') }} →</TwButton>
         <TwButton size="sm" variant="outline" data-testid="tab-rest" @click="rest">{{ t('notation-editor.rest') }}</TwButton>
-        <TwButton size="sm" variant="outline" data-testid="staff-lower" @click="transpose(-1)">♭ {{ t('notation-editor.lower') }}</TwButton>
-        <TwButton size="sm" variant="outline" data-testid="staff-higher" @click="transpose(1)"
-          >♯ {{ t('notation-editor.higher') }}</TwButton
-        >
+        <template v-if="!kit">
+          <TwButton size="sm" variant="outline" data-testid="staff-lower" @click="transpose(-1)"
+            >♭ {{ t('notation-editor.lower') }}</TwButton
+          >
+          <TwButton size="sm" variant="outline" data-testid="staff-higher" @click="transpose(1)"
+            >♯ {{ t('notation-editor.higher') }}</TwButton
+          >
+        </template>
         <TwButton size="sm" variant="outline" data-testid="tab-delete" @click="remove">⌫ {{ t('notation-editor.delete') }}</TwButton>
         <TwButton size="sm" variant="outline" data-testid="tab-repeat" @click="repeatBar">{{ t('notation-editor.repeat') }}</TwButton>
       </div>
       <div v-if="pro" class="flex flex-wrap items-center gap-2">
         <TwButton
-          v-for="{ articulation, mark } in ARTICULATIONS"
+          v-for="{ articulation, mark } in kit ? [] : ARTICULATIONS"
           :key="articulation"
           size="sm"
           :variant="played(articulation) ? 'primary' : 'outline'"
@@ -341,9 +391,11 @@ onBeforeUnmount(() => listening.dispose());
         <TwButton size="sm" variant="outline" :disabled="oneBar" data-testid="tab-remove-bar" @click="removeBar">{{
           t('notation-editor.removeBar')
         }}</TwButton>
-        <TwSelect v-model="songKey" size="sm" :options="songKeys" :label="songKeyLabel" data-testid="staff-key" />
+        <TwSelect v-if="!kit" v-model="songKey" size="sm" :options="songKeys" :label="songKeyLabel" data-testid="staff-key" />
       </div>
+      <DrumPads v-if="kit" :pressed="chord.map((n) => n.pitch)" :pro="pro" @hit="write($event)" />
       <TwPianoKeyboard
+        v-else
         :from="low"
         :to="low + 36"
         :pressed="chord.map((n) => n.pitch)"
@@ -353,7 +405,7 @@ onBeforeUnmount(() => listening.dispose());
         @note-on="write($event)"
       />
       <MidiKeys :ctx="ctx" />
-      <p class="text-sm opacity-60 pointer-coarse:hidden">{{ t('notation-editor.staffKeys') }}</p>
+      <p class="text-sm opacity-60 pointer-coarse:hidden">{{ t(kit ? 'notation-editor.drums.keys' : 'notation-editor.staffKeys') }}</p>
     </div>
   </div>
 </template>
