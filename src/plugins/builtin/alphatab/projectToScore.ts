@@ -164,6 +164,9 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
           const beat = new m.Beat();
           beat.duration = written.duration as model.Duration;
           beat.dots = written.dots;
+          if (written.tuplet) {
+            [beat.tupletNumerator, beat.tupletDenominator] = written.tuplet;
+          }
           if (written.chord) {
             if (!staff.chords?.has(written.chord)) {
               const chord = new m.Chord();

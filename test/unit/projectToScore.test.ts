@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { projectToScore } from '@/plugins/builtin/alphatab/projectToScore';
 import { beatsOfBar, snap } from '@/plugins/builtin/alphatab/quantize';
 import { readMidi } from '@/plugins/builtin/format-midi/readMidi';
+import { fromScore } from '@/plugins/builtin/studio/fromScore';
 import { createProject, createTrack } from '@/project/schema';
+import { withTabs } from '@/project/tab';
 
 const G = 240; // a sixteenth at 960 ticks per quarter
 const build = { newProject: createProject, newTrack: createTrack };
@@ -92,5 +94,21 @@ describe('Tonwerk project → alphaTab score (MIDI in the player)', () => {
     expect(drums!.playbackInfo.primaryChannel).toBe(9);
     expect(bass!.staves[0]!.bars[0]!.clef).toBe(alphaTab.model.Clef.F4);
     expect(bass!.staves[0]!.bars[0]!.keySignature).toBe(0); // A minor: no sharps or flats
+  });
+
+  it('keeps the strings and the triplets of a song of the studio that was a tab', () => {
+    const project = createProject('Riff');
+    const tab = createTrack('tab', 'Guitar') as Extract<ReturnType<typeof createTrack>, { kind: 'tab' }>;
+    const third = { duration: 8 as const, dots: 0, tuplet: [3, 2] as [number, number], rest: false, notes: [{ string: 1, fret: 5 }] };
+    tab.measures = [{ beats: [] }, { beats: [third, third, third] }];
+    project.tracks = [tab];
+    const studio = fromScore(project);
+    expect(studio.tracks[0]!.kind).toBe('instrument');
+    const bars = projectToScore(alphaTab, withTabs(studio)).tracks[0]!.staves[0]!.bars;
+    expect(bars[1]!.voices[0]!.beats.map((b) => [b.notes[0]!.string, b.notes[0]!.fret, b.playbackDuration])).toEqual([
+      [2, 5, 320],
+      [2, 5, 320],
+      [2, 5, 320],
+    ]);
   });
 });

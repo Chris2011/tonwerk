@@ -1,5 +1,6 @@
 import { shallowReactive } from 'vue';
 import { migrateProject } from '@/project/schema';
+import { withTabs } from '@/project/tab';
 import type { Project } from '@/project/types';
 import { contribute } from '@/shared/contributions';
 import { AppError } from '@/shared/errors';
@@ -96,7 +97,7 @@ export async function writeSong(project: Project, id: string): Promise<{ data: B
     throw new AppError('format.unknown', `No format writes "${id}"`, { name: id });
   }
   try {
-    return await format.write(project);
+    return await format.write(withTabs(project));
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new AppError('format.notWritten', `${format.id} could not write "${project.title}": ${detail}`, { name: project.title, detail });

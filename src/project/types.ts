@@ -261,7 +261,12 @@ export interface NoteClip {
   notes: Note[];
   /** Made by a plugin (a loop, the band), which plays it anew when the chords change; gone once its notes are edited. */
   made?: ClipOrigin;
+  /** How it is written for strings. Counts only while it says what `notes` say (`tabOf`). */
+  tab?: ClipTab;
 }
+
+/** Strings and frets of a clip of notes; its first bar is the bar the clip begins with. */
+export type ClipTab = Pick<TabTrack, 'instrument' | 'tuning' | 'capo' | 'measures'>;
 
 export interface ClipOrigin {
   /** Plugin id. */
