@@ -14,6 +14,11 @@ const read = (tab: ReturnType<typeof makeTab>['tab']) =>
   );
 
 describe('a tab made from notes', () => {
+  it('keeps triplets', () => {
+    const { tab } = makeTab([note(0, 320, 40), note(320, 320, 45), note(640, 320, 50)], guitar, [BAR]);
+    expect(tab.measures[0]!.beats.map((b) => b.tuplet)).toEqual([[3, 2], [3, 2], [3, 2], undefined]);
+  });
+
   it('puts each note low on the neck, snaps lengths and writes rests', () => {
     const { tab, left } = makeTab([note(10, QUARTER - 30, 40), note(QUARTER, 2 * QUARTER, 60)], guitar, [BAR]);
     expect(read(tab)).toEqual([['4 0/0', '2 4/1', '4 rest']]);

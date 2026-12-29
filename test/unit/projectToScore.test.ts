@@ -35,6 +35,44 @@ describe('MIDI notes into written beats', () => {
     ]);
   });
 
+  const T = 320; // an eighth of a triplet
+  const line = (...places: [start: number, end: number][]) => places.map(([start, end], i) => ({ start, end, pitch: 60 + i }));
+  const read = (notes: ReturnType<typeof line>, from = 0, to = 16 * G) =>
+    beatsOfBar(snap(notes, G), from, to, G).map(
+      (b) =>
+        `${b.duration}${'.'.repeat(b.dots)}${b.tuplet ? 't' : ''} ${b.notes.map((n) => (n.tied ? '~' : '') + n.pitch).join(' ') || 'r'}`,
+    );
+
+  it('writes triplets where notes begin on thirds of a quarter, also played loosely', () => {
+    expect(read(line([0, T], [T, 2 * T], [2 * T, 3 * T], [960, 1440], [1440, 1920]))).toEqual([
+      '8t 60',
+      '8t 61',
+      '8t 62',
+      '8 63',
+      '8 64',
+      '2 r',
+    ]);
+    expect(read(line([9, 300], [335, 610], [628, 950]))).toEqual(['8t 60', '8t 61', '8t 62', '2. r']);
+    // swing: long, short
+    expect(read(line([0, 2 * T], [2 * T, 960]))).toEqual(['4t 60', '8t 61', '2. r']);
+    // sixteenths played loosely stay sixteenths
+    expect(read(line([20, 230], [265, 480], [455, 700], [735, 960]))).toEqual(['16 60', '16 61', '16 62', '16 63', '2. r']);
+  });
+
+  it('writes three quarters in the time of two, and one third alone', () => {
+    expect(read(line([0, 2 * T], [2 * T, 4 * T], [4 * T, 6 * T]))).toEqual(['4t 60', '4t 61', '4t 62', '2 r']);
+    expect(read(line([0, T]))).toEqual(['8t 60', '4t r', '2. r']);
+    // held into a triplet: tied
+    expect(read(line([0, 960 + T]))).toEqual(['4 60', '8t ~60', '4t r', '2 r']);
+  });
+
+  it('fills a bar whose line cuts a quarter', () => {
+    // 7/8: the second bar begins half a quarter in
+    const bar = 3360;
+    expect(read(line([0, bar - 320], [bar - 320, bar + 160]), 0, bar)).toEqual(['2. 60', '16 ~60', '16 61']);
+    expect(read(line([bar - 320, bar + 160]), bar, 2 * bar)).toEqual(['16 ~60', '2. r', '16 r']);
+  });
+
   it('ties a held note under a shorter one and into the next bar', () => {
     const notes = [
       { start: 0, end: 20 * G, pitch: 48 }, // held into bar 2

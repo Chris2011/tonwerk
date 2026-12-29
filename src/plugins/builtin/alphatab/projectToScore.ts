@@ -83,7 +83,7 @@ function techniques(m: AlphaTab['model'], note: model.Note, { techniques: writte
 
 /**
  * A Tonwerk project as an alphaTab score: for the player (songs alphaTab cannot read, like MIDI) and for the writers
- * (GP7, alphaTex, MIDI). Instrument tracks become notation, their notes snapped to sixteenths (`beatsOfBar`); tab
+ * (GP7, alphaTex, MIDI). Instrument tracks become notation, their notes snapped to sixteenths or triplets (`beatsOfBar`); tab
  * tracks keep their bars, strings, frets and techniques.
  */
 export function projectToScore(alphaTab: AlphaTab, project: Project): model.Score {
@@ -189,6 +189,9 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
         const beat = new m.Beat();
         beat.duration = written.duration;
         beat.dots = written.dots;
+        if (written.tuplet) {
+          [beat.tupletNumerator, beat.tupletDenominator] = written.tuplet;
+        }
         const plucks = written.notes.some((n) => n.articulation === 'pizzicato');
         if (written.notes.length && plucks !== plucked) {
           beat.text = plucks ? 'pizz.' : 'arco';

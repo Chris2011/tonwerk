@@ -22,8 +22,8 @@ export function makeTab(
   let start = 0;
   /** The strings of the beat before, by pitch: a note that goes on stays on its string. */
   let held = new Map<number, number>();
-  const measures = bars.map((length) => {
-    const beats = beatsOfBar(timed, start, start + length, GRID).map(({ duration, dots, notes: written }) => {
+  const measures = bars.map((ticks) => {
+    const beats = beatsOfBar(timed, start, start + ticks, GRID).map(({ notes: written, ...length }) => {
       const tied: TabNote[] = written
         .filter((n) => n.tied && held.has(n.pitch))
         .map(({ pitch }) => {
@@ -37,9 +37,9 @@ export function makeTab(
       left += fresh.length - placed.length;
       const all = [...tied, ...placed].sort((a, b) => a.string - b.string);
       held = new Map(all.map((n) => [open[n.string]! + n.fret, n.string]));
-      return { duration, dots, rest: !all.length, notes: all };
+      return { ...length, rest: !all.length, notes: all };
     });
-    start += length;
+    start += ticks;
     return { beats };
   });
   return { tab: { ...strings, measures }, left };
