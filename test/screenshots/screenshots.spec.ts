@@ -293,3 +293,40 @@ test('free instruments', async ({ page }) => {
   await expect(page.getByTestId('free-instrument-piano')).toBeVisible();
   await shot(page, 'free-instruments');
 });
+
+test('tab editor', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-guitar').click();
+  const pick = (string: number, fret: number) => page.getByTestId(`tab-fret-${string}-${fret}`).click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId('tab-length-8').click();
+  for (const [string, fret] of [
+    [0, 0],
+    [2, 2],
+    [3, 0],
+    [4, 0],
+    [5, 0],
+    [4, 0],
+    [3, 0],
+    [2, 2],
+    [0, 3],
+    [2, 0],
+    [3, 0],
+    [4, 3],
+  ] as const) {
+    await pick(string, fret);
+  }
+  await page.getByTestId('tab-length-2').click();
+  await page.getByTestId('tab-how-chord').click();
+  for (const [string, fret] of [
+    [0, 0],
+    [1, 2],
+    [2, 2],
+    [3, 0],
+    [4, 0],
+    [5, 0],
+  ] as const) {
+    await pick(string, fret);
+  }
+  await shot(page, 'tab-editor');
+});

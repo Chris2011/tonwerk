@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { AUTOMATION_RANGE, insertTarget, isFolder, valueAt, type AutomationTarget } from '@/plugin-api';
+import { AUTOMATION_RANGE, insertTarget, isFolder, tabOf, valueAt, type AutomationTarget } from '@/plugin-api';
 import { TwButton, TwSelect } from '@/shared/ui';
 import { barLines, CHORDS, HEAD, LANE, PARTS, RULER, ZOOMS } from './arrange';
 import ArrangeChords from './ArrangeChords.vue';
@@ -146,6 +146,12 @@ const noteClips = computed(() =>
 );
 const chosenNotes = computed(() => noteClips.value.some(({ clip }) => clip.id === chosenId.value));
 const canEditNotes = studio.has('piano-roll.open');
+const canEditTab = studio.has('notation-editor.open');
+/** The chosen notes were written as a tab, and still are one. */
+const chosenTab = computed(() => {
+  const clip = noteClips.value.find((c) => c.clip.id === chosenId.value)?.clip;
+  return !!clip && canEditTab && !!tabOf(clip, studio.timeline.value, studio.project.value.ppq);
+});
 const canKeepLoop = studio.has('loops.keep');
 const canTakes = studio.has('takes.open');
 /** A beat opens in the grid of the beat maker, other notes in the piano roll. */
@@ -347,6 +353,7 @@ watch(
       v-model:grid="studio.grid.value"
       :chosen="(!!chosen || chosenNotes) && !locked"
       :notes="chosenNotes && canEditNotes"
+      :tab="chosenTab"
       :can-split="canSplit"
       :loops="studio.pro.value && (chosenNotes || !!chosen) && canKeepLoop"
       @loop="run('loops.keep', { clipId: chosenId })"
@@ -354,6 +361,7 @@ watch(
       @copy="copy"
       @remove="remove"
       @notes="openNotes(chosenId!)"
+      @tab="run('notation-editor.open', { clipId: chosenId })"
       :follows="studio.pro.value && chosen ? !chosen.clip.fixedTempo : undefined"
       @follow="run('clip.set', { id: chosenId, fixedTempo: !$event })"
     />
@@ -489,7 +497,7 @@ watch(
             :locked="locked"
             :muted="muted"
             @select="chosenId = clip.id"
-            @open="canEditNotes && openNotes(clip.id)"
+            @open="chosenTab ? run('notation-editor.open', { clipId: clip.id }) : canEditNotes && openNotes(clip.id)"
             @move="run('clip.move', { id: clip.id, startTick: $event })"
             @copy="copy"
             @remove="remove"

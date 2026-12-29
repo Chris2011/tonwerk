@@ -30,6 +30,7 @@ const settingsAsked = shallowRef(false);
 const addAsked = shallowRef(false);
 const canExport = studio.has('export-audio.open');
 const canBeat = studio.has('beat-maker.open');
+const canTab = studio.has('notation-editor.new');
 const canBand = studio.has('session-players.open');
 const canLoops = studio.has('loops.open');
 const canJam = studio.has('clip-launcher.open');
@@ -144,6 +145,9 @@ onBeforeUnmount(studio.stop);
       </TwButton>
       <TwButton v-if="canBeat" variant="outline" to="/beat-maker?song" data-testid="studio-add-beat"
         >＋ {{ t('studio.song.addBeat') }}</TwButton
+      >
+      <TwButton v-if="canTab" variant="outline" to="/notation-editor?song" data-testid="studio-add-tab"
+        >＋ {{ t('studio.song.addTab') }}</TwButton
       >
       <TwButton
         variant="outline"

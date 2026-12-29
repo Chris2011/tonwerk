@@ -1,0 +1,78 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+
+const pick = (page: Page, string: number, fret: number) => page.getByTestId(`tab-fret-${string}-${fret}`).click();
+const where = (page: Page) => page.getByTestId('tab-where');
+
+test('a tab written on the fretboard and with the keys, changed again from the studio, saved for other programs', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-guitar').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('tab-play')).toBeDisabled();
+
+  // four quarters fill the bar, the fifth note begins the next one
+  for (const fret of [0, 3, 5, 3, 0]) {
+    await pick(page, 0, fret);
+  }
+  await expect(where(page)).toContainText('Bar 2, note 2');
+  // a chord: together on one beat
+  await page.getByTestId('tab-length-2').click();
+  await page.getByTestId('tab-how-chord').click();
+  await pick(page, 1, 2);
+  await pick(page, 2, 2);
+  await expect(page.getByTestId('tab-fret-1-2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('tab-fret-2-2')).toHaveAttribute('aria-pressed', 'true');
+
+  // the keys: on to the next beat, down a string, fret 12
+  await page.getByTestId('tab-next').click();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('1');
+  await page.keyboard.press('2');
+  await expect(page.getByTestId('tab-fret-1-12')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('tab-fret-1-1')).toHaveAttribute('aria-pressed', 'false');
+
+  // plays, and stops
+  await page.getByTestId('tab-play').click();
+  await expect(page.getByTestId('tab-play')).toContainText('Stop');
+  await page.getByTestId('tab-play').click();
+  await expect(page.getByTestId('tab-play')).toContainText('Play');
+
+  // in the studio it is a track; its clip opens here again
+  await page.goto('/studio/song');
+  await page.getByTestId('studio-notes').click();
+  await page.getByTestId('studio-clip-tab').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('tab-fret-0-0')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('tab-next').click();
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press('ArrowDown');
+  }
+  await page.getByTestId('tab-technique-bend').click();
+  await expect(page.getByTestId('tab-technique-bend')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('tab-save').click();
+  const download = page.waitForEvent('download');
+  await page.getByTestId('tab-save-alphatex').click();
+  const tex = await readFile(await (await download).path(), 'utf8');
+  expect(tex.replace(/\{dy.*?\}/, '').replace(/\s+/g, ' ')).toMatch(
+    /0\.6\.4 3\.6\{be \(bend.*?\)\}\.4 5\.6\.4 3\.6\.4 \| 0\.6\.4 \((2\.5 2\.4|2\.4 2\.5)\)\.2 12\.5\.4/,
+  );
+});
+
+test('notes changed in the piano roll are no tab any more', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-bass').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  await pick(page, 3, 5);
+  await expect(where(page)).toContainText('note 2');
+  await page.goto('/studio/song');
+  await page.getByTestId('studio-notes').click();
+  await expect(page.getByTestId('studio-clip-tab')).toBeVisible();
+  await page.getByTestId('studio-clip-notes').click();
+  await page.getByTestId('piano-roll-up').click();
+  await page.goto('/studio/song');
+  await page.getByTestId('studio-notes').click();
+  await expect(page.getByTestId('studio-clip-notes')).toBeVisible();
+  await expect(page.getByTestId('studio-clip-tab')).toHaveCount(0);
+});
