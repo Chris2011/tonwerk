@@ -24,6 +24,7 @@ import { registerNoteEffectCommands } from '@/noteEffects/noteEffectCommands';
 import { startNoteEffects } from '@/noteEffects/startNoteEffects';
 import { registerChordCommands } from '@/project/chordCommands';
 import { registerSectionCommands } from '@/project/sectionCommands';
+import { registerTabCommands } from '@/project/tabCommands';
 import { registerTimeCommands } from '@/project/timeCommands';
 import { registerFollowTempo } from '@/player/followTempo';
 import { registerProjectCommands } from '@/project/projectCommands';
@@ -82,6 +83,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
 
   registerProjectCommands(commands, project, history, session);
   registerClipCommands(commands, project, (id) => audio.store.info(id));
+  registerTabCommands(commands, project);
   registerTimeCommands(commands, project, (id) => audio.store.info(id));
   registerSectionCommands(commands, project);
   registerChordCommands(commands, project);

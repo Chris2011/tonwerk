@@ -22,7 +22,8 @@ export function cutClip(clip: ClipToLay, from: number, to: number): ClipToLay[] 
   const notes = clip.notes
     .filter((n) => n.tick >= skip && n.tick < skip + lengthTicks)
     .map((n) => ({ ...n, tick: n.tick - skip, durationTicks: Math.min(n.durationTicks, skip + lengthTicks - n.tick) }));
-  const { id, made: _made, ...rest } = clip;
+  // a piece of a tab is notes: a bar may be cut in two
+  const { id, made: _made, tab: _tab, ...rest } = clip;
   return [
     {
       ...rest,

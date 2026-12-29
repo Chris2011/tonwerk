@@ -3,6 +3,7 @@ import { AppError } from '@/shared/errors';
 import type { Disposable } from '@/shared/events';
 import { originOf } from './layClips';
 import type { ProjectStore } from './projectStore';
+import { tabFrom } from './tabCommands';
 import { COMP_FADE_MS, compClips, paint } from './comp';
 import { createTrack, newId } from './schema';
 import { timelineOf } from './timeline';
@@ -52,9 +53,10 @@ interface GivenClip {
   lengthTicks?: number;
   notes: unknown;
   made?: NoteClip['made'];
+  tab?: unknown;
 }
 /** A new clip from it, checked. */
-function noteClipFrom({ name, startTick, lengthTicks, notes: given, made }: GivenClip): NoteClip {
+function noteClipFrom({ name, startTick, lengthTicks, notes: given, made, tab }: GivenClip): NoteClip {
   const notes = notesFrom(given);
   const length = lengthTicks ?? Math.max(0, ...notes.map((n) => n.tick + n.durationTicks));
   if (!(startTick >= 0 && length > 0)) {
@@ -67,6 +69,7 @@ function noteClipFrom({ name, startTick, lengthTicks, notes: given, made }: Give
     lengthTicks: length,
     notes,
     ...(typeof made?.by === 'string' && originOf({ made })),
+    ...(tab !== undefined && { tab: tabFrom(tab) }),
   };
 }
 
@@ -315,6 +318,7 @@ export function registerClipCommands(
                 startTick: START_TICK,
                 lengthTicks: { type: 'number', minimum: 1 },
                 notes: NOTES,
+                tab: { type: 'object', description: 'How it is written for strings, as `project.get` gives it' },
                 made: { type: 'object', description: 'The plugin that made it (`by`) and what it needs to play it again (`how`)' },
               },
               required: ['startTick', 'notes'],
@@ -361,6 +365,7 @@ export function registerClipCommands(
         found.clip.notes = notes;
         // somebody's own now
         delete found.clip.made;
+        delete found.clip.tab;
         found.clip.lengthTicks = lengthTicks;
       },
     }),

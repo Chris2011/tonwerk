@@ -102,6 +102,7 @@
     "clipSet": "Clip ändern",
     "noteClipAdd": "Noten hinzufügen",
     "noteClipSetNotes": "Noten ändern",
+    "noteClipSetTab": "Tab schreiben",
     "noteClipSetAll": "Noten anordnen",
     "projectSetMaster": "Master einstellen",
     "sendAdd": "Send hinzufügen",
@@ -265,6 +266,9 @@
     },
     "chords": {
       "unknown": "„{text}“ ist kein Akkord."
+    },
+    "tab": {
+      "invalid": "Diese Tab lässt sich nicht schreiben: Sie braucht Saiten und Takte mit Bünden."
     },
     "time": {
       "unsupported": "Takte lassen sich nur in einem Song mit einer Taktart und ohne Tab- oder Akkordspuren bearbeiten.",

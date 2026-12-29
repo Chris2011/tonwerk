@@ -1,6 +1,18 @@
 import { chordAt, tidyChords } from './chords';
 import { originOf } from './layClips';
-import type { AudioClip, AudioTrack, ChordEvent, CompPart, InstrumentTrack, Marker, NoteClip, Project, Section, TempoEvent } from './types';
+import type {
+  AudioClip,
+  AudioTrack,
+  ChordEvent,
+  ClipTab,
+  CompPart,
+  InstrumentTrack,
+  Marker,
+  NoteClip,
+  Project,
+  Section,
+  TempoEvent,
+} from './types';
 
 /** What time edits need besides the project: song time of a tick, the rate of a recording, fresh ids. */
 export interface TimeContext {
@@ -32,6 +44,13 @@ const inside = (tick: number, start: number, end: number) => tick >= start && ti
 const copy = <T extends object>(item: T, by: number, key: 'tick' | 'startTick' = 'tick'): T => ({
   ...item,
   [key]: (item as Record<string, number>)[key]! + by,
+});
+/** A clip of notes that shares nothing with the one it is of. */
+const ownNotes = ({ tab, ...clip }: NoteClip): NoteClip => ({
+  ...clip,
+  ...originOf(clip),
+  notes: clip.notes.map((n) => ({ ...n })),
+  ...(tab && { tab: JSON.parse(JSON.stringify(tab)) as ClipTab }),
 });
 /** In place: keeps the items `keep` says yes to (Vue's proxies must not land in the project, so no `filter`). */
 function keepOnly<T>(list: T[], keep: (item: T) => boolean): void {
@@ -70,6 +89,8 @@ export function cutAt(project: Project, tick: number, c: TimeContext): void {
     for (const clip of [...track.clips]) {
       const at = tick - clip.startTick;
       if (at > 0 && at < clip.lengthTicks) {
+        // shortcut: both pieces are notes only; cut the tab at its bar when someone misses it
+        delete clip.tab;
         track.clips.push({
           ...clip,
           id: c.newId(),
@@ -134,10 +155,7 @@ export function extract(project: Project, start: number, end: number): TimePiece
     }
   }
   for (const track of instrumentTracks(project)) {
-    piece.notes.set(
-      track.id,
-      from(track.clips, 'startTick').map((clip) => ({ ...clip, ...originOf(clip), notes: clip.notes.map((n) => ({ ...n })) })),
-    );
+    piece.notes.set(track.id, from(track.clips, 'startTick').map(ownNotes));
     piece.lyrics.set(track.id, from(track.lyrics ?? []));
   }
   for (const track of project.tracks) {
@@ -221,14 +239,7 @@ export function place(project: Project, piece: TimePiece, at: number, c: TimeCon
     }
   }
   for (const track of instrumentTracks(project)) {
-    track.clips.push(
-      ...(piece.notes.get(track.id) ?? []).map((clip) => ({
-        ...copy(clip, at, 'startTick'),
-        id: c.newId(),
-        ...originOf(clip),
-        notes: clip.notes.map((n) => ({ ...n })),
-      })),
-    );
+    track.clips.push(...(piece.notes.get(track.id) ?? []).map((clip) => ({ ...ownNotes(copy(clip, at, 'startTick')), id: c.newId() })));
     const lyrics = piece.lyrics.get(track.id) ?? [];
     if (lyrics.length) {
       (track.lyrics ??= []).push(...lyrics.map((l) => copy(l, at)));

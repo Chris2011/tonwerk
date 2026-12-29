@@ -102,6 +102,7 @@
     "clipSet": "Change the clip",
     "noteClipAdd": "Add notes",
     "noteClipSetNotes": "Change the notes",
+    "noteClipSetTab": "Write a tab",
     "noteClipSetAll": "Arrange the notes",
     "projectSetMaster": "Set the master",
     "sendAdd": "Add a send",
@@ -265,6 +266,9 @@
     },
     "chords": {
       "unknown": "“{text}” is no chord."
+    },
+    "tab": {
+      "invalid": "This tab cannot be written: it needs strings, and bars of beats with frets."
     },
     "time": {
       "unsupported": "Bars can be edited only in a song of one meter, without tab or chord tracks.",
