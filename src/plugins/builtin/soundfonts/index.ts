@@ -1,5 +1,6 @@
 import { API_VERSION, type Plugin } from '@/plugin-api';
 import { createFonts } from './fonts';
+import { createFreeInstruments } from './freeInstruments';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
@@ -25,6 +26,7 @@ export const soundFontsPlugin: Plugin = {
     version: '1.0.0',
     apiVersion: API_VERSION,
     builtin: true,
+    permissions: ['network'],
     package: 'studiowerk',
   },
   async activate(ctx) {
@@ -34,8 +36,10 @@ export const soundFontsPlugin: Plugin = {
       ctx.glossary.registerTerm({ id, title: `soundfonts.terms.${id}.title`, text: `soundfonts.terms.${id}.text` });
     }
     const fonts = await createFonts(ctx);
-    ctx.services.provide('soundFonts', { add: fonts.add });
+    const free = createFreeInstruments(ctx, fonts);
+    ctx.services.provide('soundFonts', { add: (file) => fonts.add(file) });
     ctx.ui.registerRoute({ path: '/soundfonts', component: () => import('./SoundFontsView.vue'), props: { ctx, fonts } });
+    ctx.ui.registerRoute({ path: '/soundfonts/free', component: () => import('./FreeInstrumentsView.vue'), props: { ctx, fonts, free } });
     async function run<R>(id: string, params: unknown): Promise<R> {
       const result = await ctx.commands.execute<R>(id, params);
       if (!result.ok) {
@@ -53,6 +57,24 @@ export const soundFontsPlugin: Plugin = {
         const query = new URLSearchParams({ ...(p?.trackId ? { track: p.trackId } : {}), ...(p?.font ? { font: p.font } : {}) });
         return ctx.ui.navigate(`/soundfonts?${query}`);
       },
+    });
+    ctx.commands.register({
+      id: 'soundfonts.free',
+      title: 'soundfonts.free.title',
+      category: 'app',
+      description: 'Opens the free recorded instruments to fetch, for the track `trackId` (else for a new one).',
+      params: { type: 'object', properties: { trackId: { type: 'string' } } },
+      run: (p?: { trackId?: string }) =>
+        ctx.ui.navigate(`/soundfonts/free${p?.trackId ? `?${new URLSearchParams({ track: p.trackId })}` : ''}`),
+    });
+    ctx.commands.register({
+      id: 'soundfonts.getFree',
+      title: 'soundfonts.free.get',
+      palette: false,
+      description:
+        'Fetches a free recorded instrument from GitHub (up to 85 MB) and keeps it on this device, e.g. `violin`, `piano`, `trumpet`, `cajon`. Returns the id of its font for `soundfonts.open`.',
+      params: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+      run: (p: { id: string }) => free.get(String(p?.id)),
     });
     ctx.commands.register({
       id: 'soundfonts.take',

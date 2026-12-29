@@ -70,6 +70,14 @@ const hush = () => {
   heard?.dispose();
   heard = undefined;
 };
+/** Bass drum, hi-hat, snare; of a kit that has them elsewhere, what it has. */
+async function beatOf(preset: Preset): Promise<number[]> {
+  const spans = (await fonts.open(chosen.value)).regions(preset).map((r) => r.keys);
+  const usual = [36, 42, 38, 42];
+  return usual.every((key) => spans.some(([low, high]) => low <= key && key <= high))
+    ? usual
+    : [...new Set(spans.map(([low]) => low))].slice(0, 4);
+}
 async function hear(preset: Preset): Promise<void> {
   const mine = ++asked;
   try {
@@ -77,7 +85,7 @@ async function hear(preset: Preset): Promise<void> {
     const type = fonts.typeOf({ ...preset, font: chosen.value });
     const [low, high] = preset.range;
     const root = Math.min(Math.max(60, low), Math.max(low, high - 7));
-    const pitches = isDrums(preset) ? [36, 42, 38, 42] : [root, root + 4, root + 7];
+    const pitches = isDrums(preset) ? await beatOf(preset) : [root, root + 4, root + 7];
     await type.prepare!(engine.context, pitches);
     if (mine !== asked) {
       return;
@@ -157,6 +165,9 @@ async function remove(): Promise<void> {
         :aria-label="t('soundfonts.search')"
         data-testid="soundfonts-search"
       />
+      <TwButton variant="primary" data-testid="soundfonts-free" @click="ctx.commands.execute('soundfonts.free', { trackId: track?.id })">{{
+        t('soundfonts.free.title')
+      }}</TwButton>
       <TwButton variant="outline" :disabled="busy" data-testid="soundfonts-add" @click="picker.open()"
         >＋ {{ t('soundfonts.add') }}</TwButton
       >

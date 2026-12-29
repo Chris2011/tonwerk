@@ -1247,6 +1247,8 @@ sound and print. Simple: "Save for …" with the program's name; pro: every form
   shamisen – chosen under “For” on the same page
 - [x] `source-songbook` (a package): 213 well-known songs with melody, chords and words (The Public Domain Song Anthology,
   CC0) on the same page – simple: choose “Song with chords”; pro: poet, language, only add
+- [x] Free instruments (`soundfonts`): 54 recorded instruments (VSCO 2 CE, SFZ Instruments; CC0 or Unlicense) fetched from
+  GitHub one at a time – simple: one tap, then listen and use; pro: other ways to play them, who recorded them
 - [ ] More `source-*` plugins for freely licensed song libraries (no scraping: open licences and APIs only) – candidates in
   `docs/wiki/music-sources.md` › "Fit for a source plugin"
 - [x] Plugin `wam-host` (a package): Web Audio Modules 2 instruments and effects of others in the studio – simple: a short
@@ -1379,6 +1381,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-29 – **Free instruments** (`soundfonts` 1.1.0, app 0.17.0): the next source is sounds, not scores. The list
+  (`free.json`, from `scripts/fetch-instruments-list.mjs`) is made with the SFZ reader itself, so it names exactly the files a
+  key press plays – of a repository of 2.3 GB an instrument needs 5 to 84 MB. They are fetched six at a time from
+  raw.githubusercontent.com, zipped and kept like an SFZ file of one's own; everything after that existed. Only CC0 and
+  Unlicense: what asks for a credit would ask for it in every song made with it. Left out: over 100 MB (memory), e.g. the
+  basses, guitars and drum kits of Karoryfer. In the plugin `soundfonts`, not in one of its own: it is another way to add a
+  sound there.
 - 2026-12-28 – **Sound editor, acceptance** written as browser tests (CI): `soundEditor.acceptance.spec.ts` – a noisy
   recording cut, cleaned and saved: in the file the hiss is about 12 dB down, the tone as loud as before; and a project of
   several tracks (pan, volume, envelope, trim, one muted) whose export is what Audacity's rules give, to −60 dB (measured:
