@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import * as alphaTab from '@coderline/alphatab';
 import { describe, expect, it } from 'vitest';
 import { projectToScore } from '@/plugins/builtin/alphatab/projectToScore';
-import { beatsOfBar, snap } from '@/project/writtenNotes';
+import { asHits, beatsOfBar, snap } from '@/project/writtenNotes';
 import { readMidi } from '@/plugins/builtin/format-midi/readMidi';
 import { fromScore } from '@/plugins/builtin/studio/fromScore';
 import { createProject, createTrack } from '@/project/schema';
@@ -64,6 +64,19 @@ describe('MIDI notes into written beats', () => {
     expect(read(line([0, T]))).toEqual(['8t 60', '4t r', '2. r']);
     // held into a triplet: tied
     expect(read(line([0, 960 + T]))).toEqual(['4 60', '8t ~60', '4t r', '2 r']);
+  });
+
+  it('writes drums until the next hit or the end of the beat, without ties', () => {
+    const hits = [
+      { start: 0, end: 16 * G, pitch: 49 }, // a crash that rings
+      { start: 0, end: G, pitch: 42 },
+      { start: 2 * G, end: 3 * G, pitch: 42 },
+      { start: 4 * G, end: 5 * G, pitch: 38 },
+      { start: 8 * G, end: 16 * G, pitch: 49 },
+    ];
+    expect(
+      beatsOfBar(asHits(hits, G), 0, 16 * G, G).map((b) => `${b.duration} ${b.notes.map((n) => n.pitch + (n.tied ? '~' : ''))}`),
+    ).toEqual(['8 49,42', '8 42', '4 38', '2 49']);
   });
 
   it('fills a bar whose line cuts a quarter', () => {

@@ -76,6 +76,20 @@ export function snap(notes: readonly TimedNote[], grid: number): TimedNote[] {
   });
 }
 
+/**
+ * Drums ring as they like: a snapped hit is written until the next one of any drum, or as long as it was given, but at
+ * least to the end of its quarter – so there are no ties and no small rests.
+ */
+export function asHits(notes: readonly TimedNote[], grid: number): TimedNote[] {
+  const quarter = grid * 4;
+  const starts = [...new Set(notes.map((n) => n.start))].sort((a, b) => a - b);
+  const next = new Map(starts.map((start, i) => [start, starts[i + 1] ?? Infinity]));
+  return notes.map((n) => {
+    const beat = (Math.floor(n.start / quarter) + 1) * quarter;
+    return { ...n, end: Math.min(next.get(n.start)!, Math.max(beat, Math.floor(n.end / quarter) * quarter)) };
+  });
+}
+
 /** The beats of one bar `[from, to)` for snapped notes; together they fill the bar exactly. */
 export function beatsOfBar(notes: readonly TimedNote[], from: number, to: number, grid: number): WrittenBeat[] {
   const quarter = grid * 4;

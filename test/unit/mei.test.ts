@@ -33,7 +33,13 @@ const shape = (p: Project) => ({
           name: t.name,
           instrument: t.instrument,
           lyrics: t.lyrics,
-          notes: t.clips.flatMap((c) => c.notes.map((n) => [c.startTick + n.tick, n.durationTicks, n.pitch])),
+          notes: t.clips.flatMap((c) =>
+            c.notes.map((n) => /* drums ring as they like */ [
+              c.startTick + n.tick,
+              'instrumentId' in t.instrument ? 0 : n.durationTicks,
+              n.pitch,
+            ]),
+          ),
         }
       : t.kind,
   ),

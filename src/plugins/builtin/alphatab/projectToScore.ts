@@ -1,6 +1,6 @@
 import type * as AlphaTabModule from '@coderline/alphatab';
 import type { model } from '@coderline/alphatab';
-import { beatsOfBar, GM_DRUMS, gmFamily, levelsOf, PPQ, snap, type Project, type TimedNote } from '@/plugin-api';
+import { asHits, beatsOfBar, GM_DRUMS, gmFamily, levelsOf, PPQ, snap, type Project, type TimedNote } from '@/plugin-api';
 
 type AlphaTab = typeof AlphaTabModule;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -12,6 +12,8 @@ const GRID = PPQ / 4;
 /** Below this average pitch a part is written in the bass clef. */
 const BASS_BELOW = 57;
 const DRUM_CHANNEL = 9;
+
+const isKit = (track: InstrumentTrack) => 'instrumentId' in track.instrument && track.instrument.instrumentId === GM_DRUMS;
 
 /** A key as alphaTab writes it: sharps (positive) or flats (negative) of the major key, and major or minor. */
 function keyOf(tonic: number, mode: 'major' | 'minor'): { sharps: number; minor: boolean } {
@@ -90,7 +92,8 @@ function techniques(m: AlphaTab['model'], note: model.Note, { techniques: writte
 export function projectToScore(alphaTab: AlphaTab, project: Project): model.Score {
   const { model: m } = alphaTab;
   const tracks = project.tracks.filter((t): t is InstrumentTrack | TabTrack => t.kind === 'instrument' || t.kind === 'tab');
-  const notes = new Map(tracks.flatMap((t) => (t.kind === 'instrument' ? [[t, snap(notesOf(t), GRID)] as const] : [])));
+  const snapped = (t: InstrumentTrack) => (isKit(t) ? asHits(snap(notesOf(t), GRID), GRID) : snap(notesOf(t), GRID));
+  const notes = new Map(tracks.flatMap((t) => (t.kind === 'instrument' ? [[t, snapped(t)] as const] : [])));
   const end = Math.max(0, ...[...notes.values()].flat().map((n) => n.end));
   const bars = barsOf(project, end, Math.max(0, ...tracks.map((t) => (t.kind === 'tab' ? t.measures.length : 0))));
 
@@ -111,7 +114,7 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
   }
 
   tracks.forEach((track, index) => {
-    const drums = track.kind === 'instrument' && 'instrumentId' in track.instrument && track.instrument.instrumentId === GM_DRUMS;
+    const drums = track.kind === 'instrument' && isKit(track);
     const ref = track.kind === 'tab' ? track.sound : track.instrument;
     const program =
       'gmProgram' in ref ? ref.gmProgram : track.kind === 'tab' && track.instrument === 'bass' ? 33 : track.kind === 'tab' ? 25 : 0;

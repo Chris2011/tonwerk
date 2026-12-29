@@ -20,8 +20,13 @@ const bytes = (path: string) => {
 const read = (text: string) => readLilyPond(text, build, { importer: 'format-lilypond', fileName: 'x.ly' });
 const fixture = (name: string) => read(readFileSync(`test/fixtures/lilypond/${name}.ly`, 'utf8'));
 const tux = (name: string) => readTuxGuitar(bytes(`test/fixtures/tuxguitar/${name}.tg`), build, { importer: 'x' });
+/** Drums ring as they like: how long they are written does not count. */
 const notesOf = (track: Project['tracks'][number] | undefined) =>
-  track?.kind === 'instrument' ? track.clips.flatMap((c) => c.notes.map((n) => [c.startTick + n.tick, n.durationTicks, n.pitch])) : [];
+  track?.kind === 'instrument'
+    ? track.clips.flatMap((c) =>
+        c.notes.map((n) => [c.startTick + n.tick, 'instrumentId' in track.instrument ? 0 : n.durationTicks, n.pitch]),
+      )
+    : [];
 const notes = (text: string) => notesOf(read(text).tracks[0]);
 const pitches = (text: string) => notes(text).map((n) => n[2]);
 const words = (p: Project) => p.tracks.flatMap((t) => (t.kind === 'instrument' ? (t.lyrics ?? []).map((l) => [l.tick, l.text]) : []));

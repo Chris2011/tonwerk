@@ -97,25 +97,31 @@ describe('songs written by alphaTab (save as)', () => {
     ]);
   });
 
-  it('GP5 keeps a drum tied under another one on its own string', async () => {
+  it('GP5 writes a drum under others without ties', async () => {
     const project = createProject('Tie');
     const kit = createTrack('instrument', 'Drums');
     const note = (tick: number, pitch: number, durationTicks: number) => ({ tick, durationTicks, pitch, velocity: 90 });
-    // the snare lasts a quarter, the hi-hat an eighth: in eighths, the snare is tied over the second one
+    // the snare lasts a quarter, the hi-hat plays eighths: drums ring on, nobody writes that as a tie
     project.tracks = [
       {
         ...kit,
         kind: 'instrument',
         instrument: { instrumentId: 'gm-drums' },
-        clips: [{ id: 'd', startTick: 0, lengthTicks: 3840, notes: [note(0, 38, 960), note(0, 42, 480)] }],
+        clips: [{ id: 'd', startTick: 0, lengthTicks: 3840, notes: [note(0, 38, 960), note(0, 42, 480), note(480, 42, 480)] }],
       },
     ] as Project['tracks'];
     const score = await readScore({ name: 'tie.gp5', data: buffer(await writeProject(project, 'gp5')) });
-    const [first, second] = score.tracks[0]!.staves[0]!.bars[0]!.voices[0]!.beats;
-    const snare = first!.notes.find((n) => n.realValue === 38)!;
-    // in Guitar Pro a tie belongs to its string: the tied snare is on the snare's string, not the hi-hat's
-    // (alphaTab's own reader links drum ties by the wrong note – so the strings are checked, not alphaTab's link)
-    expect(second!.notes.map((n) => [n.realValue, n.string, n.isTieDestination])).toEqual([[38, snare.string, true]]);
+    const beats = score.tracks[0]!.staves[0]!.bars[0]!.voices[0]!.beats.filter((beat) => beat.notes.length);
+    expect(beats.map((beat) => [beat.duration, beat.notes.map((n) => [n.realValue, n.isTieDestination])])).toEqual([
+      [
+        8,
+        [
+          [42, false],
+          [38, false],
+        ],
+      ],
+      [8, [[42, false]]],
+    ]);
   });
 
   it('alphaTex out is alphaTex in', async () => {

@@ -50,7 +50,7 @@ export { gmFamily } from '@/project/gm';
 export { chordAt, chordsToText, repeatChords, textToChords } from '@/project/chords';
 export { useSongKey } from '@/project/useSongKey';
 export { tabBeatTicks } from '@/project/tabBeat';
-export { beatsOfBar, snap, type TimedNote } from '@/project/writtenNotes';
+export { asHits, beatsOfBar, snap, type TimedNote } from '@/project/writtenNotes';
 export { DYNAMICS, dynamicOf, levelsOf, writtenLevels } from '@/project/dynamics';
 export { asTabTrack, playedTab, tabOf } from '@/project/tab';
 export { partsOf, songParts, type Part } from '@/project/parts';
