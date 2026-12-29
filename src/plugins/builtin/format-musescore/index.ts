@@ -12,7 +12,7 @@ export const museScorePlugin: Plugin = {
     name: 'format-musescore.name',
     description: 'format-musescore.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],

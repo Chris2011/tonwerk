@@ -3,7 +3,17 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.0] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- **How loud**: choose soft, medium or loud, and the notes from the cursor on are played so; the sign stands below the staff.
+  Pro mode has all eight levels, ppp to fff.
+- Triplets on a staff, in pro mode (key `T`): three eighths in one beat, three quarters in two. Notes played in threes, or
+  with swing, are drawn so by themselves.
+- A tab made from notes keeps their triplets.
+
+## [1.1.0] – 2026-12-29 · Tonwerk 0.19.0
 
 ### Added
 

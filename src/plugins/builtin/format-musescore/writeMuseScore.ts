@@ -184,7 +184,7 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
         if (together?.[0] === beat) {
           const [notes, time] = [beat.tupletNumerator, beat.tupletDenominator];
           // so many of these fill the group
-          const base = (3840 * time) / together.reduce((sum, b) => sum + b.playbackDuration, 0);
+          const base = (3840 * time) / together.reduce((sum, one) => sum + one.playbackDuration, 0);
           out.push(
             `<Tuplet><normalNotes>${time}</normalNotes><actualNotes>${notes}</actualNotes><baseNote>${VALUES[base] ?? VALUES[beat.duration] ?? 'eighth'}</baseNote><Number><style>tuplet</style><text>${notes}</text></Number></Tuplet>`,
           );

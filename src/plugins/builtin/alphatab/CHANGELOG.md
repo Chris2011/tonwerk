@@ -3,7 +3,17 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.2] – Unreleased
+## [1.3.0] – Unreleased
+
+### Added
+
+- Sheet music made from notes shows triplets – three eighths or three quarters – and how loud a part is played.
+
+### Fixed
+
+- Songs saved as MusicXML or Guitar Pro 5 keep triplets and dynamics: bars with triplets were written too long.
+
+## [1.2.2] – 2026-12-29 · Tonwerk 0.19.0
 
 ### Fixed
 

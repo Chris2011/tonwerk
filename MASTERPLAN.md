@@ -1309,7 +1309,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Tabs: other tunings and the capo, bars repeated, copied and pasted, a tab made from any notes (`notation-editor.fromNotes`)
 - [ ] Tabs: a second voice
 - [x] Notes: a staff to write on, for every instrument track, with the piano keys or a MIDI keyboard
-- [ ] Notes: triplets (`beatsOfBar`), dynamics, words; two staves for the piano
+- [x] Notes: triplets (`beatsOfBar`) and dynamics, kept by every writer
+- [ ] Notes: words; two staves for the piano; triplets of sixteenths
 - [ ] Drums on a staff
 - [ ] Plugin `notation-text`: the song as text (alphaTex and ABC first, then TonScript and LilyPond), errors in plain words at
   their line, in sync with the sheet
@@ -1397,6 +1398,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-29 – **Triplets and dynamics** (`notation-editor` 1.2.0, `alphatab` 1.3.0, `format-musescore`, `format-abc`,
+  `format-lilypond`, `format-mei` 1.1.0, app 0.20.0). Still nothing beside the notes: `snap` decides per quarter whether notes
+  begin nearer to thirds than to sixteenths (or end exactly on a third), so recordings in threes and swing are drawn so too, and
+  the staff editor asks the same function where a note is. Loudness is the velocity; `src/project/dynamics.ts` holds the eight
+  levels alphaTab reads. A level counts as written when the note beside it has one as well; played music gets the average of
+  its bar. Found on the way: our writers (MusicXML, GP5, MuseScore, ABC, LilyPond, MEI) wrote triplets of tabs without the
+  tuplet, so bars were too long; LilyPond's `c4\p` counted from the next note on. Limits: no triplets of sixteenths, quarters
+  are counted from the start (after 7/8 bars triplets on the beat snap to sixteenths), tabs have no dynamics.
 - 2026-12-29 – **Notes on a staff** (`notation-editor` 1.1.0, app 0.19.0). No notation is kept: the staff is a view of the
   notes of a clip, cut into written beats by `beatsOfBar`, so piano roll, recordings and staff never disagree and every clip
   can be opened. The price: what the notes do not say – triplets, a second voice, which hand – is not on the staff yet. The
