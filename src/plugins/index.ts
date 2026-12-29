@@ -52,6 +52,7 @@ import { audacityFormatPlugin } from './builtin/format-audacity';
 import { instrumentsBasicPlugin } from './builtin/instruments-basic';
 import { soundFontsPlugin } from './builtin/soundfonts';
 import { midiEffectsPlugin } from './builtin/midi-effects';
+import { notationEditorPlugin } from './builtin/notation-editor';
 import { pianoRollPlugin } from './builtin/piano-roll';
 import { beatMakerPlugin } from './builtin/beat-maker';
 import { loopsPlugin } from './builtin/loops';
@@ -140,6 +141,7 @@ export const builtinPlugins: Plugin[] = [
   soundFontsPlugin,
   ...(BUNDLE_PACKAGES ? [wamHostPlugin] : []),
   midiEffectsPlugin,
+  notationEditorPlugin,
   pianoRollPlugin,
   beatMakerPlugin,
   loopsPlugin,

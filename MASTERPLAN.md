@@ -222,7 +222,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 ✅ |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
-| `notation-editor` | Visual notation/tab editor | P9 |
+| `notation-editor` | Visual notation/tab editor | P9 – tabs ✅, notation and drums open |
 | `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
@@ -1299,7 +1299,21 @@ In this order; every step keeps pro mode as it is:
 - [x] Plugins into the settings in simple mode; help for the page you are on, no shortcuts on phones; a loading
   screen (14, 15, 16)
 
-### P9 – P12
+### P9 Notation editor
+Goal (7.8): write a song visually or as text, both on the same model. Acceptance (8): the same song written both ways, both
+stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then notes, drums, text.
+- [x] A clip of notes that remembers its tab (`NoteClip.tab`, `noteClip.setTab`): strings, frets, note values, techniques –
+  kept when a score is opened in the studio, written again by every writer
+- [x] Plugin `notation-editor`, tabs: simple: tap the notes on a fretboard, note lengths, rests, play; pro: dots, triplets,
+  ties, techniques, bars and beats put in and taken out, keys for everything
+- [ ] Tabs: other tunings and the capo for a new tab, copy and paste, a second voice, a tab made from any notes of a guitar
+- [ ] Notes: a staff to write on, for every instrument track, with the piano keys or a MIDI keyboard; dynamics, words
+- [ ] Drums on a staff
+- [ ] Plugin `notation-text`: the song as text (alphaTex and ABC first, then TonScript and LilyPond), errors in plain words at
+  their line, in sync with the sheet
+- [ ] Acceptance
+
+### P10 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Next after P6: pitch trainer (asked for by the maintainer)
@@ -1381,6 +1395,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-29 – **Tab editor** (`notation-editor` 1.0.0, app 0.18.0): P9 begins with tabs. A written tab is no track of its own
+  kind but a clip of notes that remembers how it is written (`NoteClip.tab`): player, mixer, export, freeze and arrange view
+  need nothing new. What the notes say counts – `tabOf` compares them, so a change in the piano roll never leaves a wrong tab
+  behind. `writeSong` turns such tracks into tab tracks again, so all writers have strings and frets; that also mends songs
+  opened from the library into the studio, which lost them. alphaTab draws; the cursor and taps go through its bounds lookup
+  (`place.ts`). Limits: bars cut or moved in the studio lose the tab, the whole tab is drawn anew after each change.
 - 2026-12-29 – **Free instruments** (`soundfonts` 1.1.0, app 0.17.0): the next source is sounds, not scores. The list
   (`free.json`, from `scripts/fetch-instruments-list.mjs`) is made with the SFZ reader itself, so it names exactly the files a
   key press plays – of a repository of 2.3 GB an instrument needs 5 to 84 MB. They are fetched six at a time from

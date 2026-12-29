@@ -3,6 +3,12 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.1] – Unreleased
+
+### Fixed
+
+- Triplets of a tab are written: saved files and the sheet show them as triplets.
+
 ## [1.2.0] – 2026-12-26 · Tonwerk 0.10.0
 
 ### Added
