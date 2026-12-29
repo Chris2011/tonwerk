@@ -1,7 +1,7 @@
 import type { Cursor } from './tabEdit';
 
 /** What is used here of alphaTab's bounds lookup: where it drew which beat (structural, so tests need no alphaTab). */
-interface Rect {
+export interface Rect {
   x: number;
   y: number;
   w: number;

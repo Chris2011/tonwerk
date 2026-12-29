@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import * as edit from '@/plugins/builtin/notation-editor/staffEdit';
+import { letterNear, pitchOf, spotOf, tapAt, type DrawnStaff } from '@/plugins/builtin/notation-editor/staffPlace';
+
+const Q = 960;
+const BAR = 4 * Q;
+const note = (tick: number, durationTicks: number, pitch: number) => ({ tick, durationTicks, pitch, velocity: 80 });
+const read = (notes: edit.Notes) =>
+  [...notes].sort((a, b) => a.tick - b.tick || a.pitch - b.pitch).map((n) => `${n.tick / Q}+${n.durationTicks / Q} ${n.pitch}`);
+
+describe('notes on a staff, edited', () => {
+  it('a note takes the place of what was there and ends what sounds into it', () => {
+    const notes = [note(0, 2 * Q, 60), note(2 * Q, Q, 62), note(3 * Q, Q, 64)];
+    expect(read(edit.put(notes, Q, 67, 2 * Q))).toEqual(['0+1 60', '1+2 67', '3+1 64']);
+  });
+
+  it('finds freely played notes where they are drawn and leaves the others as played', () => {
+    const played = [note(13, 900, 60), note(970, 940, 64)];
+    expect(edit.chordAt(played, Q)).toEqual([played[1]]);
+    expect(edit.remove(played, { tick: Q })).toEqual([played[0]]);
+  });
+
+  it('builds a chord note by note; the same note again goes', () => {
+    const chord = edit.toggle(edit.toggle([], 0, 60, Q), 0, 64, 2 * Q);
+    expect(read(chord)).toEqual(['0+1 60', '0+1 64']);
+    expect(read(edit.toggle(chord, 0, 60, Q))).toEqual(['0+1 64']);
+    expect(read(edit.setLength(chord, 0, 2 * Q))).toEqual(['0+2 60', '0+2 64']);
+  });
+
+  it('moves one note of a chord, but not onto another', () => {
+    const chord = [note(0, Q, 60), note(0, Q, 61)];
+    expect(edit.transpose(chord, { tick: 0, pitch: 60 }, 1)).toBeUndefined();
+    expect(read(edit.transpose(chord, { tick: 0, pitch: 61 }, 1)!)).toEqual(['0+1 60', '0+1 62']);
+    expect(read(edit.transpose(chord, { tick: 0 }, 12)!)).toEqual(['0+1 72', '0+1 73']);
+  });
+
+  it('goes from note to note, and through silence by a length', () => {
+    const notes = [note(0, Q, 60), note(3 * Q, Q, 62)];
+    expect(edit.forward(notes, 0, Q)).toBe(Q);
+    expect(edit.forward(notes, Q, BAR)).toBe(3 * Q);
+    expect(edit.back(notes, 3 * Q, Q)).toBe(2 * Q);
+    expect(edit.back(notes, 2 * Q, BAR)).toBe(Q);
+    expect(edit.back(notes, Q, Q)).toBe(0);
+    expect(edit.back(notes, 0, Q)).toBe(0);
+  });
+
+  it('repeats a bar and takes one out', () => {
+    const notes = [note(0, Q, 60), note(BAR, Q, 62)];
+    const twice = edit.repeatBar(notes, 0, BAR);
+    expect(read(twice)).toEqual(['0+1 60', '4+1 60', '8+1 62']);
+    expect(read(edit.removeBar(twice, 0, BAR))).toEqual(['0+1 60', '4+1 62']);
+  });
+
+  it('knows how a length is written, and turns articulations on and off', () => {
+    expect(edit.lengthOf(1.5 * Q)).toEqual({ duration: 4, dotted: true });
+    expect(edit.lengthOf(1.25 * Q)).toEqual({ duration: 4, dotted: false });
+    const short = edit.articulate([note(0, Q, 60)], { tick: 0 }, 'staccato');
+    expect(short[0]!.articulation).toBe('staccato');
+    expect(edit.articulate(short, { tick: 0 }, 'staccato')).toEqual([note(0, Q, 60)]);
+  });
+});
+
+describe('the staff on paper', () => {
+  const beat = (x: number, start: number, ticks: number, notes: [number, number][] = []) => ({
+    onNotesX: x,
+    beat: { absolutePlaybackStart: start, playbackDuration: ticks },
+    notes: notes.map(([realValue, y]) => ({ note: { realValue }, noteHeadBounds: { x, y: y - 5, w: 10, h: 10 } })),
+  });
+  // treble clef, lines 10 apart from y 100: a quarter B4 (middle line), then a rest of three quarters
+  const sheet = (clef: number, clefOttava: number): DrawnStaff => ({
+    staffSystems: [
+      {
+        bars: [
+          {
+            bars: [
+              {
+                realBounds: { x: 0, y: 100, w: 400, h: 40 },
+                bar: { clef, clefOttava },
+                beats: [beat(50, 0, Q, [[71, 120]]), beat(100, Q, 3 * Q)],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  const treble = sheet(4, 2);
+  const C = [0, 0, 0, 0, 0, 0, 0];
+
+  it('a tap means the note there, or a line and a time in silence', () => {
+    expect(tapAt(treble, 52, 121, Q)).toMatchObject({ tick: 0, pitch: 71 });
+    const free = tapAt(treble, 205, 130, Q)!;
+    expect(free).toEqual({ tick: 2 * Q, step: pitchOfStep(67) });
+    expect(pitchOf(free.step, C)).toBe(67);
+    // one ledger line below: middle C
+    expect(pitchOf(tapAt(treble, 100, 150, Q)!.step, C)).toBe(60);
+  });
+
+  it('bass and guitar clefs, and the sharps of the key', () => {
+    expect(pitchOf(tapAt(sheet(3, 2), 100, 100, Q)!.step, C)).toBe(57);
+    expect(pitchOf(tapAt(sheet(4, 3), 100, 100, Q)!.step, C)).toBe(65);
+    expect(pitchOf(tapAt(treble, 100, 100, Q)!.step, [0, 0, 0, 1, 0, 0, 0])).toBe(78);
+    expect(letterNear(6, 60, C)).toBe(59);
+  });
+
+  it('shows a time inside a rest as far along as it is', () => {
+    expect(spotOf(treble, 0, 71)).toEqual({ x: 50, top: 100, height: 40, y: 120 });
+    expect(spotOf(treble, 2 * Q)).toEqual({ x: 200, top: 100, height: 40 });
+    expect(spotOf(treble, BAR)).toBeUndefined();
+  });
+});
+
+/** The step of a white key, counted by hand: seven an octave. */
+function pitchOfStep(pitch: number): number {
+  return Math.floor(pitch / 12) * 7 + [0, 2, 4, 5, 7, 9, 11].indexOf(pitch % 12);
+}
