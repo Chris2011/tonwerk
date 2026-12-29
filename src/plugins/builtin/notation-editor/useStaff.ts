@@ -1,0 +1,99 @@
+import { computed, shallowRef, watch } from 'vue';
+import { timelineOf, type Note, type PluginContext, type Project } from '@/plugin-api';
+import { endOf, GRID, type Notes, type Spot } from './staffEdit';
+
+/** The notes of a clip as a staff has them, from the bar line the clip begins in, and the way back into the song. */
+export function useStaff(ctx: PluginContext, clipId: () => string) {
+  const project = computed(() => ctx.project.get());
+  const timeline = computed(() => timelineOf(project.value));
+  const found = computed(() => {
+    for (const track of project.value.tracks) {
+      const clip = track.kind === 'instrument' ? track.clips.find((c) => c.id === clipId()) : undefined;
+      if (clip && track.kind === 'instrument') {
+        return { track, clip };
+      }
+    }
+    return undefined;
+  });
+  const first = computed(() => timeline.value.bar(found.value?.clip.startTick ?? 0));
+  const origin = computed(() => timeline.value.barStart(first.value));
+  /** The clip may begin inside its bar; nothing can be written before it. */
+  const offset = computed(() => (found.value?.clip.startTick ?? 0) - origin.value);
+  const least = computed(() => Math.ceil(offset.value / GRID) * GRID);
+  const barOf = (tick: number) => timeline.value.bar(origin.value + tick) - first.value;
+  const barStart = (bar: number) => timeline.value.barStart(first.value + bar) - origin.value;
+
+  const read = () => (found.value?.clip.notes ?? []).map((n): Note => ({ ...n, tick: n.tick + offset.value }));
+  const end = () => offset.value + (found.value?.clip.lengthTicks ?? 0);
+  // what is shown is a step ahead of the song while it is being saved, so quick playing loses nothing
+  const notes = shallowRef<Notes>(read());
+  const length = shallowRef(end());
+  let saving = 0;
+  function follow(): void {
+    notes.value = read();
+    length.value = end();
+  }
+  watch(found, () => !saving && follow());
+  /** `until`: where the part ends now; it grows by whole bars when a note goes past that. */
+  async function save(next: Notes, until = length.value): Promise<void> {
+    if (next === notes.value && until === length.value) {
+      return;
+    }
+    const last = Math.max(0, ...next.map(endOf));
+    notes.value = next;
+    length.value = last > until ? barStart(barOf(last - 1) + 1) : until;
+    saving++;
+    const result = await ctx.commands.execute('noteClip.setNotes', {
+      id: clipId(),
+      notes: next.map((n) => ({ ...n, tick: Math.max(0, n.tick - offset.value) })),
+      lengthTicks: length.value - offset.value,
+    });
+    saving--;
+    if (!result.ok) {
+      ctx.ui.toast({ kind: 'error', text: `errors.${result.error.code}`, params: result.error.params });
+    }
+    if (!saving) {
+      follow();
+    }
+  }
+
+  /** This part alone, from its first bar, for the sheet, with the bar of the cursor. */
+  function songWith(cursor: Spot): Project | undefined {
+    const { track, clip } = found.value ?? {};
+    if (!track || !clip) {
+      return undefined;
+    }
+    const bars = Array.from({ length: Math.max(barOf(cursor.tick), barOf(length.value - 1)) + 1 }, (_, i) => i);
+    const { noteEffects: _effects, lyrics: _lyrics, ...part } = track;
+    return {
+      ...project.value,
+      tempoMap: project.value.tempoMap.slice(0, 1),
+      meterMap: bars.map((bar) => ({ ...timeline.value.meter(first.value + bar), bar })),
+      keyMap: project.value.keyMap.map((key) => ({ ...key, tick: Math.max(0, key.tick - origin.value) })),
+      chords: [],
+      tracks: [
+        { ...part, clips: [{ id: clip.id, startTick: 0, lengthTicks: length.value, notes: notes.value }] },
+        // never drawn: a song has as many bars as its longest tab, so this one keeps the empty bars at the end
+        {
+          ...part,
+          id: 'bars',
+          kind: 'tab',
+          instrument: 'guitar',
+          tuning: [40],
+          capo: 0,
+          sound: part.instrument,
+          measures: bars.map(() => ({ beats: [] })),
+        },
+      ],
+    } as unknown as Project;
+  }
+
+  /** The key at a time of the part: C major while the song names none. */
+  const { keyFor, keyScale } = ctx.services.get('theory');
+  function scaleAt(tick: number) {
+    const key = [...project.value.keyMap].reverse().find((k) => k.tick <= origin.value + tick);
+    return keyScale(keyFor(key?.tonic ?? 0, key?.mode ?? 'major'));
+  }
+  const meterAt = (tick: number) => timeline.value.meter(first.value + barOf(tick));
+  return { project, found, first, origin, least, notes, length, barOf, barStart, meterAt, save, songWith, scaleAt };
+}
