@@ -147,17 +147,14 @@ const noteClips = computed(() =>
 const chosenNotes = computed(() => noteClips.value.some(({ clip }) => clip.id === chosenId.value));
 const canEditNotes = studio.has('piano-roll.open');
 const canEditTab = studio.has('notation-editor.open');
-/** The chosen notes are a tab to edit, or – drums are not – can be edited on a staff. */
+/** The chosen notes are a tab to edit, or can be edited on a staff. */
 const chosenTab = computed(() => {
   const track = canEditTab && tracks.value.find((tr) => tr.kind === 'instrument' && tr.clips.some((c) => c.id === chosenId.value));
   if (!track || track.kind !== 'instrument') {
     return undefined;
   }
   const clip = track.clips.find((c) => c.id === chosenId.value)!;
-  if (tabOf(clip, studio.timeline.value, studio.project.value.ppq)) {
-    return 'edit';
-  }
-  return studio.instrumentOf(track.instrument)?.drums ? undefined : 'make';
+  return tabOf(clip, studio.timeline.value, studio.project.value.ppq) ? 'edit' : 'make';
 });
 const canKeepLoop = studio.has('loops.keep');
 const canTakes = studio.has('takes.open');

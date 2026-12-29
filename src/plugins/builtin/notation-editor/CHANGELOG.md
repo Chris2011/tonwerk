@@ -3,7 +3,14 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.0] – Unreleased
+## [1.3.0] – Unreleased
+
+### Added
+
+- **Drums on a staff**: tap the pads, the lines, the keys 1 to 9, or play an electronic kit by MIDI. Hits are added to what is
+  there, so write the hi-hat first, then kick and snare below it. Beats of the studio open here too.
+
+## [1.2.0] – 2026-12-29 · Tonwerk 0.20.0
 
 ### Added
 

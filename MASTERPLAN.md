@@ -222,7 +222,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 ✅ |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
-| `notation-editor` | Visual notation/tab editor | P9 – tabs and notes ✅, drums open |
+| `notation-editor` | Visual notation/tab editor | P9 – tabs, notes and drums ✅ |
 | `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
@@ -1311,7 +1311,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Notes: a staff to write on, for every instrument track, with the piano keys or a MIDI keyboard
 - [x] Notes: triplets (`beatsOfBar`) and dynamics, kept by every writer
 - [ ] Notes: words; two staves for the piano; triplets of sixteenths
-- [ ] Drums on a staff
+- [x] Drums on a staff
 - [ ] Plugin `notation-text`: the song as text (alphaTex and ABC first, then TonScript and LilyPond), errors in plain words at
   their line, in sync with the sheet
 - [ ] Acceptance
@@ -1398,6 +1398,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-29 – **Drums on a staff** (`notation-editor` 1.3.0, `alphatab` 1.3.1, `studio` 1.3.2, app 0.21.0). The same editor with
+  pads (`drums.ts`, `DrumPads.vue`); alphaTab's lines name the drum of a tap. Hits have no length that matters, so writing adds
+  instead of replacing, the chosen length is the step of the cursor, and `asHits` writes each hit up to the next one or the end
+  of its quarter – in every file we save as well; how long a drum was written in an opened score is not kept. Limits: one voice
+  (stems of hands and feet together), no ghost notes or rolls.
 - 2026-12-29 – **Triplets and dynamics** (`notation-editor` 1.2.0, `alphatab` 1.3.0, `format-musescore`, `format-abc`,
   `format-lilypond`, `format-mei` 1.1.0, app 0.20.0). Still nothing beside the notes: `snap` decides per quarter whether notes
   begin nearer to thirds than to sixteenths (or end exactly on a third), so recordings in threes and swing are drawn so too, and

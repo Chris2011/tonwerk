@@ -3,7 +3,13 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.3.0] – Unreleased
+## [1.3.1] – Unreleased
+
+### Fixed
+
+- Drums are written up to the next hit or the end of the beat, instead of as sixteenths with rests or with ties.
+
+## [1.3.0] – 2026-12-29 · Tonwerk 0.20.0
 
 ### Added
 
