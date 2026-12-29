@@ -23,7 +23,7 @@ export const soundFontsPlugin: Plugin = {
     name: 'soundfonts.name',
     description: 'soundfonts.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     permissions: ['network'],
