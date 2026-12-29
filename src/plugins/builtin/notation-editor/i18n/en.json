@@ -1,0 +1,85 @@
+{
+  "notation-editor": {
+    "name": "Tab editor",
+    "description": "Write tabs for guitar, bass or ukulele: tap the notes on a fretboard, hear them, save them for other programs.",
+    "new": "Write a tab",
+    "open": "Open in the tab editor",
+    "startSubtitle": "What do you want to write for?",
+    "where": "Where to",
+    "newSong": "New song",
+    "songTitle": "My tab",
+    "instruments": {
+      "guitar": {
+        "name": "Guitar",
+        "text": "Six strings, tuned as usual: E A D G B E."
+      },
+      "bass": {
+        "name": "Bass",
+        "text": "Four strings: E A D G."
+      },
+      "ukulele": {
+        "name": "Ukulele",
+        "text": "Four strings: G C E A."
+      }
+    },
+    "back": "To the song",
+    "subtitle": "Tap a place on the fretboard: the note lands where the cursor is.",
+    "gone": "This tab is not there any more.",
+    "noTab": "The notes of this clip were changed elsewhere, so there is no tab for them any more. Undo brings it back.",
+    "play": "Play",
+    "stop": "Stop",
+    "undo": "Undo",
+    "saveAs": "Save as …",
+    "saveAsText": "The whole song as a file. What do you want to open it with?",
+    "cancel": "Cancel",
+    "saved": "Saved: {name}",
+    "at": "Bar {bar}, note {beat}, string {number} ({string})",
+    "sheet": "Your tab",
+    "notDrawn": "The tab cannot be drawn. Load the page again; your notes are saved.",
+    "length": "Length",
+    "lengths": {
+      "1": "Whole note: four beats",
+      "2": "Half note: two beats",
+      "4": "Quarter note: one beat",
+      "8": "Eighth note: half a beat",
+      "16": "Sixteenth note: a quarter of a beat",
+      "32": "Thirty-second note",
+      "64": "Sixty-fourth note"
+    },
+    "dotted": "Dotted",
+    "triplet": "Triplet",
+    "howLabel": "Notes on the fretboard",
+    "how": {
+      "melody": "One by one",
+      "chord": "Together"
+    },
+    "previous": "Back",
+    "next": "Next",
+    "rest": "Rest",
+    "delete": "Delete",
+    "hold": "Hold on",
+    "insert": "Insert",
+    "bar": "Bar",
+    "full": "The bar has no room for that. Choose a shorter length, or go on to the next bar.",
+    "nothingToHold": "There is no note before this one to hold.",
+    "neck": "Fretboard",
+    "place": "String {string}, fret {fret}: {note}",
+    "techniquesLabel": "How the note is played",
+    "techniques": {
+      "hammer": "Hammer-on / pull-off",
+      "slide": "Slide",
+      "bend": "Bend",
+      "vibrato": "Vibrato",
+      "palmMute": "Palm mute",
+      "letRing": "Let ring",
+      "harmonic": "Harmonic",
+      "dead": "Dead note"
+    },
+    "keys": "Keys: arrows move, 0–24 sets the fret, + and − the length, . dots, R rests, Del deletes, Space plays."
+  },
+  "errors": {
+    "notation-editor": {
+      "unknown": "A tab can be written for a guitar, a bass or a ukulele."
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "notation-editor": {
+    "name": "Tab-Editor",
+    "description": "Schreib Tabs für Gitarre, Bass oder Ukulele: Töne auf dem Griffbrett antippen, anhören, für andere Programme speichern.",
+    "new": "Tab schreiben",
+    "open": "Im Tab-Editor öffnen",
+    "startSubtitle": "Wofür möchtest du schreiben?",
+    "where": "Wohin",
+    "newSong": "Neuer Song",
+    "songTitle": "Meine Tab",
+    "instruments": {
+      "guitar": {
+        "name": "Gitarre",
+        "text": "Sechs Saiten, wie üblich gestimmt: E A D G H E."
+      },
+      "bass": {
+        "name": "Bass",
+        "text": "Vier Saiten: E A D G."
+      },
+      "ukulele": {
+        "name": "Ukulele",
+        "text": "Vier Saiten: G C E A."
+      }
+    },
+    "back": "Zum Song",
+    "subtitle": "Tippe auf das Griffbrett: Der Ton landet dort, wo der Cursor steht.",
+    "gone": "Diese Tab gibt es nicht mehr.",
+    "noTab": "Die Noten dieses Clips wurden woanders geändert, deshalb gibt es dafür keine Tab mehr. Rückgängig holt sie zurück.",
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "undo": "Rückgängig",
+    "saveAs": "Speichern als …",
+    "saveAsText": "Der ganze Song als Datei. Womit möchtest du ihn öffnen?",
+    "cancel": "Abbrechen",
+    "saved": "Gespeichert: {name}",
+    "at": "Takt {bar}, Ton {beat}, Saite {number} ({string})",
+    "sheet": "Deine Tab",
+    "notDrawn": "Die Tab lässt sich nicht zeichnen. Lade die Seite neu; deine Noten sind gespeichert.",
+    "length": "Länge",
+    "lengths": {
+      "1": "Ganze Note: vier Schläge",
+      "2": "Halbe Note: zwei Schläge",
+      "4": "Viertelnote: ein Schlag",
+      "8": "Achtelnote: ein halber Schlag",
+      "16": "Sechzehntelnote: ein viertel Schlag",
+      "32": "Zweiunddreißigstelnote",
+      "64": "Vierundsechzigstelnote"
+    },
+    "dotted": "Punktiert",
+    "triplet": "Triole",
+    "howLabel": "Töne auf dem Griffbrett",
+    "how": {
+      "melody": "Nacheinander",
+      "chord": "Zusammen"
+    },
+    "previous": "Zurück",
+    "next": "Weiter",
+    "rest": "Pause",
+    "delete": "Löschen",
+    "hold": "Halten",
+    "insert": "Einfügen",
+    "bar": "Takt",
+    "full": "Dafür ist im Takt kein Platz. Nimm eine kürzere Länge oder geh zum nächsten Takt.",
+    "nothingToHold": "Davor ist kein Ton, der gehalten werden kann.",
+    "neck": "Griffbrett",
+    "place": "Saite {string}, Bund {fret}: {note}",
+    "techniquesLabel": "Wie der Ton gespielt wird",
+    "techniques": {
+      "hammer": "Hammer-on / Pull-off",
+      "slide": "Slide",
+      "bend": "Bending",
+      "vibrato": "Vibrato",
+      "palmMute": "Palm Mute",
+      "letRing": "Klingen lassen",
+      "harmonic": "Flageolett",
+      "dead": "Dead Note"
+    },
+    "keys": "Tasten: Pfeile bewegen, 0–24 setzt den Bund, + und − die Länge, . punktiert, R Pause, Entf löscht, Leertaste spielt."
+  },
+  "errors": {
+    "notation-editor": {
+      "unknown": "Eine Tab gibt es für Gitarre, Bass oder Ukulele."
+    }
+  }
+}
