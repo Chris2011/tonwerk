@@ -42,6 +42,7 @@ export type { AutomatedParam, Effect, EffectParam, EffectPreset, EffectType } fr
 export type { NoteContext, NoteEffectParam, NoteEffectType } from '@/noteEffects/noteEffects';
 export { phrased } from '@/player/phrasing';
 export { showNote } from '@/theory/showNote';
+export { placeOnStrings, type Fret } from '@/theory/placeOnStrings';
 export { chordTones as chordTonesOf } from '@/theory/voicings';
 export { paramsOf } from '@/effects/effects';
 export { GM_DRUMS, MASTER, PPQ } from '@/project/types';
@@ -49,6 +50,7 @@ export { gmFamily } from '@/project/gm';
 export { chordAt, chordsToText, repeatChords, textToChords } from '@/project/chords';
 export { useSongKey } from '@/project/useSongKey';
 export { tabBeatTicks } from '@/project/tabBeat';
+export { beatsOfBar, snap, type TimedNote } from '@/project/writtenNotes';
 export { asTabTrack, playedTab, tabOf } from '@/project/tab';
 export { partsOf, songParts, type Part } from '@/project/parts';
 export { cutClip, layClips, type ClipToLay } from '@/project/layClips';

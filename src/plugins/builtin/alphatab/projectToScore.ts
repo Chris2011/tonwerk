@@ -1,7 +1,6 @@
 import type * as AlphaTabModule from '@coderline/alphatab';
 import type { model } from '@coderline/alphatab';
-import { GM_DRUMS, gmFamily, PPQ, type Project } from '@/plugin-api';
-import { beatsOfBar, snap, type TimedNote } from './quantize';
+import { beatsOfBar, GM_DRUMS, gmFamily, PPQ, snap, type Project, type TimedNote } from '@/plugin-api';
 
 type AlphaTab = typeof AlphaTabModule;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -84,7 +83,7 @@ function techniques(m: AlphaTab['model'], note: model.Note, { techniques: writte
 
 /**
  * A Tonwerk project as an alphaTab score: for the player (songs alphaTab cannot read, like MIDI) and for the writers
- * (GP7, alphaTex, MIDI). Instrument tracks become notation, their notes snapped to sixteenths (`quantize.ts`); tab
+ * (GP7, alphaTex, MIDI). Instrument tracks become notation, their notes snapped to sixteenths (`beatsOfBar`); tab
  * tracks keep their bars, strings, frets and techniques.
  */
 export function projectToScore(alphaTab: AlphaTab, project: Project): model.Score {

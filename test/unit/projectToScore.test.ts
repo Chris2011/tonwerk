@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import * as alphaTab from '@coderline/alphatab';
 import { describe, expect, it } from 'vitest';
 import { projectToScore } from '@/plugins/builtin/alphatab/projectToScore';
-import { beatsOfBar, snap } from '@/plugins/builtin/alphatab/quantize';
+import { beatsOfBar, snap } from '@/project/writtenNotes';
 import { readMidi } from '@/plugins/builtin/format-midi/readMidi';
 import { fromScore } from '@/plugins/builtin/studio/fromScore';
 import { createProject, createTrack } from '@/project/schema';

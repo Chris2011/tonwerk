@@ -1,4 +1,4 @@
-import { GM_DRUMS, gmFamily, type Project, type Track } from '@/plugin-api';
+import { GM_DRUMS, gmFamily, type Fret, type Project, type Track } from '@/plugin-api';
 import { tabBeatTicks, timelineOf } from '@/plugin-api';
 
 /** The drums a drum target or a hit names (ADR-005); other percussion is not played along. */
@@ -31,12 +31,6 @@ const GM_DRUM: Record<number, Drum> = {
 export const drumOf = (note: number): Drum | undefined => GM_DRUM[note];
 /** The drums in the order of their lanes: from the foot (kick) up to the cymbals. */
 export const DRUMS: readonly Drum[] = ['kick', 'snare', 'hihat', 'tom', 'cymbal'];
-
-/** Where a note is played on a stringed instrument: zero-based string (lowest first, as in the model) and fret. */
-export interface Fret {
-  string: number;
-  fret: number;
-}
 
 /** What the player has to play, in song time. */
 export type Target = {
@@ -154,24 +148,4 @@ export function targetsOf(project: Project, trackId: string): Target[] {
     }
   }
   return targets.map((target, id) => ({ ...target, id }) as Target);
-}
-
-/**
- * Where a stringed instrument plays these pitches when nothing says so (a MIDI track): the highest pitch on the highest
- * free string it fits on, and so on down – low frets, open strings, as a beginner plays. A pitch that fits no free
- * string is left out.
- * shortcut: string by string, no hand position across notes; a real fingering would keep the hand where it is
- */
-export function placeOnStrings(pitches: readonly number[], tuning: readonly number[], frets = 19): Fret[] {
-  const free = new Set(tuning.keys());
-  return [...pitches]
-    .sort((a, b) => b - a)
-    .flatMap((pitch) => {
-      const string = [...free].reverse().find((s) => pitch - tuning[s]! >= 0 && pitch - tuning[s]! <= frets);
-      if (string === undefined) {
-        return [];
-      }
-      free.delete(string);
-      return [{ string, fret: pitch - tuning[string]! }];
-    });
 }

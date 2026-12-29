@@ -1,4 +1,5 @@
-import { placeOnStrings, type Target } from './engine/targets';
+import { placeOnStrings } from '@/plugin-api';
+import type { Target } from './engine/targets';
 
 /** A note on a string, for the views of stringed instruments (note highway, scrolling tab). */
 export interface StringNote {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { judgeRun, type MatchOptions, type Played } from '@/plugins/builtin/play-along/engine/match';
 import { summarize } from '@/plugins/builtin/play-along/engine/score';
-import { laneOf, placeOnStrings, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
+import { laneOf, targetsOf, type Target } from '@/plugins/builtin/play-along/engine/targets';
+import { placeOnStrings } from '@/theory/placeOnStrings';
 import { stringNotes } from '@/plugins/builtin/play-along/stringNotes';
 import { timelineOf } from '@/project/timeline';
 import { scoreIndexes } from '@/plugins/builtin/play-along/backing';

@@ -7,7 +7,7 @@
  * tuplets when someone reads such songs in the player.
  */
 
-import type { Articulation } from '@/plugin-api';
+import type { Articulation } from './types';
 
 /** A note on the timeline (ticks): `pitch` is the MIDI note (or the drum on a drum track). */
 export interface TimedNote {
