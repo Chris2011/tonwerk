@@ -1,13 +1,13 @@
 {
   "notation-editor": {
-    "name": "Tab editor",
-    "description": "Write tabs for guitar, bass or ukulele: tap the notes on a fretboard, hear them, save them for other programs.",
-    "new": "Write a tab",
-    "open": "Open in the tab editor",
+    "name": "Tabs and notes",
+    "description": "Write a tab on a fretboard or notes on a staff, hear them, save them for other programs.",
+    "new": "Write a tab or notes",
+    "open": "Open as a tab or notes",
     "startSubtitle": "What do you want to write for?",
     "where": "Where to",
     "newSong": "New song",
-    "songTitle": "My tab",
+    "songTitle": "My song",
     "instruments": {
       "guitar": {
         "name": "Guitar",
@@ -20,11 +20,23 @@
       "ukulele": {
         "name": "Ukulele",
         "text": "Four strings: G C E A."
+      },
+      "piano": {
+        "name": "Piano",
+        "text": "One staff."
+      },
+      "violin": {
+        "name": "Violin",
+        "text": "Melodies, high and clear."
+      },
+      "flute": {
+        "name": "Flute",
+        "text": "Melodies, soft."
       }
     },
     "back": "To the song",
     "subtitle": "Tap a place on the fretboard: the note lands where the cursor is.",
-    "gone": "This tab is not there any more.",
+    "gone": "This is not there any more.",
     "play": "Play",
     "stop": "Stop",
     "undo": "Undo",
@@ -34,7 +46,7 @@
     "saved": "Saved: {name}",
     "at": "Bar {bar}, note {beat}, string {number} ({string})",
     "sheet": "Your tab",
-    "notDrawn": "The tab cannot be drawn. Load the page again; your notes are saved.",
+    "notDrawn": "The sheet cannot be drawn. Load the page again; your notes are saved.",
     "length": "Length",
     "lengths": {
       "1": "Whole note: four beats",
@@ -47,7 +59,7 @@
     },
     "dotted": "Dotted",
     "triplet": "Triplet",
-    "howLabel": "Notes on the fretboard",
+    "howLabel": "Notes you tap",
     "how": {
       "melody": "One by one",
       "chord": "Together"
@@ -104,11 +116,33 @@
       "ukulele-standard": "Standard",
       "bass-4": "Standard",
       "bass-5": "Standard"
-    }
+    },
+    "kinds": {
+      "tab": "As a tab",
+      "staff": "As notes on a staff"
+    },
+    "asTab": "As a tab …",
+    "nothing": "nothing yet",
+    "staffAt": "Bar {bar}, beat {beat}: {notes}",
+    "staffSheet": "Your notes",
+    "staffSubtitle": "Tap a line, or play the keys below: the note lands where the cursor is.",
+    "lower": "Lower",
+    "higher": "Higher",
+    "pianoKeys": "Piano keys",
+    "articulations": {
+      "staccato": "Short",
+      "legato": "Bound"
+    },
+    "midi": {
+      "connect": "Use a MIDI keyboard",
+      "connected": "Plays along: {names}",
+      "none": "No MIDI keyboard found. Plug one in; it works at once."
+    },
+    "staffKeys": "Keys: C to B write notes, ← → move, ↑ ↓ make a note higher or lower (with Shift an octave), + and − the length, . dots, R rests, Del deletes, Space plays."
   },
   "errors": {
     "notation-editor": {
-      "unknown": "A tab can be written for a guitar, a bass or a ukulele.",
+      "unknown": "Choose one of the instruments of this page.",
       "notOnBar": "A tab begins with a bar. Move the clip to the start of a bar first.",
       "outOfReach": "None of these notes can be played on these strings."
     }

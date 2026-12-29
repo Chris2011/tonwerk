@@ -1,13 +1,13 @@
 {
   "notation-editor": {
-    "name": "Tab-Editor",
-    "description": "Schreib Tabs für Gitarre, Bass oder Ukulele: Töne auf dem Griffbrett antippen, anhören, für andere Programme speichern.",
-    "new": "Tab schreiben",
-    "open": "Im Tab-Editor öffnen",
+    "name": "Tabs und Noten",
+    "description": "Schreib eine Tab auf dem Griffbrett oder Noten auf Linien, hör sie an und speichere sie für andere Programme.",
+    "new": "Tab oder Noten schreiben",
+    "open": "Als Tab oder Noten öffnen",
     "startSubtitle": "Wofür möchtest du schreiben?",
     "where": "Wohin",
     "newSong": "Neuer Song",
-    "songTitle": "Meine Tab",
+    "songTitle": "Mein Lied",
     "instruments": {
       "guitar": {
         "name": "Gitarre",
@@ -20,11 +20,23 @@
       "ukulele": {
         "name": "Ukulele",
         "text": "Vier Saiten: G C E A."
+      },
+      "piano": {
+        "name": "Klavier",
+        "text": "Eine Notenzeile."
+      },
+      "violin": {
+        "name": "Geige",
+        "text": "Melodien, hoch und klar."
+      },
+      "flute": {
+        "name": "Flöte",
+        "text": "Melodien, weich."
       }
     },
     "back": "Zum Song",
     "subtitle": "Tippe auf das Griffbrett: Der Ton landet dort, wo der Cursor steht.",
-    "gone": "Diese Tab gibt es nicht mehr.",
+    "gone": "Das gibt es nicht mehr.",
     "play": "Abspielen",
     "stop": "Stopp",
     "undo": "Rückgängig",
@@ -34,7 +46,7 @@
     "saved": "Gespeichert: {name}",
     "at": "Takt {bar}, Ton {beat}, Saite {number} ({string})",
     "sheet": "Deine Tab",
-    "notDrawn": "Die Tab lässt sich nicht zeichnen. Lade die Seite neu; deine Noten sind gespeichert.",
+    "notDrawn": "Das Blatt lässt sich nicht zeichnen. Lade die Seite neu; deine Noten sind gespeichert.",
     "length": "Länge",
     "lengths": {
       "1": "Ganze Note: vier Schläge",
@@ -47,7 +59,7 @@
     },
     "dotted": "Punktiert",
     "triplet": "Triole",
-    "howLabel": "Töne auf dem Griffbrett",
+    "howLabel": "Töne, die du antippst",
     "how": {
       "melody": "Nacheinander",
       "chord": "Zusammen"
@@ -104,11 +116,33 @@
       "ukulele-standard": "Standard",
       "bass-4": "Standard",
       "bass-5": "Standard"
-    }
+    },
+    "kinds": {
+      "tab": "Als Tab",
+      "staff": "Als Noten auf Linien"
+    },
+    "asTab": "Als Tab …",
+    "nothing": "noch nichts",
+    "staffAt": "Takt {bar}, Schlag {beat}: {notes}",
+    "staffSheet": "Deine Noten",
+    "staffSubtitle": "Tipp auf eine Linie oder spiel die Tasten unten: Der Ton landet, wo der Cursor ist.",
+    "lower": "Tiefer",
+    "higher": "Höher",
+    "pianoKeys": "Klaviertasten",
+    "articulations": {
+      "staccato": "Kurz",
+      "legato": "Gebunden"
+    },
+    "midi": {
+      "connect": "MIDI-Keyboard benutzen",
+      "connected": "Spielt mit: {names}",
+      "none": "Kein MIDI-Keyboard gefunden. Steck eines an, es geht sofort."
+    },
+    "staffKeys": "Tasten: C bis H schreiben Töne, ← → bewegen, ↑ ↓ machen einen Ton höher oder tiefer (mit Umschalt eine Oktave), + und − die Länge, . punktiert, R Pause, Entf löscht, Leertaste spielt."
   },
   "errors": {
     "notation-editor": {
-      "unknown": "Eine Tab gibt es für Gitarre, Bass oder Ukulele.",
+      "unknown": "Wähl eines der Instrumente auf dieser Seite.",
       "notOnBar": "Eine Tab beginnt mit einem Takt. Schieb den Clip zuerst an einen Taktanfang.",
       "outOfReach": "Keiner dieser Töne lässt sich auf diesen Saiten spielen."
     }

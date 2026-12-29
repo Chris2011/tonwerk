@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { useRafFn } from '@vueuse/core';
-import { computed, onBeforeUnmount, shallowRef, watch } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
 import {
   persisted,
   playedTab,
@@ -17,17 +15,16 @@ import {
 } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwToggle } from '@/shared/ui';
 import BarTools from './BarTools.vue';
+import EditorBar from './EditorBar.vue';
 import FretPicker from './FretPicker.vue';
-import MakeTab from './MakeTab.vue';
-import SaveTab from './SaveTab.vue';
+import { forEditor } from './keys';
 import TabSheet from './TabSheet.vue';
 import * as edit from './tabEdit';
+import { useSound } from './useSound';
 
 /** One tab: the sheet with a cursor, a neck to tap the notes on, how long they are. */
-const { ctx } = defineProps<{ ctx: PluginContext }>();
+const { ctx, clipId } = defineProps<{ ctx: PluginContext; clipId: string }>();
 const { t } = useI18n();
-const route = useRoute();
-const clipId = computed(() => String(route.params.clipId));
 const settings = ctx.services.get('settings');
 const pro = computed(() => settings.mode() === 'pro');
 
@@ -35,7 +32,7 @@ const project = computed(() => ctx.project.get());
 const timeline = computed(() => timelineOf(project.value));
 const found = computed(() => {
   for (const track of project.value.tracks) {
-    const clip = track.kind === 'instrument' ? track.clips.find((c) => c.id === clipId.value) : undefined;
+    const clip = track.kind === 'instrument' ? track.clips.find((c) => c.id === clipId) : undefined;
     if (clip) {
       const read = tabOf(clip, timeline.value, project.value.ppq);
       return { track, clip, first: read?.first ?? 0, tab: read && (JSON.parse(JSON.stringify(read.tab)) as ClipTab) };
@@ -61,7 +58,7 @@ async function save(next: ClipTab): Promise<void> {
   }
   tab.value = next;
   saving++;
-  const result = await ctx.commands.execute('noteClip.setTab', { id: clipId.value, tab: next });
+  const result = await ctx.commands.execute('noteClip.setTab', { id: clipId, tab: next });
   saving--;
   if (!result.ok) {
     tell(`errors.${result.error.code}`, result.error.params);
@@ -103,22 +100,11 @@ function move(direction: -1 | 1): void {
   cursor.value = next.cursor;
 }
 
-// hearing a note: on the instrument of the track, for a moment
-let letGo: (() => void) | undefined;
-let timer: ReturnType<typeof setTimeout> | undefined;
-function quiet(): void {
-  clearTimeout(timer);
-  letGo?.();
-  letGo = undefined;
-}
+const { playing, position, play: playFrom, sound: hear } = useSound(ctx);
 function sound(string: number, fret: number): void {
-  quiet();
   const { track, tab: written } = found.value ?? {};
-  try {
-    letGo = track && written && ctx.services.get('player').hold(track.id, written.tuning[string]! + written.capo + fret, 92);
-    timer = setTimeout(quiet, 400);
-  } catch {
-    letGo = undefined;
+  if (track && written) {
+    hear(track.id, written.tuning[string]! + written.capo + fret);
   }
 }
 
@@ -225,7 +211,7 @@ function digit(value: number): void {
 }
 function key(event: KeyboardEvent): void {
   const target = event.target as HTMLElement;
-  if (event.ctrlKey || event.metaKey || event.altKey || !tab.value || target.closest('input, select, textarea, dialog')) {
+  if (!tab.value || !forEditor(event)) {
     return;
   }
   const string = (by: number) => () => {
@@ -256,41 +242,21 @@ function key(event: KeyboardEvent): void {
   }
 }
 
-// the song from the bar of the cursor, and the beat that sounds
-const audio = ctx.services.get('audio');
-const playing = shallowRef(false);
-const sounding = shallowRef<edit.Cursor>();
-useRafFn(() => {
-  playing.value = audio.song.playing;
-  if (!playing.value || !tab.value) {
-    sounding.value = undefined;
-    return;
+/** The beat that sounds; the same object as long as it does. */
+const sounding = computed<edit.Cursor | undefined>((before) => {
+  const tick = position.value;
+  if (tick === undefined || !tab.value) {
+    return undefined;
   }
-  const tick = audio.song.positionTick;
   const bar = timeline.value.bar(tick) - first.value;
   let at = timeline.value.barStart(bar + first.value);
   const now = tab.value.measures[bar]?.beats.findIndex((b) => tick < (at += tabBeatTicks(b, PPQ))) ?? -1;
   if (now < 0) {
-    sounding.value = undefined;
-  } else if (sounding.value?.bar !== bar || sounding.value.beat !== now) {
-    sounding.value = { bar, beat: now, string: 0 };
+    return undefined;
   }
+  return before?.bar === bar && before.beat === now ? before : { bar, beat: now, string: 0 };
 });
-async function play(): Promise<void> {
-  if (audio.song.playing) {
-    await ctx.commands.execute('song.stop');
-    return;
-  }
-  audio.song.seek(audio.song.secondsAt(timeline.value.barStart(first.value + cursor.value.bar)));
-  await ctx.commands.execute('song.play');
-}
-const undo = () => ctx.commands.execute('edit.undo');
-onBeforeUnmount(() => {
-  quiet();
-  if (audio.song.playing) {
-    void ctx.commands.execute('song.stop');
-  }
-});
+const play = () => playFrom(timeline.value.barStart(first.value + cursor.value.bar));
 
 /** The tab alone, from its first bar, for the sheet: a rest stands where the next note goes, and in empty bars. */
 const song = computed<Project | undefined>(() => {
@@ -335,93 +301,71 @@ const leftHanded = (() => {
   }
 })();
 const failed = shallowRef(false);
-const savingAs = shallowRef(false);
 </script>
 
 <template>
-  <section class="space-y-4 pb-20" data-testid="tab-editor" @keydown="key">
-    <TwButton variant="ghost" size="sm" to="/studio/song">← {{ t('notation-editor.back') }}</TwButton>
-    <TwPageHeader :title="found?.track.name ?? t('notation-editor.name')" :subtitle="t('notation-editor.subtitle')" />
-    <p v-if="!found" class="opacity-70" data-testid="tab-gone">{{ t('notation-editor.gone') }}</p>
-    <MakeTab v-else-if="!tab || !song" :ctx="ctx" :clip-id="clipId" />
-    <template v-else>
+  <div v-if="tab && song" class="space-y-4" @keydown="key">
+    <TwPageHeader :title="found?.track.name ?? ''" :subtitle="t('notation-editor.subtitle')" />
+    <EditorBar :ctx="ctx" :playing="playing" :empty="!notes" :where="where" @play="play" />
+    <TwAlert v-if="failed" tone="error">{{ t('notation-editor.notDrawn') }}</TwAlert>
+    <TabSheet
+      tabindex="0"
+      :aria-label="t('notation-editor.sheet')"
+      role="group"
+      :ctx="ctx"
+      :song="song"
+      :strings="tab.tuning.length"
+      :cursor="cursor"
+      :playing="sounding"
+      @tap="cursor = edit.within(tab, $event)"
+      @failed="failed = true"
+    />
+
+    <div class="space-y-2">
       <div class="flex flex-wrap items-center gap-2">
-        <TwButton :variant="playing ? 'default' : 'primary'" :disabled="!notes && !playing" data-testid="tab-play" @click="play">
-          {{ playing ? `■ ${t('notation-editor.stop')}` : `▶ ${t('notation-editor.play')}` }}
-        </TwButton>
-        <TwButton variant="ghost" size="sm" data-testid="tab-undo" @click="undo">↶ {{ t('notation-editor.undo') }}</TwButton>
-        <TwButton variant="ghost" size="sm" :disabled="!notes" data-testid="tab-save" @click="savingAs = true"
-          >⤓ {{ t('notation-editor.saveAs') }}</TwButton
-        >
-        <span class="text-sm opacity-70 sm:ms-auto" role="status" data-testid="tab-where">{{ where }}</span>
+        <TwSegmentedControl v-model="duration" :options="lengths" :label="t('notation-editor.length')" test-id-prefix="tab-length" />
+        <template v-if="pro">
+          <TwToggle v-model="dotted" :label="t('notation-editor.dotted')" data-testid="tab-dotted" />
+          <TwToggle v-model="triplet" :label="t('notation-editor.triplet')" data-testid="tab-triplet" />
+        </template>
+        <TwSegmentedControl v-model="how" :options="hows" :label="t('notation-editor.howLabel')" test-id-prefix="tab-how" />
       </div>
-
-      <TwAlert v-if="failed" tone="error">{{ t('notation-editor.notDrawn') }}</TwAlert>
-      <TabSheet
-        tabindex="0"
-        :aria-label="t('notation-editor.sheet')"
-        role="group"
-        :ctx="ctx"
-        :song="song"
-        :strings="tab.tuning.length"
-        :cursor="cursor"
-        :playing="sounding"
-        @tap="cursor = edit.within(tab, $event)"
-        @failed="failed = true"
+      <div class="flex flex-wrap items-center gap-2">
+        <TwButton size="sm" :aria-label="t('notation-editor.previous')" data-testid="tab-back" @click="move(-1)">←</TwButton>
+        <TwButton size="sm" data-testid="tab-next" @click="move(1)">{{ t('notation-editor.next') }} →</TwButton>
+        <TwButton size="sm" variant="outline" data-testid="tab-rest" @click="rest">{{ t('notation-editor.rest') }}</TwButton>
+        <TwButton size="sm" variant="outline" data-testid="tab-delete" @click="remove">⌫ {{ t('notation-editor.delete') }}</TwButton>
+        <template v-if="pro">
+          <TwButton size="sm" :variant="held ? 'primary' : 'outline'" :aria-pressed="held" data-testid="tab-hold" @click="hold">{{
+            t('notation-editor.hold')
+          }}</TwButton>
+          <TwButton size="sm" variant="outline" data-testid="tab-insert" @click="insert">{{ t('notation-editor.insert') }}</TwButton>
+        </template>
+      </div>
+      <BarTools :ctx="ctx" :tab="tab" :cursor="cursor" :pro="pro" @edit="edited" />
+      <div v-if="pro" class="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap" role="group" :aria-label="t('notation-editor.techniquesLabel')">
+        <TwButton
+          v-for="{ technique, mark } in TECHNIQUES"
+          :key="technique.type"
+          size="xs"
+          class="shrink-0"
+          :variant="has(technique.type) ? 'primary' : 'outline'"
+          :aria-pressed="has(technique.type)"
+          :disabled="!note"
+          :data-testid="`tab-technique-${technique.type}`"
+          @click="toggle(technique)"
+          >{{ mark }} {{ t(`notation-editor.techniques.${technique.type}`) }}</TwButton
+        >
+      </div>
+      <FretPicker
+        :tuning="tuned"
+        :frets="pro ? 24 : 12"
+        :notes="beat?.notes ?? []"
+        :string="cursor.string"
+        :left-handed="leftHanded"
+        @pick="pick"
       />
-
-      <div class="space-y-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <TwSegmentedControl v-model="duration" :options="lengths" :label="t('notation-editor.length')" test-id-prefix="tab-length" />
-          <template v-if="pro">
-            <TwToggle v-model="dotted" :label="t('notation-editor.dotted')" data-testid="tab-dotted" />
-            <TwToggle v-model="triplet" :label="t('notation-editor.triplet')" data-testid="tab-triplet" />
-          </template>
-          <TwSegmentedControl v-model="how" :options="hows" :label="t('notation-editor.howLabel')" test-id-prefix="tab-how" />
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <TwButton size="sm" :aria-label="t('notation-editor.previous')" data-testid="tab-back" @click="move(-1)">←</TwButton>
-          <TwButton size="sm" data-testid="tab-next" @click="move(1)">{{ t('notation-editor.next') }} →</TwButton>
-          <TwButton size="sm" variant="outline" data-testid="tab-rest" @click="rest">{{ t('notation-editor.rest') }}</TwButton>
-          <TwButton size="sm" variant="outline" data-testid="tab-delete" @click="remove">⌫ {{ t('notation-editor.delete') }}</TwButton>
-          <template v-if="pro">
-            <TwButton size="sm" :variant="held ? 'primary' : 'outline'" :aria-pressed="held" data-testid="tab-hold" @click="hold">{{
-              t('notation-editor.hold')
-            }}</TwButton>
-            <TwButton size="sm" variant="outline" data-testid="tab-insert" @click="insert">{{ t('notation-editor.insert') }}</TwButton>
-          </template>
-        </div>
-        <BarTools :ctx="ctx" :tab="tab" :cursor="cursor" :pro="pro" @edit="edited" />
-        <div
-          v-if="pro"
-          class="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap"
-          role="group"
-          :aria-label="t('notation-editor.techniquesLabel')"
-        >
-          <TwButton
-            v-for="{ technique, mark } in TECHNIQUES"
-            :key="technique.type"
-            size="xs"
-            class="shrink-0"
-            :variant="has(technique.type) ? 'primary' : 'outline'"
-            :aria-pressed="has(technique.type)"
-            :disabled="!note"
-            :data-testid="`tab-technique-${technique.type}`"
-            @click="toggle(technique)"
-            >{{ mark }} {{ t(`notation-editor.techniques.${technique.type}`) }}</TwButton
-          >
-        </div>
-        <FretPicker
-          :tuning="tuned"
-          :frets="pro ? 24 : 12"
-          :notes="beat?.notes ?? []"
-          :string="cursor.string"
-          :left-handed="leftHanded"
-          @pick="pick"
-        />
-        <p class="hidden text-xs opacity-60 pointer-fine:block">{{ t('notation-editor.keys') }}</p>
-      </div>
-      <SaveTab v-model:open="savingAs" :ctx="ctx" />
-    </template>
-  </section>
+      <p class="hidden text-xs opacity-60 pointer-fine:block">{{ t('notation-editor.keys') }}</p>
+    </div>
+  </div>
 </template>

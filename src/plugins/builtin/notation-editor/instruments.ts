@@ -6,4 +6,11 @@ export const INSTRUMENTS = {
 } as const;
 export type Instrument = keyof typeof INSTRUMENTS;
 
+/** What notes on a staff can be begun for; any other sound is chosen in the studio. */
+export const ON_STAFF = {
+  piano: { icon: '🎹', gmProgram: 0 },
+  violin: { icon: '🎻', gmProgram: 40 },
+  flute: { icon: '🎶', gmProgram: 73 },
+} as const;
+
 export const instrumentOf = (id: unknown) => (Object.hasOwn(INSTRUMENTS, String(id)) ? INSTRUMENTS[id as Instrument] : undefined);

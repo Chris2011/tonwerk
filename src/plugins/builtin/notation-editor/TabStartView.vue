@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import type { PluginContext } from '@/plugin-api';
 import { TwCardButton, TwPageHeader, TwSegmentedControl } from '@/shared/ui';
-import { INSTRUMENTS } from './instruments';
+import { INSTRUMENTS, ON_STAFF } from './instruments';
 
 /** What the tab is for, in a song of its own or in the open one (`?song`, from the studio). */
 const { ctx } = defineProps<{ ctx: PluginContext }>();
@@ -17,6 +17,10 @@ const places = computed(() => [
   { value: 'new', label: t('notation-editor.newSong') },
   { value: 'open', label: project.value.title },
 ]);
+const kinds = [
+  { id: 'tab', instruments: INSTRUMENTS },
+  { id: 'staff', instruments: ON_STAFF },
+] as const;
 const busy = shallowRef(false);
 
 async function begin(instrument: string): Promise<void> {
@@ -52,18 +56,21 @@ async function run<R>(id: string, params: unknown): Promise<R> {
       :label="t('notation-editor.where')"
       test-id-prefix="tab-where"
     />
-    <ul class="grid gap-4 sm:grid-cols-3">
-      <li v-for="({ icon }, id) in INSTRUMENTS" :key="id">
-        <TwCardButton
-          class="h-full"
-          :icon="icon"
-          :title="t(`notation-editor.instruments.${id}.name`)"
-          :description="t(`notation-editor.instruments.${id}.text`)"
-          :disabled="busy"
-          :data-testid="`tab-begin-${id}`"
-          @click="begin(id)"
-        />
-      </li>
-    </ul>
+    <div v-for="{ id: kind, instruments } in kinds" :key="kind" class="space-y-3">
+      <h2 class="font-display text-xl font-semibold">{{ t(`notation-editor.kinds.${kind}`) }}</h2>
+      <ul class="grid gap-4 sm:grid-cols-3">
+        <li v-for="({ icon }, id) in instruments" :key="id">
+          <TwCardButton
+            class="h-full"
+            :icon="icon"
+            :title="t(`notation-editor.instruments.${id}.name`)"
+            :description="t(`notation-editor.instruments.${id}.text`)"
+            :disabled="busy"
+            :data-testid="`tab-begin-${id}`"
+            @click="begin(id)"
+          />
+        </li>
+      </ul>
+    </div>
   </section>
 </template>

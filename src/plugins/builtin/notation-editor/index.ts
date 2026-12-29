@@ -2,27 +2,28 @@ import { API_VERSION, AppError, PPQ, timelineOf, type ClipTab, type Plugin } fro
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
-import { INSTRUMENTS, instrumentOf, type Instrument } from './instruments';
+import { INSTRUMENTS, instrumentOf, ON_STAFF, type Instrument } from './instruments';
 import { makeTab } from './makeTab';
 
-/** Tabs written by hand, on a drawn fretboard or with the keys. A tab is a clip of notes, so the studio plays and mixes it. */
+/** Tabs and notes written by hand. Both are a clip of notes, so the studio plays and mixes them. */
 export const notationEditorPlugin: Plugin = {
   manifest: {
     id: 'notation-editor',
     name: 'notation-editor.name',
     description: 'notation-editor.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'notenwerk',
     dependsOn: ['alphatab'],
+    permissions: ['midi'],
   },
   activate(ctx) {
     ctx.i18n.registerMessages('en', en);
     ctx.i18n.registerMessages('de', de);
     ctx.ui.registerRoute({ path: '/notation-editor', component: () => import('./TabStartView.vue'), props: { ctx } });
-    ctx.ui.registerRoute({ path: '/notation-editor/:clipId', component: () => import('./TabEditorView.vue'), props: { ctx } });
+    ctx.ui.registerRoute({ path: '/notation-editor/:clipId', component: () => import('./ClipView.vue'), props: { ctx } });
     async function run<R>(id: string, params: unknown): Promise<R> {
       const result = await ctx.commands.execute<R>(id, params);
       if (!result.ok) {
@@ -40,7 +41,7 @@ export const notationEditorPlugin: Plugin = {
       id: 'notation-editor.open',
       title: 'notation-editor.open',
       palette: false,
-      description: 'Opens a clip that was written as a tab in the tab editor.',
+      description: 'Opens a clip of notes to edit it: a tab as a tab, other notes on a staff.',
       params: { type: 'object', properties: { clipId: { type: 'string' } }, required: ['clipId'] },
       run: (p: { clipId: string }) => ctx.ui.navigate(`/notation-editor/${encodeURIComponent(String(p?.clipId))}`),
     });
@@ -50,12 +51,18 @@ export const notationEditorPlugin: Plugin = {
       palette: false,
       undoable: true,
       description:
-        'Puts a track with an empty tab of one bar at the start of the open song: `guitar`, `bass` or `ukulele`. Returns the id of the clip; `noteClip.setTab` writes it.',
-      params: { type: 'object', properties: { instrument: { type: 'string', enum: Object.keys(INSTRUMENTS) } }, required: ['instrument'] },
-      run: async (p: { instrument: Instrument }) => {
-        const given = instrumentOf(p?.instrument);
+        'Puts a track with one empty bar at the start of the open song: a tab for `guitar`, `bass` or `ukulele`, a staff for `piano`, `violin` or `flute`. Returns the id of the clip; `noteClip.setTab` or `noteClip.setNotes` writes it.',
+      params: {
+        type: 'object',
+        properties: { instrument: { type: 'string', enum: Object.keys({ ...INSTRUMENTS, ...ON_STAFF }) } },
+        required: ['instrument'],
+      },
+      run: async (p: { instrument: Instrument | keyof typeof ON_STAFF }) => {
+        const strings = instrumentOf(p?.instrument);
+        const given =
+          strings ?? (Object.hasOwn(ON_STAFF, String(p?.instrument)) ? ON_STAFF[p.instrument as keyof typeof ON_STAFF] : undefined);
         if (!given) {
-          throw new AppError('notation-editor.unknown', 'A tab is for a guitar, a bass or a ukulele');
+          throw new AppError('notation-editor.unknown', 'Nothing can be begun for this instrument');
         }
         const name = ctx.i18n.t(`notation-editor.instruments.${p.instrument}.name`);
         const trackId = await run<string>('track.addLike', {
@@ -70,7 +77,7 @@ export const notationEditorPlugin: Plugin = {
           startTick: 0,
           lengthTicks: (PPQ * 4 * numerator) / denominator,
           notes: [],
-          tab: { instrument: p.instrument, tuning: given.tuning, capo: 0, measures: [{ beats: [] }] },
+          ...(strings && { tab: { instrument: p.instrument, tuning: strings.tuning, capo: 0, measures: [{ beats: [] }] } }),
         });
       },
     });
