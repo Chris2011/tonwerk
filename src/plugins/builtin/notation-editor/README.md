@@ -23,7 +23,7 @@ A song of the library opened in the studio brings its tabs along: choose the cli
 changed elsewhere – in the piano roll, or cut in two – it is no tab any more; undo brings it back.
 
 **Notes become a tab**: open them on a staff (below), then **As a tab …**, and say what you play it on. Lengths snap to
-sixteenths and every note gets a place low on the neck. Notes no string has are left out, and you are told how many.
+sixteenths or triplets and every note gets a place low on the neck. Notes no string has are left out, and you are told how many.
 
 ## Notes on a staff
 
@@ -34,12 +34,14 @@ sixteenths and every note gets a place low on the neck. Notes no string has are 
 - Tap a note to choose it, then make it **higher** or **lower**, give it another **length**, or **delete** it. Right after you
   wrote a note, **higher** and **lower** still mean that one.
 - Nothing shifts: a longer note takes the room of what follows, and what is deleted becomes a rest.
-- **Pro mode** adds dots, short and bound notes, the key of the song, and taking bars out.
+- **How loud**: soft, medium or loud counts from the cursor up to the next sign.
+- **Pro mode** adds dots, triplets, all signs from ppp to fff, short and bound notes, the key of the song, and taking bars out.
 - **Keys:** `C` to `B` write the nearest such note, arrows move left and right and make a note higher or lower (with `Shift` an
-  octave), the others as for tabs.
+  octave), `T` is for triplets, the others as for tabs.
 
 The staff shows the notes of the clip, so every part of a song can be opened: choose its clip in the studio, then **As sheet
 music**. What you change here is changed in the piano roll too, and the other way round. Notes played freely are drawn on
-sixteenths but keep their timing until you change them.
+sixteenths or as triplets but keep their timing until you change them; how loud they are is shown bar by bar.
 
-One voice on one staff; no triplets, dynamics or words on the staff yet. Package: Notenwerk.
+A triplet fills a beat of its own: three eighths, or three quarters in two beats; triplets of sixteenths are not there yet.
+One voice on one staff; no words on the staff yet. Package: Notenwerk.

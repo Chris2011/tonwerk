@@ -341,9 +341,17 @@ test('note editor', async ({ page }) => {
       await page.locator(`[data-midi="${pitch}"]`).click();
     }
   };
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('staff-level').selectOption({ label: 'p – Soft' });
   await keys(4, 67);
   await keys(8, 69, 71);
-  await keys(4, 72, 71, 69, 66);
+  await keys(4, 72, 71);
+  await page.getByTestId('staff-level').selectOption({ label: 'f – Loud' });
+  await page.getByTestId('tab-length-8').click();
+  await page.getByTestId('tab-triplet').click();
+  await keys(8, 72, 71, 69);
+  await page.getByTestId('tab-triplet').click();
+  await keys(4, 66);
   await keys(2, 67);
   await page.getByTestId('tab-how-chord').click();
   await keys(1, 60, 64, 67, 72);
