@@ -141,12 +141,12 @@ export function writeLilyPond(score: model.Score): string {
         tempoUpTo((beat.absolutePlaybackStart - master.start) / master.calculateDuration());
         const length = `${beat.duration}${'.'.repeat(beat.dots)}`;
         const together = beat.tupletGroup?.beats;
-        const end = together?.at(-1) === beat ? ' }' : '';
+        const close = together?.at(-1) === beat ? ' }' : '';
         if (together?.[0] === beat) {
           line.push(`\\tuplet ${beat.tupletNumerator}/${beat.tupletDenominator} {`);
         }
         if (!beat.notes.length) {
-          line.push(`r${length}${end}`);
+          line.push(`r${length}${close}`);
           continue;
         }
         const single = beat.notes.length === 1;
@@ -162,7 +162,7 @@ export function writeLilyPond(score: model.Score): string {
           return `${note.isDead && strings.length ? '\\deadNote ' : ''}${name}${single ? length : ''}${signs}`;
         });
         const loud = beat.showDynamics ? `\\${DYNAMICS[beat.dynamics]!.name}` : '';
-        line.push((single ? notes[0]! : `<${notes.join(' ')}>${length}`) + loud + end);
+        line.push((single ? notes[0]! : `<${notes.join(' ')}>${length}`) + loud + close);
         // a held note takes no word
         if (!beat.notes.every((n) => n.isTieDestination)) {
           const lyric = beat.lyrics?.[0];

@@ -14,7 +14,7 @@ export const meiFormatPlugin: Plugin = {
     name: 'format-mei.name',
     description: 'format-mei.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],

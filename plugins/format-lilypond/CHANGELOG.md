@@ -3,7 +3,18 @@
 The plugin `format-lilypond`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.1] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- Writes dynamics.
+
+### Fixed
+
+- Saved songs keep triplets: bars with them were written too long.
+- A dynamic counts for the note it stands behind, not only for the next.
+
+## [1.0.1] – 2026-12-27
 
 ### Fixed
 
