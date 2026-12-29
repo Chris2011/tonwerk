@@ -148,8 +148,8 @@ const {
 const root = useTemplateRef<HTMLElement>('root');
 function key(event: KeyboardEvent): void {
   const target = event.target as HTMLElement;
-  // piano keys take no focus, so a key may come from the page itself
-  if (!forEditor(event) || (target !== document.body && !root.value?.contains(target))) {
+  // piano keys take no focus, so a key may come from the page around the editor
+  if (!forEditor(event) || !(root.value?.contains(target) || target.contains(root.value))) {
     return;
   }
   const longer = (by: -1 | 1) => () => {
