@@ -25,7 +25,6 @@
     "back": "To the song",
     "subtitle": "Tap a place on the fretboard: the note lands where the cursor is.",
     "gone": "This tab is not there any more.",
-    "noTab": "The notes of this clip were changed elsewhere, so there is no tab for them any more. Undo brings it back.",
     "play": "Play",
     "stop": "Stop",
     "undo": "Undo",
@@ -59,7 +58,6 @@
     "delete": "Delete",
     "hold": "Hold on",
     "insert": "Insert",
-    "bar": "Bar",
     "full": "The bar has no room for that. Choose a shorter length, or go on to the next bar.",
     "nothingToHold": "There is no note before this one to hold.",
     "neck": "Fretboard",
@@ -75,11 +73,44 @@
       "harmonic": "Harmonic",
       "dead": "Dead note"
     },
-    "keys": "Keys: arrows move, 0–24 sets the fret, + and − the length, . dots, R rests, Del deletes, Space plays."
+    "keys": "Keys: arrows move, 0–24 sets the fret, + and − the length, . dots, R rests, Del deletes, Space plays.",
+    "make": {
+      "title": "Make a tab from these notes",
+      "text": "What do you play it on? Note lengths snap to sixteenths, and every note gets an easy place on the neck. Undo brings the old notes back.",
+      "left": "{count} notes are too low or too high for these strings and were left out."
+    },
+    "span": "How many bars",
+    "bars": "1 bar | {count} bars",
+    "repeat": "Repeat bar",
+    "copy": "Copy",
+    "paste": "Paste",
+    "addBar": "New bar",
+    "removeBar": "Remove bar",
+    "tuning": "Tuning",
+    "tuningHint": "The frets stay, the notes sound as the strings are tuned.",
+    "capo": "Capo",
+    "noCapo": "No capo",
+    "capoAt": "Capo at fret {fret}",
+    "tunings": {
+      "own": "Own",
+      "guitar-standard": "Standard",
+      "guitar-drop-d": "Drop D",
+      "guitar-half-step-down": "Half step down",
+      "guitar-dadgad": "DADGAD",
+      "guitar-open-g": "Open G",
+      "guitar-open-d": "Open D",
+      "guitar-open-e": "Open E",
+      "guitar-7-standard": "Standard",
+      "ukulele-standard": "Standard",
+      "bass-4": "Standard",
+      "bass-5": "Standard"
+    }
   },
   "errors": {
     "notation-editor": {
-      "unknown": "A tab can be written for a guitar, a bass or a ukulele."
+      "unknown": "A tab can be written for a guitar, a bass or a ukulele.",
+      "notOnBar": "A tab begins with a bar. Move the clip to the start of a bar first.",
+      "outOfReach": "None of these notes can be played on these strings."
     }
   }
 }

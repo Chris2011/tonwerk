@@ -16,7 +16,9 @@ import {
   type Project,
 } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwToggle } from '@/shared/ui';
+import BarTools from './BarTools.vue';
 import FretPicker from './FretPicker.vue';
+import MakeTab from './MakeTab.vue';
 import SaveTab from './SaveTab.vue';
 import TabSheet from './TabSheet.vue';
 import * as edit from './tabEdit';
@@ -205,13 +207,10 @@ function hold(): void {
   }
 }
 const insert = () => tab.value && change(edit.insertBeat(tab.value, cursor.value, wished.value, barTicks));
-const addBar = () => tab.value && void save(edit.addBar(tab.value, cursor.value.bar));
-function removeBar(): void {
-  const next = tab.value && edit.removeBar(tab.value, cursor.value.bar);
-  if (next) {
-    cursor.value = edit.within(next, { ...cursor.value, beat: 0 });
-    void save(next);
-  }
+/** What the tools for whole bars made. */
+function edited(next: ClipTab, to: edit.Cursor): void {
+  cursor.value = to;
+  void save(next);
 }
 
 /** Digits typed one after the other quickly are one fret: 1, 2 is 12. */
@@ -343,7 +342,8 @@ const savingAs = shallowRef(false);
   <section class="space-y-4 pb-20" data-testid="tab-editor" @keydown="key">
     <TwButton variant="ghost" size="sm" to="/studio/song">← {{ t('notation-editor.back') }}</TwButton>
     <TwPageHeader :title="found?.track.name ?? t('notation-editor.name')" :subtitle="t('notation-editor.subtitle')" />
-    <p v-if="!tab || !song" class="opacity-70" data-testid="tab-gone">{{ t(found ? 'notation-editor.noTab' : 'notation-editor.gone') }}</p>
+    <p v-if="!found" class="opacity-70" data-testid="tab-gone">{{ t('notation-editor.gone') }}</p>
+    <MakeTab v-else-if="!tab || !song" :ctx="ctx" :clip-id="clipId" />
     <template v-else>
       <div class="flex flex-wrap items-center gap-2">
         <TwButton :variant="playing ? 'default' : 'primary'" :disabled="!notes && !playing" data-testid="tab-play" @click="play">
@@ -389,12 +389,9 @@ const savingAs = shallowRef(false);
               t('notation-editor.hold')
             }}</TwButton>
             <TwButton size="sm" variant="outline" data-testid="tab-insert" @click="insert">{{ t('notation-editor.insert') }}</TwButton>
-            <TwButton size="sm" variant="outline" data-testid="tab-add-bar" @click="addBar">＋ {{ t('notation-editor.bar') }}</TwButton>
-            <TwButton size="sm" variant="outline" :disabled="tab.measures.length < 2" data-testid="tab-remove-bar" @click="removeBar"
-              >− {{ t('notation-editor.bar') }}</TwButton
-            >
           </template>
         </div>
+        <BarTools :ctx="ctx" :tab="tab" :cursor="cursor" :pro="pro" @edit="edited" />
         <div
           v-if="pro"
           class="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap"

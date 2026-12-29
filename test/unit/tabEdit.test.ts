@@ -97,8 +97,9 @@ describe('writing a tab', () => {
     expect(edit.toggle(tab, at(0, 0, 4), { type: 'dead' })).toBeUndefined();
     expect(edit.putRest(tab, at(0, 1), quarter, ticks)!.measures[0]!.beats[1]).toMatchObject({ rest: true, notes: [] });
     expect(frets(edit.insertBeat(tab, at(0, 1), quarter, ticks)!)).toEqual([['1', '', '2']]);
-    expect(frets(edit.addBar(tab, 0))).toEqual([['1', '2'], []]);
-    expect(edit.removeBar(tab, 0)).toBeUndefined();
+    expect(frets(edit.insertBars(tab, 1, [{ beats: [] }]))).toEqual([['1', '2'], []]);
+    expect(frets(edit.removeBars(tab, 0))).toEqual([[]]);
+    expect(frets(edit.insertBars(edit.insertBars(tab, 1, tab.measures), 0, [{ beats: [] }], 1))).toEqual([[], ['1', '2']]);
     expect(edit.within(tab, at(4, 7, 9))).toEqual(at(0, 0, 5));
     expect(frets(tab)).toEqual([['1', '2']]);
   });

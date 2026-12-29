@@ -4,16 +4,12 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import type { PluginContext } from '@/plugin-api';
 import { TwCardButton, TwPageHeader, TwSegmentedControl } from '@/shared/ui';
+import { INSTRUMENTS } from './instruments';
 
 /** What the tab is for, in a song of its own or in the open one (`?song`, from the studio). */
 const { ctx } = defineProps<{ ctx: PluginContext }>();
 const { t } = useI18n();
 const route = useRoute();
-const INSTRUMENTS = [
-  { id: 'guitar', icon: '🎸' },
-  { id: 'bass', icon: '🎵' },
-  { id: 'ukulele', icon: '🌴' },
-];
 
 const project = computed(() => ctx.project.get());
 const where = shallowRef(route.query.song === undefined ? 'new' : 'open');
@@ -57,7 +53,7 @@ async function run<R>(id: string, params: unknown): Promise<R> {
       test-id-prefix="tab-where"
     />
     <ul class="grid gap-4 sm:grid-cols-3">
-      <li v-for="{ id, icon } in INSTRUMENTS" :key="id">
+      <li v-for="({ icon }, id) in INSTRUMENTS" :key="id">
         <TwCardButton
           class="h-full"
           :icon="icon"

@@ -25,7 +25,6 @@
     "back": "Zum Song",
     "subtitle": "Tippe auf das Griffbrett: Der Ton landet dort, wo der Cursor steht.",
     "gone": "Diese Tab gibt es nicht mehr.",
-    "noTab": "Die Noten dieses Clips wurden woanders geändert, deshalb gibt es dafür keine Tab mehr. Rückgängig holt sie zurück.",
     "play": "Abspielen",
     "stop": "Stopp",
     "undo": "Rückgängig",
@@ -59,7 +58,6 @@
     "delete": "Löschen",
     "hold": "Halten",
     "insert": "Einfügen",
-    "bar": "Takt",
     "full": "Dafür ist im Takt kein Platz. Nimm eine kürzere Länge oder geh zum nächsten Takt.",
     "nothingToHold": "Davor ist kein Ton, der gehalten werden kann.",
     "neck": "Griffbrett",
@@ -75,11 +73,44 @@
       "harmonic": "Flageolett",
       "dead": "Dead Note"
     },
-    "keys": "Tasten: Pfeile bewegen, 0–24 setzt den Bund, + und − die Länge, . punktiert, R Pause, Entf löscht, Leertaste spielt."
+    "keys": "Tasten: Pfeile bewegen, 0–24 setzt den Bund, + und − die Länge, . punktiert, R Pause, Entf löscht, Leertaste spielt.",
+    "make": {
+      "title": "Aus diesen Noten eine Tab machen",
+      "text": "Worauf spielst du es? Die Notenlängen rasten auf Sechzehnteln ein, und jeder Ton bekommt einen leichten Platz auf dem Griffbrett. Rückgängig holt die alten Noten zurück.",
+      "left": "{count} Töne sind zu tief oder zu hoch für diese Saiten und fehlen in der Tab."
+    },
+    "span": "Wie viele Takte",
+    "bars": "1 Takt | {count} Takte",
+    "repeat": "Takt wiederholen",
+    "copy": "Kopieren",
+    "paste": "Einsetzen",
+    "addBar": "Neuer Takt",
+    "removeBar": "Takt entfernen",
+    "tuning": "Stimmung",
+    "tuningHint": "Die Bünde bleiben, die Töne klingen, wie die Saiten gestimmt sind.",
+    "capo": "Kapodaster",
+    "noCapo": "Ohne Kapo",
+    "capoAt": "Kapo im {fret}. Bund",
+    "tunings": {
+      "own": "Eigene",
+      "guitar-standard": "Standard",
+      "guitar-drop-d": "Drop D",
+      "guitar-half-step-down": "Einen Halbton tiefer",
+      "guitar-dadgad": "DADGAD",
+      "guitar-open-g": "Open G",
+      "guitar-open-d": "Open D",
+      "guitar-open-e": "Open E",
+      "guitar-7-standard": "Standard",
+      "ukulele-standard": "Standard",
+      "bass-4": "Standard",
+      "bass-5": "Standard"
+    }
   },
   "errors": {
     "notation-editor": {
-      "unknown": "Eine Tab gibt es für Gitarre, Bass oder Ukulele."
+      "unknown": "Eine Tab gibt es für Gitarre, Bass oder Ukulele.",
+      "notOnBar": "Eine Tab beginnt mit einem Takt. Schieb den Clip zuerst an einen Taktanfang.",
+      "outOfReach": "Keiner dieser Töne lässt sich auf diesen Saiten spielen."
     }
   }
 }

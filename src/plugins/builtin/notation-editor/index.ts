@@ -1,15 +1,9 @@
-import { API_VERSION, AppError, PPQ, type Plugin } from '@/plugin-api';
+import { API_VERSION, AppError, PPQ, timelineOf, type ClipTab, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
-
-/** What a tab can be written for: its strings, the lowest first as a tab has them, and its General MIDI sound. */
-const INSTRUMENTS = {
-  guitar: { tuning: [40, 45, 50, 55, 59, 64], gmProgram: 25 },
-  bass: { tuning: [28, 33, 38, 43], gmProgram: 33 },
-  ukulele: { tuning: [67, 60, 64, 69], gmProgram: 24 },
-} as const;
-type Instrument = keyof typeof INSTRUMENTS;
+import { INSTRUMENTS, instrumentOf, type Instrument } from './instruments';
+import { makeTab } from './makeTab';
 
 /** Tabs written by hand, on a drawn fretboard or with the keys. A tab is a clip of notes, so the studio plays and mixes it. */
 export const notationEditorPlugin: Plugin = {
@@ -59,7 +53,7 @@ export const notationEditorPlugin: Plugin = {
         'Puts a track with an empty tab of one bar at the start of the open song: `guitar`, `bass` or `ukulele`. Returns the id of the clip; `noteClip.setTab` writes it.',
       params: { type: 'object', properties: { instrument: { type: 'string', enum: Object.keys(INSTRUMENTS) } }, required: ['instrument'] },
       run: async (p: { instrument: Instrument }) => {
-        const given = Object.hasOwn(INSTRUMENTS, p?.instrument) ? INSTRUMENTS[p.instrument] : undefined;
+        const given = instrumentOf(p?.instrument);
         if (!given) {
           throw new AppError('notation-editor.unknown', 'A tab is for a guitar, a bass or a ukulele');
         }
@@ -78,6 +72,46 @@ export const notationEditorPlugin: Plugin = {
           notes: [],
           tab: { instrument: p.instrument, tuning: given.tuning, capo: 0, measures: [{ beats: [] }] },
         });
+      },
+    });
+    ctx.commands.register({
+      id: 'notation-editor.fromNotes',
+      title: 'notation-editor.make.title',
+      palette: false,
+      undoable: true,
+      description:
+        'Writes a clip of notes as a tab for `guitar`, `bass` or `ukulele`: lengths snap to sixteenths, places are low on the neck. Returns how many notes no string has; they are left out.',
+      params: {
+        type: 'object',
+        properties: { clipId: { type: 'string' }, instrument: { type: 'string', enum: Object.keys(INSTRUMENTS) } },
+        required: ['clipId', 'instrument'],
+      },
+      run: async (p: { clipId: string; instrument: Instrument }) => {
+        const given = instrumentOf(p?.instrument);
+        if (!given) {
+          throw new AppError('notation-editor.unknown', 'A tab is for a guitar, a bass or a ukulele');
+        }
+        const project = ctx.project.get();
+        const clip = project.tracks.flatMap((t) => (t.kind === 'instrument' ? t.clips : [])).find((c) => c.id === p.clipId);
+        if (!clip) {
+          throw new AppError('clip.notFound', 'Clip not found', { id: String(p.clipId) });
+        }
+        const timeline = timelineOf(project);
+        const first = timeline.bar(clip.startTick);
+        if (timeline.barStart(first) !== clip.startTick) {
+          throw new AppError('notation-editor.notOnBar', 'The clip has to begin with a bar');
+        }
+        const last = timeline.bar(clip.startTick + clip.lengthTicks - 1);
+        const bars = Array.from({ length: last - first + 1 }, (_, i) => timeline.barStart(first + i + 1) - timeline.barStart(first + i));
+        const strings: Omit<ClipTab, 'measures'> = { instrument: p.instrument, tuning: [...given.tuning], capo: 0 };
+        // what lies past the end of a clip is not heard
+        const heard = clip.notes.filter((n) => n.tick < clip.lengthTicks);
+        const { tab, left } = makeTab(heard, strings, bars);
+        if (heard.length && left === heard.length) {
+          throw new AppError('notation-editor.outOfReach', 'No string has any of these notes');
+        }
+        await run('noteClip.setTab', { id: clip.id, tab });
+        return left;
       },
     });
   },

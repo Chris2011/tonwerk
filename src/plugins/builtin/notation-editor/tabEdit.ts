@@ -120,10 +120,16 @@ export function toggle(tab: ClipTab, cursor: Cursor, technique: Technique): Clip
   return withBeat(tab, cursor, { ...beat, notes: beat.notes.map((n) => (n === note ? next : n)) });
 }
 
-export const addBar = (tab: ClipTab, after: number): ClipTab => ({ ...tab, measures: spliced(tab.measures, after + 1, 0, { beats: [] }) });
-/** One bar stays. */
-export const removeBar = (tab: ClipTab, bar: number): ClipTab | undefined =>
-  tab.measures.length > 1 ? { ...tab, measures: spliced(tab.measures, bar, 1) } : undefined;
+/** Bars put in before the bar `at`, in place of `out` ones there. */
+export const insertBars = (tab: ClipTab, at: number, bars: ClipTab['measures'], out = 0): ClipTab => ({
+  ...tab,
+  measures: spliced(tab.measures, at, out, ...bars),
+});
+/** One bar stays, an empty one. */
+export function removeBars(tab: ClipTab, bar: number, count = 1): ClipTab {
+  const measures = spliced(tab.measures, bar, count);
+  return { ...tab, measures: measures.length ? measures : [{ beats: [] }] };
+}
 
 /** The cursor a beat on. Past the last beat it stands where the next would be, then in the next bar – a new one at the end. */
 export function forward(tab: ClipTab, cursor: Cursor, ticks: BarTicks): { tab: ClipTab; cursor: Cursor } {
@@ -134,7 +140,9 @@ export function forward(tab: ClipTab, cursor: Cursor, ticks: BarTicks): { tab: C
   }
   const last = bar === tab.measures.length - 1;
   // an empty bar at the end is enough
-  return last && beat >= length ? { tab, cursor } : { tab: last ? addBar(tab, bar) : tab, cursor: { ...cursor, bar: bar + 1, beat: 0 } };
+  return last && beat >= length
+    ? { tab, cursor }
+    : { tab: last ? insertBars(tab, bar + 1, [{ beats: [] }]) : tab, cursor: { ...cursor, bar: bar + 1, beat: 0 } };
 }
 
 export function back(tab: ClipTab, cursor: Cursor): Cursor {
