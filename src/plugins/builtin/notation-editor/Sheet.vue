@@ -44,7 +44,9 @@ onMounted(async () => {
     if (!sheet.value) {
       return;
     }
-    const hidden = ['ScoreTitle', 'ScoreArtist', 'TrackNames', 'GuitarTuning', 'EffectTempo', 'EffectDynamics'] as const;
+    const always = ['ScoreTitle', 'ScoreArtist', 'TrackNames', 'GuitarTuning', 'EffectTempo'] as const;
+    // tabs do not say how loud they are
+    const hidden = profile === 'Score' ? always : ([...always, 'EffectDynamics'] as const);
     api = new alphaTab.AlphaTabApi(sheet.value, {
       core: { fontDirectory: `${import.meta.env.BASE_URL}font/`, includeNoteBounds: true },
       display: { staveProfile: profile, scale: 1.2 },

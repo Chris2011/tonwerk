@@ -2,7 +2,7 @@
 import { useEventListener } from '@vueuse/core';
 import { computed, onBeforeUnmount, shallowRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { persisted, PPQ, showNote, useSongKey, type Articulation, type PluginContext } from '@/plugin-api';
+import { DYNAMICS, dynamicOf, persisted, PPQ, showNote, useSongKey, type Articulation, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwPianoKeyboard, TwSegmentedControl, TwSelect, TwToggle } from '@/shared/ui';
 import EditorBar from './EditorBar.vue';
 import { forEditor } from './keys';
@@ -27,9 +27,10 @@ const cursor = shallowRef<edit.Spot>({ tick: staff.least.value });
 const chord = computed(() => edit.chordAt(notes.value, cursor.value.tick));
 /** How long the next note is; on a note that is there, its own length. */
 const wished = shallowRef<edit.Length>({ duration: 4, dotted: false });
-const length = computed(() =>
-  chord.value.length ? edit.lengthOf(Math.max(...chord.value.map((n) => edit.endOf(n) - edit.startOf(n)))) : wished.value,
-);
+const length = computed(() => {
+  const { startOf, endOf } = edit.drawn(notes.value);
+  return chord.value.length ? edit.lengthOf(Math.max(...chord.value.map((n) => endOf(n) - startOf(n)))) : wished.value;
+});
 const ticks = computed(() => edit.ticksOf(wished.value));
 const how = persisted<'melody' | 'chord'>(ctx.storage, 'how', 'melody');
 const hows = computed(() => (['melody', 'chord'] as const).map((value) => ({ value, label: t(`notation-editor.how.${value}`) })));
@@ -41,23 +42,35 @@ function hear(pitch: number): void {
     sound(found.value.track.id, pitch);
   }
 }
+/** A triplet has its place in a beat; said once where it has none. */
+function fits(): boolean {
+  const ok = edit.fits(cursor.value.tick, ticks.value);
+  if (!ok) {
+    ctx.ui.toast({ kind: 'info', text: 'notation-editor.tripletPlace' });
+  }
+  return ok;
+}
 function write(pitch: number, join = false): void {
   const { tick } = cursor.value;
   if (join) {
     void staff.save(edit.toggle(notes.value, last, pitch, ticks.value));
+  } else if (!fits()) {
+    return;
   } else if (how.value === 'chord') {
-    void staff.save(edit.toggle(notes.value, tick, pitch, ticks.value));
+    void staff.save(edit.toggle(notes.value, tick, pitch, ticks.value, velocity.value));
     cursor.value = { tick, pitch };
   } else {
     last = tick;
-    void staff.save(edit.put(notes.value, tick, pitch, ticks.value));
-    cursor.value = { tick: tick + ticks.value };
+    void staff.save(edit.put(notes.value, tick, pitch, ticks.value, velocity.value));
+    cursor.value = { tick: edit.settle(tick + ticks.value) };
   }
+  next.value = undefined;
   hear(pitch);
 }
 /** A note that is there is chosen; on a free line one is written. */
 function tap({ tick, step, pitch }: Tapped): void {
-  cursor.value = { tick: Math.max(staff.least.value, tick), pitch };
+  cursor.value = { tick: Math.max(staff.least.value, edit.settle(tick, Math.floor)), pitch };
+  next.value = undefined;
   if (pitch === undefined) {
     write(pitchOf(step, accidentals.value));
   } else {
@@ -65,13 +78,17 @@ function tap({ tick, step, pitch }: Tapped): void {
   }
 }
 function move(direction: -1 | 1): void {
-  const next = direction > 0 ? edit.forward : edit.back;
-  cursor.value = { tick: Math.max(staff.least.value, next(notes.value, cursor.value.tick, ticks.value)) };
+  const to = direction > 0 ? edit.forward : edit.back;
+  next.value = undefined;
+  cursor.value = { tick: Math.max(staff.least.value, to(notes.value, cursor.value.tick, ticks.value)) };
 }
 function rest(): void {
   const { tick } = cursor.value;
+  if (!fits()) {
+    return;
+  }
   void staff.save(edit.clear(notes.value, tick, tick + ticks.value));
-  cursor.value = { tick: tick + ticks.value };
+  cursor.value = { tick: edit.settle(tick + ticks.value) };
 }
 function remove(): void {
   if (chord.value.length) {
@@ -88,18 +105,21 @@ const meant = computed(() =>
 );
 function transpose(by: number): void {
   const spot = meant.value;
-  const next = edit.transpose(notes.value, spot, by);
-  if (!next) {
+  const moved = edit.transpose(notes.value, spot, by);
+  if (!moved) {
     return;
   }
-  void staff.save(next);
+  void staff.save(moved);
   if (cursor.value.pitch !== undefined && spot === cursor.value) {
     cursor.value = { ...cursor.value, pitch: cursor.value.pitch + by };
   }
-  hear(cursor.value.pitch ?? edit.chordAt(next, spot.tick)[0]!.pitch);
+  hear(cursor.value.pitch ?? edit.chordAt(moved, spot.tick)[0]!.pitch);
 }
-function setLength(next: edit.Length): void {
-  wished.value = next.duration === 16 ? { ...next, dotted: false } : next;
+function setLength(to: edit.Length): void {
+  wished.value = edit.possible(to);
+  if (chord.value.length && !fits()) {
+    return;
+  }
   void staff.save(edit.setLength(notes.value, cursor.value.tick, ticks.value));
 }
 const lengths = computed(() =>
@@ -109,7 +129,32 @@ const duration = computed({
   get: () => String(length.value.duration),
   set: (value) => setLength({ ...length.value, duration: Number(value) }),
 });
-const dotted = computed({ get: () => length.value.dotted, set: (on) => setLength({ ...length.value, dotted: on }) });
+const dotted = computed({ get: () => length.value.dotted, set: (on) => setLength({ ...length.value, dotted: on, triplet: false }) });
+const triplet = computed({
+  get: () => !!length.value.triplet,
+  // the switch means the next note where a longer one cannot be one of three
+  set: (on) => setLength({ ...length.value, dotted: false, triplet: on }),
+});
+
+/** How loud the next note is when that was chosen where none is yet. */
+const next = shallowRef<number>();
+const velocity = computed(() => next.value ?? edit.velocityAt(notes.value, cursor.value.tick));
+const level = computed({
+  get: () => String(dynamicOf(velocity.value)),
+  set: (value) => {
+    void staff.save(edit.setLevel(notes.value, cursor.value.tick, Number(value)));
+    next.value = chord.value.length ? undefined : DYNAMICS[Number(value)]!.velocity;
+  },
+});
+/** Simple mode: soft, medium, loud – and what is there. */
+const SIMPLE = ['p', 'mf', 'f'];
+const levels = computed(() =>
+  DYNAMICS.flatMap(({ name }, i) =>
+    pro.value || SIMPLE.includes(name) || String(i) === level.value
+      ? [{ value: String(i), label: `${pro.value ? `${name} – ` : ''}${t(`notation-editor.levels.${name}`)}` }]
+      : [],
+  ),
+);
 
 const ARTICULATIONS: { articulation: Articulation; mark: string }[] = [
   { articulation: 'staccato', mark: '·' },
@@ -153,8 +198,8 @@ function key(event: KeyboardEvent): void {
     return;
   }
   const longer = (by: -1 | 1) => () => {
-    const next = edit.DURATIONS[(edit.DURATIONS as readonly number[]).indexOf(length.value.duration) + by];
-    return next && setLength({ ...length.value, duration: next });
+    const to = edit.DURATIONS[(edit.DURATIONS as readonly number[]).indexOf(length.value.duration) + by];
+    return to && setLength({ ...length.value, duration: to });
   };
   const acts: Record<string, (() => unknown) | undefined> = {
     ArrowLeft: () => move(-1),
@@ -167,6 +212,7 @@ function key(event: KeyboardEvent): void {
     '-': longer(1),
     r: rest,
     '.': () => (dotted.value = !dotted.value),
+    t: () => (triplet.value = !triplet.value),
     ' ': target.closest('button, a') ? undefined : listen,
   };
   // the German H is the B
@@ -259,7 +305,15 @@ onBeforeUnmount(() => listening.dispose());
           :label="t('notation-editor.dotted')"
           data-testid="tab-dotted"
         />
+        <TwToggle
+          v-if="pro"
+          v-model="triplet"
+          :disabled="length.duration !== 4 && length.duration !== 8"
+          :label="t('notation-editor.triplet')"
+          data-testid="tab-triplet"
+        />
         <TwSegmentedControl v-model="how" :options="hows" :label="t('notation-editor.howLabel')" test-id-prefix="tab-how" />
+        <TwSelect v-model="level" size="sm" :options="levels" :label="t('notation-editor.loudness')" data-testid="staff-level" />
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <TwButton size="sm" :aria-label="t('notation-editor.previous')" data-testid="tab-back" @click="move(-1)">←</TwButton>

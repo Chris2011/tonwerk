@@ -138,7 +138,19 @@
       "connected": "Spielt mit: {names}",
       "none": "Kein MIDI-Keyboard gefunden. Steck eines an, es geht sofort."
     },
-    "staffKeys": "Tasten: C bis H schreiben Töne, ← → bewegen, ↑ ↓ machen einen Ton höher oder tiefer (mit Umschalt eine Oktave), + und − die Länge, . punktiert, R Pause, Entf löscht, Leertaste spielt."
+    "tripletPlace": "Eine Triole braucht einen Schlag für sich. Geh zuerst an den Anfang eines Schlags.",
+    "loudness": "Wie laut, ab hier",
+    "levels": {
+      "ppp": "So leise wie möglich",
+      "pp": "Sehr leise",
+      "p": "Leise",
+      "mp": "Eher leise",
+      "mf": "Mittel",
+      "f": "Laut",
+      "ff": "Sehr laut",
+      "fff": "So laut wie möglich"
+    },
+    "staffKeys": "Tasten: C bis H schreiben Töne, ← → bewegen, ↑ ↓ machen einen Ton höher oder tiefer (mit Umschalt eine Oktave), + und − die Länge, . punktiert, T Triole, R Pause, Entf löscht, Leertaste spielt."
   },
   "errors": {
     "notation-editor": {

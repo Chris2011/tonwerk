@@ -145,6 +145,27 @@ test('notes on a staff: with the piano keys, typed, as a chord, higher, in anoth
   await expect(where(page)).toContainText('beat 2: F♯');
 });
 
+test('triplets and loudness on a staff', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-piano').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  const level = page.getByTestId('staff-level');
+  await expect(level.locator('option')).toHaveText(['Soft', 'Medium', 'Loud']);
+  await level.selectOption({ label: 'Soft' });
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('tab-length-8').click();
+  await page.keyboard.press('t');
+  await page.keyboard.press('c');
+  await page.keyboard.press('d');
+  await expect(where(page)).toContainText('Bar 1, beat 1: nothing yet');
+  await page.keyboard.press('e');
+  await expect(where(page)).toContainText('Bar 1, beat 2: nothing yet');
+  await page.keyboard.press('ArrowLeft');
+  await expect(where(page)).toContainText('beat 1: E');
+  await expect(page.getByTestId('tab-triplet').getByRole('switch')).toBeChecked();
+  await expect(level.locator('option:checked')).toHaveText('p – Soft');
+});
+
 test('a tap on a line of the staff writes, a tap on the note chooses it', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-violin').click();

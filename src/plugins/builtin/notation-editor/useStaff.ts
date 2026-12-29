@@ -1,6 +1,6 @@
 import { computed, shallowRef, watch } from 'vue';
 import { timelineOf, type Note, type PluginContext, type Project } from '@/plugin-api';
-import { endOf, GRID, type Notes, type Spot } from './staffEdit';
+import { drawn, GRID, type Notes, type Spot } from './staffEdit';
 
 /** The notes of a clip as a staff has them, from the bar line the clip begins in, and the way back into the song. */
 export function useStaff(ctx: PluginContext, clipId: () => string) {
@@ -39,7 +39,7 @@ export function useStaff(ctx: PluginContext, clipId: () => string) {
     if (next === notes.value && until === length.value) {
       return;
     }
-    const last = Math.max(0, ...next.map(endOf));
+    const last = Math.max(0, ...next.map(drawn(next).endOf));
     notes.value = next;
     length.value = last > until ? barStart(barOf(last - 1) + 1) : until;
     saving++;

@@ -60,6 +60,39 @@ describe('notes on a staff, edited', () => {
   });
 });
 
+describe('triplets and loudness on a staff', () => {
+  const T = Q / 3;
+  const three = [60, 62, 64].reduce<edit.Notes>((notes, pitch, i) => edit.put(notes, i * T, pitch, T), []);
+
+  it('finds the notes of a triplet and knows their length', () => {
+    expect(edit.chordAt(three, T).map((n) => n.pitch)).toEqual([62]);
+    expect(edit.forward(three, T, Q)).toBe(2 * T);
+    expect(edit.back(three, Q, Q)).toBe(2 * T);
+    expect(edit.lengthOf(T)).toEqual({ duration: 8, dotted: false, triplet: true });
+    expect(edit.lengthOf(2 * T)).toEqual({ duration: 4, dotted: false, triplet: true });
+    expect(edit.ticksOf({ duration: 8, dotted: false, triplet: true })).toBe(T);
+  });
+
+  it('needs a beat of its own: straight notes beside it go', () => {
+    const eighths = [note(0, Q / 2, 60), note(Q / 2, Q / 2, 62), note(Q, Q, 64)];
+    expect(edit.put(eighths, 0, 67, T).map((n) => n.pitch)).toEqual([64, 67]);
+    expect(edit.fits(Q / 2, T)).toBe(false);
+    expect(edit.fits(T, T)).toBe(true);
+    expect(edit.settle(T + Q / 2)).toBe(Q);
+    expect(edit.possible({ duration: 2, dotted: true, triplet: true })).toEqual({ duration: 2, dotted: true });
+  });
+
+  it('writes on as loud as before, and changes up to the next written level', () => {
+    const loud = (notes: edit.Notes) => [...notes].sort((a, b) => a.tick - b.tick).map((n) => n.velocity);
+    const soft = edit.setLevel(three, T, 2);
+    expect(loud(soft)).toEqual([78, 50, 50]);
+    expect(loud(edit.put(soft, Q, 65, Q))).toEqual([78, 50, 50, 50]);
+    expect(loud(edit.setLevel(soft, 0, 5))).toEqual([92, 50, 50]);
+    // played music has no written levels
+    expect(loud(edit.setLevel([note(0, Q, 60), { ...note(Q, Q, 60), velocity: 101 }], 0, 5))).toEqual([92, 92]);
+  });
+});
+
 describe('the staff on paper', () => {
   const beat = (x: number, start: number, ticks: number, notes: [number, number][] = []) => ({
     onNotesX: x,

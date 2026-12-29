@@ -138,7 +138,19 @@
       "connected": "Plays along: {names}",
       "none": "No MIDI keyboard found. Plug one in; it works at once."
     },
-    "staffKeys": "Keys: C to B write notes, ← → move, ↑ ↓ make a note higher or lower (with Shift an octave), + and − the length, . dots, R rests, Del deletes, Space plays."
+    "tripletPlace": "A triplet needs a beat to itself. Go to the start of a beat first.",
+    "loudness": "How loud, from here on",
+    "levels": {
+      "ppp": "As soft as possible",
+      "pp": "Very soft",
+      "p": "Soft",
+      "mp": "Fairly soft",
+      "mf": "Medium",
+      "f": "Loud",
+      "ff": "Very loud",
+      "fff": "As loud as possible"
+    },
+    "staffKeys": "Keys: C to B write notes, ← → move, ↑ ↓ make a note higher or lower (with Shift an octave), + and − the length, . dots, T triplets, R rests, Del deletes, Space plays."
   },
   "errors": {
     "notation-editor": {
