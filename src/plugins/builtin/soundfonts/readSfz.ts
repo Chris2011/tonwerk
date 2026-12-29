@@ -6,7 +6,8 @@ import { readSfzText, resolvePath, type Opcodes, type SfzRegion } from './sfzTex
 /** Banks of our own: 0 would be General MIDI, and 128 holds the drum kits, as in a SoundFont. */
 const BANK = 1;
 const DRUM_BANK = 128;
-const DRUMS = /drum|\bkit\b|percussion|cymbal|snare|hi-?hat|\bkick/i;
+/** A steel drum plays melodies. */
+const DRUMS = /(?<!steel[ _-]?)drum|\bkit\b|percussion|cymbal|snare|hi-?hat|\bkick/i;
 /** Larger archives are not loaded ahead, only the keys that are played (bytes). */
 const LARGE = 150e6;
 /** Controllers nobody has moved: volume and expression full, pan in the middle. */
@@ -162,14 +163,15 @@ function placed(region: Unplaced, { rate, root, loop }: SampleInfo): Region {
 
 const nameOf = (path: string) => path.slice(path.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
 
+/** Instruments in the SFZ format, as they are handed around: a ZIP with one or more `.sfz` texts and their samples. */
+export const readSfz = async (archive: Blob): Promise<SoundFont> => readSfzFiles(await unzip(archive), archive.size);
+
 /**
- * Instruments in the SFZ format, as they are handed around: a ZIP with one or more `.sfz` texts and their samples. Each
- * text is a sound. Samples are read from the archive when they are asked for.
+ * The instruments among these files: each `.sfz` text is a sound. Samples are read when they are asked for.
  * shortcut: what a key press plays with nothing else moved – no sounds on release, no other articulations by key switch, no
  * controllers, filters that move or fades between velocities; read them when a sound is poor without.
  */
-export async function readSfz(archive: Blob): Promise<SoundFont> {
-  const files = await unzip(archive);
+export async function readSfzFiles(files: ReadonlyMap<string, () => Promise<Blob>>, size: number): Promise<SoundFont> {
   // written on systems that do not tell A from a
   const paths = new Map([...files.keys()].map((path) => [resolvePath('', path).toLowerCase(), path]));
   const texts = [...paths.keys()].filter((path) => path.endsWith('.sfz') && !/(^|\/)(__macosx\/|\._)/.test(path)).sort();
@@ -221,7 +223,7 @@ export async function readSfz(archive: Blob): Promise<SoundFont> {
   return {
     name: '',
     copyright: '',
-    ahead: archive.size <= LARGE,
+    ahead: size <= LARGE,
     presets: own.map((s) => s.preset),
     regions: ({ bank, program }) => own.find(({ preset }) => preset.bank === bank && preset.program === program)?.regions ?? [],
     sample: (index) => ({

@@ -12,6 +12,8 @@ export interface FontFile {
   name: string;
   /** Bytes, to know one that is added twice. */
   size: number;
+  /** Which of the free instruments it is. */
+  free?: string;
 }
 /** A sound taken from a font: an instrument of the studio from then on. */
 export interface TakenSound extends Pick<Preset, 'name' | 'bank' | 'program'> {
@@ -102,8 +104,8 @@ export async function createFonts(ctx: PluginContext) {
     return type;
   });
 
-  /** Keeps a font on this device. Throws `soundfonts.cannotRead`, `.noSamples`, `.alone` or `.full`. */
-  async function add(file: File): Promise<string> {
+  /** Keeps a font on this device; `free`: the free instrument it is. Throws `soundfonts.cannotRead`, `.noSamples`, `.alone` or `.full`. */
+  async function add(file: File, free?: string): Promise<string> {
     const same = files.value.find((f) => f.size === file.size && f.name === nameOf(file));
     if (same) {
       return same.id;
@@ -118,14 +120,15 @@ export async function createFonts(ctx: PluginContext) {
       throw error instanceof AppError ? error : new AppError('soundfonts.cannotRead', String(error), { name: file.name });
     }
     const id = crypto.randomUUID();
+    const kept: FontFile = { id, name: nameOf(file), size: file.size, ...(free ? { free } : {}) };
     try {
       await storage.set(`file:${id}`, new Blob([file]));
-      await storage.set('fonts', [...files.value, { id, name: nameOf(file), size: file.size }]);
+      await storage.set('fonts', [...files.value, kept]);
     } catch (error) {
       await storage.delete(`file:${id}`).catch(() => {});
       throw new AppError('soundfonts.full', String(error), { name: file.name });
     }
-    files.value = [...files.value, { id, name: nameOf(file), size: file.size }];
+    files.value = [...files.value, kept];
     opened.set(id, Promise.resolve(font));
     return id;
   }

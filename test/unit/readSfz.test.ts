@@ -78,6 +78,7 @@ describe('SFZ instruments', () => {
       'a.wav': wav(),
     });
     expect(kit.presets[0]!.bank).toBe(128);
+    expect((await font({ 'jSteelDrum.sfz': '<region> sample=a.wav', 'a.wav': wav() })).presets[0]!.bank).toBe(1);
     expect(await regions(kit)).toMatchObject([
       { group: 1, cutBy: 2, whole: true },
       {
