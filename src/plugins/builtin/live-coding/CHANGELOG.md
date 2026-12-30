@@ -3,7 +3,15 @@
 The plugin `live-coding`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- **Together with** the open song: the patterns play in its tempo, on its bars and with its loop; both start and stop as one.
+- Patterns fill the bars of a song in any meter, also when they are written into it, and go to its end when nothing else is
+  said.
+
+## [1.0.0] – 2026-12-30 · Tonwerk 0.31.0
 
 ### Added
 

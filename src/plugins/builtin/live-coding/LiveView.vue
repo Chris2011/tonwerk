@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useRafFn, watchDebounced } from '@vueuse/core';
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
-import { TwButton, TwPageHeader, TwSegmentedControl, TwSelect, TwTextarea } from '@/shared/ui';
+import { TwButton, TwPageHeader, TwSegmentedControl, TwSelect, TwTextarea, TwToggle } from '@/shared/ui';
 import { EXAMPLES, type ExampleId } from './examples';
 import type { createLive } from './live';
 import PatternHelp from './PatternHelp.vue';
@@ -48,17 +48,28 @@ watchDebounced(
     }
     heard.value = program.value;
     if (live.playing.value) {
-      await run('live-coding.play', { text: now }).catch(() => undefined);
+      await run('live-coding.play', { text: now, withSong: withSong.value }).catch(() => undefined);
     }
   },
   { debounce: 300 },
 );
-const toggle = () => run(live.playing.value ? 'live-coding.stop' : 'live-coding.play', { text: text.value }).catch(() => undefined);
+const toggle = () =>
+  run(live.playing.value ? 'live-coding.stop' : 'live-coding.play', { text: text.value, withSong: withSong.value }).catch(() => undefined);
 
-const position = shallowRef<number>();
+/** Together with the open song. */
+const withSong = shallowRef(false);
+async function join(on: boolean): Promise<void> {
+  withSong.value = on;
+  // what was heard with a song belongs into it
+  where.value = on ? 'open' : 'new';
+  if (live.playing.value && ready.value) {
+    await run('live-coding.play', { text: text.value, withSong: on }).catch(() => undefined);
+  }
+}
+
+const position = shallowRef<ReturnType<typeof live.position>>();
 useRafFn(() => (position.value = live.position()));
-const bar = computed(() => Math.floor(position.value ?? 0));
-const at = computed(() => (position.value === undefined ? undefined : position.value - bar.value));
+const bar = computed(() => position.value?.bar ?? 0);
 
 /** The text before an example took its place. */
 const before = shallowRef<string>();
@@ -88,8 +99,17 @@ const places = computed(() => [
   { value: 'new', label: t('live-coding.newSong') },
   { value: 'open', label: project.value.title },
 ]);
-const bars = shallowRef('4');
-const lengths = computed(() => ['1', '2', '4', '8', '16', '32'].map((value) => ({ value, label: t('live-coding.bars', Number(value)) })));
+/** `song`: to its end. */
+const chosen = shallowRef('');
+const bars = computed({
+  get: () => chosen.value || (where.value === 'open' ? 'song' : '4'),
+  set: (to) => (chosen.value = to),
+});
+watch(where, () => (chosen.value = ''));
+const lengths = computed(() => [
+  ...(where.value === 'open' ? [{ value: 'song', label: t('live-coding.allOfIt') }] : []),
+  ...['1', '2', '4', '8', '16', '32'].map((value) => ({ value, label: t('live-coding.bars', Number(value)) })),
+]);
 const busy = shallowRef(false);
 async function add(): Promise<void> {
   busy.value = true;
@@ -97,7 +117,7 @@ async function add(): Promise<void> {
     if (where.value === 'new' || !project.value.tracks.length) {
       await run('project.new', { title: t('live-coding.songTitle') });
     }
-    await run('live-coding.add', { text: text.value, bars: Number(bars.value) });
+    await run('live-coding.add', { text: text.value, ...(bars.value !== 'song' && { bars: Number(bars.value) }) });
     await ctx.ui.navigate('/studio/song');
   } catch {
     // told already
@@ -106,7 +126,7 @@ async function add(): Promise<void> {
   }
 }
 onBeforeUnmount(() => {
-  live.stop();
+  void ctx.commands.execute('live-coding.stop');
   void ctx.storage.set('text', text.value);
 });
 </script>
@@ -121,7 +141,15 @@ onBeforeUnmount(() => {
       <span v-if="position !== undefined" class="px-2 text-sm tabular-nums opacity-70" data-testid="live-bar">{{
         t('live-coding.bar', { bar: bar + 1 })
       }}</span>
+      <TwToggle
+        v-if="project.tracks.length"
+        :model-value="withSong"
+        :label="t('live-coding.withSong', { title: project.title })"
+        data-testid="live-with-song"
+        @update:model-value="join"
+      />
     </div>
+    <p v-if="withSong" class="text-sm opacity-70" data-testid="live-song-tempo">{{ t('live-coding.songTempo') }}</p>
     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <div class="space-y-3">
         <TwTextarea
@@ -150,7 +178,7 @@ onBeforeUnmount(() => {
           >
         </div>
       </div>
-      <PatternPicture v-if="heard" class="lg:row-span-2" :lines="heard.lines" :bar="bar" :at="at" />
+      <PatternPicture v-if="heard" class="lg:row-span-2" :lines="heard.lines" :bar="bar" :at="position?.at" />
       <PatternHelp :all="pro" />
     </div>
     <div class="space-y-3">

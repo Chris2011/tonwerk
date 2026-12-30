@@ -63,12 +63,12 @@ export function readProgram(text: string): Program {
   return program;
 }
 
-/** The notes of a line in one bar, in ticks from its start. */
-export const notesOfBar = ({ pattern }: Line, bar: number) =>
+/** The notes of a line in one bar, in ticks from its start. A bar of another length (3/4) is filled just the same. */
+export const notesOfBar = ({ pattern }: Line, bar: number, ticks = BAR) =>
   pattern(bar)
     .map(({ at, length, pitch, velocity }) => ({
-      tick: Math.min(BAR - 1, Math.max(0, Math.round(at * BAR))),
-      durationTicks: Math.max(1, Math.round(length * BAR)),
+      tick: Math.min(ticks - 1, Math.max(0, Math.round(at * ticks))),
+      durationTicks: Math.max(1, Math.round(length * ticks)),
       pitch,
       velocity,
     }))

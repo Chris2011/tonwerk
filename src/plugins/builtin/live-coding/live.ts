@@ -1,7 +1,7 @@
 import { useIntervalFn } from '@vueuse/core';
 import { effectScope, shallowRef } from 'vue';
-import { PPQ, type Instrument, type PluginContext } from '@/plugin-api';
-import { BAR } from './pattern';
+import type { Instrument, PluginContext } from '@/plugin-api';
+import { notesBetween, ownClock, songClock, type Clock } from './clock';
 import { notesOfBar, PARTS, type Program } from './program';
 
 /** Notes are handed over this long before they sound, checked this often. */
@@ -17,16 +17,13 @@ export function createLive(ctx: PluginContext) {
   const instruments = ctx.services.get('instruments');
   const scope = effectScope(true);
   const playing = shallowRef(false);
-  let now: { program: Program; out: GainNode; made: Map<string, Instrument> } | undefined;
-  /** Where the music is at a time (audio clock, ticks): it goes on from here in the tempo of the program. */
-  let mark = { time: 0, tick: 0 };
+  let now:
+    | { program: Program; out: GainNode; made: Map<string, Instrument>; clock: Clock; own?: ReturnType<typeof ownClock>; looped?: boolean }
+    | undefined;
   /** Scheduled up to here. */
   let done = 0;
   /** Counts what was asked for: a program that took long to load does not take over from a later one. */
   let asked = 0;
-
-  const perSecond = (program: Program) => (program.bpm * PPQ) / 60;
-  const tickAt = (time: number) => (now ? mark.tick + (time - mark.time) * perSecond(now.program) : 0);
 
   function schedule(): void {
     if (!now) {
@@ -38,19 +35,8 @@ export function createLive(ctx: PluginContext) {
       return;
     }
     done = to;
-    // a thousandth of a tick: a note on the seam of two stretches plays once, not never
-    const [start, end] = [from, to].map((time) => Math.round(tickAt(time) * 1000) / 1000) as [number, number];
-    const rate = perSecond(now.program);
-    for (let bar = Math.max(0, Math.floor(start / BAR)); bar * BAR < end; bar++) {
-      for (const line of now.program.lines) {
-        for (const { tick, durationTicks, pitch, velocity } of notesOfBar(line, bar)) {
-          const at = bar * BAR + tick;
-          if (at >= start && at < end) {
-            const time = mark.time + (at - mark.tick) / rate;
-            now.made.get(line.part)?.play({ pitch, velocity, time, duration: durationTicks / rate });
-          }
-        }
-      }
+    for (const { part, ...note } of notesBetween(now.program, now.clock, from, to)) {
+      now.made.get(part)?.play(note);
     }
   }
   scope.run(() => useIntervalFn(schedule, CHECK_MS));
@@ -64,11 +50,24 @@ export function createLive(ctx: PluginContext) {
         instrument.dispose();
       }
       now.out.disconnect();
+      const { looped } = now;
       now = undefined;
+      if (looped) {
+        song.setLoop(undefined);
+      }
     }
   }
-  // one of both: the song or the patterns
-  const changed = song.changed.on(() => song.playing && stop());
+  const changed = song.changed.on(() => {
+    // by itself: one of both, the song or the patterns; with the song: until that stops
+    if (now && song.playing === !!now.own) {
+      stop();
+    } else if (now && song.playing) {
+      // it jumped: what was scheduled holds no longer
+      now.made.forEach((instrument) => instrument.silence(engine.context.currentTime));
+      done = 0;
+      schedule();
+    }
+  });
 
   /** The kinds of instruments a program needs, with its sounds loaded. */
   async function load(program: Program) {
@@ -91,9 +90,21 @@ export function createLive(ctx: PluginContext) {
 
   return {
     playing,
-    /** Bars since it began, with their parts; undefined while it is quiet. */
-    position: () => (now ? Math.max(0, tickAt(engine.context.currentTime) / BAR) : undefined),
-    async play(program: Program): Promise<void> {
+    /** Whether the song is played along with. */
+    withSong: () => !!now && !now.own,
+    /** The bar it is in, and how much of that is over (0 … 1); undefined while it is quiet. */
+    position() {
+      if (!now) {
+        return undefined;
+      }
+      const { clock } = now;
+      const tick = clock.position();
+      const bar = clock.bar(tick);
+      const start = clock.barStart(bar);
+      return { bar, at: (tick - start) / (clock.barStart(bar + 1) - start) };
+    },
+    /** `along`: with the song, once that plays, in its tempo – else by itself. `end`: all of the song up to there again and again. */
+    async play(program: Program, along?: { end?: number }): Promise<void> {
       const number = ++asked;
       playing.value = true;
       try {
@@ -102,19 +113,29 @@ export function createLive(ctx: PluginContext) {
         if (number !== asked) {
           return;
         }
-        if (!now) {
+        // the song began while the sounds were loading
+        if (!along && song.playing) {
+          stop();
+          return;
+        }
+        if (now && !!now.own === !!along) {
+          stop();
+          asked = number;
+          playing.value = true;
+        }
+        if (now) {
+          now.own?.setTempo(program.bpm, Math.max(done, engine.context.currentTime));
+          now.program = program;
+        } else {
           const out = engine.context.createGain();
           out.gain.value = LEVEL;
           out.connect(engine.master);
           done = engine.context.currentTime + 0.05;
-          mark = { time: done, tick: 0 };
-          now = { program, out, made: new Map() };
-        } else {
-          // what is scheduled already sounds in the old tempo
-          const time = Math.max(done, engine.context.currentTime);
-          mark = { time, tick: tickAt(time) };
-          done = time;
-          now.program = program;
+          if (along?.end) {
+            song.setLoop({ startTick: 0, endTick: along.end });
+          }
+          const own = along ? undefined : ownClock(() => engine.context.currentTime, done, program.bpm);
+          now = { program, out, made: new Map(), clock: own ?? songClock(song), own, looped: !!along?.end };
         }
         for (const { part, type } of types) {
           if (type && !now.made.has(part)) {

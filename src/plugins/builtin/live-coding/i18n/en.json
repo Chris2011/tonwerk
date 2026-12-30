@@ -47,6 +47,9 @@
     "newSong": "New song",
     "songTitle": "From patterns",
     "length": "How long",
+    "withSong": "Together with “{title}”",
+    "songTempo": "The song sets the tempo; a tempo line in the text counts only without it.",
+    "allOfIt": "All of the song",
     "bars": "{n} bar | {n} bars",
     "add": "Into the studio",
     "parts": {

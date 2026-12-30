@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { SongTransport } from '@/audio/songTransport';
+import { notesBetween, ownClock, songClock } from '@/plugins/builtin/live-coding/clock';
 import { EXAMPLES } from '@/plugins/builtin/live-coding/examples';
 import de from '@/plugins/builtin/live-coding/i18n/de.json';
 import en from '@/plugins/builtin/live-coding/i18n/en.json';
 import { notesOfBar, PARTS, readProgram } from '@/plugins/builtin/live-coding/program';
+import { createProject } from '@/project/schema';
+import { timelineOf } from '@/project/timeline';
 
 /** A bar of the first line: "place in 48ths:pitch". */
 function bar(text: string, n = 0): string {
@@ -103,5 +107,43 @@ describe('a program', () => {
       expect(Object.keys(texts['live-coding'].parts)).toEqual(Object.keys(PARTS));
     }
     expect(Object.keys(de['live-coding'].problems)).toEqual(Object.keys(en['live-coding'].problems));
+  });
+});
+
+describe('clocks', () => {
+  const beats = readProgram('drums: kick snare hihat');
+  /** Asks a bit at a time, as it is played: "seconds:pitch". */
+  const heard = (clock: Parameters<typeof notesBetween>[1], from: number, to: number) => {
+    const out: string[] = [];
+    for (let step = Math.round(from * 10); step < Math.round(to * 10); step++) {
+      out.push(...notesBetween(beats, clock, step / 10, (step + 1) / 10).map((n) => `${n.time.toFixed(2)}:${n.pitch}`));
+    }
+    return out;
+  };
+
+  it('of its own: every note once, and another tempo from where it is', () => {
+    let now = 1;
+    const clock = ownClock(() => now, 1, 120);
+    expect(heard(clock, 1, 3)).toEqual(['1.00:36', '1.67:38', '2.33:42']);
+    clock.setTempo(240, 3);
+    expect(heard(clock, 3, 5)).toEqual(['3.00:36', '3.33:38', '3.67:42', '4.00:36', '4.33:38', '4.67:42']);
+    now = 3.5;
+    expect(clock.position() / 960).toBeCloseTo(6);
+  });
+
+  it('of the song: its bars, its tempo and its loop, and silence while it stands', () => {
+    let now = 0;
+    const project = { ...createProject(), tempoMap: [{ tick: 0, bpm: 60 }], meterMap: [{ bar: 0, numerator: 3, denominator: 4 }] };
+    const song = new SongTransport(() => now, timelineOf(project), { set: () => 1, clear: () => {} });
+    const clock = songClock(song);
+    expect(heard(clock, 0, 3)).toEqual([]);
+    song.setLoop({ startTick: 0, endTick: 3 * 960 });
+    song.play();
+    // three steps in a bar of three beats: one on each, and again when the song begins again
+    expect(heard(clock, 0, 6)).toEqual(['0.05:36', '1.05:38', '2.05:42', '3.05:36', '4.05:38', '5.05:42']);
+    now = 4.55;
+    expect(clock.position() / 960).toBeCloseTo(1.5);
+    song.seek(2);
+    expect(heard(clock, 4.6, 5.6)).toEqual(['4.60:42']);
   });
 });

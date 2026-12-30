@@ -47,6 +47,9 @@
     "newSong": "Neues Lied",
     "songTitle": "Aus Mustern",
     "length": "Wie lang",
+    "withSong": "Zusammen mit „{title}“",
+    "songTempo": "Das Lied gibt das Tempo vor; eine Zeile tempo im Text zählt nur ohne das Lied.",
+    "allOfIt": "Das ganze Lied",
     "bars": "{n} Takt | {n} Takte",
     "add": "Ins Studio",
     "parts": {
