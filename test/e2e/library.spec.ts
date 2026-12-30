@@ -23,7 +23,7 @@ test('the song library keeps added songs, finds them and deletes them', async ({
 
   await list.first().getByTestId('song-delete').click();
   await page.getByTestId('song-delete-confirm').click();
-  await expect(page.getByTestId('toast').first()).toContainText('Deleted "Fixture Melody"');
+  await expect(page.getByTestId('toast').filter({ hasText: 'Deleted "Fixture Melody"' })).toBeVisible();
   await page.reload();
   await expect(list).toHaveCount(1);
   await expect(list.first()).toContainText('Fixture Riff');
@@ -43,7 +43,7 @@ test('save as: simple mode names the program, pro mode every format – the copy
   const gp = page.waitForEvent('download');
   await page.getByTestId('song-save-guitar-pro').click();
   expect((await gp).suggestedFilename()).toBe('Fixture Riff.gp');
-  await expect(page.getByTestId('toast').first()).toContainText('Fixture Riff.gp is in your downloads');
+  await expect(page.getByTestId('toast').filter({ hasText: 'Fixture Riff.gp is in your downloads' })).toBeVisible();
 
   await page.getByTestId('mode-pro').click();
   await song.getByTestId('song-save-as').click();
@@ -86,7 +86,7 @@ test('a file no plugin can read is refused with a message', async ({ page }) => 
   const chooser = page.waitForEvent('filechooser');
   await page.getByTestId('library-add').click();
   await (await chooser).setFiles({ name: 'notes.xyz', mimeType: '', buffer: Buffer.from('hello') });
-  await expect(page.getByTestId('toast').first()).toContainText('cannot open "notes.xyz"');
+  await expect(page.getByTestId('toast').filter({ hasText: 'cannot open "notes.xyz"' })).toBeVisible();
   await expect(page.getByTestId('library')).toContainText('No songs yet');
 });
 

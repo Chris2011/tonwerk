@@ -36,7 +36,7 @@ test.describe('with a microphone that hears no clicks', () => {
     await expect(page.getByTestId('latency-value')).toHaveText('Not measured yet');
     await page.getByTestId('latency-measure').click();
     await expect(page.getByTestId('latency-measure')).toHaveText('Listening…');
-    await expect(page.getByTestId('toast').first()).toContainText('did not hear the clicks', { timeout: 15_000 });
+    await expect(page.getByTestId('toast').filter({ hasText: 'did not hear the clicks' })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('latency-value')).toHaveText('Not measured yet');
   });
 });

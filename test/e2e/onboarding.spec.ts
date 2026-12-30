@@ -88,7 +88,7 @@ test('a new user answers a few questions, tries the microphone and gets a Tonwer
 
   // Home page: the assistant is done, guitar things are off, pro mode is on – also after a reload.
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByTestId('toast').first()).toContainText('Getting started is done');
+  await expect(page.getByTestId('toast').filter({ hasText: 'Getting started is done' })).toBeVisible();
   await page.reload();
   await expect(page.getByTestId('tile-onboarding.start')).toHaveCount(0);
   await expect(page.getByTestId('onboarding-badge')).toHaveCount(0);

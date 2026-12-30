@@ -17,7 +17,7 @@ test('free songs: found without the internet, one tap puts one into the library 
 
   // no connection: a message, nothing added
   await page.getByTestId('free-songs-play').click();
-  await expect(page.getByTestId('toast').first()).toContainText('could not be loaded');
+  await expect(page.getByTestId('toast').filter({ hasText: 'could not be loaded' })).toBeVisible();
   await page.getByTestId('free-songs-play').click();
   await expect(page.getByTestId('tab-player-play')).toBeEnabled({ timeout: 20_000 });
   expect(asked[1]).toContain('lc30321236.mxl');

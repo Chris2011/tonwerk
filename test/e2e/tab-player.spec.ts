@@ -73,7 +73,7 @@ test('pro mode lists the tracks: hiding one is kept per song, the last visible o
   await expect(page.getByRole('button', { name: 'Hide Low' })).toHaveAttribute('aria-pressed', 'true');
   await expect(sheet).not.toContainText('Low');
   await page.getByRole('button', { name: 'Hide Lead' }).click();
-  await expect(page.getByTestId('toast').first()).toContainText('One track must stay visible');
+  await expect(page.getByTestId('toast').filter({ hasText: 'One track must stay visible' })).toBeVisible();
   await page.getByRole('button', { name: 'Mute Lead' }).click();
 
   await page.reload();

@@ -37,7 +37,7 @@ test('more sounds: search, take one for a track, add a SoundFont and remove it',
   const alone = page.waitForEvent('filechooser');
   await page.getByTestId('soundfonts-add').click();
   await (await alone).setFiles({ name: 'Piano.sfz', mimeType: 'text/plain', buffer: Buffer.from('<region> sample=a.wav') });
-  await expect(page.getByTestId('toast').first()).toContainText('only the list of the sounds');
+  await expect(page.getByTestId('toast').filter({ hasText: 'only the list of the sounds' })).toBeVisible();
 
   // the sound of the app is still there after a reload
   await page.goto('/studio/song');
@@ -76,7 +76,7 @@ test('free instruments: found without the internet, one tap fetches one and it p
 
   // no connection: a message, and it can be tried again
   await one.getByTestId('free-instrument-get').click();
-  await expect(page.getByTestId('toast').first()).toContainText('could not be fetched', { timeout: 15_000 });
+  await expect(page.getByTestId('toast').filter({ hasText: 'could not be fetched' })).toBeVisible({ timeout: 15_000 });
   online = true;
   asked.length = 0;
   await one.getByTestId('free-instrument-get').click();
