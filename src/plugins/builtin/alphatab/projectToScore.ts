@@ -14,6 +14,7 @@ import {
   type Project,
   type TimedNote,
 } from '@/plugin-api';
+import { wholeBar } from './wholeBar';
 
 type AlphaTab = typeof AlphaTabModule;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -196,7 +197,7 @@ export function projectToScore(alphaTab: AlphaTab, project: Project, hands?: 'pl
       const voice = new m.Voice();
       b.addVoice(voice);
       if (tab) {
-        for (const written of tab.measures[at]?.beats ?? []) {
+        for (const written of wholeBar(tab.measures[at]?.beats ?? [], bar.length)) {
           const beat = new m.Beat();
           beat.duration = written.duration as model.Duration;
           beat.dots = written.dots;

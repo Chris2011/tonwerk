@@ -156,10 +156,31 @@ describe('Tonwerk project → alphaTab score (MIDI in the player)', () => {
     const studio = fromScore(project);
     expect(studio.tracks[0]!.kind).toBe('instrument');
     const bars = projectToScore(alphaTab, withTabs(studio)).tracks[0]!.staves[0]!.bars;
-    expect(bars[1]!.voices[0]!.beats.map((b) => [b.notes[0]!.string, b.notes[0]!.fret, b.playbackDuration])).toEqual([
+    // silence fills both bars
+    const lengths = bars.map((bar) => bar.voices[0]!.beats.map((b) => b.playbackDuration));
+    expect(lengths).toEqual([[3840], [320, 320, 320, 2880]]);
+    expect(bars[1]!.voices[0]!.beats.slice(0, 3).map((b) => [b.notes[0]!.string, b.notes[0]!.fret, b.playbackDuration])).toEqual([
       [2, 5, 320],
       [2, 5, 320],
       [2, 5, 320],
+    ]);
+  });
+
+  it('a tab shorter than the song, with a bar left empty and one begun', () => {
+    const project = createProject('Short');
+    const tab = createTrack('tab', 'Guitar') as Extract<ReturnType<typeof createTrack>, { kind: 'tab' }>;
+    const beat = { duration: 4 as const, dots: 0, rest: false, notes: [{ string: 1, fret: 5 }] };
+    const third = { ...beat, duration: 8 as const, tuplet: [3, 2] as [number, number] };
+    tab.measures = [{ beats: [beat] }, { beats: [] }, { beats: [beat, third] }];
+    const flute = createTrack('instrument', 'Flute') as Extract<ReturnType<typeof createTrack>, { kind: 'instrument' }>;
+    flute.clips = [{ id: 'f', startTick: 0, lengthTicks: 15360, notes: [{ tick: 0, durationTicks: 15360, pitch: 72, velocity: 78 }] }];
+    project.tracks = [tab, flute];
+    const { bars } = projectToScore(alphaTab, project).tracks[0]!.staves[0]!;
+    expect(bars.map((bar) => bar.voices[0]!.beats.map((b) => b.playbackDuration))).toEqual([
+      [960, 2880],
+      [3840],
+      [960, 320, 640, 1920],
+      [3840],
     ]);
   });
 });
