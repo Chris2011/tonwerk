@@ -1,0 +1,98 @@
+{
+  "live-coding": {
+    "name": "Live coding",
+    "description": "Type short patterns and hear them at once – beats, bass lines and chords, changed while they play.",
+    "open": "Music from text",
+    "tile": "Type “kick hihat snare hihat” and hear it – change it while it plays.",
+    "subtitle": "Every line plays something, over and over. Change it while it plays.",
+    "play": "Play",
+    "stop": "Stop",
+    "bar": "Bar {bar}",
+    "label": "The patterns",
+    "line": "Line {line}",
+    "goesOn": "It goes on as before until this is mended:",
+    "help": {
+      "parts": "A line can begin with:",
+      "steps": "what plays, a colon, and steps that share one bar evenly",
+      "notes": "notes, from the middle C up on a piano",
+      "octave": "an octave higher, an octave lower",
+      "chord": "a chord",
+      "rest": "a rest",
+      "group": "two in one step",
+      "bar": "the next bar begins",
+      "hold": "the step before goes on",
+      "together": "at the same time",
+      "turn": "another one each time round",
+      "times": "eight times within the step",
+      "spread": "3 hits spread over 8 places",
+      "speed": "twice as fast, half as fast",
+      "move": "higher or lower, in half steps",
+      "volume": "how loud, up to 100",
+      "reverse": "backwards",
+      "every": "only in every fourth bar, with any of these changes",
+      "remark": "a note to yourself"
+    },
+    "examples": {
+      "title": "Examples",
+      "beat": "Your first beat",
+      "dance": "Dance",
+      "ballad": "Ballad",
+      "tresillo": "Three over eight",
+      "mirror": "Forwards and back"
+    },
+    "back": "Back to my text",
+    "toSong": "Make a song of it",
+    "toSongText": "The lines become tracks with notes, to change and mix in the studio.",
+    "where": "Where to",
+    "newSong": "New song",
+    "songTitle": "From patterns",
+    "length": "How long",
+    "bars": "{n} bar | {n} bars",
+    "add": "Into the studio",
+    "parts": {
+      "drums": "Drums",
+      "bass": "Bass",
+      "piano": "Piano",
+      "guitar": "Guitar",
+      "synth": "Synth",
+      "organ": "Organ",
+      "strings": "Strings",
+      "flute": "Flute",
+      "trumpet": "Trumpet"
+    },
+    "problems": {
+      "line": "A line begins with what plays and a colon, such as drums: kick snare.",
+      "part": "Nothing here is called “{word}”. There are: {names}.",
+      "tempo": "The tempo is a number from 20 to 400, such as tempo: 110.",
+      "unknown": "“{word}” is no sound that is known here.",
+      "h": "“{word}”: the note h is written b, and the one a half step lower bb.",
+      "notDrum": "“{word}” is no drum. Drums are kick, snare, hihat, clap, crash …",
+      "notNote": "“{word}” is a drum. It goes on a line that begins with drums:",
+      "chord": "{word} is no chord that is known here.",
+      "range": "“{word}” is too high or too low.",
+      "bracket": "A bracket is missing or one too many: {word}",
+      "nothing": "{word} needs something in front of it.",
+      "number": "{word}: these numbers do not fit. Up to 16 hits go, over up to 32 places.",
+      "change": "“{word}” is no change that is known here. There are: {names}.",
+      "changeNumber": ".{name} needs a whole number from {least} to {most}.",
+      "notForDrums": "Drums have no pitch: .{name} does nothing here.",
+      "tooMany": "That is too much for one bar."
+    },
+    "commands": {
+      "play": "Play patterns",
+      "stop": "Stop the patterns",
+      "add": "Write patterns into the song"
+    },
+    "term": {
+      "title": "Live coding",
+      "text": "Making music by typing: short lines of text say what plays, and every change is heard while the music goes on."
+    }
+  },
+  "errors": {
+    "live-coding": {
+      "unreadable": "The patterns cannot be read (line {line}).",
+      "empty": "There is no line yet that plays something.",
+      "bars": "Choose between 1 and {most} bars."
+    }
+  }
+}

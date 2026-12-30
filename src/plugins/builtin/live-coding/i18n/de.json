@@ -1,0 +1,98 @@
+{
+  "live-coding": {
+    "name": "Live-Coding",
+    "description": "Kurze Muster tippen und sofort hören – Beats, Bassläufe und Akkorde, änderbar, während sie spielen.",
+    "open": "Musik aus Text",
+    "tile": "„kick hihat snare hihat“ tippen und hören – änderbar, während es spielt.",
+    "subtitle": "Jede Zeile spielt etwas, immer wieder. Ändere sie, während sie spielt.",
+    "play": "Abspielen",
+    "stop": "Stopp",
+    "bar": "Takt {bar}",
+    "label": "Die Muster",
+    "line": "Zeile {line}",
+    "goesOn": "Es spielt weiter wie bisher, bis das behoben ist:",
+    "help": {
+      "parts": "Eine Zeile kann beginnen mit:",
+      "steps": "was spielt, ein Doppelpunkt und Schritte, die sich einen Takt gleichmäßig teilen",
+      "notes": "Noten, beim Klavier ab dem mittleren C; b ist das deutsche H",
+      "octave": "eine Oktave höher, eine Oktave tiefer",
+      "chord": "ein Akkord",
+      "rest": "eine Pause",
+      "group": "zwei in einem Schritt",
+      "bar": "der nächste Takt beginnt",
+      "hold": "der Schritt davor klingt weiter",
+      "together": "gleichzeitig",
+      "turn": "jedes Mal etwas anderes",
+      "times": "achtmal innerhalb des Schritts",
+      "spread": "3 Schläge auf 8 Plätze verteilt",
+      "speed": "doppelt so schnell, halb so schnell",
+      "move": "höher oder tiefer, in Halbtonschritten",
+      "volume": "wie laut, bis 100",
+      "reverse": "rückwärts",
+      "every": "nur in jedem vierten Takt, mit jeder dieser Änderungen",
+      "remark": "eine Notiz für dich"
+    },
+    "examples": {
+      "title": "Beispiele",
+      "beat": "Dein erster Beat",
+      "dance": "Tanzen",
+      "ballad": "Ballade",
+      "tresillo": "Drei auf acht",
+      "mirror": "Vor und zurück"
+    },
+    "back": "Zurück zu meinem Text",
+    "toSong": "Ein Lied daraus machen",
+    "toSongText": "Aus den Zeilen werden Spuren mit Noten, die du im Studio änderst und mischst.",
+    "where": "Wohin",
+    "newSong": "Neues Lied",
+    "songTitle": "Aus Mustern",
+    "length": "Wie lang",
+    "bars": "{n} Takt | {n} Takte",
+    "add": "Ins Studio",
+    "parts": {
+      "drums": "Schlagzeug",
+      "bass": "Bass",
+      "piano": "Klavier",
+      "guitar": "Gitarre",
+      "synth": "Synth",
+      "organ": "Orgel",
+      "strings": "Streicher",
+      "flute": "Flöte",
+      "trumpet": "Trompete"
+    },
+    "problems": {
+      "line": "Eine Zeile beginnt mit dem, was spielt, und einem Doppelpunkt, zum Beispiel drums: kick snare.",
+      "part": "„{word}“ gibt es hier nicht. Es gibt: {names}.",
+      "tempo": "Das Tempo ist eine Zahl von 20 bis 400, zum Beispiel tempo: 110.",
+      "unknown": "„{word}“ ist hier kein bekannter Klang.",
+      "h": "„{word}“: Das H schreibt man hier b, das deutsche B bb.",
+      "notDrum": "„{word}“ ist keine Trommel. Trommeln sind kick, snare, hihat, clap, crash …",
+      "notNote": "„{word}“ ist eine Trommel. Sie gehört in eine Zeile, die mit drums: beginnt.",
+      "chord": "{word} ist hier kein bekannter Akkord.",
+      "range": "„{word}“ ist zu hoch oder zu tief.",
+      "bracket": "Eine Klammer fehlt oder ist zu viel: {word}",
+      "nothing": "{word} braucht etwas davor.",
+      "number": "{word}: Diese Zahlen passen nicht. Es gehen bis zu 16 Schläge auf bis zu 32 Plätzen.",
+      "change": "„{word}“ ist hier keine bekannte Änderung. Es gibt: {names}.",
+      "changeNumber": ".{name} braucht eine ganze Zahl von {least} bis {most}.",
+      "notForDrums": "Trommeln haben keine Tonhöhe: .{name} bewirkt hier nichts.",
+      "tooMany": "Das ist zu viel für einen Takt."
+    },
+    "commands": {
+      "play": "Muster abspielen",
+      "stop": "Muster stoppen",
+      "add": "Muster ins Lied schreiben"
+    },
+    "term": {
+      "title": "Live-Coding",
+      "text": "Musik machen durch Tippen: Kurze Textzeilen sagen, was spielt, und jede Änderung ist zu hören, während die Musik weiterläuft."
+    }
+  },
+  "errors": {
+    "live-coding": {
+      "unreadable": "Die Muster lassen sich nicht lesen (Zeile {line}).",
+      "empty": "Noch keine Zeile spielt etwas.",
+      "bars": "Wähle zwischen 1 und {most} Takten."
+    }
+  }
+}
