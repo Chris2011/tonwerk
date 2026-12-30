@@ -181,7 +181,7 @@ function writeBeat(out: Bytes, m: AlphaTab['model'], staff: model.Staff, beat: m
  * writes GP7. GP5 opens in Guitar Pro 5 to 8 and most tab programs. Every track keeps its notes – tabs on their
  * strings and frets, other parts on seven strings an octave apart (shown as notation), drums by their General MIDI
  * number –, its chords, ties and techniques; tempo, meter and key per bar.
- * shortcut: one voice and at most seven notes at once per track (Guitar Pro has no more strings); lyrics, repeats
+ * shortcut: at most seven notes at once per track (Guitar Pro has no more strings); lyrics, repeats
  * and markers are not written.
  */
 export function writeGp5(alphaTab: AlphaTab, score: model.Score): Uint8Array<ArrayBuffer> {
@@ -294,9 +294,15 @@ export function writeGp5(alphaTab: AlphaTab, score: model.Score): Uint8Array<Arr
       const beats = staff.bars[b]?.voices[0]?.beats ?? [];
       out.int(beats.length);
       beats.forEach((beat, i) => writeBeat(out, m, staff, beat, t === 0 && i === 0 ? changes.at(-1) : undefined));
-      // the second voice: one empty beat
-      out.int(1);
-      out.raw(Uint8Array.of(0x40, 0x00, 0x00, 0x00, 0x00, 0x00));
+      const second = staff.bars[b]?.voices[1];
+      if (second && !second.isEmpty) {
+        out.int(second.beats.length);
+        second.beats.forEach((beat) => writeBeat(out, m, staff, beat));
+      } else {
+        // one empty beat
+        out.int(1);
+        out.raw(Uint8Array.of(0x40, 0x00, 0x00, 0x00, 0x00, 0x00));
+      }
       out.byte(0);
     });
   });

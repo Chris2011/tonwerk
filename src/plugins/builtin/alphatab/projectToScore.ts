@@ -14,13 +14,14 @@ import {
   twoHands,
   type Project,
   type TimedNote,
+  wholeBar,
 } from '@/plugin-api';
-import { wholeBar } from './wholeBar';
 
 type AlphaTab = typeof AlphaTabModule;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
 type TabTrack = Extract<Project['tracks'][number], { kind: 'tab' }>;
-type TabNote = TabTrack['measures'][number]['beats'][number]['notes'][number];
+type TabBeat = TabTrack['measures'][number]['beats'][number];
+type TabNote = TabBeat['notes'][number];
 
 /** Sixteenth notes: the grid MIDI notes snap to. */
 const GRID = PPQ / 4;
@@ -189,6 +190,34 @@ export function projectToScore(alphaTab: AlphaTab, project: Project, hands?: 'pl
     );
     let level: number | undefined;
     let plucked = false;
+    /** alphaTab wants the second voice in every bar once there is one. */
+    const two = tab?.measures.some((measure) => measure.second?.length);
+    const addTabBeats = (voice: model.Voice, all: readonly TabBeat[]) => {
+      for (const written of all) {
+        const beat = new m.Beat();
+        beat.duration = written.duration as model.Duration;
+        beat.dots = written.dots;
+        if (written.tuplet) {
+          [beat.tupletNumerator, beat.tupletDenominator] = written.tuplet;
+        }
+        if (written.chord) {
+          if (!staff.chords?.has(written.chord)) {
+            const chord = new m.Chord();
+            chord.name = written.chord;
+            staff.addChord(written.chord, chord);
+          }
+          beat.chordId = written.chord;
+        }
+        for (const tabNote of written.rest ? [] : written.notes) {
+          const note = new m.Note();
+          note.string = tabNote.string + 1;
+          note.fret = tabNote.fret;
+          techniques(m, note, tabNote);
+          beat.addNote(note);
+        }
+        voice.addBeat(beat);
+      }
+    };
     bars.forEach((bar, at) => {
       const b = new m.Bar();
       b.clef = clef;
@@ -205,29 +234,18 @@ export function projectToScore(alphaTab: AlphaTab, project: Project, hands?: 'pl
       const voice = new m.Voice();
       b.addVoice(voice);
       if (tab) {
-        for (const written of wholeBar(tab.measures[at]?.beats ?? [], bar.length)) {
-          const beat = new m.Beat();
-          beat.duration = written.duration as model.Duration;
-          beat.dots = written.dots;
-          if (written.tuplet) {
-            [beat.tupletNumerator, beat.tupletDenominator] = written.tuplet;
+        const measure = tab.measures[at];
+        addTabBeats(voice, wholeBar(measure?.beats ?? [], bar.length));
+        if (two) {
+          const second = new m.Voice();
+          b.addVoice(second);
+          if (measure?.second?.length) {
+            addTabBeats(second, wholeBar(measure.second, bar.length));
+          } else {
+            const nothing = new m.Beat();
+            nothing.isEmpty = true;
+            second.addBeat(nothing);
           }
-          if (written.chord) {
-            if (!staff.chords?.has(written.chord)) {
-              const chord = new m.Chord();
-              chord.name = written.chord;
-              staff.addChord(written.chord, chord);
-            }
-            beat.chordId = written.chord;
-          }
-          for (const tabNote of written.rest ? [] : written.notes) {
-            const note = new m.Note();
-            note.string = tabNote.string + 1;
-            note.fret = tabNote.fret;
-            techniques(m, note, tabNote);
-            beat.addNote(note);
-          }
-          voice.addBeat(beat);
         }
         return;
       }

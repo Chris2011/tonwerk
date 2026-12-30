@@ -198,18 +198,22 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
           );
         }
       }
-      // one staff after the other, each from the start of the bar
-      const beats = track.staves.flatMap((part, s) => (part.bars[b]!.voices[0]?.beats ?? []).map((beat, at) => ({ beat, part, s, at })));
-      for (const { beat, part, s, at } of beats) {
+      // one staff after the other (or voice: only tabs have two, on their one staff), each from the start of the bar
+      const beats = track.staves.flatMap((part, s) =>
+        part.bars[b]!.voices.filter((voice, v) => !v || !voice.isEmpty).flatMap((voice, v) =>
+          voice.beats.map((beat, at) => ({ beat, part, s, v, at })),
+        ),
+      );
+      for (const { beat, part, s, v, at } of beats) {
         const on = two ? `<staff>${s + 1}</staff>` : '';
-        if (s > 0 && at === 0) {
+        if (s + v > 0 && at === 0) {
           out.push(`<backup><duration>${master.calculateDuration()}</duration></backup>`);
         }
         if (beat.chordId) {
           out.push(harmony(part.chords?.get(beat.chordId)?.name ?? beat.chordId).replace('</harmony>', `${on}</harmony>`));
         }
         const length = `<duration>${beat.playbackDuration}</duration>`;
-        const look = `<voice>${s + 1}</voice><type>${TYPES[beat.duration] ?? 'quarter'}</type>${'<dot/>'.repeat(beat.dots)}${
+        const look = `<voice>${s + v + 1}</voice><type>${TYPES[beat.duration] ?? 'quarter'}</type>${'<dot/>'.repeat(beat.dots)}${
           beat.hasTuplet
             ? `<time-modification><actual-notes>${beat.tupletNumerator}</actual-notes><normal-notes>${beat.tupletDenominator}</normal-notes></time-modification>`
             : ''

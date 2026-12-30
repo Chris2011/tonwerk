@@ -3,7 +3,17 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.6.0] – Unreleased
+## [1.7.0] – Unreleased
+
+### Added
+
+- Tabs keep their second voice when they are opened, and in Guitar Pro (5 to 8), MusicXML and alphaTex.
+
+### Changed
+
+- `wholeBar` is part of the plugin API.
+
+## [1.6.0] – 2026-12-30 · Tonwerk 0.24.0
 
 ### Added
 

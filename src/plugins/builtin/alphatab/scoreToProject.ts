@@ -37,8 +37,7 @@ const text = (value: string) => value.replace(/\s+/g, ' ').trim();
  * strings and frets, techniques); the rest (piano, drums …) become instrument tracks with notes in ticks – alphaTab
  * counts 960 ticks per quarter like we do. Tempo, meter and key changes, chords and words come along. Differences to keep in mind:
  * alphaTab counts strings from 1 = lowest and lists the tuning highest first; we count from 0 = lowest, lowest first.
- * shortcut: only the first staff and, for tabs, the first voice are taken – enough to play along; take more with
- * the notation editor (P9).
+ * shortcut: only the first staff and the first two voices of a tab are taken – Guitar Pro shows no more.
  */
 export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProject' | 'newTrack'>, source: ScoreSource): Project {
   const project = build.newProject(text(score.title) || source.fileName || 'Song');
@@ -112,7 +111,10 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
         tuning: [...staff.tuning].reverse(),
         capo: staff.capo,
         sound: { gmProgram: info.program },
-        measures: staff.bars.map((bar) => ({ beats: (bar.voices[0]?.beats ?? []).map(tabBeat) })),
+        measures: staff.bars.map(({ voices: [first, second] }) => ({
+          beats: (first?.beats ?? []).map(tabBeat),
+          ...(second?.beats.some((beat) => beat.notes.length) && { second: second.beats.map(tabBeat) }),
+        })),
       } satisfies TabTrack;
     }
     const instrument = build.newTrack('instrument', common.name, index) as InstrumentTrack;

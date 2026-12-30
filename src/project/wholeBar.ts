@@ -1,6 +1,5 @@
-import { PPQ, tabBeatTicks, type Project } from '@/plugin-api';
-
-type TabBeat = Extract<Project['tracks'][number], { kind: 'tab' }>['measures'][number]['beats'][number];
+import { tabBeatTicks } from './tabBeat';
+import { PPQ, type TabBeat } from './types';
 
 const rest = (duration: number, dots: number, tuplet?: [number, number]): TabBeat => ({
   duration,
@@ -17,7 +16,7 @@ const SHORTEST = tabBeatTicks(rest(64, 0), PPQ);
 
 /**
  * The beats of a tab's bar of `length` ticks, silent where nothing is written yet: a bar with none stops alphaTab, and in
- * formats without bar numbers a short one pulls everything after it forward.
+ * formats without bar numbers a short one pulls everything after it forward. For readers: silence up to the next beat.
  */
 export function wholeBar(beats: readonly TabBeat[], length: number): TabBeat[] {
   const all = [...beats];
