@@ -3,7 +3,13 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.7.0] – Unreleased
+## [1.8.0] – Unreleased
+
+### Added
+
+- **Triplets of sixteenths** on every staff: three fill half a beat, and straight notes can stand in the other half.
+
+## [1.7.0] – 2026-12-30 · Tonwerk 0.25.0
 
 ### Added
 
