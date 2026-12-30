@@ -1,6 +1,17 @@
-import { DYNAMICS, PPQ, tabBeatTicks, timelineOf, type Note, type Project, type TextProblem } from '@/plugin-api';
-import { DRUMS, STRINGS, timeOf } from './names';
-import { LAST_FRET, NOTE, pitchClass, readSound, stringsOf, type Sound } from './sounds';
+import {
+  DRUM_NAMES,
+  DYNAMICS,
+  pitchClass,
+  PPQ,
+  tabBeatTicks,
+  timelineOf,
+  typedNote,
+  type Note,
+  type Project,
+  type TextProblem,
+} from '@/plugin-api';
+import { STRINGS, timeOf } from './names';
+import { LAST_FRET, readSound, stringsOf, type Sound } from './sounds';
 import { toTracks, type Build, type Part, type TabBeat, type Voice } from './toTracks';
 
 const REST = /^r/;
@@ -343,7 +354,7 @@ export function parseTonScript(
     const plain = (s: string) => s.replace(/(^|\s)\/\/.*$/, '').trim();
     let rest = plain(raw);
     // `c:8` and `kick:8` are music
-    if (word.length > 1 && !(name in DRUMS) && !NOTE.exec(word)?.[0].match(new RegExp(`^${word}$`))) {
+    if (word.length > 1 && !(name in DRUM_NAMES) && typedNote(word)?.rest !== '') {
       if (!LINES.includes(name)) {
         tell('setting', word);
         continue;

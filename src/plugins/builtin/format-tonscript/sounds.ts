@@ -1,19 +1,14 @@
-import type { Project } from '@/plugin-api';
-import { DRUMS, STEPS, TECHNIQUES } from './names';
+import { pitchClass, typedDrum, typedNote, type Project } from '@/plugin-api';
+import { TECHNIQUES } from './names';
 
 type TabNote = Extract<Project['tracks'][number], { kind: 'tab' }>['measures'][number]['beats'][number]['notes'][number];
 
 /** What a part is made of: its first note says it. */
 export type Kind = 'notes' | 'drums' | 'tab';
 
-/** `b` instead of `d` gives one more step down: `bb` is B flat. */
-export const NOTE = /^([a-g])(##?|bb?)?([',]*)/i;
-const DRUM = new RegExp(`^(?:(${Object.keys(DRUMS).join('|')})|#(\\d+))`, 'i');
 const FRET = /^(\d+)\/(\d+|x)((?:[hpsvmln]|b[\d.]*)*)/i;
 /** The highest fret there is. */
 export const LAST_FRET = 36;
-
-export const pitchClass = (letter: string, sign = '') => STEPS[letter.toLowerCase()]! + (sign[0] === '#' ? sign.length : -sign.length);
 
 /** "E2 A2 D3" as pitches, lowest string first. */
 export function stringsOf(text: string): number[] | undefined {
@@ -35,10 +30,9 @@ export interface Sound {
 /** Reads one sound at the front of `token`; undefined when it is none. `strings`: how many a tab has. */
 export function readSound(token: string, strings: number): Sound | undefined {
   // a drum before a note: `crash` begins with a C
-  const drum = DRUM.exec(token);
+  const drum = typedDrum(token);
   if (drum) {
-    const pitch = drum[1] ? DRUMS[drum[1].toLowerCase()]! : Number(drum[2]);
-    return { kind: 'drums', rest: token.slice(drum[0].length), pitch, ...(pitch > 127 && { wrong: 'range' }) };
+    return { kind: 'drums', ...drum, ...(drum.pitch > 127 && { wrong: 'range' }) };
   }
   const fret = FRET.exec(token);
   if (fret) {
@@ -62,11 +56,6 @@ export function readSound(token: string, strings: number): Sound | undefined {
       ...(wrong && { wrong }),
     };
   }
-  const note = NOTE.exec(token);
-  if (!note) {
-    return undefined;
-  }
-  const octave = [...note[3]!].reduce((sum, c) => sum + (c === "'" ? 1 : -1), 5);
-  const pitch = pitchClass(note[1]!, note[2]) + octave * 12;
-  return { kind: 'notes', rest: token.slice(note[0].length), pitch, ...((pitch < 0 || pitch > 127) && { wrong: 'range' }) };
+  const note = typedNote(token);
+  return note && { kind: 'notes', ...note, ...((note.pitch < 0 || note.pitch > 127) && { wrong: 'range' }) };
 }

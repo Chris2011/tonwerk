@@ -1,6 +1,6 @@
 import type { model } from '@coderline/alphatab';
-import { asTabTrack, DYNAMICS, PPQ, tabBeatTicks, timelineOf, wholeBar, type Project } from '@/plugin-api';
-import { DRUMS, noteName, STRINGS, TECHNIQUES, timeOf } from './names';
+import { asTabTrack, DRUM_NAMES, DYNAMICS, PPQ, tabBeatTicks, timelineOf, wholeBar, type Project } from '@/plugin-api';
+import { noteName, STRINGS, TECHNIQUES, timeOf } from './names';
 
 type Track<K> = Extract<Project['tracks'][number], { kind: K }>;
 type TabBeat = Track<'tab'>['measures'][number]['beats'][number];
@@ -22,10 +22,10 @@ interface Voice {
 }
 
 const BARS_A_LINE = 4;
-const DRUM_NAMES = new Map(Object.entries(DRUMS).map(([name, pitch]) => [pitch, name]));
+const NAMES = new Map(Object.entries(DRUM_NAMES).map(([name, pitch]) => [pitch, name]));
 const LETTERS = new Map(Object.entries(TECHNIQUES).map(([letter, type]) => [type as string, letter]));
 
-const drumName = (pitch: number) => DRUM_NAMES.get(pitch) ?? `#${pitch}`;
+const drumName = (pitch: number) => NAMES.get(pitch) ?? `#${pitch}`;
 /** Middle C is `c`, the one above it `c'`, the one below `c,`. */
 const pitchName = (pitch: number, flats: boolean) => {
   const up = Math.floor(pitch / 12) - 5;

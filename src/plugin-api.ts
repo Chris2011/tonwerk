@@ -42,6 +42,7 @@ export type { AutomatedParam, Effect, EffectParam, EffectPreset, EffectType } fr
 export type { NoteContext, NoteEffectParam, NoteEffectType } from '@/noteEffects/noteEffects';
 export { phrased } from '@/player/phrasing';
 export { showNote } from '@/theory/showNote';
+export { DRUM_NAMES, pitchClass, typedDrum, typedNote } from '@/theory/typedNotes';
 export { placeOnStrings, type Fret } from '@/theory/placeOnStrings';
 export { chordTones as chordTonesOf } from '@/theory/voicings';
 export { paramsOf } from '@/effects/effects';
