@@ -271,6 +271,8 @@ export function readAbc(
     let staccato = false;
     /** The bar before ended with a repeat. */
     let cut = false;
+    /** In a second voice of the bar (`&`): where the first one ended. */
+    let above: number | undefined;
     let i = 0;
     const add = (pitches: { pitch: number; tie: boolean }[], factor: number, rest: boolean) => {
       let f = factor * broken;
@@ -282,7 +284,7 @@ export function readAbc(
         }
       }
       const ticks = Math.round(unitTicks() * f);
-      if (pendingChord !== undefined && first()) {
+      if (pendingChord !== undefined && above === undefined && first()) {
         chords.push({ tick: voice.at, chord: pendingChord });
       }
       pendingChord = undefined;
@@ -304,7 +306,7 @@ export function readAbc(
           voice.tied.set(pitch, note);
         }
       }
-      if (sung) {
+      if (sung && above === undefined) {
         voice.sung.push(sung);
       }
       voice.at += ticks;
@@ -368,6 +370,8 @@ export function readAbc(
       }
       if (c === '|' || c === ':' || (c === '[' && /^\[\d/.test(rest)) || c === ']') {
         const bar = /^(:*\|+\]?\d*|:+|\[\d+|\])/.exec(rest);
+        voice.at = Math.max(voice.at, above ?? 0);
+        above = undefined;
         if (/\|/.test(bar?.[0] ?? '') || c === ']') {
           barAlter = {};
           if (c !== ':' && voice.at > 0) {
@@ -382,6 +386,13 @@ export function readAbc(
           }
         }
         i += bar?.[0].length || 1;
+        continue;
+      }
+      if (c === '&') {
+        above = Math.max(voice.at, above ?? 0);
+        voice.at = voice.from;
+        barAlter = {};
+        i++;
         continue;
       }
       if (c === '(' && /^\((\d)/.test(rest)) {
@@ -409,7 +420,7 @@ export function readAbc(
         const count = /^[<>]+/.exec(rest)![0].length;
         const dotted = 2 - 1 / 2 ** count;
         // the note before was already laid: lengthen or shorten it and its follower
-        const last = voice.notes.filter((n) => n.tick + n.durationTicks === voice.at);
+        const { last } = voice;
         const previous = last[0]?.durationTicks ?? 0;
         const factor = c === '>' ? dotted : 1 / 2 ** count;
         const change = Math.round(previous * factor) - previous;

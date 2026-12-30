@@ -56,7 +56,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [ChordPro files](plugins/format-chordpro/CHANGELOG.md) (`format-chordpro`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
 | [Text tabs](plugins/format-texttab/CHANGELOG.md) (`format-texttab`) | – | – | **1.0.0** | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
 | [Karaoke files](plugins/format-karaoke/CHANGELOG.md) (`format-karaoke`) | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [ABC tunes](plugins/format-abc/CHANGELOG.md) (`format-abc`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | **1.1.0** | 1.1.0 | 1.1.0 | **1.2.0** | **1.3.0** | **1.3.1** | 1.3.1 |
+| [ABC tunes](plugins/format-abc/CHANGELOG.md) (`format-abc`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | **1.1.0** | 1.1.0 | 1.1.0 | **1.2.0** | **1.3.0** | **1.3.1** | **1.4.0** |
 | [TuxGuitar files](plugins/format-tuxguitar/CHANGELOG.md) (`format-tuxguitar`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | **1.0.1** |
 | [Power Tab files](plugins/format-powertab/CHANGELOG.md) (`format-powertab`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
 | [LilyPond files](plugins/format-lilypond/CHANGELOG.md) (`format-lilypond`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | **1.2.0** |
@@ -126,6 +126,12 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Example plugin](plugins/example/CHANGELOG.md) (`example`, a plugin package; dev builds only) | **1.0.0** | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 | 1.0.1 |
 
 ## [0.25.0] – Unreleased
+
+### Added
+
+- Songs opened from Guitar Pro, MuseScore, MusicXML, alphaTex and LilyPond keep the second voice of their tabs, and so do
+  files you save. _(Song files (alphaTab) 1.7.0, MuseScore files 1.3.0, LilyPond files 1.2.0, ABC tunes 1.4.0, MEI files 1.2.0)_
+- Two voices within a bar of an ABC tune (`&`). _(ABC tunes 1.4.0)_
 
 ### Fixed
 

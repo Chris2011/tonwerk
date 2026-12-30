@@ -75,7 +75,7 @@ const keyName = (fifths: number, minor: boolean) => (minor ? `${MINOR[fifths + 7
  * An alphaTab score (as `projectToScore` builds it) as ABC notation 2.1, with a writer of our own: the header (title,
  * composer, meter, unit, tempo, key), a voice per track with its MIDI program (drums on channel 10), bars of notes,
  * rests, chords, ties, slurs, staccato, tuplets, dynamics, chord symbols and lyrics (`w:`); meter, tempo and key changes inline.
- * shortcut: one voice per track – projectToScore writes no more.
+ * The second voice of a tab is an overlay (`&`).
  */
 export function writeAbc(score: model.Score): string {
   const masters = score.masterBars;
@@ -84,7 +84,9 @@ export function writeAbc(score: model.Score): string {
   /** A beat as long as it looks: one of a triplet as the note it is written as. */
   const looks = (beat: model.Beat) =>
     beat.hasTuplet ? (beat.playbackDuration * beat.tupletNumerator) / beat.tupletDenominator : beat.playbackDuration;
-  const lengths = score.tracks.flatMap((t) => t.staves[0]!.bars.flatMap((bar) => (bar.voices[0]?.beats ?? []).map(looks)));
+  const lengths = score.tracks.flatMap((t) =>
+    t.staves[0]!.bars.flatMap((bar) => bar.voices.flatMap((v) => (v.isEmpty ? [] : v.beats)).map(looks)),
+  );
   // the longest in which no note is a fraction
   const unit = UNITS.find((u) => lengths.every((ticks) => ticks % u === 0)) ?? UNITS[2];
   const length = (ticks: number) => lengthIn(unit, ticks);
@@ -134,10 +136,16 @@ export function writeAbc(score: model.Score): string {
         line += `[Q:1/4=${Math.round(tempo.value)}]`;
       }
       const beats = bar.voices[0]?.beats ?? [];
+      const second = bar.voices[1];
       if (!beats.length) {
         line += `z${length(master.calculateDuration())}`;
       }
-      for (const beat of beats) {
+      for (const beat of [...beats, ...(second && !second.isEmpty ? second.beats : [])]) {
+        if (beat.voice === second && !beat.index) {
+          // a second voice of this bar, with accidentals of its own
+          line += '& ';
+          Object.keys(accidentals).forEach((place) => delete accidentals[place]);
+        }
         const together = beat.tupletGroup?.beats;
         if (together?.[0] === beat) {
           line += `(${beat.tupletNumerator}:${beat.tupletDenominator}:${together.length}`;
@@ -168,7 +176,7 @@ export function writeAbc(score: model.Score): string {
           space;
         slur = bound;
         // a word for each sung note; a held note (tied from before) takes none
-        if (!beat.notes.every((n) => n.isTieDestination)) {
+        if (beat.voice !== second && !beat.notes.every((n) => n.isTieDestination)) {
           const lyric = beat.lyrics?.[0];
           if (lyric) {
             const ends = /\s$/.test(lyric);

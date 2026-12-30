@@ -3,7 +3,13 @@
 The plugin `format-abc`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.3.1] – Unreleased
+## [1.4.0] – Unreleased
+
+### Added
+
+- A second voice within a bar (`&`) is read, and written for tabs that have one.
+
+## [1.3.1] – 2026-12-30
 
 ### Changed
 
