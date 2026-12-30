@@ -95,8 +95,8 @@ function beside(rest: Notes, tick: number, ticks: number): Notes {
   const span = inEighth(tick, ticks) ? PPQ / 2 : PPQ;
   const until = Math.ceil((tick + ticks) / span) * span;
   const later = (n: Readonly<Note>) => startOf(n) >= tick && startOf(n) < until;
-  const step = span < PPQ || rest.some((n) => later(n) && startOf(n) % GRID && startOf(n) % THIRD) ? SIXTH : THIRD;
-  return rest.filter((n) => !later(n) || startOf(n) % step === 0);
+  const place = span < PPQ || rest.some((n) => later(n) && startOf(n) % GRID && startOf(n) % THIRD) ? SIXTH : THIRD;
+  return rest.filter((n) => !later(n) || startOf(n) % place === 0);
 }
 const room = (notes: Notes, tick: number, ticks: number) => beside(clear(notes, tick, tick + ticks), tick, ticks);
 /** Whether such a length can be written there: a triplet only from a beat on, in thirds; one of sixteenths from an eighth on. */
@@ -104,8 +104,8 @@ export const fits = (tick: number, ticks: number) =>
   ticks % GRID === 0 || (inEighth(tick, ticks) ? tick % SIXTH === 0 && (tick % (PPQ / 2)) + ticks <= PPQ / 2 : tick % THIRD === 0);
 /** Going by `ticks`: a place that is neither on the grid nor in such a triplet moves on to the next beat. */
 export function settle(tick: number, ticks: number, round = Math.ceil): number {
-  const step = ticks === SIXTH ? SIXTH : THIRD;
-  return tick % GRID && tick % step ? round(tick / (step * 3)) * step * 3 : tick;
+  const place = ticks === SIXTH ? SIXTH : THIRD;
+  return tick % GRID && tick % place ? round(tick / (place * 3)) * place * 3 : tick;
 }
 
 /** A note in place of what was there. */

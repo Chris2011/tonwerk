@@ -214,7 +214,7 @@ test('a triplet of sixteenths in half a beat', async ({ page }) => {
   const download = page.waitForEvent('download');
   await page.getByTestId('tab-save-alphatex').click();
   const tex = (await readFile(await (await download).path(), 'utf8')).replace(/\s+/g, ' ');
-  expect(tex.match(/tu 3/g)).toHaveLength(3);
+  expect(tex.match(/tu \( ?3 2 ?\)/g)).toHaveLength(3);
 });
 
 test('a piano has a staff for each hand', async ({ page }) => {
