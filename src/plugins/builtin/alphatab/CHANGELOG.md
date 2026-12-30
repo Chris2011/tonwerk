@@ -3,7 +3,13 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.4.0] – Unreleased
+## [1.5.0] – Unreleased
+
+### Added
+
+- `checkTex(text)`: what is wrong with an alphaTex text, line by line.
+
+## [1.4.0] – 2026-12-30 · Tonwerk 0.22.0
 
 ### Added
 

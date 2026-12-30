@@ -3,7 +3,21 @@
 The plugin `format-abc`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.0] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- ABC can be written by hand in the notation editor; what is wrong is told at its line.
+
+### Changed
+
+- Saved tunes count in quarters or eighths where every note allows it, and notes of one beat stand together.
+
+### Fixed
+
+- A held note is written with its length before the tie, as ABC wants it; it came back too short.
+
+## [1.1.0] – 2026-12-29
 
 ### Added
 

@@ -3,7 +3,14 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.4.0] – Unreleased
+## [1.5.0] – Unreleased
+
+### Added
+
+- **As text**: a tab or a staff as text beside its sheet, in ABC or alphaTex, and the other way round. A mistake is told at its
+  line and changes nothing until it is mended. Title, tempo, meter and key can be written too.
+
+## [1.4.0] – 2026-12-30 · Tonwerk 0.22.0
 
 ### Added
 
