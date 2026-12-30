@@ -95,6 +95,7 @@
     "clipAdd": "Add a clip",
     "projectSetTempo": "Set the tempo",
     "projectSetKey": "Set the key",
+    "projectSetMaps": "Set tempo, meter and key",
     "clipMove": "Move the clip",
     "clipSplit": "Split the clip",
     "clipCopy": "Copy the clip",
@@ -195,6 +196,7 @@
       "notSaved": "The project could not be saved – is the disk full? ({detail})",
       "openElsewhere": "This project is open in another tab. Close it there first.",
       "invalidKey": "A key has a tonic from 0 (C) to 11 (B) and is major or minor.",
+      "invalidMeter": "A meter needs 1 to 32 beats of a note value like 4 or 8.",
       "invalidTempo": "The tempo must be between 20 and 400 beats per minute.",
       "invalidVolume": "The master goes from −96 to 12 dB."
     },

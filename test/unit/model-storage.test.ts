@@ -307,6 +307,22 @@ describe('project commands', () => {
     await run('tempo.remove', { tick: 3840 });
     expect(store.project.tempoMap).toEqual([{ tick: 0, bpm: 100 }]);
     await expect(run('tempo.set', { tick: 0, bpm: 500 })).rejects.toMatchObject({ code: 'project.invalidTempo' });
+    // all changes at once, in order and from the start
+    const waltz = [{ bar: 0, numerator: 3, denominator: 4 }];
+    await run('project.setMaps', { tempoMap: [{ tick: 0, bpm: 90 }], meterMap: waltz });
+    expect(store.project).toMatchObject({ tempoMap: [{ tick: 0, bpm: 90 }], meterMap: waltz });
+    const wrong = {
+      tempoMap: [{ tick: 960, bpm: 90 }],
+      meterMap: [{ bar: 0, numerator: 3, denominator: 5 }],
+      keyMap: [{ tick: 0, tonic: 12, mode: 'major' }],
+    };
+    for (const [map, code] of [
+      ['tempoMap', 'invalidTempo'],
+      ['meterMap', 'invalidMeter'],
+      ['keyMap', 'invalidKey'],
+    ] as const) {
+      await expect(run('project.setMaps', { [map]: wrong[map] })).rejects.toMatchObject({ code: `project.${code}` });
+    }
   });
 
   it('removes one track of several', async () => {

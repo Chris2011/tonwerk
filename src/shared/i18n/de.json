@@ -95,6 +95,7 @@
     "clipAdd": "Clip hinzufügen",
     "projectSetTempo": "Tempo einstellen",
     "projectSetKey": "Tonart einstellen",
+    "projectSetMaps": "Tempo, Takt und Tonart einstellen",
     "clipMove": "Clip verschieben",
     "clipSplit": "Clip teilen",
     "clipCopy": "Clip kopieren",
@@ -195,6 +196,7 @@
       "notSaved": "Das Projekt konnte nicht gespeichert werden – ist der Speicher voll? ({detail})",
       "openElsewhere": "Dieses Projekt ist in einem anderen Tab offen. Schließ es dort zuerst.",
       "invalidKey": "Eine Tonart hat einen Grundton von 0 (C) bis 11 (H) und ist Dur oder Moll.",
+      "invalidMeter": "Eine Taktart hat 1 bis 32 Schläge mit einem Notenwert wie 4 oder 8.",
       "invalidTempo": "Das Tempo muss zwischen 20 und 400 Schlägen pro Minute liegen.",
       "invalidVolume": "Der Master geht von −96 bis 12 dB."
     },

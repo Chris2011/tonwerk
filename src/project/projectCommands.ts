@@ -963,6 +963,46 @@ export function registerProjectCommands(
       },
     }),
     commands.register({
+      id: 'project.setMaps',
+      title: 'commands.projectSetMaps',
+      palette: false,
+      undoable: true,
+      description:
+        'Replaces all changes of tempo (`tempoMap`), meter (`meterMap`, by bar) or key (`keyMap`) of the project; what is left out stays. Each begins at 0.',
+      params: {
+        type: 'object',
+        properties: Object.fromEntries(
+          ['tempoMap', 'meterMap', 'keyMap'].map((map) => [map, { type: 'array', items: { type: 'object' } }]),
+        ),
+      },
+      run: (p: Partial<Pick<Project, 'tempoMap' | 'meterMap' | 'keyMap'>>) => {
+        const { tempoMap, meterMap, keyMap } = p ?? {};
+        const inOrder = (at: number[]) => at[0] === 0 && at.every((v, i) => Number.isFinite(v) && (i === 0 || v > at[i - 1]!));
+        if (tempoMap && !(inOrder(tempoMap.map((e) => e.tick)) && tempoMap.every((e) => e.bpm >= 20 && e.bpm <= 400))) {
+          throw new AppError('project.invalidTempo', 'Tempo outside 20–400 BPM');
+        }
+        const count = (n: number) => Number.isInteger(n) && n >= 1 && n <= 32;
+        const value = (n: number) => [1, 2, 4, 8, 16, 32].includes(n);
+        if (meterMap && !(inOrder(meterMap.map((e) => e.bar)) && meterMap.every((e) => count(e.numerator) && value(e.denominator)))) {
+          throw new AppError('project.invalidMeter', 'A meter is a number of beats over a note value');
+        }
+        const tonic = (n: number) => Number.isInteger(n) && n >= 0 && n <= 11;
+        if (keyMap && !(inOrder(keyMap.map((e) => e.tick)) && keyMap.every((e) => tonic(e.tonic) && ['major', 'minor'].includes(e.mode)))) {
+          throw new AppError('project.invalidKey', 'A key is a tonic 0–11, major or minor');
+        }
+        if (tempoMap) {
+          rememberTempo();
+          store.project.tempoMap = tempoMap.map(({ tick, bpm, ramp }) => ({ tick, bpm, ...(ramp && { ramp }) }));
+        }
+        if (meterMap) {
+          store.project.meterMap = meterMap.map(({ bar, numerator, denominator }) => ({ bar, numerator, denominator }));
+        }
+        if (keyMap) {
+          store.project.keyMap = keyMap.map(({ tick, tonic: root, mode }) => ({ tick, tonic: root, mode }));
+        }
+      },
+    }),
+    commands.register({
       id: 'tempo.set',
       title: 'commands.tempoSet',
       palette: false,
