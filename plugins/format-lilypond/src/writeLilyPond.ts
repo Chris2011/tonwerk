@@ -134,8 +134,8 @@ export function writeLilyPond(score: model.Score): string {
       const loud = beat.showDynamics ? `\\${DYNAMICS[beat.dynamics]!.name}` : '';
       return open + (single ? notes[0]! : `<${notes.join(' ')}>${length}`) + loud + close;
     };
-    const words: string[] = [];
-    let sung = false;
+    const verses = Math.max(0, ...staff.bars.flatMap((bar) => bar.voices[0]?.beats.map((beat) => beat.lyrics?.length ?? 0) ?? []));
+    const words: string[][] = Array.from({ length: verses }, () => []);
     staff.bars.forEach((bar, b) => {
       const master = masters[b]!;
       const before = masters[b - 1];
@@ -173,16 +173,14 @@ export function writeLilyPond(score: model.Score): string {
         line.push(written(beat, bar));
         // a held note takes no word
         if (beat.notes.length && !beat.notes.every((n) => n.isTieDestination)) {
-          const lyric = beat.lyrics?.[0];
-          if (lyric?.trim()) {
-            sung = true;
-            words.push(quote(lyric.trim()));
-            if (!/\s$/.test(lyric)) {
-              words.push('--');
+          words.forEach((own, v) => {
+            const lyric = beat.lyrics?.[v];
+            if (lyric?.trim()) {
+              own.push(quote(lyric.trim()), ...(/\s$/.test(lyric) ? [] : ['--']));
+            } else {
+              own.push('_');
             }
-          } else {
-            words.push('_');
-          }
+          });
         }
       }
       tempoUpTo(1);
@@ -199,9 +197,10 @@ export function writeLilyPond(score: model.Score): string {
       });
       out.push('      }');
     }
-    if (sung) {
-      out.push(`      \\new Lyrics \\lyricsto "part${t + 1}" \\lyricmode { ${words.join(' ')} }`);
-    }
+    words.forEach((line, v) => {
+      const stanza = verses > 1 ? `\\set stanza = "${v + 1}." ` : '';
+      out.push(`      \\new Lyrics \\lyricsto "part${t + 1}" \\lyricmode { ${stanza}${line.join(' ')} }`);
+    });
     out.push('    >>', ...(hands && staff.index === track.staves.length - 1 ? ['    >>'] : []));
   });
   out.push('  >>', '  \\layout { }', '  \\midi { }', '}');

@@ -120,8 +120,10 @@ export function writeAbc(score: model.Score): string {
     }
     out.push(staff.isPercussion ? '%%MIDI channel 10' : `%%MIDI program ${track.playbackInfo.program}`);
     let line = '';
-    let words: string[] = [];
-    let inWord = false;
+    const verses = Math.max(0, ...staff.bars.flatMap((bar) => bar.voices[0]?.beats.map((beat) => beat.lyrics?.length ?? 0) ?? []));
+    /** The words of the line, verse by verse. */
+    let words: string[][] = Array.from({ length: verses }, () => []);
+    const inWord: boolean[] = [];
     let slur = false;
     staff.bars.forEach((bar, b) => {
       const master = masters[b]!;
@@ -184,25 +186,28 @@ export function writeAbc(score: model.Score): string {
         slur = bound;
         // a word for each sung note; a held note (tied from before) takes none
         if (beat.voice !== second && !beat.notes.every((n) => n.isTieDestination)) {
-          const lyric = beat.lyrics?.[0];
-          if (lyric) {
-            const ends = /\s$/.test(lyric);
-            words.push(lyric.trim().replace(/-/g, '\\-').replace(/ /g, '~') + (ends ? '' : '-'));
-            inWord = !ends;
-          } else {
-            words.push(inWord ? '_' : '*');
-          }
+          words.forEach((own, v) => {
+            const lyric = beat.lyrics?.[v];
+            if (lyric) {
+              const ends = /\s$/.test(lyric);
+              own.push(lyric.trim().replace(/-/g, '\\-').replace(/ /g, '~') + (ends ? '' : '-'));
+              inWord[v] = !ends;
+            } else {
+              own.push(inWord[v] ? '_' : '*');
+            }
+          });
         }
       }
       const last = b === staff.bars.length - 1;
       line += last ? '|]' : '|';
       if (last || (b + 1) % BARS_A_LINE === 0) {
         out.push(line);
-        if (words.some((w) => w !== '*' && w !== '_')) {
-          out.push(`w:${words.join(' ').replace(/- /g, '-')}`);
-        }
+        // a verse without words here still needs its line when one below has some
+        // and so does a line without any: else its notes would take the words of the next
+        const until = Math.max(1, words.map((own) => own.some((w) => w !== '*' && w !== '_')).lastIndexOf(true) + 1);
+        out.push(...words.slice(0, until).map((own) => `w:${own.join(' ').replace(/- /g, '-')}`));
         line = '';
-        words = [];
+        words = words.map(() => []);
       } else {
         line += ' ';
       }

@@ -178,17 +178,25 @@ export function readMei(text: string, build: Build, source: { importer: string; 
       if (id) {
         byId.set(id, { tick: start, notes: made });
       }
-      const syllable = [event, ...notes].flatMap((e) => [
-        ...kids(e, 'verse')
-          .slice(0, 1)
-          .flatMap((v) => kids(v, 'syl')),
-        ...kids(e, 'syl'),
-      ])[0];
-      const plain = event.getAttribute('syl') ?? undefined;
-      const said = syllable ? words(syllable) : plain;
-      if (said) {
-        const goesOn = !!syllable && (/^[im]$/.test(syllable.getAttribute('wordpos') ?? '') || syllable.getAttribute('con') === 'd');
-        staff.lyrics.push({ tick: start, text: said + (goesOn ? '' : ' ') });
+      // the first syllable of each verse; one outside a verse is of the first
+      const syllables = new Map<number, Element>();
+      for (const e of [event, ...notes.filter((n) => n !== event)]) {
+        const own = kids(e, 'verse').flatMap((v, i) => kids(v, 'syl').map((s) => [num(v.getAttribute('n')) ?? i + 1, s] as const));
+        for (const [verse, syl] of [...own, ...kids(e, 'syl').map((s) => [1, s] as const)]) {
+          if (!syllables.has(verse)) {
+            syllables.set(verse, syl);
+          }
+        }
+      }
+      const plain = event.getAttribute('syl');
+      if (plain && !syllables.size) {
+        staff.lyrics.push({ tick: start, text: `${plain} ` });
+      }
+      for (const [verse, syl] of syllables) {
+        const goesOn = /^[im]$/.test(syl.getAttribute('wordpos') ?? '') || syl.getAttribute('con') === 'd';
+        if (words(syl)) {
+          staff.lyrics.push({ tick: start, text: words(syl) + (goesOn ? '' : ' '), ...(verse > 1 && { verse }) });
+        }
       }
       pos += ticks;
     };

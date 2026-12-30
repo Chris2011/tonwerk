@@ -89,6 +89,8 @@ interface Voice {
   lyrics: Lyric[];
   /** The notes the next `w:` line puts words on: one per sung note, in order. */
   sung: Note[];
+  /** How many `w:` lines those notes have: a verse each. */
+  verses: number;
   velocity: number;
   at: number;
   bar: number;
@@ -147,6 +149,7 @@ export function readAbc(
         notes: [],
         lyrics: [],
         sung: [],
+        verses: 0,
         velocity: 80,
         at: 0,
         bar: 0,
@@ -248,14 +251,16 @@ export function readAbc(
     }
   }
 
-  /** A `w:` line: a syllable on each sung note of the music line before it. */
+  /** A `w:` line: a syllable on each sung note of the music before it; the next one is the next verse. */
   function words(value: string): void {
+    const verse = ++voice.verses;
+    const sung = [...voice.sung];
     const tokens = value.trim().match(/[^\s-]+-?|-/g) ?? [];
     for (const token of tokens) {
       if (token === '|') {
         continue;
       }
-      const note = voice.sung.shift();
+      const note = sung.shift();
       if (!note) {
         break;
       }
@@ -264,13 +269,16 @@ export function readAbc(
       }
       const hyphen = token.endsWith('-');
       const syllable = token.replace(/-$/, '').replace(/~/g, ' ').replace(/\\-/g, '-');
-      voice.lyrics.push({ tick: note.tick, text: syllable + (hyphen ? '' : ' ') });
+      voice.lyrics.push({ tick: note.tick, text: syllable + (hyphen ? '' : ' '), ...(verse > 1 && { verse }) });
     }
-    voice.sung = [];
   }
 
   function music(line: string): void {
     lead ??= voice;
+    if (voice.verses) {
+      voice.sung = [];
+      voice.verses = 0;
+    }
     let barAlter: Record<string, number> = {};
     let broken = 1;
     let tuplet: { left: number; factor: number } | undefined;
@@ -551,7 +559,7 @@ export function readAbc(
         name: v.name || v.id,
         instrument: v.drums ? { instrumentId: GM_DRUMS } : { gmProgram: v.program ?? 0 },
         clips: [{ id: crypto.randomUUID(), startTick: 0, lengthTicks: end, notes: v.notes }],
-        ...(v.lyrics.length ? { lyrics: v.lyrics } : {}),
+        ...(v.lyrics.length ? { lyrics: v.lyrics.sort((a, b) => a.tick - b.tick) } : {}),
       } satisfies InstrumentTrack;
     });
   return project;

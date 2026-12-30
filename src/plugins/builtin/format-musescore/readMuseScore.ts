@@ -251,11 +251,15 @@ function readStaff(staff: Element, part: Part): StaffRead {
                 open.delete(pitch);
               }
             }
-            const words = child(el, 'Lyrics');
-            if (words && v === 0) {
+            for (const words of v === 0 ? children(el, 'Lyrics') : []) {
+              const verse = Number(text(words, 'no') || 0) + 1;
               const syllabic = text(words, 'syllabic') || 'single';
               // a syllable that ends a word is followed by a space, as our lyrics are kept
-              read.lyrics.push({ tick, text: text(words, 'text') + (syllabic === 'begin' || syllabic === 'middle' ? '' : ' ') });
+              read.lyrics.push({
+                tick,
+                text: text(words, 'text') + (syllabic === 'begin' || syllabic === 'middle' ? '' : ' '),
+                ...(verse > 1 && { verse }),
+              });
             }
             pos += wholes;
             break;

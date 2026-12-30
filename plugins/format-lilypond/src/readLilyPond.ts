@@ -55,6 +55,9 @@ interface Staff {
   sounds?: number;
   voices: Voice[];
   lyrics: Lyric[];
+  /** The voice whose words these are, and how many verses it has so far. */
+  singer?: Voice;
+  verses?: number;
   /** The `PianoStaff` it is in. */
   brace?: object;
 }
@@ -801,9 +804,11 @@ export class Reader {
   /** Puts words on a voice's notes: a syllable each, `--` within a word, `_` for a note without one. */
   private sing(voice: Voice | undefined, on: Staff | undefined, words: string[], score: Score): void {
     const staff = on ?? score.staves.find((s) => voice && s.voices.includes(voice));
-    if (!voice || !staff || staff.lyrics.length) {
-      return; // of several verses the first
+    if (!voice || !staff || !words.length || (staff.singer && staff.singer !== voice)) {
+      return; // of several voices on a staff the first
     }
+    staff.singer = voice;
+    const verse = (staff.verses = (staff.verses ?? 0) + 1);
     const places = voice.places.filter((p) => !p.slurred);
     let i = 0;
     for (const word of words) {
@@ -818,7 +823,7 @@ export class Reader {
           return;
         }
         if (word !== '_' && word.trim()) {
-          staff.lyrics.push({ tick: place.tick, text: `${word.replace(/~|_/g, ' ')} ` });
+          staff.lyrics.push({ tick: place.tick, text: `${word.replace(/~|_/g, ' ')} `, ...(verse > 1 && { verse }) });
         }
       }
     }
@@ -1216,7 +1221,7 @@ function fretted(beat: Beat, tuning: number[]): TabNote[] {
  * notes in Dutch, English and German names, chords, rests, ties, tuplets, unfolded repeats; staves, voices, drums
  * (`\drummode`), tabs (`TabStaff` with its tuning), chord names (`\chordmode`), words (`\addlyrics`, `\lyricsto`); key,
  * meter, tempo, the two hands of a `PianoStaff`, pickup, dynamics, instruments and names.
- * shortcut: `\repeat volta` and its endings play once, of several verses the first is taken, grace notes are left out,
+ * shortcut: `\repeat volta` and its endings play once, grace notes are left out,
  * other Scheme is stepped over; of several `\score` blocks the first, or the one to hear – unless each names its
  * instrument: then they are the parts of one song.
  */
@@ -1356,7 +1361,7 @@ export function readLilyPond(text: string, build: Build, source: { importer: str
           notes: staff.notes.map((n) => ({ ...n, tick: placed(n.tick) })),
         },
       ],
-      ...(staff.lyrics.length ? { lyrics: staff.lyrics.map((l) => ({ ...l, tick: placed(l.tick) })) } : {}),
+      ...(staff.lyrics.length ? { lyrics: staff.lyrics.map((l) => ({ ...l, tick: placed(l.tick) })).sort((a, b) => a.tick - b.tick) } : {}),
     } satisfies InstrumentTrack;
   });
   return project;

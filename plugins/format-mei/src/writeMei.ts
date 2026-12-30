@@ -69,7 +69,8 @@ export function writeMei(score: model.Score): string {
   });
   out.push('</staffGrp></scoreDef>', '<section>');
 
-  const inWord = staves.map(() => false);
+  /** By staff and verse. */
+  const inWord = staves.map((): boolean[] => []);
   score.masterBars.forEach((master, b) => {
     const before = score.masterBars[b - 1];
     const lead = staves.find((s) => !s.isPercussion);
@@ -106,14 +107,17 @@ export function writeMei(score: model.Score): string {
         if (!beat.notes.length) {
           return `<rest ${dur}/>`;
         }
-        let verse = '';
-        const lyric = beat.lyrics?.[0];
-        if (lyric?.trim()) {
+        const open = inWord[s]!;
+        const verses = (beat.lyrics ?? []).map((lyric, v) => {
+          if (!lyric.trim()) {
+            return '';
+          }
           const ends = /\s$/.test(lyric);
-          const place = ends ? (inWord[s] ? ' wordpos="t"' : '') : inWord[s] ? ' con="d" wordpos="m"' : ' con="d" wordpos="i"';
-          inWord[s] = !ends;
-          verse = `<verse n="1"><syl${place}>${esc(lyric.trim())}</syl></verse>`;
-        }
+          const place = ends ? (open[v] ? ' wordpos="t"' : '') : open[v] ? ' con="d" wordpos="m"' : ' con="d" wordpos="i"';
+          open[v] = !ends;
+          return `<verse n="${v + 1}"><syl${place}>${esc(lyric.trim())}</syl></verse>`;
+        });
+        const verse = verses.join('');
         const single = beat.notes.length === 1;
         const notes = beat.notes.map((note) => {
           const pitch = staff.isPercussion ? note.percussionArticulation : note.realValue;

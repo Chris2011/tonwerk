@@ -143,7 +143,8 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
 
   staves.forEach((staff, i) => {
     const strings = staff.isStringed && !staff.isPercussion ? staff.stringTuning.tunings : [];
-    let inWord = false;
+    /** By verse. */
+    const inWord: boolean[] = [];
     out.push(`<Staff id="${i + 1}">`);
     if (i === 0) {
       out.push(
@@ -206,14 +207,15 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
           out.push(`<Rest>${value}</Rest>${end}`);
           continue;
         }
-        let lyric = '';
-        const words = beat.lyrics?.[0];
-        if (words) {
+        const lyric = (beat.lyrics ?? []).map((words, v) => {
+          if (!words) {
+            return '';
+          }
           const ends = /\s$/.test(words);
-          const syllabic = ends ? (inWord ? 'end' : '') : inWord ? 'middle' : 'begin';
-          inWord = !ends;
-          lyric = `<Lyrics>${syllabic ? `<syllabic>${syllabic}</syllabic>` : ''}<text>${esc(words.trim())}</text></Lyrics>`;
-        }
+          const syllabic = ends ? (inWord[v] ? 'end' : '') : inWord[v] ? 'middle' : 'begin';
+          inWord[v] = !ends;
+          return `<Lyrics>${v ? `<no>${v}</no>` : ''}${syllabic ? `<syllabic>${syllabic}</syllabic>` : ''}<text>${esc(words.trim())}</text></Lyrics>`;
+        });
         const notes = beat.notes.map((note) => {
           const pitch = staff.isPercussion ? note.percussionArticulation : note.realValue;
           const ties =
@@ -235,7 +237,7 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
         const slurs =
           (beat.isLegatoOrigin && next ? `<Spanner type="Slur"><Slur/><next>${location(beat, next)}</next></Spanner>` : '') +
           (last?.isLegatoOrigin ? `<Spanner type="Slur"><prev>${location(beat, last)}</prev></Spanner>` : '');
-        out.push(`<Chord>${value}${lyric}${dot}${slurs}${notes.join('')}</Chord>${end}`);
+        out.push(`<Chord>${value}${lyric.join('')}${dot}${slurs}${notes.join('')}</Chord>${end}`);
       }
       out.push('</voice></Measure>');
     });
