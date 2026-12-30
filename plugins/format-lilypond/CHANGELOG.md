@@ -3,7 +3,13 @@
 The plugin `format-lilypond`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.3.0] – Unreleased
+## [1.4.0] – Unreleased
+
+### Added
+
+- Several verses: each further `Lyrics` or `\addlyrics` of a voice, opened and saved with its number.
+
+## [1.3.0] – 2026-12-30
 
 ### Added
 

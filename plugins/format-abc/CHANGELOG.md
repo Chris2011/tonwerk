@@ -3,7 +3,13 @@
 The plugin `format-abc`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.5.0] – Unreleased
+## [1.6.0] – Unreleased
+
+### Added
+
+- Several verses: each further `w:` line below the same music, opened and saved.
+
+## [1.5.0] – 2026-12-30
 
 ### Added
 
