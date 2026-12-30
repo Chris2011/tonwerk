@@ -66,6 +66,24 @@ describe('MIDI notes into written beats', () => {
     expect(read(line([0, 960 + T]))).toEqual(['4 60', '8t ~60', '4t r', '2 r']);
   });
 
+  it('writes triplets of sixteenths in an eighth, beside straight notes too', () => {
+    const S = 160;
+    const run = (from: number): [number, number][] => [0, 1, 2].map((i) => [from + i * S, from + (i + 1) * S]);
+    const beat = (...places: [number, number][]) => read(line(...places), 0, 960);
+    expect(beat(...run(0), [480, 960])).toEqual(['16t 60', '16t 61', '16t 62', '8 63']);
+    expect(beat([0, 240], [240, 480], ...run(480))).toEqual(['16 60', '16 61', '16t 62', '16t 63', '16t 64']);
+    expect(beat([0, 2 * S], [2 * S, 480], [480, 960])).toEqual(['8t 60', '16t 61', '8 62']);
+    // one alone, as somebody begins to write
+    expect(beat([0, S])).toEqual(['16t 60', '8t r', '8 r']);
+    // over the middle of the beat
+    expect(beat([0, S], [S, 4 * S], [4 * S, 960])).toEqual(['16t 60', '8.t 61', '8t 62']);
+    // played: both places inside the eighth
+    expect(beat([12, 150], [170, 310], [335, 470], [490, 950])).toEqual(['16t 60', '16t 61', '16t 62', '8 63']);
+    // played, but no triplets: sixteenths, and eighths of a triplet played short
+    expect(beat([20, 160], [265, 420], [455, 600], [735, 800])).toEqual(['16 60', '16 61', '16 62', '16 63']);
+    expect(beat([0, S], [T, 480], [2 * T, 800])).toEqual(['8t 60', '8t 61', '8t 62']);
+  });
+
   it('writes drums until the next hit or the end of the beat, without ties', () => {
     const hits = [
       { start: 0, end: 16 * G, pitch: 49 }, // a crash that rings
@@ -82,8 +100,8 @@ describe('MIDI notes into written beats', () => {
   it('fills a bar whose line cuts a quarter', () => {
     // 7/8: the second bar begins half a quarter in
     const bar = 3360;
-    expect(read(line([0, bar - 320], [bar - 320, bar + 160]), 0, bar)).toEqual(['2. 60', '16 ~60', '16 61']);
-    expect(read(line([bar - 320, bar + 160]), bar, 2 * bar)).toEqual(['16 ~60', '2. r', '16 r']);
+    expect(read(line([0, bar - 320], [bar - 320, bar + 160]), 0, bar)).toEqual(['2. 60', '16t ~60', '8t 61']);
+    expect(read(line([bar - 320, bar + 160]), bar, 2 * bar)).toEqual(['16t ~60', '8t r', '2. r']);
   });
 
   it('ties a held note under a shorter one and into the next bar', () => {

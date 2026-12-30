@@ -21,7 +21,8 @@ withDottedAttributes();
 
 const build = { newProject: createProject, newTrack: createTrack };
 const T = 320;
-/** Three eighths in a quarter, a quarter, a chord and a note in triplet quarters, a rest – then a bar of straight notes. */
+const S = 160;
+/** Three eighths in a quarter, a quarter, a chord and a note in triplet quarters, a rest – then a bar of straight notes, and one of short triplets. */
 const PLACES: [tick: number, ticks: number, pitch: number, velocity: number][] = [
   [0, T, 60, 50],
   [T, T, 62, 50],
@@ -33,6 +34,18 @@ const PLACES: [tick: number, ticks: number, pitch: number, velocity: number][] =
   [3840, 480, 72, 106],
   [4320, 480, 71, 78],
   [4800, 2880, 67, 78],
+  // sixteenths: three and an eighth, one with an eighth, one across the middle of its beat
+  [7680, S, 60, 78],
+  [7680 + S, S, 62, 78],
+  [7680 + 2 * S, S, 64, 78],
+  [8160, 480, 65, 78],
+  [8640, 480, 64, 78],
+  [9120, S, 62, 78],
+  [9120 + S, 2 * S, 60, 78],
+  [9600, S, 59, 78],
+  [9600 + S, 3 * S, 60, 78],
+  [9600 + 4 * S, 2 * S, 62, 78],
+  [10560, 960, 60, 78],
 ];
 function song(): Project {
   const project = createProject('Threes');
@@ -42,7 +55,7 @@ function song(): Project {
       ...createTrack('instrument', 'Piano'),
       kind: 'instrument',
       instrument: { gmProgram: 0 },
-      clips: [{ id: 'c', startTick: 0, lengthTicks: 7680, notes }],
+      clips: [{ id: 'c', startTick: 0, lengthTicks: 11520, notes }],
     },
   ] as Project['tracks'];
   return project;
@@ -92,7 +105,19 @@ describe('triplets and dynamics, written and read again', () => {
     const written = await writeProject(song(), as);
     const again = await readScore({ name, data: written.slice().buffer as ArrayBuffer });
     const beats = again.tracks[0]!.staves[0]!.bars.flatMap((b) => b.voices[0]!.beats);
-    expect(beats.map((b) => b.absolutePlaybackStart)).toEqual([0, T, 2 * T, 960, 1920, 2560, 3200, 3840, 4320, 4800]);
+    expect(beats.map((b) => b.absolutePlaybackStart)).toEqual([
+      0,
+      T,
+      2 * T,
+      960,
+      1920,
+      2560,
+      3200,
+      3840,
+      4320,
+      4800,
+      ...PLACES.slice(10).map(([tick]) => tick),
+    ]);
     expect(beats.filter((b) => b.notes.length).map((b) => DYNAMICS[b.notes[0]!.dynamics]!.name)).toEqual([
       'p',
       'p',
@@ -103,6 +128,7 @@ describe('triplets and dynamics, written and read again', () => {
       'ff',
       'mf',
       'mf',
+      ...PLACES.slice(10).map(() => 'mf'),
     ]);
   });
 });

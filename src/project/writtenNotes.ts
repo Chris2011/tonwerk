@@ -3,11 +3,12 @@
  * ends. Each piece becomes one or more beats (whole down to sixteenth, dotted where it fits); a note that goes on
  * into the next piece is tied there. A piece where nothing sounds is a rest.
  *
- * A quarter whose notes begin on thirds is a triplet – three eighths, or with its neighbour three quarters.
+ * A quarter whose notes begin on thirds is a triplet – three eighths, or with its neighbour three quarters. An eighth can
+ * be one too: three sixteenths.
  *
- * shortcut: nothing shorter than a sixteenth or an eighth of a triplet – very fast parts look stiffer than they sound;
- * finer grids when someone reads such songs in the player. Quarters are counted from tick 0, so after an odd number of
- * eighths (7/8) triplets on the beat snap to sixteenths.
+ * shortcut: nothing shorter than a sixteenth of a triplet – very fast parts look stiffer than they sound; finer grids when
+ * someone reads such songs in the player. Quarters are counted from tick 0, so after an odd number of eighths (7/8)
+ * triplets of eighths on the beat snap to sixteenths.
  */
 
 import type { Articulation } from './types';
@@ -45,30 +46,60 @@ const LENGTHS: [steps: number, duration: number, dots: number][] = [
 /** Notes further off than this (in parts of the grid) do not end on a third by intention. */
 const EXACT = 1 / 80;
 
-/** Which quarters are triplets: their notes begin nearer to thirds than to sixteenths – or end exactly on one. */
-function tripletQuarters(notes: readonly TimedNote[], grid: number): Set<number> {
-  const [quarter, third] = [grid * 4, (grid * 4) / 3];
-  const off = (tick: number, step: number) => Math.abs(tick - Math.round(tick / step) * step);
-  const quarters = new Map<number, { thirds: number; sixteenths: number; ends: boolean }>();
+const off = (tick: number, step: number) => Math.abs(tick - Math.round(tick / step) * step);
+const sum = (ticks: readonly number[], step: number) => ticks.reduce((all, tick) => all + off(tick, step), 0);
+
+/**
+ * The steps the notes of each eighth keep to, in ticks: sixteenths (the grid), thirds of the quarter, or sixths of it.
+ * Thirds: they begin nearer to those than to sixteenths, or end exactly on one. Sixths are finer, so any notes come near to
+ * them – they count only where a note was written exactly on one, or where both places inside an eighth were played.
+ */
+function stepsOf(notes: readonly TimedNote[], grid: number): (tick: number) => number {
+  const [quarter, eighth, third, sixth] = [grid * 4, grid * 2, (grid * 4) / 3, (grid * 2) / 3];
+  const exact = (tick: number, step: number) => off(tick, step) <= grid * EXACT;
+  /** On a sixth that is no other place. */
+  const odd = (tick: number) => exact(tick, sixth) && !exact(tick, third) && !exact(tick, grid);
+  const quarters = new Map<number, { starts: number[]; ends: number[]; places: number[] }>();
   const at = (tick: number) => {
     const index = Math.floor(tick / quarter);
-    return quarters.get(index) ?? quarters.set(index, { thirds: 0, sixteenths: 0, ends: false }).get(index)!;
+    return quarters.get(index) ?? quarters.set(index, { starts: [], ends: [], places: [] }).get(index)!;
   };
   for (const { start, end } of notes) {
-    const q = at(start);
-    q.thirds += off(start, third);
-    q.sixteenths += off(start, grid);
-    if (off(end, third) <= grid * EXACT && off(end, grid) > grid * EXACT) {
-      at(end).ends = true;
+    at(start).starts.push(start);
+    at(end).ends.push(end);
+    // where a note played freely ends is chance
+    at(start).places.push(start);
+    if (exact(start, sixth) || exact(start, grid)) {
+      at(end).places.push(end);
     }
   }
-  return new Set([...quarters].filter(([, q]) => q.thirds < q.sixteenths || (q.ends && q.thirds <= q.sixteenths)).map(([index]) => index));
+  const steps = new Map<number, number>();
+  for (const [index, { starts, ends, places }] of quarters) {
+    const [thirds, sixteenths] = [sum(starts, third), sum(starts, grid)];
+    const triplet = thirds < sixteenths || (thirds <= sixteenths && ends.some((t) => exact(t, third) && !exact(t, grid)));
+    const middle = index * quarter + eighth;
+    const begun = (step: number) => new Set(starts.map((t) => Math.round((t - index * quarter) / step)));
+    // three eighths, each played short: where they end says nothing
+    const three = triplet && [0, 1, 2].every((n) => begun(third).has(n)) && !starts.some(odd);
+    const written =
+      !three &&
+      (places.some(odd) ||
+        (triplet ? places.some((t) => Math.abs(t - middle) <= grid * EXACT) : starts.some((t) => exact(t, third) && !exact(t, grid))));
+    for (const half of [index * 2, index * 2 + 1]) {
+      const inside = (t: number) => Math.floor(t / eighth) === half;
+      const own = starts.filter(inside);
+      const all = places.filter((t) => inside(t) && (own.includes(t) || exact(t, sixth)));
+      const nearer = sum(all, sixth) < sum(all, grid);
+      const run = [1, 2].every((n) => own.some((t) => Math.round((t - half * eighth) / sixth) === n));
+      steps.set(half, nearer && (written || run) ? sixth : triplet && !written ? third : grid);
+    }
+  }
+  return (tick) => steps.get(Math.floor(tick / eighth)) ?? grid;
 }
 
-/** Snaps notes to the grid, or to thirds in the quarters that are triplets; a note never shrinks to nothing. */
+/** Snaps notes to the grid, or to the steps of a triplet where there is one; a note never shrinks to nothing. */
 export function snap(notes: readonly TimedNote[], grid: number): TimedNote[] {
-  const triplets = tripletQuarters(notes, grid);
-  const stepAt = (tick: number) => (triplets.has(Math.floor(tick / (grid * 4))) ? (grid * 4) / 3 : grid);
+  const stepAt = stepsOf(notes, grid);
   const place = (tick: number) => Math.round(tick / stepAt(tick)) * stepAt(tick);
   return notes.map(({ start, end, ...note }) => {
     const from = place(start);
@@ -92,25 +123,39 @@ export function asHits(notes: readonly TimedNote[], grid: number): TimedNote[] {
 
 /** The beats of one bar `[from, to)` for snapped notes; together they fill the bar exactly. */
 export function beatsOfBar(notes: readonly TimedNote[], from: number, to: number, grid: number): WrittenBeat[] {
-  const quarter = grid * 4;
-  const quarterOf = (tick: number) => Math.floor(tick / quarter) * quarter;
-  // a third in a quarter the bar line cuts cannot be written
-  const place = (tick: number) =>
-    tick % grid && (quarterOf(tick) < from || quarterOf(tick) + quarter > to) ? Math.round(tick / grid) * grid : tick;
+  const [quarter, eighth, sixth] = [grid * 4, grid * 2, (grid * 2) / 3];
+  const startOf = (tick: number, length: number) => Math.floor(tick / length) * length;
+  const holds = (tick: number, length: number) => startOf(tick, length) >= from && startOf(tick, length) + length <= to;
+  // where the bar line cuts through both, it cannot be written
+  const place = (tick: number) => (tick % grid && !holds(tick, quarter) && !holds(tick, eighth) ? Math.round(tick / grid) * grid : tick);
   const inside = notes.map((n) => ({ ...n, start: place(n.start), end: place(n.end) })).filter((n) => n.start < to && n.end > from);
   const cuts = new Set([from, to, ...inside.flatMap((n) => [n.start, n.end]).filter((t) => t > from && t < to)]);
 
-  /** Where a triplet begins, and the third it is counted in: of a quarter, or of two. */
-  const triplets: { start: number; end: number; third: number }[] = [];
-  for (const start of [...new Set([...cuts].filter((t) => t % grid).map(quarterOf))].sort((a, b) => a - b)) {
+  /** Where a triplet begins and ends: a quarter, two of them, or an eighth. */
+  const triplets: { start: number; end: number }[] = [];
+  for (const start of [...new Set([...cuts].filter((t) => t % grid).map((t) => startOf(t, quarter)))].sort((a, b) => a - b)) {
     if (triplets.some((t) => start < t.end)) {
       continue;
     }
     const end = start + quarter * 2;
     const third = (quarter * 2) / 3;
     const within = [...cuts].filter((t) => t > start && t < end);
-    const two = (start - from) % (quarter * 2) === 0 && end <= to && within.length === 2 && within.every((t) => (t - start) % third === 0);
-    triplets.push(two ? { start, end, third } : { start, end: start + quarter, third: quarter / 3 });
+    if ((start - from) % (quarter * 2) === 0 && end <= to && within.length === 2 && within.every((t) => (t - start) % third === 0)) {
+      triplets.push({ start, end });
+      continue;
+    }
+    const inner = within.filter((t) => t < start + quarter);
+    const middle = start + eighth;
+    const across = inner.every((t) => t % (sixth * 2) === 0) || inside.some((n) => n.start < middle && n.end > middle);
+    if (across && holds(start, quarter) && !inner.includes(middle) && inner.every((t) => t % sixth === 0)) {
+      triplets.push({ start, end: start + quarter });
+      continue;
+    }
+    for (const half of [start, middle]) {
+      if (inner.some((t) => t % grid && startOf(t, eighth) === half)) {
+        triplets.push({ start: half, end: half + eighth });
+      }
+    }
   }
   triplets.forEach(({ start, end }) => cuts.add(start).add(end));
 
@@ -129,17 +174,13 @@ export function beatsOfBar(notes: readonly TimedNote[], from: number, to: number
         }),
       );
     const written = (first: boolean) => [...pitches].map(([pitch, { before, ...how }]) => ({ pitch, tied: !first || before, ...how }));
-    const triplet = triplets.find((t) => start >= t.start && start < t.end);
-    if (triplet) {
-      // a third of a quarter is written as an eighth, two of them as a quarter
-      const duration = (quarter * 4 * 2) / 3 / (end - start);
-      return [{ duration, dots: 0, tuplet: [3, 2], notes: written(true) }];
-    }
-    let steps = Math.round((end - start) / grid);
+    // in a triplet two thirds of a sixteenth look like one
+    const triplet = triplets.some((t) => start >= t.start && start < t.end);
+    let steps = Math.round((end - start) / (triplet ? sixth : grid));
     const beats: WrittenBeat[] = [];
     while (steps > 0) {
       const [length, duration, dots] = LENGTHS.find(([s]) => s <= steps)!;
-      beats.push({ duration, dots, notes: written(beats.length === 0) });
+      beats.push({ duration, dots, ...(triplet && { tuplet: [3, 2] }), notes: written(beats.length === 0) });
       steps -= length;
     }
     return beats;
