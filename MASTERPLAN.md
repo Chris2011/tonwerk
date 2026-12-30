@@ -1315,7 +1315,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Drums on a staff
 - [x] Notes as text: alphaTex and ABC, errors in plain words at their line, in sync with the sheet (in `notation-editor`)
 - [ ] Notes as text: TonScript and LilyPond, words
-- [ ] Acceptance
+- [x] Acceptance: `notation.acceptance.test.ts` (one song drawn and typed, in sync, four files opened again) and Playwright
 
 ### P10 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
@@ -1399,6 +1399,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P9, acceptance** (`alphatab` 1.5.1, `format-midi` 1.2.1, `format-abc` 1.3.0, app 0.23.1).
+  `notation.acceptance.test.ts` uses the commands and the format plugins of the app: a tune (triplet, tie over the bar line,
+  chord, staccato, two levels, 3/4 in G) and a guitar tab with techniques, once with the tools of the editor, once as ABC and
+  alphaTex – the same project; a change on one side is on the other, undo too; as Guitar Pro 7, MusicXML, MIDI and ABC every note
+  comes back with its place, length and pitch. `notationEditor.acceptance.spec.ts` does it in the browser (CI). Found by it:
+  alphaTab stops at a bar without beats after one with some, so a tab shorter than its song could not be saved at all
+  (`wholeBar` fills with rests); ABC knew no staccato and no slurs; MIDI had no key, and a bent note came back as a part of its
+  own. What is left open: a second voice, words, triplets of sixteenths, both hands in ABC, LilyPond and MEI, TonScript.
 - 2026-12-30 – **Notes as text** (`notation-editor` 1.5.0, `format-abc` 1.2.0, `format-alphatex` 1.2.0, `alphatab` 1.5.0, app
   0.23.0). No plugin `notation-text`: the text needs the sheet, the player and the bar of the editor, and plugins do not import
   each other. A language is a format with a reader, a writer and `text` (`check`, `help`, `tidy`), so a package can bring another

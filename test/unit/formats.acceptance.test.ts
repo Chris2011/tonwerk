@@ -1,11 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { startFormats } from '@/formats/startFormats';
-import type { ServiceMap } from '@/plugin-api';
-import { builtinPlugins } from '@/plugins';
 import type { Project } from '@/project/types';
-import { theory } from '@/theory/startTheory';
 import { withDottedAttributes } from '../fixtures/dottedAttributes';
+import { songFormats } from '../fixtures/songFormats';
 
 /**
  * Acceptance of the format breadth (MASTERPLAN 8, P8): every song format a plugin registers opens a file of ours, every
@@ -39,34 +36,7 @@ const SAVES: Record<string, string> = { 'guitar-pro-5': 'guitarpro/riff.gp5', 'g
 
 withDottedAttributes();
 
-const formats = startFormats();
-/** Which plugin registered which format. */
-const pluginOf = new Map<string, string>();
-const services: Partial<ServiceMap> = { theory };
-const plugins = builtinPlugins.filter(
-  // the two left out read sound, not songs of notes
-  ({ manifest: { id } }) => id === 'alphatab' || (id.startsWith('format-') && !['format-ffmpeg', 'format-audacity'].includes(id)),
-);
-for (const plugin of plugins) {
-  await plugin.activate({
-    i18n: { registerMessages: () => {} },
-    glossary: { registerTerm: () => {} },
-    help: { registerFaq: () => {} },
-    services: {
-      get: (id: keyof ServiceMap) =>
-        id === 'formats'
-          ? {
-              ...formats,
-              register: (format: Parameters<typeof formats.register>[0]) => {
-                pluginOf.set(format.id, plugin.manifest.id);
-                return formats.register(format);
-              },
-            }
-          : services[id],
-      provide: (id: keyof ServiceMap, impl: never) => Object.assign(services, { [id]: impl }),
-    },
-  } as never);
-}
+const { formats, pluginOf } = await songFormats();
 const readers = formats.list().filter((f) => f.read);
 const writers = formats.list().filter((f) => f.write);
 
