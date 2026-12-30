@@ -198,7 +198,7 @@
     },
     "words": {
       "label": "Liedtext",
-      "help": "Zu jeder Note ein Wort. Ein Bindestrich teilt ein Wort auf mehrere Noten auf: Hal-le-lu-ja. _ hält eine Silbe eine Note länger. Enter beginnt eine neue Zeile.",
+      "help": "Zu jeder Note ein Wort. Ein Bindestrich teilt ein Wort auf mehrere Noten auf: Hal-le-lu-ja. _ hält eine Silbe eine Note länger. Enter beginnt eine neue Zeile, eine leere Zeile die nächste Strophe.",
       "helpPro": "~ verbindet Wörter auf einer Note: in~der.",
       "left": "Noch keine Note für: {words}"
     }

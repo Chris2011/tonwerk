@@ -317,6 +317,13 @@ test('words: typed in one field, they land under the notes, wait for new ones an
   await expect(page.getByTestId('tab-sheet')).toContainText('scheint');
   await page.getByTestId('editor-switch').click();
   await expect(page.getByTestId('text-area')).toHaveValue(/w:Son-ne scheint/, { timeout: 20_000 });
+  // an empty line: the next verse, on the first note again
+  await page.getByTestId('editor-switch').click();
+  await page.getByTestId('staff-write-words').click();
+  await words.fill('Son-ne scheint\n\nMond geht auf');
+  await expect(page.getByTestId('tab-sheet')).toContainText('Mond');
+  await page.getByTestId('editor-switch').click();
+  await expect(page.getByTestId('text-area')).toHaveValue(/w:Son-ne scheint\r?\nw:Mond geht auf/, { timeout: 20_000 });
 });
 
 test('notes as text: in step with the staff, a mistake told at its line', async ({ page }) => {

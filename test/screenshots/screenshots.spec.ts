@@ -392,8 +392,8 @@ test('words under notes', async ({ page }) => {
     await page.keyboard.press(key);
   }
   await page.getByTestId('staff-write-words').click();
-  await page.getByTestId('staff-words').fill('Eve-ning light is\nfall-ing on the hill');
-  await expect(page.getByTestId('tab-sheet')).toContainText('fall-');
+  await page.getByTestId('staff-words').fill('Eve-ning light is\nfall-ing on the hill\n\nMorn-ing birds are\nsing-ing in the trees');
+  await expect(page.getByTestId('tab-sheet')).toContainText('sing-');
   await shot(page, 'note-words');
 });
 

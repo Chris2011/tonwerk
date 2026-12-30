@@ -1314,7 +1314,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Notes: words, one field for all of them, kept by every writer with words
 - [x] Notes: triplets of sixteenths (`stepsOf` in `writtenNotes.ts`)
 - [x] Notes: both hands in ABC, LilyPond and MEI too (`joinHands`)
-- [ ] Notes: a second verse
+- [x] Notes: a second verse and more (`verse` of a `Lyric`), kept by every writer with words
 - [x] Drums on a staff
 - [x] Notes as text: alphaTex and ABC, errors in plain words at their line, in sync with the sheet (in `notation-editor`)
 - [x] Notes as text: words
@@ -1403,6 +1403,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P9, several verses** (`notation-editor` 1.9.0, `alphatab` 1.8.0, `format-musescore` 1.4.0, `format-abc` 1.6.0,
+  `format-lilypond` 1.4.0, `format-mei` 1.4.0, `play-along` 1.1.2, app 0.28.0). A `Lyric` may have `verse` (2, 3 …); the first
+  has none, so old songs need no migration and cutting and pasting takes all verses along. In the field an empty line begins the
+  next one: nothing to choose, in both modes. Every reader took the first verse only; one song with three goes through all
+  formats and back (`verses.test.ts`). alphaTab makes a row of words as high as its letters, so verses were not in line: `inRows`
+  puts a space without width behind each syllable, on the sheet only. Play-along and MIDI sing the first. Limits: a verse on
+  repeated bars is not sung in turn (repeats are not kept); a file whose first verse is empty shows its second as the first in
+  the field.
 - 2026-12-30 – **P9, both hands in ABC, LilyPond and MEI** (`format-abc` 1.5.0, `format-lilypond` 1.3.0, `format-mei` 1.3.0,
   `notation-editor` 1.8.1, app 0.27.0). Each says it in its own way: `%%score {1 2}`, `PianoStaff`, a `staffGrp` with a brace. The
   readers share `joinHands` (plugin API): braced staves are one part, the first the right hand, unless their names or

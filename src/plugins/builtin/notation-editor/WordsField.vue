@@ -18,6 +18,7 @@ const text = shallowRef(wordsToText(notes, words));
 let known = text.value;
 let said = known;
 let places = countPlaces(notes);
+const rows = computed(() => Math.min(8, Math.max(3, text.value.split('\n').length)));
 const left = computed(() => textToWords(notes, text.value).left);
 
 function take(): void {
@@ -47,7 +48,7 @@ watch([() => notes, () => words], () => {
 <template>
   <div class="space-y-1">
     <label :for="id" class="text-sm font-medium">{{ t('notation-editor.words.label') }}</label>
-    <TwTextarea :id="id" v-model="text" :rows="3" :aria-describedby="`${id}-help`" spellcheck="false" data-testid="staff-words" />
+    <TwTextarea :id="id" v-model="text" :rows="rows" :aria-describedby="`${id}-help`" spellcheck="false" data-testid="staff-words" />
     <p v-if="left.length" role="status" class="text-sm font-medium" data-testid="staff-words-left">
       {{ t('notation-editor.words.left', { words: left.slice(0, 5).join(' ') + (left.length > 5 ? ' …' : '') }) }}
     </p>

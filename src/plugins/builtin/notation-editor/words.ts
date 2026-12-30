@@ -4,7 +4,8 @@ import { drawn, type Notes } from './staffEdit';
 /**
  * The words under the notes as one text: a word a note, a hyphen where it goes on with the next (Hal-le-lu-ja), "_" for a
  * note that holds the syllable before it or has none, "~" between words that share a note. A syllable is kept at the
- * time of its note, so it stays when the note is made higher or longer.
+ * time of its note, so it stays when the note is made higher or longer. An empty line begins the next verse, on the first
+ * note again.
  */
 export type Words = readonly Readonly<Lyric>[];
 
@@ -32,6 +33,17 @@ function startsOf(notes: Notes): (word: Readonly<Lyric>) => number {
 }
 
 export function wordsToText(notes: Notes, words: Words): string {
+  const verses = [...new Set(words.map((w) => w.verse ?? 1))].sort((a, b) => a - b);
+  return verses
+    .map((v) =>
+      verseToText(
+        notes,
+        words.filter((w) => (w.verse ?? 1) === v),
+      ),
+    )
+    .join('\n\n');
+}
+function verseToText(notes: Notes, words: Words): string {
   const startOf = startsOf(notes);
   const places = placesOf(notes);
   const under = places.map(({ start, end }, i) =>
@@ -58,7 +70,12 @@ export function textToWords(notes: Notes, text: string): { words: Lyric[]; left:
   const words: Lyric[] = [];
   const left: string[] = [];
   let at = 0;
+  let verse = 1;
   for (const row of text.split('\n')) {
+    if (!row.trim() && at) {
+      at = 0;
+      verse++;
+    }
     let line = true;
     for (const [token] of row.matchAll(/[_*]|[^\s_*-]+-?/g)) {
       const place = places[at++];
@@ -70,7 +87,12 @@ export function textToWords(notes: Notes, text: string): { words: Lyric[]; left:
         continue;
       }
       const syllable = token.replace(/-$/, '').replaceAll('~', ' ').replaceAll(HYPHEN, '-');
-      words.push({ tick: place.tick, text: syllable + (token.endsWith('-') ? '' : ' '), ...(line && { line }) });
+      words.push({
+        tick: place.tick,
+        text: syllable + (token.endsWith('-') ? '' : ' '),
+        ...(line && { line }),
+        ...(verse > 1 && { verse }),
+      });
       line = false;
     }
   }

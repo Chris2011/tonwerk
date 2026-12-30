@@ -64,6 +64,21 @@ describe('words under notes', () => {
     ]);
   });
 
+  it('an empty line begins the next verse, on the first note again', () => {
+    const text = 'Hal-le-lu-ja\nHerr\n\nSin-get _ dem\n\nzwei';
+    const { words, left } = textToWords(FIVE, `\n${text}\n\n`);
+    expect(left).toEqual([]);
+    expect(words.filter((w) => w.verse === 2).map((w) => [w.tick / Q, w.text, !!w.line])).toEqual([
+      [0, 'Sin', true],
+      [1, 'get ', false],
+      [3, 'dem ', false],
+    ]);
+    expect(wordsToText(FIVE, words)).toBe(text);
+    // each verse ends its own words
+    expect(wordsToText(FIVE, syllablesOf(words))).toBe(text);
+    expect(textToWords(FIVE, 'a b c d e f\n\ng').left).toEqual(['f']);
+  });
+
   it('karaoke files put the space before the next word', () => {
     const lyrics = [' hey', 'Oh', ' sing', 'ing'].map((text, i) => ({ tick: [3, 0, 1, 2][i]! * Q, text }));
     expect(wordsToText(FIVE, syllablesOf(lyrics))).toBe('Oh sing-ing hey');

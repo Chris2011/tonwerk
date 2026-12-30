@@ -51,7 +51,7 @@ sixteenths or triplets and every note gets a place low on the neck. Notes no str
   octave), `T` is for triplets, the others as for tabs.
 
 - **Words**: write them all in one field, a word for each note. A hyphen divides a word over several notes (`Hal-le-lu-ja`), `_`
-  holds a syllable for one more note, Enter begins a new line. Words with no note yet are named and take the next notes you
+  holds a syllable for one more note, Enter begins a new line, an empty line the next verse. Words with no note yet are named and take the next notes you
   write; they are not saved until then. In pro mode `~` joins words on one note.
 
 ![Words under the notes, typed in one field](../../../../docs/screenshots/note-words.png)
@@ -81,6 +81,6 @@ read. A short help stands below the text.
 - The two voices of a tab stand one after the other in alphaTex, each behind `\voice`.
 - The text is about one part. Of a text with several parts the first is taken; chord names and the
   instrument are not.
-- **Words** are in the text of a staff: below the notes as `w:Hal-le-lu-ja` in ABC, as `lyrics` at the note in alphaTex.
+- **Words** are in the text of a staff: below the notes as `w:Hal-le-lu-ja` in ABC, a line a verse, as `lyrics` at the note in alphaTex.
 
-One voice on each staff (tabs have two), one verse; no words in tabs yet. Package: Notenwerk.
+One voice on each staff (tabs have two); no words in tabs yet. Package: Notenwerk.

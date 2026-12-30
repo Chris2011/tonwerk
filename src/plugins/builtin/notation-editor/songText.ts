@@ -104,7 +104,7 @@ export function changeOf(project: ReadonlyProject, clipId: string, before: Proje
     return change;
   }
   const [read, written] = [notesOf(was), notesOf(is)];
-  const spoken = ({ tick, text }: Lyric) => [tick, text];
+  const spoken = ({ tick, text, verse }: Lyric) => [tick, text, verse];
   const words = same(wordsOf(was).map(spoken), wordsOf(is).map(spoken)) ? undefined : wordsOf(is);
   if (!words && same(read.map(said), written.map(said)) && was?.kind === is?.kind) {
     return change;
@@ -127,10 +127,10 @@ export function changeOf(project: ReadonlyProject, clipId: string, before: Proje
   change.notes = { notes, lengthTicks };
   if (words) {
     // each at the time its note is played; a text does not say where a line of a verse begins
-    const lines = new Set(track.lyrics?.flatMap((l) => (l.line ? [l.tick - clip.startTick] : [])));
-    change.notes.lyrics = words.map(({ tick, text }) => {
+    const lines = new Set(track.lyrics?.flatMap((l) => (l.line ? [`${l.verse} ${l.tick - clip.startTick}`] : [])));
+    change.notes.lyrics = words.map(({ tick, text, verse }) => {
       const at = notes[written.findIndex((n) => n.tick === tick)]?.tick ?? Math.max(0, tick - offset);
-      return { tick: at, text, ...(lines.has(at) && { line: true }) };
+      return { tick: at, text, ...(lines.has(`${verse} ${at}`) && { line: true }), ...(verse && { verse }) };
     });
   }
   return change;
