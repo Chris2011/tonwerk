@@ -3,6 +3,16 @@
 The plugin `format-musescore`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.3.0] – Unreleased
+
+### Added
+
+- Tabs keep their second voice, opened and saved.
+
+### Fixed
+
+- Triplets in tabs were opened as plain notes, too long for their bar.
+
 ## [1.2.0] – 2026-12-30 · Tonwerk 0.22.0
 
 ### Added

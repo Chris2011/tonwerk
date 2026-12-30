@@ -99,7 +99,7 @@ function location(from: model.Beat, to: model.Beat): string {
  * An alphaTab score (as `projectToScore` builds it) as a MuseScore 4 score (`.mscx`): a part per track with MuseScore's
  * nearest instrument, its tab (strings and frets) or drum kit; notes, rests, ties, chord symbols, lyrics; tempo,
  * meter and key. Own writer from what MuseScore itself writes (MuseScore is GPL: no code taken).
- * shortcut: one voice; written at concert pitch (no transposing instruments); the MuseSounds an opened score had
+ * shortcut: a second voice only in tabs; written at concert pitch (no transposing instruments); the MuseSounds an opened score had
  * chosen are not kept – MuseScore picks its own sound for each instrument.
  */
 export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
@@ -172,7 +172,11 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
           `<Rest><durationType>measure</durationType><duration>${master.timeSignatureNumerator}/${master.timeSignatureDenominator}</duration></Rest>`,
         );
       }
-      for (const beat of beats) {
+      const second = bar.voices[1];
+      for (const beat of [...beats, ...(second && !second.isEmpty ? second.beats : [])]) {
+        if (beat.voice === second && !beat.index) {
+          out.push('</voice><voice>');
+        }
         const at = placeOf(beat).at / master.calculateDuration();
         while (tempos.length && tempos[0]!.ratioPosition <= at + 1e-9) {
           const bpm = Math.round(tempos.shift()!.value * 100) / 100;

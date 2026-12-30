@@ -1,4 +1,4 @@
-import { GM_DRUMS, PPQ, unzip, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
+import { GM_DRUMS, PPQ, unzip, wholeBar, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
 
 type Build = Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>;
 type Track = Project['tracks'][number];
@@ -108,7 +108,7 @@ function partsOf(score: Element): Part[] {
 /** What a staff holds, read once: notes, beats for a tab, words, chord symbols, tempo, meter and key by measure. */
 interface StaffRead {
   notes: Note[];
-  beats: TabBeat[][];
+  beats: TabTrack['measures'];
   lyrics: Lyric[];
   chords: { tick: number; chord: string }[];
   tempos: { tick: number; bpm: number }[];
@@ -131,11 +131,12 @@ function readStaff(staff: Element, part: Part): StaffRead {
   children(staff, 'Measure').forEach((measure, bar) => {
     read.starts.push(at);
     const length = fraction(measure.getAttribute('len')) || meter;
-    const beats: TabBeat[] = [];
+    let voices: TabBeat[][] = [[], []];
     children(measure, 'voice').forEach((voice, v) => {
       let pos = 0;
       let tuplet = 1;
       const tuplets: number[] = [];
+      let group: [number, number] | undefined;
       for (const el of voice.children) {
         const tick = at + ticks(pos);
         switch (el.tagName) {
@@ -174,6 +175,7 @@ function readStaff(staff: Element, part: Part): StaffRead {
           }
           case 'Tuplet':
             tuplets.push(num(el, 'normalNotes', 1) / num(el, 'actualNotes', 1));
+            group = [num(el, 'actualNotes', 1), num(el, 'normalNotes', 1)];
             tuplet = tuplets.reduce((a, b) => a * b, 1);
             break;
           case 'endTuplet':
@@ -194,10 +196,14 @@ function readStaff(staff: Element, part: Part): StaffRead {
             const slurEnds = children(el, 'Spanner').filter((s) => s.getAttribute('type') === 'Slur');
             const slurred = (slurs[v] ?? 0) + slurEnds.reduce((n, s) => n + (child(s, 'next') ? 1 : 0) - (child(s, 'prev') ? 1 : 0), 0);
             slurs[v] = Math.max(0, slurred);
-            if (v === 0 && part.strings.length) {
-              const chord = read.chords.find((c) => c.tick === tick)?.chord;
-              beats.push({
+            if (v < 2 && part.strings.length) {
+              const chord = v ? undefined : read.chords.find((c) => c.tick === tick)?.chord;
+              // a voice may begin later in the bar, or leave a gap
+              const own = wholeBar(voices[v]!, ticks(pos));
+              voices = voices.map((beats, i) => (i === v ? own : beats));
+              own.push({
                 ...tabValue(el),
+                ...(tuplets.length && group && { tuplet: group }),
                 rest: !notes.length,
                 notes: notes
                   .filter((n) => child(n, 'fret'))
@@ -257,7 +263,8 @@ function readStaff(staff: Element, part: Part): StaffRead {
         }
       }
     });
-    read.beats.push(beats);
+    const [beats, second] = voices as [TabBeat[], TabBeat[]];
+    read.beats.push({ beats, ...(second.some((beat) => beat.notes.length) && { second }) });
     at += ticks(length);
   });
   read.starts.push(at);
@@ -272,7 +279,7 @@ const pitchClass = (n: number) => ((n % 12) + 12) % 12;
  * frets as written), drums the General MIDI kit, the others notes (all staves of a part together). Tempo, meter
  * and key from the first staff, chord symbols, lyrics with their syllables, dynamics and accents as velocity,
  * staccato, slurs and pizzicato as articulations. The sound a part uses is its MIDI program – the nearest one here.
- * shortcut: no page layout, repeats played once, a tab's first voice only; the MuseSounds a score chose
+ * shortcut: no page layout, repeats played once, a tab's first two voices only; the MuseSounds a score chose
  * (`audiosettings.json`) are not read yet – part 2 keeps them for saving back.
  */
 export async function readMuseScore(data: ArrayBuffer, build: Build, source: { importer: string; fileName?: string }): Promise<Project> {
@@ -312,7 +319,7 @@ export async function readMuseScore(data: ArrayBuffer, build: Build, source: { i
         tuning: part.strings,
         capo: 0,
         sound: { gmProgram: part.program },
-        measures: main.beats.map((beats) => ({ beats })),
+        measures: main.beats,
       } satisfies TabTrack;
     }
     const track = build.newTrack('instrument', part.name, index) as InstrumentTrack;

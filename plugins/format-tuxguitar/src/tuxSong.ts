@@ -88,6 +88,7 @@ export function toProject(song: TuxSong, build: Build, source: { importer: strin
           beats: measure.beats.map((beat) => ({
             duration: Math.min(64, Math.max(1, beat.value)),
             dots: beat.dots,
+            ...(beat.enters !== beat.times && { tuplet: [beat.enters, beat.times] as [number, number] }),
             rest: !beat.notes.length,
             notes: beat.notes
               .map((n) => {

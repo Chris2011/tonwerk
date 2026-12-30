@@ -11,7 +11,7 @@ export const tuxGuitarFormatPlugin: Plugin = {
     name: 'format-tuxguitar.name',
     description: 'format-tuxguitar.description',
     icon,
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
   },
