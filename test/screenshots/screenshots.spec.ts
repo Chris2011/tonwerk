@@ -364,6 +364,19 @@ test('note editor', async ({ page }) => {
   await shot(page, 'note-editor');
 });
 
+test('words under notes', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-violin').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  for (const key of ['g', 'g', 'a', 'b', 'b', 'a', 'g', 'a']) {
+    await page.keyboard.press(key);
+  }
+  await page.getByTestId('staff-write-words').click();
+  await page.getByTestId('staff-words').fill('Eve-ning light is\nfall-ing on the hill');
+  await expect(page.getByTestId('tab-sheet')).toContainText('fall-');
+  await shot(page, 'note-words');
+});
+
 test('notes as text', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-text').click();

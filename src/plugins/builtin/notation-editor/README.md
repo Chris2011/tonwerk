@@ -45,6 +45,12 @@ sixteenths or triplets and every note gets a place low on the neck. Notes no str
 - **Keys:** `C` to `B` write the nearest such note, arrows move left and right and make a note higher or lower (with `Shift` an
   octave), `T` is for triplets, the others as for tabs.
 
+- **Words**: write them all in one field, a word for each note. A hyphen divides a word over several notes (`Hal-le-lu-ja`), `_`
+  holds a syllable for one more note, Enter begins a new line. Words with no note yet are named and take the next notes you
+  write; they are not saved until then. In pro mode `~` joins words on one note.
+
+![Words under the notes, typed in one field](../../../../docs/screenshots/note-words.png)
+
 The staff shows the notes of the clip, so every part of a song can be opened: choose its clip in the studio, then **As sheet
 music**. What you change here is changed in the piano roll too, and the other way round. Notes played freely are drawn on
 sixteenths or as triplets but keep their timing until you change them; how loud they are is shown bar by bar.
@@ -66,7 +72,8 @@ read. A short help stands below the text.
 - Title, tempo, meter and key of the text are those of the song.
 - What you change on the staff or the fretboard is changed in the text, and the other way round. Only what you change in the text
   is changed: notes played freely keep their timing. Your comments and line ends stay until the notes change elsewhere.
-- The text is about one part. Of a text with several parts or voices the first is taken; words, chord names and the
+- The text is about one part. Of a text with several parts or voices the first is taken; chord names and the
   instrument are not.
+- **Words** are in the text of a staff: below the notes as `w:Hal-le-lu-ja` in ABC, as `lyrics` at the note in alphaTex.
 
-One voice on each staff; no words on the staff yet. Package: Notenwerk.
+One voice on each staff, one verse; no words in tabs yet. Package: Notenwerk.

@@ -246,6 +246,25 @@ test('a tap on a line of the staff writes, a tap on the note chooses it', async 
   await expect(where(page)).toContainText('Bar 1, beat 1: B4');
 });
 
+test('words: typed in one field, they land under the notes, wait for new ones and are in the text', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-violin').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.press('g');
+  await page.keyboard.press('a');
+  await page.getByTestId('staff-write-words').click();
+  const words = page.getByTestId('staff-words');
+  await words.fill('Son-ne scheint');
+  await expect(page.getByTestId('staff-words-left')).toContainText('scheint');
+  await expect(page.getByTestId('tab-sheet')).toContainText('Son-');
+  await page.getByRole('heading', { level: 1 }).click();
+  await page.keyboard.press('b');
+  await expect(page.getByTestId('staff-words-left')).toBeHidden();
+  await expect(page.getByTestId('tab-sheet')).toContainText('scheint');
+  await page.getByTestId('editor-switch').click();
+  await expect(page.getByTestId('text-area')).toHaveValue(/w:Son-ne scheint/, { timeout: 20_000 });
+});
+
 test('notes as text: in step with the staff, a mistake told at its line', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-text').click();

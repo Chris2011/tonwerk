@@ -1311,10 +1311,12 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Notes: a staff to write on, for every instrument track, with the piano keys or a MIDI keyboard
 - [x] Notes: triplets (`beatsOfBar`) and dynamics, kept by every writer
 - [x] Notes: two staves for the piano, kept by GP6–8, MusicXML, alphaTex and MuseScore
-- [ ] Notes: words; triplets of sixteenths; both hands in ABC, LilyPond and MEI too
+- [x] Notes: words, one field for all of them, kept by every writer with words
+- [ ] Notes: triplets of sixteenths; both hands in ABC, LilyPond and MEI too; a second verse
 - [x] Drums on a staff
 - [x] Notes as text: alphaTex and ABC, errors in plain words at their line, in sync with the sheet (in `notation-editor`)
-- [ ] Notes as text: TonScript and LilyPond, words
+- [x] Notes as text: words
+- [ ] Notes as text: TonScript and LilyPond
 - [x] Acceptance: `notation.acceptance.test.ts` (one song drawn and typed, in sync, four files opened again) and Playwright
 
 ### P10 – P12
@@ -1399,6 +1401,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P9, words** (`notation-editor` 1.6.0, `alphatab` 1.6.0, `format-midi` 1.2.2, `tab-player` 1.2.2, `format-abc`
+  1.3.1, app 0.24.0). Kept where karaoke files have them, `track.lyrics`: a syllable at the time of its note. `words.ts` puts one
+  text on the notes and back; `noteClip.setNotes` takes the words of the clip with its notes, so one undo is enough when bars move.
+  Words with no note yet wait in the field only. `syllablesOf` reads both ways of files to end a word. Found on the way: Guitar
+  Pro and alphaTex lost which syllables belong together, words of notes played early were under the note before, MIDI had no
+  words and read UTF-8 as Latin-1. Not there: words in tabs, a second verse.
 - 2026-12-30 – **P9, acceptance** (`notation-editor` 1.5.1, `alphatab` 1.5.1, `format-midi` 1.2.1, `format-abc` 1.3.0, app
   0.23.1).
   `notation.acceptance.test.ts` uses the commands and the format plugins of the app: a tune (triplet, tie over the bar line,
