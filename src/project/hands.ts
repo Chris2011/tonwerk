@@ -1,4 +1,4 @@
-import type { Hand, InstrumentTrack } from './types';
+import type { Hand, InstrumentTrack, Lyric, Note } from './types';
 
 type Part = {
   readonly instrument: Readonly<InstrumentTrack['instrument']>;
@@ -23,4 +23,45 @@ export function twoHands(track: Part): boolean {
   return (
     new Set(notes.map((n) => handOf(n))).size === 2 && (notes.some((n) => n.hand) || (isPiano(track) && notes.some((n) => n.pitch < LOW)))
   );
+}
+
+/** A staff as a file format's reader finds it; `name` and `program` only where the file says them. */
+interface ReadStaff {
+  name: string;
+  program?: number;
+  drums: boolean;
+  notes: Note[];
+  lyrics: Lyric[];
+}
+/**
+ * Staves a file joins with a brace (`braceOf`: the same for each of them) as one part: the first is the right hand, what is
+ * below it the left. Staves that differ in name or instrument stay apart – a brace joins two violins too.
+ */
+export function joinHands<S extends ReadStaff>(staves: readonly S[], braceOf: (staff: S) => unknown): S[] {
+  return staves.flatMap((staff) => {
+    const brace = braceOf(staff);
+    const all = brace === undefined ? [staff] : staves.filter((s) => braceOf(s) === brace);
+    const names = new Set(all.map((s) => s.name).filter(Boolean));
+    const programs = new Set(all.flatMap((s) => s.program ?? []));
+    if (all.length < 2 || names.size > 1 || programs.size > 1 || all.some((s) => s.drums)) {
+      return [staff];
+    }
+    if (staff !== all[0]) {
+      return [];
+    }
+    const both = all.filter((s) => s.notes.length).length > 1;
+    const lyrics = all.flatMap((s) => s.lyrics);
+    return [
+      {
+        ...staff,
+        name: [...names][0] ?? '',
+        program: [...programs][0],
+        notes: all
+          .flatMap((s, i) => (both ? s.notes.map((n): Note => ({ ...n, hand: i ? 'left' : 'right' })) : s.notes))
+          .sort((a, b) => a.tick - b.tick || a.pitch - b.pitch),
+        // of words both staves have at one time the upper ones
+        lyrics: lyrics.filter((l, i) => lyrics.findIndex((o) => o.tick === l.tick) === i).sort((a, b) => a.tick - b.tick),
+      },
+    ];
+  });
 }

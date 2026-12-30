@@ -51,7 +51,7 @@ export { chordAt, chordsToText, repeatChords, textToChords } from '@/project/cho
 export { useSongKey } from '@/project/useSongKey';
 export { tabBeatTicks } from '@/project/tabBeat';
 export { wholeBar } from '@/project/wholeBar';
-export { handOf, isPiano, twoHands } from '@/project/hands';
+export { handOf, isPiano, joinHands, twoHands } from '@/project/hands';
 export { asHits, beatsOfBar, snap, type TimedNote } from '@/project/writtenNotes';
 export { DYNAMICS, dynamicOf, levelsOf, writtenLevels } from '@/project/dynamics';
 export { asTabTrack, playedTab, tabOf } from '@/project/tab';

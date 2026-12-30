@@ -1,4 +1,4 @@
-import { DYNAMICS, GM_DRUMS, PPQ, type Lyric, type Note, type Project, type ServiceMap, type TextProblem } from '@/plugin-api';
+import { DYNAMICS, GM_DRUMS, joinHands, PPQ, type Lyric, type Note, type Project, type ServiceMap, type TextProblem } from '@/plugin-api';
 
 type Build = Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -83,7 +83,7 @@ function lengthOf(text: string): number {
 interface Voice {
   id: string;
   name: string;
-  program: number;
+  program?: number;
   drums: boolean;
   notes: Note[];
   lyrics: Lyric[];
@@ -106,7 +106,7 @@ interface Voice {
  * ABC notation (abcnotation.com, standard 2.1) → a Tonwerk `Project`, with a reader of our own: the first tune of
  * the file. Header (`T:` title, `C:` composer, `M:` meter, `L:` unit, `Q:` tempo, `K:` key and mode), voices (`V:`,
  * with `%%MIDI program` and channel 10 as drums), notes with accidentals and octaves, lengths, rests, chords `[CEG]`,
- * ties, slurs, staccato, broken rhythm (`>`, `<`), tuplets, chord symbols (`"Am"`), lyrics (`w:`), inline fields (`[M:3/4]`).
+ * two voices in a brace (`%%score {1 2}`) as the hands of one part, ties, slurs, staccato, broken rhythm (`>`, `<`), tuplets, chord symbols (`"Am"`), lyrics (`w:`), inline fields (`[M:3/4]`).
  * `tell` hears of what is left out because it is no ABC, and of bars that are too long or too short.
  * shortcut: repeats are played once and first and second endings both; decorations and grace notes are left out.
  */
@@ -142,8 +142,7 @@ export function readAbc(
     if (!voices.has(id)) {
       voices.set(id, {
         id,
-        name: id,
-        program: 0,
+        name: '',
         drums: key.drums,
         notes: [],
         lyrics: [],
@@ -164,6 +163,14 @@ export function readAbc(
   /** The voice that plays first: tempo, meter, key and chord symbols in the music come from it. */
   let lead: Voice | undefined;
   const first = () => !lead || voice === lead;
+  /** Which brace of `%%score` a voice stands in. */
+  const braces = new Map<string, number>();
+  /** The meter of the bar the voice is in. */
+  const meterHere = (): [number, number] => {
+    const known = project.meterMap.filter((m) => m.bar <= voice.bar).sort((a, b) => a.bar - b.bar);
+    const last = known.at(-1);
+    return last ? [last.numerator, last.denominator] : meter;
+  };
   const unitTicks = () => (unit ?? (meter[0] / meter[1] < 0.75 ? 1 / 16 : 1 / 8)) * PPQ * 4;
 
   function field(name: string, value: string): void {
@@ -284,7 +291,8 @@ export function readAbc(
         }
       }
       const ticks = Math.round(unitTicks() * f);
-      if (pendingChord !== undefined && above === undefined && first()) {
+      const brace = lead && braces.get(lead.id);
+      if (pendingChord !== undefined && above === undefined && (first() || (brace !== undefined && brace === braces.get(voice.id)))) {
         chords.push({ tick: voice.at, chord: pendingChord });
       }
       pendingChord = undefined;
@@ -375,8 +383,9 @@ export function readAbc(
         if (/\|/.test(bar?.[0] ?? '') || c === ']') {
           barAlter = {};
           if (c !== ':' && voice.at > 0) {
+            const [count, value] = meterHere();
             voice.bar++;
-            const [ticks, full] = [voice.at - voice.from, (PPQ * 4 * meter[0]) / meter[1]];
+            const [ticks, full] = [voice.at - voice.from, (PPQ * 4 * count) / value];
             // the first bar may be a pick-up, and a repeat may cut one in two
             if (ticks > full || (ticks > 0 && ticks < full && voice.from > 0 && !/[:\]]/.test(rest.slice(0, 3)) && !cut)) {
               problem(ticks > full ? 'long' : 'short', undefined, false);
@@ -434,7 +443,8 @@ export function readAbc(
         const m = /^[zxZX](\d*\/*\d*)/.exec(rest)!;
         i += m[0].length;
         if (c === 'Z' || c === 'X') {
-          voice.at += Math.round((meter[0] / meter[1]) * PPQ * 4 * (m[1] ? Number(m[1]) : 1));
+          const [count, value] = meterHere();
+          voice.at += Math.round((count / value) * PPQ * 4 * (m[1] ? Number(m[1]) : 1));
         } else {
           add([], lengthOf(m[1]!), true);
         }
@@ -490,6 +500,16 @@ export function readAbc(
       }
       continue;
     }
+    const score = /^(?:%%|I:)(?:score|staves)\s+(.*)/.exec(line);
+    if (score) {
+      // shortcut: voices that share a staff, `{(1 2) 3}`, stay parts of their own; join them when someone opens such piano music
+      [...score[1]!.matchAll(/\{([^{}]*)\}/g)].forEach(([, inside], brace) => {
+        if (!inside!.includes('(')) {
+          inside!.match(/[^\s|*[\]]+/g)?.forEach((id) => braces.set(id, brace));
+        }
+      });
+      continue;
+    }
     if (line.startsWith('%') || !line.trim()) {
       continue;
     }
@@ -519,17 +539,17 @@ export function readAbc(
   }
   project.keyMap.sort((a, b) => a.tick - b.tick);
   if (chords.length) {
-    project.chords = chords;
+    project.chords = chords.filter((c, i) => chords.findIndex((o) => o.tick === c.tick) === i).sort((a, b) => a.tick - b.tick);
   }
-  project.tracks = [...voices.values()]
+  project.tracks = joinHands([...voices.values()], (v) => braces.get(v.id))
     .filter((v) => v.notes.length)
     .map((v, index) => {
-      const track = build.newTrack('instrument', v.name, index) as InstrumentTrack;
+      const track = build.newTrack('instrument', v.name || v.id, index) as InstrumentTrack;
       const end = Math.max(...v.notes.map((n) => n.tick + n.durationTicks));
       return {
         ...track,
-        name: v.name,
-        instrument: v.drums ? { instrumentId: GM_DRUMS } : { gmProgram: v.program },
+        name: v.name || v.id,
+        instrument: v.drums ? { instrumentId: GM_DRUMS } : { gmProgram: v.program ?? 0 },
         clips: [{ id: crypto.randomUUID(), startTick: 0, lengthTicks: end, notes: v.notes }],
         ...(v.lyrics.length ? { lyrics: v.lyrics } : {}),
       } satisfies InstrumentTrack;

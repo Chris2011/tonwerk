@@ -6,9 +6,18 @@ import { scoreToProject } from '@/plugins/builtin/alphatab/scoreToProject';
 import { writeProject } from '@/plugins/builtin/alphatab/writeProject';
 import { readMuseScore } from '@/plugins/builtin/format-musescore/readMuseScore';
 import { writeMscx, writeMscz } from '@/plugins/builtin/format-musescore/writeMuseScore';
+import { readAbc } from '../../plugins/format-abc/src/readAbc';
+import { writeAbc } from '../../plugins/format-abc/src/writeAbc';
+import { readLilyPond } from '../../plugins/format-lilypond/src/readLilyPond';
+import { writeLilyPond } from '../../plugins/format-lilypond/src/writeLilyPond';
+import { readMei } from '../../plugins/format-mei/src/readMei';
+import { writeMei } from '../../plugins/format-mei/src/writeMei';
 import { twoHands } from '@/project/hands';
 import { createProject, createTrack } from '@/project/schema';
 import type { InstrumentTrack, Note, Project } from '@/project/types';
+import { withDottedAttributes } from '../fixtures/dottedAttributes';
+
+withDottedAttributes();
 
 const Q = 960;
 const build = { newProject: createProject, newTrack: createTrack };
@@ -82,6 +91,60 @@ describe('a piano on two staves', () => {
     const mscz = await writeMscz(writeMscx(alphaTab, projectToScore(alphaTab, piano(NOTES), 'played')));
     const again = await readMuseScore(await mscz.arrayBuffer(), build, { importer: 'test' });
     expect(played(again)).toEqual(played(piano(NOTES)));
+  });
+
+  describe.each([
+    ['ABC', writeAbc, readAbc],
+    ['LilyPond', writeLilyPond, readLilyPond],
+    ['MEI', writeMei, readMei],
+  ] as const)('%s', (_, write, read) => {
+    const again = (project: Project) => read(write(projectToScore(alphaTab, project, 'played')), build, { importer: 'test' });
+
+    it('keeps both hands, beside other parts too', () => {
+      const project = piano(NOTES);
+      project.tracks.unshift({ ...track(piano([note(0, 8 * Q, 64)], 40)), name: 'Violin' });
+      const copy = again(project);
+      expect(copy.tracks.map((t) => t.name)).toEqual(['Violin', 'Piano']);
+      expect(played({ ...copy, tracks: copy.tracks.slice(1) })).toEqual(played(piano(NOTES)));
+      expect((copy.tracks[0] as InstrumentTrack).clips[0]!.notes[0]).not.toHaveProperty('hand');
+      expect(copy.tracks.map((t) => (t as InstrumentTrack).instrument)).toEqual([{ gmProgram: 40 }, { gmProgram: 0 }]);
+    });
+
+    it('keeps words and chords while only the left hand plays, and a change of meter', () => {
+      const project = piano([note(0, 2 * Q, 48, 'left'), note(2 * Q, 2 * Q, 72, 'right'), note(4 * Q, 3 * Q, 50, 'left')]);
+      track(project).lyrics = [
+        { tick: 0, text: 'low ' },
+        { tick: 2 * Q, text: 'high ' },
+      ];
+      project.chords = [
+        { tick: 0, chord: 'C' },
+        { tick: 2 * Q, chord: 'F' },
+      ];
+      project.meterMap = [
+        { bar: 0, numerator: 4, denominator: 4 },
+        { bar: 1, numerator: 3, denominator: 4 },
+      ];
+      const copy = again(project);
+      expect(played(copy)).toEqual(played(project));
+      expect(track(copy).lyrics).toEqual(track(project).lyrics);
+      expect(copy.chords).toEqual(project.chords);
+      expect(copy.meterMap).toEqual(project.meterMap);
+    });
+  });
+
+  it('a brace round two instruments joins nothing', () => {
+    const abc = (second: string) =>
+      readAbc(`X:1\n%%score {1 2}\nV:1 name="Violin I"\nV:2${second}\nK:C\nV:1\nC4|]\nV:2\nE4|]\n`, build, { importer: 'test' });
+    expect(abc(' name="Violin II"').tracks).toHaveLength(2);
+    expect(abc('').tracks).toHaveLength(1);
+  });
+
+  it('ABC finds no wrong bar in the second hand of a song that changes its meter', () => {
+    const project = piano([note(0, 4 * Q, 72), note(0, 4 * Q, 40), note(4 * Q, 3 * Q, 72), note(4 * Q, 3 * Q, 40)]);
+    project.meterMap.push({ bar: 1, numerator: 3, denominator: 4 });
+    const problems: unknown[] = [];
+    readAbc(writeAbc(projectToScore(alphaTab, project, 'played')), build, { importer: 'test' }, (p) => problems.push(p));
+    expect(problems).toEqual([]);
   });
 
   it('GP5 has one staff, and loses no note', async () => {

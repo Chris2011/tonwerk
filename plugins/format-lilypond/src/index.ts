@@ -37,7 +37,7 @@ export const lilyPondFormatPlugin: Plugin = {
       mimeTypes: ['text/x-lilypond'],
       read: async (file) => readLilyPond(decode(file.data), formats, source(file.name)),
       write: async (project) => ({
-        data: new Blob([writeLilyPond(await alphaTab.projectToScore(project))], { type: 'text/x-lilypond' }),
+        data: new Blob([writeLilyPond(await alphaTab.projectToScore(project, 'played'))], { type: 'text/x-lilypond' }),
         extension: 'ly',
       }),
     });

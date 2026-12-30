@@ -33,7 +33,7 @@ export const meiFormatPlugin: Plugin = {
       mimeTypes: ['application/mei+xml'],
       read: async (file) => readMei(decode(file.data), formats, source(file.name)),
       write: async (project) => ({
-        data: new Blob([writeMei(await alphaTab.projectToScore(project))], { type: 'application/mei+xml' }),
+        data: new Blob([writeMei(await alphaTab.projectToScore(project, 'played'))], { type: 'application/mei+xml' }),
         extension: 'mei',
       }),
     });

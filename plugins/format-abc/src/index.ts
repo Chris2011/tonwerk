@@ -33,7 +33,7 @@ export const abcFormatPlugin: Plugin = {
       mimeTypes: ['text/vnd.abc'],
       read: async (file) => readAbc(decode(file.data), formats, source(file.name)),
       write: async (project) => ({
-        data: new Blob([writeAbc(await alphaTab.projectToScore(project))], { type: 'text/vnd.abc' }),
+        data: new Blob([writeAbc(await alphaTab.projectToScore(project, 'played'))], { type: 'text/vnd.abc' }),
         extension: 'abc',
       }),
       text: {

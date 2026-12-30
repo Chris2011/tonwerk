@@ -1,4 +1,4 @@
-import { DYNAMICS, GM_DRUMS, PPQ, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
+import { DYNAMICS, GM_DRUMS, joinHands, PPQ, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
 
 type Build = Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -17,12 +17,14 @@ const target = (el: Element, name: string) => el.getAttribute(name)?.replace(/^#
 
 interface Staff {
   name: string;
-  program: number;
+  program?: number;
   drums: boolean;
   /** Semitones from written to sounding. */
   transpose: number;
   notes: Note[];
   lyrics: Lyric[];
+  /** The braced group it is in. */
+  brace?: Element;
 }
 
 /** "2s" two sharps, "1f" one flat, "0" none; `undefined` for keys written out otherwise. */
@@ -53,7 +55,7 @@ function lengthOf(el: Element, from?: Element): number {
 
 /**
  * An MEI file (Music Encoding Initiative, common Western notation) → a Tonwerk `Project`, with a reader of our own: the
- * first score. Every staff is a track with its name and MIDI instrument (a percussion clef: drums); notes, chords,
+ * first score. Every staff is a track with its name and MIDI instrument (a percussion clef: drums), two in a brace the hands of one; notes, chords,
  * rests and tuplets of all layers, ties, words with their syllables, chord symbols, tempo; meter and key with their
  * changes.
  * shortcut: repeats and all endings play once; grace notes and tablature are left out, and a note without an
@@ -84,7 +86,7 @@ export function readMei(text: string, build: Build, source: { importer: string; 
     if (known) {
       return known;
     }
-    const made: Staff = { name: '', program: 0, drums: false, transpose: 0, notes: [], lyrics: [] };
+    const made: Staff = { name: '', drums: false, transpose: 0, notes: [], lyrics: [] };
     staves.set(n, made);
     return made;
   };
@@ -125,7 +127,12 @@ export function readMei(text: string, build: Build, source: { importer: string; 
     for (const def of el.localName === 'staffDef' ? [el] : all(el, 'staffDef')) {
       signatures(def);
       const staff = staffOf(def.getAttribute('n') ?? '1');
-      staff.name ||= words(kids(def, 'label')[0]) || (def.getAttribute('label') ?? '');
+      const group = def.parentElement;
+      const braced =
+        group?.localName === 'staffGrp' && (group.getAttribute('symbol') ?? kids(group, 'grpSym')[0]?.getAttribute('symbol')) === 'brace';
+      staff.brace ??= braced ? group : undefined;
+      const label = (e: Element) => words(kids(e, 'label')[0]) || (e.getAttribute('label') ?? '');
+      staff.name ||= label(def) || (braced ? label(group) : '');
       const instrument = all(def, 'instrDef')[0];
       staff.program = num(instrument?.getAttribute('midi.instrnum')) ?? staff.program;
       const clef = def.getAttribute('clef.shape') ?? kids(def, 'clef')[0]?.getAttribute('shape');
@@ -326,18 +333,19 @@ export function readMei(text: string, build: Build, source: { importer: string; 
   if (chords.length) {
     project.chords = chords.filter((c, i) => chords.findIndex((o) => o.tick === c.tick) === i).sort((a, b) => a.tick - b.tick);
   }
-  project.tracks = [...staves.values()].map((staff, index) => {
+  const played = [...staves.values()].map((s) => ({ ...s, notes: s.notes.filter((n) => !joined.has(n)) }));
+  project.tracks = joinHands(played, (s) => s.brace).map((staff, index) => {
     const track = build.newTrack('instrument', staff.name, index) as InstrumentTrack;
     return {
       ...track,
       name: staff.name || `Staff ${index + 1}`,
-      instrument: staff.drums ? { instrumentId: GM_DRUMS } : { gmProgram: staff.program },
+      instrument: staff.drums ? { instrumentId: GM_DRUMS } : { gmProgram: staff.program ?? 0 },
       clips: [
         {
           id: crypto.randomUUID(),
           startTick: 0,
           lengthTicks: at,
-          notes: staff.notes.filter((n) => !joined.has(n)).sort((a, b) => a.tick - b.tick || a.pitch - b.pitch),
+          notes: [...staff.notes].sort((a, b) => a.tick - b.tick || a.pitch - b.pitch),
         },
       ],
       ...(staff.lyrics.length ? { lyrics: staff.lyrics } : {}),

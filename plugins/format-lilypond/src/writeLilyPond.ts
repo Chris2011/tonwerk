@@ -47,7 +47,7 @@ function chordOf(name: string, length: string): string {
  * with its name and MIDI instrument, tabs as `TabStaff` with their tuning, drums in `\drummode`; notes in absolute
  * octaves, chords, rests, ties, tuplets, dynamics, words (`\lyricsto`), chord names; key, meter and tempo with their changes. It makes a
  * page and a MIDI file.
- * The second voice of a tab is a `TabVoice` of its own.
+ * The second voice of a tab is a `TabVoice` of its own; the hands of a piano are the staves of a `PianoStaff`.
  * shortcut: a capo is written as the pitch the
  * strings then have; of the techniques only slides, harmonics and dead notes are; a drum LilyPond has no name for is
  * written as a cowbell.
@@ -70,10 +70,11 @@ export function writeLilyPond(score: model.Score): string {
   const end = lastBar ? lastBar.start + lastBar.calculateDuration() : 0;
   const symbols = score.tracks
     .flatMap((track) => {
-      const staff = track.staves[0]!;
-      return staff.bars.flatMap((bar) =>
-        (bar.voices[0]?.beats ?? []).flatMap((beat) =>
-          beat.chordId ? [{ tick: beat.absolutePlaybackStart, name: staff.chords?.get(beat.chordId)?.name ?? beat.chordId }] : [],
+      return track.staves.flatMap((staff) =>
+        staff.bars.flatMap((bar) =>
+          (bar.voices[0]?.beats ?? []).flatMap((beat) =>
+            beat.chordId ? [{ tick: beat.absolutePlaybackStart, name: staff.chords?.get(beat.chordId)?.name ?? beat.chordId }] : [],
+          ),
         ),
       );
     })
@@ -85,12 +86,16 @@ export function writeLilyPond(score: model.Score): string {
     out.push(`    \\new ChordNames \\chordmode { ${lead ? `s${part(lead)} ` : ''}${line.join(' ')} }`);
   }
 
-  score.tracks.forEach((track, t) => {
-    const staff = track.staves[0]!;
+  const staves = score.tracks.flatMap((track) => track.staves.map((staff) => ({ track, staff })));
+  staves.forEach(({ track, staff }, t) => {
+    const hands = track.staves.length > 1;
     const drums = staff.isPercussion;
     // alphaTab gives drum staves strings too; a capo shortens them all
     const strings = staff.isStringed && !drums ? staff.stringTuning.tunings.map((s) => s + staff.capo) : [];
-    const settings = [`instrumentName = ${quote(track.name)}`];
+    const settings = hands ? [] : [`instrumentName = ${quote(track.name)}`];
+    if (hands && !staff.index) {
+      out.push(`    \\new PianoStaff \\with { instrumentName = ${quote(track.name)} } <<`);
+    }
     if (!drums) {
       settings.push(`midiInstrument = ${quote(INSTRUMENTS[track.playbackInfo.program] ?? INSTRUMENTS[0]!)}`);
     }
@@ -197,7 +202,7 @@ export function writeLilyPond(score: model.Score): string {
     if (sung) {
       out.push(`      \\new Lyrics \\lyricsto "part${t + 1}" \\lyricmode { ${words.join(' ')} }`);
     }
-    out.push('    >>');
+    out.push('    >>', ...(hands && staff.index === track.staves.length - 1 ? ['    >>'] : []));
   });
   out.push('  >>', '  \\layout { }', '  \\midi { }', '}');
   return `${out.join('\n')}\n`;

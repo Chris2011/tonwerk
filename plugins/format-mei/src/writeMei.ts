@@ -21,18 +21,18 @@ const keyOf = (bar: model.Bar | undefined) => {
  * staff per track with its name, MIDI instrument and clef; notes, chords, rests, ties, tuplets, dynamics, words, chord
  * symbols, tempo;
  * meter and key with their changes. Tabs are written as notation.
- * The second voice of a tab is a second layer.
+ * The second voice of a tab is a second layer; the hands of a piano are two staves in a brace.
  */
 export function writeMei(score: model.Score): string {
   let count = 0;
   const id = (kind: string) => `${kind}${++count}`;
   const ids = new Map<model.Note, string>();
   for (const track of score.tracks) {
-    for (const beat of track.staves[0]!.bars.flatMap((b) => b.voices.flatMap((v) => v.beats))) {
+    for (const beat of track.staves.flatMap((s) => s.bars.flatMap((b) => b.voices.flatMap((v) => v.beats)))) {
       beat.notes.forEach((n) => ids.set(n, id('n')));
     }
   }
-  const staves = score.tracks.map((track) => track.staves[0]!);
+  const staves = score.tracks.flatMap((track) => track.staves);
   const first = score.masterBars[0];
   const out = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -46,9 +46,15 @@ export function writeMei(score: model.Score): string {
     '<music><body><mdiv><score>',
     '<scoreDef><staffGrp>',
   ];
-  score.tracks.forEach((track, i) => {
-    const bar = staves[i]!.bars[0];
-    const drums = staves[i]!.isPercussion;
+  staves.forEach((staff, i) => {
+    const { track } = staff;
+    const hands = track.staves.length > 1;
+    const label = `<label>${esc(track.name)}</label>`;
+    const bar = staff.bars[0];
+    const drums = staff.isPercussion;
+    if (hands && !staff.index) {
+      out.push(`<staffGrp symbol="brace" bar.thru="true">${label}`);
+    }
     const clef = drums
       ? '<clef shape="perc"/>'
       : `<clef ${(bar?.clef as number) === F4 ? 'shape="F" line="4"' : 'shape="G" line="2"'}${
@@ -56,8 +62,9 @@ export function writeMei(score: model.Score): string {
         }/>`;
     out.push(
       `<staffDef n="${i + 1}" lines="5" meter.count="${first?.timeSignatureNumerator ?? 4}" meter.unit="${first?.timeSignatureDenominator ?? 4}"${drums ? '' : keyOf(bar)}>` +
-        `<label>${esc(track.name)}</label><instrDef${drums ? ' midi.channel="9"' : ''} midi.instrnum="${drums ? 0 : track.playbackInfo.program}"/>` +
+        `${hands ? '' : label}<instrDef${drums ? ' midi.channel="9"' : ''} midi.instrnum="${drums ? 0 : track.playbackInfo.program}"/>` +
         `${clef}</staffDef>`,
+      ...(hands && staff.index === track.staves.length - 1 ? ['</staffGrp>'] : []),
     );
   });
   out.push('</staffGrp></scoreDef>', '<section>');

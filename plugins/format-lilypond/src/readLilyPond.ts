@@ -1,4 +1,4 @@
-import { GM_DRUMS, PPQ, wholeBar, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
+import { GM_DRUMS, joinHands, PPQ, wholeBar, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
 import { CHORDS, DRUMS, INSTRUMENTS, noteName, SEMITONES, TUNINGS, type Language } from './names';
 import { Source } from './source';
 
@@ -55,6 +55,8 @@ interface Staff {
   sounds?: number;
   voices: Voice[];
   lyrics: Lyric[];
+  /** The `PianoStaff` it is in. */
+  brace?: object;
 }
 /** Where the music is read into: the place in time and what surrounds it. */
 interface Context {
@@ -69,6 +71,7 @@ interface Context {
   voice?: Voice;
   /** Name of the group around it, for a staff without one. */
   group: string;
+  brace?: object;
   /** Read, but not heard: grace notes, cues. */
   mute: boolean;
 }
@@ -604,7 +607,7 @@ export class Reader {
 
   private staffOf(ctx: Context): Staff {
     if (!ctx.staff) {
-      ctx.staff = { name: ctx.group, drums: ctx.mode === 'drums', voices: [], lyrics: [] };
+      ctx.staff = { name: ctx.group, drums: ctx.mode === 'drums', voices: [], lyrics: [], brace: ctx.brace };
       this.score.staves.push(ctx.staff);
     }
     ctx.staff.drums ||= ctx.mode === 'drums';
@@ -681,7 +684,7 @@ export class Reader {
       inside.voice = undefined;
     } else if (/^(?:Staff|RhythmicStaff|DrumStaff|TabStaff|VaticanaStaff|MensuralStaff)$/.test(kind)) {
       const known = id === undefined ? undefined : this.staffIds.get(id);
-      const staff: Staff = known ?? { name: ctx.group, drums: kind === 'DrumStaff', voices: [], lyrics: [] };
+      const staff: Staff = known ?? { name: ctx.group, drums: kind === 'DrumStaff', voices: [], lyrics: [], brace: ctx.brace };
       if (!known) {
         this.score.staves.push(staff);
         if (kind === 'TabStaff') {
@@ -706,6 +709,9 @@ export class Reader {
       }
       ctx.staff ??= inside.staff;
     } else {
+      if (/^(?:Piano|Grand)Staff$/.test(kind)) {
+        inside.brace = {};
+      }
       this.describe(settings, undefined, inside);
     }
     this.music(inside);
@@ -1209,7 +1215,7 @@ function fretted(beat: Beat, tuning: number[]): TabNote[] {
  * in (LilyPond is GPL: no code taken): variables and simple music functions; `\relative`, `\fixed`, `\transpose`;
  * notes in Dutch, English and German names, chords, rests, ties, tuplets, unfolded repeats; staves, voices, drums
  * (`\drummode`), tabs (`TabStaff` with its tuning), chord names (`\chordmode`), words (`\addlyrics`, `\lyricsto`); key,
- * meter, tempo, pickup, dynamics, instruments and names.
+ * meter, tempo, the two hands of a `PianoStaff`, pickup, dynamics, instruments and names.
  * shortcut: `\repeat volta` and its endings play once, of several verses the first is taken, grace notes are left out,
  * other Scheme is stepped over; of several `\score` blocks the first, or the one to hear – unless each names its
  * instrument: then they are the parts of one song.
@@ -1297,7 +1303,8 @@ export function readLilyPond(text: string, build: Build, source: { importer: str
     }
     return !(real(twin.tuning!) && !s.drums);
   });
-  project.tracks = kept.map((staff, index) => {
+  const played = kept.map((s) => ({ ...s, notes: notesOf(s) }));
+  project.tracks = joinHands(played, (s) => (s.tuning ? undefined : s.brace)).map((staff, index) => {
     const name = staff.name || `Track ${index + 1}`;
     const { tuning } = staff;
     if (tuning && !staff.drums) {
@@ -1346,7 +1353,7 @@ export function readLilyPond(text: string, build: Build, source: { importer: str
           id: crypto.randomUUID(),
           startTick: 0,
           lengthTicks: length,
-          notes: notesOf(staff).map((n) => ({ ...n, tick: placed(n.tick) })),
+          notes: staff.notes.map((n) => ({ ...n, tick: placed(n.tick) })),
         },
       ],
       ...(staff.lyrics.length ? { lyrics: staff.lyrics.map((l) => ({ ...l, tick: placed(l.tick) })) } : {}),

@@ -38,8 +38,9 @@ const UNITS = [960, 480, 240] as const;
 const WHOLE = 3840;
 const QUARTER = 960;
 const BARS_A_LINE = 4;
-/** alphaTab's `KeySignatureType.Minor`. */
+/** alphaTab's `KeySignatureType.Minor` and `Clef.F4`. */
 const MINOR_TYPE = 1;
+const F4 = 3;
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a || 1);
 /** Ticks as a length after a note: "", "2", "/2", "3/2". */
@@ -75,7 +76,7 @@ const keyName = (fifths: number, minor: boolean) => (minor ? `${MINOR[fifths + 7
  * An alphaTab score (as `projectToScore` builds it) as ABC notation 2.1, with a writer of our own: the header (title,
  * composer, meter, unit, tempo, key), a voice per track with its MIDI program (drums on channel 10), bars of notes,
  * rests, chords, ties, slurs, staccato, tuplets, dynamics, chord symbols and lyrics (`w:`); meter, tempo and key changes inline.
- * The second voice of a tab is an overlay (`&`).
+ * The second voice of a tab is an overlay (`&`); a piano on two staves is two voices in a brace (`%%score {1 2}`).
  */
 export function writeAbc(score: model.Score): string {
   const masters = score.masterBars;
@@ -85,7 +86,7 @@ export function writeAbc(score: model.Score): string {
   const looks = (beat: model.Beat) =>
     beat.hasTuplet ? (beat.playbackDuration * beat.tupletNumerator) / beat.tupletDenominator : beat.playbackDuration;
   const lengths = score.tracks.flatMap((t) =>
-    t.staves[0]!.bars.flatMap((bar) => bar.voices.flatMap((v) => (v.isEmpty ? [] : v.beats)).map(looks)),
+    t.staves.flatMap((s) => s.bars.flatMap((bar) => bar.voices.flatMap((v) => (v.isEmpty ? [] : v.beats)).map(looks))),
   );
   // the longest in which no note is a fraction
   const unit = UNITS.find((u) => lengths.every((ticks) => ticks % u === 0)) ?? UNITS[2];
@@ -98,16 +99,22 @@ export function writeAbc(score: model.Score): string {
     `L:1/${WHOLE / unit}`,
     `Q:1/4=${Math.round(first?.tempoAutomations[0]?.value ?? score.tempo)}`,
   ];
-  const several = score.tracks.length > 1;
-  score.tracks.forEach((track, i) => {
+  const voices = score.tracks.flatMap((track) => track.staves.map((staff) => ({ track, staff })));
+  const several = voices.length > 1;
+  if (score.tracks.some((track) => track.staves.length > 1)) {
+    const numbers = score.tracks.map((track) => voices.flatMap((v, i) => (v.track === track ? [i + 1] : [])).join(' '));
+    out.push(`%%score ${numbers.map((n) => (n.includes(' ') ? `{${n}}` : n)).join(' ')}`);
+  }
+  voices.forEach(({ track, staff }, i) => {
     if (several) {
-      out.push(`V:${i + 1} name="${track.name.replace(/"/g, "'")}"${track.staves[0]!.isPercussion ? ' clef=perc' : ''}`);
+      const name = staff.index ? '' : ` name="${track.name.replace(/"/g, "'")}"`;
+      const bass = track.staves.length > 1 && (staff.bars[0]?.clef as number) === F4;
+      out.push(`V:${i + 1}${name}${staff.isPercussion ? ' clef=perc' : bass ? ' clef=bass' : ''}`);
     }
   });
   out.push(`K:${keyName(firstKey?.keySignature ?? 0, (firstKey?.keySignatureType as number) === MINOR_TYPE)}`);
 
-  score.tracks.forEach((track, i) => {
-    const staff = track.staves[0]!;
+  voices.forEach(({ track, staff }, i) => {
     if (several) {
       out.push(`V:${i + 1}`);
     }
