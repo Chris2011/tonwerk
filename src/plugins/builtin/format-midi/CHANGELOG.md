@@ -3,7 +3,13 @@
 The plugin `format-midi`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.1] – Unreleased
+## [1.2.2] – Unreleased
+
+### Fixed
+
+- Umlauts and other letters in words and names are read right where the file has them in UTF-8.
+
+## [1.2.1] – 2026-12-30 · Tonwerk 0.23.1
 
 ### Fixed
 

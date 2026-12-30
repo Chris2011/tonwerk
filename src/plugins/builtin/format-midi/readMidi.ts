@@ -47,8 +47,14 @@ class Reader {
     }
     return value;
   }
+  /** UTF-8 as programs write it today, Latin-1 where it is none. */
   text(length: number) {
-    return String.fromCharCode(...Array.from({ length }, () => this.byte()));
+    const bytes = Uint8Array.from({ length }, () => this.byte());
+    try {
+      return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch {
+      return String.fromCharCode(...bytes);
+    }
   }
   /** Delta times and lengths: 7 bits per byte, the top bit says "more follows". */
   vlq() {
