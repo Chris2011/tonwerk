@@ -12,7 +12,7 @@ export const museScorePlugin: Plugin = {
     name: 'format-musescore.name',
     description: 'format-musescore.description',
     icon,
-    version: '1.1.0',
+    version: '1.2.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],
@@ -30,7 +30,7 @@ export const museScorePlugin: Plugin = {
       read: (file) => readMuseScore(file.data, formats, { importer: 'format-musescore', fileName: file.name }),
       write: async (project) => {
         const alphaTab = ctx.services.get('alphaTab');
-        const mscx = writeMscx(await import('@coderline/alphatab'), await alphaTab.projectToScore(project));
+        const mscx = writeMscx(await import('@coderline/alphatab'), await alphaTab.projectToScore(project, 'played'));
         return { data: await writeMscz(mscx), extension: 'mscz' };
       },
       saveFor: 'format-musescore.saveFor',

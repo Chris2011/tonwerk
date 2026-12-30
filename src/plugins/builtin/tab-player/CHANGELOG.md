@@ -3,6 +3,12 @@
 The plugin `tab-player`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.1] – Unreleased
+
+### Fixed
+
+- Songs without a sheet of their own, like MIDI files, show a piano played with two hands on two staves.
+
 ## [1.2.0] – 2026-12-25 · Tonwerk 0.5.0
 
 ### Added

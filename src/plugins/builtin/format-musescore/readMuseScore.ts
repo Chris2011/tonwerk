@@ -326,7 +326,12 @@ export async function readMuseScore(data: ArrayBuffer, build: Build, source: { i
           id: crypto.randomUUID(),
           startTick: 0,
           lengthTicks: end,
-          notes: reads.flatMap((r) => r.notes).sort((a, b) => a.tick - b.tick || a.pitch - b.pitch),
+          // a piano: the right hand on the upper staff, the left on the one below
+          notes: reads
+            .flatMap((r, i) =>
+              reads.length > 1 && !part.drums ? r.notes.map((n): Note => ({ ...n, hand: i ? 'left' : 'right' })) : r.notes,
+            )
+            .sort((a, b) => a.tick - b.tick || a.pitch - b.pitch),
         },
       ],
       ...(lyrics.length ? { lyrics } : {}),

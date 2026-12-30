@@ -71,6 +71,8 @@ function harmony(name: string): string {
   return `<Harmony><root>${tpcOf(root!)}</root>${suffix ? `<name>${esc(suffix)}</name>` : ''}${bass ? `<base>${tpcOf(bass)}</base>` : ''}</Harmony>`;
 }
 
+/** The brace round the two staves of a piano, and its bar lines through both. */
+const BRACE = '<bracket type="1" span="2" col="0" visible="1"/><barLineSpan>1</barLineSpan>';
 function clefName(m: AlphaTab['model'], bar: model.Bar | undefined): string {
   if (!bar || bar.clef === m.Clef.Neutral) {
     return 'PERC';
@@ -110,6 +112,7 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
     `<metaTag name="workTitle">${esc(score.title)}</metaTag>`,
     `<metaTag name="composer">${esc(score.artist)}</metaTag>`,
   ];
+  const staves = score.tracks.flatMap((track) => track.staves);
   score.tracks.forEach((track, i) => {
     const staff = track.staves[0]!;
     const strings = staff.isStringed && !staff.isPercussion ? staff.stringTuning.tunings : [];
@@ -127,16 +130,18 @@ export function writeMscx(alphaTab: AlphaTab, score: model.Score): string {
           .join('')}</StringData>`
       : '';
     out.push(
-      `<Part id="${i + 1}"><Staff id="${i + 1}">${type}</Staff><trackName>${esc(track.name)}</trackName>` +
+      `<Part id="${i + 1}">${track.staves.map((s, n) => `<Staff id="${staves.indexOf(s) + 1}">${type}${n ? `<defaultClef>${clefName(m, s.bars[0])}</defaultClef>` : track.staves.length > 1 ? BRACE : ''}</Staff>`).join('')}<trackName>${esc(track.name)}</trackName>` +
         `<Instrument id="${id}"><longName>${esc(track.name)}</longName><trackName>${esc(track.name)}</trackName>` +
         `<instrumentId>${instrumentId}</instrumentId>${staff.isPercussion ? '<useDrumset>1</useDrumset>' : ''}` +
-        `<concertClef>${clefName(m, staff.bars[0])}</concertClef>${stringData}` +
+        `<concertClef>${clefName(m, staff.bars[0])}</concertClef>${track.staves
+          .slice(1)
+          .map((s, n) => `<clef staff="${n + 2}">${clefName(m, s.bars[0])}</clef>`)
+          .join('')}${stringData}` +
         `<Channel>${staff.isPercussion ? '<controller ctrl="0" value="1"/>' : ''}<program value="${staff.isPercussion ? 0 : program}"/></Channel></Instrument></Part>`,
     );
   });
 
-  score.tracks.forEach((track, i) => {
-    const staff = track.staves[0]!;
+  staves.forEach((staff, i) => {
     const strings = staff.isStringed && !staff.isPercussion ? staff.stringTuning.tunings : [];
     let inWord = false;
     out.push(`<Staff id="${i + 1}">`);
