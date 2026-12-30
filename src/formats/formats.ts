@@ -14,6 +14,16 @@ export interface SongFile {
   data: ArrayBuffer;
 }
 
+/** Something in a song written as text that cannot be read (`error`), or that is probably not meant so. */
+export interface TextProblem {
+  /** 1 is the first. */
+  line: number;
+  /** i18n key, with its params. */
+  text: string;
+  params?: Record<string, unknown>;
+  error?: boolean;
+}
+
 /** A file format a plugin teaches Tonwerk: reading turns a file into a `Project`, writing the other way. */
 export interface SongFormat {
   /** Unique, e.g. `guitar-pro`. */
@@ -32,6 +42,16 @@ export interface SongFormat {
   write?(project: Project): Promise<{ data: Blob; extension: string }>;
   /** For a writer: i18n key of the program it saves for, in plain words ("For Guitar Pro") – what simple mode offers. */
   saveFor?: string;
+  /** For a format people write by hand, with a reader and a writer: it can be typed in the notation editor. */
+  text?: {
+    /** i18n key: how it is written, in a few words. */
+    help: string;
+    /** It knows strings and frets, so a tab can be written in it. */
+    tabs?: boolean;
+    check(text: string): Promise<TextProblem[]> | TextProblem[];
+    /** What the writer made, without what nobody needs to see. */
+    tidy?(text: string): string;
+  };
 }
 
 export const formats = shallowReactive<SongFormat[]>([]);

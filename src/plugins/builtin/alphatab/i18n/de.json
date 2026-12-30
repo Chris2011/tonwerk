@@ -1,6 +1,18 @@
 {
   "alphatab": {
     "name": "Song-Dateien (alphaTab)",
-    "description": "Liest Guitar-Pro-, MusicXML-, Capella- und alphaTex-Dateien für den Tab-Player und die Format-Plugins."
+    "description": "Liest Guitar-Pro-, MusicXML-, Capella- und alphaTex-Dateien für den Tab-Player und die Format-Plugins.",
+    "problems": {
+      "string": "Einem Text fehlt das zweite Anführungszeichen.",
+      "end": "Am Ende fehlt etwas.",
+      "command": "„{word}“ ist kein Befehl.",
+      "effect": "„{word}“ kann eine Note nicht haben.",
+      "group": "Eine Klammer ist nicht geschlossen.",
+      "noString": "„{word}“: Diese Saite gibt es nicht.",
+      "value": "„{word}“ passt hier nicht.",
+      "other": "„{word}“ lässt sich hier nicht lesen.",
+      "long": "Hier ist ein Takt zu lang.",
+      "short": "Hier ist ein Takt zu kurz."
+    }
   }
 }

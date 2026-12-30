@@ -69,6 +69,7 @@ export { createPitchDetector, type Pitch } from '@/analysis/pitch';
 export { pitchShift, resample, stretch } from '@/audio/stretch';
 export { AUTOMATION_RANGE, controlTarget, insertTarget, valueAt } from '@/project/automation';
 export type { AutomationTarget, SmartControl } from '@/project/types';
+export type { SongFormat, TextProblem } from '@/formats/startFormats';
 export type { ProvideOptions, ServiceId, ServiceMap } from '@/plugin-host/serviceRegistry';
 
 /** A Tonwerk plugin: a manifest plus `activate(ctx)` and an optional `deactivate()`. */

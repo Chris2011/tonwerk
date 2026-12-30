@@ -1,6 +1,18 @@
 {
   "alphatab": {
     "name": "Song files (alphaTab)",
-    "description": "Reads Guitar Pro, MusicXML, Capella and alphaTex files for the tab player and the format plugins."
+    "description": "Reads Guitar Pro, MusicXML, Capella and alphaTex files for the tab player and the format plugins.",
+    "problems": {
+      "string": "A text needs a second quotation mark.",
+      "end": "Something is missing at the end.",
+      "command": "“{word}” is no command.",
+      "effect": "“{word}” is nothing a note can have.",
+      "group": "A bracket is not closed.",
+      "noString": "“{word}”: there is no such string.",
+      "value": "“{word}” does not fit here.",
+      "other": "“{word}” cannot be read here.",
+      "long": "A bar here is too long.",
+      "short": "A bar here is too short."
+    }
   }
 }

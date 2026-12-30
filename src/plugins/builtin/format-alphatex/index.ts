@@ -2,6 +2,7 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
+import { tidyTex } from './tidyTex';
 
 /** Teaches Tonwerk alphaTex (tabs and notes as plain text); alphaTab reads them (ADR-004). */
 export const alphaTexPlugin: Plugin = {
@@ -10,7 +11,7 @@ export const alphaTexPlugin: Plugin = {
     name: 'format-alphatex.name',
     description: 'format-alphatex.description',
     icon,
-    version: '1.1.0',
+    version: '1.2.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],
@@ -29,6 +30,7 @@ export const alphaTexPlugin: Plugin = {
         data: new Blob([await alphaTab.writeProject(project, 'alphatex')], { type: 'text/plain' }),
         extension: 'atex',
       }),
+      text: { help: 'format-alphatex.help', tabs: true, check: alphaTab.checkTex, tidy: tidyTex },
     });
   },
 };

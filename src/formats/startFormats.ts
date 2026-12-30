@@ -21,7 +21,7 @@ export interface FormatsService {
 }
 
 type Project = Awaited<ReturnType<typeof readSong>>;
-export type { SongFile, SongFormat } from './formats';
+export type { SongFile, SongFormat, TextProblem } from './formats';
 
 declare module '@/plugin-api' {
   interface ServiceMap {

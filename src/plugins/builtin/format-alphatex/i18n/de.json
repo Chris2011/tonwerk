@@ -6,6 +6,7 @@
     "term": {
       "title": "alphaTex",
       "text": "Eine Schreibweise für Tabs und Noten als reiner Text, z. B. „3.6.4“ für Bund 3 auf Saite 6 als Viertelnote."
-    }
+    },
+    "help": "c4.4 ist der Ton C4 als Viertel, .8 eine Achtel, r eine Pause, (c4 e4 g4).2 ein Akkord, {'|'} beendet den Takt. Auf Saiten: 3.6 ist Bund 3 auf Saite 6. Eine Länge gilt bis zur nächsten. Zeilen mit \\ am Anfang sagen Tempo, Taktart und Tonart."
   }
 }

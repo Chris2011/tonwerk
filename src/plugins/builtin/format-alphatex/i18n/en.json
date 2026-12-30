@@ -6,6 +6,7 @@
     "term": {
       "title": "alphaTex",
       "text": "A way to write tabs and notes as plain text, e.g. \"3.6.4\" for fret 3 on string 6 as a quarter note."
-    }
+    },
+    "help": "c4.4 is the note C4 as a quarter, .8 an eighth, r a rest, (c4 e4 g4).2 a chord, {'|'} ends a bar. On strings: 3.6 is fret 3 on string 6. A length counts until the next one. Lines with \\ at the front say the tempo, the time and the key."
   }
 }
