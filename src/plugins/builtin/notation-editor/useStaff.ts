@@ -1,5 +1,5 @@
 import { computed, shallowRef, watch } from 'vue';
-import { timelineOf, type Note, type PluginContext, type Project } from '@/plugin-api';
+import { handOf, isPiano, timelineOf, twoHands, type Note, type PluginContext, type Project } from '@/plugin-api';
 import { drawn, GRID, type Notes, type Spot } from './staffEdit';
 
 /** The notes of a clip as a staff has them, from the bar line the clip begins in, and the way back into the song. */
@@ -26,21 +26,36 @@ export function useStaff(ctx: PluginContext, clipId: () => string) {
   const read = () => (found.value?.clip.notes ?? []).map((n): Note => ({ ...n, tick: n.tick + offset.value }));
   const end = () => offset.value + (found.value?.clip.lengthTicks ?? 0);
   // what is shown is a step ahead of the song while it is being saved, so quick playing loses nothing
-  const notes = shallowRef<Notes>(read());
+  const all = shallowRef<Notes>(read());
+  /** A piano has two staves, one for each hand; what is edited is one of them. */
+  const grand = computed(() => !!found.value && (isPiano(found.value.track) || twoHands(found.value.track)));
+  const hand = shallowRef<'right' | 'left'>('right');
+  const notes = computed<Notes>(() => (grand.value ? all.value.filter((n) => handOf(n) === hand.value) : all.value));
   const length = shallowRef(end());
   let saving = 0;
   function follow(): void {
-    notes.value = read();
+    all.value = read();
     length.value = end();
   }
   watch(found, () => !saving && follow());
-  /** `until`: where the part ends now; it grows by whole bars when a note goes past that. */
-  async function save(next: Notes, until = length.value): Promise<void> {
-    if (next === notes.value && until === length.value) {
-      return;
+  /** The notes of this hand anew; it is written with them, so they stay on their staff wherever they move. */
+  async function save(next: Notes): Promise<void> {
+    if (next !== notes.value) {
+      const other = all.value.filter((n) => !notes.value.includes(n));
+      await saveAll(grand.value ? [other, next.map((n) => ({ ...n, hand: hand.value }))] : [next]);
     }
-    const last = Math.max(0, ...next.map(drawn(next).endOf));
-    notes.value = next;
+  }
+  /** A change of whole bars, for both hands. */
+  const saveBars = (change: (notes: Notes) => Notes, until: number) =>
+    saveAll(
+      (grand.value ? (['right', 'left'] as const).map((h) => all.value.filter((n) => handOf(n) === h)) : [all.value]).map(change),
+      until,
+    );
+  /** `until`: where the part ends now; it grows by whole bars when a note goes past that. */
+  async function saveAll(hands: Notes[], until = length.value): Promise<void> {
+    const last = Math.max(0, ...hands.flatMap((own) => own.map(drawn(own).endOf)));
+    const next = hands.flat();
+    all.value = next;
     length.value = last > until ? barStart(barOf(last - 1) + 1) : until;
     saving++;
     const result = await ctx.commands.execute('noteClip.setNotes', {
@@ -72,7 +87,7 @@ export function useStaff(ctx: PluginContext, clipId: () => string) {
       keyMap: project.value.keyMap.map((key) => ({ ...key, tick: Math.max(0, key.tick - origin.value) })),
       chords: [],
       tracks: [
-        { ...part, clips: [{ id: clip.id, startTick: 0, lengthTicks: length.value, notes: notes.value }] },
+        { ...part, clips: [{ id: clip.id, startTick: 0, lengthTicks: length.value, notes: all.value }] },
         // never drawn: a song has as many bars as its longest tab, so this one keeps the empty bars at the end
         {
           ...part,
@@ -95,5 +110,23 @@ export function useStaff(ctx: PluginContext, clipId: () => string) {
     return keyScale(keyFor(key?.tonic ?? 0, key?.mode ?? 'major'));
   }
   const meterAt = (tick: number) => timeline.value.meter(first.value + barOf(tick));
-  return { project, found, first, origin, least, notes, length, barOf, barStart, meterAt, save, songWith, scaleAt };
+  return {
+    project,
+    found,
+    first,
+    origin,
+    least,
+    all,
+    notes,
+    grand,
+    hand,
+    length,
+    barOf,
+    barStart,
+    meterAt,
+    save,
+    saveBars,
+    songWith,
+    scaleAt,
+  };
 }

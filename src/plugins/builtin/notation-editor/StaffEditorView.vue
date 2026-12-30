@@ -22,7 +22,7 @@ const { t } = useI18n();
 const settings = ctx.services.get('settings');
 const pro = computed(() => settings.mode() === 'pro');
 const staff = useStaff(ctx, () => clipId);
-const { notes, found } = staff;
+const { notes, found, grand, hand } = staff;
 /** Drums: hits are added to what is there, and a length is only how far the cursor goes on. */
 const kit = computed(() => {
   const sound = found.value?.track.instrument;
@@ -98,7 +98,8 @@ function write(pitch: number, join = false): void {
   hear(pitch);
 }
 /** A note that is there is chosen; on a free line one is written. */
-function tap({ tick, step, pitch }: Tapped): void {
+function tap({ staff: on, tick, step, pitch }: Tapped): void {
+  hand.value = on ? 'left' : 'right';
   cursor.value = { tick: Math.max(staff.least.value, edit.settle(tick, Math.floor)), pitch };
   next.value = undefined;
   if (pitch === undefined) {
@@ -106,6 +107,12 @@ function tap({ tick, step, pitch }: Tapped): void {
   } else {
     hear(pitch);
   }
+}
+const hands = computed(() => (['right', 'left'] as const).map((value) => ({ value, label: t(`notation-editor.hands.${value}`) })));
+function setHand(to: 'right' | 'left'): void {
+  hand.value = to;
+  cursor.value = { tick: cursor.value.tick };
+  next.value = undefined;
 }
 function move(direction: -1 | 1): void {
   const to = direction > 0 ? edit.forward : edit.back;
@@ -200,12 +207,12 @@ const bar = computed(() => staff.barOf(cursor.value.tick));
 const barTicks = (): [number, number] => [staff.barStart(bar.value), staff.barStart(bar.value + 1)];
 function repeatBar(): void {
   const [from, to] = barTicks();
-  void staff.save(edit.repeatBar(notes.value, from, to), Math.max(staff.length.value, to) + to - from);
+  void staff.saveBars((own) => edit.repeatBar(own, from, to), Math.max(staff.length.value, to) + to - from);
   cursor.value = { tick: to };
 }
 function removeBar(): void {
   const [from, to] = barTicks();
-  void staff.save(edit.removeBar(notes.value, from, to), staff.length.value - (to - from));
+  void staff.saveBars((own) => edit.removeBar(own, from, to), staff.length.value - (to - from));
   cursor.value = { tick: Math.max(staff.least.value, from) };
 }
 const oneBar = computed(() => staff.length.value <= staff.barStart(1));
@@ -243,6 +250,8 @@ function key(event: KeyboardEvent): void {
     '+': longer(-1),
     '-': longer(1),
     r: rest,
+    PageUp: grand.value ? () => setHand('right') : undefined,
+    PageDown: grand.value ? () => setHand('left') : undefined,
     '.': () => (dotted.value = !dotted.value),
     t: () => (triplet.value = !triplet.value),
     ' ': target.closest('button, a') ? undefined : listen,
@@ -260,8 +269,10 @@ function key(event: KeyboardEvent): void {
 useEventListener(window, 'keydown', key, { capture: true });
 const listen = () => play(staff.origin.value + Math.max(staff.least.value, staff.barStart(bar.value)));
 
+/** The middle of the staff. */
+const centre = computed(() => (grand.value && hand.value === 'left' ? 50 : 71));
 /** The pitch a typed letter goes near to: the note before, or the middle of the staff. */
-const near = computed(() => edit.chordAt(notes.value, meant.value.tick)[0]?.pitch ?? 71);
+const near = computed(() => edit.chordAt(notes.value, meant.value.tick)[0]?.pitch ?? centre.value);
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const drumName = (pitch: number) => {
   const pad = padOf(pitch);
@@ -284,8 +295,8 @@ const where = computed(() => {
 const song = computed(() => staff.songWith(cursor.value));
 /** Three octaves of keys: where most of the part is. */
 const low = computed(() => {
-  const middle = notes.value.reduce((sum, n) => sum + n.pitch, 0) / Math.max(1, notes.value.length);
-  return notes.value.length && middle < 57 ? 28 : 48;
+  const middle = notes.value.length ? notes.value.reduce((sum, n) => sum + n.pitch, 0) / notes.value.length : centre.value;
+  return middle < 57 ? 28 : 48;
 });
 const now = computed(() => (position.value === undefined ? undefined : position.value - staff.origin.value));
 const failed = shallowRef(false);
@@ -314,9 +325,9 @@ onBeforeUnmount(() => listening.dispose());
       :title="found?.track.name ?? ''"
       :subtitle="t(kit ? 'notation-editor.drums.subtitle' : 'notation-editor.staffSubtitle')"
     />
-    <EditorBar :ctx="ctx" :playing="playing" :empty="!notes.length" :where="where" @play="listen">
+    <EditorBar :ctx="ctx" :playing="playing" :empty="!staff.all.value.length" :where="where" @play="listen">
       <TwButton
-        v-if="notes.length && !kit"
+        v-if="staff.all.value.length && !kit"
         variant="ghost"
         size="sm"
         :aria-expanded="making"
@@ -335,6 +346,7 @@ onBeforeUnmount(() => listening.dispose());
       :ctx="ctx"
       :song="song"
       :cursor="cursor"
+      :staff="grand && hand === 'left' ? 1 : 0"
       :position="now"
       :ticks="ticks"
       :between="kit"
@@ -343,6 +355,14 @@ onBeforeUnmount(() => listening.dispose());
     />
     <div class="space-y-2">
       <div class="flex flex-wrap items-center gap-2">
+        <TwSegmentedControl
+          v-if="grand"
+          :model-value="hand"
+          :options="hands"
+          :label="t('notation-editor.handsLabel')"
+          test-id-prefix="staff-hand"
+          @update:model-value="setHand"
+        />
         <TwSegmentedControl v-model="duration" :options="lengths" :label="t('notation-editor.length')" test-id-prefix="tab-length" />
         <TwToggle
           v-if="pro"
@@ -405,7 +425,9 @@ onBeforeUnmount(() => listening.dispose());
         @note-on="write($event)"
       />
       <MidiKeys :ctx="ctx" />
-      <p class="text-sm opacity-60 pointer-coarse:hidden">{{ t(kit ? 'notation-editor.drums.keys' : 'notation-editor.staffKeys') }}</p>
+      <p class="text-sm opacity-60 pointer-coarse:hidden">
+        {{ t(`notation-editor.${kit ? 'drums.keys' : grand ? 'staffKeysPiano' : 'staffKeys'}`) }}
+      </p>
     </div>
   </div>
 </template>

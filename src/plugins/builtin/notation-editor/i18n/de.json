@@ -172,7 +172,13 @@
       "other": "Trommel {number}",
       "subtitle": "Tippe eine Trommel an: Sie steht dann am Cursor, zusätzlich zu dem, was dort ist.",
       "keys": "Tasten: 1 bis 9 schlagen die Trommeln in der Reihenfolge oben, ← → bewegen, + und − wie weit, . punktiert, T Triole, R Pause, Entf löscht, Leertaste spielt."
-    }
+    },
+    "handsLabel": "Welche Hand",
+    "hands": {
+      "right": "Rechte Hand",
+      "left": "Linke Hand"
+    },
+    "staffKeysPiano": "Tasten: C bis H schreiben Töne, ← → bewegen, ↑ ↓ machen einen Ton höher oder tiefer (mit Umschalt eine Oktave), + und − die Länge, . punktiert, T Triole, R Pause, Entf löscht, Bild auf und Bild ab wechseln die Hand, Leertaste spielt."
   },
   "errors": {
     "notation-editor": {

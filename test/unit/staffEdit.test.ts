@@ -150,10 +150,10 @@ describe('the staff on paper', () => {
   it('a tap means the note there, or a line and a time in silence', () => {
     expect(tapAt(treble, 52, 121, Q)).toMatchObject({ tick: 0, pitch: 71 });
     const free = tapAt(treble, 205, 130, Q)!;
-    expect(free).toEqual({ tick: 2 * Q, step: pitchOfStep(67) });
+    expect(free).toEqual({ staff: 0, tick: 2 * Q, step: pitchOfStep(67) });
     expect(pitchOf(free.step, C)).toBe(67);
     // drums: between the notes too, and the lines have no pitch
-    expect(tapAt(treble, 78, 115, Q / 2, true)).toEqual({ tick: Q / 2, step: 42 });
+    expect(tapAt(treble, 78, 115, Q / 2, true)).toEqual({ staff: 0, tick: Q / 2, step: 42 });
     expect(lineOf(42)).toBe(3);
     // one ledger line below: middle C
     expect(pitchOf(tapAt(treble, 100, 150, Q)!.step, C)).toBe(60);

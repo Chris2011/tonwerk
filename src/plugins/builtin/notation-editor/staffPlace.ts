@@ -23,7 +23,9 @@ const OTTAVA_BELOW = 3;
 const TOP = { treble: 45, bass: 33 };
 
 type Bar = DrawnStaff['staffSystems'][number]['bars'][number]['bars'][number];
-const barsOf = (drawn: DrawnStaff): Bar[] => drawn.staffSystems.flatMap((s) => s.bars.flatMap((b) => b.bars.slice(0, 1)));
+/** The bars of a staff: 0 the upper one, 1 the one below it. */
+const barsOf = (drawn: DrawnStaff, staff: number): Bar[] =>
+  drawn.staffSystems.flatMap((s) => s.bars.flatMap((b) => b.bars.slice(staff, staff + 1)));
 const middle = ({ realBounds: { y, h } }: Bar) => y + h / 2;
 
 /** The beats of a bar with the stretch of paper each has: to the next beat, or to the bar line. */
@@ -37,8 +39,8 @@ const beatsOf = (bar: Bar) =>
   }));
 
 /** Where a tick is on the sheet – inside a rest or a held note as far along as it is in time – and `pitch`, if drawn there. */
-export function spotOf(drawn: DrawnStaff, tick: number, pitch?: number) {
-  for (const bar of barsOf(drawn)) {
+export function spotOf(drawn: DrawnStaff, tick: number, pitch?: number, staff = 0) {
+  for (const bar of barsOf(drawn, staff)) {
     const beat = beatsOf(bar).find((b) => tick >= b.start && tick < b.start + b.ticks);
     if (beat) {
       const { y, h } = bar.realBounds;
@@ -51,6 +53,7 @@ export function spotOf(drawn: DrawnStaff, tick: number, pitch?: number) {
 }
 
 export interface Tapped {
+  staff: number;
   tick: number;
   /** The line or gap that was meant, as a step of the scale. */
   step: number;
@@ -62,14 +65,15 @@ export interface Tapped {
  * apart, and the line or gap.
  */
 export function tapAt(drawn: DrawnStaff, x: number, y: number, ticks: number, between = false): Tapped | undefined {
-  const bars = barsOf(drawn);
-  const row = Math.min(...bars.map((b) => Math.abs(middle(b) - y)));
+  const bars = [0, 1].flatMap((staff) => barsOf(drawn, staff).map((bar) => ({ bar, staff })));
+  const row = Math.min(...bars.map(({ bar }) => Math.abs(middle(bar) - y)));
   const places = bars
-    .filter((b) => Math.abs(middle(b) - y) === row)
-    .flatMap((bar) =>
+    .filter(({ bar }) => Math.abs(middle(bar) - y) === row)
+    .flatMap(({ bar, staff }) =>
       beatsOf(bar).flatMap((beat) =>
         Array.from({ length: beat.notes.length && !between ? 1 : Math.ceil(beat.ticks / ticks) }, (_, i) => ({
           bar,
+          staff,
           tick: beat.start + i * ticks,
           far: Math.abs(beat.x + ((i * ticks) / beat.ticks) * (beat.until - beat.x) - x),
           notes: i ? [] : beat.notes,
@@ -80,11 +84,11 @@ export function tapAt(drawn: DrawnStaff, x: number, y: number, ticks: number, be
   if (!nearest) {
     return undefined;
   }
-  const { bar, tick, notes } = nearest;
+  const { bar, staff, tick, notes } = nearest;
   const half = bar.realBounds.h / GAPS / 2;
   const top = (bar.bar.clef === F4 ? TOP.bass : TOP.treble) - (bar.bar.clefOttava === OTTAVA_BELOW ? 7 : 0);
   const hit = notes.find((n) => Math.abs(n.noteHeadBounds.y + n.noteHeadBounds.h / 2 - y) < half);
-  return { tick, step: top - Math.round((y - bar.realBounds.y) / half), ...(hit && { pitch: hit.note.realValue }) };
+  return { staff, tick, step: top - Math.round((y - bar.realBounds.y) / half), ...(hit && { pitch: hit.note.realValue }) };
 }
 
 /** Lines and gaps below the top line of a staff without a pitch. */

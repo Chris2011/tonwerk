@@ -172,7 +172,13 @@
       "other": "Drum {number}",
       "subtitle": "Tap a drum: it is written where the cursor is, on top of what is there.",
       "keys": "Keys: 1 to 9 hit the drums in the order above, ← → move, + and − how far, . dots, T triplets, R rests, Del deletes, Space plays."
-    }
+    },
+    "handsLabel": "Which hand",
+    "hands": {
+      "right": "Right hand",
+      "left": "Left hand"
+    },
+    "staffKeysPiano": "Keys: C to B write notes, ← → move, ↑ ↓ make a note higher or lower (with Shift an octave), + and − the length, . dots, T triplets, R rests, Del deletes, Page up and page down change the hand, Space plays."
   },
   "errors": {
     "notation-editor": {

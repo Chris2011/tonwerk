@@ -166,6 +166,34 @@ test('triplets and loudness on a staff', async ({ page }) => {
   await expect(level.locator('option:checked')).toHaveText('p – Soft');
 });
 
+test('a piano has a staff for each hand', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-piano').click();
+  const cursor = page.getByTestId('tab-cursor');
+  await expect(cursor).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.press('c');
+  await expect(where(page)).toContainText('beat 2: nothing yet');
+  await page.keyboard.press('PageDown');
+  await page.getByTestId('tab-back').click();
+  await expect(where(page)).toContainText('beat 1: nothing yet');
+  // the middle line of the bass clef
+  await page.waitForTimeout(1000);
+  const sheet = page.getByTestId('tab-sheet');
+  const [box, before] = [(await cursor.boundingBox())!, (await sheet.boundingBox())!];
+  await page.getByTestId('staff-hand-right').click();
+  await expect(where(page)).toContainText('beat 1: C5');
+  const now = (await sheet.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2 + now.y - before.y);
+  await expect(where(page)).toContainText('beat 2: nothing yet');
+  await page.getByTestId('tab-back').click();
+  await expect(where(page)).toContainText('beat 1: D3');
+  // both hands go into the next bar
+  await page.getByTestId('tab-repeat').click();
+  await expect(where(page)).toContainText('Bar 2, beat 1: D3');
+  await page.getByTestId('staff-hand-right').click();
+  await expect(where(page)).toContainText('Bar 2, beat 1: C5');
+});
+
 test('drums on a staff: one on top of the other, by pads, keys and a tap', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-drums').click();
