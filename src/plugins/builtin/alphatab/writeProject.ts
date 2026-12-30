@@ -1,7 +1,7 @@
 import type * as AlphaTabModule from '@coderline/alphatab';
 import type { model } from '@coderline/alphatab';
 import type { Project } from '@/plugin-api';
-import { projectToScore } from './projectToScore';
+import { projectToScore, withHyphens } from './projectToScore';
 import { writeGp5 } from './writeGp5';
 import { writeGpx } from './writeGpx';
 import { writeMusicXml } from './writeMusicXml';
@@ -22,7 +22,7 @@ export async function writeProject(project: Project, as: ScoreTarget): Promise<U
   const score = projectToScore(alphaTab, project, as === 'gp5' || as === 'midi' ? undefined : 'played');
   const settings = new alphaTab.Settings();
   if (as === 'gp7' || as === 'gpx') {
-    const gp7 = new Uint8Array(new alphaTab.exporter.Gp7Exporter().export(score, settings));
+    const gp7 = new Uint8Array(new alphaTab.exporter.Gp7Exporter().export(withHyphens(score), settings));
     return as === 'gpx' ? writeGpx(gp7) : gp7;
   }
   if (as === 'gp5') {
@@ -32,12 +32,13 @@ export async function writeProject(project: Project, as: ScoreTarget): Promise<U
     return new TextEncoder().encode(writeMusicXml(alphaTab, score));
   }
   if (as === 'alphatex') {
-    return new TextEncoder().encode(new alphaTab.exporter.AlphaTexExporter().exportToString(score, settings));
+    return new TextEncoder().encode(new alphaTab.exporter.AlphaTexExporter().exportToString(withHyphens(score), settings));
   }
   const file = new alphaTab.midi.MidiFile();
   file.format = alphaTab.midi.MidiFileFormat.MultiTrack;
   new alphaTab.midi.MidiFileGenerator(score, settings, new alphaTab.midi.AlphaSynthMidiFileHandler(file, true)).generate();
   addKeys(alphaTab, file, score);
+  addWords(alphaTab, file, score);
   return new Uint8Array(file.toBinary());
 }
 
@@ -64,4 +65,29 @@ function addKeys(alphaTab: typeof AlphaTabModule, file: InstanceType<typeof Alph
       before = key;
     }
   });
+}
+
+/** The words of the first part that has some, as MIDI's lyrics (FF 05), a syllable a note; a MIDI file has one singer. */
+function addWords(alphaTab: typeof AlphaTabModule, file: InstanceType<typeof AlphaTabModule.midi.MidiFile>, score: model.Score): void {
+  class Syllable extends alphaTab.midi.MidiEvent {
+    constructor(
+      track: number,
+      tick: number,
+      private text: Uint8Array,
+    ) {
+      super(track, tick, 0x05 as AlphaTabModule.midi.MidiEventType);
+    }
+    override writeTo(out: Parameters<AlphaTabModule.midi.MidiEvent['writeTo']>[0]): void {
+      // under 128 bytes the length is one byte
+      [0xff, 0x05, this.text.length, ...this.text].forEach((byte) => out.writeByte(byte));
+    }
+  }
+  const beatsOf = (track: model.Track) => track.staves.flatMap((s) => s.bars.flatMap((b) => b.voices.flatMap((v) => v.beats)));
+  const singer = score.tracks.find((track) => beatsOf(track).some((beat) => beat.lyrics));
+  for (const beat of singer ? beatsOf(singer) : []) {
+    if (beat.lyrics) {
+      const text = new TextEncoder().encode(beat.lyrics[0]!.slice(0, 30));
+      file.addEvent(new Syllable(singer!.index, beat.absolutePlaybackStart, text));
+    }
+  }
 }

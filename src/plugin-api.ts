@@ -58,6 +58,7 @@ export { partsOf, songParts, type Part } from '@/project/parts';
 export { cutClip, layClips, type ClipToLay } from '@/project/layClips';
 export { chordLine, drumLine, STEP_TICKS, type PhraseNote, type Voice } from '@/theory/phrase';
 export { songEnd } from '@/project/songEnd';
+export { syllablesOf } from '@/project/lyrics';
 export { timelineOf, type Timeline } from '@/project/timeline';
 export { isFolder } from '@/project/routing';
 export { COMP_FADE_MS } from '@/project/comp';

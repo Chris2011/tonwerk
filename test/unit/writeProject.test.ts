@@ -38,6 +38,27 @@ describe('songs written by alphaTab (save as)', () => {
     expect(tabOf(again)!.measures).toEqual(tabOf(original)!.measures);
   });
 
+  it.each(['gp7', 'gpx', 'alphatex', 'musicxml', 'midi'] as const)('%s keeps words, their syllables and umlauts', async (as) => {
+    const project = createProject('Lied');
+    const notes = [2, 950, 1930, 2880].map((tick) => ({ tick, durationTicks: 900, pitch: 67, velocity: 90 }));
+    const lyrics = [
+      { tick: 2, text: 'Grü' },
+      { tick: 950, text: 'ne ' },
+      { tick: 2880, text: 'Au ' },
+    ];
+    const voice = createTrack('instrument', 'Voice');
+    project.tracks = [{ ...voice, lyrics, clips: [{ id: 'v', startTick: 0, lengthTicks: 3840, notes }] }] as Project['tracks'];
+    const data = buffer(await writeProject(project, as));
+    const name = { gp7: 'a.gp', gpx: 'a.gpx', alphatex: 'a.atex', musicxml: 'a.musicxml', midi: 'a.mid' }[as];
+    const again = as === 'midi' ? readMidi(data, build, { importer: 'test', fileName: name }) : await read(name, data);
+    const [sung] = again.tracks;
+    expect(sung?.kind === 'instrument' && sung.lyrics?.map((l) => [l.tick, l.text])).toEqual([
+      [0, 'Grü'],
+      [960, 'ne '],
+      [2880, 'Au '],
+    ]);
+  });
+
   it('GP5 keeps notes without tab, drums, chords, tempo, meter and key changes', async () => {
     const project = createProject('Band');
     project.tempoMap = [

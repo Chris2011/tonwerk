@@ -4,7 +4,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 import { checkTex } from './checkTex';
-import { projectToScore } from './projectToScore';
+import { projectToScore, withHyphens } from './projectToScore';
 import { readScore } from './readScore';
 import { scoreToProject } from './scoreToProject';
 import { writeProject, type ScoreTarget } from './writeProject';
@@ -20,6 +20,8 @@ export interface AlphaTabService {
   readScore(file: { name: string; data: ArrayBuffer }): Promise<model.Score>;
   /** A project's instrument tracks as a score (notation, notes on a sixteenth grid) – for songs alphaTab cannot read, like MIDI. `hands`: two staves where a part is `played` with two hands, or for every piano. */
   projectToScore(project: Project, hands?: 'played' | 'always'): Promise<model.Score>;
+  /** The same score to be shown: a hyphen behind each syllable whose word goes on. */
+  projectToSheet(project: Project, hands?: 'played' | 'always'): Promise<model.Score>;
   /** What is wrong with an alphaTex text, line by line. */
   checkTex(text: string): Promise<TextProblem[]>;
   /** A project as a Guitar Pro 7, 5 or 6 (GPX), alphaTex, MIDI or MusicXML file, for the format plugins' writers. */
@@ -42,7 +44,7 @@ export const alphaTabPlugin: Plugin = {
     name: 'alphatab.name',
     description: 'alphatab.description',
     icon,
-    version: '1.5.1',
+    version: '1.6.0',
     apiVersion: API_VERSION,
     builtin: true,
   },
@@ -55,6 +57,7 @@ export const alphaTabPlugin: Plugin = {
       readScore,
       checkTex,
       projectToScore: async (project, hands) => projectToScore(await import('@coderline/alphatab'), project, hands),
+      projectToSheet: async (project, hands) => withHyphens(projectToScore(await import('@coderline/alphatab'), project, hands)),
       writeProject,
     });
   },

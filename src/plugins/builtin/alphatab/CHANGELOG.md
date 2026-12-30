@@ -3,7 +3,19 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.5.1] – Unreleased
+## [1.6.0] – Unreleased
+
+### Added
+
+- `projectToSheet`: a score to be shown, with a hyphen behind each syllable whose word goes on.
+- MIDI files have the words of the first part that has some.
+
+### Fixed
+
+- Words saved as Guitar Pro or alphaTex fell apart into syllables.
+- Words of notes played a little early stood under the note before.
+
+## [1.5.1] – 2026-12-30 · Tonwerk 0.23.1
 
 ### Changed
 

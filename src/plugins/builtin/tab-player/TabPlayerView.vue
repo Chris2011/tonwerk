@@ -87,7 +87,7 @@ async function load(): Promise<void> {
   const alphaTabService = ctx.services.get('alphaTab');
   const read = await alphaTabService
     .readScore(file)
-    .catch(async () => alphaTabService.projectToScore(await ctx.services.get('formats').read(file), 'played'))
+    .catch(async () => alphaTabService.projectToSheet(await ctx.services.get('formats').read(file), 'played'))
     .catch(() => {
       throw new AppError('tab-player.unreadable', `Tonwerk cannot show "${file.name}"`, { name: file.name });
     });

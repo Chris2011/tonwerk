@@ -10,6 +10,7 @@ import {
   levelsOf,
   PPQ,
   snap,
+  syllablesOf,
   twoHands,
   type Project,
   type TimedNote,
@@ -112,13 +113,20 @@ function techniques(m: AlphaTab['model'], note: model.Note, { techniques: writte
 export function projectToScore(alphaTab: AlphaTab, project: Project, hands?: 'played' | 'always'): model.Score {
   const { model: m } = alphaTab;
   const tracks = project.tracks.filter((t): t is InstrumentTrack | TabTrack => t.kind === 'instrument' || t.kind === 'tab');
+  /** Where the notes of a track are written, by when they are played. */
+  const writtenAt = new Map<InstrumentTrack, Map<number, number>>();
   /** The notes of a track, staff by staff. */
   const stavesOf = (t: InstrumentTrack): TimedNote[][] => {
     if (isKit(t)) {
       return [asHits(snap(notesOf(t), GRID), GRID)];
     }
     const two = hands && (twoHands(t) || (hands === 'always' && isPiano(t)));
-    return two ? HANDS.map((hand) => snap(notesOf(t, hand), GRID)) : [snap(notesOf(t), GRID)];
+    const played = two ? HANDS.map((hand) => notesOf(t, hand)) : [notesOf(t)];
+    const staves = played.map((own) => snap(own, GRID));
+    // the first staff last: its places count
+    const places = played.flatMap((own, i) => own.map((n, at) => [n.start, staves[i]![at]!.start] as const)).reverse();
+    writtenAt.set(t, new Map(places));
+    return staves;
   };
   const notes = new Map(tracks.flatMap((t) => (t.kind === 'instrument' ? [[t, stavesOf(t)] as const] : [])));
   const end = Math.max(0, ...[...notes.values()].flat(2).map((n) => n.end));
@@ -286,10 +294,13 @@ export function projectToScore(alphaTab: AlphaTab, project: Project, hands?: 'pl
       .flatMap((staff) => staff.bars.flatMap((bar) => bar.voices[0]?.beats ?? []))
       .find((b) => b.absolutePlaybackStart <= tick && tick < b.absolutePlaybackStart + b.playbackDuration && b.notes.length);
   tracks.forEach((track, index) => {
-    for (const lyric of track.kind === 'instrument' ? (track.lyrics ?? []) : []) {
-      const beat = beatAt(score.tracks[index]!, lyric.tick);
+    if (track.kind !== 'instrument') {
+      return;
+    }
+    for (const { tick, text } of syllablesOf(track.lyrics ?? [])) {
+      const beat = beatAt(score.tracks[index]!, writtenAt.get(track)?.get(tick) ?? tick);
       if (beat) {
-        beat.lyrics = [(beat.lyrics?.[0] ?? '') + lyric.text];
+        beat.lyrics = [(beat.lyrics?.[0] ?? '') + text];
       }
     }
   });
@@ -304,6 +315,16 @@ export function projectToScore(alphaTab: AlphaTab, project: Project, hands?: 'pl
         staff.addChord(name, chord);
       }
       beat.chordId = name;
+    }
+  }
+  return score;
+}
+
+/** Words as alphaTab shows and saves them: a hyphen behind a syllable whose word goes on. */
+export function withHyphens(score: model.Score): model.Score {
+  for (const track of score.tracks) {
+    for (const beat of track.staves.flatMap((s) => s.bars.flatMap((b) => b.voices.flatMap((v) => v.beats)))) {
+      beat.lyrics = beat.lyrics?.map((words) => (/\S$/.test(words) ? `${words}-` : words.trim())) ?? null;
     }
   }
   return score;
