@@ -1325,7 +1325,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 
 ### P10 – Codewerk + remote control
 - [x] `live-coding`: the pattern language, live playback, a picture of each line, examples, lines into the studio
-- [ ] `live-coding`: play with the open song, in its tempo
+- [x] `live-coding`: play with the open song, in its tempo
 - [ ] Typing help for all texts (patterns, TonScript …): colours and completion, if possible without a heavy editor
 - [ ] `scripting`: the script API `tw` in a web worker with a time limit, through the commands; one run is one undo step
 - [ ] `scripting`: generators and an example library, with a simple face (choose, set, hear) and the code in pro mode
@@ -1414,6 +1414,9 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P10, patterns with the song** (`live-coding` 1.1.0, app 0.32.0). One switch, not a second player: the scheduler asks
+  a `Clock` (`clock.ts`), its own or that of the song. A bar is what the song says it is, so 3/4 works without a word in the
+  text. A song without a loop of its own is looped in whole bars while patterns play with it, and is as before afterwards.
 - 2026-12-30 – **P10 begins, live coding** (`live-coding` 1.0.0, app 0.31.0). P10 broken down into tasks. The pattern language is
   lines, `drums: kick hihat snare hihat`, not calls such as `drums("…")`: nothing to close, and one part is one line. Notes and
   drums are typed as in TonScript; what reads them moved from there to `src/theory/typedNotes.ts`. The steps share one bar, `|`

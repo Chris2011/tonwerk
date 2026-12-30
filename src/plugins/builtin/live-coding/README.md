@@ -11,15 +11,18 @@ bass: c c g g
 ```
 
 Open **Music from text** on the home page and press **Play**. A mistake is told by its line, and the music goes on as before
-until it is mended. **Into the studio** writes the lines as tracks with notes, in a new song or the open one – in pro mode as
-many bars as you like.
+until it is mended. **Into the studio** writes the lines as tracks with notes, in a new song or to the end of the open one – in
+pro mode as many bars as you like.
+
+With a song open, switch on **Together with …**: song and patterns start and stop as one, and begin again together. The song
+sets the tempo and the bars.
 
 ## The lines
 
 A line begins with what plays – `drums`, `bass`, `piano`, `guitar`, `synth`, `organ`, `strings`, `flute`, `trumpet` – and a
 colon. The same one may be there several times. `tempo: 120` sets the tempo, `// …` is a remark.
 
-The steps behind it share **one bar** (4/4) evenly, however many they are.
+The steps behind it share **one bar** evenly, however many they are.
 
 | Written          | Is                                                                                                                   |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -46,6 +49,6 @@ piano: c' e' g' e' .up 12 .every 4 fast 2
 
 ## For agents and scripts
 
-`live-coding.play` and `live-coding.stop` play a text, `live-coding.add` writes it into the open song as one undo step.
+`live-coding.play` (`withSong` for the open song) and `live-coding.stop` play a text, `live-coding.add` writes it into the open song as one undo step.
 
 The idea of patterns that share a cycle comes from live-coding tools such as TidalCycles; the language and the code are our own.

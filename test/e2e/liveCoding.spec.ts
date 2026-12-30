@@ -27,4 +27,15 @@ test('patterns play while they are written, and become a song', async ({ page })
   await expect(page).toHaveURL(/\/studio\/song$/);
   await expect(page.getByTestId('studio-tracks')).toContainText('Drums');
   await expect(page.getByTestId('studio-tracks')).toContainText('Piano');
+
+  // with that song: both start and stop as one, and what is heard goes into it
+  await page.goBack();
+  await page.getByTestId('live-with-song').getByRole('switch').check();
+  await text.fill('bass: c g');
+  await page.getByTestId('live-play').click();
+  await expect(page.getByTestId('live-bar')).toHaveText('Bar 2', { timeout: 20_000 });
+  await page.getByTestId('live-play').click();
+  await expect(page.getByTestId('live-bar')).toHaveCount(0);
+  await page.getByTestId('live-add').click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(3);
 });
