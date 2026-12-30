@@ -50,6 +50,31 @@ describe('MIDI reader', () => {
     ),
   );
 
+  it('a part that bends notes on a channel of its own is one part, another instrument is not', () => {
+    const file = (format: number) =>
+      smf(
+        format,
+        480,
+        track(
+          ...([
+            [0, 0xc0, 25],
+            [0, 0xc1, 25],
+            [0, 0xc2, 33],
+          ] as [number, ...number[]][]),
+          [0, 0x90, 60, 90],
+          [480, 0x80, 60, 0],
+          [0, 0x91, 62, 90],
+          [0, 0x92, 40, 90],
+          [480, 0x81, 62, 0],
+          [0, 0x82, 40, 0],
+        ),
+      );
+    const pitches = (format: number) =>
+      readMidi(file(format), build, source).tracks.map((t) => t.kind === 'instrument' && t.clips[0]!.notes.map((n) => n.pitch));
+    expect(pitches(1)).toEqual([[60, 62], [40]]);
+    expect(pitches(0)).toEqual([[60], [62], [40]]);
+  });
+
   it('reads tempo, meter and key changes, and scales ticks to 960 per quarter', () => {
     const project = readMidi(song, build, source);
     expect(project.title).toBe('Waltz');

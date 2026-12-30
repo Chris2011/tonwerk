@@ -1,3 +1,5 @@
+import type * as AlphaTabModule from '@coderline/alphatab';
+import type { model } from '@coderline/alphatab';
 import type { Project } from '@/plugin-api';
 import { projectToScore } from './projectToScore';
 import { writeGp5 } from './writeGp5';
@@ -35,5 +37,31 @@ export async function writeProject(project: Project, as: ScoreTarget): Promise<U
   const file = new alphaTab.midi.MidiFile();
   file.format = alphaTab.midi.MidiFileFormat.MultiTrack;
   new alphaTab.midi.MidiFileGenerator(score, settings, new alphaTab.midi.AlphaSynthMidiFileHandler(file, true)).generate();
+  addKeys(alphaTab, file, score);
   return new Uint8Array(file.toBinary());
+}
+
+/** The keys of the song as MIDI's key signatures (FF 59), which alphaTab does not write. */
+function addKeys(alphaTab: typeof AlphaTabModule, file: InstanceType<typeof AlphaTabModule.midi.MidiFile>, score: model.Score): void {
+  class KeySignature extends alphaTab.midi.MidiEvent {
+    constructor(
+      tick: number,
+      private sharps: number,
+      private minor: number,
+    ) {
+      super(0, tick, 0x59 as AlphaTabModule.midi.MidiEventType);
+    }
+    override writeTo(out: Parameters<AlphaTabModule.midi.MidiEvent['writeTo']>[0]): void {
+      [0xff, 0x59, 2, this.sharps & 0xff, this.minor].forEach((byte) => out.writeByte(byte));
+    }
+  }
+  const bars = score.tracks.flatMap((t) => t.staves).find((staff) => !staff.isPercussion)?.bars ?? [];
+  let before = '';
+  bars.forEach(({ keySignature, keySignatureType }, i) => {
+    const key = `${keySignature} ${keySignatureType}`;
+    if (key !== before) {
+      file.addEvent(new KeySignature(score.masterBars[i]!.start, keySignature, keySignatureType));
+      before = key;
+    }
+  });
 }

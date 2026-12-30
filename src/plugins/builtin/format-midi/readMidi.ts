@@ -9,7 +9,7 @@ type Lyric = NonNullable<InstrumentTrack['lyrics']>[number];
 const DRUM_CHANNEL = 9;
 const pitchClass = (n: number) => ((n % 12) + 12) % 12;
 
-/** One part of the song: the notes of one channel in one MIDI track. */
+/** One part of the song: the notes of one channel in one MIDI track, and of its others with the same instrument. */
 interface Part {
   name: string;
   channel: number;
@@ -66,7 +66,7 @@ class Reader {
 
 /**
  * Reads a Standard MIDI File (type 0 or 1) into a `Project`: one instrument track per channel of each MIDI track that
- * plays notes (channel 10 as drums), plus tempo, meter and key changes. Ticks are scaled to our 960 per quarter.
+ * plays notes (channel 10 as drums; channels of one track with the same instrument are one part), plus tempo, meter and key changes. Ticks are scaled to our 960 per quarter.
  * Throws on anything that is no MIDI file. shortcut: ignores controllers (volume, pan, sustain), pitch bend and
  * program changes after the first note – enough to play along; read them when the mixer needs them.
  */
@@ -179,7 +179,17 @@ export function readMidi(data: ArrayBuffer, build: Build, source: { importer: st
     if (t === 0 && format === 1 && !channels.size) {
       title = trackName;
     } // type 1: the first track holds the song's name
+    // type 1: a part may bend single notes on a channel of their own
+    const own: Part[] = [];
     for (const part of [...channels.values()].sort((x, y) => x.channel - y.channel)) {
+      const same = own.find((p) => p.program === part.program && p.channel !== DRUM_CHANNEL && part.channel !== DRUM_CHANNEL);
+      if (format === 1 && same && programs.has(part.channel) && programs.has(same.channel)) {
+        same.notes.push(...part.notes);
+      } else {
+        own.push(part);
+      }
+    }
+    for (const part of own) {
       part.name = trackName;
       part.notes.sort((x, y) => x.tick - y.tick || x.pitch - y.pitch);
       parts.push(part);
