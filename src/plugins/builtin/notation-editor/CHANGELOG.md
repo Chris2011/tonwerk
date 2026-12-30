@@ -3,7 +3,14 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.6.0] – Unreleased
+## [1.7.0] – Unreleased
+
+### Added
+
+- Tabs: **a second voice**, a bass below the melody with a rhythm of its own. Pro mode writes both; a tab that has two shows
+  them in simple mode too. A tap on a note, or `V`, goes over to its voice.
+
+## [1.6.0] – 2026-12-30 · Tonwerk 0.24.0
 
 ### Added
 

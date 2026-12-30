@@ -44,19 +44,24 @@ const first = computed(() => found.value?.first ?? 0);
 const barTicks: edit.BarTicks = (bar) => timeline.value.barStart(first.value + bar + 1) - timeline.value.barStart(first.value + bar);
 
 // what is shown is a step ahead of the song while it is being saved, so quick typing loses nothing
-const tab = shallowRef(found.value?.tab);
+const whole = shallowRef(found.value?.tab);
+/** The voice one writes: 0 the first, 1 the second one, the bass below a melody. */
+const voice = shallowRef(0);
+/** The tab as it is edited: the `beats` of its bars are those of the voice one writes. */
+const tab = computed(() => whole.value && (voice.value ? edit.swapped(whole.value) : whole.value));
 const cursor = shallowRef<edit.Cursor>({ bar: 0, beat: 0, string: Math.max(0, (tab.value?.tuning.length ?? 1) - 1) });
 let saving = 0;
 function follow(): void {
-  tab.value = found.value?.tab;
+  whole.value = found.value?.tab;
   cursor.value = tab.value ? edit.within(tab.value, cursor.value) : cursor.value;
 }
 watch(found, () => !saving && follow());
-async function save(next: ClipTab): Promise<void> {
-  if (next === tab.value) {
+async function save(given: ClipTab): Promise<void> {
+  if (given === tab.value) {
     return;
   }
-  tab.value = next;
+  const next = voice.value ? edit.swapped(given) : given;
+  whole.value = next;
   saving++;
   const result = await ctx.commands.execute('noteClip.setTab', { id: clipId, tab: next });
   saving--;
@@ -68,6 +73,29 @@ async function save(next: ClipTab): Promise<void> {
   }
 }
 const tell = (text: string, params?: Record<string, unknown>) => ctx.ui.toast({ kind: 'error', text, params });
+
+/** The voices are to choose from in pro mode, and where a tab has two. */
+const two = computed(() => pro.value || !!voice.value || !!whole.value?.measures.some((m) => m.second?.length));
+const voices = computed(() => ['0', '1'].map((value) => ({ value, label: t(`notation-editor.voices.${value}`) })));
+const chosen = computed({
+  get: () => String(voice.value),
+  set: (value) => {
+    if (tab.value && Number(value) !== voice.value) {
+      const there = edit.across(tab.value, cursor.value);
+      voice.value = Number(value);
+      cursor.value = there;
+    }
+  },
+});
+/** A tap on a note of the other voice goes over to it. */
+function tap(at: edit.Cursor, other?: edit.Cursor): void {
+  if (other && !edit.noteAt(tab.value!, at) && edit.noteAt(edit.swapped(tab.value!), other)) {
+    voice.value = 1 - voice.value;
+    cursor.value = other;
+  } else {
+    cursor.value = edit.within(tab.value!, at);
+  }
+}
 
 /** How long the next note is; on a beat that is there, its own length. */
 const wished = shallowRef<edit.Length>({ duration: 4, dots: 0 });
@@ -193,17 +221,17 @@ function hold(): void {
   }
 }
 const insert = () => tab.value && change(edit.insertBeat(tab.value, cursor.value, wished.value, barTicks));
-/** What the tools for whole bars made. */
+/** What the tools for whole bars made, of both voices. */
 function edited(next: ClipTab, to: edit.Cursor): void {
   cursor.value = to;
-  void save(next);
+  void save(voice.value ? edit.swapped(next) : next);
 }
 
 /** Digits typed one after the other quickly are one fret: 1, 2 is 12. */
 const QUICK_MS = 800;
 let typed: { fret: number; at: number; place: string } | undefined;
 function digit(value: number): void {
-  const place = JSON.stringify(cursor.value);
+  const place = JSON.stringify([voice.value, cursor.value]);
   const now = performance.now();
   const both = typed && typed.place === place && now - typed.at < QUICK_MS ? typed.fret * 10 + value : value;
   const fret = both <= 24 ? both : value;
@@ -231,6 +259,7 @@ function key(event: KeyboardEvent): void {
     '+': longer(-1),
     '-': longer(1),
     r: rest,
+    v: () => two.value && (chosen.value = voice.value ? '0' : '1'),
     '.': () => (dotted.value = !dotted.value),
     ' ': target.closest('button, a') ? undefined : () => void play(),
   };
@@ -243,18 +272,21 @@ function key(event: KeyboardEvent): void {
 }
 
 /** The beat that sounds; the same object as long as it does. */
-const sounding = computed<edit.Cursor | undefined>((before) => {
+const sounding = computed<(edit.Cursor & { voice: number }) | undefined>((before) => {
   const tick = position.value;
   if (tick === undefined || !tab.value) {
     return undefined;
   }
   const bar = timeline.value.bar(tick) - first.value;
   let at = timeline.value.barStart(bar + first.value);
-  const now = tab.value.measures[bar]?.beats.findIndex((b) => tick < (at += tabBeatTicks(b, PPQ))) ?? -1;
+  const { beats = [], second = [] } = tab.value.measures[bar] ?? {};
+  // where the voice one writes is empty, the other one shows the place
+  const on = beats.length ? voice.value : 1 - voice.value;
+  const now = (beats.length ? beats : second).findIndex((b) => tick < (at += tabBeatTicks(b, PPQ)));
   if (now < 0) {
     return undefined;
   }
-  return before?.bar === bar && before.beat === now ? before : { bar, beat: now, string: 0 };
+  return before?.bar === bar && before.beat === now && before.voice === on ? before : { bar, beat: now, string: 0, voice: on };
 });
 const play = () => playFrom(timeline.value.barStart(first.value + cursor.value.bar));
 
@@ -267,12 +299,14 @@ const song = computed<Project | undefined>(() => {
   const { bar, beat: at } = cursor.value;
   const next = beat.value ? undefined : edit.fitting(tab.value, bar, wished.value, barTicks);
   const silent = (l: edit.Length): edit.Beat => ({ ...l, rest: true, notes: [] });
-  const measures = tab.value.measures.map(({ beats }, i) => {
+  const shown = tab.value.measures.map((measure, i) => {
+    const { beats } = measure;
     if (i === bar && next && at === beats.length) {
-      return { beats: [...beats, silent(next)] };
+      return { ...measure, beats: [...beats, silent(next)] };
     }
-    return { beats: beats.length ? beats : [silent({ duration: 1, dots: 0 })] };
+    return { ...measure, beats: beats.length ? beats : [silent({ duration: 1, dots: 0 })] };
   });
+  const { measures } = voice.value ? edit.swapped({ ...tab.value, measures: shown }) : { measures: shown };
   const { instrument, tuning, capo } = tab.value;
   const { clips: _clips, instrument: sounds, noteEffects: _effects, lyrics: _lyrics, ...base } = track;
   return {
@@ -316,8 +350,9 @@ const failed = shallowRef(false);
       :song="song"
       :strings="tab.tuning.length"
       :cursor="cursor"
+      :voice="voice"
       :playing="sounding"
-      @tap="cursor = edit.within(tab, $event)"
+      @tap="tap"
       @failed="failed = true"
     />
 
@@ -328,6 +363,7 @@ const failed = shallowRef(false);
           <TwToggle v-model="dotted" :label="t('notation-editor.dotted')" data-testid="tab-dotted" />
           <TwToggle v-model="triplet" :label="t('notation-editor.triplet')" data-testid="tab-triplet" />
         </template>
+        <TwSegmentedControl v-if="two" v-model="chosen" :options="voices" :label="t('notation-editor.voice')" test-id-prefix="tab-voice" />
         <TwSegmentedControl v-model="how" :options="hows" :label="t('notation-editor.howLabel')" test-id-prefix="tab-how" />
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -342,7 +378,7 @@ const failed = shallowRef(false);
           <TwButton size="sm" variant="outline" data-testid="tab-insert" @click="insert">{{ t('notation-editor.insert') }}</TwButton>
         </template>
       </div>
-      <BarTools :ctx="ctx" :tab="tab" :cursor="cursor" :pro="pro" @edit="edited" />
+      <BarTools v-if="whole" :ctx="ctx" :tab="whole" :cursor="cursor" :pro="pro" @edit="edited" />
       <div v-if="pro" class="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap" role="group" :aria-label="t('notation-editor.techniquesLabel')">
         <TwButton
           v-for="{ technique, mark } in TECHNIQUES"
@@ -365,7 +401,9 @@ const failed = shallowRef(false);
         :left-handed="leftHanded"
         @pick="pick"
       />
-      <p class="hidden text-xs opacity-60 pointer-fine:block">{{ t('notation-editor.keys') }}</p>
+      <p class="hidden text-xs opacity-60 pointer-fine:block">
+        {{ t('notation-editor.keys') }} {{ two ? t('notation-editor.voiceKey') : '' }}
+      </p>
     </div>
   </div>
 </template>

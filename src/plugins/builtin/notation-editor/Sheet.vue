@@ -49,7 +49,8 @@ onMounted(async () => {
     const hidden = profile === 'Score' ? always : ([...always, 'EffectDynamics'] as const);
     api = new alphaTab.AlphaTabApi(sheet.value, {
       core: { fontDirectory: `${import.meta.env.BASE_URL}font/`, includeNoteBounds: true },
-      display: { staveProfile: profile, scale: 1.2 },
+      // a second voice in a grey one can read
+      display: { staveProfile: profile, scale: 1.2, resources: { secondaryGlyphColor: '#595959' } },
       notation: { rhythmMode: 'ShowWithBars', elements: new Map(hidden.map((element) => [element, false])) },
       player: { playerMode: 'Disabled', enableCursor: false, enableUserInteraction: false },
     });

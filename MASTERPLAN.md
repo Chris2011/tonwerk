@@ -222,7 +222,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 ✅ |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
-| `notation-editor` | Visual notation/tab editor | P9 – tabs, notes (piano on two staves), drums and all of it as text (ABC, alphaTex) ✅ |
+| `notation-editor` | Visual notation/tab editor | P9 – tabs (two voices), notes (piano on two staves), drums and all of it as text (ABC, alphaTex) ✅ |
 | `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript and LilyPond later |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
@@ -1307,7 +1307,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Plugin `notation-editor`, tabs: simple: tap the notes on a fretboard, note lengths, rests, play; pro: dots, triplets,
   ties, techniques, bars and beats put in and taken out, keys for everything
 - [x] Tabs: other tunings and the capo, bars repeated, copied and pasted, a tab made from any notes (`notation-editor.fromNotes`)
-- [ ] Tabs: a second voice
+- [x] Tabs: a second voice (`TabMeasure.second`), kept by every writer
 - [x] Notes: a staff to write on, for every instrument track, with the piano keys or a MIDI keyboard
 - [x] Notes: triplets (`beatsOfBar`) and dynamics, kept by every writer
 - [x] Notes: two staves for the piano, kept by GP6–8, MusicXML, alphaTex and MuseScore
@@ -1401,6 +1401,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P9, a second voice in tabs** (`notation-editor` 1.7.0, `alphatab` 1.7.0, `format-musescore` 1.3.0, `format-abc`
+  1.4.0, `format-mei` 1.2.0, `format-lilypond` 1.2.0, `format-tuxguitar` 1.0.1, `play-along` 1.1.1, `tab-player` 1.2.3, app 0.25.0).
+  A bar may have `second` beside `beats`; without it nothing changes, so old songs need no migration. The editor edits only
+  `beats`: for the bass it turns the voices about (`swapped`), so every tool works on both. `wholeBar` moved to `src/project` and
+  the plugin API – readers fill the gap before a voice that begins later. Checked by one tab of four bars through Guitar Pro
+  5/6/7, MusicXML, alphaTex, MuseScore and LilyPond and back (ABC and MEI as notes). It showed that readers lost triplets in tabs.
+  Limits: two voices, no more; none on staves; TuxGuitar and Power Tab files bring the first only; a tab made from notes has
+  one; bars of the wrong length are not pointed out in the text of a tab with two voices.
 - 2026-12-30 – **P9, words** (`notation-editor` 1.6.0, `alphatab` 1.6.0, `format-midi` 1.2.2, `tab-player` 1.2.2, `format-abc`
   1.3.1, app 0.24.0). Kept where karaoke files have them, `track.lyrics`: a syllable at the time of its note. `words.ts` puts one
   text on the notes and back; `noteClip.setNotes` takes the words of the clip with its notes, so one undo is enough when bars move.

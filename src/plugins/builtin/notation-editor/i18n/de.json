@@ -63,6 +63,9 @@
     },
     "dotted": "Punktiert",
     "triplet": "Triole",
+    "voice": "Was du gerade schreibst",
+    "voiceKey": "V wechselt zwischen Melodie und Bass.",
+    "voices": { "0": "Melodie", "1": "Bass" },
     "howLabel": "Töne, die du antippst",
     "how": {
       "melody": "Nacheinander",

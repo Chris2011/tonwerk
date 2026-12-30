@@ -26,7 +26,8 @@ function repeat(): void {
 }
 /** Into the bar of the cursor when it is empty, else after it. */
 function paste(): void {
-  const empty = !tab.measures[cursor.bar]!.beats.length;
+  const { beats, second } = tab.measures[cursor.bar]!;
+  const empty = !beats.length && !second?.length;
   const bar = empty ? cursor.bar : cursor.bar + 1;
   emit('edit', edit.insertBars(tab, bar, copied.value, empty ? 1 : 0), at(bar));
 }

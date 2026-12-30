@@ -63,6 +63,9 @@
     },
     "dotted": "Dotted",
     "triplet": "Triplet",
+    "voice": "What you write now",
+    "voiceKey": "V changes between melody and bass.",
+    "voices": { "0": "Melody", "1": "Bass" },
     "howLabel": "Notes you tap",
     "how": {
       "melody": "One by one",
