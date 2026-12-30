@@ -284,7 +284,10 @@ export interface Note {
   pitch: number;
   velocity: number;
   articulation?: Articulation;
+  /** Which of the two staves of a piano it is on; by its pitch where nothing says so. */
+  hand?: Hand;
 }
+export type Hand = 'right' | 'left';
 
 /**
  * How a note is played, apart from how hard (that is its velocity, accents too): short, bound to the next one, or

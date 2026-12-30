@@ -7,13 +7,14 @@ import { tabFrom } from './tabCommands';
 import { COMP_FADE_MS, compClips, paint } from './comp';
 import { createTrack, newId } from './schema';
 import { timelineOf } from './timeline';
-import type { Articulation, AudioClip, AudioTrack, CompPart, InstrumentTrack, Note, NoteClip } from './types';
+import type { Articulation, AudioClip, AudioTrack, CompPart, Hand, InstrumentTrack, Note, NoteClip } from './types';
 
 const CLIP_ID = { type: 'string', description: 'Clip id' } satisfies JsonSchema;
 const START_TICK = { type: 'number', minimum: 0, description: '960 ticks a quarter note' } satisfies JsonSchema;
 /** Where a punch meets the take around it, each side fades over this long (ms). */
 const PUNCH_FADE_MS = 10;
 const ARTICULATIONS: Articulation[] = ['staccato', 'legato', 'pizzicato'];
+const HANDS: Hand[] = ['right', 'left'];
 const NOTES = {
   type: 'array',
   items: {
@@ -24,6 +25,7 @@ const NOTES = {
       pitch: { type: 'integer', minimum: 0, maximum: 127 },
       velocity: { type: 'integer', minimum: 1, maximum: 127, description: 'Default 100' },
       articulation: { type: 'string', enum: ARTICULATIONS, description: 'How it is played; legato binds it to the next note' },
+      hand: { type: 'string', enum: HANDS, description: 'Staff of a piano; by the pitch if left out' },
     },
     required: ['tick', 'durationTicks', 'pitch'],
   },
@@ -31,13 +33,16 @@ const NOTES = {
 
 /** Notes as given by a caller, checked: each needs a time, a length, a pitch 0–127 and a velocity 1–127. */
 function notesFrom(given: unknown): Note[] {
-  const notes = (Array.isArray(given) ? given : []).map(({ tick, durationTicks, pitch, velocity = 100, articulation }: Partial<Note>) => ({
-    tick: Number(tick),
-    durationTicks: Number(durationTicks),
-    pitch: Math.round(Number(pitch)),
-    velocity: Math.round(Number(velocity)),
-    ...(ARTICULATIONS.includes(articulation!) && { articulation }),
-  }));
+  const notes = (Array.isArray(given) ? given : []).map(
+    ({ tick, durationTicks, pitch, velocity = 100, articulation, hand }: Partial<Note>) => ({
+      tick: Number(tick),
+      durationTicks: Number(durationTicks),
+      pitch: Math.round(Number(pitch)),
+      velocity: Math.round(Number(velocity)),
+      ...(ARTICULATIONS.includes(articulation!) && { articulation }),
+      ...(HANDS.includes(hand!) && { hand }),
+    }),
+  );
   const fine = (n: Note) => n.tick >= 0 && n.durationTicks > 0 && n.pitch >= 0 && n.pitch <= 127 && n.velocity >= 1 && n.velocity <= 127;
   if (!notes.every(fine)) {
     throw new AppError('clip.invalid', 'Notes need a time, a length and a pitch');

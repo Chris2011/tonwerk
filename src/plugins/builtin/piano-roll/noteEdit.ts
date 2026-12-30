@@ -7,6 +7,7 @@ export interface EditNote {
   pitch: number;
   velocity: number;
   articulation?: Articulation;
+  hand?: 'right' | 'left';
 }
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
@@ -41,8 +42,8 @@ export const setVelocity = (notes: readonly EditNote[], chosen: ReadonlySet<numb
 /** How the chosen notes are played; `normal` takes it away. */
 export const setArticulation = (notes: readonly EditNote[], chosen: ReadonlySet<number>, how: Articulation | 'normal'): EditNote[] =>
   change(notes, chosen, (n) => {
-    const { tick, durationTicks, pitch, velocity } = n;
-    return { tick, durationTicks, pitch, velocity, ...(how !== 'normal' && { articulation: how }) };
+    const { articulation: _before, ...plain } = n;
+    return { ...plain, ...(how !== 'normal' && { articulation: how }) };
   });
 
 /** How the chosen notes are played, when all are played alike. */

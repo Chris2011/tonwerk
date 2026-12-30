@@ -3,6 +3,12 @@
 The plugin `piano-roll`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.0.1] – Unreleased
+
+### Fixed
+
+- A note keeps the hand that plays it when you change how it is played.
+
 ## [1.0.0] – 2026-12-25 · Tonwerk 0.5.0
 
 ### Added
