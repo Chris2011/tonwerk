@@ -51,6 +51,8 @@ and keeps your data on your own device.
   step, and the **[export](src/plugins/builtin/export-audio/README.md)** as WAV, FLAC, MP3, OGG or Opus.
 - **[Tabs and notes](src/plugins/builtin/notation-editor/README.md)** – write a tab on a fretboard, or notes on a staff with piano keys or a MIDI keyboard; hear them,
   save them for Guitar Pro, MuseScore and others. Or type them as text: `c4 d e f`.
+- **[Music from text](src/plugins/builtin/live-coding/README.md)**: type `drums: kick hihat snare hihat` and hear it at once,
+  change it while it plays, and make a song of it.
 - **[Sound editor](src/plugins/builtin/sound-editor/README.md)** – open or record one sound, cut out what is too much,
   take the noise out, fade it, make it louder, and save it as MP3 or WAV or take it on into the studio.
 - **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points
@@ -91,7 +93,7 @@ and keeps your data on your own device.
   <img src="docs/screenshots/studio.png" alt="A song in the studio: its parts and chords in rows, the tracks of the band below" width="720">
 </p>
 
-Later: jamming with clips, a notation editor (visual and as text), live coding, speech input for Taktilo, apps
+Later: scripts that write music, speech input for Taktilo, apps
 for Windows, macOS, Linux, iPad and Android, and more. The full plan is in [MASTERPLAN.md](MASTERPLAN.md).
 
 ## Try it

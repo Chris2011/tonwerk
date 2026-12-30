@@ -412,6 +412,14 @@ test('notes as text', async ({ page }) => {
   await shot(page, 'note-text');
 });
 
+test('live coding', async ({ page }) => {
+  await page.goto('/live-coding');
+  await page.getByTestId('live-example-dance').click();
+  await page.getByTestId('live-play').click();
+  await expect(page.getByTestId('live-bar')).toBeVisible({ timeout: 20_000 });
+  await shot(page, 'live-coding');
+});
+
 test('drum notes', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-drums').click();

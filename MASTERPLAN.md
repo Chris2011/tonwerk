@@ -225,7 +225,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
 | `notation-editor` | Visual notation/tab editor | P9 – tabs (two voices), notes (piano on two staves), drums and all of it as text (TonScript, ABC, alphaTex, LilyPond) ✅ |
 | `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript is `format-tonscript` ✅ |
-| `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
+| `live-coding` | Pattern language, live playback (Codewerk) | P10 – patterns, live, into the studio ✅ |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
 | `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward); Tauri/Node bridge open |
 | `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
@@ -1323,7 +1323,16 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Notes as text: TonScript, our own (`format-tonscript`), the one a text begins in
 - [x] Acceptance: `notation.acceptance.test.ts` (one song drawn and typed, in sync, four files opened again) and Playwright
 
-### P10 – P12
+### P10 – Codewerk + remote control
+- [x] `live-coding`: the pattern language, live playback, a picture of each line, examples, lines into the studio
+- [ ] `live-coding`: play with the open song, in its tempo
+- [ ] Typing help for all texts (patterns, TonScript …): colours and completion, if possible without a heavy editor
+- [ ] `scripting`: the script API `tw` in a web worker with a time limit, through the commands; one run is one undo step
+- [ ] `scripting`: generators and an example library, with a simple face (choose, set, hear) and the code in pro mode
+- [ ] `remote-api`: a dialog in the app that approves a new client; the bridge as a Node package of its own
+- [ ] Acceptance: change a beat live in pattern code; an external agent builds a song through MCP and exports it
+
+### P11 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
 
 ### Next after P6: pitch trainer (asked for by the maintainer)
@@ -1405,6 +1414,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P10 begins, live coding** (`live-coding` 1.0.0, app 0.31.0). P10 broken down into tasks. The pattern language is
+  lines, `drums: kick hihat snare hihat`, not calls such as `drums("…")`: nothing to close, and one part is one line. Notes and
+  drums are typed as in TonScript; what reads them moved from there to `src/theory/typedNotes.ts`. The steps share one bar, `|`
+  begins the next; `<a b>`, `*2` and `kick(3,8)` and changes such as `.every 4 reverse` are for pro mode's help, but read in both.
+  A pattern is a function from a bar to its hits, so changes nest and nothing is laid out ahead. The text itself is the REPL:
+  what can be read is heard at once, what cannot leaves the music as it was. No editor library yet: that is a task of its own.
 - 2026-12-30 – **P9, TonScript** (`format-tonscript` 1.0.0, `notation-editor` 1.11.0, app 0.30.0). Our own way to write music as
   text: `c4 d e f | g2 g`. Built in, not a package: in the released app only alphaTex was there without fetching a plugin. A bare
   line of notes is a song; settings are `name: value`; what a part is (notes, frets, drums) is told by its first note. Lengths are
