@@ -1,6 +1,19 @@
 import type * as AlphaTabModule from '@coderline/alphatab';
 import type { model } from '@coderline/alphatab';
-import { asHits, beatsOfBar, GM_DRUMS, gmFamily, levelsOf, PPQ, snap, type Project, type TimedNote } from '@/plugin-api';
+import {
+  asHits,
+  beatsOfBar,
+  GM_DRUMS,
+  gmFamily,
+  handOf,
+  isPiano,
+  levelsOf,
+  PPQ,
+  snap,
+  twoHands,
+  type Project,
+  type TimedNote,
+} from '@/plugin-api';
 
 type AlphaTab = typeof AlphaTabModule;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -34,15 +47,19 @@ function barsOf(project: Project, end: number, least: number) {
   return bars;
 }
 
-const notesOf = (track: InstrumentTrack): TimedNote[] =>
+const HANDS = ['right', 'left'] as const;
+
+const notesOf = (track: InstrumentTrack, hand?: (typeof HANDS)[number]): TimedNote[] =>
   track.clips.flatMap((clip) =>
-    clip.notes.map((n) => ({
-      start: clip.startTick + n.tick,
-      end: clip.startTick + n.tick + n.durationTicks,
-      pitch: n.pitch,
-      velocity: n.velocity,
-      ...(n.articulation && { articulation: n.articulation }),
-    })),
+    clip.notes
+      .filter((n) => !hand || handOf(n) === hand)
+      .map((n) => ({
+        start: clip.startTick + n.tick,
+        end: clip.startTick + n.tick + n.durationTicks,
+        pitch: n.pitch,
+        velocity: n.velocity,
+        ...(n.articulation && { articulation: n.articulation }),
+      })),
   );
 
 /** Ties, slides, bends … of a tab note, as alphaTab keeps them (the way back of `scoreToProject`). */
@@ -88,13 +105,22 @@ function techniques(m: AlphaTab['model'], note: model.Note, { techniques: writte
  * A Tonwerk project as an alphaTab score: for the player (songs alphaTab cannot read, like MIDI) and for the writers
  * (GP7, alphaTex, MIDI). Instrument tracks become notation, their notes snapped to sixteenths or triplets (`beatsOfBar`); tab
  * tracks keep their bars, strings, frets and techniques.
+ *
+ * `hands`: a part for two hands on two staves where it `played` so, or every piano `always`; else all on one.
  */
-export function projectToScore(alphaTab: AlphaTab, project: Project): model.Score {
+export function projectToScore(alphaTab: AlphaTab, project: Project, hands?: 'played' | 'always'): model.Score {
   const { model: m } = alphaTab;
   const tracks = project.tracks.filter((t): t is InstrumentTrack | TabTrack => t.kind === 'instrument' || t.kind === 'tab');
-  const snapped = (t: InstrumentTrack) => (isKit(t) ? asHits(snap(notesOf(t), GRID), GRID) : snap(notesOf(t), GRID));
-  const notes = new Map(tracks.flatMap((t) => (t.kind === 'instrument' ? [[t, snapped(t)] as const] : [])));
-  const end = Math.max(0, ...[...notes.values()].flat().map((n) => n.end));
+  /** The notes of a track, staff by staff. */
+  const stavesOf = (t: InstrumentTrack): TimedNote[][] => {
+    if (isKit(t)) {
+      return [asHits(snap(notesOf(t), GRID), GRID)];
+    }
+    const two = hands && (twoHands(t) || (hands === 'always' && isPiano(t)));
+    return two ? HANDS.map((hand) => snap(notesOf(t, hand), GRID)) : [snap(notesOf(t), GRID)];
+  };
+  const notes = new Map(tracks.flatMap((t) => (t.kind === 'instrument' ? [[t, stavesOf(t)] as const] : [])));
+  const end = Math.max(0, ...[...notes.values()].flat(2).map((n) => n.end));
   const bars = barsOf(project, end, Math.max(0, ...tracks.map((t) => (t.kind === 'tab' ? t.measures.length : 0))));
 
   const score = new m.Score();
@@ -113,23 +139,11 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
     score.masterBars[0]!.tempoAutomations.push(m.Automation.buildTempoAutomation(false, 0, 120, 2));
   }
 
-  tracks.forEach((track, index) => {
-    const drums = track.kind === 'instrument' && isKit(track);
-    const ref = track.kind === 'tab' ? track.sound : track.instrument;
-    const program =
-      'gmProgram' in ref ? ref.gmProgram : track.kind === 'tab' && track.instrument === 'bass' ? 33 : track.kind === 'tab' ? 25 : 0;
-    const t = new m.Track();
-    t.name = track.name;
-    t.ensureStaveCount(1);
-    // Two MIDI channels per track, never the drum channel for anything else.
-    const channel = drums ? DRUM_CHANNEL : index * 2 >= DRUM_CHANNEL ? index * 2 + 1 : index * 2;
-    t.playbackInfo.primaryChannel = channel;
-    t.playbackInfo.secondaryChannel = drums ? channel : channel + 1;
-    t.playbackInfo.program = program;
-    t.playbackInfo.isMute = track.mute;
-    t.playbackInfo.isSolo = track.solo;
-    score.addTrack(t);
-    const staff = t.staves[0]!;
+  function fill(
+    staff: model.Staff,
+    own: TimedNote[],
+    { track, drums, program, hand }: { track: InstrumentTrack | TabTrack; drums: boolean; program: number; hand?: 'right' | 'left' },
+  ): void {
     staff.isPercussion = drums;
     const tab = track.kind === 'tab' ? track : undefined;
     if (tab) {
@@ -139,12 +153,21 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
     }
     staff.showTablature = !!tab;
     staff.showStandardNotation = true;
-    const own = notes.get(track as InstrumentTrack) ?? [];
     const average = own.reduce((sum, n) => sum + n.pitch, 0) / Math.max(1, own.length);
     // Guitars are written an octave above their sound, in the treble clef with an 8 below.
     const guitar = gmFamily(program) === 'guitar' || tab?.instrument === 'guitar';
     const bass = tab ? tab.instrument === 'bass' : !drums && gmFamily(program) === 'bass';
-    const clef = drums ? m.Clef.Neutral : bass ? m.Clef.F4 : guitar || !own.length || average >= BASS_BELOW ? m.Clef.G2 : m.Clef.F4;
+    const clef = hand
+      ? hand === 'left'
+        ? m.Clef.F4
+        : m.Clef.G2
+      : drums
+        ? m.Clef.Neutral
+        : bass
+          ? m.Clef.F4
+          : guitar || !own.length || average >= BASS_BELOW
+            ? m.Clef.G2
+            : m.Clef.F4;
 
     const beats = tab ? [] : bars.map((bar) => beatsOfBar(own, bar.start, bar.start + bar.length, GRID));
     const levels = levelsOf(
@@ -233,31 +256,51 @@ export function projectToScore(alphaTab: AlphaTab, project: Project): model.Scor
         voice.addBeat(beat);
       });
     });
+  }
+
+  tracks.forEach((track, index) => {
+    const drums = track.kind === 'instrument' && isKit(track);
+    const ref = track.kind === 'tab' ? track.sound : track.instrument;
+    const program =
+      'gmProgram' in ref ? ref.gmProgram : track.kind === 'tab' && track.instrument === 'bass' ? 33 : track.kind === 'tab' ? 25 : 0;
+    const t = new m.Track();
+    t.name = track.name;
+    const parts = notes.get(track as InstrumentTrack) ?? [[]];
+    t.ensureStaveCount(parts.length);
+    // Two MIDI channels per track, never the drum channel for anything else.
+    const channel = drums ? DRUM_CHANNEL : index * 2 >= DRUM_CHANNEL ? index * 2 + 1 : index * 2;
+    t.playbackInfo.primaryChannel = channel;
+    t.playbackInfo.secondaryChannel = drums ? channel : channel + 1;
+    t.playbackInfo.program = program;
+    t.playbackInfo.isMute = track.mute;
+    t.playbackInfo.isSolo = track.solo;
+    score.addTrack(t);
+    parts.forEach((own, i) => fill(t.staves[i]!, own, { track, drums, program, hand: parts.length > 1 ? HANDS[i] : undefined }));
   });
   score.finish(new alphaTab.Settings());
 
-  // Words and the song's chords go on the beat that sounds at their time.
-  const beatAt = (staff: model.Staff, tick: number) =>
-    staff.bars
-      .flatMap((bar) => bar.voices[0]?.beats ?? [])
+  // Words and the song's chords go on the beat that sounds at their time, on the upper staff if there is one.
+  const beatAt = (track: model.Track, tick: number) =>
+    track.staves
+      .flatMap((staff) => staff.bars.flatMap((bar) => bar.voices[0]?.beats ?? []))
       .find((b) => b.absolutePlaybackStart <= tick && tick < b.absolutePlaybackStart + b.playbackDuration && b.notes.length);
   tracks.forEach((track, index) => {
-    const staff = score.tracks[index]!.staves[0]!;
     for (const lyric of track.kind === 'instrument' ? (track.lyrics ?? []) : []) {
-      const beat = beatAt(staff, lyric.tick);
+      const beat = beatAt(score.tracks[index]!, lyric.tick);
       if (beat) {
         beat.lyrics = [(beat.lyrics?.[0] ?? '') + lyric.text];
       }
     }
   });
-  const first = score.tracks.find((t) => !t.staves[0]!.isPercussion)?.staves[0];
+  const first = score.tracks.find((t) => !t.staves[0]!.isPercussion);
   for (const { tick, chord: name } of first ? (project.chords ?? []) : []) {
     const beat = name && beatAt(first!, tick);
     if (beat && !beat.chordId) {
-      if (!first!.chords?.has(name)) {
+      const { staff } = beat.voice.bar;
+      if (!staff.chords?.has(name)) {
         const chord = new m.Chord();
         chord.name = name;
-        first!.addChord(name, chord);
+        staff.addChord(name, chord);
       }
       beat.chordId = name;
     }

@@ -80,15 +80,15 @@ describe('songs written by alphaTab (save as)', () => {
       t.kind === 'instrument'
         ? t.clips.flatMap((c) => c.notes.map((n) => [c.startTick + n.tick, n.pitch])).sort((a, b) => a[0]! - b[0]! || a[1]! - b[1]!)
         : [];
-    // In Guitar Pro every part is on strings: the piano comes back as a tab of seven strings, each note on one.
-    const tab = again.tracks[0]!;
-    expect(tab.kind).toBe('tab');
-    const sounding =
-      tab.kind === 'tab'
-        ? tab.measures.map((m) => m.beats.flatMap((b) => b.notes.map((n) => tab.tuning[n.string]! + n.fret).sort((x, y) => x - y)))
-        : [];
-    expect(sounding).toEqual([[62, 66, 69, 30], [74]]);
-    expect(tab.kind === 'tab' && tab.measures[0]!.beats[0]!.chord).toBe('D');
+    // In Guitar Pro every part is on strings, but a piano shows no tab: it comes back as notes.
+    expect(pitches(again.tracks[0]!)).toEqual([
+      [0, 62],
+      [0, 66],
+      [0, 69],
+      [960, 30],
+      [3840, 74],
+    ]);
+    expect(again.chords).toEqual([{ tick: 0, chord: 'D' }]);
     expect(again.tracks[1]).toMatchObject({ instrument: { instrumentId: 'gm-drums' } });
     expect(pitches(again.tracks[1]!)).toEqual([
       [0, 36],

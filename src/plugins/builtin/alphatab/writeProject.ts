@@ -11,12 +11,13 @@ export type ScoreTarget = 'gp7' | 'gp5' | 'gpx' | 'alphatex' | 'midi' | 'musicxm
  * A project as a file written from its alphaTab score: Guitar Pro 7, alphaTex and MIDI (type 1) by alphaTab; Guitar Pro
  * 5, GPX (alphaTab's GP7 score in Guitar Pro 6's container) and MusicXML by our own writers. Goes through `projectToScore`, so what
  * a score cannot hold stays behind (audio, effects, automation).
+ * Two hands stay on two staves but in GP5, whose tracks have one, and in MIDI, which has none.
  * shortcut: MIDI notes come out on a sixteenth grid like the score; write MIDI from the notes themselves when a song
  * with finer timing must keep it.
  */
 export async function writeProject(project: Project, as: ScoreTarget): Promise<Uint8Array<ArrayBuffer>> {
   const alphaTab = await import('@coderline/alphatab');
-  const score = projectToScore(alphaTab, project);
+  const score = projectToScore(alphaTab, project, as === 'gp5' || as === 'midi' ? undefined : 'played');
   const settings = new alphaTab.Settings();
   if (as === 'gp7' || as === 'gpx') {
     const gp7 = new Uint8Array(new alphaTab.exporter.Gp7Exporter().export(score, settings));

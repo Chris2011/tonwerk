@@ -1,5 +1,5 @@
 import type { model } from '@coderline/alphatab';
-import { DYNAMICS, GM_DRUMS, type Articulation, type Project, type ServiceMap } from '@/plugin-api';
+import { DYNAMICS, gmFamily, GM_DRUMS, type Articulation, type Project, type ServiceMap } from '@/plugin-api';
 
 type Formats = ServiceMap['formats'];
 type Track = Project['tracks'][number];
@@ -81,7 +81,9 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
   const endTick = last ? last.start + last.calculateDuration() : 0;
 
   const chords = score.tracks.flatMap((track) =>
-    beatsOf(track.staves[0]!).flatMap((beat) => (beat.chord?.name ? [{ tick: beat.absolutePlaybackStart, chord: beat.chord.name }] : [])),
+    track.staves
+      .flatMap(beatsOf)
+      .flatMap((beat) => (beat.chord?.name ? [{ tick: beat.absolutePlaybackStart, chord: beat.chord.name }] : [])),
   );
   if (chords.length) {
     // two parts may name the same chord: the first part's counts
@@ -99,7 +101,9 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
       volumeDb: info.volume <= 0 ? -60 : Math.round(20 * Math.log10(info.volume / 15) * 10) / 10,
       pan: (info.balance - 8) / 8,
     };
-    if (staff.isStringed && !staff.isPercussion && staff.tuning.length) {
+    // Guitar Pro files give a piano strings too, but show no tab for it
+    const plucked = staff.showTablature || ['guitar', 'bass'].includes(gmFamily(info.program));
+    if (plucked && staff.isStringed && !staff.isPercussion && staff.tuning.length) {
       const tab = build.newTrack('tab', common.name, index) as TabTrack;
       return {
         ...tab,
@@ -114,40 +118,45 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
     const instrument = build.newTrack('instrument', common.name, index) as InstrumentTrack;
     // a tied note lengthens the one it is tied to: one note, not a new stroke
     const made = new Map<model.Note, InstrumentTrack['clips'][number]['notes'][number]>();
-    const articulation = articulationsOf(staff);
-    const lyrics = beatsOf(staff).flatMap((beat) => {
+    const lyrics = track.staves.flatMap(beatsOf).flatMap((beat) => {
       const words = text(beat.lyrics?.[0] ?? '');
       // as our lyrics are kept: a space ends a word, a syllable that goes on has none
       return words ? [{ tick: beat.absolutePlaybackStart, text: words.endsWith('-') ? words.slice(0, -1) : `${words} ` }] : [];
     });
-    const notes = staff.bars.flatMap((bar) =>
-      bar.voices.flatMap((voice) =>
-        voice.beats.flatMap((beat) =>
-          beat.notes.flatMap((note) => {
-            const origin = note.isTieDestination && note.tieOrigin ? made.get(note.tieOrigin) : undefined;
-            if (origin) {
-              origin.durationTicks = beat.absolutePlaybackStart + beat.playbackDuration - origin.tick;
-              made.set(note, origin);
-              return [];
-            }
-            const written = {
-              tick: beat.absolutePlaybackStart,
-              durationTicks: beat.playbackDuration,
-              pitch: note.realValue,
-              velocity: Math.min(127, Math.round((VELOCITIES[note.dynamics] ?? 92) * (ACCENTS[note.accentuated] ?? 1))),
-              ...articulation(note),
-            };
-            made.set(note, written);
-            return [written];
-          }),
+    // a piano: the right hand on the upper staff, the left on the one below
+    const notes = track.staves.flatMap((part, i) => {
+      const articulation = articulationsOf(part);
+      const hand = track.staves.length > 1 && !staff.isPercussion ? { hand: i ? ('left' as const) : ('right' as const) } : {};
+      return part.bars.flatMap((bar) =>
+        bar.voices.flatMap((voice) =>
+          voice.beats.flatMap((beat) =>
+            beat.notes.flatMap((note) => {
+              const origin = note.isTieDestination && note.tieOrigin ? made.get(note.tieOrigin) : undefined;
+              if (origin) {
+                origin.durationTicks = beat.absolutePlaybackStart + beat.playbackDuration - origin.tick;
+                made.set(note, origin);
+                return [];
+              }
+              const written = {
+                tick: beat.absolutePlaybackStart,
+                durationTicks: beat.playbackDuration,
+                pitch: note.realValue,
+                velocity: Math.min(127, Math.round((VELOCITIES[note.dynamics] ?? 92) * (ACCENTS[note.accentuated] ?? 1))),
+                ...articulation(note),
+                ...hand,
+              };
+              made.set(note, written);
+              return [written];
+            }),
+          ),
         ),
-      ),
-    );
+      );
+    });
     return {
       ...instrument,
       ...common,
       instrument: staff.isPercussion ? { instrumentId: GM_DRUMS } : { gmProgram: info.program },
-      ...(lyrics.length ? { lyrics } : {}),
+      ...(lyrics.length ? { lyrics: lyrics.sort((a, b) => a.tick - b.tick) } : {}),
       clips: [{ id: crypto.randomUUID(), startTick: 0, lengthTicks: endTick, notes }],
     } satisfies InstrumentTrack;
   });

@@ -157,10 +157,10 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
     // alphaTab gives drum staves strings too: they are none to write
     const strings = staff.isStringed && !staff.isPercussion ? staff.stringTuning.tunings : [];
     let inWord = false;
-    let slurred = false;
+    const slurred: boolean[] = [];
+    const two = track.staves.length > 1;
     out.push(`<part id="${id}">`);
-    staff.bars.forEach((bar, b) => {
-      const master = score.masterBars[b]!;
+    score.masterBars.forEach((master, b) => {
       const before = score.masterBars[b - 1];
       const flats = master.keySignature < 0;
       out.push(`<measure number="${b + 1}">`);
@@ -175,7 +175,12 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
           ? `<time><beats>${master.timeSignatureNumerator}</beats><beat-type>${master.timeSignatureDenominator}</beat-type></time>`
           : '',
         // a tab is a staff of its own kind: the TAB clef, so notation programs draw strings and frets
-        b === 0 ? (strings.length ? `<clef><sign>TAB</sign><line>5</line></clef>` : clef(m, bar)) : '',
+        b === 0 && two ? `<staves>${track.staves.length}</staves>` : '',
+        b === 0
+          ? strings.length
+            ? `<clef><sign>TAB</sign><line>5</line></clef>`
+            : track.staves.map((part, s) => clef(m, part.bars[0]!).replace('<clef>', two ? `<clef number="${s + 1}">` : '<clef>')).join('')
+          : '',
         b === 0 && strings.length
           ? `<staff-details><staff-lines>${strings.length}</staff-lines>${[...strings]
               .reverse()
@@ -193,16 +198,22 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
           );
         }
       }
-      for (const beat of bar.voices[0]?.beats ?? []) {
+      // one staff after the other, each from the start of the bar
+      const beats = track.staves.flatMap((part, s) => (part.bars[b]!.voices[0]?.beats ?? []).map((beat, at) => ({ beat, part, s, at })));
+      for (const { beat, part, s, at } of beats) {
+        const on = two ? `<staff>${s + 1}</staff>` : '';
+        if (s > 0 && at === 0) {
+          out.push(`<backup><duration>${master.calculateDuration()}</duration></backup>`);
+        }
         if (beat.chordId) {
-          out.push(harmony(staff.chords?.get(beat.chordId)?.name ?? beat.chordId));
+          out.push(harmony(part.chords?.get(beat.chordId)?.name ?? beat.chordId).replace('</harmony>', `${on}</harmony>`));
         }
         const length = `<duration>${beat.playbackDuration}</duration>`;
-        const look = `<voice>1</voice><type>${TYPES[beat.duration] ?? 'quarter'}</type>${'<dot/>'.repeat(beat.dots)}${
+        const look = `<voice>${s + 1}</voice><type>${TYPES[beat.duration] ?? 'quarter'}</type>${'<dot/>'.repeat(beat.dots)}${
           beat.hasTuplet
             ? `<time-modification><actual-notes>${beat.tupletNumerator}</actual-notes><normal-notes>${beat.tupletDenominator}</normal-notes></time-modification>`
             : ''
-        }`;
+        }${on}`;
         const together = beat.tupletGroup?.beats;
         const tuplet =
           (together?.[0] === beat ? '<tuplet type="start" number="1"/>' : '') +
@@ -212,16 +223,16 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
           continue;
         }
         if (beat.text) {
-          out.push(`<direction placement="above"><direction-type><words>${esc(beat.text)}</words></direction-type></direction>`);
+          out.push(`<direction placement="above"><direction-type><words>${esc(beat.text)}</words></direction-type>${on}</direction>`);
         }
         if (beat.showDynamics) {
           out.push(
-            `<direction placement="below"><direction-type><dynamics><${DYNAMICS[beat.dynamics]!.name}/></dynamics></direction-type></direction>`,
+            `<direction placement="below"><direction-type><dynamics><${DYNAMICS[beat.dynamics]!.name}/></dynamics></direction-type>${on}</direction>`,
           );
         }
         // one slur from the first bound note to the one the last is bound to
-        const slur = beat.isLegatoOrigin === slurred ? '' : `<slur type="${slurred ? 'stop' : 'start'}" number="1"/>`;
-        slurred = beat.isLegatoOrigin;
+        const slur = beat.isLegatoOrigin === !!slurred[s] ? '' : `<slur type="${slurred[s] ? 'stop' : 'start'}" number="${s + 1}"/>`;
+        slurred[s] = beat.isLegatoOrigin;
         const words = beat.lyrics?.[0];
         beat.notes.forEach((note, n) => {
           const ties = (note.isTieDestination ? '<tie type="stop"/>' : '') + (note.isTieOrigin ? '<tie type="start"/>' : '');
