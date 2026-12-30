@@ -1,4 +1,4 @@
-import { tabOf, timelineOf, type ClipTab, type Note, type Project, type SongFormat } from '@/plugin-api';
+import { tabOf, timelineOf, type ClipTab, type Lyric, type Note, type Project, type SongFormat } from '@/plugin-api';
 import { barOfEnd, partOf, type ReadonlyProject } from './part';
 
 type Track = Project['tracks'][number];
@@ -11,7 +11,7 @@ const NEAR = 240;
 export interface Change {
   title?: string;
   maps?: Partial<Maps>;
-  notes?: { notes: Note[]; lengthTicks: number };
+  notes?: { notes: Note[]; lengthTicks: number; lyrics?: Lyric[] };
   tab?: ClipTab;
 }
 
@@ -21,6 +21,7 @@ const encode = (text: string) => new TextEncoder().encode(text).buffer as ArrayB
 const lead = (song: Project): Track | undefined => song.tracks.find((t) => t.kind === 'instrument' || t.kind === 'tab');
 const notesOf = (track?: Track): Note[] =>
   track?.kind === 'instrument' ? track.clips.flatMap((c) => c.notes.map((n) => ({ ...n, tick: n.tick + c.startTick }))) : [];
+const wordsOf = (track?: Track): Lyric[] => (track?.kind === 'instrument' ? (track.lyrics ?? []) : []);
 const said = (n: Note) => [n.tick, n.durationTicks, n.pitch, n.velocity, n.articulation, n.hand].join(' ');
 
 /** A clip as text. */
@@ -41,7 +42,7 @@ export async function readText(project: ReadonlyProject, text: string, format: S
  * keep their timing, and what a text cannot say stays.
  */
 export function changeOf(project: ReadonlyProject, clipId: string, before: Project, next: Project): Change {
-  const { clip, first, origin, end } = partOf(project, clipId);
+  const { track, clip, first, origin, end } = partOf(project, clipId);
   const change: Change = {};
   if (next.title !== before.title) {
     change.title = next.title;
@@ -103,7 +104,9 @@ export function changeOf(project: ReadonlyProject, clipId: string, before: Proje
     return change;
   }
   const [read, written] = [notesOf(was), notesOf(is)];
-  if (same(read.map(said), written.map(said)) && was?.kind === is?.kind) {
+  const spoken = ({ tick, text }: Lyric) => [tick, text];
+  const words = same(wordsOf(was).map(spoken), wordsOf(is).map(spoken)) ? undefined : wordsOf(is);
+  if (!words && same(read.map(said), written.map(said)) && was?.kind === is?.kind) {
     return change;
   }
   const offset = clip.startTick - origin;
@@ -122,5 +125,13 @@ export function changeOf(project: ReadonlyProject, clipId: string, before: Proje
   const stop = (song: Note[]) => Math.max(1, ...song.map((n) => n.tick + n.durationTicks));
   const lengthTicks = stop(read) === stop(written) ? clip.lengthTicks : barOfEnd(next, stop(written)) - offset;
   change.notes = { notes, lengthTicks };
+  if (words) {
+    // each at the time its note is played; a text does not say where a line of a verse begins
+    const lines = new Set(track.lyrics?.flatMap((l) => (l.line ? [l.tick - clip.startTick] : [])));
+    change.notes.lyrics = words.map(({ tick, text }) => {
+      const at = notes[written.findIndex((n) => n.tick === tick)]?.tick ?? Math.max(0, tick - offset);
+      return { tick: at, text, ...(lines.has(at) && { line: true }) };
+    });
+  }
   return change;
 }

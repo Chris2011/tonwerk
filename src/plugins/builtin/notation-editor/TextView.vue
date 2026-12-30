@@ -30,9 +30,10 @@ const format = computed(() => formats.value.find((f) => f.id === id.value) ?? fo
 
 /** What the text is about, to tell a change made elsewhere from one of its own. */
 const state = computed(() => {
-  const { title, tempoMap, meterMap, keyMap } = part.value.song;
+  const { title, tempoMap, meterMap, keyMap, tracks } = part.value.song;
+  const words = tracks[0]!.kind === 'instrument' ? tracks[0]!.lyrics : undefined;
   const { notes, tab: strings, lengthTicks } = part.value.clip;
-  return JSON.stringify([title, tempoMap, meterMap, keyMap, notes, strings, lengthTicks]);
+  return JSON.stringify([title, tempoMap, meterMap, keyMap, notes, strings, lengthTicks, words]);
 });
 
 /** The last texts as they were typed: with their comments and line ends, and with mistakes not mended yet. */

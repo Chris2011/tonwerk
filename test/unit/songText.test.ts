@@ -139,6 +139,32 @@ describe('notes as text', () => {
     expect([tab!.tuning, tab!.instrument]).toEqual([before.tuning, before.instrument]);
   });
 
+  it.each([abc, tex])('$name: words under the notes, at the time the notes are played', async (format) => {
+    const project = song();
+    const voice = project.tracks[0] as InstrumentTrack;
+    voice.lyrics = [
+      { tick: 12, text: 'Son', line: true },
+      { tick: 985, text: 'ne ' },
+      { tick: 9000, text: 'later' },
+    ];
+    const text = await writeText(project, 'c', format);
+    expect(text).toMatch(format === abc ? /\nw:Son-ne \*?\n/ : /lyrics "Son-"[^]*lyrics "ne"/);
+    expect(await change(project, format, (same) => same)).toEqual({});
+    const { notes, ...rest } = await change(project, format, (same) =>
+      same.replace(/ne( \*)?(?=["\n])/, format === abc ? 'nig heut' : 'nig'),
+    );
+    expect(rest).toEqual({});
+    expect(notes).toEqual({
+      notes: PLAYED,
+      lengthTicks: 4 * Q,
+      lyrics: [
+        { tick: 12, text: 'Son', line: true },
+        { tick: 985, text: 'nig ' },
+        ...(format === abc ? [{ tick: 1905, text: 'heut ' }] : []),
+      ],
+    });
+  });
+
   it('drums keep their drums', async () => {
     const drums = [note(0, 480, 36), note(0, 480, 42), note(480, 480, 42), note(Q, Q, 38)];
     const project = song(drums, 0, { instrumentId: 'gm-drums' });
