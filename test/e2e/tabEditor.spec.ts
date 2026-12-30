@@ -317,9 +317,8 @@ test('words: typed in one field, they land under the notes, wait for new ones an
   await expect(page.getByTestId('tab-sheet')).toContainText('scheint');
   await page.getByTestId('editor-switch').click();
   await expect(page.getByTestId('text-area')).toHaveValue(/w:Son-ne scheint/, { timeout: 20_000 });
-  // an empty line: the next verse, on the first note again
+  // an empty line: the next verse, on the first note again; the field is open where words are
   await page.getByTestId('editor-switch').click();
-  await page.getByTestId('staff-write-words').click();
   await words.fill('Son-ne scheint\n\nMond geht auf');
   await expect(page.getByTestId('tab-sheet')).toContainText('Mond');
   await page.getByTestId('editor-switch').click();
