@@ -3,7 +3,13 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.8.0] – Unreleased
+## [1.8.1] – Unreleased
+
+### Changed
+
+- The text of a piano with two hands begins as ABC like any other tune, now that ABC keeps both.
+
+## [1.8.0] – 2026-12-30 · Tonwerk 0.26.0
 
 ### Added
 

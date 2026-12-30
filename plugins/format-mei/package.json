@@ -1,6 +1,6 @@
 {
   "name": "MEI files",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Opens and saves MEI scores (.mei), the open format of music editions and libraries: every staff, chord symbols, words, tempo, meter and key.",
   "license": "Apache-2.0",

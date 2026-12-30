@@ -3,7 +3,13 @@
 The plugin `format-mei`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.0] – Unreleased
+## [1.3.0] – Unreleased
+
+### Added
+
+- **Both hands of a piano**: two staves in a brace are opened as one part, and saved so.
+
+## [1.2.0] – 2026-12-30
 
 ### Added
 
