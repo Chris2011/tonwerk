@@ -1,7 +1,7 @@
 import type { DeepReadonly } from 'vue';
 import { tabBeatTicks } from './tabBeat';
 import { timelineOf, type Timeline } from './timeline';
-import type { Articulation, ClipTab, InstrumentTrack, Note, NoteClip, Project, TabTechnique, TabTrack } from './types';
+import type { Articulation, ClipTab, InstrumentTrack, Note, NoteClip, Project, TabBeat, TabMeasure, TabTechnique, TabTrack } from './types';
 
 type Technique = TabTechnique['type'];
 
@@ -21,9 +21,12 @@ export function playedTab(
 ): Pick<NoteClip, 'notes' | 'lengthTicks'> {
   const from = timeline.barStart(first);
   const notes: Note[] = [];
-  /** The last note on each string, for ties. */
-  const last = new Map<number, Note>();
-  measures.forEach(({ beats }, i) => {
+  const voice = (of: (measure: DeepReadonly<TabMeasure>) => DeepReadonly<TabBeat[]> | undefined) => {
+    /** The last note on each string, for ties. */
+    const last = new Map<number, Note>();
+    measures.forEach((measure, i) => bar(of(measure) ?? [], i, last));
+  };
+  const bar = (beats: DeepReadonly<TabBeat[]>, i: number, last: Map<number, Note>) => {
     const start = timeline.barStart(first + i) - from;
     const length = timeline.barStart(first + i + 1) - from - start;
     const written = beats.reduce((sum, beat) => sum + tabBeatTicks(beat, ppq), 0);
@@ -48,7 +51,9 @@ export function playedTab(
       }
       at = end;
     }
-  });
+  };
+  voice((m) => m.beats);
+  voice((m) => m.second);
   return { notes, lengthTicks: timeline.barStart(first + measures.length) - from };
 }
 

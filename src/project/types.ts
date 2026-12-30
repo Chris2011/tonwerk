@@ -307,6 +307,8 @@ export interface TabTrack extends TrackBase {
 
 export interface TabMeasure {
   beats: TabBeat[];
+  /** A second voice with a rhythm of its own, from the start of the bar too: the bass below a melody. */
+  second?: TabBeat[];
 }
 
 export interface TabBeat {

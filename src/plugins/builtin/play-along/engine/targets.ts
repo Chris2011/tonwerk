@@ -77,6 +77,15 @@ type TrackNote = { tick: number; duration: number; pitch: number; place?: Fret }
  * dead notes are left out.
  */
 function notesOf(track: Track, ppq: number): TrackNote[] {
+  /** The beats of a voice, each with its tick. */
+  const timed = <B extends Parameters<typeof tabBeatTicks>[0]>(beats: readonly B[], from: number) => {
+    let tick = from;
+    return beats.map((beat) => {
+      const at: [number, B] = [tick, beat];
+      tick += tabBeatTicks(beat, ppq);
+      return at;
+    });
+  };
   if (track.kind === 'instrument') {
     return track.clips.flatMap((clip) =>
       clip.notes.map((n) => ({ tick: clip.startTick + n.tick, duration: n.durationTicks, pitch: n.pitch })),
@@ -86,9 +95,10 @@ function notesOf(track: Track, ppq: number): TrackNote[] {
     return [];
   }
   const notes: TrackNote[] = [];
-  let tick = 0;
+  let start = 0;
   for (const measure of track.measures) {
-    for (const beat of measure.beats) {
+    let end = start;
+    for (const [tick, beat] of [measure.beats, measure.second ?? []].flatMap((voice) => timed(voice, start))) {
       const length = tabBeatTicks(beat, ppq);
       if (!beat.rest) {
         for (const note of beat.notes) {
@@ -103,8 +113,9 @@ function notesOf(track: Track, ppq: number): TrackNote[] {
           }
         }
       }
-      tick += length;
+      end = Math.max(end, tick + length);
     }
+    start = end;
   }
   return notes;
 }

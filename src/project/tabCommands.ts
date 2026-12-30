@@ -24,11 +24,12 @@ export function tabFrom(given: unknown): ClipTab {
     !strung ||
     !whole(capo, 0, 24) ||
     !Array.isArray(measures) ||
-    !measures.every((m) => Array.isArray(m?.beats) && m.beats.every(fine))
+    !measures.every((m) => [m?.beats, m?.second ?? []].every((beats) => Array.isArray(beats) && beats.every(fine)))
   ) {
     throw new AppError('tab.invalid', 'A tab needs strings, and bars of beats with frets on them');
   }
-  return { instrument: String(instrument ?? 'guitar'), tuning, capo, measures };
+  const bars = measures.map(({ beats, second }) => ({ beats, ...(second?.length && { second }) }));
+  return { instrument: String(instrument ?? 'guitar'), tuning, capo, measures: bars };
 }
 
 /** Writing tabs: a clip of notes that knows its strings and frets. */
@@ -40,7 +41,7 @@ export function registerTabCommands(commands: CommandRegistry, store: ProjectSto
       palette: false,
       undoable: true,
       description:
-        'Writes a note clip as a tab: its notes become what the tab sounds like. The clip must begin with a bar. `tuning`: a MIDI note per string, lowest first; `measures`: bars of beats `{ duration (1 whole … 64), dots, tuplet?: [3, 2], rest, notes: [{ string (0 the lowest), fret, techniques?: [{ type }] }] }`.',
+        'Writes a note clip as a tab: its notes become what the tab sounds like. The clip must begin with a bar. `tuning`: a MIDI note per string, lowest first; `measures`: bars of beats `{ duration (1 whole … 64), dots, tuplet?: [3, 2], rest, notes: [{ string (0 the lowest), fret, techniques?: [{ type }] }] }`; `second` beside `beats` is a second voice, the bass below a melody.',
       params: {
         type: 'object',
         properties: {
