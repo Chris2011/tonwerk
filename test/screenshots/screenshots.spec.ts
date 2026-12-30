@@ -355,6 +355,12 @@ test('note editor', async ({ page }) => {
   await keys(2, 67);
   await page.getByTestId('tab-how-chord').click();
   await keys(1, 60, 64, 67, 72);
+  await page.getByTestId('tab-how-melody').click();
+  await page.getByTestId('staff-hand-left').click();
+  await page.getByTestId('tab-back').click();
+  await page.getByTestId('tab-back').click();
+  await keys(2, 55, 54, 52, 50);
+  await keys(1, 43);
   await shot(page, 'note-editor');
 });
 
