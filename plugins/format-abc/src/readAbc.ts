@@ -437,6 +437,8 @@ export function readAbc(
       }
       if (!LEFT_OUT.test(c)) {
         problem('sign', { word: c });
+        // its length is no mistake of its own
+        i += /^[\d/]*/.exec(line.slice(i + 1))![0].length;
       }
       i++;
     }

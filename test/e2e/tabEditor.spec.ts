@@ -257,7 +257,7 @@ test('notes as text: in step with the staff, a mistake told at its line', async 
 
   // a mistake changes nothing, and a tap on it goes to its line
   await text.fill(`${head}c d e f | % mine\nh4 |\n`);
-  const problem = page.getByTestId('text-problems').getByRole('button', { name: /line 7.*h/i });
+  const problem = page.getByTestId('text-problems').getByRole('button', { name: /line 7.*“h”/i });
   await problem.click();
   await expect(text).toBeFocused();
   await expect(where(page)).toContainText('7');

@@ -161,7 +161,7 @@ describe('what is wrong with a text, by its line', () => {
   it('ABC', () => {
     const head = 'X:1\nM:4/4\nL:1/4\nK:C\n';
     expect(told(checkAbc(`${head}C D E F | G4 |`))).toEqual([]);
-    expect(told(checkAbc(`${head}C D E F |\nG h A2 B |]`))).toEqual(['6 sign!']);
+    expect(told(checkAbc(`${head}C D E F |\nG h2 A B |]`))).toEqual(['6 sign!']);
     expect(told(checkAbc(`${head}C | C D E F | C D E F G | C D | E4 |`))).toEqual(['5 long', '5 short']);
     expect(told(checkAbc(`${head}C D E F | G2 :| A2 | "Am c4 |`))).toEqual(['5 quote!']);
     expect(told(checkAbc(`${head}[CEG`))).toEqual(['5 chord!']);
