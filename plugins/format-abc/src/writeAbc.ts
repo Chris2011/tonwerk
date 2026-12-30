@@ -33,17 +33,19 @@ const FLAT: [string, number][] = [
 const MAJOR = ['Cb', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#'];
 const MINOR = ['Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'G#', 'D#', 'A#'];
 const SHARPS = 'FCGDAEB';
-/** The unit length of the file: a sixteenth, 240 ticks – every note value down to a 64th is a whole multiple of a quarter of it. */
-const UNIT = 240;
+/** Unit lengths of a file, in ticks: a quarter, an eighth or a sixteenth – every note value down to a 64th is a whole multiple of a quarter of that. */
+const UNITS = [960, 480, 240] as const;
+const WHOLE = 3840;
+const QUARTER = 960;
 const BARS_A_LINE = 4;
 /** alphaTab's `KeySignatureType.Minor`. */
 const MINOR_TYPE = 1;
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a || 1);
 /** Ticks as a length after a note: "", "2", "/2", "3/2". */
-function length(ticks: number): string {
-  const d = UNIT / gcd(ticks, UNIT);
-  const n = ticks / gcd(ticks, UNIT);
+function lengthIn(unit: number, ticks: number): string {
+  const d = unit / gcd(ticks, unit);
+  const n = ticks / gcd(ticks, unit);
   return d === 1 ? (n === 1 ? '' : String(n)) : `${n === 1 ? '' : n}/${d}`;
 }
 
@@ -79,12 +81,19 @@ export function writeAbc(score: model.Score): string {
   const masters = score.masterBars;
   const first = masters[0];
   const firstKey = score.tracks[0]?.staves[0]?.bars[0];
+  /** A beat as long as it looks: one of a triplet as the note it is written as. */
+  const looks = (beat: model.Beat) =>
+    beat.hasTuplet ? (beat.playbackDuration * beat.tupletNumerator) / beat.tupletDenominator : beat.playbackDuration;
+  const lengths = score.tracks.flatMap((t) => t.staves[0]!.bars.flatMap((bar) => (bar.voices[0]?.beats ?? []).map(looks)));
+  // the longest in which no note is a fraction
+  const unit = UNITS.find((u) => lengths.every((ticks) => ticks % u === 0)) ?? UNITS[2];
+  const length = (ticks: number) => lengthIn(unit, ticks);
   const out = [
     'X:1',
     `T:${score.title}`,
     ...(score.artist ? [`C:${score.artist}`] : []),
     `M:${first?.timeSignatureNumerator ?? 4}/${first?.timeSignatureDenominator ?? 4}`,
-    'L:1/16',
+    `L:1/${WHOLE / unit}`,
     `Q:1/4=${Math.round(first?.tempoAutomations[0]?.value ?? score.tempo)}`,
   ];
   const several = score.tracks.length > 1;
@@ -135,18 +144,20 @@ export function writeAbc(score: model.Score): string {
         if (beat.chordId) {
           line += `"${staff.chords?.get(beat.chordId)?.name ?? beat.chordId}"`;
         }
-        const [notesIn, time] = beat.hasTuplet ? [beat.tupletNumerator, beat.tupletDenominator] : [1, 1];
-        const len = length((beat.playbackDuration * notesIn) / time);
+        const len = length(looks(beat));
+        // a space after each quarter: notes without one share a beam
+        const space = (beat.absolutePlaybackStart - master.start + beat.playbackDuration) % QUARTER ? '' : ' ';
         if (!beat.notes.length) {
-          line += `z${len}`;
+          line += `z${len}${space}`;
           continue;
         }
-        const notes = beat.notes.map(
-          (n) =>
-            pitchOf(staff.isPercussion ? n.percussionArticulation : n.realValue, fifths < 0, key, accidentals) + (n.isTieOrigin ? '-' : ''),
+        const notes = beat.notes.map((n) =>
+          pitchOf(staff.isPercussion ? n.percussionArticulation : n.realValue, fifths < 0, key, accidentals),
         );
+        const tie = (at: number) => (beat.notes[at]!.isTieOrigin ? '-' : '');
         line += beat.showDynamics ? `!${DYNAMICS[beat.dynamics]!.name}!` : '';
-        line += notes.length > 1 ? `[${notes.join('')}]${len}` : notes[0] + len;
+        // the length comes before the tie
+        line += (notes.length > 1 ? `[${notes.map((n, at) => n + tie(at)).join('')}]${len}` : notes[0] + len + tie(0)) + space;
         // a word for each sung note; a held note (tied from before) takes none
         if (!beat.notes.every((n) => n.isTieDestination)) {
           const lyric = beat.lyrics?.[0];

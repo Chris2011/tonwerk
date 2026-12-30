@@ -1,4 +1,4 @@
-import { DYNAMICS, GM_DRUMS, PPQ, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
+import { DYNAMICS, GM_DRUMS, PPQ, type Lyric, type Note, type Project, type ServiceMap, type TextProblem } from '@/plugin-api';
 
 type Build = Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
@@ -20,6 +20,8 @@ const MODES: [prefix: string, offset: number][] = [
   ['loc', -5],
 ];
 const SHARPS = 'FCGDAEB';
+/** Signs that may stand between notes and are left out: decorations, spacing, line ends. */
+const LEFT_OUT = /[\s.~`H-Wuvy$&*\\;()-]/;
 
 /** A tune of the file: `X:` starts one, and a `K:` line ends its header. */
 export const isAbc = (text: string) => /^X:\s*\d*/m.test(text) && /^K:/m.test(text);
@@ -90,6 +92,8 @@ interface Voice {
   velocity: number;
   at: number;
   bar: number;
+  /** Where the bar began. */
+  from: number;
   /** Notes tied over, by pitch. */
   tied: Map<number, Note>;
   key: Record<string, number>;
@@ -100,14 +104,24 @@ interface Voice {
  * the file. Header (`T:` title, `C:` composer, `M:` meter, `L:` unit, `Q:` tempo, `K:` key and mode), voices (`V:`,
  * with `%%MIDI program` and channel 10 as drums), notes with accidentals and octaves, lengths, rests, chords `[CEG]`,
  * ties, broken rhythm (`>`, `<`), tuplets, chord symbols (`"Am"`), lyrics (`w:`), inline fields (`[M:3/4]`).
+ * `tell` hears of what is left out because it is no ABC, and of bars that are too long or too short.
  * shortcut: repeats are played once and first and second endings both; decorations and grace notes are left out.
  */
-export function readAbc(text: string, build: Build, source: { importer: string; fileName?: string }): Project {
+export function readAbc(
+  text: string,
+  build: Build,
+  source: { importer: string; fileName?: string },
+  tell: (problem: TextProblem) => void = () => {},
+): Project {
   const lines = text.replace(/\r/g, '').split('\n');
   const start = lines.findIndex((l) => l.startsWith('X:'));
   const tune = lines.slice(Math.max(0, start));
   const next = tune.findIndex((l, i) => i > 0 && l.startsWith('X:'));
   const body = next > 0 ? tune.slice(0, next) : tune;
+
+  let lineNo = Math.max(0, start);
+  const problem = (what: string, params?: Record<string, unknown>, error = true) =>
+    tell({ line: lineNo, text: `format-abc.problems.${what}`, ...(params && { params }), ...(error && { error }) });
 
   const project = build.newProject(source.fileName?.replace(/\.[^.]+$/, '') || 'Tune');
   project.meta.source = { importer: source.importer, fileName: source.fileName };
@@ -134,6 +148,7 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
         velocity: 80,
         at: 0,
         bar: 0,
+        from: 0,
         tied: new Map(),
         key: keyAccidentals(key.fifths),
       });
@@ -248,6 +263,8 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
     let broken = 1;
     let tuplet: { left: number; factor: number } | undefined;
     let pendingChord: string | undefined;
+    /** The bar before ended with a repeat. */
+    let cut = false;
     let i = 0;
     const add = (pitches: { pitch: number; tie: boolean }[], factor: number, rest: boolean) => {
       let f = factor * broken;
@@ -311,6 +328,9 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
       }
       if (c === '"') {
         const end = line.indexOf('"', i + 1);
+        if (end < 0) {
+          problem('quote');
+        }
         const content = line.slice(i + 1, end < 0 ? undefined : end);
         // annotations start with ^ _ < > @; the rest are chord symbols
         if (content && !/^[_^<>@]/.test(content)) {
@@ -342,6 +362,13 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
           barAlter = {};
           if (c !== ':' && voice.at > 0) {
             voice.bar++;
+            const [ticks, full] = [voice.at - voice.from, (PPQ * 4 * meter[0]) / meter[1]];
+            // the first bar may be a pick-up, and a repeat may cut one in two
+            if (ticks > full || (ticks > 0 && ticks < full && voice.from > 0 && !/[:\]]/.test(rest.slice(0, 3)) && !cut)) {
+              problem(ticks > full ? 'long' : 'short', undefined, false);
+            }
+            cut = /:/.test(bar?.[0] ?? '');
+            voice.from = voice.at;
           }
         }
         i += bar?.[0].length || 1;
@@ -390,6 +417,9 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
             i++;
           }
         }
+        if (i >= line.length) {
+          problem('chord');
+        }
         i++;
         const m = /^(\d*\/*\d*)(-?)/.exec(line.slice(i))!;
         i += m[0].length;
@@ -405,11 +435,15 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
         add([{ pitch: n.pitch, tie: n.tie }], n.factor, false);
         continue;
       }
+      if (!LEFT_OUT.test(c)) {
+        problem('sign', { word: c });
+      }
       i++;
     }
   }
 
   for (const raw of body) {
+    lineNo++;
     const line = raw.trimEnd();
     const directive = /^%%MIDI\s+(program|channel)\s+(\d+)/i.exec(line);
     if (directive) {
@@ -430,7 +464,12 @@ export function readAbc(text: string, build: Build, source: { importer: string; 
     }
     if (!inHeader) {
       music(line.replace(/\\$/, ''));
+    } else {
+      problem('header');
     }
+  }
+  if (inHeader) {
+    problem('key');
   }
 
   project.title = title || project.title;

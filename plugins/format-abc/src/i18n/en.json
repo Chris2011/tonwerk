@@ -8,6 +8,16 @@
         "title": "ABC notation",
         "text": "A way to write a tune as plain text: letters for the notes (C D E F G A B, c for one octave up), numbers for their lengths. Folk tunes are often shared like this."
       }
+    },
+    "help": "C D E F G A B are notes, c an octave higher, C, one lower. A number behind a note makes it longer, z is a rest, ^ a sharp, _ a flat, [CEG] a chord, {'|'} ends a bar. L: says how long a plain note is, M: the time, Q: the tempo, K: the key.",
+    "problems": {
+      "sign": "“{word}” means nothing here.",
+      "quote": "A chord name needs a second quotation mark.",
+      "chord": "A chord needs its closing bracket: [CEG].",
+      "header": "Music starts only after the line with the key, like K:C.",
+      "key": "A line with the key is missing, like K:C.",
+      "long": "A bar here is too long.",
+      "short": "A bar here is too short."
     }
   }
 }

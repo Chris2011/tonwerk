@@ -1,4 +1,4 @@
-import { API_VERSION, type Plugin } from '@/plugin-api';
+import { API_VERSION, type Plugin, type TextProblem } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from '../icon.svg';
@@ -14,7 +14,7 @@ export const abcFormatPlugin: Plugin = {
     name: 'format-abc.name',
     description: 'format-abc.description',
     icon,
-    version: '1.1.0',
+    version: '1.2.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],
@@ -36,6 +36,14 @@ export const abcFormatPlugin: Plugin = {
         data: new Blob([writeAbc(await alphaTab.projectToScore(project))], { type: 'text/vnd.abc' }),
         extension: 'abc',
       }),
+      text: {
+        help: 'format-abc.help',
+        check: (text) => {
+          const problems: TextProblem[] = [];
+          readAbc(text, formats, source('check.abc'), (problem) => problems.push(problem));
+          return problems;
+        },
+      },
     });
     // a tune pasted or saved as `.txt`: taken when it is one (`X:` and `K:`), else a text tab reads it
     formats.register({

@@ -8,6 +8,16 @@
         "title": "ABC-Notation",
         "text": "Eine Art, eine Melodie als reinen Text zu schreiben: Buchstaben für die Noten (C D E F G A B, c für eine Oktave höher), Zahlen für ihre Länge. Folk-Melodien werden oft so weitergegeben."
       }
+    },
+    "help": "C D E F G A B sind Noten (B ist das deutsche H), c eine Oktave höher, C, eine tiefer. Eine Zahl hinter der Note macht sie länger, z ist eine Pause, ^ ein Kreuz, _ ein b, [CEG] ein Akkord, {'|'} beendet den Takt. L: sagt, wie lang eine einfache Note ist, M: die Taktart, Q: das Tempo, K: die Tonart.",
+    "problems": {
+      "sign": "„{word}“ bedeutet hier nichts.",
+      "quote": "Ein Akkordname braucht ein zweites Anführungszeichen.",
+      "chord": "Einem Akkord fehlt die Klammer am Ende: [CEG].",
+      "header": "Musik beginnt erst nach der Zeile mit der Tonart, etwa K:C.",
+      "key": "Es fehlt eine Zeile mit der Tonart, etwa K:C.",
+      "long": "Hier ist ein Takt zu lang.",
+      "short": "Hier ist ein Takt zu kurz."
     }
   }
 }
