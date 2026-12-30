@@ -189,7 +189,7 @@
       "staff": "Als Noten",
       "write": "Noten als Text schreiben",
       "begin": "Eine Melodie als Text",
-      "beginText": "Buchstaben tippen, Noten sehen: C D E F. In ABC, wie Volkslieder oft geteilt werden, alphaTex oder LilyPond.",
+      "beginText": "Buchstaben tippen, Noten sehen: c4 d e f. In TonScript, oder in ABC, wie Volkslieder oft geteilt werden, alphaTex oder LilyPond.",
       "subtitle": "Schreib in das Textfeld: Das Notenblatt folgt, sobald der Text lesbar ist.",
       "label": "Die Noten als Text",
       "language": "Schreibweise",

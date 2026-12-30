@@ -245,6 +245,7 @@ test('a piano has a staff for each hand', async ({ page }) => {
   await expect(where(page)).toContainText('Bar 2, beat 1: C5');
   // and so does the text
   await page.getByTestId('editor-switch').click();
+  await page.getByTestId('text-format-abc').click();
   await expect(page.getByTestId('text-area')).toHaveValue(/%%score \{1 2\}\n[^]*V:2 clef=bass\n[^]*V:2\n.*\n.*D,/, { timeout: 20_000 });
 });
 
@@ -316,6 +317,7 @@ test('words: typed in one field, they land under the notes, wait for new ones an
   await expect(page.getByTestId('staff-words-left')).toBeHidden();
   await expect(page.getByTestId('tab-sheet')).toContainText('scheint');
   await page.getByTestId('editor-switch').click();
+  await page.getByTestId('text-format-abc').click();
   await expect(page.getByTestId('text-area')).toHaveValue(/w:Son-ne scheint/, { timeout: 20_000 });
   // an empty line: the next verse, on the first note again; the field is open where words are
   await page.getByTestId('editor-switch').click();
@@ -329,7 +331,15 @@ test('notes as text: in step with the staff, a mistake told at its line', async 
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-text').click();
   const text = page.getByTestId('text-area');
-  await expect(text).toHaveValue(/K:C/, { timeout: 20_000 });
+  // Tonwerk's own way of writing comes first
+  await expect(text).toHaveValue(/key: C\n\nR \|/, { timeout: 20_000 });
+  await text.fill('c4 d h f |\nwords: la');
+  await expect(page.getByTestId('text-problems')).toContainText('Line 1: “h”');
+  await text.fill('c4 d e f |\nwords: la');
+  await expect(page.getByTestId('text-problems')).toBeEmpty();
+  await expect(page.getByTestId('tab-play')).toBeEnabled();
+  await page.getByTestId('text-format-abc').click();
+  await expect(text).toHaveValue(/C D E F \|\]\r?\nw:la/);
   const head = 'T:Text\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\n';
   await text.fill(`${head}c d e f | % mine\ng4 |\n`);
   await expect(page.getByTestId('tab-play')).toBeEnabled();

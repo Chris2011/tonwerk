@@ -41,12 +41,14 @@ test('acceptance: the same tune drawn and typed, in step, and saved for four pro
   await page.keyboard.press('ArrowLeft');
   await page.getByTestId('staff-staccato').click();
   await page.getByTestId('editor-switch').click();
+  await page.getByTestId('text-format-abc').click();
   await expect(text(page)).toHaveValue(/K:G\n[^]*G B d g \| f2 \.e z \|\]/, { timeout: 20_000 });
   const drawn = await text(page).inputValue();
 
   const other = await (await browser.newContext()).newPage();
   await begin(other);
   await other.getByTestId('editor-switch').click();
+  await other.getByTestId('text-format-abc').click();
   await expect(text(other)).toHaveValue(/K:C/, { timeout: 20_000 });
   await text(other).fill(`${/^T:.*$/m.exec(drawn)![0]}\nM:4/4\nL:1/4\nQ:1/4=120\nK:G\nG B d g | f2 .e z |\n`);
   // the staff has it

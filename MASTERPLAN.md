@@ -221,9 +221,10 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `format-ffmpeg` | More audio files, and the sound of videos, through FFmpeg (WASM) | P8 ✅ |
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 ✅ |
+| `format-tonscript` | TonScript, our own way to write music as text: `.tonscript`, pasted text | P9 ✅ |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
-| `notation-editor` | Visual notation/tab editor | P9 – tabs (two voices), notes (piano on two staves), drums and all of it as text (ABC, alphaTex, LilyPond) ✅ |
-| `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript later |
+| `notation-editor` | Visual notation/tab editor | P9 – tabs (two voices), notes (piano on two staves), drums and all of it as text (TonScript, ABC, alphaTex, LilyPond) ✅ |
+| `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript is `format-tonscript` ✅ |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
 | `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward); Tauri/Node bridge open |
@@ -1319,7 +1320,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Notes as text: alphaTex and ABC, errors in plain words at their line, in sync with the sheet (in `notation-editor`)
 - [x] Notes as text: words
 - [x] Notes as text: LilyPond (`checkLilyPond.ts`, `tidyLilyPond.ts` in `format-lilypond`)
-- [ ] Notes as text: TonScript
+- [x] Notes as text: TonScript, our own (`format-tonscript`), the one a text begins in
 - [x] Acceptance: `notation.acceptance.test.ts` (one song drawn and typed, in sync, four files opened again) and Playwright
 
 ### P10 – P12
@@ -1404,6 +1405,16 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P9, TonScript** (`format-tonscript` 1.0.0, `notation-editor` 1.11.0, app 0.30.0). Our own way to write music as
+  text: `c4 d e f | g2 g`. Built in, not a package: in the released app only alphaTex was there without fetching a plugin. A bare
+  line of notes is a song; settings are `name: value`; what a part is (notes, frets, drums) is told by its first note. Lengths are
+  numbers as in LilyPond, chords in round brackets and triplets as `8t`, since `[ ] { }` are hard to type on a German keyboard.
+  One reader for files and for the check: it leaves out what is wrong, tells it, and goes on. Tabs are written from our model,
+  staves from the score `projectToScore` cuts. The text view begins in it; a choice made before stays.
+  Limits: repeats are written out, no plucked notes, no words in tabs, no colours or completion while typing.
+- 2026-12-30 – **Guitar Pro 7/8: “let ring throughout”** (`alphatab` 1.9.0). A setting of the track that alphaTab does not read;
+  we take it from `score.gpif` and put it on each note. Found with three files of the maintainer; the rest of them (strings,
+  frets, capo, tempo, key) agrees with the PDFs that came with them. Not in Guitar Pro 6 files.
 - 2026-12-30 – **P9, LilyPond as text** (`notation-editor` 1.10.0, `format-lilypond` 1.5.0, app 0.29.0). No new view: the format says
   `text`, as ABC and alphaTex do. The reader takes a `tell`: with it, it names what it cannot read and goes on, so several
   mistakes are told at once; without, it throws as before. Brackets are checked first, since after a lost one nothing can be told

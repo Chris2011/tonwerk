@@ -105,7 +105,7 @@ async function choose(to: string): Promise<void> {
   await show();
 }
 onMounted(async () => {
-  id.value = (await ctx.storage.get<string>('textFormat', '')) || 'abc';
+  id.value = (await ctx.storage.get<string>('textFormat', '')) || 'tonscript';
   await show();
 });
 

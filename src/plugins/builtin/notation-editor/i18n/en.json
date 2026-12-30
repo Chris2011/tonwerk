@@ -189,7 +189,7 @@
       "staff": "As notes",
       "write": "Write notes as text",
       "begin": "A tune as text",
-      "beginText": "Type letters, see notes: C D E F. In ABC, as folk tunes are shared, alphaTex or LilyPond.",
+      "beginText": "Type letters, see notes: c4 d e f. In TonScript, or in ABC, as folk tunes are shared, alphaTex or LilyPond.",
       "subtitle": "Type into the text field: the sheet follows as soon as the text can be read.",
       "label": "The notes as text",
       "language": "Way of writing",

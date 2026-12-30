@@ -71,6 +71,8 @@ half can be straight.
 **A tune as text** on the start page, or **As text** above any tab or staff. Type, and the sheet follows as soon as the text can be
 read. A short help stands below the text.
 
+- **TonScript** is Tonwerk's own and the shortest: `c4 d e f | g2 g`. It does all the others do here, tabs and drums too
+  ([how it is written](../format-tonscript/README.md)).
 - **ABC** is how folk tunes are shared: `C D E F | G2 G2 |`. **alphaTex** also knows strings and frets (`3.6` is fret 3 on
   string 6), so tabs are written in it. Both keep the two hands of a piano; in ABC they are the voices `V:1` and `V:2`.
 - **LilyPond** makes printed scores from text: `c'4 d' e' f' |`. Staves, both hands, drums and tabs (`e,4\6` is the open sixth
@@ -83,7 +85,7 @@ read. A short help stands below the text.
 - The two voices of a tab stand one after the other in alphaTex, each behind `\voice`.
 - The text is about one part. Of a text with several parts the first is taken; chord names and the
   instrument are not.
-- **Words** are in the text of a staff: below the notes as `w:Hal-le-lu-ja` in ABC, a line a verse, as `lyrics` at the note in
+- **Words** are in the text of a staff: below the notes as `words: Hal-le-lu-ja` in TonScript, as `w:Hal-le-lu-ja` in ABC, a line a verse, as `lyrics` at the note in
   alphaTex, below the staff as `\addlyrics { Hal -- le }` in LilyPond.
 
 One voice on each staff (tabs have two); no words in tabs yet. Package: Notenwerk.

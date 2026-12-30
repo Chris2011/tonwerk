@@ -403,12 +403,12 @@ test('notes as text', async ({ page }) => {
   const text = page.getByTestId('text-area');
   await expect(text).not.toHaveValue('', { timeout: 20_000 });
   const tune =
-    'X:1\nT:Ode to Joy\nM:4/4\nL:1/4\nQ:1/4=110\nK:C\n% the tune\ne e f g | g f e d |\nc c d e | e3/2 d/ d2 |\ne e f g | g f e d |\n';
+    "title: Ode to Joy\ntempo: 110\ntime: 4/4\nkey: C\n\n// the tune\ne'4 e' f' g' | g' f' e' d' |\nc' c' d' e' | e'4. d'8 d'2 |\ne'4 e' f' g' | g' f' e' d' |\n";
   await text.fill(tune);
   await expect(page.getByTestId('tab-play')).toBeEnabled();
   await page.waitForTimeout(1500);
-  await text.fill(tune.replace(/g f e d \|\n$/, 'g h e d |\n'));
-  await expect(page.getByTestId('text-problems')).toContainText('Line 10');
+  await text.fill(tune.replace(/g' f' e' d' \|\n$/, "g' h' e' d' |\n"));
+  await expect(page.getByTestId('text-problems')).toContainText('Line 9');
   await shot(page, 'note-text');
 });
 
