@@ -7,7 +7,7 @@ import { tabFrom } from './tabCommands';
 import { COMP_FADE_MS, compClips, paint } from './comp';
 import { createTrack, newId } from './schema';
 import { timelineOf } from './timeline';
-import type { Articulation, AudioClip, AudioTrack, CompPart, Hand, InstrumentTrack, Note, NoteClip } from './types';
+import type { Articulation, AudioClip, AudioTrack, CompPart, Hand, InstrumentTrack, Lyric, Note, NoteClip } from './types';
 
 const CLIP_ID = { type: 'string', description: 'Clip id' } satisfies JsonSchema;
 const START_TICK = { type: 'number', minimum: 0, description: '960 ticks a quarter note' } satisfies JsonSchema;
@@ -48,6 +48,32 @@ function notesFrom(given: unknown): Note[] {
     throw new AppError('clip.invalid', 'Notes need a time, a length and a pitch');
   }
   return notes;
+}
+
+const LYRICS = {
+  type: 'array',
+  description: 'Syllables, each at the tick of its note, from the clip start; a space behind the last one of a word',
+  items: {
+    type: 'object',
+    properties: {
+      tick: { type: 'number', minimum: 0 },
+      text: { type: 'string' },
+      line: { type: 'boolean', description: 'A new line of the song text begins here' },
+    },
+    required: ['tick', 'text'],
+  },
+} satisfies JsonSchema;
+
+function lyricsFrom(given: unknown): Lyric[] {
+  const lyrics = (Array.isArray(given) ? given : []).map(({ tick, text, line }: Partial<Lyric>) => ({
+    tick: Number(tick),
+    text: String(text ?? ''),
+    ...(line && { line: true }),
+  }));
+  if (!lyrics.every((l) => l.tick >= 0 && l.text)) {
+    throw new AppError('clip.invalid', 'Words need a time and a text');
+  }
+  return lyrics;
 }
 
 /** A clip of notes as given by a caller. */
@@ -350,13 +376,13 @@ export function registerClipCommands(
       palette: false,
       undoable: true,
       description:
-        'Replaces the notes of a note clip (ticks from the clip start, 960 a quarter note); the clip grows to its last note, or to `lengthTicks`.',
+        'Replaces the notes of a note clip (ticks from the clip start, 960 a quarter note); the clip grows to its last note, or to `lengthTicks`. With `lyrics` the words sung in the clip too; without, they stay.',
       params: {
         type: 'object',
-        properties: { id: CLIP_ID, notes: NOTES, lengthTicks: { type: 'number', minimum: 1 } },
+        properties: { id: CLIP_ID, notes: NOTES, lengthTicks: { type: 'number', minimum: 1 }, lyrics: LYRICS },
         required: ['id', 'notes'],
       },
-      run: (p: { id: string; notes: unknown; lengthTicks?: number }) => {
+      run: (p: { id: string; notes: unknown; lengthTicks?: number; lyrics?: unknown }) => {
         const found = findAny(p?.id);
         if (found.audio) {
           throw new AppError('clip.notFound', 'No note clip has this id', { id: p.id });
@@ -366,6 +392,17 @@ export function registerClipCommands(
         const lengthTicks = Math.max(Number(p.lengthTicks ?? found.clip.lengthTicks), end);
         if (!(lengthTicks > 0)) {
           throw new AppError('clip.invalid', 'A clip needs a length');
+        }
+        if (p.lyrics !== undefined) {
+          const { startTick, lengthTicks: length } = found.clip;
+          const words = lyricsFrom(p.lyrics).map((l) => ({ ...l, tick: l.tick + startTick }));
+          const others = (found.track.lyrics ?? []).filter((l) => l.tick < startTick || l.tick >= startTick + length);
+          const all = [...others.map((l) => ({ ...l })), ...words].sort((a, b) => a.tick - b.tick);
+          if (all.length) {
+            found.track.lyrics = all;
+          } else {
+            delete found.track.lyrics;
+          }
         }
         found.clip.notes = notes;
         // somebody's own now

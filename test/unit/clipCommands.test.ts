@@ -122,6 +122,33 @@ describe('clip commands', () => {
     expect(clipOf(-1)).toEqual([]);
   });
 
+  it('words go with the notes of their clip; those of the rest of the song stay', async () => {
+    const { run, history } = await setUp();
+    const store = useProjectStore();
+    store.project.tracks.push(createTrack('instrument', 'Voice'));
+    const track = () => store.project.tracks.at(-1) as InstrumentTrack;
+    track().lyrics = [
+      { tick: 0, text: 'before ' },
+      { tick: PPQ, text: 'old ' },
+      { tick: PPQ * 2, text: 'after ' },
+    ];
+    const notes = [{ tick: 0, durationTicks: PPQ, pitch: 60, velocity: 100 }];
+    const id = await run<string>('noteClip.add', { trackId: track().id, startTick: PPQ, notes });
+    await run('noteClip.setNotes', { id, notes });
+    expect(track().lyrics!.map((l) => l.text)).toEqual(['before ', 'old ', 'after ']);
+    await run('noteClip.setNotes', { id, notes, lyrics: [{ tick: 0, text: 'new ', line: true }] });
+    expect(track().lyrics!.map((l) => [l.tick, l.text])).toEqual([
+      [0, 'before '],
+      [PPQ, 'new '],
+      [PPQ * 2, 'after '],
+    ]);
+    history.undo();
+    expect(track().lyrics![1]!.text).toBe('old ');
+    await expect(run('noteClip.setNotes', { id, notes, lyrics: [{ tick: -1, text: 'x' }] })).rejects.toMatchObject({
+      code: 'clip.invalid',
+    });
+  });
+
   it('lays an instrument track out anew, with undo', async () => {
     const { run, history, a } = await setUp();
     const store = useProjectStore();
