@@ -8,6 +8,23 @@
         "title": "LilyPond",
         "text": "Ein kostenloses Programm, das aus Text Noten macht: c’4 ist eine Viertelnote C. Viele freie klassische Noten gibt es als LilyPond-Datei (.ly)."
       }
+    },
+    "help": "c' d' e' f' g' a' b' sind Noten (b ist das deutsche H); ein ' mehr ist eine Oktave höher, eins weniger eine tiefer. Die Zahl sagt, wie lang: c'4 ist eine Viertel, 2 eine Halbe, 8 eine Achtel, 4. eine punktierte; ohne Zahl ist eine Note so lang wie die davor. r ist eine Pause, cis ein Cis, bes ein deutsches B, {'<'}c' e' g'{'>'} ein Akkord, ~ hält eine Note weiter, {'|'} beendet den Takt. Im Tab nennt \\3 die Saite. Der Liedtext steht in \\addlyrics, mit -- zwischen Silben.",
+    "problems": {
+      "note": "„{word}“ ist keine Note.",
+      "drum": "„{word}“ ist keine Trommel.",
+      "length": "„{word}“ ist keine Länge. Es gibt 1, 2, 4, 8, 16, 32 und 64.",
+      "sign": "„{word}“ bedeutet hier nichts.",
+      "command": "Tonwerk kennt {word} nicht und lässt es weg.",
+      "outside": "„{word}“ steht außerhalb. Noten gehören zwischen zwei geschweifte Klammern.",
+      "open": "Eine hier geöffnete Klammer wird nie geschlossen: {word} fehlt.",
+      "close": "{word} schließt eine Klammer, die nie geöffnet wurde.",
+      "chordEnd": "Einem Akkord fehlt die Klammer am Ende: {'<'}c' e' g'{'>'}.",
+      "language": "Notennamen in „{word}“ lassen sich noch nicht lesen.",
+      "empty": "Noch keine Noten da. Sie stehen zwischen zwei geschweiften Klammern.",
+      "other": "Dieser Text lässt sich nicht lesen.",
+      "long": "Hier ist ein Takt zu lang.",
+      "short": "Hier ist ein Takt zu kurz."
     }
   }
 }

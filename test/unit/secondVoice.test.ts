@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { readAbc } from '../../plugins/format-abc/src/readAbc';
 import { writeAbc } from '../../plugins/format-abc/src/writeAbc';
 import { readLilyPond } from '../../plugins/format-lilypond/src/readLilyPond';
+import { checkLilyPond } from '../../plugins/format-lilypond/src/checkLilyPond';
+import { tidyLilyPond } from '../../plugins/format-lilypond/src/tidyLilyPond';
 import { writeLilyPond } from '../../plugins/format-lilypond/src/writeLilyPond';
 import { readMei } from '../../plugins/format-mei/src/readMei';
 import { writeMei } from '../../plugins/format-mei/src/writeMei';
@@ -108,7 +110,11 @@ describe('a second voice in a tab', () => {
   });
 
   it('comes back from LilyPond', () => {
-    const back = readLilyPond(writeLilyPond(score()), build, source);
+    const text = writeLilyPond(score());
+    const back = readLilyPond(text, build, source);
+    const short = tidyLilyPond(text);
+    expect(readLilyPond(short, build, source).tracks[0]).toMatchObject({ kind: 'tab', measures: (back.tracks[0] as TabTrack).measures });
+    expect(checkLilyPond(short)).toEqual([]);
     expect(tabTrack(back).measures).toEqual(MEASURES);
   });
 

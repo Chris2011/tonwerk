@@ -12,6 +12,8 @@ import type { InstrumentTrack, Lyric, Project } from '@/project/types';
 import { readAbc } from '../../plugins/format-abc/src/readAbc';
 import { writeAbc } from '../../plugins/format-abc/src/writeAbc';
 import { readLilyPond } from '../../plugins/format-lilypond/src/readLilyPond';
+import { checkLilyPond } from '../../plugins/format-lilypond/src/checkLilyPond';
+import { tidyLilyPond } from '../../plugins/format-lilypond/src/tidyLilyPond';
 import { writeLilyPond } from '../../plugins/format-lilypond/src/writeLilyPond';
 import { readMei } from '../../plugins/format-mei/src/readMei';
 import { writeMei } from '../../plugins/format-mei/src/writeMei';
@@ -65,6 +67,9 @@ describe('verses', () => {
   });
   it('LilyPond', () => {
     expect(lyrics(readLilyPond(writeLilyPond(score()), build, source))).toEqual(WORDS);
+    const short = tidyLilyPond(writeLilyPond(score()));
+    expect(lyrics(readLilyPond(short, build, source))).toEqual(WORDS);
+    expect(checkLilyPond(short)).toEqual([]);
     // of two voices on a staff the first sings
     const two = readLilyPond(
       '\\score { << \\new Staff << \\new Voice = "a" { c\'4 d\' } \\new Voice = "b" { a4 b } >> \\new Lyrics \\lyricsto "a" { one two } \\new Lyrics \\lyricsto "b" { no no } >> }',

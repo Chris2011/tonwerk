@@ -12,6 +12,8 @@ import type { Project } from '@/project/types';
 import { readAbc } from '../../plugins/format-abc/src/readAbc';
 import { writeAbc } from '../../plugins/format-abc/src/writeAbc';
 import { readLilyPond } from '../../plugins/format-lilypond/src/readLilyPond';
+import { checkLilyPond } from '../../plugins/format-lilypond/src/checkLilyPond';
+import { tidyLilyPond } from '../../plugins/format-lilypond/src/tidyLilyPond';
 import { writeLilyPond } from '../../plugins/format-lilypond/src/writeLilyPond';
 import { readMei } from '../../plugins/format-mei/src/readMei';
 import { writeMei } from '../../plugins/format-mei/src/writeMei';
@@ -94,7 +96,11 @@ describe('triplets and dynamics, written and read again', () => {
   });
   it('LilyPond, with the velocities its own MIDI files have', () => {
     const own: Record<number, number> = { 50: 49, 78: 80, 106: 112 };
-    expect(heard(readLilyPond(writeLilyPond(score()), build, source))).toEqual(PLACES.map(([a, b, c, v]) => [a, b, c, own[v]]));
+    const text = writeLilyPond(score());
+    for (const each of [text, tidyLilyPond(text)]) {
+      expect(heard(readLilyPond(each, build, source))).toEqual(PLACES.map(([a, b, c, v]) => [a, b, c, own[v]]));
+      expect(checkLilyPond(each)).toEqual([]);
+    }
   });
   // in Guitar Pro every part is on strings
   it.each([

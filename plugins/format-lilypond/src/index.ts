@@ -2,7 +2,9 @@ import { API_VERSION, type Plugin } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from '../icon.svg';
+import { checkLilyPond } from './checkLilyPond';
 import { isLilyPond, readLilyPond } from './readLilyPond';
+import { tidyLilyPond } from './tidyLilyPond';
 import { writeLilyPond } from './writeLilyPond';
 
 const decode = (data: ArrayBuffer) => new TextDecoder().decode(data);
@@ -40,6 +42,7 @@ export const lilyPondFormatPlugin: Plugin = {
         data: new Blob([writeLilyPond(await alphaTab.projectToScore(project, 'played'))], { type: 'text/x-lilypond' }),
         extension: 'ly',
       }),
+      text: { help: 'format-lilypond.help', tabs: true, check: checkLilyPond, tidy: tidyLilyPond },
     });
     // a score pasted or saved as `.txt`: taken when it is one, else a text tab reads it
     formats.register({

@@ -10,6 +10,8 @@ type TabNote = TabTrack['measures'][number]['beats'][number]['notes'][number];
 type Technique = NonNullable<TabNote['techniques']>[number];
 
 const WHOLE = PPQ * 4;
+/** Goes on for a name that is none. */
+const NO_NAME = { step: 0, alter: 0 };
 const STANDARD = TUNINGS['guitar-tuning']!;
 const NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const VELOCITIES: Record<string, number> = { ppp: 16, pp: 33, p: 49, mp: 64, mf: 80, f: 96, ff: 112, fff: 126 };
@@ -44,6 +46,8 @@ interface Voice {
   slur: boolean;
   /** Notes tied on, by pitch. */
   tied: Map<number, Note>;
+  /** Where its author ended the last bar (`|`). */
+  bar?: number;
 }
 interface Staff {
   name: string;
@@ -106,6 +110,12 @@ function tempoOf(midi: string): { tick: number; bpm: number }[] {
   return bpm > 0 ? [{ tick: 0, bpm: Math.round(bpm * 100) / 100 }] : [];
 }
 
+/** What is wrong with a text: a word for it, and the word of the text it is about. */
+export type Tell = (what: string, line: number, word?: string, error?: boolean) => void;
+/** Signs and settings of the page that change nothing of what sounds: no word about them. */
+const SILENT =
+  /^(?:voice(?:One|Two|Three|Four)|oneVoice|tabFullNotation|tabNumbersOnly|(?:stem|slur|tie|dots|tuplet|phrasingSlur|dynamic)(?:Up|Down|Neutral)|autoBeamO(?:n|ff)|(?:no|page|noPage)?[bB]reak|(?:numeric|default)TimeSignature|once|temporary|fine|shift(?:On+|Off)|noBeam|cadenzaO(?:n|ff)|mergeDifferently\w+|alternative|unfoldRepeats|(?:unH|h)ideNotes|laissezVibrer|glissando|harmonic|bar)$/;
+
 export class Reader {
   private readonly src: Source;
   private readonly variables = new Map<string, { at: number; args: string[] }>();
@@ -126,9 +136,15 @@ export class Reader {
   private voiceIds = new Map<string, Voice>();
   private songs: { staff?: Staff; voice: () => Voice | undefined; words: string[]; score: Score }[] = [];
   readonly scores: Score[] = [];
+  /** Music of rests only: a text that has only been begun. */
+  silent?: Score;
   readonly header: Record<string, string> = {};
 
-  constructor(text: string) {
+  /** With `tell` it says what it cannot read, and goes on; without, it throws. */
+  constructor(
+    text: string,
+    private readonly tell?: Tell,
+  ) {
     this.src = new Source(text);
     const [, major, minor] = text.match(/\\version\s*"(\d+)\.(\d+)/) ?? [];
     this.old = Number(major) * 1000 + Number(minor) < 2018;
@@ -138,9 +154,19 @@ export class Reader {
     }
   }
 
-  private fail(what: string): never {
-    const line = this.src.text.slice(0, this.src.at).split('\n').length;
-    throw new Error(`line ${line}: ${what}`);
+  private get line(): number {
+    return this.src.text.slice(0, this.src.at).split('\n').length;
+  }
+  private fail(what: string, word: string): never {
+    throw new Error(`line ${this.line}: "${word}" is no ${what}`);
+  }
+  /** What cannot be read, and what to go on with instead. */
+  private wrong<T>(what: string, word: string, instead: T): T {
+    if (!this.tell) {
+      this.fail(what, word);
+    }
+    this.tell(what, this.line, word, true);
+    return instead;
   }
 
   // ——— the file ———
@@ -178,7 +204,11 @@ export class Reader {
         this.readScore(false);
         src.at = Math.max(src.at, before + 1);
       } else {
-        src.at++;
+        // the end of a \book, or notes without their braces
+        const word = src.match(/[A-Za-z][\w',.]*|[\s\S]/y)![0];
+        if (this.tell && !/[}"]/.test(word)) {
+          this.wrong('outside', word, undefined);
+        }
       }
     }
   }
@@ -190,7 +220,7 @@ export class Reader {
     } else if (name && /^(?:catalan|espanol|espa\u00f1ol|fran\u00e7ais|italiano|portugues|portugu\u00eas|vlaams)$/.test(name)) {
       this.language = 'romance';
     } else if (name && /^(?:arabic|norsk|suomi|svenska)$/.test(name)) {
-      this.fail(`note names in "${name}" are not read yet`);
+      this.wrong('language', name, undefined);
     }
   }
 
@@ -298,6 +328,8 @@ export class Reader {
     }
     if (this.score.staves.some((s) => s.voices.some((v) => v.notes.length))) {
       this.scores.push(this.score);
+    } else if (this.score.staves.some((s) => s.voices.some((v) => v.beats.length))) {
+      this.silent ??= this.score;
     }
   }
 
@@ -320,7 +352,7 @@ export class Reader {
       return false;
     }
     if (++this.depth > 300) {
-      this.fail('music that contains itself');
+      this.fail('loop', src.peek(20));
     }
     this.piece(ctx);
     this.depth--;
@@ -373,9 +405,42 @@ export class Reader {
       src.at++;
       if (!ctx.mute) {
         this.score.checks.push(Math.round(ctx.at));
+        this.measure(ctx);
       }
     } else if (!src.match(/:\d*/y)) {
-      src.at++;
+      const sign = src.match(/[\s\S]/y)![0];
+      if (this.tell && !/[[\]]/.test(sign)) {
+        this.wrong('sign', sign, undefined);
+      }
+    }
+  }
+
+  /** Whether the bar that ends here is as long as the meter says. */
+  private measure({ voice, at }: Context): void {
+    if (!this.tell || !voice?.beats.length) {
+      return;
+    }
+    const { meters, pickup = 0 } = this.score;
+    const meterAt = (tick: number) => {
+      const { tick: since, meter } = meters
+        .filter((m) => m.tick <= tick)
+        .reduce((a, b) => (b.tick >= a.tick ? b : a), {
+          tick: 0,
+          meter: [4, 4] as [number, number],
+        });
+      return { since: since || pickup, full: (meter[0] * WHOLE) / meter[1] };
+    };
+    const barOf = (tick: number) => {
+      const { since, full } = meterAt(tick);
+      return tick < since ? 0 : since + Math.floor((tick - since) / full) * full;
+    };
+    const from = voice.bar ?? barOf(voice.beats[0]!.tick);
+    const to = Math.round(at);
+    voice.bar = to;
+    const want = from === 0 && pickup ? pickup : meterAt(from).full;
+    const over = (to - from) % want;
+    if (over > 1 && want - over > 1 && !meters.some((m) => m.tick > from && m.tick < to)) {
+      this.tell(to - from > want ? 'long' : 'short', this.line);
     }
   }
 
@@ -384,7 +449,8 @@ export class Reader {
       // the next piece
     }
     if (!this.src.next(close === '}' ? /\}/y : /#\}/y) && !this.src.end) {
-      this.fail(`"${this.src.peek(2)}" where "${close}" belongs`);
+      this.wrong('sign', this.src.peek(2), undefined);
+      this.src.at++;
     }
   }
 
@@ -408,7 +474,8 @@ export class Reader {
       inside.factor = ctx.factor;
     }
     if (!this.src.next(close) && !this.src.end) {
-      this.fail('the end of "<<" is missing');
+      this.wrong('sign', this.src.peek(2), undefined);
+      this.src.at++;
     }
     ctx.at = end;
     ctx.relative = inside.relative;
@@ -446,9 +513,9 @@ export class Reader {
     const { src } = this;
     const word = src.match(/[a-zA-Zé]+(?:-(?:sharp|flat|natural)+)?/y)?.[0] ?? '';
     if (ctx.mode === 'drums') {
-      return DRUMS.get(word) ?? this.fail(`"${word}" is no drum`);
+      return DRUMS.get(word) ?? this.wrong('drum', word, 38);
     }
-    const name = noteName(word, this.language) ?? this.fail(`"${word}" is no note`);
+    const name = noteName(word, this.language) ?? this.wrong('note', word, NO_NAME);
     // `a ,` is `a,`
     const marks = src.match(/(?:\s*[',])*/y)![0].replace(/\s/g, '');
     src.match(/[!?]*(?:=[',]*)?/y);
@@ -472,7 +539,7 @@ export class Reader {
     if (m) {
       const value = m[1] === '\\breve' ? 1 / 2 : m[1] === '\\longa' ? 1 / 4 : Number(m[1]);
       if (!Number.isInteger(Math.log2(value))) {
-        this.fail(`"${m[1]}" is no note value`);
+        return this.wrong('length', m[1]!, WHOLE / 4);
       }
       const scale = [...m[3]!.matchAll(/(\d+)(?:\/(\d+))?/g)].reduce((s, [, n, d]) => (s * Number(n)) / Number(d ?? 1), 1);
       this.length = { value, dots: m[2]!.length, scale };
@@ -533,7 +600,8 @@ export class Reader {
     while (!src.next(/>/y)) {
       src.space();
       if (src.end) {
-        this.fail('">" is missing');
+        this.wrong('chordEnd', '<', undefined);
+        break;
       }
       const now = pitches.at(-1);
       const string = src.match(/\\(\d+)/y);
@@ -591,7 +659,7 @@ export class Reader {
     const { src } = this;
     const root = src.match(/[a-zA-Z]+(?:-(?:sharp|flat))?/y)?.[0] ?? '';
     const silent = root === 'r' || root === 's' || root === 'R';
-    const name = silent ? undefined : (noteName(root, this.language) ?? this.fail(`"${root}" is no chord`));
+    const name = silent ? undefined : (noteName(root, this.language) ?? this.wrong('note', root, NO_NAME));
     src.match(/[',]*/y);
     const ticks = this.readLength() * ctx.factor;
     const kind = src.match(/:([a-z0-9.+^-]*)/y)?.[1] ?? '';
@@ -634,7 +702,7 @@ export class Reader {
     if (written !== undefined) {
       made.push(
         ...[...written.matchAll(/([a-z]+(?:-(?:sharp|flat))?)([',]*)/g)].map(([, word, marks]) => {
-          const name = noteName(word!, this.language) ?? this.fail(`"${word}" is no string`);
+          const name = noteName(word!, this.language) ?? this.wrong('note', word!, NO_NAME);
           return 48 + SEMITONES[name.step]! + name.alter + 12 * [...marks!].reduce((sum, m) => sum + (m === "'" ? 1 : -1), 0);
         }),
       );
@@ -1015,7 +1083,7 @@ export class Reader {
       case 'key': {
         src.space();
         const word = src.match(/[a-z]+(?:-(?:sharp|flat))?/y)?.[0] ?? '';
-        const tonic = noteName(word, this.language) ?? this.fail(`"${word}" is no key`);
+        const tonic = noteName(word, this.language) ?? this.wrong('note', word, NO_NAME);
         const mode = src.next(/\\([a-z]+)/y)?.[1] ?? 'major';
         const minor = mode === 'minor' || mode === 'aeolian';
         const pitch = SEMITONES[tonic.step]! + tonic.alter + ctx.transpose + (MODES[mode] ?? 0);
@@ -1105,6 +1173,9 @@ export class Reader {
         break;
       default:
         this.last.forEach((s) => s.techniques.push(...this.sign(name)));
+        if (!SILENT.test(name)) {
+          this.tell?.('command', this.line, `\\${name}`);
+        }
     }
   }
 
@@ -1227,7 +1298,7 @@ function fretted(beat: Beat, tuning: number[]): TabNote[] {
  */
 export function readLilyPond(text: string, build: Build, source: { importer: string; fileName?: string }): Project {
   const reader = new Reader(text);
-  const parts = chosen(reader.scores);
+  const parts = reader.scores.length || !reader.silent ? chosen(reader.scores) : [reader.silent];
   const [first] = parts;
   if (!first) {
     throw new Error('a LilyPond file without notes Tonwerk can read');
@@ -1247,8 +1318,10 @@ export function readLilyPond(text: string, build: Build, source: { importer: str
       .sort((a, b) => a.tick - b.tick);
   const meters = once(parts.flatMap((p) => p.meters));
   const staves = parts.flatMap((p) => p.staves.map((s) => ({ ...s, name: s.name || p.instrument })));
-  const sounding = staves.filter((s) => s.voices.some((v) => v.notes.length));
-  const end = placed(Math.max(...sounding.flatMap((s) => s.voices.flatMap((v) => v.notes.map((n) => n.tick + n.durationTicks)))));
+  const sounding = staves.filter((s) => s.voices.some((v) => (reader.scores.length ? v.notes : v.beats).length));
+  // the last bar may be one of rests
+  const ends = (v: Voice) => [...v.notes.map((n) => n.tick + n.durationTicks), ...v.beats.map((b) => b.tick + 1)];
+  const end = placed(sounding.flatMap((s) => s.voices.flatMap(ends)).reduce((a, b) => Math.max(a, b)));
   const bars = barsOf(meters, end);
   const last = bars.at(-1)!;
   const length = last.tick + (last.meter[0] * WHOLE) / last.meter[1];
@@ -1314,7 +1387,7 @@ export function readLilyPond(text: string, build: Build, source: { importer: str
     const { tuning } = staff;
     if (tuning && !staff.drums) {
       const tab = build.newTrack('tab', name, index) as TabTrack;
-      const [upper, lower] = staff.voices.filter((v) => v.notes.length);
+      const [upper, lower] = staff.voices.filter((v) => (reader.scores.length ? v.notes : v.beats).length);
       const beatsOf = (voice: Voice, b: number) => {
         const [from, to] = [bars[b]!.tick, bars[b + 1]?.tick ?? Infinity];
         let beats: TabBeat[] = [];

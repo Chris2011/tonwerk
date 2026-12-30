@@ -8,6 +8,23 @@
         "title": "LilyPond",
         "text": "A free program that makes sheet music from text: c’4 is a quarter note C. Many free classical scores are shared as LilyPond files (.ly)."
       }
+    },
+    "help": "c' d' e' f' g' a' b' are notes; one more ' is an octave higher, one less an octave lower. The number says how long: c'4 is a quarter, 2 a half, 8 an eighth, 4. a dotted one; without a number a note is as long as the one before. r is a rest, cis a C sharp, bes a B flat, {'<'}c' e' g'{'>'} a chord, ~ holds a note on, {'|'} ends a bar. On a tab \\3 says the string. The words stand in \\addlyrics, with -- between syllables.",
+    "problems": {
+      "note": "“{word}” is no note.",
+      "drum": "“{word}” is no drum.",
+      "length": "“{word}” is no length. There are 1, 2, 4, 8, 16, 32 and 64.",
+      "sign": "“{word}” means nothing here.",
+      "command": "Tonwerk does not know {word} and leaves it out.",
+      "outside": "“{word}” stands outside. Notes belong between two curly brackets.",
+      "open": "A bracket opened here is never closed: {word} is missing.",
+      "close": "{word} closes a bracket that was never opened.",
+      "chordEnd": "A chord needs its closing bracket: {'<'}c' e' g'{'>'}.",
+      "language": "Note names in “{word}” cannot be read yet.",
+      "empty": "There are no notes yet. They stand between two curly brackets.",
+      "other": "This text cannot be read.",
+      "long": "A bar here is too long.",
+      "short": "A bar here is too short."
     }
   }
 }
