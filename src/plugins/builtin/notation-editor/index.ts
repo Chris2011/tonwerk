@@ -13,7 +13,7 @@ export const notationEditorPlugin: Plugin = {
     name: 'notation-editor.name',
     description: 'notation-editor.description',
     icon,
-    version: '1.9.0',
+    version: '1.10.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'notenwerk',

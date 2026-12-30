@@ -3,7 +3,18 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.9.0] – Unreleased
+## [1.10.0] – Unreleased
+
+### Added
+
+- **LilyPond** as a third way to write notes as text, for staves, drums and tabs.
+
+### Fixed
+
+- A tab changed as text keeps its capo, and in a changed bar the techniques a text cannot say on the beats that stay.
+- The text and its sheet stood out of the screen when the window became narrower.
+
+## [1.9.0] – 2026-12-30 · Tonwerk 0.28.0
 
 ### Added
 

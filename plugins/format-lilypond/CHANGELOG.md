@@ -3,7 +3,15 @@
 The plugin `format-lilypond`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.4.0] – Unreleased
+## [1.5.0] – Unreleased
+
+### Added
+
+- **Notes and tabs as LilyPond text**, typed with the sheet beside it: short, with a help, and with mistakes in plain words at
+  their line.
+- A file of rests only opens as an empty song; rests at the end keep their bars.
+
+## [1.4.0] – 2026-12-30
 
 ### Added
 
