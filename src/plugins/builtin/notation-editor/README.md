@@ -16,8 +16,13 @@ then you tap.
 - **Save as …** for Guitar Pro, MuseScore and others.
 - **Pro mode** adds dots, triplets, holding a note, hammer-ons, slides, bends and other techniques, beats put in, the
   frets up to 24, other tunings, a capo, and every file format. Choose how many bars, then copy, paste or remove them.
-- **Keys:** arrows move, digits set the fret (1 and 2 quickly: 12), `+` and `−` the length, `.` dots, `R` rests, `Del`
-  deletes, `Space` plays.
+- **Two voices**, as fingerstyle pieces have them: in pro mode choose **Melody** or **Bass** and write each with its own rhythm.
+  The bass is drawn in grey. A tap on a note goes over to its voice; bars are repeated, copied and taken out with both. A tab with
+  two voices shows the choice in simple mode too.
+- **Keys:** arrows move, digits set the fret (1 and 2 quickly: 12), `+` and `−` the length, `.` dots, `R` rests, `V` changes
+  between melody and bass, `Del` deletes, `Space` plays.
+
+![A tab with two voices, the bass in grey below the melody](../../../../docs/screenshots/tab-voices.png)
 
 A song of the library opened in the studio brings its tabs along: choose the clip, then **Edit tab**. When its notes are
 changed elsewhere – in the piano roll, or cut in two – it is no tab any more; undo brings it back.
@@ -72,8 +77,9 @@ read. A short help stands below the text.
 - Title, tempo, meter and key of the text are those of the song.
 - What you change on the staff or the fretboard is changed in the text, and the other way round. Only what you change in the text
   is changed: notes played freely keep their timing. Your comments and line ends stay until the notes change elsewhere.
-- The text is about one part. Of a text with several parts or voices the first is taken; chord names and the
+- The two voices of a tab stand one after the other in alphaTex, each behind `\voice`.
+- The text is about one part. Of a text with several parts the first is taken; chord names and the
   instrument are not.
 - **Words** are in the text of a staff: below the notes as `w:Hal-le-lu-ja` in ABC, as `lyrics` at the note in alphaTex.
 
-One voice on each staff, one verse; no words in tabs yet. Package: Notenwerk.
+One voice on each staff (tabs have two), one verse; no words in tabs yet. Package: Notenwerk.

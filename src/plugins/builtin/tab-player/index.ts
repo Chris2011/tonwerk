@@ -22,7 +22,7 @@ export const tabPlayerPlugin: Plugin = {
     name: 'tab-player.name',
     description: 'tab-player.description',
     icon,
-    version: '1.2.2',
+    version: '1.2.3',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'riffwerk',

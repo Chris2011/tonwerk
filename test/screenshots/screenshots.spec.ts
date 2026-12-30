@@ -331,6 +331,26 @@ test('tab editor', async ({ page }) => {
   await shot(page, 'tab-editor');
 });
 
+test('tab with two voices', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-guitar').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId('mode-pro').click();
+  const write = async (length: number, ...places: [number, number][]) => {
+    await page.getByTestId(`tab-length-${length}`).click();
+    for (const [string, fret] of places) {
+      await page.getByTestId(`tab-fret-${string}-${fret}`).click();
+    }
+  };
+  await write(4, [5, 0], [4, 1], [4, 3], [4, 1], [4, 0], [4, 1], [3, 2], [3, 0]);
+  for (let i = 0; i < 8; i++) {
+    await page.getByTestId('tab-back').click();
+  }
+  await page.getByTestId('tab-voice-1').click();
+  await write(2, [1, 3], [2, 2], [0, 3], [1, 2]);
+  await shot(page, 'tab-voices');
+});
+
 test('note editor', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-piano').click();

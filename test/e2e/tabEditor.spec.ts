@@ -62,6 +62,35 @@ test('a tab written on the fretboard and with the keys, changed again from the s
   );
 });
 
+test('a bass below the melody: a second voice', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-guitar').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  // simple mode has one voice until a tab has two
+  await expect(page.getByTestId('tab-voice-1')).toBeHidden();
+  for (const fret of [0, 1, 3, 1]) {
+    await pick(page, 5, fret);
+  }
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('tab-back').click();
+  // the same time in the other voice: its bar is empty
+  await page.getByTestId('tab-voice-1').click();
+  await expect(where(page)).toContainText('Bar 1, note 1');
+  await page.getByTestId('tab-length-2').click();
+  await pick(page, 0, 0);
+  await pick(page, 1, 0);
+  await expect(where(page)).toContainText('Bar 2, note 1');
+
+  await page.getByTestId('tab-save').click();
+  const download = page.waitForEvent('download');
+  await page.getByTestId('tab-save-alphatex').click();
+  const tex = (await readFile(await (await download).path(), 'utf8')).replace(/\s+/g, ' ');
+  expect(tex).toMatch(/\\voice.*0\.1.*\\voice.*0\.6.*0\.5/);
+
+  await page.getByTestId('mode-simple').click();
+  await expect(page.getByTestId('tab-voice-0')).toBeVisible();
+});
+
 test('notes changed in the piano roll are no tab any more, and can be made one again', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-bass').click();

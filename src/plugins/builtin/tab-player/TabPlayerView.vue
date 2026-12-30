@@ -97,7 +97,13 @@ async function load(): Promise<void> {
   const base = import.meta.env.BASE_URL;
   api = new alphaTab.AlphaTabApi(sheet.value!, {
     core: { fontDirectory: `${base}font/`, includeNoteBounds: true },
-    display: { staveProfile: profile.value, layoutMode: layoutMode.value, accoladeBarPaddingRight: accoladePadding() },
+    display: {
+      staveProfile: profile.value,
+      layoutMode: layoutMode.value,
+      accoladeBarPaddingRight: accoladePadding(),
+      // a second voice in a grey one can read
+      resources: { secondaryGlyphColor: '#595959' },
+    },
     // Title and artist are in the page header already.
     notation: {
       elements: new Map([

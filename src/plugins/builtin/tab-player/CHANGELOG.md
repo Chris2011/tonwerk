@@ -3,7 +3,13 @@
 The plugin `tab-player`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.2] – Unreleased
+## [1.2.3] – Unreleased
+
+### Changed
+
+- A second voice is drawn in a darker grey, easier to read.
+
+## [1.2.2] – 2026-12-30 · Tonwerk 0.24.0
 
 ### Fixed
 
