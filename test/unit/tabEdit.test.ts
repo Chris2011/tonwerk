@@ -105,6 +105,27 @@ describe('writing a tab', () => {
   });
 });
 
+describe('two voices', () => {
+  const bass = { ...quarter, duration: 2, rest: false, notes: [{ string: 0, fret: 3 }] };
+
+  it('the second is edited as the first is, and the first stays', () => {
+    const { tab } = write([1, 2, 3]);
+    const below = edit.putFret(edit.swapped(tab), at(0, 0), 3, { duration: 2, dots: 0 }, ticks)!;
+    expect(edit.swapped(below).measures).toEqual([{ beats: tab.measures[0]!.beats, second: [bass] }]);
+    // nothing left of it: a tab of one voice again
+    expect(edit.swapped(edit.remove(edit.remove(below, at(0, 0))!, at(0, 0))!)).toEqual(tab);
+  });
+
+  it('going over to the other one keeps the time', () => {
+    const { tab } = write([1, 2, 3]);
+    const both = { ...tab, measures: [{ ...tab.measures[0]!, second: [bass, bass] }] };
+    expect(edit.across(both, at(0, 2, 4))).toEqual(at(0, 1, 4));
+    expect(edit.across(both, at(0, 1))).toEqual(at(0, 0));
+    expect(edit.across(edit.swapped(both), at(0, 1))).toEqual(at(0, 2));
+    expect(edit.across(tab, at(0, 2))).toEqual(at(0, 0));
+  });
+});
+
 describe('the cursor on the sheet', () => {
   const rect = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
   const bar = (index: number, x: number, y: number, beats: number) => ({
@@ -114,7 +135,7 @@ describe('the cursor on the sheet', () => {
       {
         realBounds: rect(x, y, 100, 50),
         beats: Array.from({ length: beats }, (_, i) => ({
-          beat: { index: i },
+          beat: { index: i, voice: { index: 0 } },
           onNotesX: x + 20 + i * 30,
           realBounds: rect(x + i * 30, y, 30, 50),
         })),
@@ -134,5 +155,8 @@ describe('the cursor on the sheet', () => {
     expect(cursorAt(drawn, 115, 90, 6)).toEqual(at(1, 0, 5));
     expect(cursorAt(drawn, 0, 400, 6)).toEqual(at(2, 0, 0));
     expect(cursorAt({ staffSystems: [] }, 0, 0, 6)).toBeUndefined();
+    // nothing drawn of a second voice
+    expect(cursorAt(drawn, 55, 111, 6, 1)).toBeUndefined();
+    expect(placeOf(drawn, at(1, 0, 5), 6, 1)).toBeUndefined();
   });
 });

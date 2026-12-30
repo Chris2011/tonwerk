@@ -10,7 +10,7 @@ export interface Rect {
 interface BeatBounds {
   realBounds: Rect;
   onNotesX: number;
-  beat: { index: number };
+  beat: { index: number; voice: { index: number } };
 }
 interface BarBounds {
   /** From the top line of the tab to its lowest. */
@@ -25,10 +25,10 @@ const barsOf = (drawn: Drawn) =>
   drawn.staffSystems.flatMap((s) => s.bars.flatMap(({ index, bars: [tab] }) => (tab ? [{ index, tab }] : [])));
 const gapOf = (tab: BarBounds, strings: number) => tab.realBounds.h / Math.max(1, strings - 1);
 
-/** Where the cursor goes on the sheet; undefined for a beat that is not drawn yet. `y` is the line of its string. */
-export function placeOf(drawn: Drawn, { bar, beat, string }: Cursor, strings: number) {
+/** Where the cursor goes on the sheet, in a voice of the tab (0 the first); undefined for a beat that is not drawn yet. `y` is the line of its string. */
+export function placeOf(drawn: Drawn, { bar, beat, string }: Cursor, strings: number, voice = 0) {
   const tab = barsOf(drawn).find((b) => b.index === bar)?.tab;
-  const there = tab?.beats.find((b) => b.beat.index === beat);
+  const there = tab?.beats.find((b) => b.beat.index === beat && b.beat.voice.index === voice);
   if (!tab || !there) {
     return undefined;
   }
@@ -37,14 +37,18 @@ export function placeOf(drawn: Drawn, { bar, beat, string }: Cursor, strings: nu
   return { x: there.onNotesX, y: y + (strings - 1 - string) * gap, top: y, height: h, gap };
 }
 
-/** The bar, beat and string at a point of the sheet: the nearest ones of the row it is in. */
-export function cursorAt(drawn: Drawn, x: number, y: number, strings: number): Cursor | undefined {
+/** The bar, beat and string at a point of the sheet: the nearest ones of the row it is in, in this voice. */
+export function cursorAt(drawn: Drawn, x: number, y: number, strings: number, voice = 0): Cursor | undefined {
   const middle = ({ tab }: { tab: BarBounds }) => tab.realBounds.y + tab.realBounds.h / 2;
   const bars = barsOf(drawn);
   const row = Math.min(...bars.map((b) => Math.abs(middle(b) - y)));
   const beats = bars
     .filter((b) => Math.abs(middle(b) - y) === row)
-    .flatMap(({ index, tab }) => tab.beats.map((b) => ({ bar: index, beat: b.beat.index, far: Math.abs(b.onNotesX - x), tab })));
+    .flatMap(({ index, tab }) =>
+      tab.beats
+        .filter((b) => b.beat.voice.index === voice)
+        .map((b) => ({ bar: index, beat: b.beat.index, far: Math.abs(b.onNotesX - x), tab })),
+    );
   const nearest = beats.sort((a, b) => a.far - b.far)[0];
   if (!nearest) {
     return undefined;

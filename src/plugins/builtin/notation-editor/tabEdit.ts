@@ -29,6 +29,19 @@ function spliced<T>(list: readonly T[], at: number, out: number, ...items: T[]):
 }
 const written = (beats: readonly Beat[]) => beats.reduce((sum, beat) => sum + tabBeatTicks(beat, PPQ), 0);
 
+/** The tab with its voices changed about: what edits `beats` then writes the second one. */
+export const swapped = (tab: ClipTab): ClipTab => ({
+  ...tab,
+  measures: tab.measures.map(({ beats, second = [] }) => ({ beats: second, ...(beats.length && { second: beats }) })),
+});
+/** The cursor in the other voice, at the same time. */
+export function across(tab: ClipTab, { bar, beat, string }: Cursor): Cursor {
+  const { beats, second = [] } = tab.measures[bar]!;
+  const tick = written(beats.slice(0, beat)) + SLACK;
+  const at = second.findIndex((_, i) => written(second.slice(0, i + 1)) > tick);
+  return { bar, beat: at < 0 ? second.length : at, string };
+}
+
 function withBeats(tab: ClipTab, bar: number, beats: Beat[]): ClipTab {
   return { ...tab, measures: tab.measures.map((measure, i) => (i === bar ? { ...measure, beats } : measure)) };
 }
