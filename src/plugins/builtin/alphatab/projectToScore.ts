@@ -315,10 +315,12 @@ export function projectToScore(alphaTab: AlphaTab, project: Project, hands?: 'pl
     if (track.kind !== 'instrument') {
       return;
     }
-    for (const { tick, text } of syllablesOf(track.lyrics ?? [])) {
+    for (const { tick, text, verse = 1 } of syllablesOf(track.lyrics ?? [])) {
       const beat = beatAt(score.tracks[index]!, writtenAt.get(track)?.get(tick) ?? tick);
       if (beat) {
-        beat.lyrics = [(beat.lyrics?.[0] ?? '') + text];
+        // a line a verse, also those above it that have nothing here
+        beat.lyrics = Array.from({ length: Math.max(verse, beat.lyrics?.length ?? 0) }, (_, v) => beat.lyrics?.[v] ?? '');
+        beat.lyrics[verse - 1] += text;
       }
     }
   });
@@ -343,6 +345,20 @@ export function withHyphens(score: model.Score): model.Score {
   for (const track of score.tracks) {
     for (const beat of track.staves.flatMap((s) => s.bars.flatMap((b) => b.voices.flatMap((v) => v.beats)))) {
       beat.lyrics = beat.lyrics?.map((words) => (/\S$/.test(words) ? `${words}-` : words.trim())) ?? null;
+    }
+  }
+  return score;
+}
+
+/**
+ * Several verses in straight rows, for the sheet only: alphaTab makes a row as high as the letters in it, so "un" would
+ * move up and an empty one vanish. It takes a character it does not know, as this space without width, for its tallest.
+ */
+export function inRows(score: model.Score): model.Score {
+  for (const track of score.tracks) {
+    const sung = track.staves.flatMap((s) => s.bars.flatMap((b) => b.voices.flatMap((v) => v.beats))).filter((beat) => beat.lyrics);
+    if (sung.some((beat) => beat.lyrics!.length > 1)) {
+      sung.forEach((beat) => (beat.lyrics = beat.lyrics!.map((words) => `${words}\u200b`)));
     }
   }
   return score;

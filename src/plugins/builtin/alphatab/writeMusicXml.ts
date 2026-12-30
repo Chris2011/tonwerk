@@ -156,7 +156,8 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
     const staff = track.staves[0]!;
     // alphaTab gives drum staves strings too: they are none to write
     const strings = staff.isStringed && !staff.isPercussion ? staff.stringTuning.tunings : [];
-    let inWord = false;
+    /** By verse. */
+    const inWord: boolean[] = [];
     const slurred: boolean[] = [];
     const two = track.staves.length > 1;
     out.push(`<part id="${id}">`);
@@ -237,7 +238,6 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
         // one slur from the first bound note to the one the last is bound to
         const slur = beat.isLegatoOrigin === !!slurred[s] ? '' : `<slur type="${slurred[s] ? 'stop' : 'start'}" number="${s + 1}"/>`;
         slurred[s] = beat.isLegatoOrigin;
-        const words = beat.lyrics?.[0];
         beat.notes.forEach((note, n) => {
           const ties = (note.isTieDestination ? '<tie type="stop"/>' : '') + (note.isTieOrigin ? '<tie type="start"/>' : '');
           const tied = (note.isTieDestination ? '<tied type="stop"/>' : '') + (note.isTieOrigin ? '<tied type="start"/>' : '');
@@ -252,14 +252,16 @@ export function writeMusicXml(alphaTab: AlphaTab, score: model.Score): string {
           const staccato = note.isStaccato ? '<articulations><staccato/></articulations>' : '';
           const marks = tied + (n === 0 ? slur + tuplet : '') + technical + staccato;
           const notations = marks ? `<notations>${marks}</notations>` : '';
-          let lyric = '';
-          if (n === 0 && words) {
+          const lyric = (n === 0 ? (beat.lyrics ?? []) : []).map((words, verse) => {
+            if (!words) {
+              return '';
+            }
             const ends = /\s$/.test(words);
-            const syllabic = ends ? (inWord ? 'end' : 'single') : inWord ? 'middle' : 'begin';
-            inWord = !ends;
-            lyric = `<lyric number="1"><syllabic>${syllabic}</syllabic><text>${esc(words.trim())}</text></lyric>`;
-          }
-          out.push(`<note>${n > 0 ? '<chord/>' : ''}${head}${look}${notations}${lyric}</note>`);
+            const syllabic = ends ? (inWord[verse] ? 'end' : 'single') : inWord[verse] ? 'middle' : 'begin';
+            inWord[verse] = !ends;
+            return `<lyric number="${verse + 1}"><syllabic>${syllabic}</syllabic><text>${esc(words.trim())}</text></lyric>`;
+          });
+          out.push(`<note>${n > 0 ? '<chord/>' : ''}${head}${look}${notations}${lyric.join('')}</note>`);
         });
       }
       out.push('</measure>');

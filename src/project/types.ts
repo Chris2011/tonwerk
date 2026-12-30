@@ -244,6 +244,8 @@ export interface Lyric {
   text: string;
   /** It starts a new line of the lyrics. */
   line?: boolean;
+  /** Sung when the melody comes again: 2, 3 …; the first verse has none. */
+  verse?: number;
 }
 
 /** `state`: what the instrument keeps beside its knobs, as text only it understands. */

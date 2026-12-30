@@ -54,7 +54,8 @@ const lyrics = computed(() => {
     return [];
   }
   const timeline = timelineOf(project);
-  return (track.lyrics ?? []).map((l) => ({ ...l, time: timeline.ms(l.tick) }));
+  // the melody is played once, with its first verse
+  return (track.lyrics ?? []).filter((l) => !l.verse).map((l) => ({ ...l, time: timeline.ms(l.tick) }));
 });
 /** The keys shown: the part's range, whole octaves, at least two. */
 const range = computed(() => {

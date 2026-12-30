@@ -67,7 +67,7 @@ function addKeys(alphaTab: typeof AlphaTabModule, file: InstanceType<typeof Alph
   });
 }
 
-/** The words of the first part that has some, as MIDI's lyrics (FF 05), a syllable a note; a MIDI file has one singer. */
+/** The first verse of the first part that has words, as MIDI's lyrics (FF 05), a syllable a note; a MIDI file has one singer. */
 function addWords(alphaTab: typeof AlphaTabModule, file: InstanceType<typeof AlphaTabModule.midi.MidiFile>, score: model.Score): void {
   class Syllable extends alphaTab.midi.MidiEvent {
     constructor(
@@ -83,10 +83,11 @@ function addWords(alphaTab: typeof AlphaTabModule, file: InstanceType<typeof Alp
     }
   }
   const beatsOf = (track: model.Track) => track.staves.flatMap((s) => s.bars.flatMap((b) => b.voices.flatMap((v) => v.beats)));
-  const singer = score.tracks.find((track) => beatsOf(track).some((beat) => beat.lyrics));
+  const singer = score.tracks.find((track) => beatsOf(track).some((beat) => beat.lyrics?.[0]));
   for (const beat of singer ? beatsOf(singer) : []) {
-    if (beat.lyrics) {
-      const text = new TextEncoder().encode(beat.lyrics[0]!.slice(0, 30));
+    const words = beat.lyrics?.[0];
+    if (words) {
+      const text = new TextEncoder().encode(words.slice(0, 30));
       file.addEvent(new Syllable(singer!.index, beat.absolutePlaybackStart, text));
     }
   }

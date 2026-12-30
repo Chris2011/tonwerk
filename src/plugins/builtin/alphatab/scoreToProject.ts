@@ -120,11 +120,14 @@ export function scoreToProject(score: model.Score, build: Pick<Formats, 'newProj
     const instrument = build.newTrack('instrument', common.name, index) as InstrumentTrack;
     // a tied note lengthens the one it is tied to: one note, not a new stroke
     const made = new Map<model.Note, InstrumentTrack['clips'][number]['notes'][number]>();
-    const lyrics = track.staves.flatMap(beatsOf).flatMap((beat) => {
-      const words = text(beat.lyrics?.[0] ?? '');
-      // as our lyrics are kept: a space ends a word, a syllable that goes on has none
-      return words ? [{ tick: beat.absolutePlaybackStart, text: words.endsWith('-') ? words.slice(0, -1) : `${words} ` }] : [];
-    });
+    const lyrics = track.staves.flatMap(beatsOf).flatMap((beat) =>
+      (beat.lyrics ?? []).flatMap((line, v) => {
+        const words = text(line);
+        // as our lyrics are kept: a space ends a word, a syllable that goes on has none
+        const said = words.endsWith('-') ? words.slice(0, -1) : `${words} `;
+        return words ? [{ tick: beat.absolutePlaybackStart, text: said, ...(v && { verse: v + 1 }) }] : [];
+      }),
+    );
     // a piano: the right hand on the upper staff, the left on the one below
     const notes = track.staves.flatMap((part, i) => {
       const articulation = articulationsOf(part);

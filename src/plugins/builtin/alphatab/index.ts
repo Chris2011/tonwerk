@@ -4,7 +4,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 import { checkTex } from './checkTex';
-import { projectToScore, withHyphens } from './projectToScore';
+import { inRows, projectToScore, withHyphens } from './projectToScore';
 import { readScore } from './readScore';
 import { scoreToProject } from './scoreToProject';
 import { writeProject, type ScoreTarget } from './writeProject';
@@ -57,7 +57,7 @@ export const alphaTabPlugin: Plugin = {
       readScore,
       checkTex,
       projectToScore: async (project, hands) => projectToScore(await import('@coderline/alphatab'), project, hands),
-      projectToSheet: async (project, hands) => withHyphens(projectToScore(await import('@coderline/alphatab'), project, hands)),
+      projectToSheet: async (project, hands) => inRows(withHyphens(projectToScore(await import('@coderline/alphatab'), project, hands))),
       writeProject,
     });
   },

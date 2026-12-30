@@ -60,7 +60,9 @@ export function joinHands<S extends ReadStaff>(staves: readonly S[], braceOf: (s
           .flatMap((s, i) => (both ? s.notes.map((n): Note => ({ ...n, hand: i ? 'left' : 'right' })) : s.notes))
           .sort((a, b) => a.tick - b.tick || a.pitch - b.pitch),
         // of words both staves have at one time the upper ones
-        lyrics: lyrics.filter((l, i) => lyrics.findIndex((o) => o.tick === l.tick) === i).sort((a, b) => a.tick - b.tick),
+        lyrics: lyrics
+          .filter((l, i) => lyrics.findIndex((o) => o.tick === l.tick && o.verse === l.verse) === i)
+          .sort((a, b) => a.tick - b.tick),
       },
     ];
   });

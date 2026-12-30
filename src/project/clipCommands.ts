@@ -59,16 +59,18 @@ const LYRICS = {
       tick: { type: 'number', minimum: 0 },
       text: { type: 'string' },
       line: { type: 'boolean', description: 'A new line of the song text begins here' },
+      verse: { type: 'integer', minimum: 1, description: 'Which verse it belongs to, when the melody is sung more than once' },
     },
     required: ['tick', 'text'],
   },
 } satisfies JsonSchema;
 
 function lyricsFrom(given: unknown): Lyric[] {
-  const lyrics = (Array.isArray(given) ? given : []).map(({ tick, text, line }: Partial<Lyric>) => ({
+  const lyrics = (Array.isArray(given) ? given : []).map(({ tick, text, line, verse }: Partial<Lyric>) => ({
     tick: Number(tick),
     text: String(text ?? ''),
     ...(line && { line: true }),
+    ...(Number(verse) > 1 && { verse: Math.floor(Number(verse)) }),
   }));
   if (!lyrics.every((l) => l.tick >= 0 && l.text)) {
     throw new AppError('clip.invalid', 'Words need a time and a text');
