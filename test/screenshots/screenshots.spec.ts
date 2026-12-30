@@ -364,6 +364,21 @@ test('note editor', async ({ page }) => {
   await shot(page, 'note-editor');
 });
 
+test('notes as text', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-text').click();
+  const text = page.getByTestId('text-area');
+  await expect(text).not.toHaveValue('', { timeout: 20_000 });
+  const tune =
+    'X:1\nT:Ode to Joy\nM:4/4\nL:1/4\nQ:1/4=110\nK:C\n% the tune\ne e f g | g f e d |\nc c d e | e3/2 d/ d2 |\ne e f g | g f e d |\n';
+  await text.fill(tune);
+  await expect(page.getByTestId('tab-play')).toBeEnabled();
+  await page.waitForTimeout(1500);
+  await text.fill(tune.replace(/g f e d \|\n$/, 'g h e d |\n'));
+  await expect(page.getByTestId('text-problems')).toContainText('Line 10');
+  await shot(page, 'note-text');
+});
+
 test('drum notes', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-drums').click();

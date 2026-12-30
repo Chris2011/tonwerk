@@ -50,7 +50,7 @@ and keeps your data on your own device.
   **[mixer](src/plugins/builtin/mixer/README.md)** with effects, **[mastering](src/plugins/builtin/mastering/README.md)** in one
   step, and the **[export](src/plugins/builtin/export-audio/README.md)** as WAV, FLAC, MP3, OGG or Opus.
 - **[Tabs and notes](src/plugins/builtin/notation-editor/README.md)** – write a tab on a fretboard, or notes on a staff with piano keys or a MIDI keyboard; hear them,
-  save them for Guitar Pro, MuseScore and others.
+  save them for Guitar Pro, MuseScore and others. Or type them as text, in ABC or alphaTex.
 - **[Sound editor](src/plugins/builtin/sound-editor/README.md)** – open or record one sound, cut out what is too much,
   take the noise out, fade it, make it louder, and save it as MP3 or WAV or take it on into the studio.
 - **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points

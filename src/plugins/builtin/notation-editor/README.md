@@ -52,4 +52,21 @@ sixteenths or as triplets but keep their timing until you change them; how loud 
 A triplet fills a beat of its own: three eighths, or three quarters in two beats; triplets of sixteenths are not there yet.
 ![A beat on a staff, with drum pads below](../../../../docs/screenshots/drum-notes.png)
 
+## Notes as text
+
+![A tune as text, with its sheet beside it](../../../../docs/screenshots/note-text.png)
+
+**A tune as text** on the start page, or **As text** above any tab or staff. Type, and the sheet follows as soon as the text can be
+read. A short help stands below the text.
+
+- **ABC** is how folk tunes are shared: `C D E F | G2 G2 |`. **alphaTex** also knows strings and frets (`3.6` is fret 3 on
+  string 6), so tabs are written in it, and it keeps both hands of a piano.
+- **Mistakes** stand below the text with their line; tap one to go there. Until they are mended the song stays as it was. A bar
+  that is too long or too short is only pointed out.
+- Title, tempo, meter and key of the text are those of the song.
+- What you change on the staff or the fretboard is changed in the text, and the other way round. Only what you change in the text
+  is changed: notes played freely keep their timing. Your comments and line ends stay until the notes change elsewhere.
+- The text is about one part. Of a text with several parts or voices the first is taken; words, chord names and the
+  instrument are not.
+
 One voice on each staff; no words on the staff yet. Package: Notenwerk.
