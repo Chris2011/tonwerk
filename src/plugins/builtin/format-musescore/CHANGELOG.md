@@ -3,6 +3,12 @@
 The plugin `format-musescore`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.0] – Unreleased
+
+### Added
+
+- A piano is saved on two staves, and opened songs remember which hand plays a note.
+
 ## [1.1.0] – 2026-12-29 · Tonwerk 0.20.0
 
 ### Added

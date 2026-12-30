@@ -3,7 +3,14 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.3.0] – Unreleased
+## [1.4.0] – Unreleased
+
+### Added
+
+- **A piano has two staves**, one for each hand. Tap the staff you mean, or choose the hand (keys: page up, page down). Bars are
+  repeated and taken out for both hands together.
+
+## [1.3.0] – 2026-12-29 · Tonwerk 0.21.0
 
 ### Added
 

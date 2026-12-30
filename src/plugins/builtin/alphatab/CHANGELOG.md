@@ -3,7 +3,18 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.3.1] – Unreleased
+## [1.4.0] – Unreleased
+
+### Added
+
+- Two hands on two staves (`projectToScore(project, hands)`), saved so as Guitar Pro 6 to 8, MusicXML and alphaTex.
+
+### Fixed
+
+- The left hand of a piano is no longer lost when a Guitar Pro, MusicXML or alphaTex file is opened as a song.
+- A piano from a Guitar Pro file opens as notes, not as a tab.
+
+## [1.3.1] – 2026-12-29 · Tonwerk 0.21.0
 
 ### Fixed
 

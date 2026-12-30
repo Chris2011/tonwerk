@@ -222,7 +222,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 ✅ |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
-| `notation-editor` | Visual notation/tab editor | P9 – tabs, notes and drums ✅ |
+| `notation-editor` | Visual notation/tab editor | P9 – tabs, notes (piano on two staves) and drums ✅ |
 | `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
@@ -1310,7 +1310,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [ ] Tabs: a second voice
 - [x] Notes: a staff to write on, for every instrument track, with the piano keys or a MIDI keyboard
 - [x] Notes: triplets (`beatsOfBar`) and dynamics, kept by every writer
-- [ ] Notes: words; two staves for the piano; triplets of sixteenths
+- [x] Notes: two staves for the piano, kept by GP6–8, MusicXML, alphaTex and MuseScore
+- [ ] Notes: words; triplets of sixteenths; both hands in ABC, LilyPond and MEI too
 - [x] Drums on a staff
 - [ ] Plugin `notation-text`: the song as text (alphaTex and ABC first, then TonScript and LilyPond), errors in plain words at
   their line, in sync with the sheet
@@ -1398,6 +1399,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **A piano on two staves** (`notation-editor` 1.4.0, `alphatab` 1.4.0, `format-musescore` 1.2.0, `tab-player` 1.2.1,
+  `piano-roll` 1.0.1, app 0.22.0). `Note.hand` says which staff a note is on; without it middle C decides (`src/project/hands.ts`),
+  and only a piano that goes below G3 counts as played with two hands. The editor edits one hand at a time, so `staffEdit` did not
+  change; bars are repeated and removed for both. `projectToScore` gives two staves only to who asks for them, so writers that know
+  one staff (ABC, LilyPond, MEI, GP5) lose no note. Found on the way: `scoreToProject` read only the first staff, and took a piano
+  of Guitar Pro for a tab. Limits: a note cannot be handed to the other hand yet; one voice per staff.
 - 2026-12-29 – **Drums on a staff** (`notation-editor` 1.3.0, `alphatab` 1.3.1, `studio` 1.3.2, app 0.21.0). The same editor with
   pads (`drums.ts`, `DrumPads.vue`); alphaTab's lines name the drum of a tap. Hits have no length that matters, so writing adds
   instead of replacing, the chosen length is the step of the cursor, and `asHits` writes each hit up to the next one or the end
