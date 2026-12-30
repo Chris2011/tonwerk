@@ -3,7 +3,17 @@
 The plugin `format-abc`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.4.0] – Unreleased
+## [1.5.0] – Unreleased
+
+### Added
+
+- **Both hands of a piano**: two voices in a brace (`%%score {1 2}`) are opened as one part, and saved so.
+
+### Fixed
+
+- After a change of meter, a second voice was told its bars were too long or too short.
+
+## [1.4.0] – 2026-12-30
 
 ### Added
 

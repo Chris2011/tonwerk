@@ -1,6 +1,6 @@
 {
   "name": "LilyPond files",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Opens and saves LilyPond scores (.ly), sheet music written as text: staves, tabs, drums, chord names, words, tempo, meter and key – pasted as text too.",
   "license": "Apache-2.0",

@@ -3,7 +3,13 @@
 The plugin `format-lilypond`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.0] – Unreleased
+## [1.3.0] – Unreleased
+
+### Added
+
+- **Both hands of a piano**: the staves of a `PianoStaff` are opened as one part, and saved so.
+
+## [1.2.0] – 2026-12-30
 
 ### Added
 
