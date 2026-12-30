@@ -1,6 +1,7 @@
 import type { Plugin } from '@/plugin-api';
 import { alphaTabPlugin } from './builtin/alphatab';
 import { examplePlugin } from '../../plugins/example/src';
+import { tonScriptPlugin } from './builtin/format-tonscript';
 import { alphaTexPlugin } from './builtin/format-alphatex';
 import { guitarProPlugin } from './builtin/format-guitarpro';
 import { chordProFormatPlugin } from '../../plugins/format-chordpro/src';
@@ -96,6 +97,7 @@ export const builtinPlugins: Plugin[] = [
   guitarProPlugin,
   musicXmlPlugin,
   museScorePlugin,
+  tonScriptPlugin,
   alphaTexPlugin,
   midiFormatPlugin,
   ...(BUNDLE_PACKAGES

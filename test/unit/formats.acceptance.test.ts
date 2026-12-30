@@ -28,6 +28,8 @@ const FILES: Record<string, string> = {
   powertab: 'powertab/riff.ptb',
   soundcraft: 'soundcraft/band.scraft',
   texttab: 'texttab/lantern.txt',
+  tonscript: 'tonscript/band.tonscript',
+  'tonscript-text': 'tonscript/band.tonscript',
   tuxguitar: 'tuxguitar/riff.tg',
   ultrastar: 'karaoke/duet.txt',
 };

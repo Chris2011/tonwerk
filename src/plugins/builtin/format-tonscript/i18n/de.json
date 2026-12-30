@@ -1,0 +1,30 @@
+{
+  "format-tonscript": {
+    "name": "TonScript",
+    "description": "Tonwerks eigene Schreibweise für Musik als Text: c4 d e f. Für Noten, Tabs, Schlagzeug und Liedtext, kurz genug zum Tippen.",
+    "format": "TonScript",
+    "term": {
+      "title": "TonScript",
+      "text": "Tonwerks eigene Schreibweise für Musik als Text. „c4 d e f“ sind vier Viertelnoten, „g2“ ist eine halbe Note. Getippt wird in Tabs und Noten › Als Text."
+    },
+    "help": "c d e f g a b sind Noten (b ist das deutsche H, bb das deutsche B), c' eine Oktave höher, c, eine tiefer, f# ein Fis, eb ein Es. Die Zahl sagt, wie lang: c4 eine Viertel, c2 eine Halbe, c8 eine Achtel, c4. eine punktierte, c8t eine aus einer Triole; ohne Zahl ist eine Note so lang wie die davor. r ist eine Pause, (c e g) ein Akkord, c4~ c hält eine Note weiter, {'|'} beendet den Takt. Tab: 6/3:8 ist Saite 6, Bund 3, eine Achtel. Schlagzeug: kick4 snare hihat8. Liedtext unter der Zeile: words: Hal-le-lu-ja.",
+    "problems": {
+      "word": "„{word}“ bedeutet hier nichts.",
+      "h": "„{word}“: Das H schreibt man b, das deutsche B bb.",
+      "setting": "„{word}:“ kennt Tonwerk nicht.",
+      "value": "„{word}“ passt hier nicht.",
+      "length": "„{word}“: Eine Länge ist 1, 2, 4, 8, 16, 32 oder 64.",
+      "range": "„{word}“ ist zu hoch oder zu tief.",
+      "string": "„{word}“: Diese Saite gibt es nicht.",
+      "fret": "„{word}“: Diesen Bund gibt es nicht.",
+      "mixed": "„{word}“: Noten, Bünde und Schlagzeug brauchen je einen eigenen Teil. Eine Zeile wie „part: Bass“ beginnt einen.",
+      "chord": "„{word}“: Ein Akkord steht in Klammern, z. B. (c e g).",
+      "quote": "{word}: Ein Akkordsymbol steht in Anführungszeichen, z. B. \"Am\".",
+      "empty": "Noch keine Noten.",
+      "short": "Dieser Takt ist zu kurz.",
+      "long": "Dieser Takt ist zu lang.",
+      "tabWords": "Ein Tab hat keinen Liedtext.",
+      "manyWords": "Mehr Wörter als Noten in der Zeile darüber."
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "format-tonscript": {
+    "name": "TonScript",
+    "description": "Tonwerk's own way to write music as text: c4 d e f. For notes, tabs, drums and words, short enough to type.",
+    "format": "TonScript",
+    "term": {
+      "title": "TonScript",
+      "text": "Tonwerk's own way to write music as text. \"c4 d e f\" are four quarter notes, \"g2\" is a half note. It is typed in Tabs and notes › As text."
+    },
+    "help": "c d e f g a b are notes, c' an octave higher, c, one lower, f# a sharp, bb a flat. The number says how long: c4 a quarter, c2 a half, c8 an eighth, c4. a dotted one, c8t one of a triplet; without a number a note is as long as the one before. r is a rest, (c e g) a chord, c4~ c holds a note on, {'|'} ends a bar. Tab: 6/3:8 is string 6, fret 3, an eighth. Drums: kick4 snare hihat8. Words below the line: words: Hal-le-lu-ja.",
+    "problems": {
+      "word": "“{word}” means nothing here.",
+      "h": "“{word}”: the note h is written b, and the one a half step lower bb.",
+      "setting": "Tonwerk does not know “{word}:”.",
+      "value": "“{word}” does not fit here.",
+      "length": "“{word}”: a length is 1, 2, 4, 8, 16, 32 or 64.",
+      "range": "“{word}” is too high or too low.",
+      "string": "“{word}”: there is no such string.",
+      "fret": "“{word}”: there is no such fret.",
+      "mixed": "“{word}”: notes, frets and drums each need a part of their own. A line like “part: Bass” begins one.",
+      "chord": "“{word}”: a chord stands in brackets, like (c e g).",
+      "quote": "{word}: a chord symbol stands in quotes, like \"Am\".",
+      "empty": "There are no notes yet.",
+      "short": "This bar is too short.",
+      "long": "This bar is too long.",
+      "tabWords": "A tab has no words.",
+      "manyWords": "There are more words than notes in the line above."
+    }
+  }
+}
