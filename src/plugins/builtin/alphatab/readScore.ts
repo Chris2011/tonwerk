@@ -54,6 +54,27 @@ async function readableXml(data: ArrayBuffer): Promise<Uint8Array> {
 }
 
 /**
+ * “Let ring throughout”, a setting of a whole track in Guitar Pro 7 and 8, which alphaTab does not read: it goes on every
+ * note. shortcut: not for Guitar Pro 6, whose container only alphaTab opens.
+ */
+async function letRing(score: model.Score, data: ArrayBuffer): Promise<void> {
+  if (new TextDecoder().decode(data.slice(0, 2)) !== 'PK') {
+    return;
+  }
+  const gpif = (await (await (await unzip(new Blob([data]))).get('Content/score.gpif')?.())?.text()) ?? '';
+  const order = /<MasterTrack>[\s\S]*?<Tracks>([^<]*)</.exec(gpif)?.[1]?.trim().split(/\s+/) ?? [];
+  for (const [, id, track] of gpif.matchAll(/<Track id="([^"]*)">([\s\S]*?)<\/Track>/g)) {
+    if (track!.includes('<LetRingThroughout')) {
+      const beats = score.tracks[order.indexOf(id!)]?.staves.flatMap((s) => s.bars.flatMap((b) => b.voices.flatMap((v) => v.beats))) ?? [];
+      for (const beat of beats.filter((b) => b.notes.length)) {
+        beat.isLetRing = true;
+        beat.notes.forEach((note) => (note.isLetRing = true));
+      }
+    }
+  }
+}
+
+/**
  * Reads a song file with alphaTab: Guitar Pro 3–8, GPX, MusicXML and Capella by detection, alphaTex by its file
  * name. alphaTab is loaded here, on first use – not when the app starts (ADR-004). Throws when the file is broken.
  */
@@ -69,6 +90,9 @@ export async function readScore(file: { name: string; data: ArrayBuffer }): Prom
     MUSICXML.test(file.name) ? await readableXml(file.data) : new Uint8Array(file.data),
     settings,
   );
+  if (/\.gp$/i.test(file.name)) {
+    await letRing(score, file.data);
+  }
   if (MUSICXML.test(file.name) && score.subTitle) {
     // a song of a collection: alphaTab takes the collection (`work-title`) for its title
     [score.title, score.subTitle] = [score.subTitle, score.title];

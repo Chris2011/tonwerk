@@ -6,7 +6,7 @@ import { writeProject } from '@/plugins/builtin/alphatab/writeProject';
 import { readMidi } from '@/plugins/builtin/format-midi/readMidi';
 import { createProject, createTrack } from '@/project/schema';
 import type { Project } from '@/project/types';
-import { zip } from '@/shared/zip';
+import { unzip, zip } from '@/shared/zip';
 
 const build = { newProject: createProject, newTrack: createTrack };
 const bytes = (path: string) => {
@@ -25,6 +25,19 @@ describe('songs written by alphaTab (save as)', () => {
     const [before, after] = [tabOf(original)!, tabOf(again)!];
     expect(after.tuning).toEqual(before.tuning);
     expect(after.measures).toEqual(before.measures);
+  });
+
+  it('Guitar Pro 7: “let ring throughout” of a track is on each of its notes', async () => {
+    const entries = await unzip(
+      new Blob([buffer(await writeProject(await read('riff.gp5', bytes('test/fixtures/guitarpro/riff.gp5')), 'gp7'))]),
+    );
+    const files = await Promise.all([...entries].map(async ([name, open]) => ({ name, data: await open() })));
+    const gpif = files.find((f) => f.name === 'Content/score.gpif')!;
+    gpif.data = new Blob([(await gpif.data.text()).replace(/(<Track id="[^"]*">)/, '$1<LetRingThroughout />')]);
+    const ringing = tabOf(await read('riff.gp', await (await zip(files)).arrayBuffer()))!;
+    const notes = ringing.measures.flatMap((m) => m.beats.flatMap((b) => b.notes));
+    expect(notes.length).toBeGreaterThan(0);
+    expect(notes.every((n) => n.techniques?.some((t) => t.type === 'letRing'))).toBe(true);
   });
 
   it.each([
