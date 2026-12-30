@@ -60,7 +60,8 @@ The staff shows the notes of the clip, so every part of a song can be opened: ch
 music**. What you change here is changed in the piano roll too, and the other way round. Notes played freely are drawn on
 sixteenths or as triplets but keep their timing until you change them; how loud they are is shown bar by bar.
 
-A triplet fills a beat of its own: three eighths, or three quarters in two beats; triplets of sixteenths are not there yet.
+A triplet fills a beat of its own: three eighths, or three quarters in two beats. Three sixteenths fill half a beat; the other
+half can be straight.
 ![A beat on a staff, with drum pads below](../../../../docs/screenshots/drum-notes.png)
 
 ## Notes as text

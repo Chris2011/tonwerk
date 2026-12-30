@@ -74,7 +74,7 @@ function strike(pitch: number, join: boolean): boolean {
   if (!together && !join) {
     last = tick;
     // over what is there: a kick every beat under a hi-hat in eighths
-    cursor.value = { tick: edit.settle(tick + ticks.value) };
+    cursor.value = { tick: edit.settle(tick + ticks.value, ticks.value) };
   }
   return true;
 }
@@ -94,7 +94,7 @@ function write(pitch: number, join = false): void {
   } else {
     last = tick;
     void staff.save(edit.put(notes.value, tick, pitch, ticks.value, velocity.value));
-    cursor.value = { tick: edit.settle(tick + ticks.value) };
+    cursor.value = { tick: edit.settle(tick + ticks.value, ticks.value) };
   }
   next.value = undefined;
   hear(pitch);
@@ -102,7 +102,7 @@ function write(pitch: number, join = false): void {
 /** A note that is there is chosen; on a free line one is written. */
 function tap({ staff: on, tick, step, pitch }: Tapped): void {
   hand.value = on ? 'left' : 'right';
-  cursor.value = { tick: Math.max(staff.least.value, edit.settle(tick, Math.floor)), pitch };
+  cursor.value = { tick: Math.max(staff.least.value, edit.settle(tick, ticks.value, Math.floor)), pitch };
   next.value = undefined;
   if (pitch === undefined) {
     write(kit.value ? drumOn(lineOf(step)) : pitchOf(step, accidentals.value));
@@ -129,7 +129,7 @@ function rest(): void {
     return;
   }
   void staff.save(edit.clear(notes.value, tick, tick + ticks.value));
-  cursor.value = { tick: edit.settle(tick + ticks.value) };
+  cursor.value = { tick: edit.settle(tick + ticks.value, ticks.value) };
 }
 function remove(): void {
   if (chord.value.length) {
@@ -389,7 +389,7 @@ onBeforeUnmount(() => listening.dispose());
         <TwToggle
           v-if="pro"
           v-model="triplet"
-          :disabled="length.duration !== 4 && length.duration !== 8"
+          :disabled="!edit.THREES.includes(length.duration)"
           :label="t('notation-editor.triplet')"
           data-testid="tab-triplet"
         />

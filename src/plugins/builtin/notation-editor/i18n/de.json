@@ -146,7 +146,7 @@
       "connected": "Spielt mit: {names}",
       "none": "Kein MIDI-Keyboard gefunden. Steck eines an, es geht sofort."
     },
-    "tripletPlace": "Eine Triole braucht einen Schlag für sich. Geh zuerst an den Anfang eines Schlags.",
+    "tripletPlace": "Eine Triole beginnt mit einem Schlag, eine aus Sechzehnteln auch einen halben Schlag später. Geh zuerst dorthin.",
     "loudness": "Wie laut, ab hier",
     "levels": {
       "ppp": "So leise wie möglich",

@@ -146,7 +146,7 @@
       "connected": "Plays along: {names}",
       "none": "No MIDI keyboard found. Plug one in; it works at once."
     },
-    "tripletPlace": "A triplet needs a beat to itself. Go to the start of a beat first.",
+    "tripletPlace": "A triplet starts with a beat, one of sixteenths also half a beat later. Go there first.",
     "loudness": "How loud, from here on",
     "levels": {
       "ppp": "As soft as possible",

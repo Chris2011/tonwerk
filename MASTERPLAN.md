@@ -1312,7 +1312,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Notes: triplets (`beatsOfBar`) and dynamics, kept by every writer
 - [x] Notes: two staves for the piano, kept by GP6–8, MusicXML, alphaTex and MuseScore
 - [x] Notes: words, one field for all of them, kept by every writer with words
-- [ ] Notes: triplets of sixteenths; both hands in ABC, LilyPond and MEI too; a second verse
+- [x] Notes: triplets of sixteenths (`stepsOf` in `writtenNotes.ts`)
+- [ ] Notes: both hands in ABC, LilyPond and MEI too; a second verse
 - [x] Drums on a staff
 - [x] Notes as text: alphaTex and ABC, errors in plain words at their line, in sync with the sheet (in `notation-editor`)
 - [x] Notes as text: words
@@ -1401,6 +1402,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P9, triplets of sixteenths** (`notation-editor` 1.8.0, app 0.26.0). `writtenNotes.ts` now finds the steps of each
+  eighth, not of each quarter: sixteenths, thirds or sixths of the beat, so `16t 16t 16t 8` is one beat. Sixths are so fine that
+  any notes come near to them; they count only where a note was written exactly on one, or where both places inside an eighth were
+  played – and the end of a note played freely says nothing. Triplets cut by a bar line (7/8) are written exactly now. One song
+  with every kind goes through Guitar Pro 5/6/7, MusicXML, alphaTex, MuseScore, ABC, MEI and LilyPond and back. Limits: nothing
+  shorter than that, no quintuplets; three eighths of a triplet played short stay eighths.
 - 2026-12-30 – **P9, a second voice in tabs** (`notation-editor` 1.7.0, `alphatab` 1.7.0, `format-musescore` 1.3.0, `format-abc`
   1.4.0, `format-mei` 1.2.0, `format-lilypond` 1.2.0, `format-tuxguitar` 1.0.1, `play-along` 1.1.1, `tab-player` 1.2.3, app 0.25.0).
   A bar may have `second` beside `beats`; without it nothing changes, so old songs need no migration. The editor edits only

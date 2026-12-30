@@ -195,6 +195,28 @@ test('triplets and loudness on a staff', async ({ page }) => {
   await expect(level.locator('option:checked')).toHaveText('p – Soft');
 });
 
+test('a triplet of sixteenths in half a beat', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-piano').click();
+  await expect(page.getByTestId('tab-cursor')).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('tab-length-16').click();
+  await page.keyboard.press('t');
+  for (const key of ['c', 'd', 'e']) {
+    await page.keyboard.press(key);
+  }
+  await page.getByTestId('tab-length-8').click();
+  await page.keyboard.press('t');
+  await page.keyboard.press('f');
+  await expect(where(page)).toContainText('Bar 1, beat 2: nothing yet');
+
+  await page.getByTestId('tab-save').click();
+  const download = page.waitForEvent('download');
+  await page.getByTestId('tab-save-alphatex').click();
+  const tex = (await readFile(await (await download).path(), 'utf8')).replace(/\s+/g, ' ');
+  expect(tex.match(/tu 3/g)).toHaveLength(3);
+});
+
 test('a piano has a staff for each hand', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-piano').click();

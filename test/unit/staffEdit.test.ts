@@ -79,7 +79,7 @@ describe('triplets and loudness on a staff', () => {
     expect(edit.put(eighths, 0, 67, T).map((n) => n.pitch)).toEqual([64, 67]);
     expect(edit.fits(Q / 2, T)).toBe(false);
     expect(edit.fits(T, T)).toBe(true);
-    expect(edit.settle(T + Q / 2)).toBe(Q);
+    expect(edit.settle(T + Q / 2, Q / 2)).toBe(Q);
     expect(edit.possible({ duration: 2, dotted: true, triplet: true })).toEqual({ duration: 2, dotted: true });
   });
 
@@ -91,6 +91,36 @@ describe('triplets and loudness on a staff', () => {
     expect(loud(edit.setLevel(soft, 0, 5))).toEqual([92, 50, 50]);
     // played music has no written levels
     expect(loud(edit.setLevel([note(0, Q, 60), { ...note(Q, Q, 60), velocity: 101 }], 0, 5))).toEqual([92, 92]);
+  });
+});
+
+describe('triplets of sixteenths on a staff', () => {
+  const S = Q / 6;
+  const run = [0, 1, 2].reduce<edit.Notes>((all, i) => edit.put(all, i * S, 60 + i, S), []);
+
+  it('three fill an eighth, and the beat goes on straight', () => {
+    expect(edit.lengthOf(S)).toEqual({ duration: 16, dotted: false, triplet: true });
+    expect(edit.ticksOf({ duration: 16, dotted: false, triplet: true })).toBe(S);
+    expect([0, S, 2 * S].map((tick) => edit.chordAt(run, tick)[0]?.pitch)).toEqual([60, 61, 62]);
+    expect(edit.forward(run, 2 * S, S)).toBe(Q / 2);
+    const all = edit.put(run, Q / 2, 65, Q / 2);
+    expect(edit.chordAt(all, Q / 2)[0]?.pitch).toBe(65);
+    expect(edit.chordAt(all, S)[0]?.pitch).toBe(61);
+  });
+
+  it('straight sixteenths in the same eighth go, those beside it stay', () => {
+    const straight = [0, 1, 2, 3].map((i) => note((i * Q) / 4, Q / 4, 70 + i));
+    expect(edit.put(straight, 0, 60, S).map((n) => n.pitch)).toEqual([72, 73, 60]);
+  });
+
+  it('knows its places', () => {
+    expect([0, S, 2 * S, Q / 2, Q - S].map((tick) => edit.fits(tick, S))).toEqual([true, true, true, true, true]);
+    expect(edit.fits(Q / 4, S)).toBe(false);
+    // an eighth after the first sixteenth, but not across the middle of the beat
+    expect(edit.fits(S, 2 * S)).toBe(true);
+    expect(edit.fits(Q - S, 2 * S)).toBe(false);
+    expect(edit.settle(Q / 4 + S, S)).toBe(Q / 2);
+    expect(edit.back([], Q / 2, S)).toBe(2 * S);
   });
 });
 

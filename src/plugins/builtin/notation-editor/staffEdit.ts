@@ -15,6 +15,8 @@ export interface Spot {
 export const GRID = PPQ / 4;
 /** An eighth of a triplet. */
 const THIRD = PPQ / 3;
+/** A sixteenth of one. */
+const SIXTH = PPQ / 6;
 const WHOLE = PPQ * 4;
 /** Neither soft nor loud: mf. */
 const VELOCITY = DYNAMICS[4]!.velocity;
@@ -26,15 +28,17 @@ export interface Length {
   triplet?: boolean;
 }
 export const ticksOf = ({ duration, dotted, triplet }: Length) => (WHOLE / duration) * (dotted ? 1.5 : triplet ? 2 / 3 : 1);
-/** What there is on this staff: no dotted sixteenth, only quarters and eighths as triplets, never both. */
+/** What can be one of three. */
+export const THREES: readonly number[] = [4, 8, 16];
+/** What there is on this staff: no dotted sixteenth, only quarters, eighths and sixteenths as triplets, never both. */
 export function possible({ duration, dotted, triplet }: Length): Length {
-  const three = !!triplet && (duration === 4 || duration === 8);
+  const three = !!triplet && THREES.includes(duration);
   return { duration, dotted: dotted && !three && duration !== 16, ...(three && { triplet: true }) };
 }
 /** How a length is written; of one that needs a tie, its first note. */
 export function lengthOf(ticks: number): Length {
   if (ticks % GRID) {
-    return { duration: ticks < 2 * THIRD ? 8 : 4, dotted: false, triplet: true };
+    return { duration: ticks < THIRD ? 16 : ticks < 2 * THIRD ? 8 : 4, dotted: false, triplet: true };
   }
   const all = DURATIONS.flatMap((duration) => (duration === 16 ? [false] : [true, false]).map((dotted) => ({ duration, dotted })));
   return all.find((l) => ticksOf(l) <= ticks) ?? { duration: 16, dotted: false };
@@ -80,17 +84,29 @@ export function clear(notes: Notes, from: number, to: number): Notes {
     return [endOf(n) > from ? { ...n, durationTicks: from - n.tick } : n];
   });
 }
-/** Beside a note of a triplet, nothing but thirds can stand in the same beat. */
+/** Whether a length is one of three in an eighth: a sixteenth, or an eighth beside one. */
+const inEighth = (tick: number, ticks: number) => ticks === SIXTH || (ticks === THIRD && tick % THIRD !== 0 && tick % GRID !== 0);
+/** Beside a note of a triplet, nothing but others of it can stand in the same beat – of one of sixteenths, in the same eighth. */
 function beside(rest: Notes, tick: number, ticks: number): Notes {
-  const beat = Math.ceil((tick + ticks) / PPQ) * PPQ;
+  if (ticks % GRID === 0) {
+    return rest;
+  }
   const { startOf } = drawn(rest);
-  return ticks % GRID ? rest.filter((n) => startOf(n) < tick || startOf(n) >= beat || startOf(n) % THIRD === 0) : rest;
+  const span = inEighth(tick, ticks) ? PPQ / 2 : PPQ;
+  const until = Math.ceil((tick + ticks) / span) * span;
+  const later = (n: Readonly<Note>) => startOf(n) >= tick && startOf(n) < until;
+  const step = span < PPQ || rest.some((n) => later(n) && startOf(n) % GRID && startOf(n) % THIRD) ? SIXTH : THIRD;
+  return rest.filter((n) => !later(n) || startOf(n) % step === 0);
 }
 const room = (notes: Notes, tick: number, ticks: number) => beside(clear(notes, tick, tick + ticks), tick, ticks);
-/** Whether such a length can be written there: a triplet only from a beat on, in thirds. */
-export const fits = (tick: number, ticks: number) => ticks % GRID === 0 || tick % THIRD === 0;
-/** A place that is neither on the grid nor in a triplet moves on to the next beat. */
-export const settle = (tick: number, round = Math.ceil) => (tick % GRID && tick % THIRD ? round(tick / PPQ) * PPQ : tick);
+/** Whether such a length can be written there: a triplet only from a beat on, in thirds; one of sixteenths from an eighth on. */
+export const fits = (tick: number, ticks: number) =>
+  ticks % GRID === 0 || (inEighth(tick, ticks) ? tick % SIXTH === 0 && (tick % (PPQ / 2)) + ticks <= PPQ / 2 : tick % THIRD === 0);
+/** Going by `ticks`: a place that is neither on the grid nor in such a triplet moves on to the next beat. */
+export function settle(tick: number, ticks: number, round = Math.ceil): number {
+  const step = ticks === SIXTH ? SIXTH : THIRD;
+  return tick % GRID && tick % step ? round(tick / (step * 3)) * step * 3 : tick;
+}
 
 /** A note in place of what was there. */
 export const put = (notes: Notes, tick: number, pitch: number, ticks: number, velocity = velocityAt(notes, tick)): Notes => [
@@ -116,8 +132,8 @@ export const hit = (notes: Notes, tick: number, pitch: number, ticks: number, ve
 export function step(notes: Notes, tick: number, ticks: number): number {
   const starts = notes.map(drawn(notes).startOf);
   return ticks > 0
-    ? Math.min(settle(tick + ticks), ...starts.filter((t) => t > tick))
-    : Math.max(0, settle(tick + ticks, Math.floor), ...starts.filter((t) => t < tick));
+    ? Math.min(settle(tick + ticks, ticks), ...starts.filter((t) => t > tick))
+    : Math.max(0, settle(tick + ticks, -ticks, Math.floor), ...starts.filter((t) => t < tick));
 }
 export function setLength(notes: Notes, tick: number, ticks: number): Notes {
   const chord = chordAt(notes, tick);
@@ -168,14 +184,14 @@ export function setLevel(notes: Notes, tick: number, level: number): Notes {
 export function forward(notes: Notes, tick: number, ticks: number): number {
   const { startOf, endOf } = drawn(notes);
   const chord = chordAt(notes, tick);
-  const end = chord.length ? Math.max(...chord.map(endOf)) : settle(tick + ticks);
+  const end = chord.length ? Math.max(...chord.map(endOf)) : settle(tick + ticks, ticks);
   return Math.min(end, ...notes.map(startOf).filter((t) => t > tick));
 }
 /** Back to the note before, through silence by one length. */
 export function back(notes: Notes, tick: number, ticks: number): number {
   const { startOf, endOf } = drawn(notes);
   const before = notes.filter((n) => startOf(n) < tick);
-  const near = settle(tick - ticks, Math.floor);
+  const near = settle(tick - ticks, ticks, Math.floor);
   if (!before.length) {
     return Math.max(0, near);
   }
