@@ -3,6 +3,12 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.9.0] – Unreleased
+
+### Added
+
+- Guitar Pro 7 and 8: "let ring throughout" of a track is read; its notes ring on and say so in the tab.
+
 ## [1.8.0] – 2026-12-30 · Tonwerk 0.28.0
 
 ### Added

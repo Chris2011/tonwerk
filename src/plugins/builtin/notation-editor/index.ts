@@ -13,7 +13,7 @@ export const notationEditorPlugin: Plugin = {
     name: 'notation-editor.name',
     description: 'notation-editor.description',
     icon,
-    version: '1.10.0',
+    version: '1.11.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'notenwerk',
@@ -58,7 +58,7 @@ export const notationEditorPlugin: Plugin = {
       undoable: true,
       merge: (p: { clipId: string }) => `notation-editor.setText:${p?.clipId}`,
       description:
-        'Writes a clip of notes from a text: `format` is `abc`, `alphatex` or `lilypond` (a tab not as `abc`). Takes the first part of the text, with its title, tempo, meter and key; notes the text does not change keep their timing.',
+        'Writes a clip of notes from a text: `format` is `tonscript`, `abc`, `alphatex` or `lilypond` (a tab not as `abc`). Takes the first part of the text, with its title, tempo, meter and key; notes the text does not change keep their timing.',
       params: {
         type: 'object',
         properties: { clipId: { type: 'string' }, format: { type: 'string' }, text: { type: 'string' } },

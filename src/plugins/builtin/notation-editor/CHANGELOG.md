@@ -3,7 +3,13 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.10.0] – Unreleased
+## [1.11.0] – Unreleased
+
+### Changed
+
+- A text begins in **TonScript**, Tonwerk's own way of writing; the way chosen last stays.
+
+## [1.10.0] – 2026-12-30 · Tonwerk 0.29.0
 
 ### Added
 
