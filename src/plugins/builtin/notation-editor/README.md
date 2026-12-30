@@ -72,7 +72,7 @@ half can be straight.
 read. A short help stands below the text.
 
 - **ABC** is how folk tunes are shared: `C D E F | G2 G2 |`. **alphaTex** also knows strings and frets (`3.6` is fret 3 on
-  string 6), so tabs are written in it, and it keeps both hands of a piano.
+  string 6), so tabs are written in it. Both keep the two hands of a piano; in ABC they are the voices `V:1` and `V:2`.
 - **Mistakes** stand below the text with their line; tap one to go there. Until they are mended the song stays as it was. A bar
   that is too long or too short is only pointed out.
 - Title, tempo, meter and key of the text are those of the song.

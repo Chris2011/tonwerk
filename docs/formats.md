@@ -37,4 +37,4 @@ writer's copy gives the same song again, and its row here names each extension. 
 **Saving a song** (library › **Save as …**): simple mode names the program the copy is for, pro mode lists every
 format a plugin writes. A copy is what a song becomes in Tonwerk's model – notes, tabs, chords, tempo, meter, key –
 so what that model does not hold (page layout, every voice past the first of a tab) stays behind. A piano
-played with two hands is saved on two staves for Guitar Pro 6 to 8, MusicXML, alphaTex and MuseScore, on one for the others.
+played with two hands is saved on two staves for Guitar Pro 6 to 8, MusicXML, alphaTex, MuseScore, ABC, LilyPond and MEI, on one for the others.

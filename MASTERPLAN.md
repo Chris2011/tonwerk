@@ -1313,7 +1313,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Notes: two staves for the piano, kept by GP6–8, MusicXML, alphaTex and MuseScore
 - [x] Notes: words, one field for all of them, kept by every writer with words
 - [x] Notes: triplets of sixteenths (`stepsOf` in `writtenNotes.ts`)
-- [ ] Notes: both hands in ABC, LilyPond and MEI too; a second verse
+- [x] Notes: both hands in ABC, LilyPond and MEI too (`joinHands`)
+- [ ] Notes: a second verse
 - [x] Drums on a staff
 - [x] Notes as text: alphaTex and ABC, errors in plain words at their line, in sync with the sheet (in `notation-editor`)
 - [x] Notes as text: words
@@ -1402,6 +1403,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P9, both hands in ABC, LilyPond and MEI** (`format-abc` 1.5.0, `format-lilypond` 1.3.0, `format-mei` 1.3.0,
+  `notation-editor` 1.8.1, app 0.27.0). Each says it in its own way: `%%score {1 2}`, `PianoStaff`, a `staffGrp` with a brace. The
+  readers share `joinHands` (plugin API): braced staves are one part, the first the right hand, unless their names or
+  instruments differ – two violins have a brace too. Found on the way: ABC measured the bars of a second voice by the last meter
+  of the first. Limits: ABC voices that share a staff, `{(1 2) 3}`, stay parts of their own.
 - 2026-12-30 – **P9, triplets of sixteenths** (`notation-editor` 1.8.0, app 0.26.0). `writtenNotes.ts` now finds the steps of each
   eighth, not of each quarter: sixteenths, thirds or sixths of the beat, so `16t 16t 16t 8` is one beat. Sixths are so fine that
   any notes come near to them; they count only where a note was written exactly on one, or where both places inside an eighth were

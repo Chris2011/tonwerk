@@ -2,7 +2,7 @@
 import { watchDebounced } from '@vueuse/core';
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { twoHands, type PluginContext, type TextProblem } from '@/plugin-api';
+import { type PluginContext, type TextProblem } from '@/plugin-api';
 import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwTextarea } from '@/shared/ui';
 import EditorBar from './EditorBar.vue';
 import { partOf } from './part';
@@ -105,8 +105,7 @@ async function choose(to: string): Promise<void> {
   await show();
 }
 onMounted(async () => {
-  const hands = twoHands(part.value.track);
-  id.value = (await ctx.storage.get<string>('textFormat', '')) || (hands ? 'alphatex' : 'abc');
+  id.value = (await ctx.storage.get<string>('textFormat', '')) || 'abc';
   await show();
 });
 

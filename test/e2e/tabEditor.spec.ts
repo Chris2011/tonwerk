@@ -243,6 +243,9 @@ test('a piano has a staff for each hand', async ({ page }) => {
   await expect(where(page)).toContainText('Bar 2, beat 1: D3');
   await page.getByTestId('staff-hand-right').click();
   await expect(where(page)).toContainText('Bar 2, beat 1: C5');
+  // and so does the text
+  await page.getByTestId('editor-switch').click();
+  await expect(page.getByTestId('text-area')).toHaveValue(/%%score \{1 2\}\n[^]*V:2 clef=bass\n[^]*V:2\n.*\n.*D,/, { timeout: 20_000 });
 });
 
 test('drums on a staff: one on top of the other, by pads, keys and a tap', async ({ page }) => {
