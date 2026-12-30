@@ -98,7 +98,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Instruments](src/plugins/builtin/instruments-basic/CHANGELOG.md) (`instruments-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
 | [SoundFonts](src/plugins/builtin/soundfonts/CHANGELOG.md) (`soundfonts`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
 | [Sounds and effects of others](plugins/wam-host/CHANGELOG.md) (`wam-host`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Tabs and notes](src/plugins/builtin/notation-editor/CHANGELOG.md) (`notation-editor`) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | **1.4.0** | **1.5.0** | 1.5.0 |
+| [Tabs and notes](src/plugins/builtin/notation-editor/CHANGELOG.md) (`notation-editor`) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | **1.4.0** | **1.5.0** | **1.5.1** |
 | [Piano roll](src/plugins/builtin/piano-roll/CHANGELOG.md) (`piano-roll`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 |
 | [Mixer](src/plugins/builtin/mixer/CHANGELOG.md) (`mixer`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
 | [Effects](src/plugins/builtin/fx-basic/CHANGELOG.md) (`fx-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
@@ -138,6 +138,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 - A song could not be saved in any format when a tab had an empty bar after a note, or was shorter than the other parts.
   _(Song files (alphaTab) 1.5.1)_
 - After a bar that was not full, a tab saved as ABC, LilyPond or MEI came too early. _(Song files (alphaTab) 1.5.1)_
+- Notes typed as text are on the staff at once; a quick change to it showed the old notes, and the next one replaced the text.
+  _(Tabs and notes 1.5.1)_
 - MIDI files saved by Tonwerk name the key of the song. _(Song files (alphaTab) 1.5.1)_
 - A guitar with bends from a MIDI file is one part, no longer two. _(MIDI files 1.2.1)_
 

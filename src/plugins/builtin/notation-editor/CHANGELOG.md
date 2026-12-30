@@ -3,6 +3,12 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.5.1] – Unreleased
+
+### Fixed
+
+- Going from the text to the staff right after typing showed the staff as it was before, and the next note there replaced what was typed.
+
 ## [1.5.0] – 2026-12-30 · Tonwerk 0.23.0
 
 ### Added

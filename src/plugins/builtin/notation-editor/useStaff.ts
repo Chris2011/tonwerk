@@ -37,7 +37,8 @@ export function useStaff(ctx: PluginContext, clipId: () => string) {
     all.value = read();
     length.value = end();
   }
-  watch(found, () => !saving && follow());
+  // a command changes the notes of the clip and leaves the clip the same
+  watch([found, () => found.value?.clip.notes, () => found.value?.clip.lengthTicks], () => !saving && follow());
   /** The notes of this hand anew; it is written with them, so they stay on their staff wherever they move. */
   async function save(next: Notes): Promise<void> {
     if (next !== notes.value) {
