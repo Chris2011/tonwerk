@@ -24,6 +24,22 @@ const notesOf = (track?: Track): Note[] =>
 const wordsOf = (track?: Track): Lyric[] => (track?.kind === 'instrument' ? (track.lyrics ?? []) : []);
 const said = (n: Note) => [n.tick, n.durationTicks, n.pitch, n.velocity, n.articulation, n.hand].join(' ');
 
+type Measure = ClipTab['measures'][number];
+type ReadonlyMeasure = NonNullable<ReturnType<typeof tabOf>>['tab']['measures'][number];
+/** A bar of a tab as `next` has it; beats that say what they said `before` keep what only the song knows, like a bend. */
+function keepBeats(known: ReadonlyMeasure | undefined, before: ReadonlyMeasure | undefined, next: Measure): ReadonlyMeasure {
+  if (!known || !before || same(before, next)) {
+    return known && before ? known : next;
+  }
+  const beats = (own: ReadonlyMeasure['beats'] = [], was: ReadonlyMeasure['beats'] = [], is: Measure['beats']) =>
+    is.map((beat, i) => (own.length === was.length && same(was[i], beat) ? own[i]! : beat));
+  return {
+    ...next,
+    beats: beats(known.beats, before.beats, next.beats),
+    ...(next.second && { second: beats(known.second, before.second, next.second) }),
+  };
+}
+
 /** A clip as text. */
 export async function writeText(project: ReadonlyProject, clipId: string, format: SongFormat): Promise<string> {
   const { data } = await format.write!(partOf(project, clipId).song);
@@ -95,9 +111,10 @@ export function changeOf(project: ReadonlyProject, clipId: string, before: Proje
       change.tab = JSON.parse(
         JSON.stringify({
           instrument: strings,
-          tuning: is.tuning,
-          capo: is.capo,
-          measures: is.measures.map((m, i) => (kept[i] && same(m, old?.measures[i]) ? kept[i] : m)),
+          // a text may count the capo in with the strings
+          tuning: known && same(old?.tuning, is.tuning) ? known.tuning : is.tuning,
+          capo: known && same([old?.tuning, old?.capo], [is.tuning, is.capo]) ? known.capo : is.capo,
+          measures: is.measures.map((m, i) => keepBeats(kept[i], old?.measures[i], m)),
         }),
       ) as ClipTab;
     }

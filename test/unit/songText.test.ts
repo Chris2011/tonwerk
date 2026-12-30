@@ -14,6 +14,10 @@ import { createProject, createTrack } from '@/project/schema';
 import type { InstrumentTrack, Note, Project } from '@/project/types';
 import { readAbc } from '../../plugins/format-abc/src/readAbc';
 import { writeAbc } from '../../plugins/format-abc/src/writeAbc';
+import { checkLilyPond } from '../../plugins/format-lilypond/src/checkLilyPond';
+import { readLilyPond } from '../../plugins/format-lilypond/src/readLilyPond';
+import { tidyLilyPond } from '../../plugins/format-lilypond/src/tidyLilyPond';
+import { writeLilyPond } from '../../plugins/format-lilypond/src/writeLilyPond';
 
 const Q = 960;
 const build = { newProject: createProject, newTrack: createTrack };
@@ -37,6 +41,14 @@ const tex: SongFormat = {
   read: async (file) => scoreToProject(await readScore(file), build, { importer: 'x', fileName: file.name }),
   write: async (p) => ({ data: new Blob([await writeProject(p, 'alphatex')]), extension: 'atex' }),
   text: { help: '', tabs: true, check: checkTex, tidy: tidyTex },
+};
+const lily: SongFormat = {
+  id: 'lilypond',
+  name: 'LilyPond',
+  extensions: ['ly'],
+  read: async ({ name, data }) => readLilyPond(new TextDecoder().decode(data), build, { importer: 'x', fileName: name }),
+  write: async (p) => ({ data: new Blob([writeLilyPond(projectToScore(alphaTab, p, 'played'))]), extension: 'ly' }),
+  text: { help: '', tabs: true, check: checkLilyPond, tidy: tidyLilyPond },
 };
 const note = (tick: number, durationTicks: number, pitch: number, more: Partial<Note> = {}): Note => ({
   tick,
@@ -67,10 +79,10 @@ const riff = async () => {
 };
 
 describe('notes as text', () => {
-  it.each([abc, tex])('$name: unchanged, or only laid out otherwise, it changes nothing', async (format) => {
+  it.each([abc, tex, lily])('$name: unchanged, or only laid out otherwise, it changes nothing', async (format) => {
     expect(await change(song(), format, (text) => text)).toEqual({});
     expect(await change(song(), format, (text) => text.replace(/\|/, '|\n\n'))).toEqual({});
-    expect(await change(song(), format, (text) => `${text}\n${format === abc ? '% mine' : '// mine'}`)).toEqual({});
+    expect(await change(song(), format, (text) => `${text}\n${format === tex ? '// mine' : '% mine'}`)).toEqual({});
   });
 
   it('ABC: one note changed, the others keep how they were played', async () => {
@@ -181,6 +193,91 @@ describe('notes as text', () => {
   });
 });
 
+describe('LilyPond', () => {
+  const none = async (text: string) => expect(await checkLilyPond(text)).toEqual([]);
+
+  it('is short: a length only where it changes, nothing for the page', async () => {
+    const project = song();
+    (project.tracks[0] as InstrumentTrack).lyrics = [
+      { tick: 12, text: 'Son' },
+      { tick: 985, text: 'ne ' },
+      { tick: 985, text: 'da ', verse: 2 },
+    ];
+    const text = await writeText(project, 'c', lily);
+    expect(text).toBe(`\\header { title = "My song" }
+\\new Staff {
+  \\key c \\major \\time 4/4 \\tempo 4 = 120
+  c''4\\mf d'' e''4.~ e''16 r |
+}
+\\addlyrics { Son -- ne }
+\\addlyrics { _ da }
+`);
+    await none(text);
+    const { notes, ...rest } = await change(project, lily, (own) => own.replace("d''", "g''").replace('da', 'du'));
+    expect(rest).toEqual({});
+    expect(notes!.notes).toEqual([PLAYED[0], note(Q, Q, 79, { velocity: notes!.notes[1]!.velocity }), PLAYED[2]]);
+    expect(notes!.lyrics!.map((l) => [l.tick, l.text, l.verse])).toEqual([
+      [12, 'Son', undefined],
+      [Q, 'ne ', undefined],
+      [Q, 'du ', 2],
+    ]);
+  });
+
+  it('an empty clip can be begun, and emptied again', async () => {
+    const text = await writeText(song([]), 'c', lily);
+    await none(text);
+    expect(await change(song([]), lily, (own) => own)).toEqual({});
+    const { notes } = await change(song([]), lily, (own) => own.replace(/R1|r1/, "c'4 d' e' f'"));
+    expect(notes!.notes.map((n) => n.pitch)).toEqual([60, 62, 64, 65]);
+    expect((await change(song(), lily, (own) => own.replace(/c''.*\|/, 'r1 |'))).notes!.notes).toEqual([]);
+  });
+
+  it('both hands of a piano, triplets, ties and drums', async () => {
+    const both = [
+      ...[0, 320, 640].map((t, i) => note(t, 320, 72 + i, { hand: 'right' })),
+      note(Q, 1.25 * Q, 76, { hand: 'right' }),
+      note(0, 2 * Q, 40, { hand: 'left' }),
+    ];
+    const text = await writeText(song(both), 'c', lily);
+    expect(text).toContain('\\new PianoStaff <<\n  \\new Staff {');
+    expect(text).toContain('\\clef bass');
+    await none(text);
+    expect(await change(song(both), lily, (own) => own)).toEqual({});
+    const { notes } = await change(song(both), lily, (own) => own.replace('e,2', 'f,2'));
+    expect(notes!.notes.filter((n) => n.hand === 'right')).toEqual(both.slice(0, 4));
+    expect(notes!.notes.find((n) => n.hand === 'left')!.pitch).toBe(41);
+    const drums = song([note(0, 480, 36), note(0, 480, 42), note(480, 480, 42), note(Q, Q, 38)], 0, { instrumentId: 'gm-drums' });
+    const beat = await writeText(drums, 'c', lily);
+    expect(beat).toContain('\\new DrumStaff \\drummode {');
+    await none(beat);
+    expect(await change(drums, lily, (own) => own)).toEqual({});
+  });
+
+  it('a tab keeps its capo, and what the text does not say in the beats that stay', async () => {
+    const project = await riff();
+    const clip = (project.tracks[0] as InstrumentTrack).clips[0]!;
+    clip.tab!.capo = 2;
+    clip.notes.forEach((n) => (n.pitch += 2));
+    const known = clip.tab!.measures[0]!;
+    known.beats[0]!.notes[0]!.techniques = [{ type: 'hammerOn' }] as never;
+    const text = await writeText(project, 'c', lily);
+    expect(text).toMatch(/\\new TabStaff \\with \{ stringTunings = [^}]*\} \{\n/);
+    await none(text);
+    expect(await change(project, lily, (own) => own)).toEqual({});
+    const { tab } = await change(project, lily, (own) => {
+      let i = 0;
+      // the second note a semitone higher
+      return own.replace(/ ([a-g](?:is|es)?)([',]*)(\d*\.*)(\\\d)/g, (all, name: string, marks: string, length: string, on: string) =>
+        ++i === 2 ? ` ${name}is${marks}${length}${on}` : all,
+      );
+    });
+    expect([tab!.capo, tab!.tuning]).toEqual([2, clip.tab!.tuning]);
+    expect(tab!.measures[0]!.beats[0]).toEqual(known.beats[0]);
+    expect(tab!.measures[0]).not.toEqual(known);
+    expect(tab!.measures.slice(1)).toEqual(clip.tab!.measures.slice(1));
+  });
+});
+
 describe('what is wrong with a text, by its line', () => {
   const told = (problems: TextProblem[]) => problems.map((p) => `${p.line} ${p.text.split('.').at(-1)}${p.error ? '!' : ''}`);
 
@@ -193,6 +290,24 @@ describe('what is wrong with a text, by its line', () => {
     expect(told(checkAbc(`${head}[CEG`))).toEqual(['5 chord!']);
     expect(told(checkAbc('X:1\nC D'))).toEqual(['2 header!', '2 key!']);
     expect(told(checkAbc(`${head}.C ~D !p!E {c}F | (3CDE uF D | z4 |`))).toEqual([]);
+  });
+
+  it('LilyPond', () => {
+    const of = (text: string) => told(checkLilyPond(text));
+    expect(of("\\relative c' { c4 d e f | g2 g | \\time 3/4 c4 d e | }")).toEqual([]);
+    expect(of("{ \\partial 4 c'4 | c' d' e' f' | c'4-. d'\\> e'\\! f'-> | }")).toEqual([]);
+    // more than one at once
+    expect(of("{ c'4 d' x' f' |\n c'3 d' }\n")).toEqual(['1 note!', '2 length!']);
+    expect(of("{\n c'4 d' e' |\n c' d' e' f' g' | c'1 |\n}")).toEqual(['2 short', '3 long']);
+    expect(of("{ c'4 = d'")).toEqual(['1 open!']);
+    expect(of("{ c'4 = d' }")).toEqual(['1 sign!']);
+    expect(of("{ <c' e'4 }")).toEqual(['1 open!']);
+    expect(of("{ c'4 }\n}")).toEqual(['2 close!']);
+    expect(of("c'4 d'")).toEqual(['1 outside!', '1 outside!']);
+    expect(of("{ \\staccatissimmo c'4 }")).toEqual(['1 command']);
+    expect(of('')).toEqual(['1 empty!']);
+    expect(of("a = { \\a }\n{ \\a c'4 }")).toEqual(['1 other!']);
+    expect(checkLilyPond("{\n h'4 }")[0]).toMatchObject({ line: 2, params: { word: 'h' } });
   });
 
   it('alphaTex', async () => {

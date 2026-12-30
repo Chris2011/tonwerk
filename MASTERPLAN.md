@@ -222,8 +222,8 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 ✅ |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
-| `notation-editor` | Visual notation/tab editor | P9 – tabs (two voices), notes (piano on two staves), drums and all of it as text (ABC, alphaTex) ✅ |
-| `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript and LilyPond later |
+| `notation-editor` | Visual notation/tab editor | P9 – tabs (two voices), notes (piano on two staves), drums and all of it as text (ABC, alphaTex, LilyPond) ✅ |
+| `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript later |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
 | `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward); Tauri/Node bridge open |
@@ -1318,7 +1318,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Drums on a staff
 - [x] Notes as text: alphaTex and ABC, errors in plain words at their line, in sync with the sheet (in `notation-editor`)
 - [x] Notes as text: words
-- [ ] Notes as text: TonScript and LilyPond
+- [x] Notes as text: LilyPond (`checkLilyPond.ts`, `tidyLilyPond.ts` in `format-lilypond`)
+- [ ] Notes as text: TonScript
 - [x] Acceptance: `notation.acceptance.test.ts` (one song drawn and typed, in sync, four files opened again) and Playwright
 
 ### P10 – P12
@@ -1403,6 +1404,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **P9, LilyPond as text** (`notation-editor` 1.10.0, `format-lilypond` 1.5.0, app 0.29.0). No new view: the format says
+  `text`, as ABC and alphaTex do. The reader takes a `tell`: with it, it names what it cannot read and goes on, so several
+  mistakes are told at once; without, it throws as before. Brackets are checked first, since after a lost one nothing can be told
+  right. Commands it leaves out and bars of a wrong length are only pointed out. Checked with 370 files of Mutopia it can read: 8
+  were told a mistake, from odd LilyPond or typing errors of the file. `tidyLilyPond` shortens what the writer made. Found on the
+  way: a tab changed as text lost its capo where the text counts it in with the strings. Limits: short and bound notes are not
+  written; a text is written in absolute octaves, `\relative` is read but becomes absolute when the notes change elsewhere.
 - 2026-12-30 – **P9, several verses** (`notation-editor` 1.9.0, `alphatab` 1.8.0, `format-musescore` 1.4.0, `format-abc` 1.6.0,
   `format-lilypond` 1.4.0, `format-mei` 1.4.0, `play-along` 1.1.2, app 0.28.0). A `Lyric` may have `verse` (2, 3 …); the first
   has none, so old songs need no migration and cutting and pasting takes all verses along. In the field an empty line begins the

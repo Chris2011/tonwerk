@@ -73,6 +73,8 @@ read. A short help stands below the text.
 
 - **ABC** is how folk tunes are shared: `C D E F | G2 G2 |`. **alphaTex** also knows strings and frets (`3.6` is fret 3 on
   string 6), so tabs are written in it. Both keep the two hands of a piano; in ABC they are the voices `V:1` and `V:2`.
+- **LilyPond** makes printed scores from text: `c'4 d' e' f' |`. Staves, both hands, drums and tabs (`e,4\6` is the open sixth
+  string) are shown short, without what is only for the page.
 - **Mistakes** stand below the text with their line; tap one to go there. Until they are mended the song stays as it was. A bar
   that is too long or too short is only pointed out.
 - Title, tempo, meter and key of the text are those of the song.
@@ -81,6 +83,7 @@ read. A short help stands below the text.
 - The two voices of a tab stand one after the other in alphaTex, each behind `\voice`.
 - The text is about one part. Of a text with several parts the first is taken; chord names and the
   instrument are not.
-- **Words** are in the text of a staff: below the notes as `w:Hal-le-lu-ja` in ABC, a line a verse, as `lyrics` at the note in alphaTex.
+- **Words** are in the text of a staff: below the notes as `w:Hal-le-lu-ja` in ABC, a line a verse, as `lyrics` at the note in
+  alphaTex, below the staff as `\addlyrics { Hal -- le }` in LilyPond.
 
 One voice on each staff (tabs have two); no words in tabs yet. Package: Notenwerk.

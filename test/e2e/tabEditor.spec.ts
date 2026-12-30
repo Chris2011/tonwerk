@@ -355,4 +355,14 @@ test('notes as text: in step with the staff, a mistake told at its line', async 
   // the same in alphaTex
   await page.getByTestId('text-format-alphatex').click();
   await expect(text).toHaveValue(/C5\.4.* D5 E5 F5 \|/);
+
+  // and in LilyPond, where a mistake is told too
+  await page.getByTestId('text-format-lilypond').click();
+  await expect(text).toHaveValue(/\\new Staff \{[^]*c''4\S* d'' e'' f'' \|/);
+  await text.fill("{ c'4 d' x' f' | }");
+  await expect(page.getByTestId('text-problems')).toContainText('“x” is no note');
+  await text.fill("{ c'4 d' e' f' | }");
+  await expect(page.getByTestId('text-problems')).toBeEmpty();
+  await page.getByTestId('text-format-abc').click();
+  await expect(text).toHaveValue(/C D E F \|/);
 });
