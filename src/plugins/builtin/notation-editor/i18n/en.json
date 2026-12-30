@@ -192,6 +192,12 @@
       "language": "Way of writing",
       "line": "Line {line}",
       "broken": "The song stays as it was until this is mended:"
+    },
+    "words": {
+      "label": "Words",
+      "help": "A word for each note. A hyphen divides a word over several notes: Hal-le-lu-ja. _ holds a syllable for one more note. Enter begins a new line.",
+      "helpPro": "~ joins words on one note: in~the.",
+      "left": "No note yet for: {words}"
     }
   },
   "errors": {

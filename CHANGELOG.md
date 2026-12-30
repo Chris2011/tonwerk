@@ -99,7 +99,7 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 | [Instruments](src/plugins/builtin/instruments-basic/CHANGELOG.md) (`instruments-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
 | [SoundFonts](src/plugins/builtin/soundfonts/CHANGELOG.md) (`soundfonts`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | **1.1.0** | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 | 1.1.0 |
 | [Sounds and effects of others](plugins/wam-host/CHANGELOG.md) (`wam-host`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
-| [Tabs and notes](src/plugins/builtin/notation-editor/CHANGELOG.md) (`notation-editor`) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | **1.4.0** | **1.5.0** | **1.5.1** | 1.5.1 |
+| [Tabs and notes](src/plugins/builtin/notation-editor/CHANGELOG.md) (`notation-editor`) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | **1.0.0** | **1.1.0** | **1.2.0** | **1.3.0** | **1.4.0** | **1.5.0** | **1.5.1** | **1.6.0** |
 | [Piano roll](src/plugins/builtin/piano-roll/CHANGELOG.md) (`piano-roll`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | **1.0.1** | 1.0.1 | 1.0.1 | 1.0.1 |
 | [Mixer](src/plugins/builtin/mixer/CHANGELOG.md) (`mixer`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
 | [Effects](src/plugins/builtin/fx-basic/CHANGELOG.md) (`fx-basic`) | – | – | – | – | – | **1.0.0** | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 | 1.0.0 |
@@ -128,6 +128,8 @@ Plugin versions per app version (**bold** = new version, plain = unchanged, – 
 
 ### Added
 
+- Write the words of a song under its notes: all in one field, a word for each note, with a hyphen where a word goes over
+  several (`Hal-le-lu-ja`). They are in ABC and alphaTex text too, and in every file that has words. _(Tabs and notes 1.6.0)_
 - MIDI files saved by Tonwerk have the words of the song. _(Song files (alphaTab) 1.6.0)_
 
 ### Fixed

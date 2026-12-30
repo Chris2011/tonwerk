@@ -1,6 +1,7 @@
 import { computed, shallowRef, watch } from 'vue';
-import { handOf, isPiano, timelineOf, twoHands, type Note, type PluginContext, type Project } from '@/plugin-api';
+import { handOf, isPiano, syllablesOf, timelineOf, twoHands, type Note, type PluginContext, type Project } from '@/plugin-api';
 import { drawn, GRID, type Notes, type Spot } from './staffEdit';
+import { keepWords, type Words } from './words';
 
 /** The notes of a clip as a staff has them, from the bar line the clip begins in, and the way back into the song. */
 export function useStaff(ctx: PluginContext, clipId: () => string) {
@@ -31,14 +32,30 @@ export function useStaff(ctx: PluginContext, clipId: () => string) {
   const grand = computed(() => !!found.value && (isPiano(found.value.track) || twoHands(found.value.track)));
   const hand = shallowRef<'right' | 'left'>('right');
   const notes = computed<Notes>(() => (grand.value ? all.value.filter((n) => handOf(n) === hand.value) : all.value));
+  /** The words sung in this clip; they stand under the right hand, or under the left where that is all there is. */
+  const readWords = (): Words => {
+    const { track, clip } = found.value ?? {};
+    const [from, to] = [clip?.startTick ?? 0, (clip?.startTick ?? 0) + (clip?.lengthTicks ?? 0)];
+    const own = (track?.lyrics ?? []).filter((l) => l.tick >= from && l.tick < to);
+    return syllablesOf(own).map((l) => ({ ...l, tick: l.tick - origin.value }));
+  };
+  const words = shallowRef<Words>(readWords());
+  const sung = computed<Notes>(() => {
+    const right = grand.value ? all.value.filter((n) => handOf(n) === 'right') : [];
+    return right.length ? right : all.value;
+  });
   const length = shallowRef(end());
   let saving = 0;
   function follow(): void {
     all.value = read();
+    words.value = readWords();
     length.value = end();
   }
   // a command changes the notes of the clip and leaves the clip the same
-  watch([found, () => found.value?.clip.notes, () => found.value?.clip.lengthTicks], () => !saving && follow());
+  watch(
+    [found, () => found.value?.clip.notes, () => found.value?.clip.lengthTicks, () => found.value?.track.lyrics],
+    () => !saving && follow(),
+  );
   /** The notes of this hand anew; it is written with them, so they stay on their staff wherever they move. */
   async function save(next: Notes): Promise<void> {
     if (next !== notes.value) {
@@ -47,22 +64,28 @@ export function useStaff(ctx: PluginContext, clipId: () => string) {
     }
   }
   /** A change of whole bars, for both hands. */
-  const saveBars = (change: (notes: Notes) => Notes, until: number) =>
+  const saveBars = (change: (notes: Notes) => Notes, until: number, next: Words) =>
     saveAll(
       (grand.value ? (['right', 'left'] as const).map((h) => all.value.filter((n) => handOf(n) === h)) : [all.value]).map(change),
       until,
+      next,
     );
+  const saveWords = (next: Words) => saveAll([all.value], length.value, next);
   /** `until`: where the part ends now; it grows by whole bars when a note goes past that. */
-  async function saveAll(hands: Notes[], until = length.value): Promise<void> {
+  async function saveAll(hands: Notes[], until = length.value, said?: Words): Promise<void> {
     const last = Math.max(0, ...hands.flatMap((own) => own.map(drawn(own).endOf)));
     const next = hands.flat();
+    const spoken = said ?? keepWords(words.value, all.value, next);
+    const changed = spoken !== words.value;
     all.value = next;
+    words.value = spoken;
     length.value = last > until ? barStart(barOf(last - 1) + 1) : until;
     saving++;
     const result = await ctx.commands.execute('noteClip.setNotes', {
       id: clipId(),
       notes: next.map((n) => ({ ...n, tick: Math.max(0, n.tick - offset.value) })),
       lengthTicks: length.value - offset.value,
+      ...(changed && { lyrics: spoken.map((w) => ({ ...w, tick: Math.max(0, w.tick - offset.value) })) }),
     });
     saving--;
     if (!result.ok) {
@@ -88,7 +111,7 @@ export function useStaff(ctx: PluginContext, clipId: () => string) {
       keyMap: project.value.keyMap.map((key) => ({ ...key, tick: Math.max(0, key.tick - origin.value) })),
       chords: [],
       tracks: [
-        { ...part, clips: [{ id: clip.id, startTick: 0, lengthTicks: length.value, notes: all.value }] },
+        { ...part, lyrics: words.value, clips: [{ id: clip.id, startTick: 0, lengthTicks: length.value, notes: all.value }] },
         // never drawn: a song has as many bars as its longest tab, so this one keeps the empty bars at the end
         {
           ...part,
@@ -122,11 +145,14 @@ export function useStaff(ctx: PluginContext, clipId: () => string) {
     grand,
     hand,
     length,
+    words,
+    sung,
     barOf,
     barStart,
     meterAt,
     save,
     saveBars,
+    saveWords,
     songWith,
     scaleAt,
   };

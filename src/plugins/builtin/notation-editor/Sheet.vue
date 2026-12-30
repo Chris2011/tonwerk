@@ -31,7 +31,7 @@ let asked = 0;
 
 async function draw(): Promise<void> {
   const mine = ++asked;
-  const score = await ctx.services.get('alphaTab').projectToScore(song, 'always');
+  const score = await ctx.services.get('alphaTab').projectToSheet(song, 'always');
   // typed on meanwhile: only the newest is drawn
   if (mine === asked) {
     api?.renderScore(score, [0]);

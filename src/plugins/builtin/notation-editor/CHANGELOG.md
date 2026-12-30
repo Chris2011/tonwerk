@@ -3,7 +3,14 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.5.1] – Unreleased
+## [1.6.0] – Unreleased
+
+### Added
+
+- **Words** under the notes of a staff: all in one field, a word for each note, `Hal-le-lu-ja` over four. They stay with their notes
+  when those or whole bars change, and are in the text of the staff (ABC, alphaTex) too.
+
+## [1.5.1] – 2026-12-30 · Tonwerk 0.23.1
 
 ### Fixed
 

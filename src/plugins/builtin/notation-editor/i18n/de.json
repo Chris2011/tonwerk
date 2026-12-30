@@ -192,6 +192,12 @@
       "language": "Schreibweise",
       "line": "Zeile {line}",
       "broken": "Das Lied bleibt, wie es war, bis das behoben ist:"
+    },
+    "words": {
+      "label": "Liedtext",
+      "help": "Zu jeder Note ein Wort. Ein Bindestrich teilt ein Wort auf mehrere Noten auf: Hal-le-lu-ja. _ hält eine Silbe eine Note länger. Enter beginnt eine neue Zeile.",
+      "helpPro": "~ verbindet Wörter auf einer Note: in~der.",
+      "left": "Noch keine Note für: {words}"
     }
   },
   "errors": {

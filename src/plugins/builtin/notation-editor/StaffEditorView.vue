@@ -15,6 +15,8 @@ import { letterNear, lineOf, pitchOf, type Tapped } from './staffPlace';
 import StaffSheet from './StaffSheet.vue';
 import { useSound } from './useSound';
 import { useStaff } from './useStaff';
+import { wordsAfterRemoval, wordsAfterRepeat } from './words';
+import WordsField from './WordsField.vue';
 
 /** Notes on a staff: tapped on its lines, on piano keys or drum pads, played on a MIDI keyboard, or typed. */
 const { ctx, clipId } = defineProps<{ ctx: PluginContext; clipId: string }>();
@@ -207,12 +209,14 @@ const bar = computed(() => staff.barOf(cursor.value.tick));
 const barTicks = (): [number, number] => [staff.barStart(bar.value), staff.barStart(bar.value + 1)];
 function repeatBar(): void {
   const [from, to] = barTicks();
-  void staff.saveBars((own) => edit.repeatBar(own, from, to), Math.max(staff.length.value, to) + to - from);
+  const words = wordsAfterRepeat(staff.words.value, staff.all.value, from, to);
+  void staff.saveBars((own) => edit.repeatBar(own, from, to), Math.max(staff.length.value, to) + to - from, words);
   cursor.value = { tick: to };
 }
 function removeBar(): void {
   const [from, to] = barTicks();
-  void staff.saveBars((own) => edit.removeBar(own, from, to), staff.length.value - (to - from));
+  const words = wordsAfterRemoval(staff.words.value, staff.all.value, from, to);
+  void staff.saveBars((own) => edit.removeBar(own, from, to), staff.length.value - (to - from), words);
   cursor.value = { tick: Math.max(staff.least.value, from) };
 }
 const oneBar = computed(() => staff.length.value <= staff.barStart(1));
@@ -301,6 +305,7 @@ const low = computed(() => {
 const now = computed(() => (position.value === undefined ? undefined : position.value - staff.origin.value));
 const failed = shallowRef(false);
 const making = shallowRef(false);
+const writing = shallowRef(staff.words.value.length > 0);
 
 // quick, whichever keyboard is used
 const midi = ctx.services.get('input').midi;
@@ -326,6 +331,15 @@ onBeforeUnmount(() => listening.dispose());
       :subtitle="t(kit ? 'notation-editor.drums.subtitle' : 'notation-editor.staffSubtitle')"
     />
     <EditorBar :ctx="ctx" :playing="playing" :empty="!staff.all.value.length" :where="where" @play="listen">
+      <TwButton
+        v-if="!kit"
+        variant="ghost"
+        size="sm"
+        :aria-expanded="writing"
+        data-testid="staff-write-words"
+        @click="writing = !writing"
+        >{{ t('notation-editor.words.label') }}</TwButton
+      >
       <TwButton
         v-if="staff.all.value.length && !kit"
         variant="ghost"
@@ -353,6 +367,7 @@ onBeforeUnmount(() => listening.dispose());
       @tap="tap"
       @failed="failed = true"
     />
+    <WordsField v-if="writing && !kit" :notes="staff.sung.value" :words="staff.words.value" :pro="pro" @write="staff.saveWords" />
     <div class="space-y-2">
       <div class="flex flex-wrap items-center gap-2">
         <TwSegmentedControl
