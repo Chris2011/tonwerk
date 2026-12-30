@@ -3,6 +3,13 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.8.0] – Unreleased
+
+### Added
+
+- **Several verses** (`verse` of a `Lyric`) are opened and saved in Guitar Pro 6 to 8, MusicXML and alphaTex, and stand in
+  straight rows on the sheet. MIDI files get the first.
+
 ## [1.7.0] – 2026-12-30 · Tonwerk 0.25.0
 
 ### Added

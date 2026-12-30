@@ -72,7 +72,7 @@ export const playAlongPlugin: Plugin = {
     name: 'play-along.name',
     description: 'play-along.description',
     icon,
-    version: '1.1.1',
+    version: '1.1.2',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['library', 'alphatab'],

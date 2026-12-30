@@ -3,7 +3,14 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.8.1] – Unreleased
+## [1.9.0] – Unreleased
+
+### Added
+
+- **Several verses**: an empty line in the words begins the next one, on the first note again. They stand below each other on
+  the sheet and in the text.
+
+## [1.8.1] – 2026-12-30 · Tonwerk 0.27.0
 
 ### Changed
 

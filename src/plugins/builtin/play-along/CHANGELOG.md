@@ -3,6 +3,12 @@
 The plugin `play-along` (it replaces its placeholder). Its version goes up only when the plugin itself changes: new
 features raise the minor version, fixes and translations the patch version.
 
+## [1.1.2] – Unreleased
+
+### Fixed
+
+- Of a song with several verses the first is shown, not all at once.
+
 ## [1.1.1] – 2026-12-30 · Tonwerk 0.25.0
 
 ### Fixed
