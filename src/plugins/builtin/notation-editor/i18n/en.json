@@ -123,7 +123,8 @@
     },
     "kinds": {
       "tab": "As a tab",
-      "staff": "As notes on a staff"
+      "staff": "As notes on a staff",
+      "text": "As text"
     },
     "asTab": "As a tab …",
     "nothing": "nothing yet",
@@ -178,13 +179,27 @@
       "right": "Right hand",
       "left": "Left hand"
     },
-    "staffKeysPiano": "Keys: C to B write notes, ← → move, ↑ ↓ make a note higher or lower (with Shift an octave), + and − the length, . dots, T triplets, R rests, Del deletes, Page up and page down change the hand, Space plays."
+    "staffKeysPiano": "Keys: C to B write notes, ← → move, ↑ ↓ make a note higher or lower (with Shift an octave), + and − the length, . dots, T triplets, R rests, Del deletes, Page up and page down change the hand, Space plays.",
+    "text": {
+      "open": "As text",
+      "tab": "As a tab",
+      "staff": "As notes",
+      "write": "Write notes as text",
+      "begin": "A tune as text",
+      "beginText": "Type letters, see notes: C D E F. In ABC, as folk tunes are shared, or alphaTex.",
+      "subtitle": "Type into the text field: the sheet follows as soon as the text can be read.",
+      "label": "The notes as text",
+      "language": "Way of writing",
+      "line": "Line {line}",
+      "broken": "The song stays as it was until this is mended:"
+    }
   },
   "errors": {
     "notation-editor": {
       "unknown": "Choose one of the instruments of this page.",
       "notOnBar": "A tab begins with a bar. Move the clip to the start of a bar first.",
-      "outOfReach": "None of these notes can be played on these strings."
+      "outOfReach": "None of these notes can be played on these strings.",
+      "unreadable": "This text cannot be read (line {line})."
     }
   }
 }

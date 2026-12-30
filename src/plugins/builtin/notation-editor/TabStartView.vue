@@ -23,13 +23,14 @@ const kinds = [
 ] as const;
 const busy = shallowRef(false);
 
-async function begin(instrument: string): Promise<void> {
+async function begin(instrument: string, asText = false): Promise<void> {
   busy.value = true;
   try {
     if (where.value === 'new') {
       await run('project.new', { title: t('notation-editor.songTitle') });
     }
-    await run('notation-editor.open', { clipId: await run<string>('notation-editor.add', { instrument }) });
+    const clipId = await run<string>('notation-editor.add', { instrument });
+    await (asText ? ctx.ui.navigate(`/notation-editor/${clipId}/text`) : run('notation-editor.open', { clipId }));
   } catch {
     // told already
   } finally {
@@ -71,6 +72,17 @@ async function run<R>(id: string, params: unknown): Promise<R> {
           />
         </li>
       </ul>
+    </div>
+    <div class="space-y-3">
+      <h2 class="font-display text-xl font-semibold">{{ t('notation-editor.kinds.text') }}</h2>
+      <TwCardButton
+        icon="⌨️"
+        :title="t('notation-editor.text.begin')"
+        :description="t('notation-editor.text.beginText')"
+        :disabled="busy"
+        data-testid="tab-begin-text"
+        @click="begin('piano', true)"
+      />
     </div>
   </section>
 </template>

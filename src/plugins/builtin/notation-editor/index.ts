@@ -4,6 +4,7 @@ import en from './i18n/en.json';
 import icon from './icon.svg';
 import { INSTRUMENTS, instrumentOf, ON_STAFF, type Instrument } from './instruments';
 import { makeTab } from './makeTab';
+import { changeOf, readText, writeText } from './songText';
 
 /** Tabs and notes written by hand. Both are a clip of notes, so the studio plays and mixes them. */
 export const notationEditorPlugin: Plugin = {
@@ -12,7 +13,7 @@ export const notationEditorPlugin: Plugin = {
     name: 'notation-editor.name',
     description: 'notation-editor.description',
     icon,
-    version: '1.4.0',
+    version: '1.5.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'notenwerk',
@@ -24,6 +25,11 @@ export const notationEditorPlugin: Plugin = {
     ctx.i18n.registerMessages('de', de);
     ctx.ui.registerRoute({ path: '/notation-editor', component: () => import('./TabStartView.vue'), props: { ctx } });
     ctx.ui.registerRoute({ path: '/notation-editor/:clipId', component: () => import('./ClipView.vue'), props: { ctx } });
+    ctx.ui.registerRoute({
+      path: '/notation-editor/:clipId/text',
+      component: () => import('./ClipView.vue'),
+      props: { ctx, asText: true },
+    });
     async function run<R>(id: string, params: unknown): Promise<R> {
       const result = await ctx.commands.execute<R>(id, params);
       if (!result.ok) {
@@ -44,6 +50,46 @@ export const notationEditorPlugin: Plugin = {
       description: 'Opens a clip of notes to edit it: a tab as a tab, other notes on a staff.',
       params: { type: 'object', properties: { clipId: { type: 'string' } }, required: ['clipId'] },
       run: (p: { clipId: string }) => ctx.ui.navigate(`/notation-editor/${encodeURIComponent(String(p?.clipId))}`),
+    });
+    ctx.commands.register({
+      id: 'notation-editor.setText',
+      title: 'notation-editor.text.write',
+      palette: false,
+      undoable: true,
+      merge: (p: { clipId: string }) => `notation-editor.setText:${p?.clipId}`,
+      description:
+        'Writes a clip of notes from a text: `format` is `abc` or `alphatex` (a tab only as `alphatex`). Takes the first part of the text, with its title, tempo, meter and key; notes the text does not change keep their timing.',
+      params: {
+        type: 'object',
+        properties: { clipId: { type: 'string' }, format: { type: 'string' }, text: { type: 'string' } },
+        required: ['clipId', 'format', 'text'],
+      },
+      run: async (p: { clipId: string; format: string; text: string }) => {
+        const project = ctx.project.get();
+        const format = ctx.services
+          .get('formats')
+          .list()
+          .find((f) => f.id === p?.format && f.text);
+        const text = String(p?.text);
+        const problem = format && (await format.text!.check(text)).find((one) => one.error);
+        if (!format || problem) {
+          throw new AppError('notation-editor.unreadable', 'The text cannot be read', { line: problem?.line ?? 1 });
+        }
+        const before = await readText(project, await writeText(project, p.clipId, format), format);
+        const { title, maps, tab, notes } = changeOf(project, p.clipId, before, await readText(project, text, format));
+        if (title !== undefined) {
+          await run('project.rename', { title });
+        }
+        if (maps) {
+          await run('project.setMaps', maps);
+        }
+        if (tab) {
+          await run('noteClip.setTab', { id: p.clipId, tab });
+        }
+        if (notes) {
+          await run('noteClip.setNotes', { id: p.clipId, ...notes });
+        }
+      },
     });
     ctx.commands.register({
       id: 'notation-editor.add',

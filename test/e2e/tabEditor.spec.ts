@@ -245,3 +245,35 @@ test('a tap on a line of the staff writes, a tap on the note chooses it', async 
   await tapCursor();
   await expect(where(page)).toContainText('Bar 1, beat 1: B4');
 });
+
+test('notes as text: in step with the staff, a mistake told at its line', async ({ page }) => {
+  await page.goto('/notation-editor');
+  await page.getByTestId('tab-begin-text').click();
+  const text = page.getByTestId('text-area');
+  await expect(text).toHaveValue(/K:C/, { timeout: 20_000 });
+  const head = 'T:Text\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\n';
+  await text.fill(`${head}c d e f | % mine\ng4 |\n`);
+  await expect(page.getByTestId('tab-play')).toBeEnabled();
+
+  // a mistake changes nothing, and a tap on it goes to its line
+  await text.fill(`${head}c d e f | % mine\nh4 |\n`);
+  const problem = page.getByTestId('text-problems').getByRole('button', { name: /line 7.*h/i });
+  await problem.click();
+  await expect(text).toBeFocused();
+  await expect(where(page)).toContainText('7');
+  await text.fill(`${head}c d e f | % mine\na4 |\n`);
+  await expect(problem).toBeHidden();
+
+  // the staff has it, and what is changed there is in the text
+  await page.getByTestId('editor-switch').click();
+  await expect(where(page)).toContainText('Bar 1, beat 1: C5', { timeout: 20_000 });
+  await page.getByTestId('staff-higher').click();
+  await page.getByTestId('editor-switch').click();
+  await expect(text).toHaveValue(/\^c d e f \| a4 \|\]/);
+  await page.getByTestId('tab-undo').click();
+  await expect(text).toHaveValue(/c d e f \| % mine/);
+
+  // the same in alphaTex
+  await page.getByTestId('text-format-alphatex').click();
+  await expect(text).toHaveValue(/C5\.4.* D5 E5 F5 \|/);
+});

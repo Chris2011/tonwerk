@@ -222,8 +222,8 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `sound-editor` | Edit one recording: mark, cut, fade, clean, save; on into the studio | after P8 ✅ |
 | `format-audacity` | Audacity projects `.aup3`, `.aup4`, `.aup` as a song in the studio | after P8 ✅ |
 | `wam-host` | Hosts third-party Web Audio Modules 2 (WAM) instruments and effects (7.6) | P8 ✅ (a package) |
-| `notation-editor` | Visual notation/tab editor | P9 – tabs, notes (piano on two staves) and drums ✅ |
-| `notation-text` | Notation as text/code (TonScript, ABC, alphaTex, LilyPond import), in sync with the visual editor | P9 |
+| `notation-editor` | Visual notation/tab editor | P9 – tabs, notes (piano on two staves), drums and all of it as text (ABC, alphaTex) ✅ |
+| `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript and LilyPond later |
 | `live-coding` | Pattern language, live playback, REPL (Codewerk) | P10 |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
 | `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward); Tauri/Node bridge open |
@@ -1313,8 +1313,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Notes: two staves for the piano, kept by GP6–8, MusicXML, alphaTex and MuseScore
 - [ ] Notes: words; triplets of sixteenths; both hands in ABC, LilyPond and MEI too
 - [x] Drums on a staff
-- [ ] Plugin `notation-text`: the song as text (alphaTex and ABC first, then TonScript and LilyPond), errors in plain words at
-  their line, in sync with the sheet
+- [x] Notes as text: alphaTex and ABC, errors in plain words at their line, in sync with the sheet (in `notation-editor`)
+- [ ] Notes as text: TonScript and LilyPond, words
 - [ ] Acceptance
 
 ### P10 – P12
@@ -1399,6 +1399,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-30 – **Notes as text** (`notation-editor` 1.5.0, `format-abc` 1.2.0, `format-alphatex` 1.2.0, `alphatab` 1.5.0, app
+  0.23.0). No plugin `notation-text`: the text needs the sheet, the player and the bar of the editor, and plugins do not import
+  each other. A language is a format with a reader, a writer and `text` (`check`, `help`, `tidy`), so a package can bring another
+  one. The text of a clip is read twice, as it was and as it is, and only what differs goes into the song (`changeOf`): notes
+  played freely keep their timing. New command `project.setMaps` (tempo, meter, key). A plain text field instead of CodeMirror:
+  works on a phone, nothing to load; colours and completion can come later. Found on the way: ABC wrote a tie before the length.
 - 2026-12-30 – **A piano on two staves** (`notation-editor` 1.4.0, `alphatab` 1.4.0, `format-musescore` 1.2.0, `tab-player` 1.2.1,
   `piano-roll` 1.0.1, app 0.22.0). `Note.hand` says which staff a note is on; without it middle C decides (`src/project/hands.ts`),
   and only a piano that goes below G3 counts as played with two hands. The editor edits one hand at a time, so `staffEdit` did not

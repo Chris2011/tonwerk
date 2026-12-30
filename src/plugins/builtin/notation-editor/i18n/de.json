@@ -123,7 +123,8 @@
     },
     "kinds": {
       "tab": "Als Tab",
-      "staff": "Als Noten auf Linien"
+      "staff": "Als Noten auf Linien",
+      "text": "Als Text"
     },
     "asTab": "Als Tab …",
     "nothing": "noch nichts",
@@ -178,13 +179,27 @@
       "right": "Rechte Hand",
       "left": "Linke Hand"
     },
-    "staffKeysPiano": "Tasten: C bis H schreiben Töne, ← → bewegen, ↑ ↓ machen einen Ton höher oder tiefer (mit Umschalt eine Oktave), + und − die Länge, . punktiert, T Triole, R Pause, Entf löscht, Bild auf und Bild ab wechseln die Hand, Leertaste spielt."
+    "staffKeysPiano": "Tasten: C bis H schreiben Töne, ← → bewegen, ↑ ↓ machen einen Ton höher oder tiefer (mit Umschalt eine Oktave), + und − die Länge, . punktiert, T Triole, R Pause, Entf löscht, Bild auf und Bild ab wechseln die Hand, Leertaste spielt.",
+    "text": {
+      "open": "Als Text",
+      "tab": "Als Tab",
+      "staff": "Als Noten",
+      "write": "Noten als Text schreiben",
+      "begin": "Eine Melodie als Text",
+      "beginText": "Buchstaben tippen, Noten sehen: C D E F. In ABC, wie Volkslieder oft geteilt werden, oder alphaTex.",
+      "subtitle": "Schreib in das Textfeld: Das Notenblatt folgt, sobald der Text lesbar ist.",
+      "label": "Die Noten als Text",
+      "language": "Schreibweise",
+      "line": "Zeile {line}",
+      "broken": "Das Lied bleibt, wie es war, bis das behoben ist:"
+    }
   },
   "errors": {
     "notation-editor": {
       "unknown": "Wähl eines der Instrumente auf dieser Seite.",
       "notOnBar": "Eine Tab beginnt mit einem Takt. Schieb den Clip zuerst an einen Taktanfang.",
-      "outOfReach": "Keiner dieser Töne lässt sich auf diesen Saiten spielen."
+      "outOfReach": "Keiner dieser Töne lässt sich auf diesen Saiten spielen.",
+      "unreadable": "Dieser Text ist nicht lesbar (Zeile {line})."
     }
   }
 }
