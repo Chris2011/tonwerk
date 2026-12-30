@@ -47,7 +47,8 @@ function chordOf(name: string, length: string): string {
  * with its name and MIDI instrument, tabs as `TabStaff` with their tuning, drums in `\drummode`; notes in absolute
  * octaves, chords, rests, ties, tuplets, dynamics, words (`\lyricsto`), chord names; key, meter and tempo with their changes. It makes a
  * page and a MIDI file.
- * shortcut: one voice per staff – projectToScore writes no more; a capo is written as the pitch the
+ * The second voice of a tab is a `TabVoice` of its own.
+ * shortcut: a capo is written as the pitch the
  * strings then have; of the techniques only slides, harmonics and dead notes are; a drum LilyPond has no name for is
  * written as a cowbell.
  */
@@ -101,8 +102,33 @@ export function writeLilyPond(score: model.Score): string {
           .join(' ')}>`,
       );
     }
+    const two = staff.bars.some((bar) => bar.voices[1] && !bar.voices[1].isEmpty);
     out.push(`    \\new ${drums ? 'DrumStaff' : strings.length ? 'TabStaff' : 'Staff'} \\with { ${settings.join(' ')} } <<`);
     out.push(`      \\new ${drums ? 'DrumVoice' : strings.length ? 'TabVoice' : 'Voice'} = "part${t + 1}" ${drums ? '\\drummode ' : ''}{`);
+    /** A beat with its length and signs. */
+    const written = (beat: model.Beat, bar: model.Bar): string => {
+      const length = `${beat.duration}${'.'.repeat(beat.dots)}`;
+      const together = beat.tupletGroup?.beats;
+      const close = together?.at(-1) === beat ? ' }' : '';
+      const open = together?.[0] === beat ? `\\tuplet ${beat.tupletNumerator}/${beat.tupletDenominator} { ` : '';
+      if (!beat.notes.length) {
+        return `${open}r${length}${close}`;
+      }
+      const single = beat.notes.length === 1;
+      const notes = beat.notes.map((note) => {
+        const name = drums
+          ? (DRUM_NAMES.get(note.percussionArticulation) ?? 'cb')
+          : pitchOf(strings.length ? strings[strings.length - note.string]! + note.fret : note.realValue, bar.keySignature < 0);
+        const signs =
+          (strings.length ? `\\${strings.length - note.string + 1}` : '') +
+          ((note.harmonicType as number) !== 0 ? '\\harmonic' : '') +
+          ((note.slideOutType as number) !== 0 ? '\\glissando' : '') +
+          (note.isTieOrigin ? '~' : '');
+        return `${note.isDead && strings.length ? '\\deadNote ' : ''}${name}${single ? length : ''}${signs}`;
+      });
+      const loud = beat.showDynamics ? `\\${DYNAMICS[beat.dynamics]!.name}` : '';
+      return open + (single ? notes[0]! : `<${notes.join(' ')}>${length}`) + loud + close;
+    };
     const words: string[] = [];
     let sung = false;
     staff.bars.forEach((bar, b) => {
@@ -111,7 +137,7 @@ export function writeLilyPond(score: model.Score): string {
       const barBefore = staff.bars[b - 1];
       const line: string[] = [];
       if (b === 0 && strings.length) {
-        line.push('\\tabFullNotation');
+        line.push('\\tabFullNotation', ...(two ? ['\\voiceOne'] : []));
       } else if (b === 0 && !drums) {
         const clef = (bar.clef as number) === F4 ? 'bass' : 'treble';
         line.push(`\\clef ${(bar.clefOttava as number) === OCTAVE_BELOW ? `"${clef}_8"` : clef}`);
@@ -139,32 +165,9 @@ export function writeLilyPond(score: model.Score): string {
       }
       for (const beat of beats) {
         tempoUpTo((beat.absolutePlaybackStart - master.start) / master.calculateDuration());
-        const length = `${beat.duration}${'.'.repeat(beat.dots)}`;
-        const together = beat.tupletGroup?.beats;
-        const close = together?.at(-1) === beat ? ' }' : '';
-        if (together?.[0] === beat) {
-          line.push(`\\tuplet ${beat.tupletNumerator}/${beat.tupletDenominator} {`);
-        }
-        if (!beat.notes.length) {
-          line.push(`r${length}${close}`);
-          continue;
-        }
-        const single = beat.notes.length === 1;
-        const notes = beat.notes.map((note) => {
-          const name = drums
-            ? (DRUM_NAMES.get(note.percussionArticulation) ?? 'cb')
-            : pitchOf(strings.length ? strings[strings.length - note.string]! + note.fret : note.realValue, bar.keySignature < 0);
-          const signs =
-            (strings.length ? `\\${strings.length - note.string + 1}` : '') +
-            ((note.harmonicType as number) !== 0 ? '\\harmonic' : '') +
-            ((note.slideOutType as number) !== 0 ? '\\glissando' : '') +
-            (note.isTieOrigin ? '~' : '');
-          return `${note.isDead && strings.length ? '\\deadNote ' : ''}${name}${single ? length : ''}${signs}`;
-        });
-        const loud = beat.showDynamics ? `\\${DYNAMICS[beat.dynamics]!.name}` : '';
-        line.push((single ? notes[0]! : `<${notes.join(' ')}>${length}`) + loud + close);
+        line.push(written(beat, bar));
         // a held note takes no word
-        if (!beat.notes.every((n) => n.isTieDestination)) {
+        if (beat.notes.length && !beat.notes.every((n) => n.isTieDestination)) {
           const lyric = beat.lyrics?.[0];
           if (lyric?.trim()) {
             sung = true;
@@ -181,6 +184,16 @@ export function writeLilyPond(score: model.Score): string {
       out.push(`        ${line.join(' ')} |`);
     });
     out.push('        \\bar "|."', '      }');
+    if (two) {
+      out.push(`      \\new TabVoice {`, '        \\voiceTwo');
+      staff.bars.forEach((bar, b) => {
+        const voice = bar.voices[1];
+        const line =
+          !voice || voice.isEmpty ? `s${part(masters[b]!.calculateDuration())}` : voice.beats.map((beat) => written(beat, bar)).join(' ');
+        out.push(`        ${line} |`);
+      });
+      out.push('      }');
+    }
     if (sung) {
       out.push(`      \\new Lyrics \\lyricsto "part${t + 1}" \\lyricmode { ${words.join(' ')} }`);
     }

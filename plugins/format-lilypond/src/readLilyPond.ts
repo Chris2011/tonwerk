@@ -1,10 +1,11 @@
-import { GM_DRUMS, PPQ, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
+import { GM_DRUMS, PPQ, wholeBar, type Lyric, type Note, type Project, type ServiceMap } from '@/plugin-api';
 import { CHORDS, DRUMS, INSTRUMENTS, noteName, SEMITONES, TUNINGS, type Language } from './names';
 import { Source } from './source';
 
 type Build = Pick<ServiceMap['formats'], 'newProject' | 'newTrack'>;
 type InstrumentTrack = Extract<Project['tracks'][number], { kind: 'instrument' }>;
 type TabTrack = Extract<Project['tracks'][number], { kind: 'tab' }>;
+type TabBeat = TabTrack['measures'][number]['beats'][number];
 type TabNote = TabTrack['measures'][number]['beats'][number]['notes'][number];
 type Technique = NonNullable<TabNote['techniques']>[number];
 
@@ -31,6 +32,8 @@ interface Beat {
   tick: number;
   value: number;
   dots: number;
+  /** How much shorter it is than written: 2/3 in a triplet. */
+  factor: number;
   notes: Sounding[];
 }
 interface Voice {
@@ -506,7 +509,7 @@ export class Reader {
     if (this.last.some((s) => s.note.tick === tick)) {
       voice.places.push({ tick, slurred: voice.slur });
     }
-    voice.beats.push({ tick, value: this.length.value, dots: this.length.dots, notes: this.last });
+    voice.beats.push({ tick, value: this.length.value, dots: this.length.dots, factor: ctx.factor, notes: this.last });
     ctx.at += ticks;
     pitches.forEach((p, i) => p.tied && this.tie(ctx, this.last[i]!));
   }
@@ -1167,6 +1170,12 @@ export function barsOf(meters: { tick: number; meter: [number, number] }[], end:
   return bars;
 }
 
+/** The tuplet that makes notes this much shorter: 3 in the time of 2 for 2/3. */
+function tupletOf(factor: number): [number, number] | undefined {
+  const notes = [3, 5, 6, 7, 9, 10, 11, 12, 13].find((n) => Math.abs(n * factor - Math.round(n * factor)) < 1e-6);
+  return notes && Math.abs(factor - 1) > 1e-6 ? [notes, Math.round(notes * factor)] : undefined;
+}
+
 /** Frets for a beat: on the strings written, else each note on the highest free string that reaches it. */
 function fretted(beat: Beat, tuning: number[]): TabNote[] {
   const taken = new Set<number>();
@@ -1293,7 +1302,26 @@ export function readLilyPond(text: string, build: Build, source: { importer: str
     const { tuning } = staff;
     if (tuning && !staff.drums) {
       const tab = build.newTrack('tab', name, index) as TabTrack;
-      const beats = staff.voices.find((v) => v.notes.length)!.beats;
+      const [upper, lower] = staff.voices.filter((v) => v.notes.length);
+      const beatsOf = (voice: Voice, b: number) => {
+        const [from, to] = [bars[b]!.tick, bars[b + 1]?.tick ?? Infinity];
+        let beats: TabBeat[] = [];
+        for (const beat of voice.beats.filter(({ tick }) => placed(tick) >= from && placed(tick) < to)) {
+          const chord = voice === upper ? project.chords?.find((c) => c.tick === placed(beat.tick))?.chord : undefined;
+          const tuplet = tupletOf(beat.factor);
+          // a voice may begin later in the bar, or leave a gap
+          beats = wholeBar(beats, placed(beat.tick) - from);
+          beats.push({
+            duration: Math.min(64, Math.max(1, beat.value)),
+            dots: Math.min(2, beat.dots),
+            ...(tuplet && { tuplet }),
+            rest: !beat.notes.length,
+            notes: fretted(beat, tuning),
+            ...(chord ? { chord } : {}),
+          });
+        }
+        return beats;
+      };
       const bass = tuning[0]! < 36 && tuning.length <= 6;
       return {
         ...tab,
@@ -1302,20 +1330,10 @@ export function readLilyPond(text: string, build: Build, source: { importer: str
         tuning,
         capo: 0,
         sound: { gmProgram: staff.program ?? (bass ? 33 : 25) },
-        measures: bars.map((bar, b) => ({
-          beats: beats
-            .filter((beat) => placed(beat.tick) >= bar.tick && placed(beat.tick) < (bars[b + 1]?.tick ?? Infinity))
-            .map((beat) => {
-              const chord = project.chords?.find((c) => c.tick === placed(beat.tick))?.chord;
-              return {
-                duration: Math.min(64, Math.max(1, beat.value)),
-                dots: Math.min(2, beat.dots),
-                rest: !beat.notes.length,
-                notes: fretted(beat, tuning),
-                ...(chord ? { chord } : {}),
-              };
-            }),
-        })),
+        measures: bars.map((_, b) => {
+          const below = lower && beatsOf(lower, b);
+          return { beats: beatsOf(upper!, b), ...(below?.some((beat) => beat.notes.length) && { second: below }) };
+        }),
       } satisfies TabTrack;
     }
     const track = build.newTrack('instrument', name, index) as InstrumentTrack;

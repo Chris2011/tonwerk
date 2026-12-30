@@ -21,14 +21,14 @@ const keyOf = (bar: model.Bar | undefined) => {
  * staff per track with its name, MIDI instrument and clef; notes, chords, rests, ties, tuplets, dynamics, words, chord
  * symbols, tempo;
  * meter and key with their changes. Tabs are written as notation.
- * shortcut: one layer per staff – projectToScore writes no more.
+ * The second voice of a tab is a second layer.
  */
 export function writeMei(score: model.Score): string {
   let count = 0;
   const id = (kind: string) => `${kind}${++count}`;
   const ids = new Map<model.Note, string>();
   for (const track of score.tracks) {
-    for (const beat of track.staves[0]!.bars.flatMap((b) => b.voices[0]?.beats ?? [])) {
+    for (const beat of track.staves[0]!.bars.flatMap((b) => b.voices.flatMap((v) => v.beats))) {
       beat.notes.forEach((n) => ids.set(n, id('n')));
     }
   }
@@ -93,7 +93,6 @@ export function writeMei(score: model.Score): string {
     }
     staves.forEach((staff, s) => {
       const bar = staff.bars[b];
-      const beats = bar?.voices[0]?.beats ?? [];
       const names = (bar?.keySignature ?? 0) < 0 ? FLAT : SHARP;
       const eventOf = (beat: model.Beat): string => {
         const dur = `dur="${beat.duration}"${beat.dots ? ` dots="${beat.dots}"` : ''}`;
@@ -129,12 +128,16 @@ export function writeMei(score: model.Score): string {
         }
         return single ? notes[0]! : `<chord xml:id="${chordId}" ${dur}>${notes.join('')}${verse}</chord>`;
       };
-      const events = beats.map((beat) => {
-        const together = beat.tupletGroup?.beats;
-        const begin = together?.[0] === beat ? `<tuplet num="${beat.tupletNumerator}" numbase="${beat.tupletDenominator}">` : '';
-        return begin + eventOf(beat) + (together?.at(-1) === beat ? '</tuplet>' : '');
-      });
-      out.push(`<staff n="${s + 1}"><layer n="1">${events.length ? events.join('') : '<mRest/>'}</layer></staff>`);
+      const eventsOf = (beats: readonly model.Beat[]) =>
+        beats.map((beat) => {
+          const together = beat.tupletGroup?.beats;
+          const begin = together?.[0] === beat ? `<tuplet num="${beat.tupletNumerator}" numbase="${beat.tupletDenominator}">` : '';
+          return begin + eventOf(beat) + (together?.at(-1) === beat ? '</tuplet>' : '');
+        });
+      const layers = (bar?.voices ?? []).filter((voice, v) => !v || !voice.isEmpty).map((voice) => eventsOf(voice.beats).join(''));
+      out.push(
+        `<staff n="${s + 1}">${(layers.length ? layers : ['']).map((layer, v) => `<layer n="${v + 1}">${layer || '<mRest/>'}</layer>`).join('')}</staff>`,
+      );
     });
     out.push(...marks, '</measure>');
   });

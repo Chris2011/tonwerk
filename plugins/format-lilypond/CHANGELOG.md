@@ -3,7 +3,17 @@
 The plugin `format-lilypond`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.0] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- Tabs keep their second voice, opened and saved.
+
+### Fixed
+
+- Triplets in tabs were opened as plain notes, too long for their bar.
+
+## [1.1.0] – 2026-12-29
 
 ### Added
 

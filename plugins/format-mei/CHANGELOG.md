@@ -3,7 +3,13 @@
 The plugin `format-mei`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.0] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- The second voice of a tab is saved, as a layer of its own.
+
+## [1.1.0] – 2026-12-29
 
 ### Added
 
