@@ -74,7 +74,7 @@ const keyName = (fifths: number, minor: boolean) => (minor ? `${MINOR[fifths + 7
 /**
  * An alphaTab score (as `projectToScore` builds it) as ABC notation 2.1, with a writer of our own: the header (title,
  * composer, meter, unit, tempo, key), a voice per track with its MIDI program (drums on channel 10), bars of notes,
- * rests, chords, ties, tuplets, dynamics, chord symbols and lyrics (`w:`); meter, tempo and key changes inline.
+ * rests, chords, ties, slurs, staccato, tuplets, dynamics, chord symbols and lyrics (`w:`); meter, tempo and key changes inline.
  * shortcut: one voice per track – projectToScore writes no more.
  */
 export function writeAbc(score: model.Score): string {
@@ -113,6 +113,7 @@ export function writeAbc(score: model.Score): string {
     let line = '';
     let words: string[] = [];
     let inWord = false;
+    let slur = false;
     staff.bars.forEach((bar, b) => {
       const master = masters[b]!;
       const before = masters[b - 1];
@@ -148,7 +149,8 @@ export function writeAbc(score: model.Score): string {
         // a space after each quarter: notes without one share a beam
         const space = (beat.absolutePlaybackStart - master.start + beat.playbackDuration) % QUARTER ? '' : ' ';
         if (!beat.notes.length) {
-          line += `z${len}${space}`;
+          line += `${slur ? ')' : ''}z${len}${space}`;
+          slur = false;
           continue;
         }
         const notes = beat.notes.map((n) =>
@@ -156,8 +158,15 @@ export function writeAbc(score: model.Score): string {
         );
         const tie = (at: number) => (beat.notes[at]!.isTieOrigin ? '-' : '');
         line += beat.showDynamics ? `!${DYNAMICS[beat.dynamics]!.name}!` : '';
+        const bound = beat.isLegatoOrigin;
+        line += bound && !slur ? '(' : '';
+        line += beat.notes.some((n) => n.isStaccato) ? '.' : '';
         // the length comes before the tie
-        line += (notes.length > 1 ? `[${notes.map((n, at) => n + tie(at)).join('')}]${len}` : notes[0] + len + tie(0)) + space;
+        line +=
+          (notes.length > 1 ? `[${notes.map((n, at) => n + tie(at)).join('')}]${len}` : notes[0] + len + tie(0)) +
+          (slur && !bound ? ')' : '') +
+          space;
+        slur = bound;
         // a word for each sung note; a held note (tied from before) takes none
         if (!beat.notes.every((n) => n.isTieDestination)) {
           const lyric = beat.lyrics?.[0];

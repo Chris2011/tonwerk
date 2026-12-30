@@ -98,6 +98,18 @@ describe('ABC notation', () => {
     );
   });
 
+  it('staccato and slurs: read, and written the same way', () => {
+    const how = (text: string) => {
+      const [track] = read(text).tracks;
+      return track?.kind === 'instrument' ? track.clips[0]!.notes.map((n) => n.articulation?.[0] ?? '-').join('') : '';
+    };
+    const tune = 'X:1\nL:1/4\nK:C\n.c (d e f) | (3(cde) .[ce] z (c | d2) e ^f |]\n';
+    expect(how(tune)).toBe('sll-ll-ssl---');
+    const abc = writeAbc(projectToScore(alphaTab, read(tune)));
+    expect(abc).toContain('.c (d e f)');
+    expect(how(abc)).toBe(how(tune));
+  });
+
   it('writes drums on channel 10 and reads them back as drums', () => {
     const project = createProject('Beat');
     const kit = createTrack('instrument', 'Drums');

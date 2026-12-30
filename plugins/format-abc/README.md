@@ -6,6 +6,7 @@ ABC is a way to write a tune as plain text – many folk and trad tunes are shar
   `.abc` file on the library.
 - **Pro:** every voice of a tune becomes a track, with its sound; chord symbols, lyrics, tempo, meter and key come
   along. **Save as … › ABC** writes any song back as ABC.
+- **How a note is played:** a dot before it makes it short, `.C`; a slur binds notes, `(C D E)`.
 - **Write it yourself:** **Write a tab or notes › A tune as text**, with the sheet beside it.
 
 Repeats play once; ornaments and grace notes are left out.

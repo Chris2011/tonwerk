@@ -21,7 +21,7 @@ const MODES: [prefix: string, offset: number][] = [
 ];
 const SHARPS = 'FCGDAEB';
 /** Signs that may stand between notes and are left out: decorations, spacing, line ends. */
-const LEFT_OUT = /[\s.~`H-Wuvy$&*\\;()-]/;
+const LEFT_OUT = /[\s.~`H-Wuvy$&*\\;-]/;
 
 /** A tune of the file: `X:` starts one, and a `K:` line ends its header. */
 export const isAbc = (text: string) => /^X:\s*\d*/m.test(text) && /^K:/m.test(text);
@@ -96,6 +96,9 @@ interface Voice {
   from: number;
   /** Notes tied over, by pitch. */
   tied: Map<number, Note>;
+  /** Open slurs `(`, and the notes that came last: the end of a slur is bound to nothing. */
+  slurs: number;
+  last: Note[];
   key: Record<string, number>;
 }
 
@@ -103,7 +106,7 @@ interface Voice {
  * ABC notation (abcnotation.com, standard 2.1) → a Tonwerk `Project`, with a reader of our own: the first tune of
  * the file. Header (`T:` title, `C:` composer, `M:` meter, `L:` unit, `Q:` tempo, `K:` key and mode), voices (`V:`,
  * with `%%MIDI program` and channel 10 as drums), notes with accidentals and octaves, lengths, rests, chords `[CEG]`,
- * ties, broken rhythm (`>`, `<`), tuplets, chord symbols (`"Am"`), lyrics (`w:`), inline fields (`[M:3/4]`).
+ * ties, slurs, staccato, broken rhythm (`>`, `<`), tuplets, chord symbols (`"Am"`), lyrics (`w:`), inline fields (`[M:3/4]`).
  * `tell` hears of what is left out because it is no ABC, and of bars that are too long or too short.
  * shortcut: repeats are played once and first and second endings both; decorations and grace notes are left out.
  */
@@ -150,6 +153,8 @@ export function readAbc(
         bar: 0,
         from: 0,
         tied: new Map(),
+        slurs: 0,
+        last: [],
         key: keyAccidentals(key.fifths),
       });
     }
@@ -263,6 +268,7 @@ export function readAbc(
     let broken = 1;
     let tuplet: { left: number; factor: number } | undefined;
     let pendingChord: string | undefined;
+    let staccato = false;
     /** The bar before ended with a repeat. */
     let cut = false;
     let i = 0;
@@ -281,10 +287,14 @@ export function readAbc(
       }
       pendingChord = undefined;
       let sung: Note | undefined;
+      const articulation = staccato ? 'staccato' : voice.slurs ? 'legato' : undefined;
+      staccato = false;
+      voice.last = [];
       for (const { pitch, tie } of rest ? [] : pitches) {
         const before = voice.tied.get(pitch);
-        const note = before ?? { tick: voice.at, durationTicks: 0, pitch, velocity: voice.velocity };
+        const note = before ?? { tick: voice.at, durationTicks: 0, pitch, velocity: voice.velocity, ...(articulation && { articulation }) };
         note.durationTicks += ticks;
+        voice.last.push(note);
         if (!before) {
           voice.notes.push(note);
           sung ??= note;
@@ -380,6 +390,19 @@ export function readAbc(
         const q = m[2] ? Number(m[2]) : ([0, 1, 3, 2, 3, 2, 2, 2, 3, 2][p] ?? 2);
         tuplet = { left: m[3] ? Number(m[3]) : p, factor: q / p };
         i += m[0].length;
+        continue;
+      }
+      if (c === '(' || c === ')') {
+        voice.slurs = Math.max(0, voice.slurs + (c === '(' ? 1 : -1));
+        for (const n of voice.slurs || c === '(' ? [] : voice.last.filter((l) => l.articulation === 'legato')) {
+          delete n.articulation;
+        }
+        i++;
+        continue;
+      }
+      if (/^\.[\^_=A-Ga-g[]/.test(rest)) {
+        staccato = true;
+        i++;
         continue;
       }
       if (c === '>' || c === '<') {
