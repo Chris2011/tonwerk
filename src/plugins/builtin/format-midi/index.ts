@@ -11,7 +11,7 @@ export const midiFormatPlugin: Plugin = {
     name: 'format-midi.name',
     description: 'format-midi.description',
     icon,
-    version: '1.2.0',
+    version: '1.2.1',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],

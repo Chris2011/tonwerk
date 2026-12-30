@@ -3,7 +3,18 @@
 The plugin `alphatab`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.5.0] – Unreleased
+## [1.5.1] – Unreleased
+
+### Changed
+
+- Bars of a tab that are empty or not full are filled with rests (`wholeBar`).
+
+### Fixed
+
+- `projectToScore` failed on a tab with an empty bar after a note, or shorter than the song: nothing could be saved.
+- MIDI files get the key signatures of the song.
+
+## [1.5.0] – 2026-12-30 · Tonwerk 0.23.0
 
 ### Added
 

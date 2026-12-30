@@ -14,7 +14,7 @@ export const abcFormatPlugin: Plugin = {
     name: 'format-abc.name',
     description: 'format-abc.description',
     icon,
-    version: '1.2.0',
+    version: '1.3.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],
