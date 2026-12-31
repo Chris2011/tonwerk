@@ -1326,7 +1326,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 ### P10 – Codewerk + remote control
 - [x] `live-coding`: the pattern language, live playback, a picture of each line, examples, lines into the studio
 - [x] `live-coding`: play with the open song, in its tempo
-- [ ] Typing help for all texts (patterns, TonScript …): colours and completion, if possible without a heavy editor
+- [x] Typing help for patterns and TonScript: colours and completion, without a heavy editor (`TwCodeField`)
+- [ ] Typing help for ABC, alphaTex and LilyPond, too (`paint` and `suggest` of their formats)
 - [ ] `scripting`: the script API `tw` in a web worker with a time limit, through the commands; one run is one undo step
 - [ ] `scripting`: generators and an example library, with a simple face (choose, set, hear) and the code in pro mode
 - [ ] `remote-api`: a dialog in the app that approves a new client; the bridge as a Node package of its own
@@ -1414,6 +1415,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-31 – **P10, typing help** (`TwCodeField`; `live-coding` 1.2.0, `format-tonscript` 1.1.0, `notation-editor` 1.12.0, app 0.33.0).
+  No editor library: a plain text field stays best for phone keyboards, screen readers and undo; its text is see-through, the
+  same text in colours lies behind it. A format brings `paint` and `suggest` in its `text`. The first suggestion is not chosen
+  beforehand, so Enter stays a new line. Still without colours: ABC, alphaTex, LilyPond.
 - 2026-12-30 – **P10, patterns with the song** (`live-coding` 1.1.0, app 0.32.0). One switch, not a second player: the scheduler asks
   a `Clock` (`clock.ts`), its own or that of the song. A bar is what the song says it is, so 3/4 works without a word in the
   text. A song without a loop of its own is looped in whole bars while patterns play with it, and is as before afterwards.

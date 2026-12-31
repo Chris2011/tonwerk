@@ -3,6 +3,13 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.12.0] – Unreleased
+
+### Added
+
+- A text shows its **colours** and offers **what may come next**, when its language knows how; TonScript does. A line with a
+  mistake is underlined in every language.
+
 ## [1.11.0] – 2026-12-30 · Tonwerk 0.30.0
 
 ### Changed

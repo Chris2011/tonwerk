@@ -3,7 +3,15 @@
 The plugin `live-coding`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.0] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- **Colours** in the text: what plays, numbers, chords, signs and remarks; a line with a mistake is underlined.
+- **Suggestions while you type**, each with what it means: what a line begins with, the drums, the changes behind the steps.
+  Tab takes the first, the arrow keys choose, Ctrl+Space shows all.
+
+## [1.1.0] – 2026-12-30 · Tonwerk 0.32.0
 
 ### Added
 
