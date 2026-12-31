@@ -41,6 +41,7 @@ function fakeActions() {
     params: { type: 'object', properties: {} },
     remote: true,
     readOnly,
+    undoable: false,
     enabled: true,
   });
   const actions: Actions = {

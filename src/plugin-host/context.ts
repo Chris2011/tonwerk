@@ -46,6 +46,8 @@ export interface CommandInfo {
   remote: boolean;
   /** Only reads, changes nothing. */
   readOnly: boolean;
+  /** Changes the open project, as an undo step. */
+  undoable: boolean;
   /** Can run now. */
   enabled: boolean;
 }
@@ -142,7 +144,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
       register: (spec) => track(deps.commands.register(spec)),
       execute: (id, params) => deps.commands.execute(id, params),
       list: () =>
-        deps.commands.list().map(({ id, title, category, description, params, remote, readOnly }) => ({
+        deps.commands.list().map(({ id, title, category, description, params, remote, readOnly, undoable }) => ({
           id,
           title,
           category,
@@ -150,6 +152,7 @@ export function createPluginContext(deps: ContextDeps, manifest: PluginManifest,
           params,
           remote: remote ?? true,
           readOnly: readOnly ?? false,
+          undoable: undoable ?? false,
           enabled: deps.commands.isEnabled(id),
         })),
     },
