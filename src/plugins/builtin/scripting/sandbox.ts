@@ -2,9 +2,17 @@ import { AppError } from '@/plugin-api';
 // oxlint-disable-next-line import/default -- Vite gives the text of the file
 import twSource from './tw.js?raw';
 
+export interface ScriptChord {
+  /** In beats; the last one has no length, it goes on. */
+  start: number;
+  length?: number;
+  name: string;
+  /** Pitch classes, the root first. */
+  tones: number[];
+}
 /** What a script gets to know. */
 export interface ScriptData {
-  song: { title: string; tempo: number; beatsPerBar: number; bars: number; tracks: unknown[] };
+  song: { title: string; tempo: number; beatsPerBar: number; bars: number; tracks: unknown[]; chords: ScriptChord[] };
   /** Pitches by the names notes and drums are typed with. */
   pitches: Record<string, number>;
   /** Instruments by name. */

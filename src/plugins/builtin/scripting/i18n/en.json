@@ -39,7 +39,13 @@
       "change": "changes every note; one for which nothing comes back goes away",
       "notes": "the notes, to read: start, length, note, velocity",
       "set": "volume, pan, mute, solo, name",
-      "keys": "Ctrl+Enter runs the script."
+      "keys": "Ctrl+Enter runs the script.",
+      "scale": "all notes of a key, as numbers from low to high",
+      "chordOf": "the chord on a step of a key, 1 to 7: name and notes",
+      "chords": "the chords of the song in its first bars, or usual ones of the key: start, length, name, notes",
+      "writeChords": "writes chords into the chord row of the song",
+      "pick": "one of a list, by chance",
+      "key": "the key of the song"
     },
     "commands": {
       "run": "Run a script",
@@ -48,6 +54,106 @@
     "term": {
       "title": "Script",
       "text": "A small program: a few lines of text that tell the computer what to do, step by step – here to write notes or change them, many at once."
+    },
+    "ideas": {
+      "title": "Music ideas",
+      "tile": "Chords, a tune or a beat made up for you – try again until you like it.",
+      "subtitle": "Choose what, press the button, and listen. If you do not like it, take another one.",
+      "what": "What shall it be?",
+      "make": "Make something up",
+      "making": "A moment …",
+      "again": "Another one",
+      "keep": "Keep it",
+      "back": "Take it back",
+      "made": "It plays together with your song. Another one takes its place.",
+      "kept": "Kept. Now something else to go with it?",
+      "chordsHint": "Follows the chords of your song.",
+      "script": "Show the script",
+      "own": "Write a script yourself",
+      "chords": {
+        "name": "Chords",
+        "text": "A row of chords that go well together. The other ideas and the band follow them.",
+        "track": "Chords"
+      },
+      "melody": {
+        "name": "Tune",
+        "text": "A tune by chance that fits the chords.",
+        "track": "Tune"
+      },
+      "arpeggio": {
+        "name": "Chords, note by note",
+        "text": "The notes of the chords one after the other – an arpeggio.",
+        "track": "Arpeggio"
+      },
+      "beat": {
+        "name": "Beat",
+        "text": "Drums by chance, with a change in every fourth bar.",
+        "track": "Beat"
+      },
+      "scale": {
+        "name": "Scale to practise",
+        "text": "All notes of a key, up and down. Play along.",
+        "track": "Scale"
+      }
+    },
+    "set": {
+      "key": "Key",
+      "each": "Each chord lasts",
+      "mood": "Mood",
+      "order": "Order",
+      "speed": "Speed",
+      "busy": "How much happens",
+      "octaves": "How far",
+      "times": "How often",
+      "sound": "Sound",
+      "bars": "How long"
+    },
+    "choice": {
+      "each": {
+        "1": "one bar",
+        "2": "two bars"
+      },
+      "mood": {
+        "calm": "Calm",
+        "lively": "Lively"
+      },
+      "order": {
+        "up": "Upwards",
+        "down": "Downwards",
+        "both": "Up and down",
+        "chance": "By chance"
+      },
+      "speed": {
+        "1": "Slow",
+        "2": "Medium",
+        "3": "In threes",
+        "4": "Fast"
+      },
+      "busy": {
+        "little": "Little",
+        "medium": "Medium",
+        "much": "A lot"
+      },
+      "octaves": {
+        "1": "One octave",
+        "2": "Two octaves"
+      },
+      "times": {
+        "1": "Once",
+        "2": "Twice",
+        "4": "Four times"
+      },
+      "sound": {
+        "piano": "Piano",
+        "flute": "Flute",
+        "guitar": "Guitar",
+        "synth": "Synth",
+        "strings": "Strings",
+        "trumpet": "Trumpet",
+        "organ": "Organ"
+      },
+      "bars": "{n} bars",
+      "song": "All of the song"
     }
   },
   "errors": {

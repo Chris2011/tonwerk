@@ -39,7 +39,13 @@
       "change": "ändert jede Note; kommt für eine nichts zurück, verschwindet sie",
       "notes": "die Noten zum Lesen: start, length, note, velocity",
       "set": "Lautstärke, Seite, stumm, solo, Name",
-      "keys": "Strg+Enter startet das Skript."
+      "keys": "Strg+Enter startet das Skript.",
+      "scale": "alle Noten einer Tonart, als Zahlen von tief nach hoch",
+      "chordOf": "der Akkord auf einer Stufe der Tonart, 1 bis 7: name und notes",
+      "chords": "die Akkorde des Lieds in den ersten Takten, sonst übliche der Tonart: start, length, name, notes",
+      "writeChords": "schreibt Akkorde in die Akkordspur des Lieds",
+      "pick": "etwas aus einer Liste, per Zufall",
+      "key": "die Tonart des Lieds"
     },
     "commands": {
       "run": "Skript starten",
@@ -48,6 +54,106 @@
     "term": {
       "title": "Skript",
       "text": "Ein kleines Programm: ein paar Zeilen Text, die dem Computer Schritt für Schritt sagen, was er tun soll – hier Noten schreiben oder ändern, auch viele auf einmal."
+    },
+    "ideas": {
+      "title": "Musikideen",
+      "tile": "Akkorde, eine Melodie oder ein Beat für dich erfunden – so oft, bis es dir gefällt.",
+      "subtitle": "Wähle aus, was es sein soll, drück den Knopf und hör zu. Gefällt es dir nicht, nimm etwas anderes.",
+      "what": "Was soll es sein?",
+      "make": "Etwas erfinden",
+      "making": "Moment …",
+      "again": "Etwas anderes",
+      "keep": "Behalten",
+      "back": "Wieder weg",
+      "made": "Es spielt zusammen mit deinem Lied. Etwas anderes kommt an seine Stelle.",
+      "kept": "Behalten. Soll noch etwas dazu?",
+      "chordsHint": "Folgt den Akkorden deines Lieds.",
+      "script": "Skript zeigen",
+      "own": "Selbst ein Skript schreiben",
+      "chords": {
+        "name": "Akkorde",
+        "text": "Eine Folge von Akkorden, die gut zusammenpassen. Die anderen Ideen und die Band folgen ihnen.",
+        "track": "Akkorde"
+      },
+      "melody": {
+        "name": "Melodie",
+        "text": "Eine Melodie per Zufall, die zu den Akkorden passt.",
+        "track": "Melodie"
+      },
+      "arpeggio": {
+        "name": "Akkorde, Ton für Ton",
+        "text": "Die Töne der Akkorde nacheinander – ein Arpeggio.",
+        "track": "Arpeggio"
+      },
+      "beat": {
+        "name": "Beat",
+        "text": "Schlagzeug per Zufall, mit einer Abwechslung in jedem vierten Takt.",
+        "track": "Beat"
+      },
+      "scale": {
+        "name": "Tonleiter zum Üben",
+        "text": "Alle Töne einer Tonart, hinauf und hinunter. Spiel mit.",
+        "track": "Tonleiter"
+      }
+    },
+    "set": {
+      "key": "Tonart",
+      "each": "Jeder Akkord dauert",
+      "mood": "Stimmung",
+      "order": "Reihenfolge",
+      "speed": "Tempo der Töne",
+      "busy": "Wie viel passiert",
+      "octaves": "Wie weit",
+      "times": "Wie oft",
+      "sound": "Klang",
+      "bars": "Wie lang"
+    },
+    "choice": {
+      "each": {
+        "1": "einen Takt",
+        "2": "zwei Takte"
+      },
+      "mood": {
+        "calm": "Ruhig",
+        "lively": "Lebhaft"
+      },
+      "order": {
+        "up": "Hinauf",
+        "down": "Hinunter",
+        "both": "Hin und her",
+        "chance": "Per Zufall"
+      },
+      "speed": {
+        "1": "Langsam",
+        "2": "Mittel",
+        "3": "In Dreiern",
+        "4": "Schnell"
+      },
+      "busy": {
+        "little": "Wenig",
+        "medium": "Mittel",
+        "much": "Viel"
+      },
+      "octaves": {
+        "1": "Eine Oktave",
+        "2": "Zwei Oktaven"
+      },
+      "times": {
+        "1": "Einmal",
+        "2": "Zweimal",
+        "4": "Viermal"
+      },
+      "sound": {
+        "piano": "Klavier",
+        "flute": "Flöte",
+        "guitar": "Gitarre",
+        "synth": "Synth",
+        "strings": "Streicher",
+        "trumpet": "Trompete",
+        "organ": "Orgel"
+      },
+      "bars": "{n} Takte",
+      "song": "Das ganze Lied"
     }
   },
   "errors": {

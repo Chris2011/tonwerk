@@ -1,4 +1,4 @@
-import { DRUM_NAMES, GM_DRUMS, timelineOf, typedNote, type InstrumentRef, type PluginContext } from '@/plugin-api';
+import { chordTonesOf, DRUM_NAMES, GM_DRUMS, PPQ, timelineOf, typedNote, type InstrumentRef, type PluginContext } from '@/plugin-api';
 import type { ScriptData } from './sandbox';
 
 /** Instruments a script can name; any other by its General MIDI number. */
@@ -39,6 +39,7 @@ export function dataOf(project: ReturnType<PluginContext['project']['get']>): Sc
         ? track.clips.map(({ id, startTick, lengthTicks, notes }) => ({ id, startTick, lengthTicks, notes }))
         : [],
   }));
+  const chords = project.chords ?? [];
   const end = Math.max(0, ...tracks.flatMap((t) => t.clips.map((c) => c.startTick + c.lengthTicks)));
   return {
     song: {
@@ -47,6 +48,13 @@ export function dataOf(project: ReturnType<PluginContext['project']['get']>): Sc
       beatsPerBar: (numerator * 4) / denominator,
       bars: end ? timeline.bar(end - 1) + 1 : 0,
       tracks,
+      chords: chords.flatMap(({ tick, chord }, i) => {
+        const found = chordTonesOf(chord);
+        const next = chords[i + 1]?.tick;
+        return found
+          ? [{ start: tick / PPQ, ...(next !== undefined && { length: (next - tick) / PPQ }), name: chord, tones: found.tones }]
+          : [];
+      }),
     },
     pitches: PITCHES,
     sounds: SOUNDS,

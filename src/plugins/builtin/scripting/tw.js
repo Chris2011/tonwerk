@@ -101,8 +101,70 @@ export function createTw({ song, pitches, sounds }, first, last) {
     }
   }
 
+  /** Semitones above the key note, and the names of the notes as keys with sharps and with flats write them. */
+  const MODES = { '': [0, 2, 4, 5, 7, 9, 11], m: [0, 2, 3, 5, 7, 8, 10] };
+  const SHARP = 'C C# D D# E F F# G G# A A# B'.split(' ');
+  const FLAT = 'C Db D Eb E F Gb G Ab A Bb B'.split(' ');
+  function readKey(key) {
+    const [, letter, mode] = /^([a-g][#b]?)(m?)$/i.exec(String(key)) ?? [];
+    if (!letter) {
+      throw new Error(`"${key}" is no key. Keys are C, F#, Bb, and in minor Am, F#m.`);
+    }
+    const tonic = pitches[letter.toLowerCase()] % 12;
+    const major = mode ? (tonic + 3) % 12 : tonic;
+    return { tonic, minor: !!mode, above: MODES[mode.toLowerCase()], names: [7, 2, 9, 4, 11, 6].includes(major) ? SHARP : FLAT };
+  }
+  /** The tones of a chord from the one named first, that between the middle C and the B above. */
+  const stacked = ([root, ...others]) => [60 + root, ...others.map((tone) => 60 + root + ((tone - root + 12) % 12)).sort((a, b) => a - b)];
+  /** The chord on a step of a key, 1 to 7. */
+  function chordOf(key, step) {
+    const { tonic, above, names } = readKey(key);
+    if (!Number.isInteger(step) || step < 1 || step > 7) {
+      throw new Error('A key has the steps 1 to 7.');
+    }
+    const [root, third, fifth] = [0, 2, 4].map((up) => (tonic + above[(step - 1 + up) % 7]) % 12);
+    const minor = (third - root + 12) % 12 === 3;
+    const small = (fifth - root + 12) % 12 === 6;
+    return { name: names[root] + (small ? 'dim' : minor ? 'm' : ''), notes: stacked([root, third, fifth]) };
+  }
+
   const tw = {
     song: info,
+    pick: (list) => list[Math.floor(Math.random() * list.length)],
+    /** Every note of a key, from the lowest to the highest there is. */
+    scale(key) {
+      const { tonic, above } = readKey(key);
+      return Array.from({ length: 128 }, (_, note) => note).filter((note) => above.includes((note - tonic + 12) % 12));
+    },
+    chordOf,
+    /** The chords of the song in its first bars; without any, four that go well in the key, a bar each. */
+    chords(key, bars) {
+      const end = bars * info.beatsPerBar;
+      const there = song.chords
+        .filter((c) => c.start < end)
+        .map(({ start, length, name, tones }) => ({
+          start,
+          length: Math.min(length ?? Infinity, end - start),
+          name,
+          notes: stacked(tones),
+        }));
+      return there.length
+        ? there
+        : Array.from({ length: bars }, (_, bar) => ({
+            start: bar * info.beatsPerBar,
+            length: info.beatsPerBar,
+            ...chordOf(key, [1, 5, 6, 4][bar % 4]),
+          }));
+    },
+    /** Into the row of chords, in place of those there. */
+    writeChords(chords) {
+      const tick = (beat) => Math.round(beat * PPQ);
+      run('chord.write', {
+        chords: chords.map((c) => ({ tick: tick(c.start), chord: c.name })),
+        startTick: Math.min(...chords.map((c) => tick(c.start))),
+        endTick: Math.max(...chords.map((c) => tick(c.start + c.length))),
+      });
+    },
     tracks,
     track(name) {
       const found = tracks.find((t) => t.name.toLowerCase() === String(name).toLowerCase());
@@ -135,6 +197,10 @@ export function createTw({ song, pitches, sounds }, first, last) {
     tempo(bpm) {
       run('project.setTempo', { bpm });
       info.tempo = bpm;
+    },
+    key(name) {
+      const { tonic, minor } = readKey(name);
+      run('project.setKey', { tonic, mode: minor ? 'minor' : 'major' });
     },
     play() {
       play = true;
