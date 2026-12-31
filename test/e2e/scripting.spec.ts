@@ -54,6 +54,6 @@ test('music ideas: made up, another one instead, kept, and opened as a script', 
   await expect(page.getByTestId('script-code')).toHaveValue(/const mood = "lively"/);
   await page.getByTestId('script-run').click();
   await expect(page.getByTestId('script-undo')).toBeVisible({ timeout: 20_000 });
-  await page.goto('/studio/song');
+  await page.getByRole('link', { name: 'To the studio' }).click();
   await expect(page.getByTestId('studio-track')).toHaveCount(2);
 });
