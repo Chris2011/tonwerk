@@ -89,6 +89,16 @@
     "term": {
       "title": "Live coding",
       "text": "Making music by typing: short lines of text say what plays, and every change is heard while the music goes on."
+    },
+    "hints": {
+      "tempo": "beats per minute",
+      "fast": "twice as fast",
+      "slow": "half as fast",
+      "reverse": "backwards",
+      "up": "higher, in half steps",
+      "down": "lower, in half steps",
+      "volume": "how loud, up to 100",
+      "every": "only in every fourth bar"
     }
   },
   "errors": {

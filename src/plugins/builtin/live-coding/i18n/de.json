@@ -89,6 +89,16 @@
     "term": {
       "title": "Live-Coding",
       "text": "Musik machen durch Tippen: Kurze Textzeilen sagen, was spielt, und jede Änderung ist zu hören, während die Musik weiterläuft."
+    },
+    "hints": {
+      "tempo": "Schläge pro Minute",
+      "fast": "doppelt so schnell",
+      "slow": "halb so schnell",
+      "reverse": "rückwärts",
+      "up": "höher, in Halbtonschritten",
+      "down": "tiefer, in Halbtonschritten",
+      "volume": "wie laut, bis 100",
+      "every": "nur in jedem vierten Takt"
     }
   },
   "errors": {

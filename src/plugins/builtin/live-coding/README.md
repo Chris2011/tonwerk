@@ -38,6 +38,9 @@ The steps behind it share **one bar** evenly, however many they are.
 | `a*3`            | three times in its step                                                                                              |
 | `kick(3,8)`      | three hits spread evenly over eight places                                                                           |
 
+While you type, a list offers what fits and says what it means: Tab takes the first, the arrow keys and Enter another, Escape
+closes it, Ctrl+Space shows all. On a phone, tap one.
+
 ## Changing a whole line
 
 Behind the steps, one after the other: `.fast 2`, `.slow 2`, `.reverse`, `.up 12`, `.down 12` (semitones), `.volume 60`

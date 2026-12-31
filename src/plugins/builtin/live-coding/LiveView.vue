@@ -3,12 +3,13 @@ import { useRafFn, watchDebounced } from '@vueuse/core';
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
-import { TwButton, TwPageHeader, TwSegmentedControl, TwSelect, TwTextarea, TwToggle } from '@/shared/ui';
+import { TwButton, TwPageHeader, TwSegmentedControl, TwCodeField, TwSelect, TwToggle } from '@/shared/ui';
 import { EXAMPLES, type ExampleId } from './examples';
 import type { createLive } from './live';
 import PatternHelp from './PatternHelp.vue';
 import PatternPicture from './PatternPicture.vue';
 import { readProgram, type Program } from './program';
+import { paintPattern, suggestPattern } from './typing';
 
 /** The patterns as text, their picture beside it. While they play, a change is heard as soon as it can be read. */
 const { ctx, live } = defineProps<{ ctx: PluginContext; live: ReturnType<typeof createLive> }>();
@@ -85,14 +86,11 @@ function back(): void {
   before.value = undefined;
 }
 
-const area = useTemplateRef<InstanceType<typeof TwTextarea>>('area');
-function goTo(line: number): void {
-  const field = area.value!.$el as HTMLTextAreaElement;
-  const lines = text.value.split('\n');
-  const start = lines.slice(0, line - 1).reduce((sum, l) => sum + l.length + 1, 0);
-  field.focus();
-  field.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
-}
+const area = useTemplateRef<InstanceType<typeof TwCodeField>>('area');
+const suggest = (from: string, all: boolean) => {
+  const found = suggestPattern(from, all);
+  return found && { ...found, options: found.options.map((o) => ({ ...o, label: o.label && t(o.label) })) };
+};
 
 const where = shallowRef('new');
 const places = computed(() => [
@@ -152,15 +150,13 @@ onBeforeUnmount(() => {
     <p v-if="withSong" class="text-sm opacity-70" data-testid="live-song-tempo">{{ t('live-coding.songTempo') }}</p>
     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <div class="space-y-3">
-        <TwTextarea
+        <TwCodeField
           ref="area"
           v-model="text"
-          :rows="9"
-          class="font-mono text-sm"
-          wrap="off"
-          spellcheck="false"
-          autocapitalize="off"
-          autocomplete="off"
+          :paint="paintPattern"
+          :suggest="suggest"
+          :wrong="program.problems.map((p) => p.line)"
+          :hints-label="t('typing.hints')"
           :aria-label="t('live-coding.label')"
           :aria-invalid="problems.length > 0"
           data-testid="live-text"
@@ -173,7 +169,7 @@ onBeforeUnmount(() => {
             size="sm"
             variant="outline"
             class="h-auto w-full justify-start py-2 text-start"
-            @click="goTo(problem.line)"
+            @click="area?.goTo(problem.line)"
             >✗ {{ t('live-coding.line', { line: problem.line }) }}: {{ t(problem.text, problem.params ?? {}) }}</TwButton
           >
         </div>

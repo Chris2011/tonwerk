@@ -17,6 +17,20 @@ test('patterns play while they are written, and become a song', async ({ page })
   await page.getByTestId('live-play').click();
   await expect(page.getByTestId('live-bar')).toHaveCount(0);
 
+  // suggestions: Tab takes the first, Enter stays a new line until one is chosen
+  await text.fill('');
+  await text.pressSequentially('drums: ki');
+  await expect(page.getByRole('option')).toHaveText(['kickbass drum']);
+  await text.press('Tab');
+  await expect(text).toHaveValue('drums: kick');
+  await text.pressSequentially(' .');
+  await text.press('ArrowDown');
+  await text.press('ArrowDown');
+  await text.press('Enter');
+  await expect(text).toHaveValue('drums: kick .slow 2');
+  await expect(page.getByTestId('code-hints')).toHaveCount(0);
+  await text.fill('drums: kick snare\npiano: c e');
+
   // an example takes its place, and gives it back
   await page.getByTestId('live-example-dance').click();
   await expect(text).toHaveValue(/tempo: 124/);

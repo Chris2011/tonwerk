@@ -48,5 +48,6 @@ const signs = computed(() => ({ ...SIMPLE, ...(all && PRO) }));
         <dd class="opacity-70">{{ t(`live-coding.help.${id}`) }}</dd>
       </template>
     </dl>
+    <p class="hidden opacity-70 pointer-fine:block">{{ t('typing.keys') }}</p>
   </div>
 </template>
