@@ -20,7 +20,7 @@ test('home shows the areas', async ({ page }) => {
   await page.getByTestId('home-more').click();
   await expect(tiles).toHaveCount(6);
   await page.getByTestId('mode-pro').click();
-  await expect(tiles).toHaveCount(16);
+  await expect(tiles).toHaveCount(17); // and the scripts
   await expect(page.getByTestId('home-more')).toHaveCount(0);
 });
 
