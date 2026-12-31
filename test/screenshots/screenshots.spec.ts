@@ -431,6 +431,16 @@ test('scripts', async ({ page }) => {
   await shot(page, 'scripting');
 });
 
+test('music ideas', async ({ page }) => {
+  await page.goto('/scripting/ideas');
+  await page.getByTestId('idea-make').click();
+  await expect(page.getByTestId('idea-keep')).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId('idea-melody').click();
+  await page.getByTestId('idea-make').click();
+  await expect(page.getByTestId('idea-keep')).toBeVisible({ timeout: 20_000 });
+  await shot(page, 'music-ideas');
+});
+
 test('drum notes', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-drums').click();

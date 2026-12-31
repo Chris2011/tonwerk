@@ -53,8 +53,8 @@ and keeps your data on your own device.
   save them for Guitar Pro, MuseScore and others. Or type them as text: `c4 d e f`.
 - **[Music from text](src/plugins/builtin/live-coding/README.md)**: type `drums: kick hihat snare hihat` and hear it at once,
   change it while it plays, and make a song of it.
-- **[Scripts](src/plugins/builtin/scripting/README.md)** – for those who like to program: a few lines of JavaScript write notes
-  into your song or change many at once.
+- **[Music ideas](src/plugins/builtin/scripting/README.md)** – let Tonwerk make up chords, a tune, a beat or a scale to practise, until
+  you like it. For those who like to program: **scripts** in JavaScript that write and change your song.
 - **[Sound editor](src/plugins/builtin/sound-editor/README.md)** – open or record one sound, cut out what is too much,
   take the noise out, fade it, make it louder, and save it as MP3 or WAV or take it on into the studio.
 - **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points
