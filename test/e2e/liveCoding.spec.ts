@@ -20,7 +20,7 @@ test('patterns play while they are written, and become a song', async ({ page })
   // suggestions: Tab takes the first, Enter stays a new line until one is chosen
   await text.fill('');
   await text.pressSequentially('drums: ki');
-  await expect(page.getByRole('option')).toHaveText(['kickbass drum']);
+  await expect(page.getByTestId('code-hints').getByRole('option')).toHaveText(['kickbass drum']);
   await text.press('Tab');
   await expect(text).toHaveValue('drums: kick');
   await text.pressSequentially(' .');
