@@ -420,6 +420,17 @@ test('live coding', async ({ page }) => {
   await shot(page, 'live-coding');
 });
 
+test('scripts', async ({ page }) => {
+  await page.goto('/scripting');
+  await page.getByTestId('script-example-arpeggio').click();
+  await page.getByTestId('script-run').click();
+  await expect(page.getByTestId('script-undo')).toBeVisible({ timeout: 20_000 });
+  await page.getByTestId('script-example-human').click();
+  await page.getByTestId('script-run').click();
+  await expect(page.getByTestId('script-output')).toContainText('32 notes', { timeout: 20_000 });
+  await shot(page, 'scripting');
+});
+
 test('drum notes', async ({ page }) => {
   await page.goto('/notation-editor');
   await page.getByTestId('tab-begin-drums').click();

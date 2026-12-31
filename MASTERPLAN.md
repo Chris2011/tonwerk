@@ -226,7 +226,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `notation-editor` | Visual notation/tab editor | P9 – tabs (two voices), notes (piano on two staves), drums and all of it as text (TonScript, ABC, alphaTex, LilyPond) ✅ |
 | `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript is `format-tonscript` ✅ |
 | `live-coding` | Pattern language, live playback (Codewerk) | P10 – patterns, live, into the studio ✅ |
-| `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 |
+| `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 – script API, page with examples ✅ |
 | `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward); Tauri/Node bridge open |
 | `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
@@ -1328,7 +1328,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] `live-coding`: play with the open song, in its tempo
 - [x] Typing help for patterns and TonScript: colours and completion, without a heavy editor (`TwCodeField`)
 - [ ] Typing help for ABC, alphaTex and LilyPond, too (`paint` and `suggest` of their formats)
-- [ ] `scripting`: the script API `tw` in a web worker with a time limit, through the commands; one run is one undo step
+- [x] `scripting`: the script API `tw` in a web worker with a time limit, through the commands; one run is one undo step
 - [ ] `scripting`: generators and an example library, with a simple face (choose, set, hear) and the code in pro mode
 - [ ] `remote-api`: a dialog in the app that approves a new client; the bridge as a Node package of its own
 - [ ] Acceptance: change a beat live in pattern code; an external agent builds a song through MCP and exports it
@@ -1415,6 +1415,9 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2026-12-31 – **P10, scripts** (`scripting` 1.0.0, app 0.34.0; ADR-008). A worker of our origin could read every song and send it
+  away, so it lives in a sandboxed iframe without network. The script does not talk to the app while it runs: it gets the song as
+  data and hands over steps at the end – no `await`, nothing half done, one undo. Line numbers of mistakes come from the call stack.
 - 2026-12-31 – **P10, typing help** (`TwCodeField`; `live-coding` 1.2.0, `format-tonscript` 1.1.0, `notation-editor` 1.12.0, app 0.33.0).
   No editor library: a plain text field stays best for phone keyboards, screen readers and undo; its text is see-through, the
   same text in colours lies behind it. A format brings `paint` and `suggest` in its `text`. The first suggestion is not chosen

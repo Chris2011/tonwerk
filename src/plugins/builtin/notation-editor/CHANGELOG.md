@@ -3,7 +3,7 @@
 The plugin `notation-editor`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.12.0] – Unreleased
+## [1.12.0] – 2026-12-31 · Tonwerk 0.33.0
 
 ### Added
 
