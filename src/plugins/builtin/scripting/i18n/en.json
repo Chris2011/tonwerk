@@ -1,0 +1,62 @@
+{
+  "scripting": {
+    "name": "Scripts",
+    "description": "Small programs that build and change your song: add tracks and notes, change many notes at once, let chance play along.",
+    "open": "Scripts",
+    "tile": "Small programs in JavaScript that write and change your song.",
+    "subtitle": "A few lines of JavaScript write notes into your song or change many at once.",
+    "run": "Run the script",
+    "running": "Running …",
+    "hear": "Play the song",
+    "stop": "Stop",
+    "studio": "To the studio",
+    "song": "Works on “{title}”",
+    "label": "The script",
+    "done": "Done. The song is changed.",
+    "nothing": "Done. The song is as it was.",
+    "unchanged": "Nothing in the song was changed.",
+    "undo": "Undo",
+    "back": "Back to my script",
+    "examples": {
+      "title": "Examples",
+      "beat": "A beat in 3 lines",
+      "arpeggio": "Chords, note by note",
+      "dice": "A melody by chance",
+      "human": "As if played by hand"
+    },
+    "help": {
+      "what": "The script runs through first, then the song changes in one step. Times are in beats and begin at 0; notes are written c, f#, bb, c' (higher) or as a number, drums as kick, snare, hihat.",
+      "pattern": "writes lines as in “Music from text”, from a bar on, so many bars",
+      "tempo": "beats per minute",
+      "addTrack": "a new track: its name and its sound, or a number from 1 to 128",
+      "track": "a track of the song by its name",
+      "tracks": "all tracks",
+      "song": "the song: title, tempo, bars, beatsPerBar",
+      "play": "plays the song when the script is done",
+      "print": "writes something below the script",
+      "run": "any command of Tonwerk that changes the song",
+      "add": "writes a note; several in note: ['c', 'e', 'g'] sound together",
+      "change": "changes every note; one for which nothing comes back goes away",
+      "notes": "the notes, to read: start, length, note, velocity",
+      "set": "volume, pan, mute, solo, name",
+      "keys": "Ctrl+Enter runs the script."
+    },
+    "commands": {
+      "run": "Run a script",
+      "apply": "Script"
+    },
+    "term": {
+      "title": "Script",
+      "text": "A small program: a few lines of text that tell the computer what to do, step by step – here to write notes or change them, many at once."
+    }
+  },
+  "errors": {
+    "scripting": {
+      "failed": "Line {line}: {why}",
+      "broken": "The script stopped: {why}",
+      "timeout": "The script was stopped after 5 seconds. Is there a loop that never ends?",
+      "tooMuch": "The script made too much at once. Try fewer notes.",
+      "notAllowed": "A script cannot run “{command}”. It can only run commands that change the open song."
+    }
+  }
+}

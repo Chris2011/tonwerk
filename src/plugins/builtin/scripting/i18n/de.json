@@ -1,0 +1,62 @@
+{
+  "scripting": {
+    "name": "Skripte",
+    "description": "Kleine Programme, die dein Lied bauen und ändern: Spuren und Noten hinzufügen, viele Noten auf einmal ändern, den Zufall mitspielen lassen.",
+    "open": "Skripte",
+    "tile": "Kleine Programme in JavaScript, die dein Lied schreiben und ändern.",
+    "subtitle": "Ein paar Zeilen JavaScript schreiben Noten in dein Lied oder ändern viele auf einmal.",
+    "run": "Skript starten",
+    "running": "Läuft …",
+    "hear": "Lied abspielen",
+    "stop": "Stopp",
+    "studio": "Ins Studio",
+    "song": "Arbeitet an „{title}“",
+    "label": "Das Skript",
+    "done": "Fertig. Das Lied ist geändert.",
+    "nothing": "Fertig. Das Lied ist wie zuvor.",
+    "unchanged": "Im Lied wurde nichts geändert.",
+    "undo": "Rückgängig",
+    "back": "Zurück zu meinem Skript",
+    "examples": {
+      "title": "Beispiele",
+      "beat": "Ein Beat in 3 Zeilen",
+      "arpeggio": "Akkorde, Ton für Ton",
+      "dice": "Eine Melodie per Zufall",
+      "human": "Wie von Hand gespielt"
+    },
+    "help": {
+      "what": "Erst läuft das Skript ganz durch, dann ändert sich das Lied in einem Schritt. Zeiten sind in Schlägen und beginnen bei 0; Noten heißen c, f#, bb, c' (höher; b ist das deutsche H) oder sind eine Zahl, Trommeln heißen kick, snare, hihat.",
+      "pattern": "schreibt Zeilen wie in „Musik aus Text“, ab einem Takt, so viele Takte",
+      "tempo": "Schläge pro Minute",
+      "addTrack": "eine neue Spur: ihr Name und ihr Klang, oder eine Zahl von 1 bis 128",
+      "track": "eine Spur des Lieds mit ihrem Namen",
+      "tracks": "alle Spuren",
+      "song": "das Lied: title, tempo, bars, beatsPerBar",
+      "play": "spielt das Lied, wenn das Skript fertig ist",
+      "print": "schreibt etwas unter das Skript",
+      "run": "jeder Befehl von Tonwerk, der das Lied ändert",
+      "add": "schreibt eine Note; mehrere in note: ['c', 'e', 'g'] klingen zusammen",
+      "change": "ändert jede Note; kommt für eine nichts zurück, verschwindet sie",
+      "notes": "die Noten zum Lesen: start, length, note, velocity",
+      "set": "Lautstärke, Seite, stumm, solo, Name",
+      "keys": "Strg+Enter startet das Skript."
+    },
+    "commands": {
+      "run": "Skript starten",
+      "apply": "Skript"
+    },
+    "term": {
+      "title": "Skript",
+      "text": "Ein kleines Programm: ein paar Zeilen Text, die dem Computer Schritt für Schritt sagen, was er tun soll – hier Noten schreiben oder ändern, auch viele auf einmal."
+    }
+  },
+  "errors": {
+    "scripting": {
+      "failed": "Zeile {line}: {why}",
+      "broken": "Das Skript ist stehen geblieben: {why}",
+      "timeout": "Das Skript wurde nach 5 Sekunden angehalten. Gibt es eine Schleife, die nie endet?",
+      "tooMuch": "Das Skript hat zu viel auf einmal gemacht. Versuche es mit weniger Noten.",
+      "notAllowed": "Ein Skript kann „{command}“ nicht ausführen. Es kann nur Befehle ausführen, die das offene Lied ändern."
+    }
+  }
+}
