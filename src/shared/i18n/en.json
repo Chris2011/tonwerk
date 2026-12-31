@@ -423,5 +423,30 @@
     "reload": "Reload",
     "later": "Later",
     "offlineReady": "Tonwerk now works without internet too."
+  },
+  "typing": {
+    "hints": "Suggestions",
+    "keys": "Suggestions come while you type; Ctrl+Space shows all. Tab takes the first, the arrow keys choose."
+  },
+  "drumNames": {
+    "kick": "bass drum",
+    "snare": "snare drum",
+    "rim": "stick on the rim",
+    "clap": "hand clap",
+    "hihat": "hi-hat, closed",
+    "pedal": "hi-hat with the foot",
+    "open": "hi-hat, open",
+    "lowtom": "low tom",
+    "midtom": "middle tom",
+    "hightom": "high tom",
+    "floortom": "floor tom",
+    "crash": "crash cymbal",
+    "ride": "ride cymbal",
+    "bell": "bell of the ride",
+    "splash": "splash cymbal",
+    "china": "China cymbal",
+    "cowbell": "cowbell",
+    "tambourine": "tambourine",
+    "shaker": "shaker"
   }
 }

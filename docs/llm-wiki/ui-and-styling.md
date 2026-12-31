@@ -10,34 +10,35 @@ Tailwind CSS 4 with **daisyUI 5** (CSS only, no JavaScript) and a small own libr
 
 ## The `Tw*` library
 
-| Component | Use for |
-| --- | --- |
-| `TwButton` | the base button: `variant` default, primary, ghost, outline, bare (element only, no `btn` look); `size` xs, sm, md, lg; `square`; `to` renders a router link, `href` a plain link |
-| `TwIconButton` | icon-only buttons; `label` is required (name + tooltip); `size` xs, sm, md |
-| `TwSegmentedControl` | one choice of a few (2–4) options that all stay visible, `v-model`, radio semantics |
-| `TwSelect` | dropdown on the native `<select>` for longer or growing lists (languages, tunings …), `v-model`, `label` required |
-| `TwRadio` | the base radio button, `v-model`, `name`, `value` |
-| `TwChoiceCard` | large radio option with title and hint (mode picker), built on `TwRadio` |
-| `TwPianoKeyboard` fingers | optional `fingers` (MIDI → number) shows a finger on a key |
-| `TwProgress` | progress bar (native `<progress>`), `value` of `max`, named by `label` |
-| `TwCheckCard` | large checkbox option with title and hint (several may be chosen), built on `TwInput` |
-| `TwInput` | text fields, `v-model`; `variant="bare"` for a dialog search line |
-| `TwDialog` | modals on native `<dialog>`, `v-model:open` |
-| `TwMenu` / `TwMenuItem` | menus and lists of actions; `TwMenuItem` with `to` is a router link, otherwise a button (`@select`) |
-| `TwDock` | phone bottom navigation from a list of items |
-| `TwCard` | bordered surface for content; `as` is `div`, `li`, `section` or `article` |
-| `TwCardButton` | clickable card with a fixed layout from props: `title`, `icon`, `description`, `meta`, `accent`, `muted`; `to`/`href` make it a link; no slot |
-| `TwChordDiagram` | chord box as in songbooks: `frets` and `fingers` per string, `strings` (names), `label`; `animated` sets the fingers down one by one |
-| `TwLinkCard` | card that opens a page and has buttons of its own: `title`, `iconSrc`, `description`, `meta`, `to`; slots `cover` and `actions`; the title link stretches over the card, the actions sit above it; equally tall cards (one line of title, three of description) |
-| `TwAlert` | message boxes with `tone`; used by the toasts |
-| `TwBadge` | small status labels with `tone` |
-| `TwInfoTip` | inline word with an explanation on tap/hover (the glossary uses it) |
-| `TwShortcut` | shows a keyboard shortcut as a key, e.g. "Ctrl+K" (base for `kbd`) |
-| `TwTextarea` | text field for several lines (native `<textarea>`, `rows`), e.g. a chat message; give it an accessible name |
-| `TwToggle` | on/off switch with a visible label (`v-model` boolean, role `switch`); a TwInput checkbox |
-| `TwRange` | slider for a number (`v-model` number, `min`, `max`, `step`, `label`); a TwInput of type range |
-| `TwPianoKeyboard` | on-screen piano: every key a button (touch, mouse, Space/Enter), `@note-on`/`@note-off`, `pressed` and `marked` keys, note names (`labels`, in the app's language through the injected `NOTE_TEXT`); geometry in `src/shared/ui/pianoKeys.ts` |
-| `TwPageHeader` | the `h1` and subtitle of a page |
+| Component                 | Use for                                                                                                                                                                                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TwButton`                | the base button: `variant` default, primary, ghost, outline, bare (element only, no `btn` look); `size` xs, sm, md, lg; `square`; `to` renders a router link, `href` a plain link                                                                                            |
+| `TwIconButton`            | icon-only buttons; `label` is required (name + tooltip); `size` xs, sm, md                                                                                                                                                                                                   |
+| `TwSegmentedControl`      | one choice of a few (2–4) options that all stay visible, `v-model`, radio semantics                                                                                                                                                                                          |
+| `TwSelect`                | dropdown on the native `<select>` for longer or growing lists (languages, tunings …), `v-model`, `label` required                                                                                                                                                            |
+| `TwRadio`                 | the base radio button, `v-model`, `name`, `value`                                                                                                                                                                                                                            |
+| `TwChoiceCard`            | large radio option with title and hint (mode picker), built on `TwRadio`                                                                                                                                                                                                     |
+| `TwPianoKeyboard` fingers | optional `fingers` (MIDI → number) shows a finger on a key                                                                                                                                                                                                                   |
+| `TwProgress`              | progress bar (native `<progress>`), `value` of `max`, named by `label`                                                                                                                                                                                                       |
+| `TwCheckCard`             | large checkbox option with title and hint (several may be chosen), built on `TwInput`                                                                                                                                                                                        |
+| `TwInput`                 | text fields, `v-model`; `variant="bare"` for a dialog search line                                                                                                                                                                                                            |
+| `TwDialog`                | modals on native `<dialog>`, `v-model:open`                                                                                                                                                                                                                                  |
+| `TwMenu` / `TwMenuItem`   | menus and lists of actions; `TwMenuItem` with `to` is a router link, otherwise a button (`@select`)                                                                                                                                                                          |
+| `TwDock`                  | phone bottom navigation from a list of items                                                                                                                                                                                                                                 |
+| `TwCard`                  | bordered surface for content; `as` is `div`, `li`, `section` or `article`                                                                                                                                                                                                    |
+| `TwCardButton`            | clickable card with a fixed layout from props: `title`, `icon`, `description`, `meta`, `accent`, `muted`; `to`/`href` make it a link; no slot                                                                                                                                |
+| `TwChordDiagram`          | chord box as in songbooks: `frets` and `fingers` per string, `strings` (names), `label`; `animated` sets the fingers down one by one                                                                                                                                         |
+| `TwLinkCard`              | card that opens a page and has buttons of its own: `title`, `iconSrc`, `description`, `meta`, `to`; slots `cover` and `actions`; the title link stretches over the card, the actions sit above it; equally tall cards (one line of title, three of description)              |
+| `TwAlert`                 | message boxes with `tone`; used by the toasts                                                                                                                                                                                                                                |
+| `TwBadge`                 | small status labels with `tone`                                                                                                                                                                                                                                              |
+| `TwInfoTip`               | inline word with an explanation on tap/hover (the glossary uses it)                                                                                                                                                                                                          |
+| `TwShortcut`              | shows a keyboard shortcut as a key, e.g. "Ctrl+K" (base for `kbd`)                                                                                                                                                                                                           |
+| `TwTextarea`              | text field for several lines (native `<textarea>`, `rows`), e.g. a chat message; give it an accessible name                                                                                                                                                                  |
+| `TwCodeField`             | a `TwTextarea` for a small language: `paint(line)` gives colours (a second text behind the field), `suggest(before, all)` what may follow, `wrong` the lines to underline; exposes `field()` and `goTo(line)`; helpers `piecesOf`, `hintsFor` in `src/shared/ui/codeText.ts` |
+| `TwToggle`                | on/off switch with a visible label (`v-model` boolean, role `switch`); a TwInput checkbox                                                                                                                                                                                    |
+| `TwRange`                 | slider for a number (`v-model` number, `min`, `max`, `step`, `label`); a TwInput of type range                                                                                                                                                                               |
+| `TwPianoKeyboard`         | on-screen piano: every key a button (touch, mouse, Space/Enter), `@note-on`/`@note-off`, `pressed` and `marked` keys, note names (`labels`, in the app's language through the injected `NOTE_TEXT`); geometry in `src/shared/ui/pianoKeys.ts`                                |
+| `TwPageHeader`            | the `h1` and subtitle of a page                                                                                                                                                                                                                                              |
 
 - Import from `@/shared/ui` (`src/shared/ui/index.ts`). The library imports nothing from the app.
 - **Outside `src/shared/ui/` there are no raw `<button>`, `<input>`, `<kbd>`, `<select>` and no daisyUI component classes (`btn`, `card`, `menu`, `alert`, `dock` …).** `test/unit/uiLibrary.test.ts` fails if one appears. Missing a building block? Add a `Tw*` component instead of writing the classes.

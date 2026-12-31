@@ -423,5 +423,30 @@
     "reload": "Neu laden",
     "later": "Später",
     "offlineReady": "Tonwerk funktioniert jetzt auch ohne Internet."
+  },
+  "typing": {
+    "hints": "Vorschläge",
+    "keys": "Vorschläge kommen beim Tippen; Strg+Leertaste zeigt alle. Tab übernimmt den ersten, die Pfeiltasten wählen aus."
+  },
+  "drumNames": {
+    "kick": "große Trommel",
+    "snare": "kleine Trommel",
+    "rim": "Stock auf den Rand",
+    "clap": "Klatschen",
+    "hihat": "Hi-Hat, geschlossen",
+    "pedal": "Hi-Hat mit dem Fuß",
+    "open": "Hi-Hat, offen",
+    "lowtom": "tiefes Tom",
+    "midtom": "mittleres Tom",
+    "hightom": "hohes Tom",
+    "floortom": "Stand-Tom",
+    "crash": "Crash-Becken",
+    "ride": "Ride-Becken",
+    "bell": "Glocke des Ride",
+    "splash": "Splash-Becken",
+    "china": "China-Becken",
+    "cowbell": "Kuhglocke",
+    "tambourine": "Tamburin",
+    "shaker": "Shaker"
   }
 }
