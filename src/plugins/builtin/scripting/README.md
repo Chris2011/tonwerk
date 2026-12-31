@@ -1,4 +1,25 @@
-# Scripts
+# Scripts and music ideas
+
+## Music ideas
+
+![Five kinds of ideas, their settings, and the one just made](../../../../docs/screenshots/music-ideas.png)
+
+Open **Music ideas** on the home page (in simple mode behind **More**), choose what it shall be, and press **Make something up**. It
+goes into the open song and plays with it.
+
+| Idea                 | Is                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| Chords               | a row of chords in the key, written into the chord row of the song too, so the band follows |
+| Tune                 | a tune by chance; where a chord begins it takes one of its notes                            |
+| Chords, note by note | an arpeggio: up, down, both or by chance                                                    |
+| Beat                 | drums by chance, with a change in every fourth bar                                          |
+| Scale to practise    | all notes of a key, up and down                                                             |
+
+**Another one** takes the place of the one before, **Keep it** leaves it and goes on, **Take it back** removes it. A tune and an
+arpeggio follow the chords of the song; without any they use four common ones of the key. Pro mode asks for sound and length too, and
+**Show the script** opens the idea as a script to change.
+
+## Scripts
 
 ![A script, what it printed, and what scripts can do](../../../../docs/screenshots/scripting.png)
 
@@ -23,6 +44,12 @@ open song (`Ctrl+Enter` does the same). The script runs through first; then all 
 | `tw.addTrack('Low', 'bass')`            | a new track; sounds are `drums`, `bass`, `piano`, `guitar`, `synth`, `organ`, `strings`, `flute`, `trumpet`, or a General MIDI number from 1 to 128             |
 | `tw.track('Low')`, `tw.tracks`          | a track by its name, all tracks                                                                                                                                 |
 | `tw.song`                               | `title`, `tempo`, `bars`, `beatsPerBar`                                                                                                                         |
+| `tw.key('Am')`                          | sets the key of the song                                                                                                                                        |
+| `tw.scale('Am')`                        | all notes of a key, as numbers from low to high                                                                                                                 |
+| `tw.chordOf('Am', 1)`                   | the chord on a step of the key, 1 to 7: `name` and `notes`                                                                                                      |
+| `tw.chords('Am', 8)`                    | the chords of the song in its first 8 bars, or four common ones of the key: a list of `start`, `length`, `name`, `notes`                                        |
+| `tw.writeChords(list)`                  | writes such a list into the chord row                                                                                                                           |
+| `tw.pick(list)`                         | one of a list, by chance                                                                                                                                        |
 | `tw.play()`                             | plays the song from the start when the script is done                                                                                                           |
 | `tw.print(…)`, `console.log(…)`         | writes below the script                                                                                                                                         |
 | `tw.run(command, params)`               | any command that changes the song, with the names and parameters of the [remote control](../remote-api/README.md); what it returns can be used in a later `run` |

@@ -32,3 +32,28 @@ try { indexedDB.open('tonwerk'); tw.print('songs OPEN') } catch { no('songs')() 
   await page.getByTestId('script-run').click();
   await expect(page.getByTestId('script-hear')).toContainText('Stop', { timeout: 20_000 });
 });
+
+test('music ideas: made up, another one instead, kept, and opened as a script', async ({ page }) => {
+  await page.goto('/scripting/ideas');
+  await page.getByTestId('idea-make').click();
+  await expect(page.getByTestId('idea-keep')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('idea-hear')).toContainText('Stop');
+  await page.getByTestId('idea-make').click();
+  await expect(page.getByTestId('idea-keep')).toBeVisible({ timeout: 20_000 });
+
+  // the tune goes with the chords, which stay when it is taken back
+  await page.getByTestId('idea-melody').click();
+  await expect(page.getByTestId('idea-follows')).toBeVisible();
+  await page.getByTestId('idea-mood-lively').click();
+  await page.getByTestId('idea-make').click();
+  await page.getByTestId('idea-back').click({ timeout: 20_000 });
+  await expect(page.getByTestId('idea-follows')).toBeVisible();
+
+  await page.getByTestId('mode-pro').click();
+  await page.getByTestId('idea-script').click();
+  await expect(page.getByTestId('script-code')).toHaveValue(/const mood = "lively"/);
+  await page.getByTestId('script-run').click();
+  await expect(page.getByTestId('script-undo')).toBeVisible({ timeout: 20_000 });
+  await page.goto('/studio/song');
+  await expect(page.getByTestId('studio-track')).toHaveCount(2);
+});

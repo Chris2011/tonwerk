@@ -6,7 +6,7 @@ import { runInSandbox, type Step } from './sandbox';
 import { dataOf, SOUNDS } from './song';
 import { takeSteps } from './steps';
 
-const LANGUAGE = `JavaScript, up to 5 seconds. It changes the open song through \`tw\`: \`tw.tempo(bpm)\`; \`tw.pattern(text, { bar, bars })\` (the language of \`live-coding.add\`); \`tw.addTrack(name, sound)\` (${Object.keys(SOUNDS).join(', ')} or a General MIDI number 1–128) and \`tw.track(name)\` give a track, \`tw.tracks\` all; \`track.add({ start, length, note, velocity })\` with times in beats from 0 and notes as c, f#, bb, c' (higher), "c," (lower), 60 or drums as kick, snare, hihat; \`track.notes\`; \`track.change((note) => note)\`; \`track.set({ volumeDb, pan, mute })\`; \`tw.song\` = { title, tempo, beatsPerBar, bars }; \`tw.run(command, params)\` any command that changes the song; \`tw.print(…)\`; \`tw.play()\` plays it afterwards.`;
+const LANGUAGE = `JavaScript, up to 5 seconds. It changes the open song through \`tw\`: \`tw.tempo(bpm)\`; \`tw.key(key)\`; \`tw.pattern(text, { bar, bars })\` (the language of \`live-coding.add\`); \`tw.addTrack(name, sound)\` (${Object.keys(SOUNDS).join(', ')} or a General MIDI number 1–128) and \`tw.track(name)\` give a track, \`tw.tracks\` all; \`track.add({ start, length, note, velocity })\` with times in beats from 0 and notes as c, f#, bb, c' (higher), "c," (lower), 60 or drums as kick, snare, hihat; \`track.notes\`; \`track.change((note) => note)\`; \`track.set({ volumeDb, pan, mute })\`; \`tw.song\` = { title, tempo, beatsPerBar, bars }; \`tw.scale(key)\` all notes of a key such as Am, \`tw.chordOf(key, step)\` = { name, notes }, \`tw.chords(key, bars)\` the chords of the song (or usual ones) as { start, length, name, notes }, \`tw.writeChords(list)\`, \`tw.pick(list)\` one by chance; \`tw.run(command, params)\` any command that changes the song; \`tw.print(…)\`; \`tw.play()\` plays it afterwards.`;
 
 /** Small programs that build and change the open song. */
 export const scriptingPlugin: Plugin = {
@@ -15,7 +15,7 @@ export const scriptingPlugin: Plugin = {
     name: 'scripting.name',
     description: 'scripting.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'codewerk',
@@ -31,6 +31,13 @@ export const scriptingPlugin: Plugin = {
     }
 
     ctx.ui.registerRoute({ path: '/scripting', component: () => import('./ScriptView.vue'), props: { ctx } });
+    ctx.ui.registerRoute({ path: '/scripting/ideas', component: () => import('./IdeasView.vue'), props: { ctx } });
+    ctx.commands.register({
+      id: 'scripting.ideas',
+      title: 'scripting.ideas.title',
+      category: 'app',
+      run: () => ctx.ui.navigate('/scripting/ideas'),
+    });
     ctx.commands.register({
       id: 'scripting.open',
       title: 'scripting.open',
@@ -65,6 +72,15 @@ export const scriptingPlugin: Plugin = {
       },
     });
     ctx.glossary.registerTerm({ id: 'script', title: 'scripting.term.title', text: 'scripting.term.text' });
+    ctx.ui.registerHomeTile({
+      id: 'ideas',
+      icon: '🎲',
+      color: '#e54666',
+      order: 63,
+      title: 'scripting.ideas.title',
+      description: 'scripting.ideas.tile',
+      to: '/scripting/ideas',
+    });
     ctx.ui.registerHomeTile({
       id: 'open',
       icon: '📜',

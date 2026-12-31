@@ -10,17 +10,17 @@ test('home shows the areas', async ({ page }) => {
   await expect(tiles).toHaveCount(6);
   await expect(page.getByTestId('home-start')).toContainText('Start here');
   await page.getByTestId('home-more').click();
-  await expect(tiles).toHaveCount(16);
+  await expect(tiles).toHaveCount(17);
   await page.getByTestId('tile-glossary.open').click();
   await expect(page).toHaveURL(/\/glossary$/); // before that, back would leave the app
   await page.goBack();
-  await expect(tiles).toHaveCount(16); // still open
+  await expect(tiles).toHaveCount(17); // still open
   // One tile for songs, whatever plays them.
   await expect(page.locator('[data-testid^="tile-"][href="/library"]')).toHaveCount(1);
   await page.getByTestId('home-more').click();
   await expect(tiles).toHaveCount(6);
   await page.getByTestId('mode-pro').click();
-  await expect(tiles).toHaveCount(17); // and the scripts
+  await expect(tiles).toHaveCount(18); // and the scripts
   await expect(page.getByTestId('home-more')).toHaveCount(0);
 });
 

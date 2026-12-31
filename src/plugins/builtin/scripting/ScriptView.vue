@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useRafFn, watchDebounced } from '@vueuse/core';
-import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { PluginContext } from '@/plugin-api';
 import { TwButton, TwCodeField, TwPageHeader } from '@/shared/ui';
-import { EXAMPLES, type ExampleId } from './examples';
+import { EXAMPLES } from './examples';
+import { taken } from './handOver';
 import ScriptHelp from './ScriptHelp.vue';
 import { paintScript, suggestScript } from './typing';
 
@@ -16,9 +17,14 @@ const project = computed(() => ctx.project.get());
 
 const code = shallowRef('');
 onMounted(async () => {
+  before.value = (await ctx.storage.get<string>('before', '')) || undefined;
   const kept = await ctx.storage.get<string>('code', EXAMPLES.beat);
   // typed already while it loaded
   code.value ||= kept;
+  const given = taken();
+  if (given) {
+    put(given);
+  }
 });
 watchDebounced(code, (now) => ctx.storage.set('code', now), { debounce: 300 });
 onBeforeUnmount(() => void ctx.storage.set('code', code.value));
@@ -62,11 +68,15 @@ const hear = () => ctx.commands.execute(song.playing ? 'song.stop' : 'song.play'
 
 /** The text before an example took its place. */
 const before = shallowRef<string>();
-function show(id: ExampleId): void {
-  if (code.value.trim() && !Object.values<string>(EXAMPLES).includes(code.value)) {
+watch(before, (now) => ctx.storage.set('before', now ?? ''));
+/** A script made by the app: it can be had again, so it is not kept. */
+let made: string | undefined;
+function put(script: string): void {
+  if (code.value.trim() && code.value !== made && !Object.values<string>(EXAMPLES).includes(code.value)) {
     before.value = code.value;
   }
-  code.value = EXAMPLES[id];
+  made = script;
+  code.value = script;
   outcome.value = undefined;
 }
 function back(): void {
@@ -91,6 +101,7 @@ const suggest = (from: string) => {
       <TwButton v-if="project.tracks.length || playing" variant="outline" data-testid="script-hear" @click="hear">{{
         playing ? `■ ${t('scripting.stop')}` : `▶ ${t('scripting.hear')}`
       }}</TwButton>
+      <TwButton variant="ghost" to="/scripting/ideas">{{ t('scripting.ideas.title') }}</TwButton>
       <TwButton variant="ghost" to="/studio/song">{{ t('scripting.studio') }}</TwButton>
       <span class="text-sm opacity-70">{{ t('scripting.song', { title: project.title }) }}</span>
     </div>
@@ -147,7 +158,7 @@ const suggest = (from: string) => {
           variant="outline"
           :aria-pressed="code === example"
           :data-testid="`script-example-${id}`"
-          @click="show(id)"
+          @click="put(EXAMPLES[id])"
           >{{ t(`scripting.examples.${id}`) }}</TwButton
         >
         <TwButton v-if="before !== undefined" variant="ghost" data-testid="script-back" @click="back">{{ t('scripting.back') }}</TwButton>
