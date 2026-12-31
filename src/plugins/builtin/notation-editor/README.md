@@ -79,6 +79,7 @@ read. A short help stands below the text.
   string) are shown short, without what is only for the page.
 - **Mistakes** stand below the text with their line; tap one to go there. Until they are mended the song stays as it was. A bar
   that is too long or too short is only pointed out.
+- **Colours and suggestions** come with TonScript; the other languages underline mistakes only.
 - Title, tempo, meter and key of the text are those of the song.
 - What you change on the staff or the fretboard is changed in the text, and the other way round. Only what you change in the text
   is changed: notes played freely keep their timing. Your comments and line ends stay until the notes change elsewhere.

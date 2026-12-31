@@ -5,6 +5,7 @@ import type { Project } from '@/project/types';
 import { contribute } from '@/shared/contributions';
 import { AppError } from '@/shared/errors';
 import type { Disposable } from '@/shared/events';
+import type { CodeHints, CodePiece } from '@/shared/ui';
 
 /** A song file as it arrives: from the file picker, drag & drop or the share sheet. */
 export interface SongFile {
@@ -51,6 +52,10 @@ export interface SongFormat {
     check(text: string): Promise<TextProblem[]> | TextProblem[];
     /** What the writer made, without what nobody needs to see. */
     tidy?(text: string): string;
+    /** The colours of a line, for typing it. */
+    paint?(line: string): CodePiece[];
+    /** What may follow the text of a line up to the caret, its labels as i18n keys; `all`: asked for, also where nothing is typed. */
+    suggest?(before: string, all: boolean): CodeHints | undefined;
   };
 }
 

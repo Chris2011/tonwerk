@@ -3,6 +3,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 import { isTonScript, parseTonScript, readTonScript } from './readTonScript';
+import { paintTonScript, suggestTonScript } from './typing';
 import { tidyTonScript, writeTonScript } from './writeTonScript';
 
 const decode = (data: ArrayBuffer) => new TextDecoder().decode(data);
@@ -14,7 +15,7 @@ export const tonScriptPlugin: Plugin = {
     name: 'format-tonscript.name',
     description: 'format-tonscript.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],
@@ -41,6 +42,8 @@ export const tonScriptPlugin: Plugin = {
         tabs: true,
         check: (text) => parseTonScript(text, formats, { importer: 'format-tonscript' }).problems,
         tidy: tidyTonScript,
+        paint: paintTonScript,
+        suggest: suggestTonScript,
       },
     });
     // pasted, or saved as `.txt`: taken when it is TonScript, else a text tab reads it

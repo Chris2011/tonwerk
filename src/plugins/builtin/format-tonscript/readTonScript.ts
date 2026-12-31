@@ -10,7 +10,7 @@ import {
   type Project,
   type TextProblem,
 } from '@/plugin-api';
-import { STRINGS, timeOf } from './names';
+import { LINES, STRINGS, TEXTS, timeOf } from './names';
 import { LAST_FRET, readSound, stringsOf, type Sound } from './sounds';
 import { toTracks, type Build, type Part, type TabBeat, type Voice } from './toTracks';
 
@@ -19,9 +19,6 @@ const REST = /^r/;
 const HOW = /^(?::?(\d+)(\.{0,2})(?:t(\d*)(?::(\d+))?)?)?([~*_]*)$/;
 const TOKEN = /"[^"]*"?|\|[|:\]]*|\([^()|]*\)?[^\s|()"]*|[^\s|()"]+|./g;
 const LENGTHS = [1, 2, 4, 8, 16, 32, 64];
-/** On lines of their own; in the music `tempo=90`, `time=3/4` and `key=Am`. */
-const TEXTS = ['title', 'by', 'part', 'words'];
-const LINES = [...TEXTS, 'tempo', 'time', 'key', 'sound', 'tab', 'capo', 'right', 'left', 'first', 'second'];
 
 /**
  * TonScript, Tonwerk's own way to write music as text: `c4 d e f | g2 g`. Whatever is wrong is left out and told by its

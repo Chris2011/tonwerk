@@ -25,6 +25,22 @@
       "long": "Dieser Takt ist zu lang.",
       "tabWords": "Ein Tab hat keinen Liedtext.",
       "manyWords": "Mehr Wörter als Noten in der Zeile darüber."
+    },
+    "lines": {
+      "title": "der Name des Lieds",
+      "by": "von wem es ist",
+      "part": "eine neue Spur und ihr Name",
+      "words": "der Text zur Zeile darüber",
+      "tempo": "Schläge pro Minute, etwa 120",
+      "time": "die Taktart, etwa 3/4",
+      "key": "die Tonart, etwa Am",
+      "sound": "ein Instrument mit seiner Nummer, 1 bis 128",
+      "tab": "ein Tab für Gitarre, Bass oder Ukulele",
+      "capo": "der Bund des Kapodasters",
+      "right": "die rechte Hand",
+      "left": "die linke Hand",
+      "first": "die erste Stimme",
+      "second": "die zweite Stimme"
     }
   }
 }

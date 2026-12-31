@@ -9,6 +9,9 @@ c4 d e f | g2 g
 Type it in **Tabs and notes › As text**, with the sheet beside it; drop a `.tonscript` file on the song library, or paste the
 text there. **Save as …** writes it too.
 
+While you type, settings and drums are offered from their second letter on (a single one is a note); Tab takes the first,
+Ctrl+Space shows all.
+
 ## The notes
 
 | Written                   | Is                                                                                 |

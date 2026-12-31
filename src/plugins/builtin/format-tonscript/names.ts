@@ -1,3 +1,6 @@
+/** Settings on lines of their own; those of `TEXTS` take any words. In the music `tempo=90`, `time=3/4` and `key=Am`. */
+export const TEXTS = ['title', 'by', 'part', 'words'];
+export const LINES = [...TEXTS, 'tempo', 'time', 'key', 'sound', 'tab', 'capo', 'right', 'left', 'first', 'second'];
 /** The strings of a tab that needs no list of them, lowest first. */
 export const STRINGS: Record<string, readonly number[]> = {
   guitar: [40, 45, 50, 55, 59, 64],

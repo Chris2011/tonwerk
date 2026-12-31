@@ -3,7 +3,7 @@ import { watchDebounced } from '@vueuse/core';
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { type PluginContext, type TextProblem } from '@/plugin-api';
-import { TwAlert, TwButton, TwPageHeader, TwSegmentedControl, TwTextarea } from '@/shared/ui';
+import { TwAlert, TwButton, TwPageHeader, TwCodeField, TwSegmentedControl } from '@/shared/ui';
 import EditorBar from './EditorBar.vue';
 import { partOf } from './part';
 import Sheet from './Sheet.vue';
@@ -109,17 +109,28 @@ onMounted(async () => {
   await show();
 });
 
-const area = useTemplateRef<InstanceType<typeof TwTextarea>>('area');
-const field = () => area.value!.$el as HTMLTextAreaElement;
+const area = useTemplateRef<InstanceType<typeof TwCodeField>>('area');
 const line = shallowRef(1);
-const follow = () => (line.value = field().value.slice(0, field().selectionStart).split('\n').length);
+function follow(): void {
+  const { value, selectionStart } = area.value!.field();
+  line.value = value.slice(0, selectionStart).split('\n').length;
+}
 function goTo(to: number): void {
-  const lines = text.value.split('\n');
-  const start = lines.slice(0, to - 1).reduce((sum, l) => sum + l.length + 1, 0);
-  field().focus();
-  field().setSelectionRange(start, start + (lines[to - 1]?.length ?? 0));
+  area.value!.goTo(to);
   follow();
 }
+const wrong = computed(() => problems.value.filter((p) => p.error).map((p) => p.line));
+/** With what the words mean, in the language of the app. */
+const suggest = computed(() => {
+  const by = format.value?.text?.suggest;
+  return (
+    by &&
+    ((before: string, all: boolean) => {
+      const found = by(before, all);
+      return found && { ...found, options: found.options.map((o) => ({ ...o, label: o.label && t(o.label) })) };
+    })
+  );
+});
 
 const { playing, position, play } = useSound(ctx);
 const now = computed(() => (position.value === undefined ? undefined : position.value - part.value.origin));
@@ -146,15 +157,14 @@ const failed = shallowRef(false);
     />
     <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
       <div class="space-y-3">
-        <TwTextarea
+        <TwCodeField
           ref="area"
           v-model="text"
           :rows="14"
-          class="font-mono text-sm"
-          wrap="off"
-          spellcheck="false"
-          autocapitalize="off"
-          autocomplete="off"
+          :paint="format?.text?.paint"
+          :suggest="suggest"
+          :wrong="wrong"
+          :hints-label="t('typing.hints')"
           :aria-label="t('notation-editor.text.label')"
           :aria-invalid="broken"
           data-testid="text-area"
@@ -175,6 +185,7 @@ const failed = shallowRef(false);
           >
         </div>
         <p v-if="format" class="text-sm opacity-70">{{ t(format.text!.help) }}</p>
+        <p v-if="suggest" class="hidden text-sm opacity-70 pointer-fine:block">{{ t('typing.keys') }}</p>
       </div>
       <div>
         <TwAlert v-if="failed" tone="error">{{ t('notation-editor.notDrawn') }}</TwAlert>

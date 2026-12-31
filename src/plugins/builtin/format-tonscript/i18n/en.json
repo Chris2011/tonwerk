@@ -25,6 +25,22 @@
       "long": "This bar is too long.",
       "tabWords": "A tab has no words.",
       "manyWords": "There are more words than notes in the line above."
+    },
+    "lines": {
+      "title": "the name of the song",
+      "by": "who made it",
+      "part": "a new part and its name",
+      "words": "the words to the line above",
+      "tempo": "beats per minute, such as 120",
+      "time": "the meter, such as 3/4",
+      "key": "the key, such as Am",
+      "sound": "an instrument by its number, 1 to 128",
+      "tab": "a tab for guitar, bass or ukulele",
+      "capo": "the fret of the capo",
+      "right": "the right hand",
+      "left": "the left hand",
+      "first": "the first voice",
+      "second": "the second voice"
     }
   }
 }
