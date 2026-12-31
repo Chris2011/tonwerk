@@ -57,6 +57,7 @@ import { notationEditorPlugin } from './builtin/notation-editor';
 import { pianoRollPlugin } from './builtin/piano-roll';
 import { beatMakerPlugin } from './builtin/beat-maker';
 import { liveCodingPlugin } from './builtin/live-coding';
+import { scriptingPlugin } from './builtin/scripting';
 import { loopsPlugin } from './builtin/loops';
 import { sessionPlayersPlugin } from './builtin/session-players';
 import { clipLauncherPlugin } from './builtin/clip-launcher';
@@ -149,6 +150,7 @@ export const builtinPlugins: Plugin[] = [
   beatMakerPlugin,
   loopsPlugin,
   liveCodingPlugin,
+  scriptingPlugin,
   sessionPlayersPlugin,
   clipLauncherPlugin,
   templatesPlugin,
