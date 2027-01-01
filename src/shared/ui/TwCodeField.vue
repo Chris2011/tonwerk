@@ -149,9 +149,9 @@ defineExpose({
       :id="id"
       role="listbox"
       :aria-label="hintsLabel"
-      class="absolute z-20 max-h-56 w-72 max-w-full overflow-y-auto rounded-box border border-base-content/30 bg-base-200 p-1 shadow-lg"
+      class="absolute z-20 max-h-56 w-80 max-w-full overflow-y-auto rounded-box border border-base-content/30 bg-base-200 p-1 shadow-lg"
       :style="{
-        left: `max(0px, min(calc(0.75rem + ${hints.column}ch - ${scrolled.x}px), 100% - 18rem))`,
+        left: `max(0px, min(calc(0.75rem + ${hints.column}ch - ${scrolled.x}px), 100% - 20rem))`,
         top: `calc(0.75rem + ${hints.row}lh - ${scrolled.y}px)`,
       }"
       data-testid="code-hints"
@@ -167,7 +167,7 @@ defineExpose({
         @pointerdown.prevent
         @click="take(hint)"
       >
-        <span>{{ hint.text }}</span>
+        <span class="shrink-0 whitespace-pre">{{ hint.text.trimEnd() }}</span>
         <span v-if="hint.label" class="truncate font-sans text-xs opacity-80">{{ hint.label }}</span>
       </li>
     </ul>

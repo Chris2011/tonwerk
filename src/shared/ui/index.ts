@@ -12,7 +12,7 @@ export { default as TwLinkCard } from './TwLinkCard.vue';
 export { default as TwCheckCard } from './TwCheckCard.vue';
 export { default as TwChordDiagram } from './TwChordDiagram.vue';
 export { default as TwCodeField } from './TwCodeField.vue';
-export { hintsFor, piecesOf, type CodeHints, type CodePiece } from './codeText';
+export { hintsFor, piecesOf, type CodeHint, type CodeHints, type CodePiece } from './codeText';
 export { default as TwChoiceCard } from './TwChoiceCard.vue';
 export { default as TwDialog } from './TwDialog.vue';
 export { default as TwDock } from './TwDock.vue';
