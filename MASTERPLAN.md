@@ -1332,7 +1332,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] `scripting`: generators and an example library, with a simple face (choose, set, hear) and the code in pro mode
 - [x] `remote-api`: a dialog in the app that approves a new client
 - [ ] `remote-api`: the bridge as a Node package of its own
-- [ ] Acceptance: change a beat live in pattern code; an external agent builds a song through MCP and exports it
+- [x] Acceptance: change a beat live in pattern code (`codewerk.acceptance.spec.ts`); an external agent builds a song through
+  MCP and exports it (`remote.spec.ts`)
 
 ### P11 – P12
 Tasks are broken down here from chapters 7 + 8 when each phase starts.
@@ -1416,6 +1417,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-01 – **P10, acceptance** (app 0.37.0, `remote-api` 1.3.0, `session-players` 1.0.1). Live: what goes to the loudspeakers is
+  measured – the bass drum goes and the hi-hat comes while the bars count on. Agent: a song made over MCP only (script, band),
+  exported for Guitar Pro, opened again with the same notes. Found by it: no command gave the open song as a file, and MCP told
+  only a file's name – now `project.export`, and an address for each file; a wrong player's name let everybody play. Sound
+  (WAV, MP3) is not exported for programs yet: too big for the one message a file travels in.
 - 2027-01-01 – **P10, approval of new programs** (`remote-api` 1.2.0, app 0.36.0). The tab asks, not the bridge: it has the person and
   the storage, and every way in (REST, MCP, stdio) ends there. A program goes by its User-Agent without the version. That name can
   be made up, so this keeps out what nobody started on purpose, not a program that lies; a key would do that, but MCP clients

@@ -204,6 +204,9 @@ Clients that only speak stdio start `node src/plugins/builtin/remote-api/server/
 `TONWERK_URL`, token in `TONWERK_REMOTE_TOKEN`); it passes every line to `/mcp`. The panel shows these set-ups to
 copy.
 
+A tool that gives back a file (`project_export`, `library_saveAs`) answers with its name, size and an address to download it
+from (`/api/files/<id>`; the last eight are kept until the dev server stops).
+
 The first time a program runs a command, the app asks the person whether it may (always, for now, not at all). The request
 waits up to a minute, then it gets `remote.notApproved` (403). Health, the docs and the list of commands need no answer.
 Programs are told apart by their User-Agent without the version; the panel takes answers back.
