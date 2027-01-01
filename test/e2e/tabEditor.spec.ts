@@ -371,6 +371,14 @@ test('notes as text: in step with the staff, a mistake told at its line', async 
   await expect(text).toHaveValue(/\\new Staff \{[^]*c''4\S* d'' e'' f'' \|/);
   await text.fill("{ c'4 d' x' f' | }");
   await expect(page.getByTestId('text-problems')).toContainText('“x” is no note');
+  // commands are offered while typing, with what they mean
+  const hints = page.getByTestId('code-hints').getByRole('option');
+  await text.press('ControlOrMeta+End');
+  await text.pressSequentially(' \\ti');
+  await expect(hints).toHaveText(['\\timetime, like 3/4']);
+  await text.press('Tab');
+  await expect(text).toHaveValue(/\\time $/);
+  await expect(hints.first()).toHaveText('4/4');
   await text.fill("{ c'4 d' e' f' | }");
   await expect(page.getByTestId('text-problems')).toBeEmpty();
   await page.getByTestId('text-format-abc').click();
