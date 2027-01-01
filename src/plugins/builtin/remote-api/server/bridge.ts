@@ -21,16 +21,19 @@ const DOCS_ASSETS: Record<string, string> = {
 
 /** How long a request may wait for the tab, and how big a request body may be. */
 const TIMEOUT_MS = 15_000;
+/** As long as the person is being asked whether the program may (the tab gives up after 60 s). */
+const ASKING_MS = 75_000;
 const MAX_BODY = 1024 * 1024;
 /** JSON-RPC messages in one MCP batch. */
 const MAX_BATCH = 64;
 /** Error codes of the app (AppError) as HTTP status. */
-const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabled': 409 };
+const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabled': 409, 'remote.notApproved': 403 };
 
 /**
  * The bridge of the remote API (MASTERPLAN 7.10): the browser cannot listen on a port, so the dev server takes the
  * requests under `/api` and hands them over its WebSocket to the Tonwerk tab that said hello last ("use this tab");
- * the tab runs the command and answers. Every request passes `checkRequest` first. Dev server only (`apply: 'serve'`).
+ * the tab runs the command and answers. Every request passes `checkRequest` first, and the tab asks the person
+ * about every new program. Dev server only (`apply: 'serve'`).
  *
  *   GET  /api/health          the bridge is up, and whether a tab is connected
  *   GET  /api/commands        the commands of the open app
@@ -48,7 +51,7 @@ export function remoteBridge(): Plugin {
     apply: 'serve',
     configureServer(server) {
       let tab: WebSocketClient | undefined;
-      const waiting = new Map<string, (response: BridgeResponse) => void>();
+      const waiting = new Map<string, { answer: (response: BridgeResponse) => void; wait: (ms: number) => void }>();
       const watched = new WeakSet<WebSocketClient>();
       server.ws.on(EVENTS.hello, (_data, client) => {
         // the tab that said hello last receives the requests; the one before is told it no longer does
@@ -63,7 +66,8 @@ export function remoteBridge(): Plugin {
           client.socket.once('close', () => tab === client && (tab = undefined));
         }
       });
-      server.ws.on(EVENTS.response, (response: BridgeResponse) => waiting.get(response.id)?.(response));
+      server.ws.on(EVENTS.response, (response: BridgeResponse) => waiting.get(response.id)?.answer(response));
+      server.ws.on(EVENTS.asking, ({ id }: { id: string }) => waiting.get(id)?.wait(ASKING_MS));
 
       /** Hands a request to the tab and waits for its answer. */
       const ask = (command: string, params?: unknown, caller?: string) =>
@@ -73,15 +77,18 @@ export function remoteBridge(): Plugin {
             return;
           }
           const request: BridgeRequest = { id: randomUUID(), command, params, caller };
-          const timer = setTimeout(() => {
-            waiting.delete(request.id);
-            resolve('timeout');
-          }, TIMEOUT_MS);
-          waiting.set(request.id, (response) => {
+          let timer: NodeJS.Timeout | undefined;
+          const finish = (response: BridgeResponse | 'timeout') => {
             clearTimeout(timer);
             waiting.delete(request.id);
             resolve(response);
-          });
+          };
+          const wait = (ms: number) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => finish('timeout'), ms);
+          };
+          waiting.set(request.id, { answer: finish, wait });
+          wait(TIMEOUT_MS);
           tab.send(EVENTS.request, request);
         });
 

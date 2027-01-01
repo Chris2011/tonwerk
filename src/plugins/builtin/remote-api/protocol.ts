@@ -7,6 +7,8 @@ export const EVENTS = {
   hello: 'tonwerk:remote:hello',
   /** bridge → tab: run a command (or list them). */
   request: 'tonwerk:remote:request',
+  /** tab → bridge: the person is being asked whether this program may, so the answer takes longer. */
+  asking: 'tonwerk:remote:asking',
   /** tab → bridge: the result. */
   response: 'tonwerk:remote:response',
   /** bridge → tab: whether this tab receives the requests now. */
