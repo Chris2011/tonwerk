@@ -55,6 +55,8 @@ and keeps your data on your own device.
   change it while it plays, and make a song of it.
 - **[Music ideas](src/plugins/builtin/scripting/README.md)** – let Tonwerk make up chords, a tune, a beat or a scale to practise, until
   you like it. For those who like to program: **scripts** in JavaScript that write and change your song.
+- **[Remote control](src/plugins/builtin/remote-api/README.md)** – let programs and AI agents on your computer use Tonwerk, each
+  only after your yes. Comes as a small package for Node.js.
 - **[Sound editor](src/plugins/builtin/sound-editor/README.md)** – open or record one sound, cut out what is too much,
   take the noise out, fade it, make it louder, and save it as MP3 or WAV or take it on into the studio.
 - **[Learn an instrument](src/plugins/builtin/learn-path/README.md)** – short, playful lessons for guitar and piano with points

@@ -10,7 +10,7 @@
 - [wasm-media-encoders](https://github.com/arseneyr/wasm-media-encoders) (MIT) with [LAME](https://lame.sourceforge.io) (LGPL) and [libvorbis/libogg](https://xiph.org/vorbis/) (BSD), unmodified and as WebAssembly files of their own – MP3 and OGG export
 - [FFmpeg](https://ffmpeg.org) (LGPL 2.1 or later, without its GPL parts), built with [libav.js](https://github.com/Yahweasel/libav.js) by `scripts/build-audio-decoder.sh`, as files of its own – audio files the browser cannot read (plugin `format-ffmpeg`, its `THIRD-PARTY-NOTICES.md`)
 - [three.js](https://threejs.org) (MIT) – draws Taktilo, Tonwerk's guide, in 3D; Taktilo is an original design made for Tonwerk
-- [Swagger UI](https://swagger.io/tools/swagger-ui/) (Apache-2.0) – the remote API's documentation at `/api/docs`, dev server only
+- [Swagger UI](https://swagger.io/tools/swagger-ui/) (Apache-2.0) – the remote API's documentation at `/api/docs`, in the dev server and the package `tonwerk-bridge`
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) from [Fontsource](https://fontsource.org) (SIL Open Font License 1.1) – headings and the letters "Tw" of the logo
 - Treble clef of the logo from [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg (SIL Open Font License 1.1), read with [opentype.js](https://github.com/opentypejs/opentype.js) (MIT) by `scripts/build-logo.mjs`
 - Instrument sounds (plugin `sounds`: piano, guitar, ukulele, bass, banjo – the lessons, the screen keyboard and the tuner's reference strings) from the FluidR3_GM SoundFont by Frank Wen, rendered per note by [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) – [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); fetched by `scripts/fetch-sound-samples.mjs`

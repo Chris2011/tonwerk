@@ -110,6 +110,12 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: cd dist && zip -qr "../tonwerk_${VERSION}_web.zip" .
 
+      # always the same name: releases/latest/download/tonwerk-bridge.tgz is the address to install from
+      - name: Pack the Node package with the remote API
+        run: |
+          npm run bridge:build
+          mv "$(npm pack ./dist-bridge --silent)" tonwerk-bridge.tgz
+
       - name: Create the draft release
         id: release
         env:
@@ -138,7 +144,7 @@ jobs:
               --silent
           fi
           echo "id=$release_id" >> "$GITHUB_OUTPUT"
-          gh release upload "$TAG" "tonwerk_${VERSION}_web.zip" --clobber
+          gh release upload "$TAG" "tonwerk_${VERSION}_web.zip" tonwerk-bridge.tgz --clobber
 
   pages:
     name: Web app on GitHub Pages

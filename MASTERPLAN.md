@@ -227,7 +227,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript is `format-tonscript` ✅ |
 | `live-coding` | Pattern language, live playback (Codewerk) | P10 – patterns, live, into the studio ✅ |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 – script API, music ideas (generators), examples ✅ |
-| `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward), approval of new programs ✅; Tauri/Node bridge open |
+| `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward), approval of new programs ✅, Node package ✅; Tauri bridge open (P12) |
 | `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
 | `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward); songs/beats/notation from text open |
@@ -728,8 +728,8 @@ other at once.
 - **Panel** "Remote control": which tab receives the requests ("Use this tab"), an activity log of every REST and MCP
   call (time, caller, command, result), links to Swagger UI and the MCP set-up.
 - **Where it runs:** the browser cannot listen on a port, so a bridge forwards requests to the open app over a
-  WebSocket – first the dev server (Vite plugin), then the desktop app (Tauri, built in), later an own small
-  `tonwerk-bridge` package. Not in the plain web build.
+  WebSocket – first the dev server (Vite plugin), then the desktop app (Tauri, built in), and the small
+  Node package `tonwerk-bridge`, which brings the app along. Not in the plain web build.
 - **Security (binding):** only this computer – the bridge checks the Host header (DNS rebinding) and the origin;
   from elsewhere only with a token; first use of a new client asks in the app; answers `no-store` and `nosniff`,
   Swagger UI never in frames, limits on batch sizes; file exports only below an export folder. Everything an agent
@@ -1331,7 +1331,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] `scripting`: the script API `tw` in a web worker with a time limit, through the commands; one run is one undo step
 - [x] `scripting`: generators and an example library, with a simple face (choose, set, hear) and the code in pro mode
 - [x] `remote-api`: a dialog in the app that approves a new client
-- [ ] `remote-api`: the bridge as a Node package of its own
+- [x] `remote-api`: the bridge as a Node package of its own
 - [x] Acceptance: change a beat live in pattern code (`codewerk.acceptance.spec.ts`); an external agent builds a song through
   MCP and exports it (`remote.spec.ts`)
 
@@ -1417,6 +1417,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-01 – **P10, the bridge as a Node package** (`remote-api` 1.4.0, app 0.39.0): `tonwerk-bridge`, attached to every release. It
+  serves the built app and the API on one address, rather than joining a Tonwerk opened from a web site: that would need other
+  origins let in, and browsers ask before a site may reach the own computer. No dependencies; the tab is reached by an event stream
+  and POST, since Node has no WebSocket server. Shared with the dev server: `server/bridge.ts`. Checked with the packed file
+  installed in an empty folder: a stdio client made a song and fetched it, two tabs handed over, a restart was survived. Not on the
+  npm registry (the maintainer's decision), no token access from other computers.
 - 2027-01-01 – **P10, typing help for ABC, alphaTex and LilyPond** (`format-abc` 1.7.0, `format-alphatex` 1.3.0, `format-lilypond`
   1.6.0, app 0.38.0). A `typing.ts` in each format, nothing new in the editor. Offered is only what changes a part in Tonwerk,
   and a test reads every suggestion with the format's own reader. A word that could be a note is never covered by a list. Left

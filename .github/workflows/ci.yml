@@ -45,6 +45,7 @@ jobs:
       - run: npm run wiki:lint
       - run: npm run build
       - run: npm run plugins:build
+      - run: npm run bridge:build
 
   browser:
     name: Browser tests (Playwright, Chrome)

@@ -172,6 +172,12 @@ Check UI changes in the browser at desktop width and at 375 px. Update the statu
 
 ## Remote control (development)
 
+People use it through the package `tonwerk-bridge` ([README](src/plugins/builtin/remote-api/README.md)): `npm run bridge:build` puts it
+into `dist-bridge/` – the app built with `--mode bridge`, the bridge as one file (`server/cli.ts`), Swagger UI – and every
+release has it as `tonwerk-bridge.tgz`. It is not on the npm registry. Both ways share `server/bridge.ts`; only how the tab is
+reached differs (`server/vitePlugin.ts`: Vite's WebSocket, `server/standalone.ts`: an event stream at `/__remote`; `channel.ts` is the
+tab's side).
+
 With `npm run dev` the dev server also takes REST requests under `/api` and runs them as commands in the Tonwerk tab
 used last (plugin `remote-api`, bridge in `src/plugins/builtin/remote-api/server/`):
 
@@ -190,7 +196,7 @@ built from the commands of the open tab. A command describes itself for it with 
 Schema) in its `CommandSpec`; `remote: false` keeps it out (e.g. `library.add`, which needs a file), `readOnly: true`
 marks a command that only reads (MCP `readOnlyHint`; the AI assistant runs it without asking). The panel
 `/remote-api` shows whether a tab receives the requests and what they did. Swagger UI comes from `swagger-ui-dist`
-(dev dependency, served by the dev server only).
+(dev dependency, served by the bridge only).
 
 AI clients connect over MCP (Model Context Protocol) at `/mcp` – one tool per command programs may call, the name
 with `_` for `.` (`metronome-ui_setTempo`). JSON-RPC over plain HTTP POST (Streamable HTTP without an event stream
@@ -249,7 +255,7 @@ npm run bump -- app=patch                          # a change outside the plugin
 - `test/unit/versions.test.ts` checks that package.json, the manifests and the changelogs agree.
 
 After the push, CI runs; when it is green, the release workflow sees the version without a tag, puts the web build
-as a zip into a draft release with the version's changelog section as notes, deploys the web app to GitHub Pages and
+as a zip and the package `tonwerk-bridge.tgz` into a draft release with the version's changelog section as notes, deploys the web app to GitHub Pages and
 publishes the release – that creates the tag. A version with a suffix (`1.0.0-rc.1`) becomes a pre-release.
 
 GitHub Pages once: Settings › Pages › Source "GitHub Actions", and the repository variable `DEPLOY_PAGES` = `true`
