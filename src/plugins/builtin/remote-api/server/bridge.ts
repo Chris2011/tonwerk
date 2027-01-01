@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import type { Plugin, WebSocketClient } from 'vite';
 import { EVENTS, LIST, type BridgeRequest, type BridgeResponse, type CommandInfo } from '../protocol';
-import { createMcp } from './mcp';
+import { createMcp, type RemoteFile } from './mcp';
 import { openApi, RESOURCES } from './openapi';
 import { checkRequest } from '../../../../shared/requestGuard';
 
@@ -26,6 +26,8 @@ const ASKING_MS = 75_000;
 const MAX_BODY = 1024 * 1024;
 /** JSON-RPC messages in one MCP batch. */
 const MAX_BATCH = 64;
+/** Files made for MCP clients that can still be fetched; older ones go. */
+const KEPT_FILES = 8;
 /** Error codes of the app (AppError) as HTTP status. */
 const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabled': 409, 'remote.notApproved': 403 };
 
@@ -40,6 +42,7 @@ const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabl
  *   POST /api/commands/<id>   run a command; the JSON body is its parameters
  *   GET  /api/project, /api/library, /api/player   readable resources (answered by commands, see RESOURCES)
  *   GET  /api/library/<id>/file   a song's stored file, as a download
+ *   GET  /api/files/<id>      a file an MCP tool gave back, by the address in its answer (the last few are kept)
  *   GET  /api/screenshot      a PNG of the tab player's sheet, shown inline
  *   GET  /api/openapi.json    the OpenAPI 3.1 description, built from the commands
  *   GET  /api/docs            Swagger UI on that description, with "Try it out"
@@ -52,6 +55,8 @@ export function remoteBridge(): Plugin {
     configureServer(server) {
       let tab: WebSocketClient | undefined;
       const waiting = new Map<string, { answer: (response: BridgeResponse) => void; wait: (ms: number) => void }>();
+      /** By an id nobody can guess: who has the address got it from the tool, and the person was asked then. */
+      const files = new Map<string, RemoteFile>();
       const watched = new WeakSet<WebSocketClient>();
       server.ws.on(EVENTS.hello, (_data, client) => {
         // the tab that said hello last receives the requests; the one before is told it no longer does
@@ -132,6 +137,11 @@ export function remoteBridge(): Plugin {
           sendFile(res, await ask('tab-player.screenshot', undefined, caller));
           return;
         }
+        const kept = req.method === 'GET' && files.get(/^\/files\/([\w-]+)$/.exec(path)?.[1] ?? '');
+        if (kept) {
+          sendFile(res, { id: '', ok: true, value: kept });
+          return;
+        }
         const download = req.method === 'GET' && /^\/library\/([\w-]+)\/file$/.exec(path);
         if (download) {
           sendFile(res, await ask('library.file', { id: download[1] }, caller));
@@ -172,7 +182,15 @@ export function remoteBridge(): Plugin {
           return;
         }
         const caller = `mcp ${req.headers['user-agent'] ?? ''}`;
-        const mcp = createMcp((command, params) => ask(command, params, caller));
+        const offer = (file: RemoteFile) => {
+          const id = randomUUID();
+          files.set(id, file);
+          if (files.size > KEPT_FILES) {
+            files.delete(files.keys().next().value!);
+          }
+          return `http://${req.headers.host}/api/files/${id}`;
+        };
+        const mcp = createMcp((command, params) => ask(command, params, caller), offer);
         const answers = (await Promise.all(messages.map((m) => mcp.handle(m)))).filter(Boolean);
         if (!answers.length) {
           res.statusCode = 202;

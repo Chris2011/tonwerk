@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { LIST, type CommandInfo } from '@/plugins/builtin/remote-api/protocol';
 import { createMcp, type Ask } from '@/plugins/builtin/remote-api/server/mcp';
 
@@ -30,11 +30,12 @@ function fakeTab() {
   };
   return { ask, ran };
 }
+const noFile = () => '';
 const call = (id: number, method: string, params?: object) => ({ jsonrpc: '2.0', id, method, params });
 
 describe('MCP server of the remote API', () => {
   it('answers initialize with its tools capability and the asked protocol version', async () => {
-    const mcp = createMcp(fakeTab().ask);
+    const mcp = createMcp(fakeTab().ask, noFile);
     expect(await mcp.handle(call(1, 'initialize', { protocolVersion: '2025-06-18' }))).toMatchObject({
       id: 1,
       result: { protocolVersion: '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'tonwerk' } },
@@ -45,14 +46,14 @@ describe('MCP server of the remote API', () => {
   });
 
   it('lists one tool per offered command, named without dots', async () => {
-    const answer = (await createMcp(fakeTab().ask).handle(call(1, 'tools/list'))) as { result: { tools: { name: string }[] } };
+    const answer = (await createMcp(fakeTab().ask, noFile).handle(call(1, 'tools/list'))) as { result: { tools: { name: string }[] } };
     expect(answer.result.tools.map((t) => t.name)).toEqual(['metronome-ui_setTempo', 'project_get']);
     expect(answer.result.tools[1]).toMatchObject({ inputSchema: { type: 'object', properties: {} } });
   });
 
   it('runs a tool as its command; a refusal comes back as a tool error', async () => {
     const tab = fakeTab();
-    const mcp = createMcp(tab.ask);
+    const mcp = createMcp(tab.ask, noFile);
     expect(await mcp.handle(call(1, 'tools/call', { name: 'metronome-ui_setTempo', arguments: { bpm: 120 } }))).toMatchObject({
       result: { content: [{ type: 'text', text: '{"ok":true}' }] },
     });
@@ -70,24 +71,32 @@ describe('MCP server of the remote API', () => {
     expect(await mcp.handle(call(4, 'tools/call', { name: 'library_add' }))).toMatchObject({ result: { isError: true } });
   });
 
-  it('gives a picture as an image and another file only as a note', async () => {
+  it('gives a picture as an image and another file as a note with its address', async () => {
     const files: Record<string, unknown> = {
       'tab-player.screenshot': { name: 'Riff.png', type: 'image/png', base64: 'iVBORw0KGgo=' },
-      'library.file': { name: 'riff.gp', type: '', base64: 'AAAA' },
+      'library.file': { name: 'riff.gp', type: '', base64: 'AAA=' },
     };
     const commands = Object.keys(files).map((id) => ({ id, title: 'x', remote: true, readOnly: true, enabled: true }));
-    const mcp = createMcp(async (command) =>
-      command === LIST ? { id: '1', ok: true, value: commands } : { id: '1', ok: true, value: files[command] },
+    const offer = vi.fn(() => 'http://localhost/api/files/1');
+    const mcp = createMcp(
+      async (command) => (command === LIST ? { id: '1', ok: true, value: commands } : { id: '1', ok: true, value: files[command] }),
+      offer,
     );
     expect(await mcp.handle(call(1, 'tools/call', { name: 'tab-player_screenshot' }))).toMatchObject({
       result: { content: [{ type: 'image', mimeType: 'image/png', data: 'iVBORw0KGgo=' }] },
     });
     const note = (await mcp.handle(call(2, 'tools/call', { name: 'library_file' }))) as { result: { content: { text: string }[] } };
-    expect(JSON.parse(note.result.content[0]!.text)).toMatchObject({ name: 'riff.gp', bytes: 3 });
+    expect(JSON.parse(note.result.content[0]!.text)).toEqual({
+      name: 'riff.gp',
+      type: '',
+      bytes: 2,
+      download: 'http://localhost/api/files/1',
+    });
+    expect(offer).toHaveBeenCalledExactlyOnceWith(files['library.file']);
   });
 
   it('says when no tab is open, ignores notifications and refuses what is no JSON-RPC', async () => {
-    const mcp = createMcp(async () => 'no-tab');
+    const mcp = createMcp(async () => 'no-tab', noFile);
     expect(await mcp.handle(call(1, 'tools/call', { name: 'project_get' }))).toMatchObject({
       result: { isError: true, content: [{ text: expect.stringMatching(/No Tonwerk tab/) }] },
     });

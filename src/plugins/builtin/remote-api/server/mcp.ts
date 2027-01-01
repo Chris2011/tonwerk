@@ -3,6 +3,13 @@ import { LIST, type BridgeResponse, type CommandInfo } from '../protocol';
 /** What the bridge answers for a command: the tab's response, or why there is none. */
 export type Ask = (command: string, params?: unknown) => Promise<BridgeResponse | 'no-tab' | 'timeout'>;
 
+/** A file a command gives back. */
+export interface RemoteFile {
+  name?: string;
+  type?: string;
+  base64: string;
+}
+
 interface JsonRpcMessage {
   jsonrpc?: string;
   id?: string | number | null;
@@ -15,7 +22,8 @@ const SERVER_INFO = { name: 'tonwerk', title: 'Tonwerk', version: '1.0.0' };
 const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const INSTRUCTIONS =
   'Controls Tonwerk, a music app open in the browser (tuner, metronome, lessons, song library, tab player). ' +
-  'Every tool is one of its commands, with undo. Read the open project with project_get and the songs with library_list; ' +
+  'Every tool is one of its commands, with undo. Start a song with project_new; scripting_run writes many notes at once, project_export gives the song as a file to download. ' +
+  'Read the open project with project_get and the songs with library_list; ' +
   'see the sheet of the tab player with tab-player_screenshot. ' +
   'The first tool call waits, up to a minute, until the person allows it in the Tonwerk tab.';
 const NO_TAB = 'No Tonwerk tab is open – open the app in a browser (npm run dev).';
@@ -27,10 +35,11 @@ const text = (value: unknown) => ({ type: 'text', text: typeof value === 'string
 
 /**
  * The MCP server of the remote API (Model Context Protocol, JSON-RPC 2.0): one tool per command programs may call,
- * run in the open tab like a REST request. The bridge serves it as Streamable HTTP at `/mcp` (plain JSON answers, no
+ * run in the open tab like a REST request. `offer` gives a
+ * file an address to fetch it from, since a model cannot take its bytes. The bridge serves it as Streamable HTTP at `/mcp` (plain JSON answers, no
  * event stream, no sessions); `mcpStdio.mjs` passes stdio clients through to it.
  */
-export function createMcp(ask: Ask) {
+export function createMcp(ask: Ask, offer: (file: RemoteFile) => string) {
   /** The commands of the open tab that programs may call; null without a tab. */
   async function commands(): Promise<CommandInfo[] | null> {
     const listed = await ask(LIST);
@@ -51,19 +60,19 @@ export function createMcp(ask: Ask) {
     if (!answer.ok) {
       return { content: [text(`${answer.error.code}: ${answer.error.message}`)], isError: true };
     }
-    const file = answer.value as { name?: string; type?: string; base64?: string } | undefined;
+    const file = answer.value as Partial<RemoteFile> | undefined;
     if (file?.base64 && file.type?.startsWith('image/')) {
       return { content: [{ type: 'image', data: file.base64, mimeType: file.type }] };
     }
     if (file?.base64) {
-      // a file is no text for a model: name, type, size, and where programs download it
+      // a file is no text for a model: name, type, size, and where to fetch it
       return {
         content: [
           text({
             name: file.name,
             type: file.type,
-            bytes: Math.floor((file.base64.length * 3) / 4),
-            download: 'GET /api/library/<id>/file',
+            bytes: Buffer.byteLength(file.base64, 'base64'),
+            download: offer({ ...file, base64: file.base64 }),
           }),
         ],
       };

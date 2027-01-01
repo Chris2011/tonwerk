@@ -85,6 +85,7 @@
     "projectGet": "Projekt lesen",
     "projectList": "Projekte auflisten",
     "projectSave": "Projekt speichern",
+    "projectExport": "Lied als Datei speichern",
     "projectOpen": "Projekt öffnen",
     "projectCopy": "Projekt kopieren",
     "projectDelete": "Projekt löschen",

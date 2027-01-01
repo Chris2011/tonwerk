@@ -85,6 +85,7 @@
     "projectGet": "Read the project",
     "projectList": "List the projects",
     "projectSave": "Save project",
+    "projectExport": "Save the song as a file",
     "projectOpen": "Open project",
     "projectCopy": "Copy project",
     "projectDelete": "Delete project",

@@ -3,7 +3,18 @@
 The plugin `remote-api`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.0] – Unreleased
+## [1.3.0] – Unreleased
+
+### Added
+
+- MCP clients can fetch files: a tool that gives one back (`project_export`, `library_saveAs`, `library_file`) answers with an
+  address to download it from, `GET /api/files/<id>`. The last eight files are kept, in memory only.
+
+### Fixed
+
+- The size told for a file is exact; it was up to two bytes too large.
+
+## [1.2.0] – 2027-01-01 · Tonwerk 0.36.0
 
 ### Added
 

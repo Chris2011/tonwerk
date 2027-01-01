@@ -2,6 +2,7 @@ import { createPinia } from 'pinia';
 import { createApp, ref, type Component } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import { startAnalysis } from '@/analysis/startAnalysis';
+import { registerFormatCommands } from '@/formats/formatCommands';
 import { startFormats } from '@/formats/startFormats';
 import { startAudio } from '@/audio/startAudio';
 import { registerInputCommands } from '@/input/inputCommands';
@@ -87,6 +88,7 @@ export async function startApp(options: StartOptions): Promise<Services> {
   registerTimeCommands(commands, project, (id) => audio.store.info(id));
   registerSectionCommands(commands, project);
   registerChordCommands(commands, project);
+  registerFormatCommands(commands, project);
   registerNoteEffectCommands(commands, project);
   registerFollowTempo(commands, project, audio.store);
   registerPlayerCommands(commands, startPlayer(audio, project, startInstruments(), startEffects(), startNoteEffects()), audio.song);
