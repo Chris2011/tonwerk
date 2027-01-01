@@ -3,6 +3,19 @@
 The plugin `remote-api`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.0] – Unreleased
+
+### Added
+
+- Tonwerk asks before a program uses it for the first time, on whatever page you are: always, for now, or not at all. The request
+  waits up to a minute for the answer; refused or unanswered it gets `remote.notApproved` (403, over MCP a tool error). Programs
+  that used Tonwerk before are asked about once, too. The list of commands stays free, so that clients can connect.
+- The panel lists the programs you answered for, and takes an answer back.
+
+### Changed
+
+- The requests name the program, over MCP too (`claude-code · MCP`); `mcpStdio.mjs` passes on the name of its client.
+
 ## [1.1.1] – 2026-12-08 · Tonwerk 0.4.0
 
 ### Changed

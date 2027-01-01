@@ -227,7 +227,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `notation-text` | Notation as text, in sync with the visual editor | P9 – part of `notation-editor`; TonScript is `format-tonscript` ✅ |
 | `live-coding` | Pattern language, live playback (Codewerk) | P10 – patterns, live, into the studio ✅ |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 – script API, music ideas (generators), examples ✅ |
-| `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward); Tauri/Node bridge open |
+| `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward), approval of new programs ✅; Tauri/Node bridge open |
 | `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
 | `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward); songs/beats/notation from text open |
@@ -1330,7 +1330,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [ ] Typing help for ABC, alphaTex and LilyPond, too (`paint` and `suggest` of their formats)
 - [x] `scripting`: the script API `tw` in a web worker with a time limit, through the commands; one run is one undo step
 - [x] `scripting`: generators and an example library, with a simple face (choose, set, hear) and the code in pro mode
-- [ ] `remote-api`: a dialog in the app that approves a new client; the bridge as a Node package of its own
+- [x] `remote-api`: a dialog in the app that approves a new client
+- [ ] `remote-api`: the bridge as a Node package of its own
 - [ ] Acceptance: change a beat live in pattern code; an external agent builds a song through MCP and exports it
 
 ### P11 – P12
@@ -1415,6 +1416,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-01 – **P10, approval of new programs** (`remote-api` 1.2.0, app 0.36.0). The tab asks, not the bridge: it has the person and
+  the storage, and every way in (REST, MCP, stdio) ends there. A program goes by its User-Agent without the version. That name can
+  be made up, so this keeps out what nobody started on purpose, not a program that lies; a key would do that, but MCP clients
+  cannot receive one while running. Listing commands is free, or clients could not connect before the answer. The bridge as a
+  package is a task of its own now.
 - 2026-12-31 – **P10, generators** (`scripting` 1.1.0, app 0.35.0). A generator is a script with its settings as constants on top: the
   simple page fills them in, pro mode shows the same text. Bass and drums to chords are the band's, so they are not made again
   here. The chords idea sets the key and the chord row; tune and arpeggio read them. "Another one" undoes only when the song is
