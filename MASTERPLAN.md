@@ -230,7 +230,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward), approval of new programs ✅, Node package ✅; Tauri bridge open (P12) |
 | `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
-| `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward); songs/beats/notation from text open |
+| `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward), beats and parts from text ✅; whole songs open |
 | `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 ✅ |
 | `source-*` | Source plugins for freely licensed song libraries | P8 – `source-openscore` ✅, `source-mutopia` ✅, `source-songbook` ✅, others open |
 
@@ -1335,8 +1335,18 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] Acceptance: change a beat live in pattern code (`codewerk.acceptance.spec.ts`); an external agent builds a song through
   MCP and exports it (`remote.spec.ts`)
 
-### P11 – P12
-Tasks are broken down here from chapters 7 + 8 when each phase starts.
+### P11 – AI
+- [x] `ai-assistant`: a beat, bass line or chords from a sentence – read, heard, then taken in on a yes; few tools for small models,
+  the others looked up
+- [ ] `ai-assistant`: a whole song from a sentence (chords, sections, band), and changes to what it just wrote ("faster", "no hi-hat")
+- [ ] `ai-assistant`: chords for a tune, a tune for lyrics, a song made simpler
+- [ ] `transcribe`: audio to notes (Basic Pitch), then to a tab as a draft to correct
+- [ ] `stem-split`: a song into vocals, drums, bass and the rest (model downloaded only after a yes)
+- [ ] Acceptance: an MP3, the guitar alone, a tab draft of it. "Make me a rock beat" ✅ (`aiAssistant.spec.ts`)
+- [ ] Later: sheet music from a photo (OMR), speech input (Whisper)
+
+### P12
+Tasks are broken down here from chapters 7 + 8 when the phase starts.
 
 ### Next after P6: pitch trainer (asked for by the maintainer)
 Practise hitting notes, with the voice or any instrument (Stimmwerk; uses the tuner's pitch detection and `sounds`).
@@ -1417,6 +1427,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-01 – **P11, music from a sentence** (`ai-assistant` 1.2.0, `live-coding` 1.3.0, app 0.40.0). Measured with real models on a
+  computer without a graphics card: with all 215 commands as tools (some 20,000 tokens, the model's memory is 8,192) `qwen3:8b` gave
+  no answer within five minutes. Now ten tools and `find_tools` to look up others, 1,500 tokens, and a beat after 74 s without
+  thinking; thinking took three minutes, so there is a switch, off at first. Written in
+  the pattern language, which the reader checks before the person is asked, and `live-coding.play` lets them hear it.
+  Tried with the real model: a line end written as `\n` and bars taken for lines were its mistakes; the first is read now, the
+  second told in the description of the language. Five requests in a row were readable. Its ideas are plain, though: it likes
+  to copy the example of its instructions, so a whole song should lean on the band and the generators.
 - 2027-01-01 – **P10, the bridge as a Node package** (`remote-api` 1.4.0, app 0.39.0): `tonwerk-bridge`, attached to every release. It
   serves the built app and the API on one address, rather than joining a Tonwerk opened from a web site: that would need other
   origins let in, and browsers ask before a site may reach the own computer. No dependencies; the tab is reached by an event stream

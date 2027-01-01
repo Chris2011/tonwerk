@@ -3,6 +3,13 @@
 The plugin `live-coding`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.3.0] – Unreleased
+
+### Added
+
+- Programs and the AI assistant can ask whether patterns can be read, without playing them (command `live-coding.check`).
+- They are told that all lines sound at the same time, and how to write several bars.
+
 ## [1.2.0] – 2026-12-31 · Tonwerk 0.33.0
 
 ### Added

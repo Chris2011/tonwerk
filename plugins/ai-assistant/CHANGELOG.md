@@ -3,7 +3,22 @@
 The plugin `ai-assistant`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.1.1] – Unreleased
+## [1.2.0] – Unreleased
+
+### Added
+
+- **Music from a sentence:** “Make me a rock beat” gives a beat as text. **Listen** plays it, with your song if one is open, before you
+  let it in; then **Open the studio** or **Undo**.
+- Music that cannot be read goes back to the model before you are asked.
+- **Think longer**, a switch in the chat (Ollama): off, models such as Qwen3 answer several times faster.
+- The model looks up the commands it needs, rather than getting all at once.
+
+### Fixed
+
+- A model that repeats itself without an end is stopped, and an empty answer is told (Ollama).
+- Models on computers without a graphics card answer again: all of Tonwerk's commands together were more than they can keep in mind.
+
+## [1.1.1] – 2026-12-08
 
 ### Changed
 
