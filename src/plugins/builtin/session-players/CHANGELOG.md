@@ -3,7 +3,7 @@
 The plugin `session-players`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.1] – Unreleased
+## [1.0.1] – 2027-01-01 · Tonwerk 0.37.0
 
 ### Fixed
 

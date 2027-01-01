@@ -1327,7 +1327,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] `live-coding`: the pattern language, live playback, a picture of each line, examples, lines into the studio
 - [x] `live-coding`: play with the open song, in its tempo
 - [x] Typing help for patterns and TonScript: colours and completion, without a heavy editor (`TwCodeField`)
-- [ ] Typing help for ABC, alphaTex and LilyPond, too (`paint` and `suggest` of their formats)
+- [x] Typing help for ABC, alphaTex and LilyPond, too (`paint` and `suggest` of their formats)
 - [x] `scripting`: the script API `tw` in a web worker with a time limit, through the commands; one run is one undo step
 - [x] `scripting`: generators and an example library, with a simple face (choose, set, hear) and the code in pro mode
 - [x] `remote-api`: a dialog in the app that approves a new client
@@ -1417,6 +1417,10 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-01 – **P10, typing help for ABC, alphaTex and LilyPond** (`format-abc` 1.7.0, `format-alphatex` 1.3.0, `format-lilypond`
+  1.6.0, app 0.38.0). A `typing.ts` in each format, nothing new in the editor. Offered is only what changes a part in Tonwerk,
+  and a test reads every suggestion with the format's own reader. A word that could be a note is never covered by a list. Left
+  out: a LilyPond comment over several lines has its colour on the first only.
 - 2027-01-01 – **P10, acceptance** (app 0.37.0, `remote-api` 1.3.0, `session-players` 1.0.1). Live: what goes to the loudspeakers is
   measured – the bass drum goes and the hi-hat comes while the bars count on. Agent: a song made over MCP only (script, band),
   exported for Guitar Pro, opened again with the same notes. Found by it: no command gave the open song as a file, and MCP told
