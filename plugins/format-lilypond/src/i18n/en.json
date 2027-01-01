@@ -25,6 +25,25 @@
       "other": "This text cannot be read.",
       "long": "A bar here is too long.",
       "short": "A bar here is too short."
+    },
+    "hints": {
+      "key": "key",
+      "time": "time, like 3/4",
+      "tempo": "quarter notes a minute",
+      "partial": "pick-up: a short first bar",
+      "tuplet": "triplet",
+      "repeat": "the same twice",
+      "addlyrics": "words of the song",
+      "header": "title",
+      "staff": "a staff",
+      "tab": "a tab",
+      "drums": "a drum part",
+      "relative": "each note near the one before",
+      "palmMute": "muted with the palm",
+      "deadNote": "a dead note, only a click",
+      "glissando": "slide to the next note",
+      "harmonic": "harmonic",
+      "letRing": "let it ring"
     }
   }
 }

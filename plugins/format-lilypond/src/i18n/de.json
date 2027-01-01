@@ -25,6 +25,25 @@
       "other": "Dieser Text lässt sich nicht lesen.",
       "long": "Hier ist ein Takt zu lang.",
       "short": "Hier ist ein Takt zu kurz."
+    },
+    "hints": {
+      "key": "Tonart",
+      "time": "Taktart, etwa 3/4",
+      "tempo": "Viertelnoten pro Minute",
+      "partial": "Auftakt: ein kurzer erster Takt",
+      "tuplet": "Triole",
+      "repeat": "dasselbe zweimal",
+      "addlyrics": "Liedtext",
+      "header": "Titel",
+      "staff": "eine Notenzeile",
+      "tab": "ein Tab",
+      "drums": "ein Schlagzeug",
+      "relative": "jede Note nah an der davor",
+      "palmMute": "mit dem Handballen gedämpft",
+      "deadNote": "tote Note, nur ein Klick",
+      "glissando": "zur nächsten Note rutschen",
+      "harmonic": "Flageolett",
+      "letRing": "ausklingen lassen"
     }
   }
 }

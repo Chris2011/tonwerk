@@ -3,7 +3,13 @@
 The plugin `format-lilypond`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.5.0] – Unreleased
+## [1.6.0] – Unreleased
+
+### Added
+
+- Colours and suggestions while you type LilyPond: commands, keys, times, tunings and drums, with what they mean.
+
+## [1.5.0] – 2026-12-30
 
 ### Added
 
