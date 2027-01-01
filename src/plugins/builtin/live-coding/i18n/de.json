@@ -82,6 +82,7 @@
       "tooMany": "Das ist zu viel für einen Takt."
     },
     "commands": {
+      "check": "Muster prüfen",
       "play": "Muster abspielen",
       "stop": "Muster stoppen",
       "add": "Muster ins Lied schreiben"

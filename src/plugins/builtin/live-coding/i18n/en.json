@@ -82,6 +82,7 @@
       "tooMany": "That is too much for one bar."
     },
     "commands": {
+      "check": "Check patterns",
       "play": "Play patterns",
       "stop": "Stop the patterns",
       "add": "Write patterns into the song"

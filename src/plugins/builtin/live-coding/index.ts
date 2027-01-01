@@ -8,7 +8,7 @@ import { notesOfBar, PARTS, readProgram, type Line, type Program } from './progr
 const MOST_BARS = 400;
 /** So many bars where no song says how long. */
 const BARS = 4;
-const LANGUAGE = `A line for each part, \`<part>: <steps>\`, parts: ${Object.keys(PARTS).join(', ')}; \`tempo: 120\` sets the tempo. The steps share one bar evenly: \`drums: kick hihat snare hihat\`. \`r\` rest, \`_\` holds on, \`[a b]\` two in one step, \`(c e g)\` together, \`"Am"\` a chord, \`|\` next bar, \`<a b>\` another one each time, \`*2\` twice, \`kick(3,8)\` three spread over eight; behind the steps \`.fast 2 .slow 2 .reverse .up 12 .down 12 .volume 60 .every 4 reverse\`.`;
+const LANGUAGE = `A line for each part, \`<part>: <steps>\`, parts: ${Object.keys(PARTS).join(', ')}; \`tempo: 120\` sets the tempo. All lines sound at the same time, over and over; what follows later stands in the same line behind \`|\`. The steps share one bar evenly: \`drums: kick hihat snare hihat\`. \`r\` rest, \`_\` holds on, \`[a b]\` two in one step, \`(c e g)\` together, \`"Am"\` a chord, \`|\` next bar, \`<a b>\` another one each time, \`*2\` twice, \`kick(3,8)\` three spread over eight; behind the steps \`.fast 2 .slow 2 .reverse .up 12 .down 12 .volume 60 .every 4 reverse\`.`;
 let live: ReturnType<typeof createLive> | undefined;
 
 /** Live coding: short patterns as text that sound while they are written, and become tracks of a song. */
@@ -58,6 +58,15 @@ export const liveCodingPlugin: Plugin = {
       title: 'live-coding.open',
       category: 'app',
       run: () => ctx.ui.navigate('/live-coding'),
+    });
+    ctx.commands.register({
+      id: 'live-coding.check',
+      title: 'live-coding.commands.check',
+      palette: false,
+      readOnly: true,
+      description: 'Whether patterns can be read; fails with the first line that cannot.',
+      params: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
+      run: (p: { text: string }) => void read(p?.text),
     });
     ctx.commands.register({
       id: 'live-coding.play',
