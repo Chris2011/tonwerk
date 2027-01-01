@@ -41,14 +41,18 @@
     "commands": {
       "play": "Band spielen lassen",
       "rest": "Spieler pausieren lassen",
-      "follow": "Band folgt den Akkorden"
+      "follow": "Band folgt den Akkorden",
+      "song": "Einen Song mit der Band schreiben",
+      "checkSong": "Einen Song für die Band prüfen"
     }
   },
   "errors": {
     "session-players": {
       "noPart": "Dort hat der Song keinen Teil.",
       "nobody": "So heißt niemand in der Band.",
-      "unknown": "Diesen Stil kennt die Band nicht."
+      "unknown": "Diesen Stil kennt die Band nicht.",
+      "song": "Der Song lässt sich nicht lesen: „{text}“.",
+      "taken": "Im offenen Song ist schon eigene Musik. Beginne zuerst einen neuen."
     }
   }
 }

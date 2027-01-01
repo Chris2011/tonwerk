@@ -4,6 +4,7 @@ import { BY, howOf, partsNow } from './clips';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
+import { isOurs, readSong, SONG_PARAMS, writeSong, type SongAsked } from './song';
 
 const STRETCH = {
   startTick: { type: 'number', minimum: 0, description: 'Default: the start of the song' },
@@ -223,6 +224,36 @@ export const sessionPlayersPlugin: Plugin = {
             await run('noteClip.setAll', { trackId: track.id, clips });
           }
         }
+      },
+    });
+    const songOf = (p: SongAsked) => readSong(p, timelineOf(ctx.project.get()), ctx.services.get('theory'));
+    ctx.commands.register({
+      id: 'session-players.checkSong',
+      title: 'session-players.commands.checkSong',
+      palette: false,
+      readOnly: true,
+      description:
+        'Whether `session-players.song` can write this song; fails with what is wrong. `begin`: the open song has music of its own, so begin a new one first.',
+      params: SONG_PARAMS,
+      run: (p: SongAsked) => {
+        songOf(p);
+        return { begin: !isOurs(ctx.project.get()) };
+      },
+    });
+    ctx.commands.register({
+      id: 'session-players.song',
+      title: 'session-players.commands.song',
+      palette: false,
+      undoable: true,
+      description:
+        'Writes a whole song in one go: its parts with their chords, played by drums, bass and keys. To change a song written like this, send all of it again with the change. Returns the players left out somewhere because notes there were changed by hand.',
+      params: SONG_PARAMS,
+      run: (p: SongAsked) => {
+        const song = songOf(p);
+        if (!isOurs(ctx.project.get())) {
+          throw new AppError('session-players.taken', 'The open song has music of its own; begin a new one first');
+        }
+        return writeSong(ctx, song, run);
       },
     });
     ctx.glossary.registerTerm({ id: 'laid-back', title: 'session-players.terms.feel.title', text: 'session-players.terms.feel.text' });

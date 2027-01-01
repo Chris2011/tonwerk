@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CommandRegistry } from '@/commands/registry';
 import type { PluginContext } from '@/plugin-api';
+import { liveCodingPlugin } from '@/plugins/builtin/live-coding';
 import { loopsPlugin } from '@/plugins/builtin/loops';
 import { sessionPlayersPlugin } from '@/plugins/builtin/session-players';
 import { firstHow, play, PLAYER_IDS, STYLES, type How, type StyleId } from '@/plugins/builtin/session-players/band';
@@ -184,7 +185,7 @@ describe('loops and the band in a song', () => {
       commands,
       project: { get: () => store.project },
       i18n: { t: (key: string) => key.split('.').at(-1)!, registerMessages: nothing },
-      ui: { registerRoute: nothing, toast: nothing },
+      ui: { registerRoute: nothing, registerHomeTile: nothing, toast: nothing },
       glossary: { registerTerm: nothing },
       services: { get: (id: string) => services[id] },
       storage: {
@@ -194,6 +195,7 @@ describe('loops and the band in a song', () => {
     } as unknown as PluginContext;
     void loopsPlugin.activate(ctx);
     void sessionPlayersPlugin.activate(ctx);
+    void liveCodingPlugin.activate(ctx);
     const run = async <R>(id: string, params?: unknown) => {
       const result = await commands.execute<R>(id, params);
       if (!result.ok) {
@@ -227,6 +229,80 @@ describe('loops and the band in a song', () => {
     history.undo();
     expect(store.project.tracks).toEqual([]);
     expect(store.project.chords ?? []).toEqual([]);
+  });
+
+  it('a whole song from its parts and chords, written again in place of itself', async () => {
+    const { store, history, run, track, roots, chords } = setup();
+    const song = {
+      title: 'Rain',
+      style: 'rock',
+      key: 'G major',
+      parts: 'Intro (2 bars, keys): G - D\nVerse (8): G | D | Em | C D\nChorus (4, busy): C, G\nverse (4, soft)',
+    };
+    expect(await run('session-players.checkSong', song)).toEqual({ begin: false });
+    expect(await run('session-players.song', song)).toEqual([]);
+    expect(store.project).toMatchObject({ title: 'Rain', tempoMap: [{ bpm: 120 }], keyMap: [{ tonic: 7, mode: 'major' }] });
+    const sections = () => store.project.sections.map((s) => [s.name, s.startTick / BAR, s.endTick / BAR]);
+    expect(sections()).toEqual([
+      ['Intro', 0, 2],
+      ['Verse', 2, 10],
+      ['Chorus', 10, 14],
+      ['verse', 14, 18],
+    ]);
+    expect(chords()).toBe('0G 1D 2G 3D 4Em 5C 5.5D 6G 7D 8Em 9C 9.5D 10C 11G 12C 13G 15D 16Em 17C 17.5D');
+    expect(roots('bass', [2, 4, 10])).toEqual([7, 4, 0]);
+    expect(track('bass')!.clips.map((c) => c.startTick / BAR)).toEqual([2, 10, 14]);
+    const loud = track('drums')!.clips.map((c) => howOf(c)!.loud);
+    expect(loud[1]).toBeGreaterThan(loud[0]!);
+    expect(loud[2]).toBeLessThan(loud[0]!);
+
+    // again with a change: nothing of the first is left, its tracks stay
+    const ids = store.project.tracks.map((t) => t.id);
+    await run('session-players.song', { tempo: 90, parts: 'Strophe: Am | F' });
+    expect([sections(), chords(), store.project.tempoMap[0]!.bpm]).toEqual([[['Strophe', 0, 2]], '0Am 1F', 90]);
+    expect(store.project.keyMap[0]).toMatchObject({ tonic: 9, mode: 'minor' });
+    expect(store.project.tracks.map((t) => t.id).sort()).toEqual(ids.sort());
+    expect(store.project.tracks.flatMap((t) => (t.kind === 'instrument' ? t.clips : []))).toHaveLength(3);
+    history.undo();
+    expect(sections()).toHaveLength(4);
+
+    // a note changed by hand makes it somebody's own song
+    await run('noteClip.setNotes', { id: track('bass')!.clips[0]!.id, notes: [{ tick: 0, durationTicks: 960, pitch: 40 }] });
+    expect(await run('session-players.checkSong', song)).toEqual({ begin: true });
+    await expect(run('session-players.song', song)).rejects.toMatchObject({ code: 'session-players.taken' });
+  });
+
+  it('patterns written again take the place of what they wrote, and of nothing else', async () => {
+    const { store, run, track } = setup();
+    await run('live-coding.add', { text: 'tempo: 100\ndrums: kick hihat\nbass: c', bars: 2 });
+    const [drums] = store.project.tracks;
+    await run('track.set', { id: drums!.id, volumeDb: -3 });
+    await run('track.add', { kind: 'instrument', name: 'mine' });
+    await run('noteClip.add', { trackId: track('mine')!.id, startTick: 0, notes: [{ tick: 0, durationTicks: 8 * BAR, pitch: 60 }] });
+    await run('live-coding.add', { text: 'tempo: 130\ndrums: kick\npiano: c', again: true });
+    expect(store.project.tracks.map((t) => t.name)).toEqual(['drums', 'mine', 'piano']);
+    expect(store.project.tracks[0]).toMatchObject({ id: drums!.id, volumeDb: -3 });
+    // as long as it was, and in the tempo of the song it is part of
+    expect(track('drums')!.clips.map((c) => [c.startTick, c.lengthTicks, c.notes.length])).toEqual([[0, 2 * BAR, 2]]);
+    expect(store.project.tempoMap[0]!.bpm).toBe(100);
+    await run('track.remove', { id: track('mine')!.id });
+    await run('live-coding.add', { text: 'drums: snare', again: true });
+    expect([store.project.tracks.length, store.project.tempoMap[0]!.bpm]).toEqual([1, 100]);
+    await run('live-coding.add', { text: 'tempo: 130\ndrums: snare', again: true });
+    expect(store.project.tempoMap[0]!.bpm).toBe(130);
+    // without the word it is one more
+    await run('live-coding.add', { text: 'drums: snare' });
+    expect(store.project.tracks).toHaveLength(2);
+  });
+
+  it('says what is wrong with a song', async () => {
+    const { run } = setup();
+    const check = (song: object) => run('session-players.checkSong', { parts: 'A: C', ...song });
+    await expect(check({ style: 'polka' })).rejects.toMatchObject({ code: 'session-players.unknown' });
+    for (const parts of ['', 'Verse', 'A (99): C', 'A (harp): C', 'C | G']) {
+      await expect(check({ parts }), parts).rejects.toMatchObject({ code: 'session-players.song' });
+    }
+    await expect(check({ parts: 'A: C Xyz' })).rejects.toMatchObject({ code: 'chords.unknown' });
   });
 
   it('a part gets another way to play, and who joins plays like the others', async () => {

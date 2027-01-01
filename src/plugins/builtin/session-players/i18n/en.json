@@ -41,14 +41,18 @@
     "commands": {
       "play": "Let the band play",
       "rest": "Let players rest",
-      "follow": "Band follows the chords"
+      "follow": "Band follows the chords",
+      "song": "Write a song with the band",
+      "checkSong": "Check a song for the band"
     }
   },
   "errors": {
     "session-players": {
       "noPart": "The song has no part there.",
       "nobody": "Nobody of that name plays in the band.",
-      "unknown": "The band does not know this style."
+      "unknown": "The band does not know this style.",
+      "song": "The song cannot be read: “{text}”.",
+      "taken": "The open song has music of its own. Begin a new one first."
     }
   }
 }

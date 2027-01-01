@@ -8,6 +8,9 @@ import { notesOfBar, PARTS, readProgram, type Line, type Program } from './progr
 const MOST_BARS = 400;
 /** So many bars where no song says how long. */
 const BARS = 4;
+/** What the clips written from patterns say they were made by – until their notes are changed by hand. */
+const BY = 'live-coding';
+const isOurs = (clip: { made?: { by: string } }) => clip.made?.by === BY;
 const LANGUAGE = `A line for each part, \`<part>: <steps>\`, parts: ${Object.keys(PARTS).join(', ')}; \`tempo: 120\` sets the tempo. All lines sound at the same time, over and over; what follows later stands in the same line behind \`|\`. The steps share one bar evenly: \`drums: kick hihat snare hihat\`. \`r\` rest, \`_\` holds on, \`[a b]\` two in one step, \`(c e g)\` together, \`"Am"\` a chord, \`|\` next bar, \`<a b>\` another one each time, \`*2\` twice, \`kick(3,8)\` three spread over eight; behind the steps \`.fast 2 .slow 2 .reverse .up 12 .down 12 .volume 60 .every 4 reverse\`.`;
 let live: ReturnType<typeof createLive> | undefined;
 
@@ -112,27 +115,39 @@ export const liveCodingPlugin: Plugin = {
       title: 'live-coding.commands.add',
       palette: false,
       undoable: true,
-      description: `Writes patterns into the open song as notes, a new track for each part; a song without tracks takes their tempo too. Returns the ids of the tracks. ${LANGUAGE}`,
+      description: `Writes patterns into the open song as notes, a new track for each part; a song without tracks takes their tempo too. To change patterns written before, send all of them again with \`again\`. Returns the ids of the tracks. ${LANGUAGE}`,
       params: {
         type: 'object',
         properties: {
           text: { type: 'string' },
           bars: { type: 'integer', minimum: 1, maximum: MOST_BARS, description: 'Default: to the end of the song, 4 if that is empty' },
           startTick: { type: 'number', minimum: 0 },
+          again: { type: 'boolean', description: 'In place of what patterns wrote before, where nobody changed a note' },
         },
         required: ['text'],
       },
-      run: async (p: { text: string; bars?: number; startTick?: number }) => {
+      run: async (p: { text: string; bars?: number; startTick?: number; again?: boolean }) => {
         const { bpm, lines } = read(p?.text);
-        const { startTick = 0 } = p;
+        // what patterns wrote before, by track
+        const before = ctx.project.get().tracks.flatMap((t) => {
+          if (!p.again || t.kind !== 'instrument' || !t.clips.some(isOurs)) {
+            return [];
+          }
+          return [{ id: t.id, clips: t.clips.filter(isOurs), others: t.clips.filter((c) => !isOurs(c)) }];
+        });
+        const old = before.flatMap((t) => t.clips);
+        const startTick = p.startTick ?? (old.length ? Math.min(...old.map((c) => c.startTick)) : 0);
         const { bar: barOf, barStart } = timelineOf(ctx.project.get());
         const first = barOf(startTick);
-        const left = barOf((await endOfSong()) - 1) + 1 - first;
+        const end = old.length ? Math.max(...old.map((c) => c.startTick + c.lengthTicks)) : await endOfSong();
+        const left = barOf(end - 1) + 1 - first;
         const bars = p.bars ?? (left > 0 ? Math.min(MOST_BARS, left) : BARS);
         if (!Number.isInteger(bars) || bars < 1 || bars > MOST_BARS) {
           throw new AppError('live-coding.bars', `Between 1 and ${MOST_BARS} bars`, { most: MOST_BARS });
         }
-        if (!ctx.project.get().tracks.length) {
+        const alone = ctx.project.get().tracks.every((t) => before.some((b) => b.id === t.id && !b.others.length));
+        // written again without a tempo, the song keeps its own
+        if (alone && (!before.length || /^\s*tempo\s*:/im.test(p.text))) {
           await run('project.setTempo', { bpm });
         }
         const parts = new Map<string, Line[]>();
@@ -150,11 +165,17 @@ export const liveCodingPlugin: Plugin = {
             }),
           ).flat();
           const name = ctx.i18n.t(`live-coding.parts.${part}`);
-          const trackId = await run<string>('track.addLike', {
-            track: { kind: 'instrument', name, instrument: PARTS[part]!.instrument },
-          });
-          await run('noteClip.add', { trackId, startTick, lengthTicks, notes });
+          // the track of this part stays, with its place in the mix
+          const there = before.findIndex((t) => t.clips.some((c) => c.made?.how.part === part));
+          const [track] = there < 0 ? [] : before.splice(there, 1);
+          const trackId =
+            track?.id ?? (await run<string>('track.addLike', { track: { kind: 'instrument', name, instrument: PARTS[part]!.instrument } }));
+          const clip = { startTick, lengthTicks, notes, made: { by: BY, how: { part } } };
+          await run('noteClip.setAll', { trackId, clips: [...(track?.others ?? []), clip] });
           ids.push(trackId);
+        }
+        for (const { id, others } of before) {
+          await (others.length ? run('noteClip.setAll', { trackId: id, clips: others }) : run('track.remove', { id }));
         }
         return ids;
       },
