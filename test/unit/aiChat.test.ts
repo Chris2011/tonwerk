@@ -58,6 +58,9 @@ function fakeActions() {
     },
     fingerprint: () => JSON.stringify(project),
     undo: async () => void (project.bpm = 120),
+    check: async () => undefined,
+    listen: async () => ({ ok: true, value: undefined }),
+    silence: async () => {},
     // the help knows about tuning only
     help: (question, limit) =>
       question.includes('tune')

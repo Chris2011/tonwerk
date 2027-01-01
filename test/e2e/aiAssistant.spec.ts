@@ -151,6 +151,49 @@ test('the assistant proposes a change, runs it on a yes as one undo step, and un
   await expect(page.getByTestId('ai-undo')).toHaveCount(0);
 });
 
+test('acceptance: "make me a rock beat" is heard first, then goes into the song on a yes', async ({ page }) => {
+  await fakeOllama(page, ['qwen3:8b']);
+  const beat = (text: string) => [
+    { message: { content: '', tool_calls: [{ function: { name: 'live-coding_add', arguments: { text, bars: 2 } } }] } },
+  ];
+  const rock = 'tempo: 120\ndrums: kick r kick kick\ndrums: r snare r snare\ndrums: hihat*8';
+  // a mistake at first: the model hears of it, the person is not asked
+  const answers = [beat('drums: kick boing'), beat(rock), [{ message: { content: 'A rock beat with 120 BPM.' } }]];
+  const sent: { tools: { function: { name: string } }[]; messages: { role: string; content: string }[] }[] = [];
+  await page.route(`${OLLAMA}/api/chat`, async (route) => {
+    sent.push(route.request().postDataJSON());
+    await route.fulfill({
+      contentType: 'application/x-ndjson',
+      body: answers
+        .shift()!
+        .map((line) => JSON.stringify(line))
+        .join('\n'),
+    });
+  });
+  await page.goto('/ai-assistant');
+  await page.getByTestId('ai-set-up').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-start').click();
+
+  await page.getByRole('button', { name: 'Make me a rock beat' }).click();
+  const proposal = page.getByTestId('ai-answer').last();
+  await expect(proposal.locator('pre')).toContainText('drums: hihat*8');
+  expect(sent[1]!.messages.at(-1)!.content).toContain('live-coding.unreadable');
+  // few enough tools for a small model, and a way to the others
+  expect(sent[0]!.tools.length).toBeLessThan(16);
+  expect(sent[0]!.tools.map((tool) => tool.function.name)).toContain('find_tools');
+
+  await proposal.getByTestId('ai-listen').click();
+  await expect(proposal.getByTestId('ai-listen')).toHaveText('■ Stop');
+  await proposal.getByTestId('ai-run').click();
+  await expect(page.getByTestId('ai-answer').last()).toContainText('A rock beat with 120 BPM.');
+  await expect(page.getByTestId('ai-listen')).toHaveCount(0);
+  await page.getByTestId('ai-studio').click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(1);
+});
+
 test('the model search finds a GGUF model on Hugging Face, downloads it with Ollama and chats with it', async ({ page }) => {
   const models = ['qwen3:8b'];
   await fakeOllama(page, models);

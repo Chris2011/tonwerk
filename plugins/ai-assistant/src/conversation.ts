@@ -1,13 +1,16 @@
 import { shallowRef, type ShallowRef } from 'vue';
 import { AppError, type CommandInfo, type HelpDoc, type Result } from '@/plugin-api';
-import { chat, splitThinking, type ChatMessage, type ToolCall, type ToolSpec } from './chat';
+import { chat, splitThinking, type ChatMessage, type ToolCall } from './chat';
 import { newId, type Action, type ChatHistory, type ChatTurn, type Source } from './history';
 import type { AiConfig } from './providers';
+import { createTools, FIND, PATTERN_RULES, PATTERNS, tidyPatterns, toolName } from './tools';
 
 /** How many earlier messages the model sees – more cost time and memory, fewer make it forget. */
 const CONTEXT_TURNS = 12;
 /** Rounds of tool use for one question; then the model has to answer in words. */
-const MAX_TOOL_ROUNDS = 4;
+const MAX_TOOL_ROUNDS = 6;
+/** Low: small models keep to the form of a command better. */
+const TEMPERATURE = 0.3;
 /** A tool result longer than this is cut – a whole project would fill the model's memory. */
 const MAX_RESULT = 4000;
 /** Help texts given to the model with a question – its sources. */
@@ -22,6 +25,11 @@ export interface Actions {
   /** A fingerprint of the open project, to tell whether an undo would still undo the assistant's step. */
   fingerprint(): string;
   undo(): Promise<void>;
+  /** What is wrong with a command's arguments, as far as that can be told before it runs. */
+  check(call: { command: string; arguments: Record<string, unknown> }): Promise<AppError | undefined>;
+  /** Music a command would write, to hear before; stops with `silence`. */
+  listen(text: string): Promise<Result<unknown>>;
+  silence(): Promise<void>;
   /** Tonwerk's help (FAQ, glossary, guides, commands) that may answer a question, best first. */
   help(question: string, limit: number): HelpDoc[];
 }
@@ -35,6 +43,11 @@ function systemPrompt(language: string): string {
     'answers short unless asked for more. Name notes with letters (C, D♯, B♭) and chords as usual (Am, G7, Cmaj7).',
     "Tonwerk's commands are your tools: use one only when the user asks you to change or look up something in Tonwerk.",
     'The user confirms every change before it runs. Afterwards say in one sentence what you did.',
+    'Asked for music (a beat, a bass line, chords, a tune), do not describe it: write it at once with live-coding_add, the',
+    'user can hear it before they agree. Put all parts asked for into one call. All lines sound at the same time; the bars of a part stand in one line with | between them. For example:',
+    '\ntempo: 120\ndrums: (kick hihat) hihat (snare hihat) hihat (kick hihat) (kick hihat) (snare hihat) hihat\nbass: c c g c | a a e a | f f c f | g g d g\npiano: "C" | "Am" | "F" | "G"\n',
+    'For a whole band that follows the',
+    'chords of the song use session-players_play. Does no tool fit, look for one with find_tools.',
     "With a question come excerpts from Tonwerk's own help: for questions about Tonwerk, answer from them and say",
     'nothing about features they do not mention; if they do not answer it, say so.',
     `Answer in ${language}.`,
@@ -47,13 +60,12 @@ const helpMessage = (docs: readonly HelpDoc[]): ChatMessage => ({
 });
 /** "de" → "German": the language's English name, which every model understands. */
 const languageName = (locale: string) => new Intl.DisplayNames(['en'], { type: 'language' }).of(locale) ?? 'English';
-/** Clients accept only [A-Za-z0-9_-] in tool names: "metronome-ui.setTempo" → "metronome-ui_setTempo". */
-export const toolName = (command: string) => command.replaceAll('.', '_');
 /** A file in a result (a song, a picture) is no text for the model: only its name, type and size go in. */
 function withoutFile(value: unknown): unknown {
   const file = value as { name?: string; type?: string; base64?: string } | null;
   return typeof file?.base64 === 'string' ? { name: file.name, type: file.type, bytes: Math.floor((file.base64.length * 3) / 4) } : value;
 }
+const failure = (error: AppError) => `Failed – ${error.code}: ${error.message}`;
 const toError = (error: unknown) =>
   error instanceof AppError ? error : new AppError('ai-assistant.failed', String(error), { detail: String(error) });
 
@@ -66,6 +78,9 @@ const toError = (error: unknown) =>
 export function createConversation(config: ShallowRef<AiConfig>, history: ChatHistory, locale: () => string, actions: Actions) {
   const busy = shallowRef(false);
   let abort: AbortController | undefined;
+  const tools = createTools(actions.list);
+  /** The action being listened to, by its id. */
+  const heard = shallowRef<string>();
 
   function push(turn: Omit<ChatTurn, 'id' | 'createdAt'>): ChatTurn {
     const session = history.current();
@@ -108,22 +123,12 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
         ];
       });
   }
-  /** The commands the model may use, as tools. */
-  function tools(): { specs: ToolSpec[]; commands: Map<string, CommandInfo> } {
-    const offered = actions.list().filter((c) => c.remote && c.enabled && !c.id.startsWith('ai-assistant.'));
-    return {
-      specs: offered.map((c) => ({
-        name: toolName(c.id),
-        description: c.description ?? c.id,
-        parameters: c.params ?? { type: 'object', properties: {} },
-      })),
-      commands: new Map(offered.map((c) => [toolName(c.id), c])),
-    };
-  }
-
   /** Runs the proposed actions of an answer as one undo step and keeps each outcome. */
   async function runActions(turn: ChatTurn): Promise<void> {
     const pending = (turn.actions ?? []).filter((a) => a.state === 'proposed');
+    if (!pending.length) {
+      return;
+    }
     const before = actions.fingerprint();
     const results = await actions.run(pending.map((a) => ({ command: a.command, arguments: a.arguments })));
     pending.forEach((action, index) => {
@@ -134,7 +139,7 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
       } else {
         action.state = 'failed';
         action.error = { code: result.error.code, params: result.error.params };
-        action.result = `Failed – ${result.error.code}: ${result.error.message}`;
+        action.result = failure(result.error);
       }
     });
     const after = actions.fingerprint();
@@ -145,7 +150,7 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
 
   /** Streams one answer; asks for tools (up to MAX_TOOL_ROUNDS times), runs those that only read and answers on. */
   async function respond(round: number, docs: readonly HelpDoc[] = []): Promise<void> {
-    const { specs, commands } = tools();
+    const { specs, commands } = tools.offer();
     const messages: ChatMessage[] = [
       { role: 'system', content: systemPrompt(languageName(locale())) },
       ...(docs.length ? [helpMessage(docs)] : []),
@@ -175,28 +180,44 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
           answer.thinking = (thoughts + parts.thinking).trim() || undefined;
         },
         abort.signal,
-        { tools: round < MAX_TOOL_ROUNDS ? specs : undefined },
+        { tools: round < MAX_TOOL_ROUNDS ? specs : undefined, temperature: TEMPERATURE },
       );
     } catch (error) {
       finish(answer, abort.signal.aborted ? 'stopped' : 'error', abort.signal.aborted ? undefined : toError(error));
+      return;
+    }
+    // after a command has run, silence is fine
+    if (!calls.length && !answer.text && round === 0) {
+      finish(answer, 'error', new AppError('ai-assistant.empty', 'The model gave no answer'));
       return;
     }
     if (!calls.length) {
       finish(answer, 'done');
       return;
     }
-    answer.actions = calls.map((call): Action => {
-      const command = commands.get(call.name);
-      return command
-        ? { id: call.id, command: command.id, arguments: call.arguments, state: 'proposed' }
-        : {
-            id: call.id,
-            command: call.name,
-            arguments: call.arguments,
-            state: 'failed',
-            result: `Failed – there is no tool "${call.name}".`,
-          };
-    });
+    const proposals: Action[] = [];
+    for (const { id, name, arguments: given } of calls) {
+      const command = commands.get(name);
+      const args = command?.id === PATTERNS ? { ...given, text: tidyPatterns(given) } : given;
+      const wrong = command && (await actions.check({ command: command.id, arguments: args }));
+      if (name === FIND) {
+        proposals.push({ id, command: FIND, arguments: args, state: 'done', result: tools.find(String(args.query ?? '')) });
+      } else if (!command) {
+        proposals.push({ id, command: name, arguments: args, state: 'failed', result: `Failed – there is no tool "${name}".` });
+      } else if (wrong) {
+        // the model mends it before the person is asked
+        const error = { code: wrong.code, params: wrong.params };
+        proposals.push({ id, command: command.id, arguments: args, state: 'failed', error, result: `${failure(wrong)}. ${PATTERN_RULES}` });
+      } else {
+        proposals.push({ id, command: command.id, arguments: args, state: 'proposed' });
+      }
+    }
+    if (proposals.some((a) => a.error)) {
+      // ask once, for all of it
+      const again = 'Not run, since another call of this answer failed: send all of them again.';
+      proposals.filter((a) => a.state === 'proposed').forEach((a) => Object.assign(a, { state: 'failed', result: again }));
+    }
+    answer.actions = proposals;
     if (answer.actions.every((a) => a.state !== 'proposed' || commands.get(toolName(a.command))?.readOnly)) {
       await runActions(answer);
       finish(answer, 'done');
@@ -216,8 +237,15 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
       abort = undefined;
     }
   }
+  async function silence(): Promise<void> {
+    if (heard.value) {
+      heard.value = undefined;
+      await actions.silence();
+    }
+  }
   /** Answers that still wait for a yes: a new question declines them. */
   function declineWaiting(): void {
+    void silence();
     for (const turn of history.current().turns.filter((t) => t.status === 'waiting')) {
       turn.actions
         ?.filter((a) => a.state === 'proposed')
@@ -243,11 +271,27 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
         return;
       }
       await working(async () => {
+        await silence();
         await runActions(turn);
         finish(turn, 'done');
         await respond(1);
       });
     },
+    heard,
+    /** Plays what an action would write, over and over, or stops it. */
+    async listen(action: Action, text: string): Promise<void> {
+      if (heard.value === action.id) {
+        await silence();
+        return;
+      }
+      heard.value = action.id;
+      const result = await actions.listen(text);
+      if (!result.ok && heard.value === action.id) {
+        heard.value = undefined;
+        action.error = { code: result.error.code, params: result.error.params };
+      }
+    },
+    silence,
     /** The user's no: nothing runs, the model hears so with the next question. */
     decline: declineWaiting,
     /** Undoes the step of an answer – while the project is still as that step left it. */
@@ -260,13 +304,15 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
       }
     },
     /** The title (i18n key) of a command, for the list of what the assistant wants to do. */
-    commandTitle: (id: string) => actions.list().find((c) => c.id === id)?.title ?? id,
+    commandTitle: (id: string) =>
+      (id === FIND ? 'ai-assistant.actions.find' : undefined) ?? actions.list().find((c) => c.id === id)?.title ?? id,
     /** Stops the answer being written; what came so far stays. */
     stop: () => abort?.abort(),
     /** Starts a new chat (not while an answer is written). */
     newChat(): void {
       if (!busy.value) {
         declineWaiting();
+        tools.forget();
         history.newSession(config.value.model);
       }
     },

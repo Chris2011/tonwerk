@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { TwBadge, TwButton } from '@/shared/ui';
 import type { Conversation } from '../conversation';
-import type { ChatTurn } from '../history';
+import type { Action, ChatTurn } from '../history';
+import { PATTERNS } from '../tools';
 
 /**
- * The commands an answer asked to run: each with its title and arguments. While the answer waits, "Run" and "Decline";
- * afterwards how each went, and "Undo" while the project is as the assistant's step left it.
+ * The commands an answer asked to run: each with its title and arguments, music as its text. While the answer waits,
+ * "Listen" for music, "Run" and "Decline"; afterwards how each went, and "Undo" while the project is as the assistant's step left it.
  */
 const { turn, conversation } = defineProps<{ turn: ChatTurn; conversation: Conversation }>();
 const { t } = useI18n();
@@ -15,10 +16,16 @@ const { t } = useI18n();
 const waiting = computed(() => turn.status === 'waiting');
 const TONES = { proposed: 'primary', done: 'success', failed: 'error', declined: 'neutral' } as const;
 const STATES = { proposed: '', done: 'done', failed: 'failed', declined: 'declined' } as const;
-const args = (values: Record<string, unknown>) =>
-  Object.entries(values)
+/** The text of music the action would write. */
+const musicOf = ({ command, arguments: { text } }: Action) => (command === PATTERNS && typeof text === 'string' ? text : undefined);
+const args = (action: Action) =>
+  Object.entries(action.arguments)
+    .filter(([key]) => key !== 'text' || !musicOf(action))
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
     .join(', ');
+const LISTEN = { true: 'ai-assistant.actions.silence', false: 'ai-assistant.actions.listen' } as const;
+// away from the chat nothing would stop it
+onBeforeUnmount(() => waiting.value && void conversation.silence());
 </script>
 
 <template>
@@ -27,9 +34,22 @@ const args = (values: Record<string, unknown>) =>
     <ul class="space-y-1">
       <li v-for="action in turn.actions" :key="action.id" class="flex flex-wrap items-center gap-2" data-testid="ai-action">
         <span class="font-medium">{{ t(conversation.commandTitle(action.command)) }}</span>
-        <code v-if="Object.keys(action.arguments).length" class="text-xs opacity-80">{{ args(action.arguments) }}</code>
+        <code v-if="args(action)" class="text-xs opacity-80">{{ args(action) }}</code>
         <TwBadge v-if="STATES[action.state]" :tone="TONES[action.state]">{{ t(`ai-assistant.actions.${STATES[action.state]}`) }}</TwBadge>
         <span v-if="action.error" class="w-full text-xs text-error">{{ t(`errors.${action.error.code}`, action.error.params) }}</span>
+        <pre
+          v-if="musicOf(action)"
+          class="w-full overflow-x-auto rounded-box bg-base-100 p-2 text-xs"
+        ><code>{{ musicOf(action) }}</code></pre>
+        <TwButton
+          v-if="musicOf(action) && action.state === 'proposed'"
+          size="sm"
+          variant="outline"
+          :aria-pressed="conversation.heard.value === action.id"
+          data-testid="ai-listen"
+          @click="conversation.listen(action, musicOf(action)!)"
+          >{{ t(LISTEN[`${conversation.heard.value === action.id}`]) }}</TwButton
+        >
       </li>
     </ul>
     <div v-if="waiting" class="flex gap-2">
@@ -38,9 +58,10 @@ const args = (values: Record<string, unknown>) =>
       </TwButton>
       <TwButton size="sm" data-testid="ai-decline" @click="conversation.decline()">{{ t('ai-assistant.actions.decline') }}</TwButton>
     </div>
-    <TwButton v-else-if="conversation.canUndo(turn)" size="sm" data-testid="ai-undo" @click="conversation.undo(turn)">
-      {{ t('ai-assistant.actions.undo') }}
-    </TwButton>
+    <div v-else-if="conversation.canUndo(turn)" class="flex gap-2">
+      <TwButton size="sm" to="/studio/song" data-testid="ai-studio">{{ t('ai-assistant.actions.studio') }}</TwButton>
+      <TwButton size="sm" data-testid="ai-undo" @click="conversation.undo(turn)">{{ t('ai-assistant.actions.undo') }}</TwButton>
+    </div>
     <p v-else-if="turn.undone" class="text-xs opacity-70">{{ t('ai-assistant.actions.undone') }}</p>
   </div>
 </template>

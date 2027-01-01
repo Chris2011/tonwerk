@@ -5,6 +5,7 @@ import icon from '../icon.svg';
 import { createConversation, type Actions } from './conversation';
 import { createHistory } from './history';
 import { DEFAULT_CONFIG, cancelDownload, downloads, normalizeConfig } from './providers';
+import { PATTERNS } from './tools';
 
 /** What to undo when the plugin is switched off. */
 const stops: (() => void)[] = [];
@@ -47,6 +48,15 @@ function actionsOf(ctx: PluginContext): Actions {
     },
     fingerprint: () => fingerprint(JSON.stringify(ctx.project.get())),
     undo: async () => void (await ctx.commands.execute('edit.undo')),
+    async check({ command, arguments: args }) {
+      if (command !== PATTERNS) {
+        return undefined;
+      }
+      const result = await ctx.commands.execute('live-coding.check', args);
+      return result.ok ? undefined : result.error;
+    },
+    listen: (text) => ctx.commands.execute('live-coding.play', { text, withSong: ctx.project.get().tracks.length > 0 }),
+    silence: async () => void (await ctx.commands.execute('live-coding.stop')),
     help: (question, limit) => ctx.help.search(question, limit),
   };
 }
@@ -97,7 +107,7 @@ export const aiAssistantPlugin: Plugin = {
     const config = persisted(ctx.storage, 'config', DEFAULT_CONFIG, normalizeConfig);
     const history = createHistory(ctx.storage);
     const conversation = createConversation(config, history, () => ctx.i18n.locale(), actionsOf(ctx));
-    stops.push(conversation.stop, history.dispose);
+    stops.push(conversation.stop, () => void conversation.silence(), history.dispose);
     ctx.ui.registerRoute({
       path: '/ai-assistant',
       component: () => import('./AssistantView.vue'),

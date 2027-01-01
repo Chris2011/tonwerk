@@ -1,0 +1,171 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { shallowRef } from 'vue';
+import { AppError, type CommandInfo } from '@/plugin-api';
+import { readProgram } from '@/plugins/builtin/live-coding/program';
+import { createConversation, type Actions } from '../../plugins/ai-assistant/src/conversation';
+import { createHistory } from '../../plugins/ai-assistant/src/history';
+import { DEFAULT_CONFIG } from '../../plugins/ai-assistant/src/providers';
+import { createTools, FIND, findCommands, PATTERNS, tidyPatterns } from '../../plugins/ai-assistant/src/tools';
+
+const command = (id: string, description = '', more: Partial<CommandInfo> = {}): CommandInfo => ({
+  id,
+  title: id,
+  description,
+  remote: true,
+  readOnly: false,
+  undoable: false,
+  enabled: true,
+  ...more,
+});
+const COMMANDS = [
+  command(PATTERNS, 'Writes patterns into the open song'),
+  command('metronome-ui.setTempo', 'Sets the tempo of the metronome'),
+  command('library.openSong', 'Opens a song of the library'),
+  command('project.exportFile', 'Gives the open song as a file'),
+  command('secret.thing', 'Metronome tempo', { remote: false }),
+  ...Array.from({ length: 30 }, (_, i) => command(`other.thing${i}`, 'Something else')),
+];
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('the tools of the AI assistant', () => {
+  it('finds commands by what they do', () => {
+    const find = (query: string) => findCommands(query, COMMANDS)[0]?.id;
+    expect(find('metronome tempo')).toBe('metronome-ui.setTempo');
+    expect(find('open song')).toBe('library.openSong');
+    expect(find('export a file')).toBe('project.exportFile');
+    expect(find('coffee')).toBeUndefined();
+  });
+
+  it('offers few tools, and those it has looked up', () => {
+    const tools = createTools(() => COMMANDS);
+    const names = () => tools.offer().specs.map((s) => s.name);
+    expect(names()).toEqual(['live-coding_add', FIND]);
+    expect(tools.find('metronome tempo')).toContain('metronome-ui_setTempo: Sets the tempo');
+    expect(tools.find('metronome tempo')).not.toContain('secret');
+    expect(names()).toContain('metronome-ui_setTempo');
+    for (let i = 0; i < 30; i++) {
+      tools.find(`thing${i}`);
+    }
+    expect(names().length).toBeLessThan(16);
+    tools.forget();
+    expect(names()).toEqual(['live-coding_add', FIND]);
+  });
+});
+
+describe('music from the AI assistant', () => {
+  type Call = { name: string; arguments: object };
+  /** A model that answers with these tool calls, one answer after the other, then in words. */
+  async function setUp(answers: Call[][]) {
+    const ran: string[] = [];
+    const heard: string[] = [];
+    const actions: Actions = {
+      list: () => COMMANDS,
+      run: async (calls) => calls.map((c) => (ran.push(c.command), { ok: true as const, value: undefined })),
+      fingerprint: () => String(ran.length),
+      undo: async () => {},
+      check: async ({ arguments: { text } }) =>
+        text === 'bad' ? new AppError('live-coding.unreadable', 'Line 1: what?', { line: 1 }) : undefined,
+      listen: async (text) => (heard.push(text), { ok: true, value: undefined }),
+      silence: async () => void heard.push('silence'),
+      help: () => [],
+    };
+    const sent: { messages: { role: string; content: string }[] }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        sent.push(JSON.parse(init.body as string));
+        const calls = answers.shift();
+        return new Response(
+          JSON.stringify({
+            message: calls ? { content: '', tool_calls: calls.map((c) => ({ function: c })) } : { content: 'Done.' },
+          }),
+        );
+      }),
+    );
+    const history = createHistory({
+      get: async <T>(_: string, d: T) => d,
+      set: async () => {},
+      delete: async () => {},
+      keys: async () => [],
+    });
+    await history.loaded;
+    const config = shallowRef({ ...DEFAULT_CONFIG, model: 'm', configured: true });
+    const conversation = createConversation(config, history, () => 'en', actions);
+    return { conversation, turns: () => history.current().turns, sent, ran, heard };
+  }
+  const write = (text: string) => ({ name: 'live-coding_add', arguments: { text } });
+
+  it('reads music the way small models write it, and leaves good music alone', () => {
+    const odd =
+      'tempo: 120\\n\n(drums: kick r snare r | kick(3,8) r)\n(drums: hihat*8)\n- `bass: a2 a2 e2 f#2 | (c e)`\n"guitar: "Am" [a b]"\n synth: c .fast 2';
+    const tidy = tidyPatterns({ text: odd });
+    expect(tidy.split('\n')).toEqual([
+      'tempo: 120',
+      'drums: kick r snare r | kick(3,8) r',
+      'drums: hihat*8',
+      'bass: a a e f# | (c e)',
+      'guitar: "Am" [a b]',
+      'synth: c .fast 2',
+    ]);
+    expect(readProgram(tidy).problems).toEqual([]);
+    const good = 'drums: kick hihat snare hihat // four\npiano: (c e g) "G7" <a b> .every 4 reverse';
+    expect(tidyPatterns({ text: good })).toBe(good);
+    expect(tidyPatterns({ text: 'percussion: kick', tempo: 95 })).toBe('tempo: 95\ndrums: kick');
+  });
+
+  it('sends unreadable music back to the model before the person is asked', async () => {
+    const { conversation, turns, sent, ran } = await setUp([[write('bad')], [write('drums: kick')]]);
+    await conversation.send('A beat');
+    expect(turns().map((t) => t.status)).toEqual([undefined, 'done', 'waiting']);
+    expect(turns()[1]!.actions![0]).toMatchObject({ state: 'failed', error: { code: 'live-coding.unreadable' } });
+    expect(sent[1]!.messages.at(-1)).toMatchObject({
+      role: 'tool',
+      content: expect.stringMatching(/^Failed – live-coding.unreadable: Line 1: what\?. Each line is/),
+    });
+    expect(ran).toEqual([]);
+    // the example in the model's instructions is music Tonwerk can read
+    const example = sent[0]!.messages[0]!.content.split('\n').filter((l) => /^(tempo|drums|bass|piano):/.test(l));
+    expect(example.length).toBeGreaterThan(3);
+    expect(readProgram(example.join('\n')).problems).toEqual([]);
+  });
+
+  it('asks once: with one part unreadable none is proposed, and line ends written as signs are read', async () => {
+    const { conversation, turns } = await setUp([
+      [{ name: 'metronome-ui_setTempo', arguments: { bpm: 90 } }, write('bad')],
+      [write('tempo: 90\\ndrums: kick')],
+    ]);
+    await conversation.send('A beat');
+    expect(turns()[1]!.actions!.map((a) => a.state)).toEqual(['failed', 'failed']);
+    expect(turns()[2]).toMatchObject({ status: 'waiting', actions: [{ arguments: { text: 'tempo: 90\ndrums: kick' } }] });
+  });
+
+  it('plays it before the yes, and stops for the answer', async () => {
+    const { conversation, turns, ran, heard } = await setUp([[write('drums: kick')]]);
+    await conversation.send('A beat');
+    const [action] = turns()[1]!.actions!;
+    await conversation.listen(action!, 'drums: kick');
+    expect(conversation.heard.value).toBe(action!.id);
+    await conversation.confirm(turns()[1]!);
+    expect(heard).toEqual(['drums: kick', 'silence']);
+    expect(conversation.heard.value).toBeUndefined();
+    expect(ran).toEqual([PATTERNS]);
+    expect(turns().at(-1)!.text).toBe('Done.');
+  });
+
+  it('says so when the model answers nothing', async () => {
+    const { conversation, turns } = await setUp([[]]);
+    await conversation.send('A beat');
+    expect(turns()[1]).toMatchObject({ status: 'error', error: { code: 'ai-assistant.empty' } });
+  });
+
+  it('looks a tool up and uses it', async () => {
+    const { conversation, turns } = await setUp([
+      [{ name: FIND, arguments: { query: 'metronome tempo' } }],
+      [{ name: 'metronome-ui_setTempo', arguments: { bpm: 90 } }],
+    ]);
+    await conversation.send('Metronome to 90');
+    expect(turns()[1]!.actions![0]).toMatchObject({ command: FIND, state: 'done' });
+    expect(turns()[2]).toMatchObject({ status: 'waiting', actions: [{ command: 'metronome-ui.setTempo' }] });
+  });
+});
