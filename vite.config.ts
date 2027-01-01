@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { alphaTab } from '@coderline/alphatab-vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { remoteBridge } from './src/plugins/builtin/remote-api/server/bridge';
+import { remoteBridge } from './src/plugins/builtin/remote-api/server/vitePlugin';
 import { aiProxy } from './src/devServer/aiProxy';
 
 /**
@@ -20,10 +20,12 @@ const MODE_PLUGINS: Record<string, () => PluginOption[]> = {
  * The installed app (MASTERPLAN 7.11). The service worker keeps everything for offline use: the app, Fredoka and
  * Bravura (woff2 only – every browser that installs apps reads it), the samples and the SONiVOX SoundFont (.sf3, the
  * one the player loads). It asks before switching to a new version (`registerType: 'prompt'`, see `src/pwa/`).
+ * Not in the package tonwerk-bridge: its server is always there when the app is used.
  * Song files open in the installed app where the browser supports file handling (Chrome and Edge on the desktop).
  */
-const pwa = (base: string) =>
+const pwa = (base: string, disable: boolean) =>
   VitePWA({
+    disable,
     registerType: 'prompt',
     injectRegister: false,
     manifest: {
@@ -74,7 +76,7 @@ export default defineConfig(({ mode }) => ({
   base: BASE,
   // alphaTab (ADR-004): bundles its worker and audio worklet and copies its font and SoundFont to public/font and
   // public/soundfont (generated, git-ignored).
-  plugins: [vue(), tailwindcss(), alphaTab(), pwa(BASE), remoteBridge(), aiProxy(), ...(MODE_PLUGINS[mode]?.() ?? [])],
+  plugins: [vue(), tailwindcss(), alphaTab(), pwa(BASE, mode === 'bridge'), remoteBridge(), aiProxy(), ...(MODE_PLUGINS[mode]?.() ?? [])],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

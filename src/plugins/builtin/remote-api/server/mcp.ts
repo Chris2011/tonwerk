@@ -26,7 +26,7 @@ const INSTRUCTIONS =
   'Read the open project with project_get and the songs with library_list; ' +
   'see the sheet of the tab player with tab-player_screenshot. ' +
   'The first tool call waits, up to a minute, until the person allows it in the Tonwerk tab.';
-const NO_TAB = 'No Tonwerk tab is open – open the app in a browser (npm run dev).';
+const NO_TAB = 'No Tonwerk tab is open – open the app in a browser.';
 const TIMEOUT = 'The Tonwerk tab did not answer in time.';
 
 /** Clients accept only [A-Za-z0-9_-] in tool names: "metronome-ui.setTempo" → "metronome-ui_setTempo". */

@@ -1,18 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
-import type { Plugin, WebSocketClient } from 'vite';
+import { join } from 'node:path';
 import { EVENTS, LIST, type BridgeRequest, type BridgeResponse, type CommandInfo } from '../protocol';
 import { createMcp, type RemoteFile } from './mcp';
 import { openApi, RESOURCES } from './openapi';
 import { checkRequest } from '../../../../shared/requestGuard';
 
-/** The app's version, for the API description. */
-const VERSION: string = JSON.parse(readFileSync(new URL('../../../../../package.json', import.meta.url), 'utf8')).version;
-/** Swagger UI's files (package swagger-ui-dist); only these are served. */
-const SWAGGER = dirname(createRequire(import.meta.url).resolve('swagger-ui-dist/package.json'));
+/** Swagger UI's files (package swagger-ui-dist, in the folder `docs`); only these are served. */
 const DOCS_ASSETS: Record<string, string> = {
   'swagger-ui.css': 'text/css; charset=utf-8',
   'swagger-ui-bundle.js': 'text/javascript; charset=utf-8',
@@ -32,10 +27,10 @@ const KEPT_FILES = 8;
 const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabled': 409, 'remote.notApproved': 403 };
 
 /**
- * The bridge of the remote API (MASTERPLAN 7.10): the browser cannot listen on a port, so the dev server takes the
- * requests under `/api` and hands them over its WebSocket to the Tonwerk tab that said hello last ("use this tab");
- * the tab runs the command and answers. Every request passes `checkRequest` first, and the tab asks the person
- * about every new program. Dev server only (`apply: 'serve'`).
+ * The bridge of the remote API (MASTERPLAN 7.10): the browser cannot listen on a port, so a server takes the
+ * requests under `/api` and hands them to the Tonwerk tab that said hello last ("use this tab"); the tab runs the
+ * command and answers. Every request passes `checkRequest` first, and the tab asks the person about every new
+ * program. Used by the dev server (`vitePlugin.ts`) and by the package `tonwerk-bridge` (`standalone.ts`).
  *
  *   GET  /api/health          the bridge is up, and whether a tab is connected
  *   GET  /api/commands        the commands of the open app
@@ -48,163 +43,168 @@ const STATUS: Record<string, number> = { 'command.unknown': 404, 'command.disabl
  *   GET  /api/docs            Swagger UI on that description, with "Try it out"
  *   POST /mcp                 the MCP server (JSON-RPC, Streamable HTTP without event stream), see mcp.ts
  */
-export function remoteBridge(): Plugin {
-  return {
-    name: 'tonwerk-remote-bridge',
-    apply: 'serve',
-    configureServer(server) {
-      let tab: WebSocketClient | undefined;
-      const waiting = new Map<string, { answer: (response: BridgeResponse) => void; wait: (ms: number) => void }>();
-      /** By an id nobody can guess: who has the address got it from the tool, and the person was asked then. */
-      const files = new Map<string, RemoteFile>();
-      const watched = new WeakSet<WebSocketClient>();
-      server.ws.on(EVENTS.hello, (_data, client) => {
-        // the tab that said hello last receives the requests; the one before is told it no longer does
-        if (tab && tab !== client) {
-          tab.send(EVENTS.active, { active: false });
-        }
-        tab = client;
-        client.send(EVENTS.active, { active: true });
-        // a closed tab (reloaded, navigated away) is forgotten at once: requests then say "no tab" instead of waiting
-        if (!watched.has(client)) {
-          watched.add(client);
-          client.socket.once('close', () => tab === client && (tab = undefined));
-        }
-      });
-      server.ws.on(EVENTS.response, (response: BridgeResponse) => waiting.get(response.id)?.answer(response));
-      server.ws.on(EVENTS.asking, ({ id }: { id: string }) => waiting.get(id)?.wait(ASKING_MS));
+/** The tab that runs the commands, however it is connected. */
+export interface Tab {
+  send(event: string, data: unknown): void;
+}
 
-      /** Hands a request to the tab and waits for its answer. */
-      const ask = (command: string, params?: unknown, caller?: string) =>
-        new Promise<BridgeResponse | 'no-tab' | 'timeout'>((resolve) => {
-          if (!tab) {
-            resolve('no-tab');
-            return;
-          }
-          const request: BridgeRequest = { id: randomUUID(), command, params, caller };
-          let timer: NodeJS.Timeout | undefined;
-          const finish = (response: BridgeResponse | 'timeout') => {
-            clearTimeout(timer);
-            waiting.delete(request.id);
-            resolve(response);
-          };
-          const wait = (ms: number) => {
-            clearTimeout(timer);
-            timer = setTimeout(() => finish('timeout'), ms);
-          };
-          waiting.set(request.id, { answer: finish, wait });
-          wait(TIMEOUT_MS);
-          tab.send(EVENTS.request, request);
-        });
-
-      server.middlewares.use('/api', (req, res) => {
-        void handle(req, res).catch((error: unknown) => send(res, 500, { error: { code: 'remote.failed', message: String(error) } }));
-      });
-      server.middlewares.use('/mcp', (req, res) => {
-        void handleMcp(req, res).catch((error: unknown) =>
-          send(res, 500, { jsonrpc: '2.0', id: null, error: { code: -32603, message: String(error) } }),
-        );
-      });
-
-      async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
-        if (refused(req, res)) {
-          return;
-        }
-        const path = (req.url ?? '/').split('?')[0]!;
-        const caller = req.headers['user-agent'] ?? 'unknown';
-        if (req.method === 'GET' && path === '/health') {
-          send(res, 200, { ok: true, tab: !!tab });
-          return;
-        }
-        if (req.method === 'GET' && path === '/openapi.json') {
-          const listed = await ask(LIST, undefined, caller);
-          const commands = typeof listed === 'object' && listed.ok ? (listed.value as CommandInfo[]) : [];
-          send(res, 200, openApi(commands, `http://${req.headers.host}`, VERSION));
-          return;
-        }
-        if (req.method === 'GET' && (path === '/docs' || path === '/docs/')) {
-          sendDocs(res);
-          return;
-        }
-        const asset = req.method === 'GET' && /^\/docs\/([\w.-]+)$/.exec(path);
-        if (asset && DOCS_ASSETS[asset[1]!]) {
-          res.setHeader('Content-Type', DOCS_ASSETS[asset[1]!]!);
-          res.setHeader('X-Content-Type-Options', 'nosniff');
-          res.end(readFileSync(join(SWAGGER, asset[1]!)));
-          return;
-        }
-        if (req.method === 'GET' && path === '/screenshot') {
-          sendFile(res, await ask('tab-player.screenshot', undefined, caller));
-          return;
-        }
-        const kept = req.method === 'GET' && files.get(/^\/files\/([\w-]+)$/.exec(path)?.[1] ?? '');
-        if (kept) {
-          sendFile(res, { id: '', ok: true, value: kept });
-          return;
-        }
-        const download = req.method === 'GET' && /^\/library\/([\w-]+)\/file$/.exec(path);
-        if (download) {
-          sendFile(res, await ask('library.file', { id: download[1] }, caller));
-          return;
-        }
-        const resource = req.method === 'GET' ? RESOURCES[path] : undefined;
-        if (resource) {
-          answer(res, await ask(resource.command, undefined, caller));
-          return;
-        }
-        const run = req.method === 'POST' && /^\/commands\/([\w.-]+)$/.exec(path);
-        if ((req.method === 'GET' && path === '/commands') || run) {
-          const params = run ? await body(req) : undefined;
-          if (params === TOO_BIG || params === BAD_JSON) {
-            send(res, params === TOO_BIG ? 413 : 400, { error: { code: 'remote.badRequest', message: String(params) } });
-            return;
-          }
-          answer(res, await ask(run ? run[1]! : LIST, params, caller));
-          return;
-        }
-        send(res, 404, { error: { code: 'remote.notFound', message: `No endpoint ${req.method} /api${path}` } });
+export function createBridge({ version, docs }: { version: string; docs: string }) {
+  let tab: Tab | undefined;
+  const waiting = new Map<string, { answer: (response: BridgeResponse) => void; wait: (ms: number) => void }>();
+  /** By an id nobody can guess: who has the address got it from the tool, and the person was asked then. */
+  const files = new Map<string, RemoteFile>();
+  /** Hands a request to the tab and waits for its answer. */
+  const ask = (command: string, params?: unknown, caller?: string) =>
+    new Promise<BridgeResponse | 'no-tab' | 'timeout'>((resolve) => {
+      if (!tab) {
+        resolve('no-tab');
+        return;
       }
+      const request: BridgeRequest = { id: randomUUID(), command, params, caller };
+      let timer: NodeJS.Timeout | undefined;
+      const finish = (response: BridgeResponse | 'timeout') => {
+        clearTimeout(timer);
+        waiting.delete(request.id);
+        resolve(response);
+      };
+      const wait = (ms: number) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => finish('timeout'), ms);
+      };
+      waiting.set(request.id, { answer: finish, wait });
+      wait(TIMEOUT_MS);
+      tab.send(EVENTS.request, request);
+    });
 
-      /** MCP: POST one JSON-RPC message or a batch; notifications alone get 202 without a body. */
-      async function handleMcp(req: IncomingMessage, res: ServerResponse): Promise<void> {
-        if (refused(req, res)) {
-          return;
-        }
-        if (req.method !== 'POST') {
-          res.setHeader('Allow', 'POST');
-          send(res, 405, { error: { code: 'remote.badRequest', message: 'POST JSON-RPC messages to /mcp' } });
-          return;
-        }
-        const message = await body(req);
-        const messages = Array.isArray(message) ? message : [message];
-        if (message === TOO_BIG || message === BAD_JSON || message === undefined || messages.length > MAX_BATCH) {
-          send(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: String(message ?? 'Empty request') } });
-          return;
-        }
-        const caller = `mcp ${req.headers['user-agent'] ?? ''}`;
-        const offer = (file: RemoteFile) => {
-          const id = randomUUID();
-          files.set(id, file);
-          if (files.size > KEPT_FILES) {
-            files.delete(files.keys().next().value!);
-          }
-          return `http://${req.headers.host}/api/files/${id}`;
-        };
-        const mcp = createMcp((command, params) => ask(command, params, caller), offer);
-        const answers = (await Promise.all(messages.map((m) => mcp.handle(m)))).filter(Boolean);
-        if (!answers.length) {
-          res.statusCode = 202;
-          res.end();
-          return;
-        }
-        send(res, 200, Array.isArray(message) ? answers : answers[0]);
+  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (refused(req, res)) {
+      return;
+    }
+    const path = (req.url ?? '/').split('?')[0]!;
+    const caller = req.headers['user-agent'] ?? 'unknown';
+    if (req.method === 'GET' && path === '/health') {
+      send(res, 200, { ok: true, tab: !!tab });
+      return;
+    }
+    if (req.method === 'GET' && path === '/openapi.json') {
+      const listed = await ask(LIST, undefined, caller);
+      const commands = typeof listed === 'object' && listed.ok ? (listed.value as CommandInfo[]) : [];
+      send(res, 200, openApi(commands, `http://${req.headers.host}`, version));
+      return;
+    }
+    if (req.method === 'GET' && (path === '/docs' || path === '/docs/')) {
+      sendDocs(res);
+      return;
+    }
+    const asset = req.method === 'GET' && /^\/docs\/([\w.-]+)$/.exec(path);
+    if (asset && DOCS_ASSETS[asset[1]!]) {
+      res.setHeader('Content-Type', DOCS_ASSETS[asset[1]!]!);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.end(readFileSync(join(docs, asset[1]!)));
+      return;
+    }
+    if (req.method === 'GET' && path === '/screenshot') {
+      sendFile(res, await ask('tab-player.screenshot', undefined, caller));
+      return;
+    }
+    const kept = req.method === 'GET' && files.get(/^\/files\/([\w-]+)$/.exec(path)?.[1] ?? '');
+    if (kept) {
+      sendFile(res, { id: '', ok: true, value: kept });
+      return;
+    }
+    const download = req.method === 'GET' && /^\/library\/([\w-]+)\/file$/.exec(path);
+    if (download) {
+      sendFile(res, await ask('library.file', { id: download[1] }, caller));
+      return;
+    }
+    const resource = req.method === 'GET' ? RESOURCES[path] : undefined;
+    if (resource) {
+      answer(res, await ask(resource.command, undefined, caller));
+      return;
+    }
+    const run = req.method === 'POST' && /^\/commands\/([\w.-]+)$/.exec(path);
+    if ((req.method === 'GET' && path === '/commands') || run) {
+      const params = run ? await body(req) : undefined;
+      if (params === TOO_BIG || params === BAD_JSON) {
+        send(res, params === TOO_BIG ? 413 : 400, { error: { code: 'remote.badRequest', message: String(params) } });
+        return;
+      }
+      answer(res, await ask(run ? run[1]! : LIST, params, caller));
+      return;
+    }
+    send(res, 404, { error: { code: 'remote.notFound', message: `No endpoint ${req.method} /api${path}` } });
+  }
+
+  /** MCP: POST one JSON-RPC message or a batch; notifications alone get 202 without a body. */
+  async function handleMcp(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (refused(req, res)) {
+      return;
+    }
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST');
+      send(res, 405, { error: { code: 'remote.badRequest', message: 'POST JSON-RPC messages to /mcp' } });
+      return;
+    }
+    const message = await body(req);
+    const messages = Array.isArray(message) ? message : [message];
+    if (message === TOO_BIG || message === BAD_JSON || message === undefined || messages.length > MAX_BATCH) {
+      send(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: String(message ?? 'Empty request') } });
+      return;
+    }
+    const caller = `mcp ${req.headers['user-agent'] ?? ''}`;
+    const offer = (file: RemoteFile) => {
+      const id = randomUUID();
+      files.set(id, file);
+      if (files.size > KEPT_FILES) {
+        files.delete(files.keys().next().value!);
+      }
+      return `http://${req.headers.host}/api/files/${id}`;
+    };
+    const mcp = createMcp((command, params) => ask(command, params, caller), offer);
+    const answers = (await Promise.all(messages.map((m) => mcp.handle(m)))).filter(Boolean);
+    if (!answers.length) {
+      res.statusCode = 202;
+      res.end();
+      return;
+    }
+    send(res, 200, Array.isArray(message) ? answers : answers[0]);
+  }
+
+  return {
+    /** The tab that said hello last receives the requests; the one before is told it no longer does. */
+    hello(from: Tab): void {
+      if (tab && tab !== from) {
+        tab.send(EVENTS.active, { active: false });
+      }
+      tab = from;
+      from.send(EVENTS.active, { active: true });
+    },
+    /** A closed tab (reloaded, navigated away) is forgotten at once: requests then say "no tab" instead of waiting. */
+    gone(from: Tab): void {
+      if (tab === from) {
+        tab = undefined;
       }
     },
+    /** What a tab says about a request, by the request's id. */
+    receive(event: string, data: { id: string }): void {
+      if (event === EVENTS.response) {
+        waiting.get(data.id)?.answer(data as BridgeResponse);
+      } else if (event === EVENTS.asking) {
+        waiting.get(data.id)?.wait(ASKING_MS);
+      }
+    },
+    /** Requests under `/api`, without that prefix in their `url`. */
+    api: (req: IncomingMessage, res: ServerResponse) =>
+      void handle(req, res).catch((error: unknown) => send(res, 500, { error: { code: 'remote.failed', message: String(error) } })),
+    mcp: (req: IncomingMessage, res: ServerResponse) =>
+      void handleMcp(req, res).catch((error: unknown) =>
+        send(res, 500, { jsonrpc: '2.0', id: null, error: { code: -32603, message: String(error) } }),
+      ),
   };
 }
 
 /** Checks who asks (security.ts); answers a refusal itself. */
-function refused(req: IncomingMessage, res: ServerResponse): boolean {
+export function refused(req: IncomingMessage, res: ServerResponse): boolean {
   const verdict = checkRequest(
     {
       host: req.headers.host,
@@ -249,20 +249,24 @@ function sendFile(res: ServerResponse, response: BridgeResponse | 'no-tab' | 'ti
   res.end(Buffer.from(file.base64, 'base64'));
 }
 
-const TOO_BIG = 'Request body too large';
-const BAD_JSON = 'Request body is not JSON';
+export const TOO_BIG = 'Request body too large';
+export const BAD_JSON = 'Request body is not JSON';
 /** The JSON body of a request (empty: no parameters). */
-function body(req: IncomingMessage): Promise<unknown> {
+export function body(req: IncomingMessage, limit = MAX_BODY): Promise<unknown> {
   return new Promise((resolve) => {
-    let text = '';
+    // put together as bytes: a letter may be cut in two between chunks
+    const chunks: Buffer[] = [];
+    let size = 0;
     req.on('data', (chunk: Buffer) => {
-      text += chunk;
-      if (text.length > MAX_BODY) {
+      chunks.push(chunk);
+      size += chunk.length;
+      if (size > limit) {
         resolve(TOO_BIG);
         req.destroy();
       }
     });
     req.on('end', () => {
+      const text = Buffer.concat(chunks).toString();
       try {
         resolve(text.trim() ? JSON.parse(text) : undefined);
       } catch {
@@ -273,7 +277,7 @@ function body(req: IncomingMessage): Promise<unknown> {
 }
 
 /** A JSON answer; never cached, never sniffed. */
-function send(res: ServerResponse, status: number, payload: unknown): void {
+export function send(res: ServerResponse, status: number, payload: unknown): void {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
