@@ -47,6 +47,7 @@
   "errors": {
     "session-players": {
       "noPart": "The song has no part there.",
+      "nobody": "Nobody of that name plays in the band.",
       "unknown": "The band does not know this style."
     }
   }

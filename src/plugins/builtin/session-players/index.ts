@@ -27,7 +27,7 @@ export const sessionPlayersPlugin: Plugin = {
     name: 'session-players.name',
     description: 'session-players.description',
     icon,
-    version: '1.0.0',
+    version: '1.0.1',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',
@@ -96,7 +96,13 @@ export const sessionPlayersPlugin: Plugin = {
       }
       return parts;
     }
-    const who = (given: unknown): PlayerId[] => PLAYER_IDS.filter((id) => Array.isArray(given) && given.includes(id));
+    const who = (given: unknown): PlayerId[] => {
+      const names = Array.isArray(given) ? given : [];
+      if (names.some((name) => !PLAYER_IDS.includes(name))) {
+        throw new AppError('session-players.nobody', `Players: ${PLAYER_IDS.join(', ')}`);
+      }
+      return PLAYER_IDS.filter((id) => names.includes(id));
+    };
 
     ctx.ui.registerRoute({ path: '/session-players', component: () => import('./BandView.vue'), props: { ctx } });
     ctx.commands.register({
@@ -129,6 +135,7 @@ export const sessionPlayersPlugin: Plugin = {
         if (p.style !== undefined && !(p.style in STYLES)) {
           throw new AppError('session-players.unknown', `A style: ${Object.keys(STYLES).join(', ')}`);
         }
+        const asked = who(p.players);
         const parts = await partsIn(p);
         const project = ctx.project.get();
         if (!project.tracks.length) {
@@ -157,7 +164,6 @@ export const sessionPlayersPlugin: Plugin = {
           ...(p.feel !== undefined && { feel: share(p.feel) }),
         };
         const skipped = new Set<PlayerId>();
-        const asked = who(p.players);
         for (const part of parts) {
           const there = PLAYER_IDS.filter((id) => current(id, part));
           const players = asked.length ? asked : there.length ? there : PLAYER_IDS;

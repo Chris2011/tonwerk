@@ -248,6 +248,9 @@ describe('loops and the band in a song', () => {
     await run('session-players.rest', { players: ['keys'], startTick: 0, endTick: 4 * BAR });
     expect(hows('keys')).toHaveLength(1);
     await expect(run('session-players.play', { style: 'polka' })).rejects.toMatchObject({ code: 'session-players.unknown' });
+    // a name that is wrong is told, not taken for everybody
+    await expect(run('session-players.play', { players: ['bassist'] })).rejects.toMatchObject({ code: 'session-players.nobody' });
+    await expect(run('session-players.rest', { players: ['bassist'] })).rejects.toMatchObject({ code: 'session-players.nobody' });
   });
 
   it('follows the chords; what somebody changed stays, and is told', async () => {
