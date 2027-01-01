@@ -3,17 +3,35 @@ import { useClipboard } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { TwAlert, TwBadge, TwButton, TwCard, TwPageHeader } from '@/shared/ui';
 import type { ActivityLog } from './activity';
+import { programOf, type Approvals } from './approvals';
+import { useProgramName } from './programName';
+import { computed } from 'vue';
 
 /**
  * The remote control panel: whether this tab receives the requests (and a button to make it so), the links to Swagger
  * UI and the OpenAPI description, an example call, the MCP set-up to copy, and every request this tab ran – newest first.
  */
-const { activity, hello, connected } = defineProps<{ activity: ActivityLog; hello: () => void; connected: boolean }>();
+const { activity, approvals, hello, connected } = defineProps<{
+  activity: ActivityLog;
+  approvals: Approvals;
+  hello: () => void;
+  connected: boolean;
+}>();
 const { t, locale } = useI18n();
 
 const time = (at: number) => new Date(at).toLocaleTimeString(locale.value);
-/** "curl/8.4.0" stays, a browser's long User-Agent is cut to its first word. */
-const callerOf = (caller: string) => caller.split(' ')[0]!.slice(0, 40);
+const nameOf = useProgramName();
+const callerOf = (caller: string) => `${nameOf(programOf(caller))}${caller.startsWith('mcp ') ? ' · MCP' : ''}`;
+/** The programs that were asked about, with what holds for them; an answer for this page goes first. */
+void approvals.load();
+const programs = computed(() => {
+  const now = [...approvals.session].map(([program, answer]) => ({ program, answer }));
+  return [
+    ...now,
+    ...approvals.stored.value.filter((p) => !approvals.session.has(p)).map((program) => ({ program, answer: 'always' as const })),
+  ];
+});
+const ANSWERS = { always: 'success', once: 'neutral', never: 'error' } as const;
 const STATES = {
   true: { tone: 'success', text: 'remote-api.page.receiving' },
   false: { tone: 'info', text: 'remote-api.page.notReceiving' },
@@ -56,6 +74,25 @@ const example = `curl -X POST -H "Content-Type: application/json" -d '{"bpm":120
           <TwButton size="sm" variant="primary" data-testid="remote-use-tab" @click="hello">{{ t('remote-api.page.useTab') }}</TwButton>
         </template>
       </TwAlert>
+
+      <TwCard data-testid="remote-programs">
+        <h2 class="font-display text-lg font-semibold">{{ t('remote-api.programs.title') }}</h2>
+        <p class="text-sm opacity-70">{{ t('remote-api.programs.text') }}</p>
+        <ul v-if="programs.length" class="divide-y divide-base-300">
+          <li v-for="{ program, answer } in programs" :key="program" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+            <span class="min-w-0 grow break-words">{{ nameOf(program) }}</span>
+            <TwBadge :tone="ANSWERS[answer]">{{ t(`remote-api.programs.${answer}`) }}</TwBadge>
+            <TwButton
+              size="sm"
+              variant="ghost"
+              :aria-label="t('remote-api.programs.forgetOf', { name: nameOf(program) })"
+              :data-testid="`remote-forget-${program}`"
+              @click="approvals.forget(program)"
+              >{{ t('remote-api.programs.forget') }}</TwButton
+            >
+          </li>
+        </ul>
+      </TwCard>
 
       <TwCard>
         <h2 class="font-display text-lg font-semibold">{{ t('remote-api.page.docs') }}</h2>

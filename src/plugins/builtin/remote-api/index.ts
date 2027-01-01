@@ -1,10 +1,20 @@
 import { useEventListener } from '@vueuse/core';
-import { API_VERSION, type Plugin, type Result } from '@/plugin-api';
+import { API_VERSION, type Disposable, type Plugin, type Result } from '@/plugin-api';
+import { defineAsyncComponent, watch } from 'vue';
 import { createActivity } from './activity';
+import { createApprovals, programOf } from './approvals';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 import { EVENTS, LIST, type BridgeRequest, type BridgeResponse } from './protocol';
+
+/** For the program, which passes it on to the person at it. */
+const NOT_APPROVED = {
+  refused: (program: string) =>
+    `The person at Tonwerk did not allow "${program}" to use it. They can change that on the page "Remote control" (/remote-api).`,
+  unanswered: (program: string) =>
+    `Tonwerk asked whether "${program}" may use it, and nobody answered. Allow it in the Tonwerk tab, then try again.`,
+};
 
 /** Listeners of the active plugin, removed when it is switched off. */
 const stops: (() => void)[] = [];
@@ -13,7 +23,8 @@ const stops: (() => void)[] = [];
  * Remote control (MASTERPLAN 7.10): the tab side of the bridge. The dev server takes REST requests under `/api` and
  * hands them to the tab that said hello last – this plugin says hello on start, on focus and when the tab becomes
  * visible, runs each request as a command and sends the result back. Programs and agents thus change Tonwerk only
- * through its commands, with undo. The panel (`/remote-api`) shows whether this tab receives them, every request it
+ * through its commands, with undo, and only once the person has allowed them (`approvals.ts`); listing the commands is
+ * free, so that clients can connect. The panel (`/remote-api`) shows whether this tab receives them, every request it
  * ran, and the links to Swagger UI and the OpenAPI description. Development only: it needs the dev server's
  * WebSocket (`import.meta.hot`).
  */
@@ -23,7 +34,7 @@ export const remoteApiPlugin: Plugin = {
     name: 'remote-api.name',
     description: 'remote-api.description',
     icon,
-    version: '1.1.1',
+    version: '1.2.0',
     apiVersion: API_VERSION,
     builtin: true,
   },
@@ -34,12 +45,13 @@ export const remoteApiPlugin: Plugin = {
       ctx.glossary.registerTerm({ id: term, title: `remote-api.terms.${term}.title`, text: `remote-api.terms.${term}.text` });
     }
     const activity = createActivity();
+    const approvals = createApprovals(ctx.storage);
     const hot = import.meta.hot;
     const hello = () => hot?.send(EVENTS.hello, {});
     ctx.ui.registerRoute({
       path: '/remote-api',
       component: () => import('./RemoteView.vue'),
-      props: { activity, hello, connected: !!hot },
+      props: { activity, approvals, hello, connected: !!hot },
     });
     ctx.commands.register({ id: 'remote-api.open', title: 'remote-api.open', category: 'app', run: () => ctx.ui.navigate('/remote-api') });
     if (!hot) {
@@ -48,14 +60,20 @@ export const remoteApiPlugin: Plugin = {
 
     const onRequest = async ({ id, command, params, caller }: BridgeRequest) => {
       const started = performance.now();
-      const offered = command === LIST || ctx.commands.list().find((c) => c.id === command)?.remote !== false;
+      const program = programOf(caller ?? '');
+      const spec = ctx.commands.list().find((c) => c.id === command);
       let response: BridgeResponse;
       if (command === LIST) {
         response = { id, ok: true, value: ctx.commands.list() };
-      } else if (!offered) {
+      } else if (spec?.remote === false) {
         response = { id, ok: false, error: { code: 'remote.notOffered', message: `"${command}" is not offered over the remote API.` } };
       } else {
-        response = answer(id, await ctx.commands.execute(command, params));
+        // an unknown command needs no question: it only gets its error
+        const verdict = spec ? await approvals.check(program, spec.title, () => hot.send(EVENTS.asking, { id })) : 'allowed';
+        response =
+          verdict === 'allowed'
+            ? answer(id, await ctx.commands.execute(command, params))
+            : { id, ok: false, error: { code: 'remote.notApproved', message: NOT_APPROVED[verdict](program) } };
       }
       hot.send(EVENTS.response, response);
       // the MCP server reads the list for every tool call: only its tool calls are worth a line
@@ -72,9 +90,23 @@ export const remoteApiPlugin: Plugin = {
       });
     };
     const onActive = ({ active }: { active: boolean }) => (activity.receiving.value = active);
+    // there only while there is something to ask
+    let dialog: Disposable | undefined;
+    const showDialog = (asking: boolean) => {
+      dialog?.dispose();
+      dialog = asking
+        ? ctx.ui.registerCornerItem({
+            id: 'ask',
+            component: defineAsyncComponent(() => import('./ApprovalDialog.vue')),
+            props: { approvals },
+          })
+        : undefined;
+    };
     hot.on(EVENTS.request, onRequest);
     hot.on(EVENTS.active, onActive);
     stops.push(
+      approvals.close,
+      watch(() => approvals.questions.length > 0, showDialog),
       () => hot.off(EVENTS.request, onRequest),
       () => hot.off(EVENTS.active, onActive),
       useEventListener(window, 'focus', hello),

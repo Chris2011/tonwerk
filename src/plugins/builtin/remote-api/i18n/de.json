@@ -34,6 +34,26 @@
         "title": "MCP",
         "text": "Model Context Protocol – ein üblicher Weg, auf dem KI-Assistenten die Werkzeuge eines Programms nutzen. Über MCP kann ein Assistent wie Claude Code Tonwerks Befehle verwenden."
       }
+    },
+    "ask": {
+      "title": "Darf „{name}“ Tonwerk benutzen?",
+      "text": "Ein Programm möchte Tonwerk benutzen. Es könnte dann deine Lieder lesen und ändern und die meisten Knöpfe für dich drücken. Sag nur Ja, wenn du es selbst gestartet hast.",
+      "wants": "Zuerst möchte es: {command}.",
+      "name": "„{name}“ nennt sich das Programm selbst.",
+      "never": "Nicht erlauben",
+      "once": "Vorerst erlauben",
+      "always": "Immer erlauben"
+    },
+    "programs": {
+      "title": "Programme",
+      "text": "Tonwerk fragt dich, wenn ein Programm zum ersten Mal kommt. Hier nimmst du deine Antwort zurück.",
+      "browser": "Ein Webbrowser",
+      "unknown": "Ein Programm ohne Namen",
+      "always": "Immer erlaubt",
+      "once": "Erlaubt, bis du diese Seite schließt",
+      "never": "Nicht erlaubt, bis du diese Seite schließt",
+      "forget": "Wieder fragen",
+      "forgetOf": "Bei {name} wieder fragen"
     }
   }
 }

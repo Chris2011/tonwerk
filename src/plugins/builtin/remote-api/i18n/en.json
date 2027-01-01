@@ -34,6 +34,26 @@
         "title": "MCP",
         "text": "Model Context Protocol – a common way for AI assistants to use the tools of a program. Over MCP an assistant such as Claude Code can use Tonwerk's commands."
       }
+    },
+    "ask": {
+      "title": "May “{name}” use Tonwerk?",
+      "text": "A program wants to use Tonwerk. It could then read and change your songs and press most buttons for you. Say yes only if you started it yourself.",
+      "wants": "First it wants: {command}.",
+      "name": "“{name}” is what the program calls itself.",
+      "never": "Don't allow",
+      "once": "Allow for now",
+      "always": "Always allow"
+    },
+    "programs": {
+      "title": "Programs",
+      "text": "Tonwerk asks you when a program comes for the first time. Here you can take your answer back.",
+      "browser": "A web browser",
+      "unknown": "A program without a name",
+      "always": "Always allowed",
+      "once": "Allowed until you close this page",
+      "never": "Not allowed until you close this page",
+      "forget": "Ask again",
+      "forgetOf": "Ask again about {name}"
     }
   }
 }

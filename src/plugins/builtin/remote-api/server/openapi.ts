@@ -11,7 +11,10 @@ const ERROR = { $ref: '#/components/schemas/Error' };
 const answers = (value: Record<string, unknown> = {}) => ({
   '200': { description: 'Done', content: { 'application/json': { schema: { type: 'object', properties: { value } } } } },
   '400': { description: 'The app refused it (wrong parameters, not possible now)', content: { 'application/json': { schema: ERROR } } },
-  '403': { description: 'Not from this computer, or from another web page', content: { 'application/json': { schema: ERROR } } },
+  '403': {
+    description: 'Not from this computer, from another web page, or not allowed by the person at Tonwerk',
+    content: { 'application/json': { schema: ERROR } },
+  },
   '503': { description: 'No Tonwerk tab is open', content: { 'application/json': { schema: ERROR } } },
 });
 /** "metronome-ui.setTempo" → "metronome-ui": the plugin (or part of the app) a command belongs to. */
@@ -91,7 +94,7 @@ export function openApi(commands: readonly CommandInfo[], server: string, versio
       title: 'Tonwerk remote API',
       version,
       description:
-        'Runs the commands of the open Tonwerk tab – the same ones as its buttons, the command list and the shortcuts, with undo. Only from this computer; from elsewhere with a token (TONWERK_REMOTE_TOKEN).',
+        'Runs the commands of the open Tonwerk tab – the same ones as its buttons, the command list and the shortcuts, with undo. Only from this computer; from elsewhere with a token (TONWERK_REMOTE_TOKEN). The first call of a program waits until the person at Tonwerk allows it.',
     },
     servers: [{ url: `${server}/api` }],
     paths,

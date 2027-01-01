@@ -16,7 +16,8 @@ const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05
 const INSTRUCTIONS =
   'Controls Tonwerk, a music app open in the browser (tuner, metronome, lessons, song library, tab player). ' +
   'Every tool is one of its commands, with undo. Read the open project with project_get and the songs with library_list; ' +
-  'see the sheet of the tab player with tab-player_screenshot.';
+  'see the sheet of the tab player with tab-player_screenshot. ' +
+  'The first tool call waits, up to a minute, until the person allows it in the Tonwerk tab.';
 const NO_TAB = 'No Tonwerk tab is open – open the app in a browser (npm run dev).';
 const TIMEOUT = 'The Tonwerk tab did not answer in time.';
 

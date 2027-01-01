@@ -1,13 +1,52 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 // The remote API's bridge lives in the dev server: a REST request reaches the open tab, which runs the command.
 // One tab at a time receives the requests, so these tests run one after another.
 test.describe.configure({ mode: 'serial' });
 
+/** Every test starts with an empty app: the person lets this program in. */
+async function allow(page: Page, request: APIRequestContext) {
+  const first = request.get('/api/project');
+  await page.getByTestId('remote-once').click();
+  expect((await first).status()).toBe(200);
+}
+
+test('a new program waits for the answer of the person; no stays no until it is taken back', async ({ page, request }) => {
+  await page.goto('/metronome-ui');
+  await expect(async () => expect((await (await request.get('/api/health')).json()).tab).toBe(true)).toPass();
+  const call = (bpm: number, program = 'robot/1.0') =>
+    request.post('/api/commands/metronome-ui.setTempo', { data: { bpm }, headers: { 'User-Agent': program } });
+
+  const refused = call(137);
+  await expect(page.getByTestId('remote-ask')).toContainText('robot');
+  await page.keyboard.press('Enter'); // typed for something else: no answer
+  await expect(page.getByTestId('remote-ask')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect((await refused).status()).toBe(403);
+  expect((await (await call(137, 'robot/2.0')).json()).error.code).toBe('remote.notApproved');
+  await expect(page.getByTestId('metronome-bpm')).not.toHaveText('137');
+
+  await page.goto('/remote-api');
+  await expect(async () => expect((await (await request.get('/api/health')).json()).tab).toBe(true)).toPass();
+  const allowed = call(138);
+  await page.getByTestId('remote-always').click();
+  expect((await allowed).status()).toBe(200);
+  await page.reload();
+  await expect(page.getByTestId('remote-programs')).toContainText('robot');
+  await expect(async () => expect((await call(139)).status()).toBe(200)).toPass();
+
+  await page.getByTestId('remote-forget-robot').click();
+  await expect(page.getByTestId('remote-programs')).not.toContainText('robot');
+  const again = call(140);
+  await page.getByTestId('remote-never').click();
+  expect((await again).status()).toBe(403);
+});
+
 test('a REST request runs a command in the open tab; refusals and errors come back as status codes', async ({ page, request }) => {
   await page.goto('/metronome-ui');
   await expect(page.getByTestId('metronome-bpm')).toBeVisible();
   await expect(async () => expect((await (await request.get('/api/health')).json()).tab).toBe(true)).toPass();
+  await allow(page, request);
 
   const commands = (await (await request.get('/api/commands')).json()).value as { id: string }[];
   expect(commands.map((c) => c.id)).toContain('metronome-ui.setTempo');
@@ -31,6 +70,7 @@ test('the API describes itself (OpenAPI, Swagger UI) and the panel shows what pr
   await page.goto('/remote-api');
   await expect(page.getByTestId('remote-receiving')).toBeVisible();
   await expect(async () => expect((await (await request.get('/api/health')).json()).tab).toBe(true)).toPass();
+  await allow(page, request);
 
   const spec = await (await request.get('/api/openapi.json')).json();
   expect(spec.openapi).toBe('3.1.0');
@@ -53,6 +93,7 @@ test('an AI client uses the commands as MCP tools; the panel shows how to connec
   await page.goto('/remote-api');
   await expect(page.getByTestId('remote-mcp')).toContainText('claude mcp add --transport http tonwerk');
   await expect(async () => expect((await (await request.get('/api/health')).json()).tab).toBe(true)).toPass();
+  await allow(page, request);
   const rpc = async (method: string, params?: object) =>
     (await request.post('/mcp', { data: { jsonrpc: '2.0', id: 1, method, params } })).json();
 
@@ -64,7 +105,7 @@ test('an AI client uses the commands as MCP tools; the panel shows how to connec
   const done = await rpc('tools/call', { name: 'metronome-ui_setTempo', arguments: { bpm: 77 } });
   expect(done.result.isError).toBeUndefined();
   await expect(page.getByTestId('remote-activity')).toContainText('metronome-ui.setTempo');
-  await expect(page.getByTestId('remote-activity')).toContainText('mcp');
+  await expect(page.getByTestId('remote-activity')).toContainText('MCP');
   expect((await rpc('tools/call', { name: 'metronome-ui_setTempo', arguments: { bpm: 999 } })).result.isError).toBe(true);
   // notifications get 202 without a body; other pages in the browser may not use it
   expect((await request.post('/mcp', { data: { jsonrpc: '2.0', method: 'notifications/initialized' } })).status()).toBe(202);
@@ -78,6 +119,7 @@ test('programs read what the player does and download a song file from the libra
   await (await chooser).setFiles(['test/fixtures/guitarpro/riff.gp']);
   await expect(page.getByTestId('library-list').getByRole('listitem')).toHaveCount(1);
   await expect(async () => expect((await (await request.get('/api/health')).json()).tab).toBe(true)).toPass();
+  await allow(page, request);
 
   // nothing open yet
   expect((await (await request.get('/api/player')).json()).value).toEqual({ open: false });
