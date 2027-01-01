@@ -121,13 +121,14 @@
       "stop": "Stopp",
       "thinking": "Denkt nach …",
       "writing": "Schreibt …",
+      "think": "Länger nachdenken",
       "thoughts": "Gedanken",
       "stopped": "Gestoppt.",
       "empty": "Frag alles über Musik, das Üben oder Tonwerk.",
       "quick1": "Welche Akkorde passen zu C-Dur?",
       "quick2": "Wie übe ich eine schnelle Stelle?",
       "quick3": "Was ist eine Pentatonik?",
-      "quick4": "Erklär mir den Quintenzirkel",
+      "quick4": "Mach mir einen Rock-Beat",
       "today": "Heute",
       "yesterday": "Gestern",
       "searchHistory": "Chats durchsuchen",
@@ -149,6 +150,10 @@
       "declined": "abgelehnt",
       "undo": "Rückgängig",
       "undone": "Rückgängig gemacht.",
+      "find": "Sucht einen passenden Befehl",
+      "listen": "▶ Anhören",
+      "silence": "■ Stopp",
+      "studio": "Studio öffnen",
       "readOnly": "liest nur"
     },
     "search": {
@@ -229,6 +234,7 @@
   },
   "errors": {
     "ai-assistant": {
+      "empty": "Das Modell hat nichts geantwortet. Frag noch einmal oder mit anderen Worten.",
       "unreachable": "Der KI-Server ist nicht erreichbar. Läuft er? Ein Server auf diesem Computer muss die App eventuell erst zulassen (Ollama: OLLAMA_ORIGINS=\"*\").",
       "notFound": "Nicht gefunden – prüfe die Adresse (sie endet meist auf /v1) oder installiere das Modell mit Ollama.",
       "failed": "Der KI-Server meldet einen Fehler: {detail}",

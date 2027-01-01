@@ -58,8 +58,17 @@ export interface AiConfig {
   apiKey: string;
   model: string;
   configured: boolean;
+  /** Thinking models think before they answer (Ollama only): better answers, several times as long. */
+  think: boolean;
 }
-export const DEFAULT_CONFIG: AiConfig = { provider: 'ollama', baseUrl: PROVIDERS[0]!.baseUrl, apiKey: '', model: '', configured: false };
+export const DEFAULT_CONFIG: AiConfig = {
+  provider: 'ollama',
+  baseUrl: PROVIDERS[0]!.baseUrl,
+  apiKey: '',
+  model: '',
+  configured: false,
+  think: false,
+};
 /** Settings of an older version, or of a provider that is gone, start over. */
 export const normalizeConfig = (stored: AiConfig): AiConfig =>
   PROVIDERS.some((p) => p.id === stored?.provider) ? { ...DEFAULT_CONFIG, ...stored } : { ...DEFAULT_CONFIG };

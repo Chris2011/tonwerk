@@ -121,13 +121,14 @@
       "stop": "Stop",
       "thinking": "Thinking …",
       "writing": "Writing …",
+      "think": "Think longer",
       "thoughts": "Thoughts",
       "stopped": "Stopped.",
       "empty": "Ask anything about music, practising or Tonwerk.",
       "quick1": "Which chords fit in C major?",
       "quick2": "How do I practise a fast passage?",
       "quick3": "What is a pentatonic scale?",
-      "quick4": "Explain the circle of fifths",
+      "quick4": "Make me a rock beat",
       "today": "Today",
       "yesterday": "Yesterday",
       "searchHistory": "Search chats",
@@ -149,6 +150,10 @@
       "declined": "declined",
       "undo": "Undo",
       "undone": "Undone.",
+      "find": "Looks for a fitting command",
+      "listen": "▶ Listen",
+      "silence": "■ Stop",
+      "studio": "Open the studio",
       "readOnly": "only reads"
     },
     "search": {
@@ -229,6 +234,7 @@
   },
   "errors": {
     "ai-assistant": {
+      "empty": "The model gave no answer. Ask again, or put it in other words.",
       "unreachable": "The AI server cannot be reached. Is it running? A server on this computer may also need to allow the app (Ollama: OLLAMA_ORIGINS=\"*\").",
       "notFound": "Not found – check the address (it usually ends in /v1) or install the model with Ollama.",
       "failed": "The AI server answered with an error: {detail}",

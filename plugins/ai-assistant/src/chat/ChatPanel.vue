@@ -2,7 +2,7 @@
 import { useIntervalFn } from '@vueuse/core';
 import { computed, shallowRef, type ShallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TwButton, TwCard } from '@/shared/ui';
+import { TwButton, TwCard, TwToggle } from '@/shared/ui';
 import type { Conversation } from '../conversation';
 import type { ChatHistory } from '../history';
 import { providerInfo, type AiConfig } from '../providers';
@@ -27,6 +27,7 @@ const provider = computed(() => t(providerInfo(config.value.provider).name));
 /** The clock of the answer being written. */
 const now = shallowRef(Date.now());
 useIntervalFn(() => conversation.busy.value && (now.value = Date.now()), 250);
+const think = computed({ get: () => config.value.think, set: (on) => (config.value = { ...config.value, think: on }) });
 const HISTORY_LOOKS = { true: 'primary', false: 'ghost' } as const;
 
 function send(text: string): void {
@@ -48,6 +49,7 @@ function newChat(): void {
         <span class="min-w-0 grow truncate" :title="`${provider} · ${config.value.model}`">
           {{ provider }} · <b class="font-mono">{{ config.value.model }}</b>
         </span>
+        <TwToggle v-if="config.value.provider === 'ollama'" v-model="think" :label="t('ai-assistant.chat.think')" data-testid="ai-think" />
         <TwButton size="sm" variant="ghost" data-testid="ai-search-open" @click="searching = true">
           {{ t('ai-assistant.search.open') }}
         </TwButton>

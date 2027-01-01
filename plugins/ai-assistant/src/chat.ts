@@ -73,6 +73,10 @@ function argumentsOf(raw: unknown): Record<string, unknown> {
 let callCount = 0;
 const callId = () => `call_${Date.now().toString(36)}_${callCount++}`;
 
+/** The longest answer in tokens, with its thoughts where it thinks. */
+const MOST = 2000;
+const MOST_THINKING = 6000;
+
 /** Ollama's own chat API: the only one that sets the context window; thinking models send their thoughts apart. */
 async function chatOllama(
   config: AiConfig,
@@ -99,7 +103,13 @@ async function chatOllama(
         stream: true,
         messages: messages.map(toOllama),
         ...(options.tools?.length ? { tools: options.tools.map((tool) => ({ type: 'function', function: tool })) } : {}),
-        options: { num_ctx: options.contextSize ?? 8192, ...(options.temperature == null ? {} : { temperature: options.temperature }) },
+        think: config.think,
+        // small models now and then repeat themselves without an end
+        options: {
+          num_predict: config.think ? MOST_THINKING : MOST,
+          num_ctx: options.contextSize ?? 8192,
+          ...(options.temperature == null ? {} : { temperature: options.temperature }),
+        },
       }),
     }),
   );
