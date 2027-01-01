@@ -12,5 +12,8 @@ A drummer, a bassist and a pianist who play along to the chords of your song.
 - What they play is notes on tracks of the song: mix them, open them in the piano roll. A clip you changed is yours and
   stays as it is.
 
+`session-players.song` writes a whole song at once from a line for each part, `Verse (8, drums, bass): G | D | Em | C D`; a name alone
+plays that part again. The AI assistant uses it.
+
 How a clip was played is kept with it (`made`), so the band can play it again when the chords change. The styles are lines
 of steps (`band.ts`), played over the chords by `src/theory/phrase.ts`, as the loops are.

@@ -12,6 +12,16 @@ Write “Make me a rock beat” or “A bass line in A minor, 100 BPM”. The as
 [Music from text](../../src/plugins/builtin/live-coding/README.md). **Listen** plays it over and over, together with your song if one is
 open. **Run** puts it into the song, each part on a track of its own, and **Undo** takes all of it back.
 
-How good it is depends on the model. Use one that can call tools, such as `qwen3:8b`; a model of that size writes plain music and
+Ask for a change – “faster”, “no hi-hat” – and what it wrote is replaced, apart from notes you changed yourself.
+
+## A whole song
+
+“Write me a whole pop song” or “A sad song in D minor, with piano at the start”. You see the parts with their chords; **Run** has the
+[band](../../src/plugins/builtin/session-players/README.md) play them, and **Listen** plays the song. Then change it: “Other chords in the
+chorus, and louder”. There is no tune yet. If the open song has music of your own, it is saved and a new song begins.
+
+## How good it is
+
+It depends on the model. Use one that can call tools, such as `qwen3:8b`; a model of that size writes plain music and
 likes to repeat itself, larger ones have more ideas. Without a graphics card an answer takes a minute
 or more, and several with **Think longer** switched on.
