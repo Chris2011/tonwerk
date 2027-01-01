@@ -230,7 +230,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward), approval of new programs ✅, Node package ✅; Tauri bridge open (P12) |
 | `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
-| `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward), beats and parts from text ✅; whole songs open |
+| `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward), beats, parts and whole songs from text ✅ |
 | `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 ✅ |
 | `source-*` | Source plugins for freely licensed song libraries | P8 – `source-openscore` ✅, `source-mutopia` ✅, `source-songbook` ✅, others open |
 
@@ -1338,7 +1338,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 ### P11 – AI
 - [x] `ai-assistant`: a beat, bass line or chords from a sentence – read, heard, then taken in on a yes; few tools for small models,
   the others looked up
-- [ ] `ai-assistant`: a whole song from a sentence (chords, sections, band), and changes to what it just wrote ("faster", "no hi-hat")
+- [x] `ai-assistant`: a whole song from a sentence (chords, sections, band), and changes to what it just wrote ("faster", "no hi-hat")
 - [ ] `ai-assistant`: chords for a tune, a tune for lyrics, a song made simpler
 - [ ] `transcribe`: audio to notes (Basic Pitch), then to a tab as a draft to correct
 - [ ] `stem-split`: a song into vocals, drums, bass and the rest (model downloaded only after a yes)
@@ -1427,6 +1427,11 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-01 – **P11, a whole song from a sentence** (`ai-assistant` 1.3.0, `session-players` 1.1.0, `live-coding` 1.4.0, app 0.41.0).
+  The model only lays the song out, the band plays it (`session-players.song`). The parts are lines of text, `Verse (8): G | D`, not
+  JSON: measured with `qwen3:8b` on a computer without a graphics card, a song took 112 s instead of 202 s. It is written over itself,
+  never over music of one's own; that is saved and a new song begun. A change is the whole text again (`again` for patterns). The
+  model claimed changes it had not made, so the same music sent again goes back to it once. No tune yet: next step.
 - 2027-01-01 – **P11, music from a sentence** (`ai-assistant` 1.2.0, `live-coding` 1.3.0, app 0.40.0). Measured with real models on a
   computer without a graphics card: with all 215 commands as tools (some 20,000 tokens, the model's memory is 8,192) `qwen3:8b` gave
   no answer within five minutes. Now ten tools and `find_tools` to look up others, 1,500 tokens, and a beat after 74 s without

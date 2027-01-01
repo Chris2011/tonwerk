@@ -3,7 +3,20 @@
 The plugin `ai-assistant`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.2.0] – Unreleased
+## [1.3.0] – Unreleased
+
+### Added
+
+- **A whole song from a sentence:** “Write me a whole pop song” gives parts with chords, played by the band. **Listen** once it is in.
+  Music of your own is never touched: then a new song begins.
+- **Change it by asking:** “faster”, “other chords in the chorus”, “no hi-hat”. What was written before is replaced.
+- A model that sends the same music again instead of changing it is told so.
+
+### Fixed
+
+- A new song begun by the assistant no longer offers an **Undo** that does nothing.
+
+## [1.2.0] – 2027-01-01
 
 ### Added
 

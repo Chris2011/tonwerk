@@ -3,6 +3,13 @@
 The plugin `session-players`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.1.0] – Unreleased
+
+### Added
+
+- The AI assistant and programs can write a whole song for the band: its parts, their chords, a style (command `session-players.song`).
+  Only an empty song or one of the band's own is written anew.
+
 ## [1.0.1] – 2027-01-01 · Tonwerk 0.37.0
 
 ### Fixed

@@ -28,7 +28,7 @@ export const sessionPlayersPlugin: Plugin = {
     name: 'session-players.name',
     description: 'session-players.description',
     icon,
-    version: '1.0.1',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',

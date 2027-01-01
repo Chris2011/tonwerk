@@ -21,7 +21,7 @@ export const liveCodingPlugin: Plugin = {
     name: 'live-coding.name',
     description: 'live-coding.description',
     icon,
-    version: '1.3.0',
+    version: '1.4.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'codewerk',

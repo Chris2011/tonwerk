@@ -3,7 +3,14 @@
 The plugin `live-coding`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.3.0] – Unreleased
+## [1.4.0] – Unreleased
+
+### Added
+
+- The AI assistant and programs can change patterns in a song (`again` of `live-coding.add`): the new ones take the place of the old,
+  on the same tracks. Notes you changed yourself stay.
+
+## [1.3.0] – 2027-01-01 · Tonwerk 0.40.0
 
 ### Added
 
