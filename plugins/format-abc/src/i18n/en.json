@@ -18,6 +18,19 @@
       "key": "A line with the key is missing, like K:C.",
       "long": "A bar here is too long.",
       "short": "A bar here is too short."
+    },
+    "hints": {
+      "T": "title",
+      "M": "time, like 3/4",
+      "L": "how long a plain note is",
+      "Q": "tempo",
+      "K": "key",
+      "w": "words of the line above",
+      "quarter": "a quarter note",
+      "eighth": "an eighth note",
+      "sixteenth": "a sixteenth note",
+      "quarters": "quarter notes a minute",
+      "dotted": "dotted quarters a minute, for 6/8"
     }
   }
 }

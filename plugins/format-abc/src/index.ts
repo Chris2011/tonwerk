@@ -3,6 +3,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from '../icon.svg';
 import { isAbc, readAbc } from './readAbc';
+import { paintAbc, suggestAbc } from './typing';
 import { writeAbc } from './writeAbc';
 
 const decode = (data: ArrayBuffer) => new TextDecoder().decode(data);
@@ -14,7 +15,7 @@ export const abcFormatPlugin: Plugin = {
     name: 'format-abc.name',
     description: 'format-abc.description',
     icon,
-    version: '1.6.0',
+    version: '1.7.0',
     apiVersion: API_VERSION,
     builtin: true,
     dependsOn: ['alphatab'],
@@ -43,6 +44,8 @@ export const abcFormatPlugin: Plugin = {
           readAbc(text, formats, source('check.abc'), (problem) => problems.push(problem));
           return problems;
         },
+        paint: paintAbc,
+        suggest: suggestAbc,
       },
     });
     // a tune pasted or saved as `.txt`: taken when it is one (`X:` and `K:`), else a text tab reads it

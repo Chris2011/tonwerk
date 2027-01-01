@@ -18,6 +18,19 @@
       "key": "Es fehlt eine Zeile mit der Tonart, etwa K:C.",
       "long": "Hier ist ein Takt zu lang.",
       "short": "Hier ist ein Takt zu kurz."
+    },
+    "hints": {
+      "T": "Titel",
+      "M": "Taktart, etwa 3/4",
+      "L": "wie lang eine einfache Note ist",
+      "Q": "Tempo",
+      "K": "Tonart",
+      "w": "Liedtext der Zeile darüber",
+      "quarter": "eine Viertelnote",
+      "eighth": "eine Achtelnote",
+      "sixteenth": "eine Sechzehntelnote",
+      "quarters": "Viertelnoten pro Minute",
+      "dotted": "punktierte Viertel pro Minute, für 6/8"
     }
   }
 }
