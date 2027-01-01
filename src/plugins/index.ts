@@ -165,6 +165,6 @@ export const builtinPlugins: Plugin[] = [
   faqPlugin,
   avatarGuidePlugin,
   ...(import.meta.env.MODE === 'development' ? [examplePlugin] : []),
-  // the remote API needs the dev server (its bridge): development only
-  ...(import.meta.env.DEV ? [remoteApiPlugin] : []),
+  // the remote API needs a bridge: the dev server, or the package tonwerk-bridge
+  ...(import.meta.env.DEV || import.meta.env.MODE === 'bridge' ? [remoteApiPlugin] : []),
 ];

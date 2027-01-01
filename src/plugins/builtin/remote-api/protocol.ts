@@ -1,6 +1,6 @@
 /**
- * The messages between the bridge (dev server) and the open Tonwerk tab, over the dev server's WebSocket. Shared by
- * both sides; no imports, so the server can load it too.
+ * The messages between the bridge and the open Tonwerk tab (`channel.ts`). Shared by both sides; no imports, so the
+ * server can load it too.
  */
 export const EVENTS = {
   /** tab → bridge: "send requests to me" – on load, focus and when the tab becomes visible. */
@@ -14,6 +14,9 @@ export const EVENTS = {
   /** bridge → tab: whether this tab receives the requests now. */
   active: 'tonwerk:remote:active',
 } as const;
+
+/** Where the tab talks to the package `tonwerk-bridge`; the dev server has its WebSocket. */
+export const TAB_PATH = '/__remote';
 
 /** A request for the list of commands instead of running one. */
 export const LIST = '__list';

@@ -38,6 +38,10 @@ const STATES = {
 } as const;
 const RESULTS = { true: 'text-success', false: 'text-error' } as const;
 /** How AI clients connect: over HTTP, or through the stdio bridge for clients without HTTP. */
+const STDIO =
+  import.meta.env.MODE === 'bridge'
+    ? { command: 'tonwerk-bridge', args: ['mcp'] }
+    : { command: 'node', args: ['src/plugins/builtin/remote-api/server/mcpStdio.mjs'] };
 const MCP_SETUPS = [
   { id: 'claude', label: 'Claude Code', code: `claude mcp add --transport http tonwerk ${location.origin}/mcp` },
   {
@@ -51,7 +55,7 @@ const MCP_SETUPS = [
     code: JSON.stringify(
       {
         mcpServers: {
-          tonwerk: { command: 'node', args: ['src/plugins/builtin/remote-api/server/mcpStdio.mjs'], env: { TONWERK_URL: location.origin } },
+          tonwerk: { ...STDIO, env: { TONWERK_URL: location.origin } },
         },
       },
       null,

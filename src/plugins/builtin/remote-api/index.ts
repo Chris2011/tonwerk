@@ -3,6 +3,7 @@ import { API_VERSION, type Disposable, type Plugin, type Result } from '@/plugin
 import { defineAsyncComponent, watch } from 'vue';
 import { createActivity } from './activity';
 import { createApprovals, programOf } from './approvals';
+import { openChannel } from './channel';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
@@ -20,13 +21,13 @@ const NOT_APPROVED = {
 const stops: (() => void)[] = [];
 
 /**
- * Remote control (MASTERPLAN 7.10): the tab side of the bridge. The dev server takes REST requests under `/api` and
+ * Remote control (MASTERPLAN 7.10): the tab side of the bridge. The bridge takes REST requests under `/api` and
  * hands them to the tab that said hello last – this plugin says hello on start, on focus and when the tab becomes
  * visible, runs each request as a command and sends the result back. Programs and agents thus change Tonwerk only
  * through its commands, with undo, and only once the person has allowed them (`approvals.ts`); listing the commands is
  * free, so that clients can connect. The panel (`/remote-api`) shows whether this tab receives them, every request it
- * ran, and the links to Swagger UI and the OpenAPI description. Development only: it needs the dev server's
- * WebSocket (`import.meta.hot`).
+ * ran, and the links to Swagger UI and the OpenAPI description. Only where there is a bridge: in development, and in
+ * the package `tonwerk-bridge` (`npm run bridge:build`).
  */
 export const remoteApiPlugin: Plugin = {
   manifest: {
@@ -46,19 +47,19 @@ export const remoteApiPlugin: Plugin = {
     }
     const activity = createActivity();
     const approvals = createApprovals(ctx.storage);
-    const hot = import.meta.hot;
-    const hello = () => hot?.send(EVENTS.hello, {});
+    const channel = openChannel({
+      request: (request) => void onRequest(request),
+      active: ({ active }) => (activity.receiving.value = active),
+    });
+    const hello = () => channel?.hello();
     ctx.ui.registerRoute({
       path: '/remote-api',
       component: () => import('./RemoteView.vue'),
-      props: { activity, approvals, hello, connected: !!hot },
+      props: { activity, approvals, hello, connected: !!channel },
     });
     ctx.commands.register({ id: 'remote-api.open', title: 'remote-api.open', category: 'app', run: () => ctx.ui.navigate('/remote-api') });
-    if (!hot) {
-      return;
-    }
 
-    const onRequest = async ({ id, command, params, caller }: BridgeRequest) => {
+    async function onRequest({ id, command, params, caller }: BridgeRequest): Promise<void> {
       const started = performance.now();
       const program = programOf(caller ?? '');
       const spec = ctx.commands.list().find((c) => c.id === command);
@@ -69,13 +70,13 @@ export const remoteApiPlugin: Plugin = {
         response = { id, ok: false, error: { code: 'remote.notOffered', message: `"${command}" is not offered over the remote API.` } };
       } else {
         // an unknown command needs no question: it only gets its error
-        const verdict = spec ? await approvals.check(program, spec.title, () => hot.send(EVENTS.asking, { id })) : 'allowed';
+        const verdict = spec ? await approvals.check(program, spec.title, () => channel!.send(EVENTS.asking, { id })) : 'allowed';
         response =
           verdict === 'allowed'
             ? answer(id, await ctx.commands.execute(command, params))
             : { id, ok: false, error: { code: 'remote.notApproved', message: NOT_APPROVED[verdict](program) } };
       }
-      hot.send(EVENTS.response, response);
+      channel!.send(EVENTS.response, response);
       // the MCP server reads the list for every tool call: only its tool calls are worth a line
       if (command === LIST && caller?.startsWith('mcp ')) {
         return;
@@ -88,8 +89,10 @@ export const remoteApiPlugin: Plugin = {
         code: response.ok ? undefined : response.error.code,
         ms: Math.round(performance.now() - started),
       });
-    };
-    const onActive = ({ active }: { active: boolean }) => (activity.receiving.value = active);
+    }
+    if (!channel) {
+      return;
+    }
     // there only while there is something to ask
     let dialog: Disposable | undefined;
     const showDialog = (asking: boolean) => {
@@ -102,13 +105,10 @@ export const remoteApiPlugin: Plugin = {
           })
         : undefined;
     };
-    hot.on(EVENTS.request, onRequest);
-    hot.on(EVENTS.active, onActive);
     stops.push(
       approvals.close,
       watch(() => approvals.questions.length > 0, showDialog),
-      () => hot.off(EVENTS.request, onRequest),
-      () => hot.off(EVENTS.active, onActive),
+      channel.close,
       useEventListener(window, 'focus', hello),
       useEventListener(document, 'visibilitychange', () => document.visibilityState === 'visible' && hello()),
     );

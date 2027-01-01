@@ -1,12 +1,12 @@
 {
   "remote-api": {
     "name": "Remote control",
-    "description": "Lets programs and AI agents on this computer use Tonwerk through its commands (REST under /api and MCP at /mcp, while developing).",
+    "description": "Lets programs and AI agents on this computer use Tonwerk through its commands (REST under /api and MCP at /mcp).",
     "open": "Open remote control",
     "page": {
       "title": "Remote control",
       "subtitle": "Programs and AI agents on this computer use Tonwerk through its commands – over REST, documented with OpenAPI, or as tools over MCP.",
-      "devOnly": "Remote control needs the dev server (npm run dev).",
+      "devOnly": "Remote control needs Tonwerk's bridge (tonwerk-bridge), or the dev server (npm run dev).",
       "receiving": "This tab receives the requests.",
       "notReceiving": "Another Tonwerk tab receives the requests.",
       "useTab": "Use this tab",

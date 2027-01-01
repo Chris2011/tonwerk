@@ -1,12 +1,12 @@
 {
   "remote-api": {
     "name": "Fernsteuerung",
-    "description": "Lässt Programme und KI-Agenten auf diesem Computer Tonwerk über seine Befehle steuern (REST unter /api und MCP unter /mcp, beim Entwickeln).",
+    "description": "Lässt Programme und KI-Agenten auf diesem Computer Tonwerk über seine Befehle steuern (REST unter /api und MCP unter /mcp).",
     "open": "Fernsteuerung öffnen",
     "page": {
       "title": "Fernsteuerung",
       "subtitle": "Programme und KI-Agenten auf diesem Computer nutzen Tonwerk über seine Befehle – per REST, beschrieben mit OpenAPI, oder als Werkzeuge über MCP.",
-      "devOnly": "Die Fernsteuerung braucht den Entwicklungsserver (npm run dev).",
+      "devOnly": "Die Fernsteuerung braucht die Brücke von Tonwerk (tonwerk-bridge) oder den Entwicklungsserver (npm run dev).",
       "receiving": "Dieser Tab empfängt die Anfragen.",
       "notReceiving": "Ein anderer Tonwerk-Tab empfängt die Anfragen.",
       "useTab": "Diesen Tab verwenden",
