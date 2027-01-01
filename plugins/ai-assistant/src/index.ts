@@ -1,11 +1,13 @@
-import { API_VERSION, persisted, type AppError, type Plugin, type PluginContext, type Result } from '@/plugin-api';
+import { API_VERSION, persisted, type Plugin, type PluginContext, type Result } from '@/plugin-api';
 import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from '../icon.svg';
 import { createConversation, type Actions } from './conversation';
 import { createHistory } from './history';
 import { DEFAULT_CONFIG, cancelDownload, downloads, normalizeConfig } from './providers';
-import { PATTERNS } from './tools';
+import { PATTERNS, SONG } from './tools';
+
+const NEW = 'project.new';
 
 /** What to undo when the plugin is switched off. */
 const stops: (() => void)[] = [];
@@ -43,20 +45,50 @@ function actionsOf(ctx: PluginContext): Actions {
   return {
     list: () => ctx.commands.list(),
     async run(calls) {
-      const done = await ctx.commands.execute<Result<unknown>[]>('ai-assistant.apply', calls);
-      return done.ok ? done.value : calls.map(() => done as { ok: false; error: AppError });
+      const rest = [...calls];
+      const begun: Result<unknown>[] = [];
+      // a new song cannot be undone: it is begun before the step
+      while (rest[0]?.command === NEW && !begun.some((r) => !r.ok)) {
+        begun.push(await ctx.commands.execute(NEW, rest.shift()!.arguments));
+      }
+      const song = rest.find((c) => c.command === SONG)?.arguments;
+      const fits = song && (await ctx.commands.execute<{ begin: boolean }>('session-players.checkSong', song));
+      const own = fits?.ok && fits.value.begin ? await ctx.commands.execute(NEW, {}) : undefined;
+      const failed = [...begun, own].find((r) => r && !r.ok);
+      if (failed) {
+        return [...begun, ...rest.map(() => failed)];
+      }
+      const done = await ctx.commands.execute<Result<unknown>[]>('ai-assistant.apply', rest);
+      return [...begun, ...(done.ok ? done.value : rest.map((): Result<unknown> => done))];
     },
     fingerprint: () => fingerprint(JSON.stringify(ctx.project.get())),
     undo: async () => void (await ctx.commands.execute('edit.undo')),
+    canUndo: () => ctx.commands.list().some((c) => c.id === 'edit.undo' && c.enabled),
     async check({ command, arguments: args }) {
-      if (command !== PATTERNS) {
-        return undefined;
-      }
-      const result = await ctx.commands.execute('live-coding.check', args);
-      return result.ok ? undefined : result.error;
+      const check = { [PATTERNS]: 'live-coding.check', [SONG]: 'session-players.checkSong' }[command];
+      const result = check && (await ctx.commands.execute(check, args));
+      return !result || result.ok ? undefined : result.error;
     },
-    listen: (text) => ctx.commands.execute('live-coding.play', { text, withSong: ctx.project.get().tracks.length > 0 }),
-    silence: async () => void (await ctx.commands.execute('live-coding.stop')),
+    async listen(music, ended) {
+      if (music) {
+        const withSong = !music.again && ctx.project.get().tracks.length > 0;
+        return ctx.commands.execute('live-coding.play', { text: music.text, withSong });
+      }
+      const { song } = ctx.services.get('audio');
+      song.seek(0);
+      const result = await ctx.commands.execute('song.play', {});
+      const watching = song.changed.on(() => {
+        if (!song.playing) {
+          watching.dispose();
+          ended();
+        }
+      });
+      return result;
+    },
+    silence: async () => {
+      await ctx.commands.execute('live-coding.stop');
+      await ctx.commands.execute('song.stop');
+    },
     help: (question, limit) => ctx.help.search(question, limit),
   };
 }

@@ -3,7 +3,7 @@ import { AppError, type CommandInfo, type HelpDoc, type Result } from '@/plugin-
 import { chat, splitThinking, type ChatMessage, type ToolCall } from './chat';
 import { newId, type Action, type ChatHistory, type ChatTurn, type Source } from './history';
 import type { AiConfig } from './providers';
-import { createTools, FIND, PATTERN_RULES, PATTERNS, tidyPatterns, toolName } from './tools';
+import { createTools, FIND, isChange, PATTERN_RULES, PATTERNS, SONG, tidyPatterns, tidySong, toolName } from './tools';
 
 /** How many earlier messages the model sees – more cost time and memory, fewer make it forget. */
 const CONTEXT_TURNS = 12;
@@ -11,6 +11,9 @@ const CONTEXT_TURNS = 12;
 const MAX_TOOL_ROUNDS = 6;
 /** Low: small models keep to the form of a command better. */
 const TEMPERATURE = 0.3;
+/** Told to the model that sends the same music again. */
+const UNCHANGED =
+  'Not run: this is exactly what you wrote before, nothing is changed. Rewrite the lines the user asked about, and send all of it again. For the tempo alone use project_setTempo.';
 /** A tool result longer than this is cut – a whole project would fill the model's memory. */
 const MAX_RESULT = 4000;
 /** Help texts given to the model with a question – its sources. */
@@ -25,10 +28,12 @@ export interface Actions {
   /** A fingerprint of the open project, to tell whether an undo would still undo the assistant's step. */
   fingerprint(): string;
   undo(): Promise<void>;
+  /** There is a step to undo: a new song has none. */
+  canUndo(): boolean;
   /** What is wrong with a command's arguments, as far as that can be told before it runs. */
   check(call: { command: string; arguments: Record<string, unknown> }): Promise<AppError | undefined>;
-  /** Music a command would write, to hear before; stops with `silence`. */
-  listen(text: string): Promise<Result<unknown>>;
+  /** Plays music a command would write, to hear it before, or the song (`undefined`) until it has `ended`; stops with `silence`. */
+  listen(music: Record<string, unknown> | undefined, ended: () => void): Promise<Result<unknown>>;
   silence(): Promise<void>;
   /** Tonwerk's help (FAQ, glossary, guides, commands) that may answer a question, best first. */
   help(question: string, limit: number): HelpDoc[];
@@ -46,8 +51,11 @@ function systemPrompt(language: string): string {
     'Asked for music (a beat, a bass line, chords, a tune), do not describe it: write it at once with live-coding_add, the',
     'user can hear it before they agree. Put all parts asked for into one call. All lines sound at the same time; the bars of a part stand in one line with | between them. For example:',
     '\ntempo: 120\ndrums: (kick hihat) hihat (snare hihat) hihat (kick hihat) (kick hihat) (snare hihat) hihat\nbass: c c g c | a a e a | f f c f | g g d g\npiano: "C" | "Am" | "F" | "G"\n',
-    'For a whole band that follows the',
-    'chords of the song use session-players_play. Does no tool fit, look for one with find_tools.',
+    'To change music you wrote ("no hi-hat"), send all of it again with the change and again: true.',
+    'Asked for a whole song, write it with session-players_song, each part with chords of its own in the key and style asked for;',
+    'verse and chorus come back. To change it, send all of it again with the change. For example parts:',
+    '\nIntro (4, keys, soft): Em | D\nVerse (8): G | Bm | C | D\nChorus (8): C | G | D | Em\nVerse\nChorus\nBridge (8, plain): Am | Em | F | D\nChorus\nOutro (4, soft): C | G\n',
+    'Only faster or slower: project_setTempo. Does no tool fit, look for one with find_tools.',
     "With a question come excerpts from Tonwerk's own help: for questions about Tonwerk, answer from them and say",
     'nothing about features they do not mention; if they do not answer it, say so.',
     `Answer in ${language}.`,
@@ -123,6 +131,34 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
         ];
       });
   }
+  /** The arguments of a command when it last ran in this chat and was not taken back. */
+  const lastOf = (command: string) =>
+    history
+      .current()
+      .turns.filter((turn) => !turn.undone)
+      .flatMap((turn) => turn.actions ?? [])
+      .filter((a) => a.command === command && a.state === 'done')
+      .at(-1)?.arguments;
+  /** What a model sends as arguments, as the command takes it. */
+  function tidy(command: string | undefined, given: Record<string, unknown>): Record<string, unknown> {
+    if (command === SONG) {
+      return tidySong(given);
+    }
+    if (command !== PATTERNS) {
+      return given;
+    }
+    const text = tidyPatterns(given);
+    const last = lastOf(PATTERNS);
+    // models forget the word for it
+    return { ...given, text, ...(last && given.startTick === undefined && isChange(last.text, text) && { again: true }) };
+  }
+  /** The music in the song now, sent again: small models say they changed it and did not. Its tempo does not count. */
+  function isUnchanged(command: string, given: Record<string, unknown>): boolean {
+    const last = command === SONG || command === PATTERNS ? lastOf(command) : undefined;
+    const musicOf = ({ text, parts, style, key }: Record<string, unknown>) =>
+      JSON.stringify([String(text ?? parts).replace(/^tempo:.*\n/m, ''), style, key]);
+    return !!last && musicOf(last) === musicOf(given);
+  }
   /** Runs the proposed actions of an answer as one undo step and keeps each outcome. */
   async function runActions(turn: ChatTurn): Promise<void> {
     const pending = (turn.actions ?? []).filter((a) => a.state === 'proposed');
@@ -143,7 +179,7 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
       }
     });
     const after = actions.fingerprint();
-    if (after !== before) {
+    if (after !== before && actions.canUndo()) {
       turn.changed = after;
     }
   }
@@ -198,21 +234,25 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
     const proposals: Action[] = [];
     for (const { id, name, arguments: given } of calls) {
       const command = commands.get(name);
-      const args = command?.id === PATTERNS ? { ...given, text: tidyPatterns(given) } : given;
-      const wrong = command && (await actions.check({ command: command.id, arguments: args }));
+      const args = tidy(command?.id, given);
+      const same = round === 0 && command && isUnchanged(command.id, args);
+      const wrong = command && !same && (await actions.check({ command: command.id, arguments: args }));
       if (name === FIND) {
         proposals.push({ id, command: FIND, arguments: args, state: 'done', result: tools.find(String(args.query ?? '')) });
       } else if (!command) {
         proposals.push({ id, command: name, arguments: args, state: 'failed', result: `Failed – there is no tool "${name}".` });
+      } else if (same) {
+        proposals.push({ id, command: command.id, arguments: args, state: 'failed', result: UNCHANGED });
       } else if (wrong) {
         // the model mends it before the person is asked
         const error = { code: wrong.code, params: wrong.params };
-        proposals.push({ id, command: command.id, arguments: args, state: 'failed', error, result: `${failure(wrong)}. ${PATTERN_RULES}` });
+        const hint = command.id === PATTERNS ? PATTERN_RULES : `${Object.values(wrong.params ?? {}).join(', ')}. Send all of it again.`;
+        proposals.push({ id, command: command.id, arguments: args, state: 'failed', error, result: `${failure(wrong)}. ${hint}` });
       } else {
         proposals.push({ id, command: command.id, arguments: args, state: 'proposed' });
       }
     }
-    if (proposals.some((a) => a.error)) {
+    if (proposals.some((a) => a.error || a.result === UNCHANGED)) {
       // ask once, for all of it
       const again = 'Not run, since another call of this answer failed: send all of them again.';
       proposals.filter((a) => a.state === 'proposed').forEach((a) => Object.assign(a, { state: 'failed', result: again }));
@@ -278,14 +318,18 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
       });
     },
     heard,
-    /** Plays what an action would write, over and over, or stops it. */
-    async listen(action: Action, text: string): Promise<void> {
+    /** Plays what an action would write, over and over, or the song once it is written; or stops it. */
+    async listen(action: Action): Promise<void> {
       if (heard.value === action.id) {
         await silence();
         return;
       }
       heard.value = action.id;
-      const result = await actions.listen(text);
+      const result = await actions.listen(action.state === 'proposed' ? action.arguments : undefined, () => {
+        if (heard.value === action.id) {
+          heard.value = undefined;
+        }
+      });
       if (!result.ok && heard.value === action.id) {
         heard.value = undefined;
         action.error = { code: result.error.code, params: result.error.params };

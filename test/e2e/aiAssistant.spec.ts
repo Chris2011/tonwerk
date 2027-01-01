@@ -194,6 +194,52 @@ test('acceptance: "make me a rock beat" is heard first, then goes into the song 
   await expect(page.getByTestId('studio-track')).toHaveCount(1);
 });
 
+test('a whole song from a sentence is played by the band, is changed, and spares music of one’s own', async ({ page }) => {
+  await fakeOllama(page, ['qwen3:8b']);
+  const call = (name: string, args: object) => ({ message: { content: '', tool_calls: [{ function: { name, arguments: args } }] } });
+  const song = (parts: string) => call('session-players_song', { title: 'Rain', style: 'rock', parts });
+  const done = { message: { content: 'Done.' } };
+  const answers = [
+    call('live-coding_add', { text: 'flute: c d e f' }),
+    done,
+    song('Intro (2, keys): Em | D\\nVerse (4): G | D\\nIntro'),
+    done,
+    song('Verse (4): Am | F'),
+    done,
+  ];
+  await page.route(`${OLLAMA}/api/chat`, (route) =>
+    route.fulfill({ contentType: 'application/x-ndjson', body: JSON.stringify(answers.shift()) }),
+  );
+  await page.goto('/ai-assistant');
+  await page.getByTestId('ai-set-up').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-next').click();
+  await page.getByTestId('ai-start').click();
+
+  const ask = async (question: string) => {
+    await page.getByTestId('ai-input').fill(question);
+    await page.getByTestId('ai-input').press('Enter');
+    await page.getByTestId('ai-run').click();
+    await expect(page.getByTestId('ai-answer').last()).toContainText('Done.');
+  };
+  // no song of the band: it is not written over
+  await ask('A tune');
+  const actions = page.getByTestId('ai-actions').last();
+  await ask('Write me a whole pop song');
+  await expect(actions.locator('pre')).toContainText('Verse (4): G | D');
+  await actions.getByTestId('ai-listen').click();
+  await expect(actions.getByTestId('ai-listen')).toHaveText('■ Stop');
+  await actions.getByTestId('ai-listen').click();
+
+  await ask('Only a verse, please');
+  await page.getByTestId('ai-studio').click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(3);
+  await expect(page.getByTestId('studio-part')).toHaveCount(1);
+  await page.getByRole('link', { name: 'Your songs' }).click();
+  await expect(page.getByTestId('studio-open')).toHaveCount(2);
+});
+
 test('the model search finds a GGUF model on Hugging Face, downloads it with Ollama and chats with it', async ({ page }) => {
   const models = ['qwen3:8b'];
   await fakeOllama(page, models);

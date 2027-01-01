@@ -7,6 +7,9 @@ export const toolName = (command: string) => command.replaceAll('.', '_');
 /** Writes music as text, which can be checked and heard before. */
 export const PATTERNS = 'live-coding.add';
 
+/** The command that writes a whole song for the band. */
+export const SONG = 'session-players.song';
+
 /** Told to the model with music that cannot be read. */
 export const PATTERN_RULES =
   'Each line is a part, a colon and its steps, nothing around it, such as "bass: a a e a | f f c f". Notes are c d e f g a b, with # or b behind them, without octave numbers, chords stand in quotes such as "Am". Send all of it again.';
@@ -25,12 +28,33 @@ export const tidyPatterns = ({ text, tempo }: Record<string, unknown>) =>
     .filter((line) => line && !line.startsWith('```'))
     .join('\n');
 
+/** The parts patterns are for: "drums", "bass". */
+const partsOf = (text: unknown) =>
+  new Set([...String(text).matchAll(/^\s*([a-z]+)\s*:/gim)].map((m) => m[1]!.toLowerCase()).filter((p) => p !== 'tempo'));
+/** Patterns sent after others are a change of them, when one has all parts of the other; else they come on top. */
+export function isChange(before: unknown, now: unknown): boolean {
+  const [a, b] = [partsOf(before), partsOf(now)];
+  return [...a].every((p) => b.has(p)) || [...b].every((p) => a.has(p));
+}
+
+/** A song as small models like to send it: line ends as signs, numbers in quotes, what is left open as null or empty. */
+export const tidySong = (given: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(given)
+      .filter(([, value]) => value !== null && value !== '')
+      .map(([key, value]) => {
+        const text = Array.isArray(value) ? value.join('\n') : value;
+        return [key, key === 'tempo' ? Number(value) : typeof text === 'string' ? text.replaceAll('\\n', '\n') : text];
+      }),
+  );
+
 /**
  * Always offered. All of Tonwerk's commands together are more than a local model can keep in mind (some 20,000 tokens,
  * it has 8,000) and take minutes to read without a graphics card; the others it looks up with `FIND`.
  */
 const ALWAYS = new Set([
   PATTERNS,
+  SONG,
   'session-players.play',
   'project.get',
   'project.new',

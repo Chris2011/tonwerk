@@ -129,6 +129,7 @@
       "quick2": "Wie übe ich eine schnelle Stelle?",
       "quick3": "Was ist eine Pentatonik?",
       "quick4": "Mach mir einen Rock-Beat",
+      "quick5": "Schreib mir einen ganzen Popsong",
       "today": "Heute",
       "yesterday": "Gestern",
       "searchHistory": "Chats durchsuchen",
@@ -154,6 +155,8 @@
       "listen": "▶ Anhören",
       "silence": "■ Stopp",
       "studio": "Studio öffnen",
+      "newSong": "Ist im offenen Song schon eigene Musik, wird er gespeichert und ein neuer begonnen.",
+      "again": "Das ersetzt, was hier vorher geschrieben wurde.",
       "readOnly": "liest nur"
     },
     "search": {

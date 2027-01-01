@@ -5,7 +5,7 @@ import { readProgram } from '@/plugins/builtin/live-coding/program';
 import { createConversation, type Actions } from '../../plugins/ai-assistant/src/conversation';
 import { createHistory } from '../../plugins/ai-assistant/src/history';
 import { DEFAULT_CONFIG } from '../../plugins/ai-assistant/src/providers';
-import { createTools, FIND, findCommands, PATTERNS, tidyPatterns } from '../../plugins/ai-assistant/src/tools';
+import { createTools, FIND, findCommands, isChange, PATTERNS, SONG, tidyPatterns, tidySong } from '../../plugins/ai-assistant/src/tools';
 
 const command = (id: string, description = '', more: Partial<CommandInfo> = {}): CommandInfo => ({
   id,
@@ -19,6 +19,7 @@ const command = (id: string, description = '', more: Partial<CommandInfo> = {}):
 });
 const COMMANDS = [
   command(PATTERNS, 'Writes patterns into the open song'),
+  command(SONG, 'Writes a whole song'),
   command('metronome-ui.setTempo', 'Sets the tempo of the metronome'),
   command('library.openSong', 'Opens a song of the library'),
   command('project.exportFile', 'Gives the open song as a file'),
@@ -40,7 +41,7 @@ describe('the tools of the AI assistant', () => {
   it('offers few tools, and those it has looked up', () => {
     const tools = createTools(() => COMMANDS);
     const names = () => tools.offer().specs.map((s) => s.name);
-    expect(names()).toEqual(['live-coding_add', FIND]);
+    expect(names()).toEqual(['live-coding_add', 'session-players_song', FIND]);
     expect(tools.find('metronome tempo')).toContain('metronome-ui_setTempo: Sets the tempo');
     expect(tools.find('metronome tempo')).not.toContain('secret');
     expect(names()).toContain('metronome-ui_setTempo');
@@ -49,7 +50,7 @@ describe('the tools of the AI assistant', () => {
     }
     expect(names().length).toBeLessThan(16);
     tools.forget();
-    expect(names()).toEqual(['live-coding_add', FIND]);
+    expect(names()).toEqual(['live-coding_add', 'session-players_song', FIND]);
   });
 });
 
@@ -66,7 +67,8 @@ describe('music from the AI assistant', () => {
       undo: async () => {},
       check: async ({ arguments: { text } }) =>
         text === 'bad' ? new AppError('live-coding.unreadable', 'Line 1: what?', { line: 1 }) : undefined,
-      listen: async (text) => (heard.push(text), { ok: true, value: undefined }),
+      canUndo: () => true,
+      listen: async (music) => (heard.push(String(music?.text)), { ok: true, value: undefined }),
       silence: async () => void heard.push('silence'),
       help: () => [],
     };
@@ -114,6 +116,61 @@ describe('music from the AI assistant', () => {
     expect(tidyPatterns({ text: 'percussion: kick', tempo: 95 })).toBe('tempo: 95\ndrums: kick');
   });
 
+  it('reads a song the way small models send it', () => {
+    const song = { style: 'rock', tempo: 96, parts: 'Verse (8): G | D\nChorus: C' };
+    expect(tidySong({ style: 'rock', tempo: '96', title: '', key: null, parts: 'Verse (8): G | D\\nChorus: C' })).toEqual(song);
+    expect(tidySong({ ...song, parts: ['Verse (8): G | D', 'Chorus: C'] })).toEqual(song);
+  });
+
+  it('writes a song on a yes, which then can be heard', async () => {
+    const { conversation, turns, ran, heard } = await setUp([[{ name: 'session-players_song', arguments: { parts: 'Verse: C' } }]]);
+    await conversation.send('A song');
+    const turn = turns()[1]!;
+    expect(ran).toEqual([]);
+    await conversation.confirm(turn);
+    expect(ran).toEqual([SONG]);
+    // what it wrote is in the song now: that is played, not the arguments
+    await conversation.listen(turn.actions![0]!);
+    expect(heard).toEqual(['undefined']);
+    await conversation.send('Louder');
+    expect(heard).toEqual(['undefined', 'silence']);
+  });
+
+  it('takes patterns with the same parts for a change, others for more', async () => {
+    const beat = 'tempo: 120\ndrums: kick\nbass: c';
+    expect(isChange(beat, 'Drums: snare\nBass: d')).toBe(true);
+    expect(isChange(beat, 'drums: kick')).toBe(true);
+    expect(isChange(beat, 'drums: kick\nbass: c\npiano: e')).toBe(true);
+    expect(isChange(beat, 'flute: c')).toBe(false);
+    expect(isChange(beat, 'flute: c\nbass: c')).toBe(false);
+    const { conversation, turns } = await setUp([[write(beat)]]);
+    await conversation.send('A beat');
+    expect(turns()[1]!.actions![0]!.arguments).toEqual({ text: beat });
+    await conversation.confirm(turns()[1]!);
+    vi.stubGlobal(
+      'fetch',
+      async () => new Response(JSON.stringify({ message: { content: '', tool_calls: [{ function: write('drums: snare') }] } })),
+    );
+    await conversation.send('Another one');
+    expect(turns().at(-1)!.actions![0]!.arguments).toEqual({ text: 'drums: snare', again: true });
+  });
+
+  it('tells a model that sends the same song again, once', async () => {
+    const song = (tempo: number) => ({ name: 'session-players_song', arguments: { parts: 'Verse: C | G', tempo } });
+    const { conversation, turns, sent } = await setUp([[song(100)]]);
+    await conversation.send('A song');
+    await conversation.confirm(turns()[1]!);
+    vi.mocked(fetch).mockClear();
+    const answers = [song(140), song(140)];
+    vi.stubGlobal('fetch', async (_: string, init: RequestInit) => {
+      sent.push(JSON.parse(init.body as string));
+      return new Response(JSON.stringify({ message: { content: '', tool_calls: [{ function: answers.shift() }] } }));
+    });
+    await conversation.send('Other chords');
+    expect(sent.at(-1)!.messages.at(-1)!.content).toContain('nothing is changed');
+    expect(turns().at(-1)).toMatchObject({ status: 'waiting', actions: [{ state: 'proposed' }] });
+  });
+
   it('sends unreadable music back to the model before the person is asked', async () => {
     const { conversation, turns, sent, ran } = await setUp([[write('bad')], [write('drums: kick')]]);
     await conversation.send('A beat');
@@ -144,7 +201,7 @@ describe('music from the AI assistant', () => {
     const { conversation, turns, ran, heard } = await setUp([[write('drums: kick')]]);
     await conversation.send('A beat');
     const [action] = turns()[1]!.actions!;
-    await conversation.listen(action!, 'drums: kick');
+    await conversation.listen(action!);
     expect(conversation.heard.value).toBe(action!.id);
     await conversation.confirm(turns()[1]!);
     expect(heard).toEqual(['drums: kick', 'silence']);

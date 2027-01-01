@@ -58,6 +58,7 @@ function fakeActions() {
     },
     fingerprint: () => JSON.stringify(project),
     undo: async () => void (project.bpm = 120),
+    canUndo: () => true,
     check: async () => undefined,
     listen: async () => ({ ok: true, value: undefined }),
     silence: async () => {},

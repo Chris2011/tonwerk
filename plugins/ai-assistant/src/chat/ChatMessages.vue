@@ -12,7 +12,7 @@ const { turns, now, conversation } = defineProps<{ turns: ChatTurn[]; now: numbe
 const emit = defineEmits<{ ask: [question: string] }>();
 const { t, locale } = useI18n();
 
-const QUICK = computed(() => [1, 2, 3, 4].map((index) => t(`ai-assistant.chat.quick${index}`)));
+const QUICK = computed(() => [1, 2, 3, 4, 5].map((index) => t(`ai-assistant.chat.quick${index}`)));
 const list = useTemplateRef<HTMLElement>('list');
 watch(
   () => turns.map((turn) => turn.text.length + (turn.thinking?.length ?? 0) + (turn.status ?? '') + (turn.actions?.length ?? 0)).join(),

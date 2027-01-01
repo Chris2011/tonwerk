@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { TwBadge, TwButton } from '@/shared/ui';
 import type { Conversation } from '../conversation';
 import type { Action, ChatTurn } from '../history';
-import { PATTERNS } from '../tools';
+import { PATTERNS, SONG } from '../tools';
 
 /**
  * The commands an answer asked to run: each with its title and arguments, music as its text. While the answer waits,
@@ -16,16 +16,28 @@ const { t } = useI18n();
 const waiting = computed(() => turn.status === 'waiting');
 const TONES = { proposed: 'primary', done: 'success', failed: 'error', declined: 'neutral' } as const;
 const STATES = { proposed: '', done: 'done', failed: 'failed', declined: 'declined' } as const;
-/** The text of music the action would write. */
-const musicOf = ({ command, arguments: { text } }: Action) => (command === PATTERNS && typeof text === 'string' ? text : undefined);
+/** The argument that is music as text: patterns, or the parts of a song with their chords. */
+const MUSIC: Record<string, string> = { [PATTERNS]: 'text', [SONG]: 'parts' };
+function musicOf({ command, arguments: given }: Action): string | undefined {
+  const text = given[MUSIC[command] ?? ''];
+  return typeof text === 'string' ? text : undefined;
+}
+/** What becomes of the music that is there. */
+const hintOf = ({ command, state, arguments: { again } }: Action) =>
+  state !== 'proposed' ? '' : command === SONG ? t('ai-assistant.actions.newSong') : again ? t('ai-assistant.actions.again') : '';
+/** Patterns can be heard before; a song once it is written, as long as it can be undone. */
+const canListen = (action: Action) =>
+  action.command === PATTERNS
+    ? action.state === 'proposed'
+    : action.command === SONG && action.state === 'done' && conversation.canUndo(turn);
 const args = (action: Action) =>
   Object.entries(action.arguments)
-    .filter(([key]) => key !== 'text' || !musicOf(action))
+    .filter(([key]) => key !== 'again' && (key !== MUSIC[action.command] || !musicOf(action)))
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
     .join(', ');
 const LISTEN = { true: 'ai-assistant.actions.silence', false: 'ai-assistant.actions.listen' } as const;
 // away from the chat nothing would stop it
-onBeforeUnmount(() => waiting.value && void conversation.silence());
+onBeforeUnmount(() => void conversation.silence());
 </script>
 
 <template>
@@ -41,13 +53,14 @@ onBeforeUnmount(() => waiting.value && void conversation.silence());
           v-if="musicOf(action)"
           class="w-full overflow-x-auto rounded-box bg-base-100 p-2 text-xs"
         ><code>{{ musicOf(action) }}</code></pre>
+        <p v-if="hintOf(action)" class="w-full text-xs opacity-70">{{ hintOf(action) }}</p>
         <TwButton
-          v-if="musicOf(action) && action.state === 'proposed'"
+          v-if="canListen(action)"
           size="sm"
           variant="outline"
           :aria-pressed="conversation.heard.value === action.id"
           data-testid="ai-listen"
-          @click="conversation.listen(action, musicOf(action)!)"
+          @click="conversation.listen(action)"
           >{{ t(LISTEN[`${conversation.heard.value === action.id}`]) }}</TwButton
         >
       </li>

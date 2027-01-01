@@ -129,6 +129,7 @@
       "quick2": "How do I practise a fast passage?",
       "quick3": "What is a pentatonic scale?",
       "quick4": "Make me a rock beat",
+      "quick5": "Write me a whole pop song",
       "today": "Today",
       "yesterday": "Yesterday",
       "searchHistory": "Search chats",
@@ -154,6 +155,8 @@
       "listen": "▶ Listen",
       "silence": "■ Stop",
       "studio": "Open the studio",
+      "newSong": "If the open song has music of your own in it, it is saved and a new one begins.",
+      "again": "This replaces what was written here before.",
       "readOnly": "only reads"
     },
     "search": {
