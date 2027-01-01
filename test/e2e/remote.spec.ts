@@ -167,3 +167,59 @@ test('programs read what the player does and download a song file from the libra
   expect(spec.paths['/screenshot'].get.responses['200'].content['image/png']).toBeTruthy();
   expect(spec.paths['/library/{id}/file'].get.responses['200'].content['application/octet-stream']).toBeTruthy();
 });
+
+test('acceptance: an agent builds a song over MCP and exports it; the file opens as that song', async ({ page, request }) => {
+  await page.goto('/library');
+  await expect(async () => expect((await (await request.get('/api/health')).json()).tab).toBe(true)).toPass();
+  await allow(page, request);
+  const tool = async (name: string, args: object = {}) => {
+    const answer = await request.post('/mcp', {
+      data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } },
+    });
+    const { content, isError } = (await answer.json()).result as { content: { text: string }[]; isError?: boolean };
+    return { text: content[0]!.text, isError };
+  };
+
+  await tool('project_new', { title: 'Made by an agent' });
+  const script = `tw.tempo(96); tw.key('Am')
+const chords = tw.chords('Am', 4)
+tw.writeChords(chords)
+const tune = tw.addTrack('Tune', 'flute')
+for (const c of chords) c.notes.forEach((note, i) => tune.add({ start: c.start + i, length: 1, note }))`;
+  expect((await tool('scripting_run', { code: script })).isError).toBeUndefined();
+  // what is wrong is told in words it can act on
+  expect(await tool('session-players_play', { players: ['bassist'] })).toMatchObject({
+    isError: true,
+    text: expect.stringContaining('drums, bass, keys'),
+  });
+  expect((await tool('session-players_play', { players: ['drums', 'bass'] })).isError).toBeUndefined();
+  const built = JSON.parse((await tool('project_get')).text);
+  expect(built.tracks).toHaveLength(3);
+
+  expect((await tool('project_export', { format: 'mp3' })).isError).toBe(true);
+  const note = JSON.parse((await tool('project_export', { format: 'guitar-pro' })).text);
+  expect(note.name).toMatch(/^Made by an agent\.gp/);
+  const file = await request.get(note.download);
+  expect(file.status()).toBe(200);
+  expect(file.headers()['content-disposition']).toContain('attachment');
+  const data = await file.body();
+  expect(data).toHaveLength(note.bytes);
+
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('library-add').click();
+  await (await chooser).setFiles([{ name: note.name, mimeType: '', buffer: data }]);
+  await expect(page.getByTestId('library-list').getByRole('listitem')).toHaveCount(1);
+  const [song] = JSON.parse((await tool('library_list')).text);
+  expect(song.title).toBe('Made by an agent');
+  await tool('library_openInStudio', { id: song.id });
+  await expect(page.getByTestId('studio-track')).toHaveCount(3);
+  const opened = JSON.parse((await tool('project_get')).text);
+  expect(opened.tempoMap[0].bpm).toBe(96);
+  type Clip = { startTick: number; notes: { tick: number; pitch: number }[] };
+  const tune = (project: { tracks: { name: string; clips: Clip[] }[] }) =>
+    project.tracks
+      .find((t) => t.name === 'Tune')!
+      .clips.flatMap((c) => c.notes.map((n) => [c.startTick + n.tick, n.pitch]))
+      .sort((a, b) => a[0]! - b[0]!);
+  expect(tune(opened)).toEqual(tune(built));
+});
