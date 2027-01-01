@@ -3,6 +3,13 @@
 The plugin `format-alphatex`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.3.0] – Unreleased
+
+### Added
+
+- Colours and suggestions while you type alphaTex: commands, keys, times, tunings, drums, and in braces what may be done to a
+  note, with what they mean.
+
 ## [1.2.0] – 2026-12-30 · Tonwerk 0.23.0
 
 ### Added

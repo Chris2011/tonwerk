@@ -7,6 +7,31 @@
       "title": "alphaTex",
       "text": "Eine Schreibweise für Tabs und Noten als reiner Text, z. B. „3.6.4“ für Bund 3 auf Saite 6 als Viertelnote."
     },
-    "help": "c4.4 ist der Ton C4 als Viertel, .8 eine Achtel, r eine Pause, (c4 e4 g4).2 ein Akkord, {'|'} beendet den Takt. Auf Saiten: 3.6 ist Bund 3 auf Saite 6. Eine Länge gilt bis zur nächsten. Zeilen mit \\ am Anfang sagen Tempo, Taktart und Tonart."
+    "help": "c4.4 ist der Ton C4 als Viertel, .8 eine Achtel, r eine Pause, (c4 e4 g4).2 ein Akkord, {'|'} beendet den Takt. Auf Saiten: 3.6 ist Bund 3 auf Saite 6. Eine Länge gilt bis zur nächsten. Zeilen mit \\ am Anfang sagen Tempo, Taktart und Tonart.",
+    "hints": {
+      "title": "Titel",
+      "tempo": "Viertelnoten pro Minute",
+      "ts": "Taktart, etwa 3/4",
+      "ks": "Tonart",
+      "tuning": "Stimmung der Saiten",
+      "capo": "Bund des Kapodasters",
+      "guitar": "Gitarre",
+      "dropD": "Gitarre, tiefste Saite auf D",
+      "bass": "Bass",
+      "ukulele": "Ukulele",
+      "hammer": "Hammer-on oder Pull-off",
+      "slide": "zur nächsten Note rutschen",
+      "bend": "Bending, einen Ganzton hoch",
+      "vibrato": "Vibrato",
+      "palmMute": "mit dem Handballen gedämpft",
+      "letRing": "ausklingen lassen",
+      "harmonic": "Flageolett",
+      "dead": "tote Note, nur ein Klick",
+      "level": "wie laut",
+      "dot": "punktiert: anderthalbmal so lang",
+      "triplet": "eine aus einer Triole",
+      "chord": "Akkordname darüber",
+      "lyrics": "ein Wort des Liedtexts darunter"
+    }
   }
 }
