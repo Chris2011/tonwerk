@@ -35,7 +35,7 @@ export const remoteApiPlugin: Plugin = {
     name: 'remote-api.name',
     description: 'remote-api.description',
     icon,
-    version: '1.3.0',
+    version: '1.4.0',
     apiVersion: API_VERSION,
     builtin: true,
   },

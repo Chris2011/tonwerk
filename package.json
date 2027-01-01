@@ -2,7 +2,7 @@
   "name": "tonwerk",
   "private": true,
   "license": "Apache-2.0",
-  "version": "0.38.0",
+  "version": "0.39.0",
   "description": "One music program for everything in the browser – tune, learn, play along, notate and record any instrument.",
   "type": "module",
   "engines": {
@@ -29,6 +29,7 @@
     "build-storybook": "storybook build",
     "portal": "npm run plugins:build && node scripts/plugin-catalog.mjs portal/public --builds && vite --config portal/vite.config.ts",
     "portal:build": "npm run plugins:build && node scripts/plugin-catalog.mjs portal/public --builds && vite build --config portal/vite.config.ts",
+    "bridge:build": "node scripts/build-bridge.mjs",
     "plugins:build": "node scripts/build-plugins.mjs"
   },
   "lint-staged": {

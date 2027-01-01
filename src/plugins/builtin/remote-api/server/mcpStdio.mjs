@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * MCP over stdio, for clients that cannot talk HTTP: passes every JSON-RPC line from stdin to the dev server's `/mcp`
- * and writes the answers to stdout. The dev server (`npm run dev`) and one open Tonwerk tab must be running.
+ * MCP over stdio, for clients that cannot talk HTTP: passes every JSON-RPC line from stdin to the bridge's `/mcp` and
+ * writes the answers to stdout. The bridge (`npm run dev`, or the package: `tonwerk-bridge mcp`) and one open Tonwerk
+ * tab must be running.
  *
  *   node src/plugins/builtin/remote-api/server/mcpStdio.mjs                 (dev server at http://localhost:5173)
  *   TONWERK_URL=http://localhost:5174 node src/plugins/builtin/remote-api/server/mcpStdio.mjs
@@ -47,7 +48,7 @@ async function forward(line) {
       write({
         jsonrpc: '2.0',
         id: message.id,
-        error: { code: -32000, message: `Tonwerk dev server not reachable at ${endpoint} – start it with "npm run dev" (${reason})` },
+        error: { code: -32000, message: `Tonwerk is not reachable at ${endpoint} – start it first (${reason})` },
       });
     }
   }
