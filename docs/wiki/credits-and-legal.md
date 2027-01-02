@@ -9,6 +9,7 @@
 - [Workbox](https://developer.chrome.com/docs/workbox) and [vite-plugin-pwa](https://vite-pwa-org.netlify.app) (MIT) – the installed app: offline use and updates
 - [wasm-media-encoders](https://github.com/arseneyr/wasm-media-encoders) (MIT) with [LAME](https://lame.sourceforge.io) (LGPL) and [libvorbis/libogg](https://xiph.org/vorbis/) (BSD), unmodified and as WebAssembly files of their own – MP3 and OGG export
 - [FFmpeg](https://ffmpeg.org) (LGPL 2.1 or later, without its GPL parts), built with [libav.js](https://github.com/Yahweasel/libav.js) by `scripts/build-audio-decoder.sh`, as files of its own – audio files the browser cannot read (plugin `format-ffmpeg`, its `THIRD-PARTY-NOTICES.md`)
+- [Basic Pitch](https://github.com/spotify/basic-pitch-ts) by Spotify (Apache-2.0), the model that hears notes in recordings, unchanged, on [TensorFlow.js](https://github.com/tensorflow/tfjs) (Apache-2.0) – notes from a recording (plugin `transcribe`, its `THIRD-PARTY-NOTICES.md`)
 - [three.js](https://threejs.org) (MIT) – draws Taktilo, Tonwerk's guide, in 3D; Taktilo is an original design made for Tonwerk
 - [Swagger UI](https://swagger.io/tools/swagger-ui/) (Apache-2.0) – the remote API's documentation at `/api/docs`, in the dev server and the package `tonwerk-bridge`
 - [Fredoka](https://fonts.google.com/specimen/Fredoka) from [Fontsource](https://fontsource.org) (SIL Open Font License 1.1) – headings and the letters "Tw" of the logo

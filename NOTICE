@@ -62,6 +62,10 @@ Audio files the browser cannot read (plugin `format-ffmpeg`, decoder/decoder.js 
 https://github.com/Yahweasel/libav.js, by scripts/build-audio-decoder.sh. The two files are not merged with the app and
 can be replaced by another build; see the plugin's THIRD-PARTY-NOTICES.md.
 
+Notes are heard in recordings (plugin `transcribe`) by the model Basic Pitch, Copyright 2022 Spotify AB, Apache License 2.0,
+https://github.com/spotify/basic-pitch-ts (model/, unchanged), computed by TensorFlow.js, Copyright Google LLC, Apache License
+2.0, https://github.com/tensorflow/tfjs; see the plugin's THIRD-PARTY-NOTICES.md.
+
 The lists of free songs (plugin `source-openscore`, songs.json and quartets.json) are made from the corpora OpenScore
 Lieder, https://github.com/OpenScore/Lieder, and OpenScore String Quartets,
 https://github.com/OpenScore/StringQuartets – both CC0 1.0. The scores are not part of the app; it loads one when asked

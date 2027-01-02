@@ -15,6 +15,7 @@
     "**/dist/**",
     "package-lock.json",
     "src/plugins/builtin/format-ffmpeg/decoder/**",
+    "src/plugins/builtin/transcribe/model/**",
     "src/plugins/builtin/source-openscore/quartets.json",
     "src/plugins/builtin/soundfonts/free.json",
     "src/plugins/builtin/source-openscore/songs.json",
