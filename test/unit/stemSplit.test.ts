@@ -34,7 +34,7 @@ const byPitch: Estimate = async (mix) => {
   return { vocals: bins(93, BINS), drums: none, bass: bins(0, 93), other: none };
 };
 async function parts(left: Float32Array, right: Float32Array, groups: Stem[][], estimate = byPitch) {
-  const pieces = [];
+  const pieces: [Float32Array, Float32Array][][] = [];
   for await (const piece of split([left, right], groups, estimate)) {
     pieces.push(piece);
   }
