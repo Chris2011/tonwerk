@@ -6,6 +6,17 @@ const SLOWEST = 60;
 const FASTEST = 180;
 const MIDDLE = 120;
 
+/** A recording that sounds this soon (s) was cut at its first note: nothing quiet comes before it, so no attack is heard. */
+const AT_ONCE = 0.05;
+
+/** The attacks (seconds) with the first note of a recording that begins with it. */
+export function withStart(attacks: readonly number[], channels: readonly Float32Array[], rate: number): number[] {
+  const peak = channels.reduce((most, channel) => channel.reduce((a, v) => Math.max(a, Math.abs(v)), most), 0);
+  const starts = channels.map((channel) => channel.findIndex((v) => Math.abs(v) > peak / 10)).filter((at) => at >= 0);
+  const start = Math.min(...starts) / rate;
+  return start < AT_ONCE ? [start, ...attacks.filter((at) => at > start + AT_ONCE)] : [...attacks];
+}
+
 /**
  * The beats of a take played without a click (seconds): the steady pulse that most attacks keep, then followed beat by
  * beat – each pulled to an attack close to where it is due, so the pulse drifts with the player. Fewer than three

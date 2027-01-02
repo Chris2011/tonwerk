@@ -36,6 +36,7 @@ export function registerStemSplit(ctx: PluginContext, splitter: Splitter, model:
     }
     return result.value;
   }
+  const has = (id: string) => ctx.commands.list().some((c) => c.id === id);
   function find(id: string) {
     const found = recordingsOf(ctx.project.get()).find(({ clip }) => clip.id === id);
     if (!found) {
@@ -49,7 +50,7 @@ export function registerStemSplit(ctx: PluginContext, splitter: Splitter, model:
     title: 'stem-split.commands.split',
     palette: false,
     description:
-      'Takes a recording of a whole band in the open song (an audio clip) apart into tracks: `vocals`, `drums`, `bass` and `other` (guitars, keys and the rest). Stems not asked for stay together on one more track, so `["vocals"]` gives the vocals and the music without them. The recording is muted, not changed. Takes a minute or more for a song. Needs a model the user loads once on the page `/stem-split`; without it, `stem-split.noModel`. Returns `stems`, `trackId` and `clipId` of each new track.',
+      'Takes a recording of a whole band in the open song (an audio clip) apart into tracks: `vocals`, `drums`, `bass` and `other` (guitars, keys and the rest). Stems not asked for stay together on one more track, so `["vocals"]` gives the vocals and the music without them. The recording is muted, not changed; when nothing else is in the song, its tempo follows the recording. Takes a minute or more for a song. Needs a model the user loads once on the page `/stem-split`; without it, `stem-split.noModel`. Returns `stems`, `trackId` and `clipId` of each new track.',
     params: {
       type: 'object',
       properties: {
@@ -89,8 +90,16 @@ export function registerStemSplit(ctx: PluginContext, splitter: Splitter, model:
     remote: false,
     undoable: true,
     run: async ({ clipId, groups, sources }: { clipId: string; groups: Stem[][]; sources: string[] }): Promise<Part[]> => {
+      const song = ctx.project.get();
+      // nothing else in the song: its bars fit the recording before there are several, and notes written later fit them too
+      if (song.tracks.reduce((sum, t) => sum + ('clips' in t ? t.clips.length : 0), 0) === 1 && has('audio-tools.smartTempo')) {
+        const followed = await ctx.commands.execute('audio-tools.smartTempo', { id: clipId });
+        if (!followed.ok && followed.error.code !== 'audio-tools.noBeat') {
+          throw followed.error;
+        }
+      }
       const { track, clip } = find(clipId);
-      // as they were before anything changes
+      // as they were before the new tracks
       const { name } = track;
       const { startTick, gainDb, fadeInSamples, fadeOutSamples, fixedTempo } = clip;
       const scale = RATE / (await store.info(clip.sourceId)).sampleRate;
@@ -99,7 +108,9 @@ export function registerStemSplit(ctx: PluginContext, splitter: Splitter, model:
         const sourceId = sources[i]!;
         const { frames } = await store.info(sourceId);
         const what = ctx.i18n.t(
-          stems.length > 1 ? `stem-split.together.${stems.includes('vocals') ? 'rest' : 'music'}` : `stem-split.stems.${stems[0]}`,
+          stems.length > 1
+            ? `stem-split.together.${stems.length === 3 && !stems.includes('vocals') ? 'music' : 'rest'}`
+            : `stem-split.stems.${stems[0]}`,
         );
         // sounds like the track it comes from, effects and all
         const trackId = await run<string>('track.addLike', { track: { ...track, name: `${name} – ${what}` } });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normaliseDb, peakOf, soundRanges } from '@/plugins/builtin/audio-tools/analyse';
 import { pitchShift, stretch } from '@/audio/stretch';
 import { attacksOf, slicesOf } from '@/plugins/builtin/audio-tools/quantise';
-import { beatsOf, bpmOf } from '@/plugins/builtin/audio-tools/beats';
+import { beatsOf, withStart, bpmOf } from '@/plugins/builtin/audio-tools/beats';
 import { soundTools } from '@/plugins/builtin/audio-tools/sound';
 import { notesOf, pitchTrack, shiftPitch, shiftsOf, sourceOf } from '@/plugins/builtin/audio-tools/tune';
 import { PPQ, timelineOf } from '@/plugin-api';
@@ -183,6 +183,15 @@ describe('smart tempo', () => {
     const eighths = Array.from({ length: 32 }, (_, i) => i * (60 / 90 / 2));
     const beats = beatsOf(eighths);
     expect(bpmOf(beats.at(-1)! - beats[0]!, beats.length - 1, 4)).toBeCloseTo(90, 0);
+  });
+
+  it('counts the note a recording begins with as its first beat, and nothing when it begins quietly', () => {
+    const cut = new Float32Array(8000).fill(0.5, 160);
+    expect(withStart([0.3, 0.6], [cut], 8000)).toEqual([0.02, 0.3, 0.6]);
+    expect(withStart([0.021, 0.3], [cut], 8000)).toEqual([0.02, 0.3]);
+    const quiet = new Float32Array(8000).fill(0.01).fill(0.5, 2400);
+    expect(withStart([0.3, 0.6], [quiet], 8000)).toEqual([0.3, 0.6]);
+    expect(withStart([], [new Float32Array(10)], 8000)).toEqual([]);
   });
 
   it('hears no beat in too few attacks, and counts tempo in quarter notes', () => {

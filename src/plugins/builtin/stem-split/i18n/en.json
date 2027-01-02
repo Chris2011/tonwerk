@@ -18,7 +18,7 @@
     "splitting": "Splitting … {percent} %",
     "progress": "How much of the song is split",
     "stop": "Stop",
-    "hint": "Takes a minute or more for a song. A little of the other instruments stays audible on every track. Guitars and keys are both in “Other instruments”.",
+    "hint": "Takes a minute or more for a song. A little of the other instruments stays audible on every track. Guitars and keys are both in “Other instruments”, their low notes often on the bass track.",
     "done": "One track made. The recording itself is muted. | {count} tracks made. The recording itself is muted.",
     "listen": "Listen",
     "silence": "Stop",

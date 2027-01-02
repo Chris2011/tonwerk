@@ -1,6 +1,6 @@
 import { AppError, GRIDS, timelineOf, type Grid, type PluginContext } from '@/plugin-api';
 import { normaliseDb, peakOf, soundRanges } from './analyse';
-import { beatsOf, bpmOf } from './beats';
+import { beatsOf, withStart, bpmOf } from './beats';
 import { endsOf, notesOf, pitchTrack, shiftPitch, shiftsOf, sourceOf, type NoteEdit } from './tune';
 import { attacksOf, slicesOf } from './quantise';
 import { monoOf, soundTools } from './sound';
@@ -228,10 +228,13 @@ export function registerAudioTools(ctx: PluginContext): void {
     run: async (p: { id: string; sensitivity?: number }) => {
       const { clip } = find(p?.id);
       const { channels, rate } = await audioOf(clip);
+      const attacks = attacksOf(channels, rate, p.sensitivity).filter((at) => at > 0);
       const beats = beatsOf(
-        attacksOf(channels, rate, p.sensitivity)
-          .filter((at) => at > 0)
-          .map((at) => at / rate),
+        withStart(
+          attacks.map((at) => at / rate),
+          channels,
+          rate,
+        ),
       );
       const timeline = timelineOf(ctx.project.get());
       const lead = (beats[0] ?? 0) * 1000;

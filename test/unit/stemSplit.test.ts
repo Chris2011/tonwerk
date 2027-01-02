@@ -158,7 +158,7 @@ describe('a recording of the song taken apart', () => {
       run<string>('clip.add', { trackId, sourceId: 'take', startTick, offsetSamples: 24_000, lengthSamples: 48_000 });
     const clipId = await add(960);
     await run('clip.set', { id: clipId, gainDb: -3, fadeInSamples: 480 });
-    return { store, history, run, add, read, takeApart, clipId };
+    return { store, history, commands, run, add, read, takeApart, clipId };
   }
 
   it('gives each its own track at the same place, as loud, and mutes the recording – in one undo step', async () => {
@@ -178,6 +178,19 @@ describe('a recording of the song taken apart', () => {
     });
     await history.undo();
     expect(store.project.tracks.map(({ name, mute }) => [name, !!mute])).toEqual([['Song', false]]);
+  });
+
+  it('lets the tempo follow a recording that is alone in the song, before the tracks are made', async () => {
+    const { store, run, add, clipId, commands } = await setup();
+    const followed = vi.fn(async ({ id }: { id: string }) => void (await run('clip.move', { id, startTick: 1920 })));
+    commands.register({ id: 'audio-tools.smartTempo', title: 'x', run: followed });
+    await run('stem-split.split', { clipId, stems: ['vocals', 'drums'] });
+    expect(followed).toHaveBeenCalledTimes(1);
+    const starts = store.project.tracks.map((t) => (t.kind === 'audio' ? [t.name, t.clips[0]!.startTick] : []));
+    expect(starts).toEqual(['Song', 'Song – vocals', 'Song – drums', 'Song – rest'].map((name) => [name, 1920]));
+    await add(96_000);
+    await run('stem-split.split', { clipId });
+    expect(followed).toHaveBeenCalledTimes(1);
   });
 
   it('mutes no other clip of the track', async () => {
