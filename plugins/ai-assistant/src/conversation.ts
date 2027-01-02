@@ -3,7 +3,7 @@ import { AppError, type CommandInfo, type HelpDoc, type Result } from '@/plugin-
 import { chat, splitThinking, type ChatMessage, type ToolCall } from './chat';
 import { newId, type Action, type ChatHistory, type ChatTurn, type Source } from './history';
 import type { AiConfig } from './providers';
-import { createTools, FIND, isChange, PATTERN_RULES, PATTERNS, SONG, tidyPatterns, tidySong, toolName } from './tools';
+import { createTools, FIND, isChange, PATTERN_RULES, PATTERNS, SONG, TUNE, tidyPatterns, tidySong, toolName } from './tools';
 
 /** How many earlier messages the model sees – more cost time and memory, fewer make it forget. */
 const CONTEXT_TURNS = 12;
@@ -55,6 +55,10 @@ function systemPrompt(language: string): string {
     'Asked for a whole song, write it with session-players_song, each part with chords of its own in the key and style asked for;',
     'verse and chorus come back. To change it, send all of it again with the change. For example parts:',
     '\nIntro (4, keys, soft): Em | D\nVerse (8): G | Bm | C | D\nChorus (8): C | G | D | Em\nVerse\nChorus\nBridge (8, plain): Am | Em | F | D\nChorus\nOutro (4, soft): C | G\n',
+    'Given words to sing, or asked for a song with words, write its tune with songwriting_tune: give it only the words, a line each, an empty line',
+    'between verse and chorus, each with its name above it such as [Verse]; it finds the notes itself. Words of your own rhyme and have 5 to 9 syllables a line.',
+    'A new song with words is two calls in one answer: session-players_song, then songwriting_tune. Asked for another tune for the same words, call songwriting_tune without words.',
+    'Asked for chords that fit the tune of the user, call songwriting_chords, with other: true for others than there are.',
     'Only faster or slower: project_setTempo. Does no tool fit, look for one with find_tools.',
     "With a question come excerpts from Tonwerk's own help: for questions about Tonwerk, answer from them and say",
     'nothing about features they do not mention; if they do not answer it, say so.',
@@ -141,7 +145,7 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
       .at(-1)?.arguments;
   /** What a model sends as arguments, as the command takes it. */
   function tidy(command: string | undefined, given: Record<string, unknown>): Record<string, unknown> {
-    if (command === SONG) {
+    if (command === SONG || command === TUNE) {
       return tidySong(given);
     }
     if (command !== PATTERNS) {

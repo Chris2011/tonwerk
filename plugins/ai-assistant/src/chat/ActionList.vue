@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { TwBadge, TwButton } from '@/shared/ui';
 import type { Conversation } from '../conversation';
 import type { Action, ChatTurn } from '../history';
-import { PATTERNS, SONG } from '../tools';
+import { CHORDS, PATTERNS, SONG, TUNE } from '../tools';
 
 /**
  * The commands an answer asked to run: each with its title and arguments, music as its text. While the answer waits,
@@ -16,8 +16,8 @@ const { t } = useI18n();
 const waiting = computed(() => turn.status === 'waiting');
 const TONES = { proposed: 'primary', done: 'success', failed: 'error', declined: 'neutral' } as const;
 const STATES = { proposed: '', done: 'done', failed: 'failed', declined: 'declined' } as const;
-/** The argument that is music as text: patterns, or the parts of a song with their chords. */
-const MUSIC: Record<string, string> = { [PATTERNS]: 'text', [SONG]: 'parts' };
+/** The argument that is music as text: patterns, or the parts of a song with their chords, the words for a tune. */
+const MUSIC: Record<string, string> = { [PATTERNS]: 'text', [SONG]: 'parts', [TUNE]: 'words' };
 function musicOf({ command, arguments: given }: Action): string | undefined {
   const text = given[MUSIC[command] ?? ''];
   return typeof text === 'string' ? text : undefined;
@@ -25,11 +25,11 @@ function musicOf({ command, arguments: given }: Action): string | undefined {
 /** What becomes of the music that is there. */
 const hintOf = ({ command, state, arguments: { again } }: Action) =>
   state !== 'proposed' ? '' : command === SONG ? t('ai-assistant.actions.newSong') : again ? t('ai-assistant.actions.again') : '';
-/** Patterns can be heard before; a song once it is written, as long as it can be undone. */
+/** Patterns can be heard before; what else is written into the song once it is there, as long as it can be undone. */
 const canListen = (action: Action) =>
   action.command === PATTERNS
     ? action.state === 'proposed'
-    : action.command === SONG && action.state === 'done' && conversation.canUndo(turn);
+    : [SONG, TUNE, CHORDS].includes(action.command) && action.state === 'done' && conversation.canUndo(turn);
 const args = (action: Action) =>
   Object.entries(action.arguments)
     .filter(([key]) => key !== 'again' && (key !== MUSIC[action.command] || !musicOf(action)))

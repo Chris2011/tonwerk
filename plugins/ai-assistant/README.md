@@ -18,7 +18,13 @@ Ask for a change – “faster”, “no hi-hat” – and what it wrote is repl
 
 “Write me a whole pop song” or “A sad song in D minor, with piano at the start”. You see the parts with their chords; **Run** has the
 [band](../../src/plugins/builtin/session-players/README.md) play them, and **Listen** plays the song. Then change it: “Other chords in the
-chorus, and louder”. There is no tune yet. If the open song has music of your own, it is saved and a new song begins.
+chorus, and louder”. If the open song has music of your own, it is saved and a new song begins.
+
+## Words, tunes and chords
+
+- “A song with words about the sea”: the model writes the words, Tonwerk the [tune](../../src/plugins/builtin/songwriting/README.md)
+  for them. Or give it words of your own: “A tune for these words: …”.
+- “Find chords for my tune”, when there is one in the open song.
 
 ## How good it is
 

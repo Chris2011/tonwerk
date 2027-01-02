@@ -5,7 +5,17 @@ import { readProgram } from '@/plugins/builtin/live-coding/program';
 import { createConversation, type Actions } from '../../plugins/ai-assistant/src/conversation';
 import { createHistory } from '../../plugins/ai-assistant/src/history';
 import { DEFAULT_CONFIG } from '../../plugins/ai-assistant/src/providers';
-import { createTools, FIND, findCommands, isChange, PATTERNS, SONG, tidyPatterns, tidySong } from '../../plugins/ai-assistant/src/tools';
+import {
+  createTools,
+  FIND,
+  findCommands,
+  isChange,
+  PATTERNS,
+  SONG,
+  TUNE,
+  tidyPatterns,
+  tidySong,
+} from '../../plugins/ai-assistant/src/tools';
 
 const command = (id: string, description = '', more: Partial<CommandInfo> = {}): CommandInfo => ({
   id,
@@ -20,6 +30,7 @@ const command = (id: string, description = '', more: Partial<CommandInfo> = {}):
 const COMMANDS = [
   command(PATTERNS, 'Writes patterns into the open song'),
   command(SONG, 'Writes a whole song'),
+  command(TUNE, 'Writes a tune for words'),
   command('metronome-ui.setTempo', 'Sets the tempo of the metronome'),
   command('library.openSong', 'Opens a song of the library'),
   command('project.exportFile', 'Gives the open song as a file'),
@@ -41,16 +52,16 @@ describe('the tools of the AI assistant', () => {
   it('offers few tools, and those it has looked up', () => {
     const tools = createTools(() => COMMANDS);
     const names = () => tools.offer().specs.map((s) => s.name);
-    expect(names()).toEqual(['live-coding_add', 'session-players_song', FIND]);
+    expect(names()).toEqual(['live-coding_add', 'session-players_song', 'songwriting_tune', FIND]);
     expect(tools.find('metronome tempo')).toContain('metronome-ui_setTempo: Sets the tempo');
     expect(tools.find('metronome tempo')).not.toContain('secret');
     expect(names()).toContain('metronome-ui_setTempo');
     for (let i = 0; i < 30; i++) {
       tools.find(`thing${i}`);
     }
-    expect(names().length).toBeLessThan(16);
+    expect(names().length).toBeLessThan(17);
     tools.forget();
-    expect(names()).toEqual(['live-coding_add', 'session-players_song', FIND]);
+    expect(names()).toEqual(['live-coding_add', 'session-players_song', 'songwriting_tune', FIND]);
   });
 });
 
@@ -134,6 +145,21 @@ describe('music from the AI assistant', () => {
     expect(heard).toEqual(['undefined']);
     await conversation.send('Louder');
     expect(heard).toEqual(['undefined', 'silence']);
+  });
+
+  it('gives words for a tune on as lines, after the song they are for', async () => {
+    const answer = [
+      { name: 'session-players_song', arguments: { parts: 'Verse: C' } },
+      { name: 'songwriting_tune', arguments: { words: ['[Verse]', 'Rain is falling'], mood: null } },
+    ];
+    const { conversation, turns, ran, heard } = await setUp([answer]);
+    await conversation.send('A song about rain');
+    const turn = turns()[1]!;
+    expect(turn.actions![1]!.arguments).toEqual({ words: '[Verse]\nRain is falling' });
+    await conversation.confirm(turn);
+    expect(ran).toEqual([SONG, TUNE]);
+    await conversation.listen(turn.actions![1]!);
+    expect(heard).toEqual(['undefined']);
   });
 
   it('takes patterns with the same parts for a change, others for more', async () => {

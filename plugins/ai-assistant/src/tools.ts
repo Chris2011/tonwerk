@@ -9,6 +9,9 @@ export const PATTERNS = 'live-coding.add';
 
 /** The command that writes a whole song for the band. */
 export const SONG = 'session-players.song';
+/** Write a tune for words, and chords for a tune. */
+export const TUNE = 'songwriting.tune';
+export const CHORDS = 'songwriting.chords';
 
 /** Told to the model with music that cannot be read. */
 export const PATTERN_RULES =
@@ -37,7 +40,7 @@ export function isChange(before: unknown, now: unknown): boolean {
   return [...a].every((p) => b.has(p)) || [...b].every((p) => a.has(p));
 }
 
-/** A song as small models like to send it: line ends as signs, numbers in quotes, what is left open as null or empty. */
+/** A song, or words for a tune, as small models like to send them: line ends as signs, numbers in quotes, what is left open as null or empty. */
 export const tidySong = (given: Record<string, unknown>): Record<string, unknown> =>
   Object.fromEntries(
     Object.entries(given)
@@ -55,6 +58,8 @@ export const tidySong = (given: Record<string, unknown>): Record<string, unknown
 const ALWAYS = new Set([
   PATTERNS,
   SONG,
+  TUNE,
+  CHORDS,
   'session-players.play',
   'project.get',
   'project.new',
