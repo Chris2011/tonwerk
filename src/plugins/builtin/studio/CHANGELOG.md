@@ -3,7 +3,17 @@
 The plugin `studio`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.4.0] – Unreleased
+## [1.5.0] – Unreleased
+
+### Added
+
+- **🪶 Make it easier** opens the page that makes the song easier to play.
+
+### Fixed
+
+- The title of a song stays readable on narrower windows, however many buttons stand beside it.
+
+## [1.4.0] – 2027-01-02 · Tonwerk 0.42.0
 
 ### Added
 

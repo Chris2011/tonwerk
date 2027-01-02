@@ -441,6 +441,21 @@ test('tune and chords', async ({ page }) => {
   await shot(page, 'songwriting');
 });
 
+test('a song made easier', async ({ page }) => {
+  await page.goto('/scripting');
+  await page.getByTestId('script-code').fill(`const t = tw.addTrack('Piano', 'piano')
+t.add(...[68, 70, 72, 73, 75, 73, 72, 70].map((note, i) => ({ start: i / 4, length: 0.25, note })), { start: 2, length: 2, note: 68 })
+tw.run('chord.write', { chords: [{ tick: 0, chord: 'Abmaj7' }] })
+tw.run('project.rename', { title: 'Evening song' })`);
+  await page.getByTestId('script-run').click();
+  await expect(page.getByTestId('script-undo')).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('link', { name: 'To the studio' }).click();
+  await page.getByTestId('studio-simpler').click();
+  await page.getByTestId('simpler-make').click();
+  await expect(page.getByTestId('simpler-done')).toBeVisible();
+  await shot(page, 'simpler-song');
+});
+
 test('music ideas', async ({ page }) => {
   await page.goto('/scripting/ideas');
   await page.getByTestId('idea-make').click();

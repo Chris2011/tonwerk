@@ -953,6 +953,39 @@ test('clip launcher: parts of the song as scenes, started on the next bar – in
   await expect(scenes.nth(parts)).toContainText(await scenes.nth(1).innerText());
 });
 
+test('a song made easier: key, chords and notes, and back again', async ({ page }) => {
+  await page.goto('/scripting');
+  await page.getByTestId('script-code').fill(`const t = tw.addTrack('Piano', 'piano')
+t.add(...[68, 70, 72, 73, 75, 73, 72, 70].map((note, i) => ({ start: i / 4, length: 0.25, note })), { start: 2, length: 2, note: 68 })
+tw.run('chord.write', { chords: [{ tick: 0, chord: 'Abmaj7' }] })`);
+  await page.getByTestId('script-run').click();
+  await expect(page.getByTestId('script-undo')).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('link', { name: 'To the studio' }).click();
+  const chord = page.getByTestId('studio-chord');
+  await expect(chord).toHaveText('A♭maj7');
+
+  await page.getByTestId('studio-simpler').click();
+  await page.getByTestId('simpler-make').click();
+  const done = page.getByTestId('simpler-done');
+  await expect(done).toContainText('It is in G now');
+  await expect(done).toContainText('5 notes instead of 9');
+  await page.getByTestId('simpler-make').click();
+  await expect(done).toContainText('that easy already');
+  // pro mode: only what is switched on
+  await page.getByTestId('mode-pro').click();
+  await page.getByRole('switch', { name: 'Fewer notes' }).click();
+  await page.getByTestId('simpler-level-easiest').click();
+  await page.getByTestId('simpler-make').click();
+  await expect(done).toContainText('that easy already');
+  await page.getByRole('switch', { name: 'Fewer notes' }).click();
+  await page.getByTestId('simpler-make').click();
+  await expect(done).toContainText('3 notes instead of 5');
+  await page.getByTestId('simpler-undo').click();
+  await expect(done).toHaveCount(0);
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await expect(chord).toHaveText('G');
+});
+
 test('tune and chords: words become a tune, the tune gets other chords, in the studio too', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();

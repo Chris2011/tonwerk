@@ -33,6 +33,7 @@ const canBeat = studio.has('beat-maker.open');
 const canTab = studio.has('notation-editor.new');
 const canBand = studio.has('session-players.open');
 const canWrite = studio.has('songwriting.open');
+const canSimplify = studio.has('songwriting.openSimpler');
 const canLoops = studio.has('loops.open');
 const canJam = studio.has('clip-launcher.open');
 const canTemplate = studio.has('templates.open');
@@ -78,7 +79,7 @@ onBeforeUnmount(studio.stop);
       <h1 class="sr-only">{{ project.title }}</h1>
       <TwInput
         :model-value="project.title"
-        class="font-display order-last text-xl font-semibold sm:order-none sm:max-w-md sm:flex-1"
+        class="font-display order-last text-xl font-semibold sm:order-none sm:max-w-md sm:min-w-56 sm:flex-1"
         :aria-label="t('studio.song.title')"
         data-testid="studio-title"
         @change="rename"
@@ -102,6 +103,14 @@ onBeforeUnmount(studio.stop);
         data-testid="studio-export"
         @click="run('export-audio.open')"
         >⤓ {{ t('studio.song.export') }}</TwButton
+      >
+      <TwButton
+        v-if="canSimplify && project.tracks.length"
+        variant="ghost"
+        size="sm"
+        data-testid="studio-simpler"
+        @click="run('songwriting.openSimpler')"
+        >🪶 {{ t('studio.song.simpler') }}</TwButton
       >
       <TwButton v-if="canSnap && !bare" variant="ghost" size="sm" data-testid="studio-snapshots" @click="run('snapshots.open')"
         >📌 {{ t('studio.song.snapshots') }}</TwButton
