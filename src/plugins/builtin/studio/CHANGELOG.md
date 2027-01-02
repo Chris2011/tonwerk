@@ -3,6 +3,13 @@
 The plugin `studio`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.4.0] – Unreleased
+
+### Added
+
+- **＋ Words and tune** opens the page where words get a tune and a tune gets chords.
+- **🪄 Find chords for the tune** beside the chords of the key. A tune made for words changes with the chords, as the band does.
+
 ## [1.3.2] – 2026-12-29 · Tonwerk 0.21.0
 
 ### Fixed

@@ -209,6 +209,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `snapshots` | Named project versions and session archive (7.6) | P6 |
 | `beat-maker` | Pattern/step sequencer | P7 |
 | `loops` | Loop library (own, CC0) | P7 |
+| `songwriting` | Chords for a tune, a tune for words, worked out with rules | P11 ✅ |
 | `templates` | Song templates "Rock song", "Podcast", "Beat"; track templates | P7 |
 | `clip-launcher` | Clip and scene grid for jamming and live performance, record into the arrangement (7.6) | P7 |
 | `format-lmms` | LMMS `.mmp`/`.mmpz` (note patterns, tempo, tracks) | P8 |
@@ -1339,7 +1340,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] `ai-assistant`: a beat, bass line or chords from a sentence – read, heard, then taken in on a yes; few tools for small models,
   the others looked up
 - [x] `ai-assistant`: a whole song from a sentence (chords, sections, band), and changes to what it just wrote ("faster", "no hi-hat")
-- [ ] `ai-assistant`: chords for a tune, a tune for lyrics, a song made simpler
+- [x] `songwriting`: chords for a tune, a tune for words – with a button, and from a sentence in the chat
+- [ ] `ai-assistant`: a song made simpler
 - [ ] `transcribe`: audio to notes (Basic Pitch), then to a tab as a draft to correct
 - [ ] `stem-split`: a song into vocals, drums, bass and the rest (model downloaded only after a yes)
 - [ ] Acceptance: an MP3, the guitar alone, a tab draft of it. "Make me a rock beat" ✅ (`aiAssistant.spec.ts`)
@@ -1427,6 +1429,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-02 – **P11, a tune for words, chords for a tune** (new `songwriting` 1.0.0, `ai-assistant` 1.4.0, `session-players` 1.2.0,
+  `studio` 1.4.0, app 0.42.0). Worked out with rules, not by the model: it is there at once, works without an AI, and small models write
+  poor notes. Chords: key by note weights, then the best way through the chords of the key (Viterbi). Tune: syllables by rules for
+  German and English, strong ones on strong beats, then pitches over the chords with small steps; the same kind of part gets a like
+  tune. It follows chord changes like the band does. `qwen3:8b` without a graphics card: 14–50 s for a call once it is loaded; words of
+  its own rhyme now and then. It asked for sevenths nobody wanted, hence "leave it out" in the description. Not yet: chords for a
+  recording (needs `transcribe`), upbeats, a dictionary of syllables.
 - 2027-01-01 – **P11, a whole song from a sentence** (`ai-assistant` 1.3.0, `session-players` 1.1.0, `live-coding` 1.4.0, app 0.41.0).
   The model only lays the song out, the band plays it (`session-players.song`). The parts are lines of text, `Verse (8): G | D`, not
   JSON: measured with `qwen3:8b` on a computer without a graphics card, a song took 112 s instead of 202 s. It is written over itself,

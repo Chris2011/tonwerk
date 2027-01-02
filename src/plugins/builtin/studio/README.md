@@ -16,6 +16,8 @@ Record a song track by track.
 - **Shorter, softer:** drag a chosen clip's edges to shorten it, and the dots on top to fade it in and out. Keys:
   `Alt` + arrows move its start, `Shift` + arrows its end; `I` and `O` lengthen the fades, with `Shift` they get shorter.
 - **Chords:** press **＋ Chords**, choose the key and tap a chord for each bar; tap one in the row to change or remove it.
+  **🪄 Find chords for the tune** works them out from the notes in the song; **＋ Words and tune** makes a
+  [tune for your words](../songwriting/README.md).
   In pro mode write them: `C | Am | F G | %` – a bar between two lines, `.` or `%` holds, `-` is none – or paste a chord
   sheet. The row shows chords; it makes no sound.
 - **Audio files** (WAV, MP3, FLAC, OGG …) become tracks: press **Add an audio file**, or drop them on the song.
