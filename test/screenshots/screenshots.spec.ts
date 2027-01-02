@@ -457,6 +457,12 @@ tw.run('project.rename', { title: 'Evening song' })`);
   await shot(page, 'simpler-song');
 });
 
+test('split a song', async ({ page }) => {
+  await page.goto('/stem-split');
+  await expect(page.getByTestId('stem-split-model')).toBeVisible();
+  await shot(page, 'stem-split');
+});
+
 test('notes from a recording', async ({ page }) => {
   await page.goto('/transcribe');
   const chooser = page.waitForEvent('filechooser');

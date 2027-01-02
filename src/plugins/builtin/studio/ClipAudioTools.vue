@@ -7,8 +7,8 @@ import { TwButton, TwRange, TwSelect } from '@/shared/ui';
  * For the chosen recording, when the audio tools are on: louder to the top, backwards, the quiet cut out, slower or
  * faster, higher or lower – in simple mode by a step, in pro mode by any amount; and the song's tempo following a take.
  */
-/** `grid`: the studio's, for simple mode (none: quarter beats). `notes`: whether its notes can be written. */
-const { pro, busy, grid, notes } = defineProps<{ pro: boolean; busy: boolean; grid: string; notes?: boolean }>();
+/** `grid`: the studio's, for simple mode (none: quarter beats). `notes`, `stems`: whether its notes can be written, and it can be taken apart. */
+const { pro, busy, grid, notes, stems } = defineProps<{ pro: boolean; busy: boolean; grid: string; notes?: boolean; stems?: boolean }>();
 const emit = defineEmits<{
   normalise: [targetDb: number];
   reverse: [];
@@ -19,6 +19,7 @@ const emit = defineEmits<{
   smartTempo: [sensitivity: number];
   tune: [amount: number];
   notes: [];
+  stems: [];
 }>();
 const { t } = useI18n();
 
@@ -56,6 +57,9 @@ const thresholds = computed(() => ['-60', '-50', '-40', '-30'].map((v) => ({ val
     <TwButton v-if="notes" size="sm" variant="outline" :disabled="busy" data-testid="studio-clip-transcribe" @click="emit('notes')"
       >🎼 {{ t('studio.tools.notes') }}</TwButton
     >
+    <TwButton v-if="stems" size="sm" variant="outline" :disabled="busy" data-testid="studio-clip-stems" @click="emit('stems')">{{
+      t('studio.tools.stems')
+    }}</TwButton>
     <TwButton size="sm" variant="outline" :disabled="busy" data-testid="studio-normalise" @click="emit('normalise', Number(target))">{{
       t('studio.tools.normalise')
     }}</TwButton>

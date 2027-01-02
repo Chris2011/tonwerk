@@ -15,7 +15,7 @@ export const studioPlugin: Plugin = {
     name: 'studio.name',
     description: 'studio.description',
     icon,
-    version: '1.6.0',
+    version: '1.7.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',

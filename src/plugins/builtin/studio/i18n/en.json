@@ -66,6 +66,7 @@
       "band": "Band",
       "songwriting": "Words and tune",
       "transcribe": "Notes from a recording",
+      "stems": "Split a song",
       "simpler": "Make it easier",
       "templates": "Templates",
       "recordNotes": "Record notes",
@@ -221,6 +222,7 @@
     "punched": "Bars recorded again – undo brings the old ones back.",
     "tools": {
       "notes": "Write its notes",
+      "stems": "Split into instruments",
       "normalise": "Louder to the top",
       "reverse": "Backwards",
       "strip": "Cut out the quiet",

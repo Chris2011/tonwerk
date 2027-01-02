@@ -3,7 +3,13 @@
 The plugin `studio`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.6.0] – Unreleased
+## [1.7.0] – Unreleased
+
+### Added
+
+- **＋ Split a song**, and **Split into instruments** at a chosen recording, open the page that takes a song apart.
+
+## [1.6.0] – 2027-01-02 · Tonwerk 0.44.0
 
 ### Added
 

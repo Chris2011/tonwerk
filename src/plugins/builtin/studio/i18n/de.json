@@ -66,6 +66,7 @@
       "band": "Begleitband",
       "songwriting": "Liedtext & Melodie",
       "transcribe": "Noten aus einer Aufnahme",
+      "stems": "Spuren trennen",
       "simpler": "Leichter machen",
       "templates": "Vorlagen",
       "recordNotes": "Noten aufnehmen",
@@ -221,6 +222,7 @@
     "punched": "Takte neu aufgenommen – Rückgängig holt die alten zurück.",
     "tools": {
       "notes": "Noten aufschreiben",
+      "stems": "In Instrumente trennen",
       "normalise": "Bis oben lauter",
       "reverse": "Rückwärts",
       "strip": "Stille raus",

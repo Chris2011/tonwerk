@@ -1010,6 +1010,27 @@ test('notes from a recording: a file becomes a tab beside it, written anew for a
   await expect(page.getByTestId('studio-track').nth(1)).toContainText('Riff – notes');
 });
 
+test('split a song: says what it loads, loads it only when asked, and tells when that fails', async ({ page }) => {
+  const asked: string[] = [];
+  await page.route('https://huggingface.co/**', (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({ body: 'not the model', headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
+  await page.getByTestId('studio-stem-split').click();
+  const model = page.getByTestId('stem-split-model');
+  await expect(model).toContainText('79 MB');
+  await expect(model).toContainText('huggingface.co');
+  await expect(page.getByTestId('stem-split-make')).toHaveCount(0);
+  expect(asked).toEqual([]);
+  await page.getByTestId('stem-split-fetch').click();
+  await expect(page.getByTestId('toast').filter({ hasText: 'could not be loaded' })).toBeVisible();
+  expect(asked).toHaveLength(1);
+  await expect(page.getByTestId('stem-split-fetch')).toBeEnabled();
+});
+
 test('tune and chords: words become a tune, the tune gets other chords, in the studio too', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();

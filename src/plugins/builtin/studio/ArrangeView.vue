@@ -267,6 +267,7 @@ const loopBox = computed(() => {
 // the audio tools on the chosen recording, when that plugin is on; the clip may be replaced by others
 const canTools = studio.has('audio-tools.normalise');
 const canTranscribe = studio.has('transcribe.open');
+const canStems = studio.has('stem-split.open');
 const working = shallowRef(false);
 async function tool(id: string, params: object): Promise<void> {
   working.value = true;
@@ -376,6 +377,8 @@ watch(
       :busy="working"
       :grid="studio.grid.value"
       :notes="canTranscribe"
+      :stems="canStems"
+      @stems="run('stem-split.open', { clipId: chosenId })"
       @notes="run('transcribe.open', { clipId: chosenId })"
       @normalise="tool('audio-tools.normalise', { targetDb: $event })"
       @reverse="tool('audio-tools.reverse', {})"
