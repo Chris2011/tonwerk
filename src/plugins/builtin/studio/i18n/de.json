@@ -65,6 +65,7 @@
       "jam": "Jammen",
       "band": "Begleitband",
       "songwriting": "Liedtext & Melodie",
+      "transcribe": "Noten aus einer Aufnahme",
       "simpler": "Leichter machen",
       "templates": "Vorlagen",
       "recordNotes": "Noten aufnehmen",
@@ -219,6 +220,7 @@
     },
     "punched": "Takte neu aufgenommen – Rückgängig holt die alten zurück.",
     "tools": {
+      "notes": "Noten aufschreiben",
       "normalise": "Bis oben lauter",
       "reverse": "Rückwärts",
       "strip": "Stille raus",

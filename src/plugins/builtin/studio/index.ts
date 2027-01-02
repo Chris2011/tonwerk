@@ -3,6 +3,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 import { fromScore } from './fromScore';
+import { importAudio, trackName } from './importAudio';
 import { createStudio, FIRST_INSTRUMENT, type Studio } from './studio';
 
 let studio: Studio | undefined;
@@ -14,7 +15,7 @@ export const studioPlugin: Plugin = {
     name: 'studio.name',
     description: 'studio.description',
     icon,
-    version: '1.5.0',
+    version: '1.6.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',
@@ -70,7 +71,24 @@ export const studioPlugin: Plugin = {
         lengthSamples: number;
       }) => {
         const trackId = await own.execute<string>('track.add', { kind: 'audio', name });
-        await own.execute('clip.add', { trackId, ...clip });
+        return own.execute<string>('clip.add', { trackId, ...clip });
+      },
+    });
+    ctx.commands.register({
+      id: 'studio.addFile',
+      title: 'studio.addRecording',
+      palette: false,
+      remote: false,
+      // an audio file at the start of the open song; returns the id of its clip
+      run: async ({ file }: { file: File }) => {
+        const { id, frames } = await importAudio(file, ctx.services.get('audio'), ctx.project.get().sampleRate);
+        return own.execute<string>('studio.addRecording', {
+          sourceId: id,
+          startTick: 0,
+          offsetSamples: 0,
+          lengthSamples: frames,
+          name: trackName(file),
+        });
       },
     });
     ctx.commands.register({

@@ -1,3 +1,4 @@
+import { riffWav } from '../fixtures/riff';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { pluckedString, SAMPLE_RATE } from '../fixtures/signals';
@@ -454,6 +455,16 @@ tw.run('project.rename', { title: 'Evening song' })`);
   await page.getByTestId('simpler-make').click();
   await expect(page.getByTestId('simpler-done')).toBeVisible();
   await shot(page, 'simpler-song');
+});
+
+test('notes from a recording', async ({ page }) => {
+  await page.goto('/transcribe');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('transcribe-file').click();
+  await (await chooser).setFiles({ name: 'My riff.wav', mimeType: 'audio/wav', buffer: riffWav() });
+  await page.getByTestId('transcribe-make').click();
+  await expect(page.getByTestId('transcribe-done')).toBeVisible({ timeout: 60_000 });
+  await shot(page, 'transcribe');
 });
 
 test('music ideas', async ({ page }) => {

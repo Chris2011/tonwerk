@@ -65,6 +65,7 @@
       "jam": "Jam",
       "band": "Band",
       "songwriting": "Words and tune",
+      "transcribe": "Notes from a recording",
       "simpler": "Make it easier",
       "templates": "Templates",
       "recordNotes": "Record notes",
@@ -219,6 +220,7 @@
     },
     "punched": "Bars recorded again – undo brings the old ones back.",
     "tools": {
+      "notes": "Write its notes",
       "normalise": "Louder to the top",
       "reverse": "Backwards",
       "strip": "Cut out the quiet",

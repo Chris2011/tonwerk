@@ -3,7 +3,13 @@
 The plugin `studio`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.5.0] – Unreleased
+## [1.6.0] – Unreleased
+
+### Added
+
+- **＋ Notes from a recording**, and **🎼 Write its notes** at a chosen recording, open the page that writes notes and tabs.
+
+## [1.5.0] – 2027-01-02 · Tonwerk 0.43.0
 
 ### Added
 

@@ -1,3 +1,4 @@
+import { riffWav } from '../fixtures/riff';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { boxOf } from './mouse';
@@ -984,6 +985,29 @@ tw.run('chord.write', { chords: [{ tick: 0, chord: 'Abmaj7' }] })`);
   await expect(done).toHaveCount(0);
   await page.getByRole('link', { name: 'Back to the song' }).click();
   await expect(chord).toHaveText('G');
+});
+
+test('notes from a recording: a file becomes a tab beside it, written anew for a bass', async ({ page }) => {
+  test.slow(); // the model is computed by the processor
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
+  await page.getByTestId('studio-transcribe').click();
+  await expect(page.getByTestId('transcribe-make')).toHaveCount(0);
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('transcribe-file').click();
+  await (await chooser).setFiles({ name: 'Riff.wav', mimeType: 'audio/wav', buffer: riffWav() });
+  await page.getByTestId('transcribe-make').click();
+  const done = page.getByTestId('transcribe-done');
+  await expect(done).toContainText('8 notes written', { timeout: 60_000 });
+  // heard already: another instrument at once, in place of the first
+  await page.getByTestId('transcribe-instrument').selectOption('bass');
+  await page.getByTestId('transcribe-make').click();
+  await expect(done).toContainText('8 notes written');
+  await page.getByTestId('transcribe-hear-notes').click();
+  await page.getByRole('link', { name: 'To the song' }).click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(2);
+  await expect(page.getByTestId('studio-track').nth(1)).toContainText('Riff – notes');
 });
 
 test('tune and chords: words become a tune, the tune gets other chords, in the studio too', async ({ page }) => {
