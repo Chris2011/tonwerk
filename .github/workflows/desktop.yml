@@ -71,7 +71,7 @@ jobs:
         run: |
           mkdir installers
           find "src-tauri/target/${{ matrix.target }}/release/bundle" -type f \
-            \( -name '*-setup.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) -exec cp {} installers/ \;
+            \( -name 'Tonwerk_*.exe' -o -name 'Tonwerk_*.dmg' -o -name 'Tonwerk_*.deb' -o -name 'Tonwerk_*.AppImage' \) -exec cp {} installers/ \;
           ls -l installers
           test -n "$(ls installers)"
 
