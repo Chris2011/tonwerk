@@ -27,7 +27,7 @@
       },
       "install": {
         "question": "How do I install Tonwerk as an app?",
-        "answer": "Chrome or Edge: choose “Install Tonwerk” in the address bar or the menu. iPad: in Safari, Share → “Add to Home Screen”. Tonwerk then has its own icon and window; a new version asks before it loads."
+        "answer": "Chrome or Edge: choose “Install Tonwerk” in the address bar or the menu. iPad: in Safari, Share → “Add to Home Screen”. Tonwerk then has its own icon and window; a new version asks before it loads. For Windows, macOS and Linux there is also a program to download from the releases page on GitHub; it keeps its songs apart from the browser."
       },
       "mode": {
         "question": "What is the difference between simple and pro mode?",

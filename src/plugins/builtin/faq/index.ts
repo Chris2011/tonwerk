@@ -17,7 +17,7 @@ export const faqPlugin: Plugin = {
     name: 'faq.name',
     description: 'faq.description',
     icon,
-    version: '1.0.2',
+    version: '1.0.3',
     apiVersion: API_VERSION,
     builtin: true,
   },

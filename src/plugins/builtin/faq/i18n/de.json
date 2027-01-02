@@ -27,7 +27,7 @@
       },
       "install": {
         "question": "Wie installiere ich Tonwerk als App?",
-        "answer": "Chrome oder Edge: „Tonwerk installieren“ in der Adressleiste oder im Menü. iPad: in Safari Teilen → „Zum Home-Bildschirm“. Tonwerk hat dann ein eigenes Symbol und Fenster; eine neue Version fragt, bevor sie lädt."
+        "answer": "Chrome oder Edge: „Tonwerk installieren“ in der Adressleiste oder im Menü. iPad: in Safari Teilen → „Zum Home-Bildschirm“. Tonwerk hat dann ein eigenes Symbol und Fenster; eine neue Version fragt, bevor sie lädt. Für Windows, macOS und Linux gibt es auch ein Programm zum Herunterladen, auf der Releases-Seite bei GitHub; es hat seine eigenen Songs, getrennt vom Browser."
       },
       "mode": {
         "question": "Was ist der Unterschied zwischen Einfach und Profi?",
