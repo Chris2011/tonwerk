@@ -67,12 +67,6 @@ jobs:
       - name: Build
         run: npx tauri build --target ${{ matrix.target }} -- --locked
 
-      - name: Start it
-        if: runner.os == 'Windows'
-        env:
-          TONWERK_EXE: src-tauri/target/${{ matrix.target }}/release/tonwerk.exe
-        run: npx playwright test -c test/desktop/playwright.config.ts
-
       - name: Collect the installers
         run: |
           mkdir installers
@@ -86,6 +80,20 @@ jobs:
           name: installers-${{ matrix.name }}
           path: installers/
           retention-days: 7
+
+      - name: The Windows app without its installer, to try
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-Windows
+          path: src-tauri/target/${{ matrix.target }}/release/tonwerk.exe
+          retention-days: 7
+
+      - name: Start it
+        if: runner.os == 'Windows'
+        env:
+          TONWERK_EXE: src-tauri/target/${{ matrix.target }}/release/tonwerk.exe
+        run: npx playwright test -c test/desktop/playwright.config.ts
 
       - name: Add them to the release
         if: inputs.tag
