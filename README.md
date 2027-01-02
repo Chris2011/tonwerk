@@ -47,7 +47,8 @@ and keeps your data on your own device.
   **[loops](src/plugins/builtin/loops/README.md)**, or choose a few chords and let a
   **[band](src/plugins/builtin/session-players/README.md)** play along, get
   **[a tune for your words, chords for your tune, or an easier song](src/plugins/builtin/songwriting/README.md)**, or
-  **[the notes of a recording](src/plugins/builtin/transcribe/README.md)**, and
+  **[the notes of a recording](src/plugins/builtin/transcribe/README.md)**,
+  **[split a song](src/plugins/builtin/stem-split/README.md)** into vocals, drums, bass and the rest, and
   **[jam](src/plugins/builtin/clip-launcher/README.md)** with the parts of your song. Then the
   **[mixer](src/plugins/builtin/mixer/README.md)** with effects, **[mastering](src/plugins/builtin/mastering/README.md)** in one
   step, and the **[export](src/plugins/builtin/export-audio/README.md)** as WAV, FLAC, MP3, OGG or Opus.

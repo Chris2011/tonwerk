@@ -112,7 +112,7 @@ A modern, light web stack the owner already knows well.
 | Waveform | an own canvas renderer over stored peaks (ADR-007) | clips in the studio |
 | Storage | **IndexedDB** (Dexie) for projects/library, **OPFS** for audio data | offline, large |
 | Audio decoding | `decodeAudioData`, WebCodecs; plugin **ffmpeg.wasm** for exotic formats | |
-| ML (later) | **onnxruntime-web** / TF.js: Basic Pitch (audio → notes, Apache-2.0), Demucs (stem separation) | |
+| ML (later) | **onnxruntime-web** / TF.js: Basic Pitch (audio → notes, Apache-2.0), Spleeter (stem separation) | |
 | PWA | **vite-plugin-pwa** | install from the browser (desktop, Android, iPad), offline, update prompt |
 | Desktop + native apps (P12) | **Tauri 2** | one build for Windows, macOS, Linux, iOS and Android from the same code: small apps, native file dialogs and file types, native MIDI, better audio latency, auto-update (7.11) |
 | Local AI (P11) | Ollama / LM Studio (local), optionally cloud | AI assistant: create songs, beats and notation, explanations |
@@ -229,7 +229,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `live-coding` | Pattern language, live playback (Codewerk) | P10 – patterns, live, into the studio ✅ |
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 – script API, music ideas (generators), examples ✅ |
 | `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward), approval of new programs ✅, Node package ✅; Tauri bridge open (P12) |
-| `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
+| `stem-split` | Split audio into vocals/drums/bass/other (Spleeter, ONNX) | P11 ✅ |
 | `transcribe` | Audio → notes/tab (Basic Pitch) | P11 ✅ |
 | `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward), beats, parts and whole songs from text ✅ |
 | `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 ✅ |
@@ -866,7 +866,7 @@ something visible and useful early.
 | **P8 Format breadth** | `format-tuxguitar`, `-powertab`, `-musescore`, `-abc`, `-lilypond`, `-mei`, `-tabledit`, `-lmms`, `-soundcraft`, `-ffmpeg`, GP7/MusicXML export, GP3–5 and GPX export (own writers), MuseScore export, sounds that play articulations as written, MP3/OGG export, PDF/print, `source-*` for free libraries, `wam-host`, `docs/formats.md` | Format matrix from chapter 6 fulfilled, a fixture test per format |
 | **P9 Notation editor** | `notation-editor` (visual: tab first, then notation, drums), `notation-text` (TonScript, ABC, alphaTex, LilyPond import), both in sync | Write a song visually **or** as text, both stay in sync; export GP7, MusicXML, MIDI, ABC |
 | **P10 Codewerk + remote control** | `live-coding`, `scripting` (script API `tw`), `remote-api` (bridge, REST, MCP, approval dialog) | Change a beat live in pattern code; an external agent builds a song via MCP and exports it |
-| **P11 AI** | `ai-assistant` (local Ollama, optionally cloud), `stem-split` (Demucs/ONNX), `transcribe` (Basic Pitch) | "Make me a rock beat" → preview → insert; MP3 → isolate the guitar → tab draft |
+| **P11 AI** | `ai-assistant` (local Ollama, optionally cloud), `stem-split` (Spleeter/ONNX), `transcribe` (Basic Pitch) | "Make me a rock beat" → preview → insert; MP3 → isolate the guitar → tab draft |
 | **P12 Platform + polish** | `platform` service, release workflow with desktop installers (7.12), Tauri 2 desktop apps (Windows, macOS, Linux) with updater and file types, Tauri 2 mobile apps (iPad/iPhone, Android) with share extension, iPad polish (Split View, Pencil, gestures), plugin portal, more languages, performance budget, accessibility audit, user docs | Release 1.0: the same Tonwerk in the browser, as PWA, as desktop app and as native app |
 
 ## 9. Risks and countermeasures
@@ -885,7 +885,7 @@ something visible and useful early.
 | **Scope explodes** | Strict phases, every phase runs; "simple mode first"; keep the core small |
 | **alphaTab licence (MPL-2.0)** | Use it as an unmodified dependency; changes to alphaTab files would have to be published |
 | **Storage (large audio files)** | OPFS instead of IndexedDB blobs, precomputed peaks, show the quota |
-| **Licences of libraries and assets** (e.g. Rubber Band is GPL/commercial) | Only licences compatible with Apache-2.0 (MIT, BSD, Apache, LGPL as a separate module) or own code; GPL/AGPL projects (Ardour, LMMS, MuseScore, LilyPond, Strudel …) as a source of ideas only. Planned: alphaTab (MPL-2.0, unmodified), CodeMirror/abcjs (MIT), Basic Pitch (Apache-2.0), Demucs (MIT – check the model weights), ffmpeg.wasm (use an LGPL build as a separate module), SoundFonts (check each). Each new one goes into `NOTICE` and the credits |
+| **Licences of libraries and assets** (e.g. Rubber Band is GPL/commercial) | Only licences compatible with Apache-2.0 (MIT, BSD, Apache, LGPL as a separate module) or own code; GPL/AGPL projects (Ardour, LMMS, MuseScore, LilyPond, Strudel …) as a source of ideas only. Planned: alphaTab (MPL-2.0, unmodified), CodeMirror/abcjs (MIT), Basic Pitch (Apache-2.0), Spleeter (model loaded by the user; not Demucs, whose weights are for research only), ffmpeg.wasm (use an LGPL build as a separate module), SoundFonts (check each). Each new one goes into `NOTICE` and the credits |
 
 ## 10. Quality rules
 
@@ -1343,7 +1343,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] `songwriting`: chords for a tune, a tune for words – with a button, and from a sentence in the chat
 - [x] `songwriting`: a song made simpler (key, chords, notes) – with a button, and from a sentence in the chat
 - [x] `transcribe`: audio to notes (Basic Pitch), then to a tab as a draft to correct
-- [ ] `stem-split`: a song into vocals, drums, bass and the rest (model downloaded only after a yes)
+- [x] `stem-split`: a song into vocals, drums, bass and the rest (model downloaded only after a yes)
 - [ ] Acceptance: an MP3, the guitar alone, a tab draft of it. "Make me a rock beat" ✅ (`aiAssistant.spec.ts`)
 - [ ] Later: sheet music from a photo (OMR), speech input (Whisper)
 
@@ -1429,6 +1429,14 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-02 – **P11, split a song** (new `stem-split` 1.0.0, `studio` 1.7.0, app 0.45.0). Spleeter instead of Demucs: the author of
+  Demucs wrote that its weights are for research only, and took the MIT tag off them in August 2026; the authors of Spleeter call
+  its models MIT in their paper, though the README is silent. The user loads the model (79 MB, Hugging Face, fixed state, SHA-256);
+  it is neither in the repository nor in the app. ONNX Runtime has one thread without special headers, so up to four workers compute one stem
+  each: half the length of a song on 16 threads. Measured with a generated piece (drums, bass, guitar; SDR in dB, in the mix → split):
+  drums 3.9 → 15.7, bass −8.2 → 4.0, guitar −8.1 → 5.5; the tracks add up to the mix at −145 dB. ONNX Runtime (14 MB) is kept out of the
+  offline files and stored with the model. The browser pane of the development tools starts no worker inside a worker on a
+  second port; Chromium does. Not measured: real songs, vocals.
 - 2027-01-02 – **P11, notes from a recording** (new `transcribe` 1.0.0, `studio` 1.6.0, app 0.44.0). Basic Pitch on TensorFlow.js as
   WebAssembly in a worker; only core, converter and the WebAssembly part, not the npm package of the model, which brings an old
   TensorFlow.js. The model (0.7 MB) is part of the app, so it works offline. Measured with six pieces played by our recorded

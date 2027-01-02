@@ -3,7 +3,7 @@
 The plugin `transcribe`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.0.0] – 2027-01-02 · Tonwerk 0.44.0
 
 ### Added
 
