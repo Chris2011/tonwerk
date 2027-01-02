@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { useIntervalFn } from '@vueuse/core';
-import { computed, onUnmounted, shallowRef } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { chordsToText, showNote, timelineOf, type PluginContext } from '@/plugin-api';
 import { TwAlert, TwButton, TwCard, TwPageHeader, TwSegmentedControl, TwSelect, TwTextarea } from '@/shared/ui';
@@ -8,26 +7,12 @@ import { COLOURS, type Colour } from './harmony';
 import { MOODS, type Mood } from './places';
 import { howOf, LENGTHS, tunesOf, type ChordsAsked, type TuneAsked } from './tracks';
 import { VOICES, type Voice } from './tune';
+import { useSong } from './useSong';
 
 /** Words become a tune, a tune gets chords: each with one button, and another go as often as you like. */
 const { ctx } = defineProps<{ ctx: PluginContext }>();
 const { t } = useI18n();
-const settings = ctx.services.get('settings');
-const pro = computed(() => settings.mode() === 'pro');
-const { song } = ctx.services.get('audio');
-const project = computed(() => ctx.project.get());
-
-const busy = shallowRef(false);
-async function run<R>(id: string, params?: unknown): Promise<R | undefined> {
-  busy.value = true;
-  const result = await ctx.commands.execute<R>(id, params);
-  busy.value = false;
-  if (result.ok) {
-    return result.value;
-  }
-  ctx.ui.toast({ kind: 'error', text: `errors.${result.error.code}`, params: result.error.params });
-  return undefined;
-}
+const { pro, project, busy, run, sounds, listen } = useSong(ctx);
 
 // words → tune
 const made = computed(() => howOf(project.value));
@@ -74,18 +59,6 @@ function findChords(): Promise<unknown> {
   };
   return run('songwriting.chords', asked);
 }
-
-const sounds = shallowRef(song.playing);
-useIntervalFn(() => (sounds.value = song.playing), 100);
-async function listen(): Promise<void> {
-  if (song.playing) {
-    await run('song.stop');
-    return;
-  }
-  song.seek(0);
-  await run('song.play', {});
-}
-onUnmounted(() => song.stop());
 </script>
 
 <template>
