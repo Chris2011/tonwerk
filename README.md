@@ -46,7 +46,7 @@ and keeps your data on your own device.
   **[template](src/plugins/builtin/templates/README.md)**, tap a **[beat](src/plugins/builtin/beat-maker/README.md)**, add
   **[loops](src/plugins/builtin/loops/README.md)**, or choose a few chords and let a
   **[band](src/plugins/builtin/session-players/README.md)** play along, get
-  **[a tune for your words, or chords for your tune](src/plugins/builtin/songwriting/README.md)**, and
+  **[a tune for your words, chords for your tune, or an easier song](src/plugins/builtin/songwriting/README.md)**, and
   **[jam](src/plugins/builtin/clip-launcher/README.md)** with the parts of your song. Then the
   **[mixer](src/plugins/builtin/mixer/README.md)** with effects, **[mastering](src/plugins/builtin/mastering/README.md)** in one
   step, and the **[export](src/plugins/builtin/export-audio/README.md)** as WAV, FLAC, MP3, OGG or Opus.

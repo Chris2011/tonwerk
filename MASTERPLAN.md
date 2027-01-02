@@ -209,7 +209,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `snapshots` | Named project versions and session archive (7.6) | P6 |
 | `beat-maker` | Pattern/step sequencer | P7 |
 | `loops` | Loop library (own, CC0) | P7 |
-| `songwriting` | Chords for a tune, a tune for words, worked out with rules | P11 ✅ |
+| `songwriting` | Chords for a tune, a tune for words, a song made easier, worked out with rules | P11 ✅ |
 | `templates` | Song templates "Rock song", "Podcast", "Beat"; track templates | P7 |
 | `clip-launcher` | Clip and scene grid for jamming and live performance, record into the arrangement (7.6) | P7 |
 | `format-lmms` | LMMS `.mmp`/`.mmpz` (note patterns, tempo, tracks) | P8 |
@@ -1341,7 +1341,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
   the others looked up
 - [x] `ai-assistant`: a whole song from a sentence (chords, sections, band), and changes to what it just wrote ("faster", "no hi-hat")
 - [x] `songwriting`: chords for a tune, a tune for words – with a button, and from a sentence in the chat
-- [ ] `ai-assistant`: a song made simpler
+- [x] `songwriting`: a song made simpler (key, chords, notes) – with a button, and from a sentence in the chat
 - [ ] `transcribe`: audio to notes (Basic Pitch), then to a tab as a draft to correct
 - [ ] `stem-split`: a song into vocals, drums, bass and the rest (model downloaded only after a yes)
 - [ ] Acceptance: an MP3, the guitar alone, a tab draft of it. "Make me a rock beat" ✅ (`aiAssistant.spec.ts`)
@@ -1429,6 +1429,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-02 – **P11, a song made simpler** (`songwriting` 1.1.0, `ai-assistant` 1.5.0, `studio` 1.5.0, app 0.43.0). Rules again, no
+  model: easiest key nearby (few black keys, open chords, only when clearly easier), triads, notes on half or whole beats; of a chord
+  the highest and the lowest stay. It changes the song, while the levels of `play-along` and the simple chords of `chord-sheets`
+  only show it otherwise; those stay. A snapshot is taken before. Learned: a note goes to a later step only when it still sounds there
+  (else short ones slip over the bar line), and a track counts as a whole, as clips may lie on each other. Not yet: easier drums,
+  recordings in another key, fingerings.
 - 2027-01-02 – **P11, a tune for words, chords for a tune** (new `songwriting` 1.0.0, `ai-assistant` 1.4.0, `session-players` 1.2.0,
   `studio` 1.4.0, app 0.42.0). Worked out with rules, not by the model: it is there at once, works without an AI, and small models write
   poor notes. Chords: key by note weights, then the best way through the chords of the key (Viterbi). Tune: syllables by rules for

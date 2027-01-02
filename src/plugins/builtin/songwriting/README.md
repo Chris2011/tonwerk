@@ -2,7 +2,7 @@
 
 ![Words of a song, the button that writes a tune for them, and chords found for a tune](../../../../docs/screenshots/songwriting.png)
 
-You have a tune and need chords, or words and need a tune. In the studio press **＋ Words and tune**.
+You have a tune and need chords, or words and need a tune. In the studio press **＋ Words and tune**. A song is too hard to play? **🪶 Make it easier**.
 
 ## A tune for your words
 
@@ -22,7 +22,25 @@ You have a tune and need chords, or words and need a tune. In the studio press *
 - Pro mode: a chord for half a bar, a bar or two, and sevenths.
 - A recording of a voice or a guitar has no notes yet, so there is nothing to find chords for.
 
-The AI assistant uses both: “Find chords for my tune”, “A tune for these words: …”. The music itself is worked out with rules
-(`harmony.ts`, `places.ts`, `tune.ts`), without a model: in a moment, and the same every time for the same words and take.
+## A song made easier
 
-Commands: `songwriting.chords`, `songwriting.tune`, `songwriting.follow`.
+![A song made easier: how much, and what changed](../../../../docs/screenshots/simpler-song.png)
+
+Press **🪶 Make it easier** in the studio, choose **A little easier** or **Much easier**, and listen.
+
+|        | A little easier                                            | Much easier                                   |
+| ------ | ---------------------------------------------------------- | --------------------------------------------- |
+| Key    | a hard key moves to an easy one nearby, an easy one stays  | the same                                      |
+| Chords | plain ones: `Am7` becomes `Am`                             | plain ones, one a bar                         |
+| Notes  | half beats at the quickest, three at the same time at most | whole beats, two at a time: the tune and bass |
+
+- Drums and the tempo stay, band and loops play the new chords. Syllables keep their notes, a tab stays a tab.
+- The song as it was is kept under **Snapshots**; **Undo** takes one go back.
+- Recordings cannot move to another key: a song with some stays in its own.
+- Pro mode: key, chords and notes one by one, and the track that gets fewer notes.
+- For practice alone there are the levels of [playing along](../play-along/README.md): they leave the song as it is.
+
+The AI assistant uses all three: “Find chords for my tune”, “A tune for these words: …”, “Make my song easier to play”. The music itself is worked out with rules
+(`harmony.ts`, `places.ts`, `tune.ts`, `simpler.ts`), without a model: in a moment, and the same every time for the same words and take.
+
+Commands: `songwriting.chords`, `songwriting.tune`, `songwriting.follow`, `songwriting.simplify`.
