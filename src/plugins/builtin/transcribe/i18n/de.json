@@ -1,0 +1,60 @@
+{
+  "transcribe": {
+    "name": "Noten aus einer Aufnahme",
+    "description": "Schreibt Noten und Tabs einer Aufnahme auf, als Entwurf zum Verbessern – auf deinem Rechner, nichts wird verschickt",
+    "open": "Noten aus einer Aufnahme schreiben",
+    "title": "Noten aus einer Aufnahme",
+    "subtitle": "Du hast eine Aufnahme und willst sie nachspielen? Tonwerk hört zu und schreibt die Töne auf, für Saiten als Tab.",
+    "back": "Zum Song",
+    "recording": "Aufnahme",
+    "file": "Audiodatei wählen",
+    "instrument": "Was spielt da?",
+    "instruments": {
+      "guitar": "Gitarre",
+      "bass": "Bass",
+      "ukulele": "Ukulele",
+      "piano": "Klavier",
+      "voice": "Stimme, Flöte, Geige – ein Ton auf einmal"
+    },
+    "sensitivity": "Wie viel es hört",
+    "sensitivityHint": "Mehr schreibt auch leise Töne auf, und mehr, die niemand gespielt hat.",
+    "shortest": "Kürzester Ton",
+    "snap": "Töne auf Sechzehntel",
+    "beat": "Das Tempo des Songs folgt der Aufnahme",
+    "hint": "Klappt am besten mit einem Instrument allein. Es ist ein Entwurf: Ein paar Töne werden fehlen oder falsch sein.",
+    "make": "Noten aufschreiben",
+    "again": "Neu aufschreiben",
+    "listening": "Hört zu … {percent} %",
+    "progress": "Wie viel der Aufnahme gehört ist",
+    "stop": "Abbrechen",
+    "done": "Ein Ton aufgeschrieben, auf einer eigenen Spur. | {count} Töne aufgeschrieben, auf einer eigenen Spur.",
+    "left": "Ein Ton ist zu tief oder zu hoch für dieses Instrument und fehlt. | {count} Töne sind zu tief oder zu hoch für dieses Instrument und fehlen.",
+    "noBeat": "Kein gleichmäßiger Schlag zu hören: Die Töne stehen dort, wo sie gespielt wurden, aber die Takte passen vielleicht nicht.",
+    "listen": "Anhören",
+    "silence": "Stopp",
+    "hear": {
+      "label": "Was du hörst",
+      "both": "Beides",
+      "recording": "Aufnahme",
+      "notes": "Noten"
+    },
+    "correct": "Noten verbessern",
+    "track": "{name} – Noten",
+    "commands": {
+      "clip": "Noten einer Aufnahme aufschreiben"
+    },
+    "faq": {
+      "question": "Wie bekomme ich Noten oder einen Tab von einer Aufnahme?",
+      "answer": "Wähle im Studio „Noten aus einer Aufnahme“, nimm eine Audiodatei oder eine Aufnahme des Songs, sag, welches Instrument spielt, und drück „Noten aufschreiben“. Gitarre, Bass und Ukulele bekommen einen Tab. Ein Instrument allein klappt am besten, eine ganze Band schlecht. Verbessere den Entwurf danach. Die Aufnahme bleibt auf deinem Rechner."
+    }
+  },
+  "errors": {
+    "transcribe": {
+      "busy": "Gerade wird eine andere Aufnahme angehört. Warte, bis das fertig ist.",
+      "failed": "Die Aufnahme konnte nicht angehört werden. Vielleicht ist dein Browser zu alt dafür.",
+      "stopped": "Abgebrochen.",
+      "nothing": "In dieser Aufnahme sind keine Töne zu hören. Spielt ein anderes Instrument, oder ist sie sehr leise?",
+      "invalid": "Diese Einstellung gibt es nicht."
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "transcribe": {
+    "name": "Notes from a recording",
+    "description": "Writes the notes and tabs of a recording, as a draft to correct – on your computer, nothing is sent away",
+    "open": "Write notes from a recording",
+    "title": "Notes from a recording",
+    "subtitle": "You have a recording and want to play it? Tonwerk listens and writes down the notes, for strings as a tab.",
+    "back": "To the song",
+    "recording": "Recording",
+    "file": "Choose an audio file",
+    "instrument": "What is playing?",
+    "instruments": {
+      "guitar": "Guitar",
+      "bass": "Bass",
+      "ukulele": "Ukulele",
+      "piano": "Piano",
+      "voice": "Voice, flute, violin – one note at a time"
+    },
+    "sensitivity": "How much it hears",
+    "sensitivityHint": "More writes quiet notes too, and more that nobody played.",
+    "shortest": "Shortest note",
+    "snap": "Notes on sixteenths",
+    "beat": "The tempo of the song follows the recording",
+    "hint": "Works best with one instrument alone. It is a draft: some notes will be missing or wrong.",
+    "make": "Write the notes",
+    "again": "Write them anew",
+    "listening": "Listening … {percent} %",
+    "progress": "How much of the recording was heard",
+    "stop": "Stop",
+    "done": "One note written, on a track of its own. | {count} notes written, on a track of their own.",
+    "left": "One note is too low or too high for this instrument and was left out. | {count} notes are too low or too high for this instrument and were left out.",
+    "noBeat": "No steady beat was heard: the notes stand where they were played, but the bars may not fit.",
+    "listen": "Listen",
+    "silence": "Stop",
+    "hear": {
+      "label": "What you hear",
+      "both": "Both",
+      "recording": "Recording",
+      "notes": "Notes"
+    },
+    "correct": "Correct the notes",
+    "track": "{name} – notes",
+    "commands": {
+      "clip": "Write the notes of a recording"
+    },
+    "faq": {
+      "question": "How do I get the notes or a tab of a recording?",
+      "answer": "In the studio choose “Notes from a recording”, pick an audio file or a recording of the song, say which instrument plays, and press “Write the notes”. A guitar, a bass or a ukulele gets a tab. One instrument alone works best, a whole band badly. Correct the draft afterwards. The recording stays on your computer."
+    }
+  },
+  "errors": {
+    "transcribe": {
+      "busy": "Another recording is being listened to. Wait until it is done.",
+      "failed": "The recording could not be listened to. Your browser may be too old for it.",
+      "stopped": "Stopped.",
+      "nothing": "No notes heard in this recording. Is another instrument playing, or is it very quiet?",
+      "invalid": "This setting does not exist."
+    }
+  }
+}
