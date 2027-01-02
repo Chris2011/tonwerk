@@ -29,6 +29,7 @@ Then open <http://localhost:5173>. `npm install` also activates the pre-commit h
 | `npm run bump -- <name>=<level>` | Raises the versions of the app and of the plugins a change touches, with their changelogs (see Releases) |
 | `npm run screenshots` | Takes the pictures of the README and the plugin pages into `docs/screenshots/` (production build, light theme; `test/screenshots/`). Run it after visible changes; a picture with nothing new to see stays as it is |
 | `npm run portal` / `npm run portal:build` | The plugin portal (`portal/`, port 5197) with a fresh catalog of the built-in plugins / its static build in `dist-portal/` (see Releases › Plugin portal) |
+| `npm run desktop:dev` / `npm run desktop:build` | The desktop app (Tauri, `src-tauri/`) on the dev server / built with its installer in `src-tauri/target/release/bundle/`. Needs [Rust and the tools of your system](https://tauri.app/start/prerequisites/) and about 3 GB on the disk. `npx playwright test -c test/desktop/playwright.config.ts` checks the built app on Windows |
 | `npm run storybook` / `npm run build-storybook` | Storybook of the `Tw*` UI library on port 6006 / static build in `storybook-static/` |
 | `node scripts/fetch-sound-samples.mjs` | Fetches the instrument samples of the `sounds` plugin again (`src/plugins/builtin/sounds/samples/`); then measure the string samples and update `OFFSETS` in `src/plugins/builtin/sounds/sampleSets.ts` – `test/e2e/soundSamples.spec.ts` tells you when it does not match |
 | `node scripts/build-logo.mjs` | Regenerates the logo `src/shell/logo.svg` (header logo and favicon) |
@@ -71,6 +72,8 @@ test/fixtures/     generated test signals (sine, plucked string, noise); self-ma
 test/e2e/          Playwright
 plugins/<id>/      plugin packages of their own (later, see plugins/README.md)
 portal/            the plugin portal on GitHub Pages: a small Vite + Vue site on src/shared/ui
+src-tauri/         the desktop app: a window around the web build (Tauri, ADR-009)
+test/desktop/      Playwright check of the built desktop app (Windows)
 test/screenshots/  Playwright run that takes the pictures in docs/screenshots/ (npm run screenshots)
 docs/adr/          architecture decisions
 docs/design/       mascot concept, UI audit (findings of a beginner's walk)
@@ -255,7 +258,8 @@ npm run bump -- app=patch                          # a change outside the plugin
 - `test/unit/versions.test.ts` checks that package.json, the manifests and the changelogs agree.
 
 After the push, CI runs; when it is green, the release workflow sees the version without a tag, puts the web build
-as a zip and the package `tonwerk-bridge.tgz` into a draft release with the version's changelog section as notes, deploys the web app to GitHub Pages and
+as a zip and the package `tonwerk-bridge.tgz` into a draft release with the version's changelog section as notes, adds the
+installers of the desktop app (`desktop.yml`, about 15 minutes; not signed yet), deploys the web app to GitHub Pages and
 publishes the release – that creates the tag. A version with a suffix (`1.0.0-rc.1`) becomes a pre-release.
 
 GitHub Pages once: Settings › Pages › Source "GitHub Actions", and the repository variable `DEPLOY_PAGES` = `true`

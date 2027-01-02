@@ -97,6 +97,9 @@ of Tonwerk: it holds only their addresses, and each belongs to its makers under 
 The guide Taktilo (plugin `avatar-guide`) is drawn with three.js – MIT License, see
 node_modules/three/LICENSE; loaded with his page only. Taktilo himself is an original design made for Tonwerk.
 
+The desktop app is built with Tauri (https://tauri.app, MIT or Apache License 2.0) and further Rust crates; its installers
+bring their licences as third-party-licences.txt.
+
 Used by the dev server and the package tonwerk-bridge, never in the app: Swagger UI
 (swagger-ui-dist) for the remote API's documentation at /api/docs – Apache License 2.0, see
 node_modules/swagger-ui-dist/LICENSE; in the package, its licence files are in docs/.

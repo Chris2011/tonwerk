@@ -7,8 +7,8 @@
 #   prepare   release notes from the version's changelog section, the web build as a zip in a draft release
 #   pages     the web app (an installable PWA) on GitHub Pages under /<repository>/ – only when the repository
 #             variable DEPLOY_PAGES is "true" (Settings › Pages › Source: GitHub Actions)
+#   desktop   the installers for Windows, macOS and Linux, added to the draft (desktop.yml)
 #   publish   turns the draft into the real release – that creates the tag on the checked commit
-# Desktop installers (Tauri) join in P12.
 #
 # Actions are pinned to commit SHAs; the comment behind each one names the release.
 
@@ -146,6 +146,16 @@ jobs:
           echo "id=$release_id" >> "$GITHUB_OUTPUT"
           gh release upload "$TAG" "tonwerk_${VERSION}_web.zip" tonwerk-bridge.tgz --clobber
 
+  desktop:
+    name: Desktop app
+    needs: [version, prepare]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/desktop.yml
+    with:
+      sha: ${{ github.event.workflow_run.head_sha || github.sha }}
+      tag: ${{ needs.version.outputs.tag }}
+
   pages:
     name: Web app on GitHub Pages
     needs: [version, prepare]
@@ -187,8 +197,9 @@ jobs:
 
   publish:
     name: Publish the release
-    needs: [version, prepare, pages]
-    # Pages may be skipped (not set up), never failed
+    needs: [version, prepare, desktop, pages]
+    # Pages may be skipped (not set up), never failed. A missing installer stops nothing – GitHub often has no Mac free:
+    # "Re-run failed jobs" adds it to the release later
     if: always() && needs.prepare.result == 'success' && needs.pages.result != 'failure' && needs.pages.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:

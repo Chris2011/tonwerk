@@ -1353,9 +1353,9 @@ In this order: the desktop app first, as everything native builds on it; what ne
 maintainer.
 
 **Desktop app**
-- [ ] `src-tauri/`: Tonwerk in a window of its own (Tauri 2) – the web build inside, no service worker, links open in the browser;
-  microphone, saving a file and workers checked on Windows
-- [ ] Workflow: installers for Windows, macOS and Linux built by GitHub Actions and added to the release, unsigned at first
+- [x] `src-tauri/`: Tonwerk in a window of its own (Tauri 2, ADR-009) – the web build inside, no service worker, links open in the
+  browser; microphone, saving a file and workers checked on Windows
+- [x] Workflow `desktop.yml`: installers for Windows, macOS and Linux built by GitHub Actions and added to the release, unsigned at first
 - [ ] `platform` service: what this Tonwerk can do; the code that asks the browser today (service worker, files opened from the file
   manager) asks it instead
 - [ ] Song files open in the desktop app from the file manager, also when it is running already
@@ -1389,7 +1389,7 @@ enough plugins.
 - [x] `CHANGELOG.md` (Keep a Changelog) and the app version in `package.json` as the single source
 - [x] Release workflow: a new version in `package.json` with its changelog section → draft release with the web
   build → publish (tag `v<version>`); the web app deployed to GitHub Pages
-- [ ] (P12) Desktop installers in the release (Tauri: Windows, macOS universal, Linux) with the updater; mobile builds
+- [x] Desktop installers in the release (Tauri: Windows, macOS universal, Linux); the updater and mobile builds: see P12
 - [x] Plugin portal on GitHub Pages, first step: a catalog of the built-in plugins (`scripts/plugin-catalog.mjs` →
   `plugins/index.json`), the portal (`portal/`) and its workflow (`plugin-pages.yml`, variable `PLUGIN_PAGE`)
 - [x] Plugins as packages of their own (chord sheets, setlists, ChordPro, text tabs, chord library, keys, fretboard,
@@ -1453,6 +1453,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-02 – **P12, the desktop app, first step** (app 0.46.0, `faq` 1.0.3, ADR-009). Tauri 2.13 around the normal web build; no
+  capability file, so pages and plugins cannot reach the system. Built by GitHub Actions for three systems (Windows and Linux in
+  about six minutes), unsigned. The Windows app is started there and tried: onboarding, a page after a reload, storage, microphone
+  (a generated one), and a recording that becomes notes. By hand on Windows: a file saved to Downloads, a link opened outside,
+  `file:` refused. A missing installer does not stop a release, as GitHub often has no Mac free. `Cargo.lock` is over the
+  commit limit in a commit of its own, agreed with the maintainer. Not tried: the app on macOS and Linux, a real microphone.
 - 2027-01-02 – **P11 accepted** (`stem-split` 1.0.1, `audio-tools` 1.2.1, app 0.45.1). An MP3 of 192 kbit/s, 26 s, played by our recorded
   bass and steel guitar with generated drums: split, then a tab of the guitar, in Chromium with the real model. Found and mended: the tab
   stood in bars of 120 BPM, as tempo was not followed with several tracks there, and beats were counted from the off-beat when a file

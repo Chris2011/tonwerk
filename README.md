@@ -116,6 +116,20 @@ npm run dev
 
 Then open <http://localhost:5173> in your browser.
 
+### Desktop app
+
+Tonwerk also comes as a program for your computer, with a window of its own and everything inside, so it works without internet from
+the start. Download it from the [newest release](https://github.com/Chris2011/tonwerk/releases/latest):
+
+- **Windows:** `Tonwerk_…-setup.exe`. It needs no administrator.
+- **macOS** (13.3 or newer): `Tonwerk_…_universal.dmg`
+- **Linux:** `Tonwerk_….AppImage` or `.deb`
+
+The installers are not signed yet. Windows says "Windows protected your PC": **More info**, then **Run anyway**. macOS refuses the first
+start: **System Settings › Privacy & Security › Open Anyway**. Only do this with a file from the address above.
+
+The desktop app and the browser keep their songs apart. To take songs along, save them as files and open them in the other one.
+
 ## Your data
 
 Everything stays in your browser on your device: settings, projects and plugin data. Tonwerk needs no
