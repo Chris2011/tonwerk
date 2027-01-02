@@ -1,0 +1,54 @@
+{
+  "songwriting": {
+    "name": "Tune and chords",
+    "description": "Finds chords for a tune, and writes a tune for your words.",
+    "open": "Tune and chords: for your words, for your tune",
+    "title": "Tune and chords for “{title}”",
+    "subtitle": "You have words, or a tune? Here you get what is missing.",
+    "back": "Back to the song",
+    "listen": "Play the song",
+    "stop": "Stop",
+    "undo": "Undo",
+    "track": "Tune",
+    "verse": "Verse {n}",
+    "mood": "How it moves",
+    "moods": { "calm": "Calm", "lively": "Lively" },
+    "voice": "How high",
+    "voices": { "low": "Low", "middle": "Middle", "high": "High" },
+    "lengths": { "half": "Half a bar", "1": "A bar", "2": "Two bars" },
+    "colours": { "plain": "Simple", "sevenths": "Richer (sevenths)" },
+    "left": "No room for these lines in the song: {lines}",
+    "kept": "You changed notes of the tune there. They stay as they are.",
+    "words": {
+      "title": "A tune for your words",
+      "label": "Words of the song",
+      "placeholder": "Rain falls on the city tonight\nand I walk home alone\n\nSing with me until the morning",
+      "hint": "A line for each line of the song, an empty line between verse and chorus. The tune follows the chords of the song; without any it gets some.",
+      "hintPro": "An empty line between verses, “Chorus:” above the words of a part. A hyphen splits a word where you want it: e-le-phant. Notes and words are on a track of the song, to edit.",
+      "write": "Write a tune",
+      "again": "Another tune"
+    },
+    "chords": {
+      "title": "Chords for your tune",
+      "hint": "Tonwerk looks at the notes, finds the key and a chord for each bar. Band and loops play along.",
+      "none": "There is no tune in this song yet. Record one with an instrument or draw it in – or get one for your words above.",
+      "track": "Where the tune is",
+      "each": "A chord for",
+      "colour": "Sound",
+      "find": "Find chords",
+      "other": "Other chords"
+    },
+    "commands": {
+      "tune": "A tune for words",
+      "chords": "Chords for a tune",
+      "follow": "The tune follows the chords"
+    }
+  },
+  "errors": {
+    "songwriting": {
+      "noWords": "There are no words to sing yet.",
+      "noTune": "There is no track with a tune in this song.",
+      "unknown": "This cannot be chosen: {text}"
+    }
+  }
+}

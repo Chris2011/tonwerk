@@ -1,0 +1,54 @@
+{
+  "songwriting": {
+    "name": "Melodie & Akkorde",
+    "description": "Findet Akkorde zu einer Melodie und schreibt eine Melodie zu deinem Liedtext.",
+    "open": "Melodie & Akkorde: zu deinem Text, zu deiner Melodie",
+    "title": "Melodie & Akkorde für „{title}“",
+    "subtitle": "Du hast einen Liedtext oder eine Melodie? Hier bekommst du, was fehlt.",
+    "back": "Zurück zum Song",
+    "listen": "Song abspielen",
+    "stop": "Stopp",
+    "undo": "Rückgängig",
+    "track": "Melodie",
+    "verse": "Strophe {n}",
+    "mood": "Bewegung",
+    "moods": { "calm": "Ruhig", "lively": "Lebhaft" },
+    "voice": "Stimmlage",
+    "voices": { "low": "Tief", "middle": "Mittel", "high": "Hoch" },
+    "lengths": { "half": "Halber Takt", "1": "Ein Takt", "2": "Zwei Takte" },
+    "colours": { "plain": "Einfach", "sevenths": "Voller (Septakkorde)" },
+    "left": "Für diese Zeilen ist im Song kein Platz: {lines}",
+    "kept": "Dort hast du Noten der Melodie geändert. Sie bleiben, wie sie sind.",
+    "words": {
+      "title": "Eine Melodie zu deinem Text",
+      "label": "Liedtext",
+      "placeholder": "Regen fällt auf unsre Stadt\nund ich geh allein nach Haus\n\nSing mit mir bis morgen früh",
+      "hint": "Eine Zeile für jede Zeile des Lieds, eine Leerzeile zwischen Strophe und Refrain. Die Melodie folgt den Akkorden des Songs; ohne Akkorde bekommt er welche.",
+      "hintPro": "Leerzeile zwischen den Strophen, „Refrain:“ über den Text eines Teils. Ein Bindestrich trennt ein Wort, wo du willst: E-le-fant. Noten und Text liegen auf einer Spur des Songs und lassen sich ändern.",
+      "write": "Melodie schreiben",
+      "again": "Andere Melodie"
+    },
+    "chords": {
+      "title": "Akkorde zu deiner Melodie",
+      "hint": "Tonwerk schaut sich die Noten an, findet die Tonart und für jeden Takt einen Akkord. Band und Loops spielen mit.",
+      "none": "In diesem Song ist noch keine Melodie. Spiel eine mit einem Instrument ein oder zeichne sie – oder hol dir oben eine zu deinem Text.",
+      "track": "Wo die Melodie ist",
+      "each": "Ein Akkord für",
+      "colour": "Klang",
+      "find": "Akkorde finden",
+      "other": "Andere Akkorde"
+    },
+    "commands": {
+      "tune": "Melodie zu einem Text",
+      "chords": "Akkorde zu einer Melodie",
+      "follow": "Melodie folgt den Akkorden"
+    }
+  },
+  "errors": {
+    "songwriting": {
+      "noWords": "Es gibt noch keinen Text zum Singen.",
+      "noTune": "In diesem Song ist keine Spur mit einer Melodie.",
+      "unknown": "Das gibt es nicht zur Auswahl: {text}"
+    }
+  }
+}

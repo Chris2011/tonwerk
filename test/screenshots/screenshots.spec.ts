@@ -431,6 +431,16 @@ test('scripts', async ({ page }) => {
   await shot(page, 'scripting');
 });
 
+test('tune and chords', async ({ page }) => {
+  await page.goto('/songwriting');
+  await page
+    .getByTestId('songwriting-words')
+    .fill('Rain falls on the town tonight\nand I walk home alone\n\nSing with me until the light\nsing until the morning');
+  await page.getByTestId('songwriting-tune').click();
+  await expect(page.getByTestId('songwriting-found')).toBeVisible();
+  await shot(page, 'songwriting');
+});
+
 test('music ideas', async ({ page }) => {
   await page.goto('/scripting/ideas');
   await page.getByTestId('idea-make').click();
