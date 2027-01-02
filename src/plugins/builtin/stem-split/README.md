@@ -19,6 +19,7 @@ Pro mode: choose which instruments get a track of their own, and whether the res
 
 - A little of the other instruments stays audible on every track, cymbals and reverb most of all.
 - Guitars, keys, strings and wind are all in **Other instruments**; the model cannot tell them apart.
+- Low notes of a guitar or a piano often end up on the **Bass** track, mostly where the bass plays along.
 - A song of four minutes takes about two minutes on a computer with 16 threads, longer on a small one, and much longer on a phone. It needs up to
   1.5 GB of memory while it works.
 - Four tracks of a song of four minutes take about 340 MB on the disk.

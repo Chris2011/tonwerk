@@ -1344,7 +1344,8 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] `songwriting`: a song made simpler (key, chords, notes) – with a button, and from a sentence in the chat
 - [x] `transcribe`: audio to notes (Basic Pitch), then to a tab as a draft to correct
 - [x] `stem-split`: a song into vocals, drums, bass and the rest (model downloaded only after a yes)
-- [ ] Acceptance: an MP3, the guitar alone, a tab draft of it. "Make me a rock beat" ✅ (`aiAssistant.spec.ts`)
+- [x] Acceptance: an MP3, the guitar alone, a tab draft of it (`tabFromMp3.acceptance.spec.ts`, needs the model's files: skipped in CI).
+  "Make me a rock beat" (`aiAssistant.spec.ts`)
 - [ ] Later: sheet music from a photo (OMR), speech input (Whisper)
 
 ### P12
@@ -1429,6 +1430,12 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-02 – **P11 accepted** (`stem-split` 1.0.1, `audio-tools` 1.2.1, app 0.45.1). An MP3 of 192 kbit/s, 26 s, played by our recorded
+  bass and steel guitar with generated drums: split, then a tab of the guitar, in Chromium with the real model. Found and mended: the tab
+  stood in bars of 120 BPM, as tempo was not followed with several tracks there, and beats were counted from the off-beat when a file
+  begins with its first note. Share of the notes found at their pitch and place: picked 88 %, strummed 57 %, a riff on the low strings
+  25 %. All notes written: 48 % right, 56 % found; the guitar alone 71 and 85, the mix without splitting 57 and 67. So splitting
+  gives tracks to hear, but for this piece no better tab: the bass track takes the guitar's low notes. Not measured: real songs.
 - 2027-01-02 – **P11, split a song** (new `stem-split` 1.0.0, `studio` 1.7.0, app 0.45.0). Spleeter instead of Demucs: the author of
   Demucs wrote that its weights are for research only, and took the MIT tag off them in August 2026; the authors of Spleeter call
   its models MIT in their paper, though the README is silent. The user loads the model (79 MB, Hugging Face, fixed state, SHA-256);

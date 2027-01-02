@@ -18,6 +18,8 @@ Guitar, bass and ukulele get a tab, the others notes, on a track of their own. L
   of a single line nearly all notes were found, of full chords about three in four. Overtones are written as notes now and then,
   mostly an octave higher.
 - One instrument alone works best, a whole band badly: [split the song](../stem-split/README.md) first. Drums have no notes to find.
+- From a split song expect less: in our test piece with drums and bass, about nine in ten notes of a picked guitar were found, half of
+  its full chords, and a quarter of a riff on the low strings, which the bass track had taken. Half of the notes written were right.
 - The tempo follows the recording when nothing else is in the song. It may be heard half or twice as fast.
 - Triplets, bends and slides are not written; notes stand on sixteenths, in pro mode also as they were played.
 - The recording stays on your computer: the model runs in the browser, offline too.
