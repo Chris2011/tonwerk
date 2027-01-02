@@ -1,0 +1,52 @@
+{
+  "stem-split": {
+    "name": "Spuren trennen",
+    "description": "Zerlegt ein Lied in Gesang, Schlagzeug, Bass und den Rest – auf deinem Rechner, das Lied wird nicht verschickt",
+    "open": "Ein Lied in seine Instrumente zerlegen",
+    "title": "Spuren trennen",
+    "subtitle": "Gesang, Schlagzeug, Bass und der Rest, jedes auf einer eigenen Spur: zum Mitsingen, zum Üben oder um etwas allein zu hören.",
+    "back": "Zum Song",
+    "recording": "Aufnahme",
+    "file": "Audiodatei wählen",
+    "what": "Was du bekommst",
+    "ways": { "all": "Vier Spuren", "vocals": "Gesang und Musik (Karaoke)" },
+    "own": "Auf einer eigenen Spur",
+    "keepRest": "Alles andere zusammen auf einer weiteren Spur",
+    "stems": { "vocals": "Gesang", "drums": "Schlagzeug", "bass": "Bass", "other": "Andere Instrumente" },
+    "together": { "music": "Musik ohne Gesang", "rest": "Alles andere" },
+    "make": "Trennen",
+    "splitting": "Trennt … {percent} %",
+    "progress": "Wie viel des Lieds getrennt ist",
+    "stop": "Abbrechen",
+    "hint": "Dauert für ein Lied eine Minute oder länger. Auf jeder Spur bleibt ein wenig von den anderen hörbar. Gitarren und Klavier stecken beide in „Andere Instrumente“.",
+    "done": "Eine Spur ist da. Die Aufnahme selbst ist stumm. | {count} Spuren sind da. Die Aufnahme selbst ist stumm.",
+    "listen": "Anhören",
+    "silence": "Stopp",
+    "toStudio": "Im Studio mischen",
+    "notes": "Noten: {what}",
+    "model": {
+      "why": "Dafür braucht Tonwerk ein Modell, das gelernt hat, wie Instrumente klingen: {size} MB, einmal geladen. Danach geht es auch ohne Internet.",
+      "from": "Es ist Spleeter von Deezer und kommt von huggingface.co. Die Seite sieht deine Internetadresse, wie jede Webseite. Deine Lieder bleiben auf deinem Rechner.",
+      "get": "Modell laden",
+      "loading": "Lädt … {percent} %",
+      "progress": "Wie viel des Modells geladen ist",
+      "remove": "Modell löschen"
+    },
+    "commands": { "split": "Eine Aufnahme in ihre Instrumente zerlegen" },
+    "faq": {
+      "question": "Wie bekomme ich den Gesang aus einem Lied, oder ein Instrument allein?",
+      "answer": "Wähle im Studio „Spuren trennen“, lade einmal das Modell, nimm eine Audiodatei oder eine Aufnahme und drück „Trennen“. Du bekommst Gesang, Schlagzeug, Bass und die anderen Instrumente auf eigenen Spuren; für Karaoke nimm „Gesang und Musik“. Ein wenig von den anderen bleibt hörbar. Das Lied bleibt auf deinem Rechner."
+    }
+  },
+  "errors": {
+    "stem-split": {
+      "busy": "Gerade wird schon etwas geladen oder getrennt. Warte, bis das fertig ist.",
+      "failed": "Das Lied konnte nicht getrennt werden. Vielleicht ist dein Browser zu alt dafür oder der Speicher zu klein.",
+      "stopped": "Abgebrochen.",
+      "noModel": "Das Modell zum Trennen ist noch nicht geladen. Öffne „Spuren trennen“ und lade es.",
+      "notFetched": "Das Modell konnte nicht geladen werden. Bist du online? Was schon da ist, bleibt, versuch es einfach noch einmal.",
+      "noStorage": "Dieser Browser behält hier keine Dateien, zum Beispiel in einem privaten Fenster. Nimm ein normales Fenster.",
+      "invalid": "Diese Spuren gibt es nicht."
+    }
+  }
+}

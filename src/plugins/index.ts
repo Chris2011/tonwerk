@@ -62,6 +62,7 @@ import { loopsPlugin } from './builtin/loops';
 import { sessionPlayersPlugin } from './builtin/session-players';
 import { songwritingPlugin } from './builtin/songwriting';
 import { transcribePlugin } from './builtin/transcribe';
+import { stemSplitPlugin } from './builtin/stem-split';
 import { clipLauncherPlugin } from './builtin/clip-launcher';
 import { templatesPlugin } from './builtin/templates';
 import { mixerPlugin } from './builtin/mixer';
@@ -156,6 +157,7 @@ export const builtinPlugins: Plugin[] = [
   sessionPlayersPlugin,
   songwritingPlugin,
   transcribePlugin,
+  stemSplitPlugin,
   clipLauncherPlugin,
   templatesPlugin,
   mixerPlugin,

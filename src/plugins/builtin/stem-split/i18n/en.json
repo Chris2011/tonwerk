@@ -1,0 +1,52 @@
+{
+  "stem-split": {
+    "name": "Split a song",
+    "description": "Takes a song apart into vocals, drums, bass and the rest – on your computer, the song is not sent away",
+    "open": "Split a song into its instruments",
+    "title": "Split a song",
+    "subtitle": "Vocals, drums, bass and the rest, each on a track of its own: to sing along, to practise, or to hear one part alone.",
+    "back": "To the song",
+    "recording": "Recording",
+    "file": "Choose an audio file",
+    "what": "What you get",
+    "ways": { "all": "Four tracks", "vocals": "Vocals and music (karaoke)" },
+    "own": "On a track of its own",
+    "keepRest": "Everything else together on one more track",
+    "stems": { "vocals": "Vocals", "drums": "Drums", "bass": "Bass", "other": "Other instruments" },
+    "together": { "music": "Music without vocals", "rest": "Everything else" },
+    "make": "Split",
+    "splitting": "Splitting … {percent} %",
+    "progress": "How much of the song is split",
+    "stop": "Stop",
+    "hint": "Takes a minute or more for a song. A little of the other instruments stays audible on every track. Guitars and keys are both in “Other instruments”.",
+    "done": "One track made. The recording itself is muted. | {count} tracks made. The recording itself is muted.",
+    "listen": "Listen",
+    "silence": "Stop",
+    "toStudio": "Mix in the studio",
+    "notes": "Notes: {what}",
+    "model": {
+      "why": "For this Tonwerk needs a model that has learned what instruments sound like: {size} MB, loaded once. After that it works without internet.",
+      "from": "It is Spleeter by Deezer, loaded from huggingface.co, which sees your internet address as any website does. Your songs stay on your computer.",
+      "get": "Load the model",
+      "loading": "Loading … {percent} %",
+      "progress": "How much of the model is loaded",
+      "remove": "Delete the model"
+    },
+    "commands": { "split": "Split a recording into its instruments" },
+    "faq": {
+      "question": "How do I get the vocals out of a song, or one instrument alone?",
+      "answer": "In the studio choose “Split a song”, load the model once, pick an audio file or a recording, and press “Split”. You get vocals, drums, bass and the other instruments on tracks of their own; for karaoke choose “Vocals and music”. A little of the others stays audible. The song stays on your computer."
+    }
+  },
+  "errors": {
+    "stem-split": {
+      "busy": "Something is being loaded or split already. Wait until it is done.",
+      "failed": "The song could not be split. Your browser may be too old for it, or its memory too small.",
+      "stopped": "Stopped.",
+      "noModel": "The model for splitting songs is not loaded yet. Open “Split a song” and load it.",
+      "notFetched": "The model could not be loaded. Are you online? What is there already stays, just try again.",
+      "noStorage": "This browser keeps no files here, for example in a private window. Use a normal window.",
+      "invalid": "These tracks do not exist."
+    }
+  }
+}
