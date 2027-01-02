@@ -58,8 +58,8 @@ const pwa = (base: string, disable: boolean) =>
     },
     workbox: {
       globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,sf3,wasm,bin}'],
-      // Bravura as an SVG font (1.8 MB) is for old browsers only.
-      globIgnores: ['font/*.svg'],
+      // Bravura as an SVG font (1.8 MB) is for old browsers only; ONNX Runtime (14 MB) is kept with the model it is for.
+      globIgnores: ['font/*.svg', '**/ort-*.wasm'],
       // alphaTab's core is about 1.3 MB.
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       navigateFallback: 'index.html',

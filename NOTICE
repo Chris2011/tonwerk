@@ -66,6 +66,10 @@ Notes are heard in recordings (plugin `transcribe`) by the model Basic Pitch, Co
 https://github.com/spotify/basic-pitch-ts (model/, unchanged), computed by TensorFlow.js, Copyright Google LLC, Apache License
 2.0, https://github.com/tensorflow/tfjs; see the plugin's THIRD-PARTY-NOTICES.md.
 
+Songs are split into instruments (plugin `stem-split`) with ONNX Runtime Web, Copyright Microsoft Corporation, MIT License,
+https://github.com/microsoft/onnxruntime. The model, Spleeter by Deezer, is not part of this software: the user loads it. See the
+plugin's THIRD-PARTY-NOTICES.md.
+
 The lists of free songs (plugin `source-openscore`, songs.json and quartets.json) are made from the corpora OpenScore
 Lieder, https://github.com/OpenScore/Lieder, and OpenScore String Quartets,
 https://github.com/OpenScore/StringQuartets – both CC0 1.0. The scores are not part of the app; it loads one when asked
