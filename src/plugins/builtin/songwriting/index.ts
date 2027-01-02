@@ -15,6 +15,7 @@ import de from './i18n/de.json';
 import en from './i18n/en.json';
 import icon from './icon.svg';
 import { MOODS, placeWords, type Place } from './places';
+import { registerSimpler } from './simplerCommand';
 import {
   BY,
   howOf,
@@ -38,14 +39,14 @@ const FIRST_CHORDS = {
   minor: { verse: [1, 6, 3, 7], chorus: [6, 7, 1, 1] },
 } as const;
 
-/** Chords for a tune, and a tune for words. Worked out with rules, in a moment and without an AI. */
+/** Chords for a tune, a tune for words, and a song made simpler. Worked out with rules, in a moment and without an AI. */
 export const songwritingPlugin: Plugin = {
   manifest: {
     id: 'songwriting',
     name: 'songwriting.name',
     description: 'songwriting.description',
     icon,
-    version: '1.0.0',
+    version: '1.1.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',
@@ -128,6 +129,14 @@ export const songwritingPlugin: Plugin = {
       category: 'project',
       run: () => ctx.ui.navigate('/songwriting'),
     });
+    ctx.ui.registerRoute({ path: '/songwriting/simpler', component: () => import('./SimplerView.vue'), props: { ctx } });
+    ctx.commands.register({
+      id: 'songwriting.openSimpler',
+      title: 'songwriting.openSimpler',
+      category: 'project',
+      run: () => ctx.ui.navigate('/songwriting/simpler'),
+    });
+    registerSimpler(ctx, { run, has, keyNow });
     ctx.commands.register({
       id: 'songwriting.tune',
       title: 'songwriting.commands.tune',
@@ -214,11 +223,11 @@ export const songwritingPlugin: Plugin = {
       palette: false,
       undoable: true,
       description:
-        'Finds chords that fit a tune in the open song and writes them into its chord row; the band and loops play along. `trackId`: the track with the tune (default: the one most like a tune), `each`: bars a chord lasts, `other`: other chords than there are now. Returns the key and the chords.',
+        'Finds chords that fit a tune in the open song and writes them into its chord row; the band and loops play along. `each`: bars a chord lasts, `other`: other chords than there are now. Returns the key and the chords.',
       params: {
         type: 'object',
         properties: {
-          trackId: { type: 'string' },
+          trackId: { type: 'string', description: 'An id from project.get; leave it out to let Tonwerk find the tune' },
           each: { type: 'number', enum: LENGTHS, description: 'Default: 1' },
           colour: { type: 'string', enum: COLOURS, description: 'Leave it out, unless sevenths or a jazzy sound are asked for' },
           other: { type: 'boolean', description: 'Only when the chords there do not please' },

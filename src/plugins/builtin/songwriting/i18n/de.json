@@ -1,9 +1,10 @@
 {
   "songwriting": {
     "name": "Melodie & Akkorde",
-    "description": "Findet Akkorde zu einer Melodie und schreibt eine Melodie zu deinem Liedtext.",
+    "description": "Findet Akkorde zu einer Melodie, schreibt eine Melodie zu deinem Liedtext und macht einen Song leichter spielbar.",
     "open": "Melodie & Akkorde: zu deinem Text, zu deiner Melodie",
     "title": "Melodie & Akkorde für „{title}“",
+    "openSimpler": "Song leichter machen",
     "subtitle": "Du hast einen Liedtext oder eine Melodie? Hier bekommst du, was fehlt.",
     "back": "Zurück zum Song",
     "listen": "Song abspielen",
@@ -38,7 +39,28 @@
       "find": "Akkorde finden",
       "other": "Andere Akkorde"
     },
+    "simpler": {
+      "title": "„{title}“ leichter machen",
+      "subtitle": "Zu schnell, zu viele Noten, zu viele schwarze Tasten? Tonwerk macht den Song leichter spielbar.",
+      "level": "Wie viel leichter",
+      "levels": { "easier": "Etwas leichter", "easiest": "Viel leichter" },
+      "hints": {
+        "easier": "Schnelle kleine Noten fallen weg, Akkorde werden schlicht und haben höchstens drei Töne. Steht der Song in einer schweren Tonart, wandert er in eine leichte.",
+        "easiest": "Kaum mehr als eine Note pro Schlag, höchstens zwei zugleich, ein schlichter Akkord pro Takt. Steht der Song in einer schweren Tonart, wandert er in eine leichte."
+      },
+      "what": { "key": "Leichtere Tonart", "chords": "Schlichte Akkorde", "notes": "Weniger Noten" },
+      "track": "Weniger Noten auf",
+      "allTracks": "Alle Spuren",
+      "make": "Leichter machen",
+      "already": "So leicht ist der Song schon.",
+      "moved": "Er steht jetzt in {key}, das spielt sich leichter.",
+      "fewer": "{after} Noten statt {before}.",
+      "done": "Schlagzeug und Tempo bleiben. Der Song, wie er war, liegt unter „Stände“.",
+      "recorded": "Eine andere Tonart wäre leichter, aber Aufnahmen können nicht mitwandern.",
+      "before": "Vor dem Vereinfachen"
+    },
     "commands": {
+      "simplify": "Den Song leichter machen",
       "tune": "Melodie zu einem Text",
       "chords": "Akkorde zu einer Melodie",
       "follow": "Melodie folgt den Akkorden"
@@ -46,6 +68,7 @@
   },
   "errors": {
     "songwriting": {
+      "nothing": "In diesem Song gibt es noch keine Noten und keine Akkorde.",
       "noWords": "Es gibt noch keinen Text zum Singen.",
       "noTune": "In diesem Song ist keine Spur mit einer Melodie.",
       "unknown": "Das gibt es nicht zur Auswahl: {text}"

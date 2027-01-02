@@ -1,9 +1,10 @@
 {
   "songwriting": {
     "name": "Tune and chords",
-    "description": "Finds chords for a tune, and writes a tune for your words.",
+    "description": "Finds chords for a tune, writes a tune for your words, and makes a song easier to play.",
     "open": "Tune and chords: for your words, for your tune",
     "title": "Tune and chords for “{title}”",
+    "openSimpler": "Make the song easier to play",
     "subtitle": "You have words, or a tune? Here you get what is missing.",
     "back": "Back to the song",
     "listen": "Play the song",
@@ -38,7 +39,28 @@
       "find": "Find chords",
       "other": "Other chords"
     },
+    "simpler": {
+      "title": "Make “{title}” easier",
+      "subtitle": "Too fast, too many notes, too many black keys? Tonwerk makes the song easier to play.",
+      "level": "How much easier",
+      "levels": { "easier": "A little easier", "easiest": "Much easier" },
+      "hints": {
+        "easier": "Quick little notes go, chords become plain and have three notes at most. Is the song in a hard key, it moves to an easy one.",
+        "easiest": "Hardly more than a note a beat, two at the same time at most, one plain chord a bar. Is the song in a hard key, it moves to an easy one."
+      },
+      "what": { "key": "Easier key", "chords": "Plain chords", "notes": "Fewer notes" },
+      "track": "Fewer notes on",
+      "allTracks": "All tracks",
+      "make": "Make it easier",
+      "already": "The song is that easy already.",
+      "moved": "It is in {key} now, which is easier to play.",
+      "fewer": "{after} notes instead of {before}.",
+      "done": "Drums and tempo stay. The song as it was is kept under Snapshots.",
+      "recorded": "Another key would be easier, but recordings cannot move with it.",
+      "before": "Before it was made easier"
+    },
     "commands": {
+      "simplify": "Make the song easier",
       "tune": "A tune for words",
       "chords": "Chords for a tune",
       "follow": "The tune follows the chords"
@@ -46,6 +68,7 @@
   },
   "errors": {
     "songwriting": {
+      "nothing": "There are no notes and no chords in this song yet.",
       "noWords": "There are no words to sing yet.",
       "noTune": "There is no track with a tune in this song.",
       "unknown": "This cannot be chosen: {text}"

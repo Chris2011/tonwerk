@@ -3,7 +3,14 @@
 The plugin `songwriting`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.1.0] – Unreleased
+
+### Added
+
+- **Make a song easier to play:** an easier key, plain chords, fewer and slower notes – a little or much, with one button. The song as
+  it was is kept as a snapshot. Pro mode: each of them alone, and the track that gets fewer notes.
+
+## [1.0.0] – 2027-01-02 · Tonwerk 0.42.0
 
 ### Added
 
