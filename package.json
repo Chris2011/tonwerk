@@ -30,6 +30,8 @@
     "portal": "npm run plugins:build && node scripts/plugin-catalog.mjs portal/public --builds && vite --config portal/vite.config.ts",
     "portal:build": "npm run plugins:build && node scripts/plugin-catalog.mjs portal/public --builds && vite build --config portal/vite.config.ts",
     "bridge:build": "node scripts/build-bridge.mjs",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build -- --locked",
     "plugins:build": "node scripts/build-plugins.mjs"
   },
   "lint-staged": {
@@ -61,6 +63,7 @@
     "@playwright/test": "^1.65.1",
     "@storybook/vue3-vite": "^10.6.8",
     "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^22.20.5",
     "@types/three": "^0.187.0",
     "@vexflow-fonts/bravura": "^1.0.2",

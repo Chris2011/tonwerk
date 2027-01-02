@@ -20,7 +20,8 @@ const MODE_PLUGINS: Record<string, () => PluginOption[]> = {
  * The installed app (MASTERPLAN 7.11). The service worker keeps everything for offline use: the app, Fredoka and
  * Bravura (woff2 only – every browser that installs apps reads it), the samples and the SONiVOX SoundFont (.sf3, the
  * one the player loads). It asks before switching to a new version (`registerType: 'prompt'`, see `src/pwa/`).
- * Not in the package tonwerk-bridge: its server is always there when the app is used.
+ * Not in the package tonwerk-bridge: its server is always there when the app is used. Not in the desktop app (the Tauri
+ * CLI sets TAURI_ENV_PLATFORM): it brings its files itself.
  * Song files open in the installed app where the browser supports file handling (Chrome and Edge on the desktop).
  */
 const pwa = (base: string, disable: boolean) =>
@@ -76,7 +77,7 @@ export default defineConfig(({ mode }) => ({
   base: BASE,
   // alphaTab (ADR-004): bundles its worker and audio worklet and copies its font and SoundFont to public/font and
   // public/soundfont (generated, git-ignored).
-  plugins: [vue(), tailwindcss(), alphaTab(), pwa(BASE, mode === 'bridge'), remoteBridge(), aiProxy(), ...(MODE_PLUGINS[mode]?.() ?? [])],
+  plugins: [vue(), tailwindcss(), alphaTab(), pwa(BASE, mode === 'bridge' || !!process.env.TAURI_ENV_PLATFORM), remoteBridge(), aiProxy(), ...(MODE_PLUGINS[mode]?.() ?? [])],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
