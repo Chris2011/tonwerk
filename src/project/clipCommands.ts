@@ -336,7 +336,7 @@ export function registerClipCommands(
       palette: false,
       undoable: true,
       description:
-        'Puts these clips on an instrument track in place of all it has (a part laid out anew). A clip with the `id` of one on the track stays that one. Returns the ids.',
+        'Puts these clips on an instrument track in place of all it has (a part laid out anew). A clip with the `id` of one on the track stays that one. With `lyrics` the words of the track are replaced too (ticks of the song). Returns the ids.',
       params: {
         type: 'object',
         properties: {
@@ -357,11 +357,13 @@ export function registerClipCommands(
               required: ['startTick', 'notes'],
             },
           },
+          lyrics: LYRICS,
         },
         required: ['trackId', 'clips'],
       },
-      run: (p: { trackId: string; clips: GivenClip[] }) => {
+      run: (p: { trackId: string; clips: GivenClip[]; lyrics?: unknown }) => {
         const track = instrumentTrack(p?.trackId);
+        const lyrics = p.lyrics === undefined ? track.lyrics : lyricsFrom(p.lyrics);
         const free = new Set(track.clips.map((c) => c.id));
         const clips = (Array.isArray(p.clips) ? p.clips : []).map((given) => ({
           ...noteClipFrom(given),
@@ -369,6 +371,11 @@ export function registerClipCommands(
           ...(given.id !== undefined && free.delete(given.id) && { id: given.id }),
         }));
         track.clips.splice(0, track.clips.length, ...clips);
+        if (lyrics?.length) {
+          track.lyrics = lyrics;
+        } else {
+          delete track.lyrics;
+        }
         return clips.map((c) => c.id);
       },
     }),
