@@ -21,6 +21,7 @@ Record a song track by track.
   In pro mode write them: `C | Am | F G | %` – a bar between two lines, `.` or `%` holds, `-` is none – or paste a chord
   sheet. The row shows chords; it makes no sound.
 - **Audio files** (WAV, MP3, FLAC, OGG …) become tracks: press **Add an audio file**, or drop them on the song.
+  **＋ Notes from a recording** writes the [notes or a tab](../transcribe/README.md) of one.
 - **Instrument tracks:** add one, tap 🎹 and play – on the screen keys or a MIDI keyboard. The red button now records
   notes into it; **Notes on the grid** straightens them out.
 - **Automation:** 〰 on a track shows a line over it – press to add points, drag them; the volume (or pan) follows

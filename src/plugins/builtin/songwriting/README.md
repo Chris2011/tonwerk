@@ -20,7 +20,7 @@ You have a tune and need chords, or words and need a tune. In the studio press *
 - Play a tune with an instrument or draw it, then press **Find chords** here, or **🪄 Find chords for the tune** under **＋ Chords** in
   the studio. **Other chords** gives others. Band and loops play along; beside a tune alone a piano plays the chords.
 - Pro mode: a chord for half a bar, a bar or two, and sevenths.
-- A recording of a voice or a guitar has no notes yet, so there is nothing to find chords for.
+- A recording of a voice or a guitar needs its [notes written](../transcribe/README.md) first.
 
 ## A song made easier
 

@@ -230,7 +230,7 @@ library). Details and import rules: `docs/llm-wiki/project-conventions.md`.
 | `scripting` | Script API `tw` in a web worker, generators, example library (Codewerk) | P10 – script API, music ideas (generators), examples ✅ |
 | `remote-api` | REST + MCP server through a bridge (Vite plugin / Tauri / Node), all commands | P10 – Vite bridge, REST, MCP ✅ (pulled forward), approval of new programs ✅, Node package ✅; Tauri bridge open (P12) |
 | `stem-split` | Split audio into vocals/drums/bass/other (Demucs, ONNX) | P11 |
-| `transcribe` | Audio → notes/tab (Basic Pitch) | P11 |
+| `transcribe` | Audio → notes/tab (Basic Pitch) | P11 ✅ |
 | `ai-assistant` | AI assistant (local, optionally cloud): create songs/beats/notation from text, explanations, practice plans | P11 – providers, chat, commands as tools ✅ (pulled forward), beats, parts and whole songs from text ✅ |
 | `avatar-guide` | 3D avatar as a guide: answers questions from the glossary, the FAQ and the help, shows how things work, explains errors; with the AI assistant also in its own words (7.13) | after 7.10 ✅ |
 | `source-*` | Source plugins for freely licensed song libraries | P8 – `source-openscore` ✅, `source-mutopia` ✅, `source-songbook` ✅, others open |
@@ -1342,7 +1342,7 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
 - [x] `ai-assistant`: a whole song from a sentence (chords, sections, band), and changes to what it just wrote ("faster", "no hi-hat")
 - [x] `songwriting`: chords for a tune, a tune for words – with a button, and from a sentence in the chat
 - [x] `songwriting`: a song made simpler (key, chords, notes) – with a button, and from a sentence in the chat
-- [ ] `transcribe`: audio to notes (Basic Pitch), then to a tab as a draft to correct
+- [x] `transcribe`: audio to notes (Basic Pitch), then to a tab as a draft to correct
 - [ ] `stem-split`: a song into vocals, drums, bass and the rest (model downloaded only after a yes)
 - [ ] Acceptance: an MP3, the guitar alone, a tab draft of it. "Make me a rock beat" ✅ (`aiAssistant.spec.ts`)
 - [ ] Later: sheet music from a photo (OMR), speech input (Whisper)
@@ -1429,6 +1429,13 @@ advanced, adapting to the player – so there is always a next unit. Hand-writte
   determinism
 
 ### Log
+- 2027-01-02 – **P11, notes from a recording** (new `transcribe` 1.0.0, `studio` 1.6.0, app 0.44.0). Basic Pitch on TensorFlow.js as
+  WebAssembly in a worker; only core, converter and the WebAssembly part, not the npm package of the model, which brings an old
+  TensorFlow.js. The model (0.7 MB) is part of the app, so it works offline. Measured with six pieces played by our recorded
+  instruments (F1): 0.91, with Spotify's own way from activity to notes about 0.72 – its guessed beginnings are left out, and overtones
+  weaker than 0.8 of the note below. Pieces begin 142 frames apart exactly, so there is no drift to correct. Hearing is not part
+  of the undo step, writing is. A third of the length of a recording without a graphics card. Not yet: bends and slides,
+  triplets, several instruments (needs `stem-split`), real recordings as fixtures.
 - 2027-01-02 – **P11, a song made simpler** (`songwriting` 1.1.0, `ai-assistant` 1.5.0, `studio` 1.5.0, app 0.43.0). Rules again, no
   model: easiest key nearby (few black keys, open chords, only when clearly easier), triads, notes on half or whole beats; of a chord
   the highest and the lowest stay. It changes the song, while the levels of `play-along` and the simple chords of `chord-sheets`
