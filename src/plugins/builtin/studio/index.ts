@@ -14,7 +14,7 @@ export const studioPlugin: Plugin = {
     name: 'studio.name',
     description: 'studio.description',
     icon,
-    version: '1.3.2',
+    version: '1.4.0',
     apiVersion: API_VERSION,
     builtin: true,
     package: 'studiowerk',
@@ -94,8 +94,8 @@ export const studioPlugin: Plugin = {
       remote: false,
       run: async ({ change, params }: { change: string; params: unknown }) => {
         await own.execute(change, params);
-        // loops and the band play along to them
-        for (const follow of ['loops.follow', 'session-players.follow'].filter(own.has)) {
+        // loops, the band and the tune for words go along with them
+        for (const follow of ['loops.follow', 'session-players.follow', 'songwriting.follow'].filter(own.has)) {
           await own.execute(follow);
         }
       },

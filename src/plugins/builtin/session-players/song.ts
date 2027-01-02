@@ -137,6 +137,7 @@ export async function writeSong(
   run: <R>(id: string, params: unknown) => Promise<R>,
 ): Promise<PlayerId[]> {
   const { barStart } = timelineOf(ctx.project.get());
+  const anew = !!song.title && song.title !== ctx.project.get().title;
   await run('session-players.rest', {});
   for (const { id } of [...ctx.project.get().sections]) {
     await run('section.remove', { id });
@@ -157,5 +158,9 @@ export async function writeSong(
   }
   // last: the band sets a tempo of its own in a song without tracks
   await run('project.setTempo', { bpm: song.bpm });
+  // a tune for words goes along with the change, but not into another song
+  if (ctx.commands.list().some((c) => c.id === 'songwriting.follow')) {
+    await run('songwriting.follow', { remove: anew });
+  }
   return [...skipped];
 }

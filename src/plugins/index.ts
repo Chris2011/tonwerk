@@ -60,6 +60,7 @@ import { liveCodingPlugin } from './builtin/live-coding';
 import { scriptingPlugin } from './builtin/scripting';
 import { loopsPlugin } from './builtin/loops';
 import { sessionPlayersPlugin } from './builtin/session-players';
+import { songwritingPlugin } from './builtin/songwriting';
 import { clipLauncherPlugin } from './builtin/clip-launcher';
 import { templatesPlugin } from './builtin/templates';
 import { mixerPlugin } from './builtin/mixer';
@@ -152,6 +153,7 @@ export const builtinPlugins: Plugin[] = [
   liveCodingPlugin,
   scriptingPlugin,
   sessionPlayersPlugin,
+  songwritingPlugin,
   clipLauncherPlugin,
   templatesPlugin,
   mixerPlugin,

@@ -55,6 +55,12 @@ async function repeat(): Promise<void> {
   await run('chord.write', { chords: repeatChords(chords.value, until, await studio.end()) });
 }
 
+/** Worked out for the tune in the song – others, when there are some. */
+const canFind = computed(
+  () => studio.has('songwriting.chords') && studio.project.value.tracks.some((track) => track.kind === 'instrument' && track.clips.length),
+);
+const find = () => studio.execute('songwriting.chords', { other: chords.value.length > 0 }).catch(studio.tell);
+
 // as text: what is typed, until it is taken over
 const typed = shallowRef<string>();
 const text = computed({
@@ -105,6 +111,9 @@ async function apply(): Promise<void> {
         >
         <TwButton variant="ghost" :disabled="locked || !chords.length" data-testid="studio-chord-repeat" @click="repeat"
           >🔁 {{ t('studio.chords.repeat') }}</TwButton
+        >
+        <TwButton v-if="canFind" variant="ghost" :disabled="locked" data-testid="studio-chord-find" @click="find"
+          >🪄 {{ t(chords.length ? 'studio.chords.other' : 'studio.chords.find') }}</TwButton
         >
       </div>
       <form v-if="studio.pro.value" class="space-y-2" @submit.prevent="apply">

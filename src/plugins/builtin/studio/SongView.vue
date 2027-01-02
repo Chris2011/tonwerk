@@ -32,6 +32,7 @@ const canExport = studio.has('export-audio.open');
 const canBeat = studio.has('beat-maker.open');
 const canTab = studio.has('notation-editor.new');
 const canBand = studio.has('session-players.open');
+const canWrite = studio.has('songwriting.open');
 const canLoops = studio.has('loops.open');
 const canJam = studio.has('clip-launcher.open');
 const canTemplate = studio.has('templates.open');
@@ -157,6 +158,9 @@ onBeforeUnmount(studio.stop);
         >＋ {{ t('studio.song.chords') }}</TwButton
       >
       <TwButton v-if="canBand" variant="outline" to="/session-players" data-testid="studio-band">＋ {{ t('studio.song.band') }}</TwButton>
+      <TwButton v-if="canWrite" variant="outline" to="/songwriting" data-testid="studio-songwriting"
+        >＋ {{ t('studio.song.songwriting') }}</TwButton
+      >
       <TwButton v-if="canLoops" variant="outline" to="/loops" data-testid="studio-loops">＋ {{ t('studio.song.loops') }}</TwButton>
       <TwButton v-if="canJam && project.tracks.length" variant="outline" to="/clip-launcher" data-testid="studio-jam"
         >▦ {{ t('studio.song.jam') }}</TwButton
