@@ -3,7 +3,15 @@
 The plugin `stem-split`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.0.0] – Unreleased
+## [1.0.1] – Unreleased
+
+### Fixed
+
+- The tempo of a song with nothing else in it follows the recording, so that notes written from one of the new tracks fit the bars.
+- A track of several instruments is only called “Music without vocals” when it holds all of them but the vocals.
+- The page says that low notes of guitars and keys often end up on the bass track.
+
+## [1.0.0] – 2027-01-02 · Tonwerk 0.45.0
 
 ### Added
 

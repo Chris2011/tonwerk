@@ -3,6 +3,12 @@
 The plugin `audio-tools`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
+## [1.2.1] – Unreleased
+
+### Fixed
+
+- Tempo from a recording: one that begins right with its first note is counted from that note, not from the next sound.
+
 ## [1.2.0] – 2026-12-27 · Tonwerk 0.14.0
 
 ### Added
