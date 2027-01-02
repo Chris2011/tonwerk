@@ -1348,8 +1348,31 @@ stay in sync, export as GP7, MusicXML, MIDI and ABC. Order: tab first, then note
   "Make me a rock beat" (`aiAssistant.spec.ts`)
 - [ ] Later: sheet music from a photo (OMR), speech input (Whisper)
 
-### P12
-Tasks are broken down here from chapters 7 + 8 when the phase starts.
+### P12 – platforms and polish
+In this order: the desktop app first, as everything native builds on it; what needs an account or a paid certificate waits for the
+maintainer.
+
+**Desktop app**
+- [ ] `src-tauri/`: Tonwerk in a window of its own (Tauri 2) – the web build inside, no service worker, links open in the browser;
+  microphone, saving a file and workers checked on Windows
+- [ ] Workflow: installers for Windows, macOS and Linux built by GitHub Actions and added to the release, unsigned at first
+- [ ] `platform` service: what this Tonwerk can do; the code that asks the browser today (service worker, files opened from the file
+  manager) asks it instead
+- [ ] Song files open in the desktop app from the file manager, also when it is running already
+- [ ] Updates: the app says that a new version is there and installs it (needs a signing key in the repository's secrets: maintainer)
+- [ ] MIDI on macOS and Linux, where the webview has none; the microphone on Linux
+- [ ] The bridge for REST and MCP built in
+- [ ] Signed installers (certificates for Windows and macOS: maintainer)
+
+**Phones and tablets**
+- [ ] iPad polish: Split View, Pencil, gestures
+- [ ] Tauri mobile for Android and iPad/iPhone, with "Open in Tonwerk" (stores need accounts: maintainer)
+
+**Polish for 1.0**
+- [ ] Performance budget, checked in CI: size of the first load, time to the first page
+- [ ] Accessibility audit of every page
+- [ ] User docs
+- [ ] More languages
 
 ### Next after P6: pitch trainer (asked for by the maintainer)
 Practise hitting notes, with the voice or any instrument (Stimmwerk; uses the tuner's pitch detection and `sounds`).
