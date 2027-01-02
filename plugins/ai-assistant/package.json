@@ -1,6 +1,6 @@
 {
   "name": "AI assistant",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "A local AI model of your own (Ollama, LM Studio …) to chat with about music – set up with a wizard; everything stays on this computer.",
   "license": "Apache-2.0",

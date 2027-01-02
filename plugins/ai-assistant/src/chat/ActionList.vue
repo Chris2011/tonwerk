@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { TwBadge, TwButton } from '@/shared/ui';
 import type { Conversation } from '../conversation';
 import type { Action, ChatTurn } from '../history';
-import { CHORDS, PATTERNS, SONG, TUNE } from '../tools';
+import { CHORDS, PATTERNS, SIMPLER, SONG, TUNE } from '../tools';
 
 /**
  * The commands an answer asked to run: each with its title and arguments, music as its text. While the answer waits,
@@ -29,7 +29,7 @@ const hintOf = ({ command, state, arguments: { again } }: Action) =>
 const canListen = (action: Action) =>
   action.command === PATTERNS
     ? action.state === 'proposed'
-    : [SONG, TUNE, CHORDS].includes(action.command) && action.state === 'done' && conversation.canUndo(turn);
+    : [SONG, TUNE, CHORDS, SIMPLER].includes(action.command) && action.state === 'done' && conversation.canUndo(turn);
 const args = (action: Action) =>
   Object.entries(action.arguments)
     .filter(([key]) => key !== 'again' && (key !== MUSIC[action.command] || !musicOf(action)))

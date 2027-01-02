@@ -25,6 +25,7 @@ chorus, and louder”. If the open song has music of your own, it is saved and a
 - “A song with words about the sea”: the model writes the words, Tonwerk the [tune](../../src/plugins/builtin/songwriting/README.md)
   for them. Or give it words of your own: “A tune for these words: …”.
 - “Find chords for my tune”, when there is one in the open song.
+- “Make my song easier to play”: an easier key, plain chords, [fewer notes](../../src/plugins/builtin/songwriting/README.md).
 
 ## How good it is
 

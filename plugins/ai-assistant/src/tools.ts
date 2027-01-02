@@ -12,6 +12,8 @@ export const SONG = 'session-players.song';
 /** Write a tune for words, and chords for a tune. */
 export const TUNE = 'songwriting.tune';
 export const CHORDS = 'songwriting.chords';
+/** Makes the open song easier to play. */
+export const SIMPLER = 'songwriting.simplify';
 
 /** Told to the model with music that cannot be read. */
 export const PATTERN_RULES =
@@ -60,6 +62,7 @@ const ALWAYS = new Set([
   SONG,
   TUNE,
   CHORDS,
+  SIMPLER,
   'session-players.play',
   'project.get',
   'project.new',

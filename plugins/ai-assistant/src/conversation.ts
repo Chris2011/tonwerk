@@ -3,7 +3,20 @@ import { AppError, type CommandInfo, type HelpDoc, type Result } from '@/plugin-
 import { chat, splitThinking, type ChatMessage, type ToolCall } from './chat';
 import { newId, type Action, type ChatHistory, type ChatTurn, type Source } from './history';
 import type { AiConfig } from './providers';
-import { createTools, FIND, isChange, PATTERN_RULES, PATTERNS, SONG, TUNE, tidyPatterns, tidySong, toolName } from './tools';
+import {
+  CHORDS,
+  createTools,
+  FIND,
+  isChange,
+  PATTERN_RULES,
+  PATTERNS,
+  SIMPLER,
+  SONG,
+  TUNE,
+  tidyPatterns,
+  tidySong,
+  toolName,
+} from './tools';
 
 /** How many earlier messages the model sees – more cost time and memory, fewer make it forget. */
 const CONTEXT_TURNS = 12;
@@ -59,6 +72,7 @@ function systemPrompt(language: string): string {
     'between verse and chorus, each with its name above it such as [Verse]; it finds the notes itself. Words of your own rhyme and have 5 to 9 syllables a line.',
     'A new song with words is two calls in one answer: session-players_song, then songwriting_tune. Asked for another tune for the same words, call songwriting_tune without words.',
     'Asked for chords that fit the tune of the user, call songwriting_chords, with other: true for others than there are.',
+    'Asked to make the song simpler or easier to play, call songwriting_simplify; what shall stay goes into keep.',
     'Only faster or slower: project_setTempo. Does no tool fit, look for one with find_tools.',
     "With a question come excerpts from Tonwerk's own help: for questions about Tonwerk, answer from them and say",
     'nothing about features they do not mention; if they do not answer it, say so.',
@@ -147,6 +161,12 @@ export function createConversation(config: ShallowRef<AiConfig>, history: ChatHi
   function tidy(command: string | undefined, given: Record<string, unknown>): Record<string, unknown> {
     if (command === SONG || command === TUNE) {
       return tidySong(given);
+    }
+    if (command === CHORDS || command === SIMPLER) {
+      // models make up ids of tracks they never looked up; without one the command finds the right track
+      const { trackId, ...rest } = given;
+      const seen = history.current().turns.some((turn) => turn.actions?.some((a) => a.result?.includes(`"${String(trackId)}"`)));
+      return seen ? given : rest;
     }
     if (command !== PATTERNS) {
       return given;

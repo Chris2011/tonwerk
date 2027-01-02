@@ -6,6 +6,7 @@ import { createConversation, type Actions } from '../../plugins/ai-assistant/src
 import { createHistory } from '../../plugins/ai-assistant/src/history';
 import { DEFAULT_CONFIG } from '../../plugins/ai-assistant/src/providers';
 import {
+  CHORDS,
   createTools,
   FIND,
   findCommands,
@@ -31,6 +32,7 @@ const COMMANDS = [
   command(PATTERNS, 'Writes patterns into the open song'),
   command(SONG, 'Writes a whole song'),
   command(TUNE, 'Writes a tune for words'),
+  command(CHORDS, 'Finds chords for the notes'),
   command('metronome-ui.setTempo', 'Sets the tempo of the metronome'),
   command('library.openSong', 'Opens a song of the library'),
   command('project.exportFile', 'Gives the open song as a file'),
@@ -52,16 +54,16 @@ describe('the tools of the AI assistant', () => {
   it('offers few tools, and those it has looked up', () => {
     const tools = createTools(() => COMMANDS);
     const names = () => tools.offer().specs.map((s) => s.name);
-    expect(names()).toEqual(['live-coding_add', 'session-players_song', 'songwriting_tune', FIND]);
+    expect(names()).toEqual(['live-coding_add', 'session-players_song', 'songwriting_tune', 'songwriting_chords', FIND]);
     expect(tools.find('metronome tempo')).toContain('metronome-ui_setTempo: Sets the tempo');
     expect(tools.find('metronome tempo')).not.toContain('secret');
     expect(names()).toContain('metronome-ui_setTempo');
     for (let i = 0; i < 30; i++) {
       tools.find(`thing${i}`);
     }
-    expect(names().length).toBeLessThan(17);
+    expect(names().length).toBeLessThan(18);
     tools.forget();
-    expect(names()).toEqual(['live-coding_add', 'session-players_song', 'songwriting_tune', FIND]);
+    expect(names()).toEqual(['live-coding_add', 'session-players_song', 'songwriting_tune', 'songwriting_chords', FIND]);
   });
 });
 
@@ -160,6 +162,17 @@ describe('music from the AI assistant', () => {
     expect(ran).toEqual([SONG, TUNE]);
     await conversation.listen(turn.actions![1]!);
     expect(heard).toEqual(['undefined']);
+  });
+
+  it('leaves out the id of a track the model made up, not one it has looked up', async () => {
+    const chords = { name: 'songwriting_chords', arguments: { trackId: 'piano', each: 1 } };
+    const { conversation, turns } = await setUp([[chords], [], [chords]]);
+    await conversation.send('Chords for my tune');
+    expect(turns()[1]!.actions![0]!.arguments).toEqual({ each: 1 });
+    await conversation.confirm(turns()[1]!);
+    turns()[1]!.actions![0]!.result = '{"tracks":[{"id":"piano"}]}';
+    await conversation.send('Others');
+    expect(turns().at(-1)!.actions![0]!.arguments).toEqual({ trackId: 'piano', each: 1 });
   });
 
   it('takes patterns with the same parts for a change, others for more', async () => {

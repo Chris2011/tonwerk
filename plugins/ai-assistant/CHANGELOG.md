@@ -3,7 +3,13 @@
 The plugin `ai-assistant`. Its version goes up only when the plugin itself changes: new features raise the minor
 version, fixes and translations the patch version.
 
-## [1.4.0] – Unreleased
+## [1.5.0] – Unreleased
+
+### Added
+
+- **“Make my song easier to play”:** an easier key, plain chords, fewer notes. **Listen** once it is done. It needs Tonwerk 0.43.0.
+
+## [1.4.0] – 2027-01-02
 
 ### Added
 
