@@ -953,6 +953,36 @@ test('clip launcher: parts of the song as scenes, started on the next bar – in
   await expect(scenes.nth(parts)).toContainText(await scenes.nth(1).innerText());
 });
 
+test('tune and chords: words become a tune, the tune gets other chords, in the studio too', async ({ page }) => {
+  await page.goto('/studio');
+  await page.getByTestId('studio-new').click();
+  await page.getByTestId('studio-add').click();
+  await page.getByTestId('studio-songwriting').click();
+  // nothing to find chords for yet
+  await expect(page.getByTestId('songwriting-chords')).toHaveCount(0);
+  await page.getByTestId('songwriting-words').fill('Rain falls on the town\nand I walk alone\n\nSing with me tonight\nuntil the morning');
+  await page.getByTestId('songwriting-tune').click();
+  await expect(page.getByTestId('songwriting-tune')).toContainText('Another tune');
+  const found = page.getByTestId('songwriting-found');
+  await expect(found).toHaveText('C | G | Am | F | C | G | Am | C');
+  await page.getByTestId('songwriting-chords').click();
+  await expect(found).not.toHaveText('C | G | Am | F | C | G | Am | C');
+  await page.getByTestId('songwriting-play').click();
+  await expect(page.getByTestId('songwriting-play')).toContainText('Stop');
+  await page.getByTestId('songwriting-play').click();
+  await expect(page.getByTestId('songwriting-play')).toContainText('Play the song');
+
+  // the tune, and a piano for its chords
+  await page.getByRole('link', { name: 'Back to the song' }).click();
+  await expect(page.getByTestId('studio-track')).toHaveCount(2);
+  await expect(page.getByTestId('studio-part')).toHaveCount(2);
+  const row = page.getByTestId('studio-chord');
+  const before = await row.allInnerTexts();
+  await page.getByTestId('studio-add-chords').click();
+  await page.getByTestId('studio-chord-find').click();
+  await expect.poll(() => row.allInnerTexts()).not.toEqual(before);
+});
+
 test('band: plays to the chords with one tap, changes by part and with the chords, and leaves edited notes alone', async ({ page }) => {
   await page.goto('/studio');
   await page.getByTestId('studio-new').click();
